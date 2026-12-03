@@ -1,0 +1,44 @@
+# CLAUDE.md — tempest-rust-sdk
+
+Port Rust (axum + SeaORM) do `tempest-fastapi-sdk`. As regras globais de
+`~/.claude/CLAUDE.md` continuam valendo. Aqui fica o que é específico deste
+crate ou o que contradiz o default global.
+
+> **Este repositório é um crate publicado no crates.io, não um serviço.** O
+> layout de serviço (`~/.claude/rules/service-layout.md`) não se aplica ao
+> repo: ele descreve o que o SDK *ajuda a construir*.
+
+| Antes de | Leia |
+| --- | --- |
+| traduzir qualquer API do Python | [`docs/internal/decisions.md`](./docs/internal/decisions.md) (D3) |
+| escolher a próxima fatia, ou dizer o que falta | [`ROADMAP.md`](./ROADMAP.md) e [`docs/internal/parity-map.md`](./docs/internal/parity-map.md) |
+
+## Regras
+
+1. **A fonte da verdade é o Python.** Antes de portar algo, leia o código em
+   `../tempest-fastapi-sdk/tempest_fastapi_sdk/<módulo>`, não a doc dele, e
+   anote no PR a versão do SDK Python usada como base.
+2. **Mesmo nome, mesmo contrato HTTP; tipo fechado.** Siga a tabela D3. Um
+   desvio de nome além do casing do acrônimo precisa de decisão nova em
+   `decisions.md`.
+3. **Paridade se prova com teste de contrato**: o mesmo request nos dois SDKs
+   dá o mesmo status e o mesmo corpo.
+4. **Rustdoc em inglês** em todo item público (`missing_docs = "deny"`). Zero
+   comentário inline explicativo. PT-BR no resto da documentação.
+5. **Feature por extra, com o mesmo nome do Python.** Crate opcional entra
+   como `optional = true` atrás da feature, nunca na base.
+6. **Sem crate ou módulo placeholder.** O crate de macros nasce junto com o
+   primeiro derive.
+7. Mudou o plano? Edite o `MAPPING` de `scripts/parity_table.py` e regenere
+   a tabela do `parity-map.md`, nunca à mão.
+
+## Gate
+
+Não existe CI. O repositório é fora da org `7rc`, então nada de GitHub
+Actions. O gate é você:
+
+```bash
+make check   # fmt --check · clippy -D warnings · test · rustdoc -D warnings
+```
+
+Publicar é `cargo publish` local, por target do `Makefile` (entra na 0.1).

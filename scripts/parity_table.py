@@ -1,0 +1,138 @@
+"""Generate the parity table in ``docs/internal/parity-map.md``.
+
+Reads every module of a ``tempest_fastapi_sdk`` checkout, measures its size
+and public surface, and prints the Markdown table plus the weight per phase.
+The planning columns (phase, feature, crates, note) come from ``MAPPING``:
+change the plan there and regenerate, never edit the table by hand.
+
+Usage:
+    python3 scripts/parity_table.py ../tempest-fastapi-sdk/tempest_fastapi_sdk
+"""
+
+import ast
+import pathlib
+import sys
+
+PHASE_ORDER: list[str] = [
+    "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "0.10",
+    "avaliar", "fora",
+]
+
+MAPPING: dict[str, tuple[str, str, str, str]] = {
+    "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
+    "exceptions": ("0.1", "(base)", "thiserror, axum", "base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono"),
+    "schemas": ("0.1", "(base)", "serde, garde, utoipa", "BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor"),
+    "settings": ("0.1", "(base)", "serde, dotenvy", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
+    "db": ("0.1", "sqlite / postgres", "sea-orm, sea-orm-migration", "DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5"),
+    "services": ("0.1", "(base)", "—", "BaseService"),
+    "controllers": ("0.1", "(base)", "—", "BaseController"),
+    "api": ("0.1", "(base) / http / prometheus / otel / oidc", "axum, tower-http, utoipa-axum, utoipa-scalar", "app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health na 0.1; segurança HTTP na 0.2; OAuth na 0.7"),
+    "testing": ("0.1", "tests", "sea-orm (sqlite memory)", "test database + ModelFactory na 0.1; fakes de integração chegam com a integração"),
+    "utils": ("0.1", "(base)", "—", "porta sob demanda, junto com quem usa"),
+    "auth": ("0.2", "auth / mfa", "jsonwebtoken, argon2/bcrypt, totp-rs", "JWT, hash, signup/activation/reset, MFA"),
+    "authz": ("0.2", "(base)", "—", "autorização por objeto"),
+    "cache": ("0.3", "cache", "redis", "—"),
+    "sessions": ("0.3", "cache", "redis", "—"),
+    "sse": ("0.3", "(base)", "axum::response::sse", "—"),
+    "websockets": ("0.3", "websocket", "axum ws", "—"),
+    "flags": ("0.3", "(base) / cache", "redis", "—"),
+    "storage": ("0.3", "upload / minio / storage-encryption", "object_store ou aws-sdk-s3, aes-gcm", "local + S3/MinIO + tus; escolher entre object_store e aws-sdk-s3 medindo"),
+    "queue": ("0.4", "queue / queue-kafka / queue-nats / queue-redis", "lapin, rdkafka, async-nats, redis", "FastStream não tem par: contrato próprio por broker"),
+    "tasks": ("0.4", "tasks / tasks-redis", "apalis", "TaskIQ ≈ apalis"),
+    "eventsourcing": ("0.4", "kurrentdb", "sea-orm, kurrentdb", "—"),
+    "checks": ("0.5", "(base)", "—", "checks de boot"),
+    "cli": ("0.5", "cli", "clap", "`tempest new/db/user/check`"),
+    "admin": ("0.6", "admin", "askama, axum", "painel server-rendered; o maior bloco depois de integrations"),
+    "push": ("0.7", "firebase", "reqwest", "FCM"),
+    "webpush": ("0.7", "webpush", "web-push (sem release desde 2025-02: avaliar portar)", "VAPID"),
+    "privacy": ("0.7", "(base)", "—", "LGPD/GDPR export + erasure"),
+    "app_errors": ("0.7", "(base)", "—", "—"),
+    "chat": ("0.8", "(base)", "—", "—"),
+    "rooms": ("0.8", "websocket", "—", "—"),
+    "reviews": ("0.8", "(base)", "—", "—"),
+    "wallet": ("0.8", "(base)", "—", "—"),
+    "share": ("0.8", "image", "image", "—"),
+    "text": ("0.8", "(base)", "—", "—"),
+    "artifacts": ("0.8", "(base)", "sha2", "—"),
+    "spreadsheet": ("0.8", "spreadsheet", "rust_xlsxwriter, calamine", "—"),
+    "pdf": ("0.8", "pdf", "avaliar (HTML→PDF não tem par maduro em Rust)", "pode virar fora de escopo"),
+    "asyncapi": ("0.8", "(base)", "—", "—"),
+    "integrations": ("0.9", "uma feature por provedor", "reqwest", "messaging, payment, places, scraping, social, storage, subscriptions"),
+    "mcp": ("0.10", "fastmcp → mcp", "rmcp", "—"),
+    "vision": ("0.10", "vision", "ort (só RC no crates.io em 2026-12-03)", "—"),
+    "faces": ("0.10", "faces", "ort", "—"),
+    "genai": ("0.10", "genai-hosted / genai-ollama", "reqwest", "só provedores hospedados e Ollama; inferência local HF fica fora"),
+    "agents": ("0.10", "genai", "—", "depende de genai"),
+    "geo": ("0.10", "geo", "geo, h3o", "—"),
+    "ui": ("fora", "—", "—", "componentes Python→HTML; reabrir só com demanda"),
+    "ssr": ("fora", "—", "—", "idem"),
+    "openapi": ("fora", "—", "—", "codegen de cliente Python a partir de spec; em Rust já existe progenitor"),
+    "slides": ("fora", "—", "—", "sem lib madura de pptx em Rust"),
+    "modelops": ("fora", "—", "—", "export/quantização é tooling Python"),
+    "hostbridge": ("avaliar", "—", "—", "controle da máquina host; decidir com caso de uso"),
+}
+
+
+def count_lines(module: pathlib.Path) -> int:
+    """Count every line of every ``*.py`` file under a module.
+
+    Args:
+        module (pathlib.Path): The module directory.
+
+    Returns:
+        int: Total lines, docstrings and blank lines included.
+    """
+    return sum(len(path.read_text().splitlines()) for path in module.rglob("*.py"))
+
+
+def count_exports(module: pathlib.Path) -> int:
+    """Count the public re-exports of a module.
+
+    The SDK re-exports with ``from x import Y as Y``, so every aliased import
+    in ``__init__.py`` is one public name.
+
+    Args:
+        module (pathlib.Path): The module directory.
+
+    Returns:
+        int: Number of aliased imports, ``0`` when there is no ``__init__.py``.
+    """
+    init: pathlib.Path = module / "__init__.py"
+    if not init.exists():
+        return 0
+    tree: ast.Module = ast.parse(init.read_text())
+    return sum(
+        1
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+        if alias.asname
+    )
+
+
+def main(root: pathlib.Path) -> None:
+    """Print the parity table and the weight per phase.
+
+    Args:
+        root (pathlib.Path): The ``tempest_fastapi_sdk`` package directory.
+
+    Raises:
+        KeyError: When the SDK has a module that ``MAPPING`` does not plan.
+    """
+    rows: list[tuple[str, str, int, int, str, str, str]] = []
+    for module in sorted(path for path in root.iterdir() if path.is_dir() and path.name != "__pycache__"):
+        phase, feature, crates, note = MAPPING[module.name]
+        rows.append((phase, module.name, count_lines(module), count_exports(module), feature, crates, note))
+    rows.sort(key=lambda row: (PHASE_ORDER.index(row[0]), -row[2]))
+    print("| Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |")
+    print("| --- | --- | ---: | ---: | --- | --- | --- |")
+    for phase, name, lines, exports, feature, crates, note in rows:
+        print(f"| {phase} | `{name}` | {lines} | {exports} | {feature} | {crates} | {note} |")
+    print()
+    for phase in PHASE_ORDER:
+        selected: list[tuple[str, str, int, int, str, str, str]] = [row for row in rows if row[0] == phase]
+        print(f"- {phase}: {len(selected)} módulos, {sum(row[2] for row in selected)} linhas")
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1]))

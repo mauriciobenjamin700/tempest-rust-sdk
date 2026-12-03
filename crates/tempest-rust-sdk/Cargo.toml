@@ -1,0 +1,15 @@
+[package]
+name = "tempest-rust-sdk"
+description = "Shared axum + SeaORM building blocks: a Rust port of the conventions in tempest-fastapi-sdk."
+readme = "../../README.md"
+keywords = ["axum", "sea-orm", "sdk", "repository", "pagination"]
+categories = ["web-programming::http-server", "database"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+# tempest-rust-sdk
+
+> Shared **axum + SeaORM** building blocks: a Rust port of the conventions in
+> [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
+
+**Status: planning.** No public surface yet. The release order is in
+[`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
+[`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
+
+## Goal
+
+Same names, same semantics and the same HTTP contract as the Python SDK,
+translated into Rust's type system:
+
+- generic base classes become traits with associated types;
+- `dict` filters become typed `Filters<E>` over SeaORM columns;
+- optional kwargs become `Options` structs with `Default`;
+- each Python extra becomes a Cargo feature with the same name.
+
+A React client cannot tell which of the two SDKs serves it: the error
+envelope, pagination and status codes are identical.
+
+## License
+
+MIT
