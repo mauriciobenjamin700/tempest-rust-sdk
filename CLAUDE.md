@@ -29,7 +29,11 @@ crate ou o que contradiz o default global.
    como `optional = true` atrás da feature, nunca na base.
 6. **Sem crate ou módulo placeholder.** O crate de macros nasce junto com o
    primeiro derive.
-7. Mudou o plano? Edite o `MAPPING` de `scripts/parity_table.py` e regenere
+7. **Crate nova passa na regra de suporte (D9) antes de entrar**: precisa de
+   versão estável, release nos últimos 12 meses e repositório ativo. Adicione
+   a crate em `PLANNED_CRATES` e rode `make audit-crates`. Reprovou? Não entra,
+   e o módulo que dependia dela sai do roadmap.
+8. Mudou o plano? Edite o `MAPPING` de `scripts/parity_table.py` e regenere
    a tabela do `parity-map.md`, nunca à mão.
 
 ## Gate

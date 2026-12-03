@@ -15,14 +15,14 @@ import sys
 
 PHASE_ORDER: list[str] = [
     "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "0.10",
-    "avaliar", "fora",
+    "removido",
 ]
 
 MAPPING: dict[str, tuple[str, str, str, str]] = {
     "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
     "exceptions": ("0.1", "(base)", "thiserror, axum", "base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono"),
     "schemas": ("0.1", "(base)", "serde, garde, utoipa", "BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor"),
-    "settings": ("0.1", "(base)", "serde, dotenvy", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
+    "settings": ("0.1", "(base)", "serde (parser `.env` próprio, D5)", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
     "db": ("0.1", "sqlite / postgres", "sea-orm, sea-orm-migration", "DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5"),
     "services": ("0.1", "(base)", "—", "BaseService"),
     "controllers": ("0.1", "(base)", "—", "BaseController"),
@@ -44,7 +44,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "cli": ("0.5", "cli", "clap", "`tempest new/db/user/check`"),
     "admin": ("0.6", "admin", "askama, axum", "painel server-rendered; o maior bloco depois de integrations"),
     "push": ("0.7", "firebase", "reqwest", "FCM"),
-    "webpush": ("0.7", "webpush", "web-push (sem release desde 2025-02: avaliar portar)", "VAPID"),
+    "webpush": ("removido", "—", "—", "`web-push` sem release há mais de 12 meses (D9)"),
     "privacy": ("0.7", "(base)", "—", "LGPD/GDPR export + erasure"),
     "app_errors": ("0.7", "(base)", "—", "—"),
     "chat": ("0.8", "(base)", "—", "—"),
@@ -55,21 +55,21 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "text": ("0.8", "(base)", "—", "—"),
     "artifacts": ("0.8", "(base)", "sha2", "—"),
     "spreadsheet": ("0.8", "spreadsheet", "rust_xlsxwriter, calamine", "—"),
-    "pdf": ("0.8", "pdf", "avaliar (HTML→PDF não tem par maduro em Rust)", "pode virar fora de escopo"),
+    "pdf": ("removido", "—", "—", "sem crate madura de HTML → PDF (D9)"),
     "asyncapi": ("0.8", "(base)", "—", "—"),
     "integrations": ("0.9", "uma feature por provedor", "reqwest", "messaging, payment, places, scraping, social, storage, subscriptions"),
     "mcp": ("0.10", "fastmcp → mcp", "rmcp", "—"),
-    "vision": ("0.10", "vision", "ort (só RC no crates.io em 2026-12-03)", "—"),
-    "faces": ("0.10", "faces", "ort", "—"),
-    "genai": ("0.10", "genai-hosted / genai-ollama", "reqwest", "só provedores hospedados e Ollama; inferência local HF fica fora"),
+    "vision": ("removido", "—", "—", "`ort` sem versão estável (D9)"),
+    "faces": ("removido", "—", "—", "`ort` sem versão estável (D9)"),
+    "genai": ("0.10", "genai-hosted / genai-ollama", "reqwest", "só provedores hospedados e Ollama; inferência local removida (D9)"),
     "agents": ("0.10", "genai", "—", "depende de genai"),
     "geo": ("0.10", "geo", "geo, h3o", "—"),
-    "ui": ("fora", "—", "—", "componentes Python→HTML; reabrir só com demanda"),
-    "ssr": ("fora", "—", "—", "idem"),
-    "openapi": ("fora", "—", "—", "codegen de cliente Python a partir de spec; em Rust já existe progenitor"),
-    "slides": ("fora", "—", "—", "sem lib madura de pptx em Rust"),
-    "modelops": ("fora", "—", "—", "export/quantização é tooling Python"),
-    "hostbridge": ("avaliar", "—", "—", "controle da máquina host; decidir com caso de uso"),
+    "ui": ("removido", "—", "—", "componentes Python → HTML, sem par em Rust (D9)"),
+    "ssr": ("removido", "—", "—", "idem `ui` (D9)"),
+    "openapi": ("removido", "—", "—", "codegen de cliente Python, sem par no escopo Rust (D9)"),
+    "slides": ("removido", "—", "—", "sem crate madura de pptx (D9)"),
+    "modelops": ("removido", "—", "—", "tooling Python de export/quantização (D9)"),
+    "hostbridge": ("removido", "—", "—", "sem caso de uso que justifique (D9)"),
 }
 
 

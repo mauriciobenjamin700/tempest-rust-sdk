@@ -33,7 +33,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5 |
 | 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower-http, utoipa-axum, utoipa-scalar | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health na 0.1; segurança HTTP na 0.2; OAuth na 0.7 |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
-| 0.1 | `settings` | 8924 | 78 | (base) | serde, dotenvy | BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela |
+| 0.1 | `settings` | 8924 | 78 | (base) | serde (parser `.env` próprio, D5) | BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
 | 0.1 | `exceptions` | 3863 | 87 | (base) | thiserror, axum | base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono |
 | 0.1 | `core` | 2833 | 50 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
@@ -54,12 +54,10 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
 | 0.5 | `checks` | 718 | 16 | (base) | — | checks de boot |
 | 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
-| 0.7 | `webpush` | 1866 | 11 | webpush | web-push (sem release desde 2025-02: avaliar portar) | VAPID |
 | 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
 | 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |
 | 0.7 | `app_errors` | 894 | 15 | (base) | — | — |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
-| 0.8 | `pdf` | 3039 | 56 | pdf | avaliar (HTML→PDF não tem par maduro em Rust) | pode virar fora de escopo |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
 | 0.8 | `wallet` | 2477 | 34 | (base) | — | — |
 | 0.8 | `share` | 2066 | 19 | image | image | — |
@@ -69,18 +67,20 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
 | 0.8 | `text` | 466 | 10 | (base) | — | — |
 | 0.9 | `integrations` | 57075 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
-| 0.10 | `genai` | 31903 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local HF fica fora |
+| 0.10 | `genai` | 31903 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |
 | 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | — |
 | 0.10 | `agents` | 6888 | 81 | genai | — | depende de genai |
 | 0.10 | `mcp` | 1670 | 9 | fastmcp → mcp | rmcp | — |
-| 0.10 | `faces` | 1382 | 24 | faces | ort | — |
-| 0.10 | `vision` | 773 | 14 | vision | ort (só RC no crates.io em 2026-12-03) | — |
-| avaliar | `hostbridge` | 2908 | 51 | — | — | controle da máquina host; decidir com caso de uso |
-| fora | `modelops` | 10999 | 125 | — | — | export/quantização é tooling Python |
-| fora | `ui` | 5430 | 1 | — | — | componentes Python→HTML; reabrir só com demanda |
-| fora | `openapi` | 5425 | 16 | — | — | codegen de cliente Python a partir de spec; em Rust já existe progenitor |
-| fora | `slides` | 3416 | 27 | — | — | sem lib madura de pptx em Rust |
-| fora | `ssr` | 2356 | 23 | — | — | idem |
+| removido | `modelops` | 10999 | 125 | — | — | tooling Python de export/quantização (D9) |
+| removido | `ui` | 5430 | 1 | — | — | componentes Python → HTML, sem par em Rust (D9) |
+| removido | `openapi` | 5425 | 16 | — | — | codegen de cliente Python, sem par no escopo Rust (D9) |
+| removido | `slides` | 3416 | 27 | — | — | sem crate madura de pptx (D9) |
+| removido | `pdf` | 3039 | 56 | — | — | sem crate madura de HTML → PDF (D9) |
+| removido | `hostbridge` | 2908 | 51 | — | — | sem caso de uso que justifique (D9) |
+| removido | `ssr` | 2356 | 23 | — | — | idem `ui` (D9) |
+| removido | `webpush` | 1866 | 11 | — | — | `web-push` sem release há mais de 12 meses (D9) |
+| removido | `faces` | 1382 | 24 | — | — | `ort` sem versão estável (D9) |
+| removido | `vision` | 773 | 14 | — | — | `ort` sem versão estável (D9) |
 
 ## Peso por fase
 
@@ -90,12 +90,14 @@ o núcleo, e o resto chega na fase citada na nota.
 - 0.4: 3 módulos, 14213 linhas
 - 0.5: 2 módulos, 22708 linhas
 - 0.6: 1 módulos, 19286 linhas
-- 0.7: 4 módulos, 5516 linhas
-- 0.8: 10 módulos, 19774 linhas
+- 0.7: 3 módulos, 3650 linhas
+- 0.8: 9 módulos, 16735 linhas
 - 0.9: 1 módulos, 57075 linhas
-- 0.10: 6 módulos, 62132 linhas
-- avaliar: 1 módulos, 2908 linhas
-- fora: 5 módulos, 27626 linhas
+- 0.10: 4 módulos, 59977 linhas
+- removido: 10 módulos, 37594 linhas
+
+A fase `removido` não está no roadmap: os motivos estão em
+[`decisions.md`](./decisions.md) (D9).
 
 ## Renomes por casing (D3)
 

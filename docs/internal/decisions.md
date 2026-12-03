@@ -86,15 +86,16 @@ campos, igual ao do FastAPI, porque o React SDK já sabe ler esse formato.
 
 ## D5 — Settings sem figment (2026-12-03)
 
-**Decisão:** `#[derive(Settings)]` próprio sobre `serde` + `dotenvy`.
+**Decisão:** `#[derive(Settings)]` próprio sobre `serde`, com parser de
+`.env` próprio.
 
 **Por quê:** o que o `BaseAppSettings` faz e o `config`/`figment` não fazem é
 semântica nossa: alias de env depreciado (`DeprecatedEnvAliasesSettingsSource`),
 conflito entre alias (`reject_conflicting_env_aliases`) e
 `production_violations()`, que derruba o boot com `ENV=production` e valores
-de dev. Ler env para struct é pouco código. O `figment` está sem release desde
-2024-05 (crates.io, consultado em 2026-12-03). Pelas regras de dependência,
-esse é o caso de implementar em vez de depender.
+de dev. Ler env para struct é pouco código. O `figment` (2024-05) e o
+`dotenvy` (2023-03) não passam na regra de suporte (D9). Pelas regras de
+dependência, esse é o caso de implementar em vez de depender.
 
 ## D6 — Workspace com crate de macros (2026-12-03)
 
@@ -126,3 +127,34 @@ compila junto com as outras é bug que o `--all-features` esconde. Publicar é
   tiangolo, como os outros SDKs. Entra na 0.1, junto com a primeira
   superfície pública.
 - Zero comentário inline explicativo. O porquê vai na doc do item.
+
+## D9 — Regra de suporte de dependência (2026-12-03)
+
+**Decisão:** só entra no plano a crate que tem **versão estável** (nem
+pre-release, nem yanked), com **release nos últimos 12 meses**, e cujo
+repositório não está arquivado. O módulo que depende de uma crate reprovada
+sai do roadmap, a não ser que exista substituta aprovada ou que a
+implementação própria seja pequena. A checagem é
+`make audit-crates` (`scripts/audit_crates.py`), e crate nova entra na lista
+`PLANNED_CRATES` antes de entrar no `Cargo.toml`.
+
+**Auditoria de 2026-12-03:** 48 de 48 crates planejadas aprovadas.
+
+**Crates reprovadas e o que aconteceu com quem dependia delas:**
+
+| Crate | Motivo | Destino |
+| --- | --- | --- |
+| `ort` | só versão RC | `vision` e `faces` removidos |
+| `web-push` | última release em 2025-02 | `webpush` removido |
+| `prometheus` | última release em 2025-03 | trocada por `prometheus-client` (org prometheus) |
+| `dotenvy` | última release em 2023-03 | parser `.env` próprio (D5) |
+| `figment` | última release em 2024-05 | settings próprio (D5) |
+
+**Módulos removidos por falta de crate madura ou de par em Rust:** `pdf`
+(HTML → PDF), `slides` (pptx), `ui` e `ssr` (componentes Python → HTML),
+`openapi` (codegen de cliente Python), `modelops` (tooling Python), a
+inferência local do `genai` (HuggingFace, Coqui, diarização) e `hostbridge`
+(sem caso de uso).
+
+Removido não é proibido para sempre. Para reabrir, a crate tem que passar na
+regra, e a decisão nova entra aqui.

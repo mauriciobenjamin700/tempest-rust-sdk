@@ -7,8 +7,8 @@ módulo, com tamanho, feature e crates, está em
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
 
 O roteiro repete o do `tempest-express-sdk`: primeiro a fundação, depois uma
-fatia por release, com o fora de escopo escrito. O express chegou à paridade
-na 0.20.0.
+fatia por release. O express chegou à paridade na 0.20.0. Módulo cuja lib
+não passa na regra de suporte (D9, `make audit-crates`) não entra aqui.
 
 ## Critério de pronto de cada fase
 
@@ -72,7 +72,7 @@ audit log, `eventsourcing` (SQL + KurrentDB).
 
 ## 0.5.0 — Operação
 
-Prometheus, OpenTelemetry, router de logs, `checks`, explain, slow query,
+Prometheus (`prometheus-client`), OpenTelemetry, router de logs, `checks`, explain, slow query,
 backup, sync de enum nas migrations e a CLI `tempest` (`new`, `db`, `user`,
 `check`).
 
@@ -84,13 +84,12 @@ lote, export/import, RBAC e trilha de auditoria.
 ## 0.7.0 — Identidade e notificação
 
 OAuth2/OIDC (Google, GitHub, OIDC genérico), WebAuthn, `push` (FCM),
-`webpush` (VAPID), `privacy` (LGPD/GDPR) e `app_errors`.
+`privacy` (LGPD/GDPR) e `app_errors`.
 
 ## 0.8.0 — Módulos de domínio
 
 `chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts`,
-`spreadsheet`, `asyncapi` e `pdf` (ou registro de fora de escopo, se HTML →
-PDF não tiver par maduro).
+`spreadsheet` e `asyncapi`.
 
 ## 0.9.0 — Integrações
 
@@ -100,17 +99,4 @@ Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment
 
 ## 0.10.0 — IA
 
-`mcp` (rmcp), `vision` e `faces` (ort, que hoje só tem RC), `genai` (só
-provedores hospedados e Ollama), `agents` e `geo`.
-
-## Fora de escopo
-
-| Módulo | Motivo |
-| --- | --- |
-| `ui`, `ssr` | Componentes Python renderizados em HTML. Reabrir só com demanda real. |
-| `openapi` | Gera cliente Python a partir de spec. No Rust, o `progenitor` já faz isso. |
-| `slides` | Não existe lib madura de pptx em Rust. |
-| `modelops` | Export e quantização de modelo são tooling Python. |
-| `genai` local (HuggingFace, Coqui, diarização) | Ecossistema Python. Fica a inferência via `ort`/Ollama. |
-| `core.typed` / `strict_types` / `require_annotations`, `mypy.py` | Tipagem em runtime/plugin. O compilador Rust já garante isso. |
-| `hostbridge` | Em avaliação: decidir com caso de uso. |
+`mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.

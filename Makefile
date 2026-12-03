@@ -1,4 +1,4 @@
-.PHONY: check fmt fmt-check lint test doc
+.PHONY: check fmt fmt-check lint test doc audit-crates
 
 check: fmt-check lint test doc
 
@@ -16,3 +16,6 @@ test:
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
+
+audit-crates:
+	python3 scripts/audit_crates.py
