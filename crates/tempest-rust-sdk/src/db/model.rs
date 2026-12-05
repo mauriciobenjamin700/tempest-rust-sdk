@@ -23,6 +23,9 @@ pub trait TempestModel: EntityTrait {
     const MODEL_NAME: &'static str;
     /// The type of the `id` column.
     const PRIMARY_KEY: PrimaryKeyKind;
+    /// Columns a text search may never name, on top of
+    /// `hashed_password`: the port of `__secret_columns__`.
+    const SECRET_COLUMNS: &'static [&'static str] = &[];
 
     /// The `id` column.
     fn id_column() -> Self::Column;

@@ -26,6 +26,8 @@ use syn::{
 ///
 /// `name = "..."` is **required**: the Python class name, which the
 /// repository messages carry (`"ProductModel not found"`).
+/// `secret_columns = ["..."]` lists the columns a text search refuses, as
+/// `__secret_columns__`.
 #[proc_macro_attribute]
 pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
     model::expand(args.into(), item.into())

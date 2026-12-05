@@ -28,4 +28,4 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 - [Schemas](schemas.md): paginação por página, cursor e sincronização, busca,
   campos de resposta, datas UTC no formato do Pydantic e o Link header.
 - [Banco de dados](db.md): a conexão, o `#[model]` com as colunas do
-  `BaseModel`, os filtros com as convenções do Python e o `Q`.
+  `BaseModel`, os filtros com as convenções do Python, o `Q` e o `BaseRepository`.

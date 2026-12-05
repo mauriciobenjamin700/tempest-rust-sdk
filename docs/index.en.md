@@ -28,4 +28,4 @@ identical. Every page proves it with a contract test against Python.
 - [Schemas](schemas.md): page, cursor and sync pagination, search, response
   fields, UTC dates in the Pydantic format and the Link header.
 - [Database](db.md): the connection, `#[model]` with the `BaseModel`
-  columns, filters with the Python conventions and `Q`.
+  columns, filters with the Python conventions, `Q` and `BaseRepository`.

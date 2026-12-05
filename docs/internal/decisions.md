@@ -44,7 +44,7 @@ inteiro.
 
 | Python | Rust | Exemplo |
 | --- | --- | --- |
-| classe base genérica + herança (`BaseRepository[M, R, PK]`) | trait com tipos associados e métodos *provided*; o consumidor implementa o trait e sobrescreve o que precisar | `impl BaseRepository for UserRepository { type Entity = user::Entity; type Response = UserResponseSchema; fn db(&self) -> &DatabaseConnection { … } }` |
+| classe base genérica + herança (`BaseRepository[M, R, PK]`) | **revisto na D13** para o repository: struct genérico sobre a entidade e a conexão; o repository do domínio o embute e acrescenta métodos. Trait com tipos associados continua a regra para service e controller | `struct ProductRepository<'c> { base: BaseRepository<'c, product::Entity> }` |
 | `filters: dict[str, Any]` com `coluna__op` | **revisto na D12**: `Filters`, o mesmo dicionário em JSON (`serde_json::Map`), validado contra as colunas de `E` | `json!({"is_active": true, "price__gte": 10})` |
 | `Q` / `WhereClause` | **revisto na D12**: `Q` com `&`, `\|` e `!`; `Where` aceita `Q` ou um `sea_query::Condition` tipado | `Q::new(json!({"status": "open"})) \| Q::new(json!({"status": "pending"}))` |
 | kwargs opcionais com default | struct `<Método>Options` com `Default` e os **mesmos nomes de campo** dos kwargs | `repo.list(filters, ListOptions { ascending: false, ..Default::default() })` |
@@ -185,6 +185,14 @@ Rust e mostra o do Python.
 | valor de filtro fora do tipo da coluna | Vai para o banco: `{"price__between": ["x", 1]}` numa coluna inteira devolve `[]` no SQLite e `ProgrammingError` (500) no PostgreSQL ([tempest-fastapi-sdk#944](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/944)). | `422 INVALID_FILTER_VALUE` antes de montar a consulta: o valor é convertido para o tipo da coluna. |
 | `ilike` e afins no SQLite | `lower(col) LIKE lower(?)`: o `lower()` do SQLite só conhece ASCII, então a busca `"CAFÉ"` não acha a linha `"café"`. No PostgreSQL acha ([tempest-fastapi-sdk#945](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/945)). | O **padrão** vai para minúsculas no Rust, com Unicode: a busca `"CAFÉ"` acha `"café"`. A **coluna** continua no `lower()` do SQLite, então a linha `"CAFÉ"` ainda não é achada por `"café"`. A correção completa é registrar um `lower` Unicode na conexão; o `sqlx` só faz isso por FFI `unsafe`, que o crate proíbe. Fica junto com a #945. No PostgreSQL as linhas são as mesmas. |
 
+| cursor inválido em `cursor_paginate` | `ValueError`, sem handler: **500** ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)). | `422 VALIDATION_ERROR`, mensagem `"Invalid cursor"`, `field` `cursor`. |
+
+Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
+cursor por coluna anulável perde as linhas com `NULL`
+([tempest-fastapi-sdk#947](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/947)).
+O teste de contrato fixa o comportamento atual (`cursor` por `price`); a
+correção sai nos dois juntos, porque o cursor passa de um para o outro.
+
 ## D12 — Filtros são o dicionário JSON do Python (2026-12-05)
 
 **Decisão:** o `filters` do repository é `Filters = serde_json::Map<String,
@@ -213,3 +221,32 @@ teste de contrato roda **os mesmos dicionários** nos dois lados
   encaixotar cada `Result`.
 - `#[model]` exige `name`: o nome da classe Python vai nas mensagens
   (`"ProductModel not found"`) e não se deduz do `Model` do SeaORM.
+
+## D13 — `BaseRepository` é struct genérico, não trait (2026-12-05)
+
+**Decisão:** `BaseRepository<'c, E, C = DatabaseConnection>` é um struct
+genérico sobre a entidade (`E: TempestModel`) e a conexão (pool ou
+`DatabaseTransaction`). Revê a linha de herança da D3 para o repository.
+
+**Por quê:** o Python instancia `BaseRepository(session, model=...)` direto
+na maioria dos serviços; a subclasse só acrescenta consultas. Um trait com
+métodos *provided* obrigaria todo repository a declarar tipos associados e
+um acessor de conexão para não ganhar nada. O struct genérico cobre o uso
+direto, e o repository de domínio embute o base e acrescenta métodos.
+
+**Consequências:**
+
+- Os kwargs do construtor viram `RepositoryOptions`; `with_options` recusa
+  coluna inexistente com `RepositoryConfigError`, a mensagem do `ValueError`
+  do Python.
+- A exceção configurável é uma fábrica `fn(String) -> AppError`, o
+  `cls(message=...)` do Python.
+- `commit`, `flush`, `rollback` e `autocommit` não existem: no pool cada
+  escrita já é confirmada, e numa `DatabaseTransaction` quem confirma é o
+  dono da transação. `transaction()` e `savepoint()` devolvem a
+  `DatabaseTransaction`; um repository novo sobre ela grava dentro do bloco.
+- `add_all` roda numa transação própria: tudo ou nada, como o commit único
+  do Python.
+- Erro do banco que não é violação de restrição vira `AppError` 500 via
+  `From<DbErr>`, com a causa no log e fora da resposta.
+- `with_` (relacionamentos) fica para quando as relações forem portadas.

@@ -7,8 +7,9 @@
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
 PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
 pagination, search, response fields, Pydantic-shaped validation errors) and
-the first half of `db` (`AsyncDatabaseManager`, the `#[model]` attribute,
-filters with the Python conventions and `Q`, behind the `sqlite` /
+`db` (`AsyncDatabaseManager`, the `#[model]` attribute, filters with the
+Python conventions, `Q` and `BaseRepository` with page and cursor
+pagination, search, writes and transactions, behind the `sqlite` /
 `postgres` features). The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).

@@ -736,5 +736,859 @@
         ]
       }
     }
+  ],
+  "repository": [
+    {
+      "op": "paginate",
+      "args": {},
+      "result": {
+        "items": [
+          "C1",
+          "B2",
+          "A2",
+          "B1",
+          "A1"
+        ],
+        "total": 5,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "page": 2,
+        "page_size": 2
+      },
+      "result": {
+        "items": [
+          "A2",
+          "B1"
+        ],
+        "total": 5,
+        "page": 2,
+        "page_size": 2,
+        "pages": 3
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "page": 3,
+        "page_size": 2
+      },
+      "result": {
+        "items": [
+          "A1"
+        ],
+        "total": 5,
+        "page": 3,
+        "page_size": 2,
+        "pages": 3
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "page": 9,
+        "page_size": 2
+      },
+      "result": {
+        "items": [],
+        "total": 5,
+        "page": 9,
+        "page_size": 2,
+        "pages": 3
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "order_by": "name",
+        "page_size": 3
+      },
+      "result": {
+        "items": [
+          "B2",
+          "C1",
+          "B1"
+        ],
+        "total": 5,
+        "page": 1,
+        "page_size": 3,
+        "pages": 2
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "order_by": "price",
+        "ascending": false
+      },
+      "result": {
+        "items": [
+          "A1",
+          "A2",
+          "C1",
+          "B1",
+          "B2"
+        ],
+        "total": 5,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "filters": {
+          "category": "eletronicos"
+        },
+        "order_by": "sku"
+      },
+      "result": {
+        "items": [
+          "A1",
+          "A2"
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "filters": {
+          "category": "nada"
+        }
+      },
+      "result": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "page_size": 20,
+        "pages": 0
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "order_by": "nope"
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "message": "Cannot order by this field",
+          "details": {
+            "order_by": "nope"
+          }
+        }
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "order_by": "price",
+        "orderable_columns": [
+          "name",
+          "created_at"
+        ]
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "message": "Cannot order by this field",
+          "details": {
+            "order_by": "price",
+            "allowed": [
+              "created_at",
+              "name"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "page_size": 3,
+        "max_page_size": 2
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "PAGE_SIZE_TOO_LARGE",
+          "message": "Page size is above the allowed maximum",
+          "details": {
+            "page_size": 3,
+            "max_page_size": 2
+          }
+        }
+      }
+    },
+    {
+      "op": "paginate",
+      "args": {
+        "filters": {
+          "usr_id": 1
+        }
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "UNKNOWN_FILTER_KEY",
+          "message": "Unknown filter field",
+          "details": {
+            "filter": "usr_id"
+          }
+        }
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {},
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "C1",
+              "B2",
+              "A2",
+              "B1",
+              "A1"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 20
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 2
+      },
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "C1",
+              "B2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IjIwMjQtMDEtMDMgMTI6MDA6MDArMDA6MDAiLCJpZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwNCJ9",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "A2",
+              "B1"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IjIwMjQtMDEtMDIgMDA6MDA6MDArMDA6MDAiLCJpZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMyJ9",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "A1"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 2
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 2,
+        "order_by": "name",
+        "ascending": true
+      },
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "B2",
+              "C1"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IkNhZlx1MDBlOSIsImlkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDA1In0",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "B1",
+              "A1"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6Ik5vdGVib29rIFBybyIsImlkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "A2"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 2
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 2,
+        "order_by": "price"
+      },
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "A1",
+              "A2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6NDAwMCwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDIifQ",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "C1",
+              "B1"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 2
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 1,
+        "order_by": "sku",
+        "ascending": true,
+        "filters": {
+          "is_active": true
+        }
+      },
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "A1"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IkExIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQ",
+            "has_more": true,
+            "limit": 1
+          },
+          {
+            "items": [
+              "A2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IkEyIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDIifQ",
+            "has_more": true,
+            "limit": 1
+          },
+          {
+            "items": [
+              "B2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IkIyIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDQifQ",
+            "has_more": true,
+            "limit": 1
+          },
+          {
+            "items": [
+              "C1"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 2,
+        "order_by": "id",
+        "ascending": true
+      },
+      "result": {
+        "pages": [
+          {
+            "items": [
+              "A1",
+              "A2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMiIsImlkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAyIn0",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "B1",
+              "B2"
+            ],
+            "next_cursor": "eyJ2YWx1ZSI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwNCIsImlkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDA0In0",
+            "has_more": true,
+            "limit": 2
+          },
+          {
+            "items": [
+              "C1"
+            ],
+            "next_cursor": null,
+            "has_more": false,
+            "limit": 2
+          }
+        ]
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "limit": 3,
+        "max_page_size": 2
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "PAGE_SIZE_TOO_LARGE",
+          "message": "Page size is above the allowed maximum",
+          "details": {
+            "page_size": 3,
+            "max_page_size": 2
+          }
+        }
+      }
+    },
+    {
+      "op": "cursor",
+      "args": {
+        "order_by": "hashed"
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "message": "Cannot order by this field",
+          "details": {
+            "order_by": "hashed"
+          }
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": {
+        "filters": {
+          "sku": "B1"
+        }
+      },
+      "result": {
+        "sku": "B1"
+      }
+    },
+    {
+      "op": "get",
+      "args": {
+        "filters": {
+          "sku": "ZZ"
+        }
+      },
+      "result": {
+        "error": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "message": "ProductModel not found",
+          "details": {}
+        }
+      }
+    },
+    {
+      "op": "get_by_id",
+      "args": {
+        "id": "00000000-0000-4000-8000-000000000005"
+      },
+      "result": {
+        "sku": "C1"
+      }
+    },
+    {
+      "op": "get_by_id",
+      "args": {
+        "id": "00000000-0000-4000-8000-0000000000ff"
+      },
+      "result": {
+        "error": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "message": "ProductModel not found",
+          "details": {}
+        }
+      }
+    },
+    {
+      "op": "get_or_none",
+      "args": {
+        "filters": {
+          "sku": "ZZ"
+        }
+      },
+      "result": {
+        "sku": null
+      }
+    },
+    {
+      "op": "exists",
+      "args": {
+        "filters": {
+          "category": "mercado"
+        }
+      },
+      "result": {
+        "value": true
+      }
+    },
+    {
+      "op": "exists",
+      "args": {
+        "filters": {
+          "category": "nada"
+        }
+      },
+      "result": {
+        "value": false
+      }
+    },
+    {
+      "op": "count",
+      "args": {},
+      "result": {
+        "value": 5
+      }
+    },
+    {
+      "op": "count",
+      "args": {
+        "filters": {
+          "is_active": true
+        }
+      },
+      "result": {
+        "value": 4
+      }
+    },
+    {
+      "op": "first",
+      "args": {
+        "order_by": "name"
+      },
+      "result": {
+        "sku": "B2"
+      }
+    },
+    {
+      "op": "first",
+      "args": {
+        "order_by": "price",
+        "ascending": false
+      },
+      "result": {
+        "sku": "A1"
+      }
+    },
+    {
+      "op": "first",
+      "args": {
+        "filters": {
+          "category": "nada"
+        }
+      },
+      "result": {
+        "sku": null
+      }
+    },
+    {
+      "op": "list",
+      "args": {
+        "order_by": "created_at",
+        "ascending": false
+      },
+      "result": {
+        "items": [
+          "C1",
+          "B2",
+          "A2",
+          "B1",
+          "A1"
+        ]
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "note pro",
+        "fields": [
+          "name"
+        ]
+      },
+      "result": {
+        "items": [
+          "A1"
+        ]
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "note pro",
+        "fields": [
+          "name"
+        ],
+        "token_match": "any"
+      },
+      "result": {
+        "items": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "a1 caf",
+        "fields": [
+          "sku",
+          "name"
+        ],
+        "token_match": "any"
+      },
+      "result": {
+        "items": [
+          "A1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "   ",
+        "fields": [
+          "name"
+        ]
+      },
+      "result": {
+        "items": [
+          "A1",
+          "A2",
+          "B1",
+          "B2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "x",
+        "fields": []
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "message": "A text search needs at least one column to search",
+          "details": {
+            "model": "ProductModel"
+          }
+        }
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "x",
+        "fields": [
+          "nope"
+        ]
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "message": "'ProductModel' has no searchable column 'nope'",
+          "details": {
+            "field": "nope"
+          }
+        }
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "term": "x",
+        "fields": [
+          "price"
+        ],
+        "searchable_columns": [
+          "name",
+          "sku"
+        ]
+      },
+      "result": {
+        "error": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "message": "'ProductModel' has no searchable column 'price'",
+          "details": {
+            "field": "price",
+            "allowed": [
+              "name",
+              "sku"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "writes": [
+    {
+      "step": "add_new",
+      "result": {
+        "sku": "D1",
+        "name": "Régua",
+        "is_active": true
+      }
+    },
+    {
+      "step": "add_duplicate",
+      "error": {
+        "status": 409,
+        "code": "CONFLICT",
+        "message": "Conflict creating ProductModel",
+        "details": {}
+      }
+    },
+    {
+      "step": "add_all_duplicate",
+      "error": {
+        "status": 409,
+        "code": "CONFLICT",
+        "message": "Conflict creating ProductModel batch",
+        "details": {}
+      }
+    },
+    {
+      "step": "add_all",
+      "result": [
+        {
+          "sku": "E1",
+          "name": "Um",
+          "is_active": true
+        },
+        {
+          "sku": "E2",
+          "name": "Dois",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "step": "update_name",
+      "result": {
+        "sku": "C1",
+        "name": "Café especial",
+        "is_active": true
+      }
+    },
+    {
+      "step": "update_conflict",
+      "error": {
+        "status": 409,
+        "code": "CONFLICT",
+        "message": "Conflict updating ProductModel",
+        "details": {}
+      }
+    },
+    {
+      "step": "soft_delete",
+      "result": {
+        "sku": "A1",
+        "name": "Notebook Pro",
+        "is_active": false
+      }
+    },
+    {
+      "step": "restore",
+      "result": {
+        "sku": "A1",
+        "name": "Notebook Pro",
+        "is_active": true
+      }
+    },
+    {
+      "step": "soft_delete_missing",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ProductModel not found",
+        "details": {}
+      }
+    },
+    {
+      "step": "delete",
+      "result": null
+    },
+    {
+      "step": "delete_missing",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ProductModel not found",
+        "details": {}
+      }
+    },
+    {
+      "step": "delete_many",
+      "result": 2
+    },
+    {
+      "step": "delete_many_unknown",
+      "error": {
+        "status": 422,
+        "code": "UNKNOWN_FILTER_KEY",
+        "message": "Unknown filter field",
+        "details": {
+          "filter": "usr_id"
+        }
+      }
+    },
+    {
+      "step": "remaining",
+      "result": [
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "E2"
+      ]
+    }
   ]
 }
