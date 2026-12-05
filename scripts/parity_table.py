@@ -19,7 +19,7 @@ PHASE_ORDER: list[str] = [
 ]
 
 MAPPING: dict[str, tuple[str, str, str, str]] = {
-    "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
+    "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings, `alerting`, `sentry` (`before_send` sem depender do crate `sentry`, D23). `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
     "exceptions": ("0.1", "(base)", "thiserror, axum", "base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono"),
     "schemas": ("0.1", "(base)", "serde, chrono, uuid, utoipa", "BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor"),
     "settings": ("0.1", "settings", "serde, fancy-regex (parser `.env` próprio, D5; D14)", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
@@ -47,7 +47,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "webpush": ("removido", "—", "—", "`web-push` sem release há mais de 12 meses (D9)"),
     "privacy": ("0.7", "(base)", "—", "LGPD/GDPR export + erasure"),
     "app_errors": ("0.7", "(base)", "—", "—"),
-    "alerts": ("0.7", "(base)", "—", "e-mail aos admins em 5xx/crash; depende do `on_server_error` e do e-mail"),
+    "alerts": ("0.7", "(base)", "—", "adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário"),
     "chat": ("0.8", "(base)", "—", "—"),
     "rooms": ("0.8", "websocket", "—", "—"),
     "reviews": ("0.8", "(base)", "—", "—"),

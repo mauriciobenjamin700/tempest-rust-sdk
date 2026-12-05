@@ -60,6 +60,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
+  e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
+  ``AlertSettings`` (see ``python_alerts_fixtures.py``).
 """
 
 import asyncio
@@ -103,6 +106,7 @@ from tempest_fastapi_sdk import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_authz_fixtures import record_authz
@@ -971,6 +975,7 @@ def main() -> None:
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "alerts.json").write_text(json.dumps(record_alerts(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()

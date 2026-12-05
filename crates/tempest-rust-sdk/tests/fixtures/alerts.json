@@ -1,0 +1,2522 @@
+{
+  "constants": {
+    "DEFAULT_ALERT_WINDOW_SECONDS": 900,
+    "DEFAULT_ALERT_MAX_PER_WINDOW": 20,
+    "DEFAULT_ALERT_SUBJECT_PREFIX": "[ALERT]",
+    "ALERT_SUMMARY_MAX_LENGTH": 2000,
+    "ALERT_TRACEBACK_MAX_FRAMES": 20,
+    "UNMATCHED_ROUTE": "<unmatched>",
+    "SUPPRESSED_COUNT_TTL_SECONDS": 86400,
+    "SENTRY_FILTERED": "[Filtered]",
+    "SENTRY_META_KEY": "_meta"
+  },
+  "severity": {
+    "order": [
+      "info",
+      "warning",
+      "error",
+      "fatal"
+    ],
+    "at_least": [
+      {
+        "value": "info",
+        "minimum": "info",
+        "expected": true
+      },
+      {
+        "value": "info",
+        "minimum": "warning",
+        "expected": false
+      },
+      {
+        "value": "info",
+        "minimum": "error",
+        "expected": false
+      },
+      {
+        "value": "info",
+        "minimum": "fatal",
+        "expected": false
+      },
+      {
+        "value": "warning",
+        "minimum": "info",
+        "expected": true
+      },
+      {
+        "value": "warning",
+        "minimum": "warning",
+        "expected": true
+      },
+      {
+        "value": "warning",
+        "minimum": "error",
+        "expected": false
+      },
+      {
+        "value": "warning",
+        "minimum": "fatal",
+        "expected": false
+      },
+      {
+        "value": "error",
+        "minimum": "info",
+        "expected": true
+      },
+      {
+        "value": "error",
+        "minimum": "warning",
+        "expected": true
+      },
+      {
+        "value": "error",
+        "minimum": "error",
+        "expected": true
+      },
+      {
+        "value": "error",
+        "minimum": "fatal",
+        "expected": false
+      },
+      {
+        "value": "fatal",
+        "minimum": "info",
+        "expected": true
+      },
+      {
+        "value": "fatal",
+        "minimum": "warning",
+        "expected": true
+      },
+      {
+        "value": "fatal",
+        "minimum": "error",
+        "expected": true
+      },
+      {
+        "value": "fatal",
+        "minimum": "fatal",
+        "expected": true
+      }
+    ]
+  },
+  "fingerprints": [
+    {
+      "parts": [
+        "api",
+        "builtins.RuntimeError",
+        "GET",
+        "/users/{user_id}"
+      ],
+      "expected": "23a936cfcd6abd8a"
+    },
+    {
+      "parts": [
+        "app",
+        "android",
+        "E42",
+        "1.2.3"
+      ],
+      "expected": "6350b54f7222a368"
+    },
+    {
+      "parts": [],
+      "expected": "e3b0c44298fc1c14"
+    },
+    {
+      "parts": [
+        ""
+      ],
+      "expected": "e3b0c44298fc1c14"
+    },
+    {
+      "parts": [
+        "",
+        ""
+      ],
+      "expected": "ffe679bb831c95b6"
+    },
+    {
+      "parts": [
+        "a\u001fb"
+      ],
+      "expected": "f04cdced9736a69d"
+    },
+    {
+      "parts": [
+        "a",
+        "b"
+      ],
+      "expected": "f04cdced9736a69d"
+    },
+    {
+      "parts": [
+        "café",
+        "日本",
+        "🚀"
+      ],
+      "expected": "415557a736b3f127"
+    }
+  ],
+  "sentry": [
+    {
+      "policy": null,
+      "event": {
+        "message": "Authorization: Bearer abc123"
+      },
+      "expected": "{\"message\": \"Authorization: [Filtered]\"}"
+    },
+    {
+      "policy": null,
+      "event": {
+        "event_id": "e1",
+        "level": "error",
+        "_meta": {
+          "exception": {
+            "values": {
+              "0": {
+                "stacktrace": {
+                  "frames": {
+                    "1": {
+                      "vars": {
+                        "token": {
+                          "": {
+                            "rem": [
+                              [
+                                "!limit",
+                                "x",
+                                0,
+                                10
+                              ]
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "exception": {
+          "values": [
+            {
+              "type": "RuntimeError",
+              "value": "login ana@example.com failed with password=hunter2",
+              "stacktrace": {
+                "frames": [
+                  {
+                    "function": "f",
+                    "lineno": 3,
+                    "vars": {
+                      "scope": {
+                        "headers": [
+                          [
+                            "b'authorization'",
+                            "b'Bearer eyJ0eXAi.eyJzdWIi.c2ln'"
+                          ],
+                          [
+                            "b'host'",
+                            "b'api'"
+                          ]
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "function": "g",
+                    "vars": {
+                      "token": "abc",
+                      "count": 2,
+                      "ok": true,
+                      "none": null,
+                      "ratio": 1.5
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "breadcrumbs": {
+          "values": [
+            {
+              "message": "charge sk_live_abcdefgh1234 ok",
+              "category": "http"
+            }
+          ]
+        },
+        "request": {
+          "url": "https://api/auth/password-reset/tok123?x=1",
+          "headers": {
+            "Cookie": "s=1",
+            "X-Api-Key": "k"
+          },
+          "query_string": "signature=abc&next=1"
+        },
+        "user": {
+          "email": "ana@example.com",
+          "id": "u1"
+        },
+        "tags": {
+          "rk_test_ZZZZZZZZ": "v"
+        }
+      },
+      "expected": "{\"event_id\": \"e1\", \"level\": \"error\", \"exception\": {\"values\": [{\"type\": \"RuntimeError\", \"value\": \"login [Filtered] failed with password=[Filtered]\", \"stacktrace\": {\"frames\": [{\"function\": \"f\", \"lineno\": 3, \"vars\": {\"scope\": {\"headers\": [[\"b'authorization'\", \"b'Bearer [Filtered]'\"], [\"b'host'\", \"b'api'\"]]}}}, {\"function\": \"g\", \"vars\": {\"token\": \"[Filtered]\", \"count\": 2, \"ok\": true, \"none\": null, \"ratio\": 1.5}}]}}]}, \"breadcrumbs\": {\"values\": [{\"message\": \"charge [Filtered] ok\", \"category\": \"http\"}]}, \"request\": {\"url\": \"https://api/auth/password-reset/[Filtered]?x=1\", \"headers\": {\"Cookie\": \"[Filtered]\", \"X-Api-Key\": \"[Filtered]\"}, \"query_string\": \"signature=[Filtered]&next=1\"}, \"user\": {\"email\": \"[Filtered]\", \"id\": \"u1\"}, \"tags\": {\"rk_test_ZZZZZZZZ\": \"v\"}, \"_meta\": {\"exception\": {\"values\": {\"0\": {\"stacktrace\": {\"frames\": {\"1\": {\"vars\": {\"token\": {\"\": {\"rem\": [[\"!limit\", \"x\", 0, 10]]}}}}}}}}}}}"
+    },
+    {
+      "policy": null,
+      "event": {
+        "_meta": "kept as is token=abc",
+        "deep": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            {
+                              "password": "p",
+                              "text": "Bearer xyz"
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "expected": "{\"deep\": [[[[[[[[[[{\"password\": \"[Filtered]\", \"text\": \"[Filtered]\"}]]]]]]]]]], \"_meta\": \"kept as is token=abc\"}"
+    },
+    {
+      "policy": null,
+      "event": {
+        "a": 1,
+        "_meta": {
+          "password": "p"
+        },
+        "z": "token=1"
+      },
+      "expected": "{\"a\": 1, \"z\": \"token=[Filtered]\", \"_meta\": {\"password\": \"p\"}}"
+    },
+    {
+      "policy": null,
+      "event": {
+        "no_meta": "Bearer q"
+      },
+      "expected": "{\"no_meta\": \"[Filtered]\"}"
+    },
+    {
+      "policy": null,
+      "event": {
+        "_meta": null,
+        "x": "token=1"
+      },
+      "expected": "{\"x\": \"token=[Filtered]\"}"
+    },
+    {
+      "policy": null,
+      "event": "Bearer abc and sk_live_abcdefgh1234",
+      "expected": "\"[Filtered] and [Filtered]\""
+    },
+    {
+      "policy": null,
+      "event": [
+        "token=1",
+        {
+          "secret": "s"
+        }
+      ],
+      "expected": "[\"token=[Filtered]\", {\"secret\": \"[Filtered]\"}]"
+    },
+    {
+      "policy": null,
+      "event": {
+        "value": "[Filtered] password=[Filtered] token=[REDACTED]"
+      },
+      "expected": "{\"value\": \"[Filtered] password=[Filtered] token=[Filtered]]\"}"
+    },
+    {
+      "policy": {
+        "extra_keys": [
+          "cpf"
+        ],
+        "exact_keys": [
+          "code"
+        ],
+        "replacement": "***"
+      },
+      "event": {
+        "cpf": "1",
+        "code": "9",
+        "status_code": 500,
+        "message": "Bearer x cpf=123 sk_live_abcdefgh1234",
+        "_meta": {
+          "cpf": 1
+        }
+      },
+      "expected": "{\"cpf\": \"***\", \"code\": \"***\", \"status_code\": 500, \"message\": \"*** cpf=*** sk_live_abcdefgh1234\", \"_meta\": {\"cpf\": 1}}"
+    },
+    {
+      "policy": {
+        "keys": [],
+        "patterns": []
+      },
+      "event": {
+        "password": "p",
+        "message": "Bearer x"
+      },
+      "expected": "{\"password\": \"p\", \"message\": \"Bearer x\"}"
+    }
+  ],
+  "email": [
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom"
+      },
+      "subject_prefix": "[ALERT]",
+      "subject": "[ALERT] 500 GET /x: RuntimeError",
+      "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERT] 500 GET /x: RuntimeError",
+        "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom",
+        "details": {},
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom"
+      },
+      "subject_prefix": "",
+      "subject": "500 GET /x: RuntimeError",
+      "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "500 GET /x: RuntimeError",
+        "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom",
+        "details": {},
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom"
+      },
+      "subject_prefix": "[ALERTA]\n",
+      "subject": "[ALERTA]  500 GET /x: RuntimeError",
+      "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERTA]  500 GET /x: RuntimeError",
+        "body": "500 GET /x: RuntimeError\n\nboom\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: abc\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "abc",
+        "title": "500 GET /x: RuntimeError",
+        "summary": "boom",
+        "details": {},
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "suppressed": 3
+      },
+      "subject_prefix": "[ALERT]",
+      "subject": "[ALERT] [production] App fatal on android 1.0: E1",
+      "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERT] [production] App fatal on android 1.0: E1",
+        "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 3
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "suppressed": 3
+      },
+      "subject_prefix": "",
+      "subject": "[production] App fatal on android 1.0: E1",
+      "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[production] App fatal on android 1.0: E1",
+        "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 3
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "suppressed": 3
+      },
+      "subject_prefix": "[ALERTA]\n",
+      "subject": "[ALERTA]  [production] App fatal on android 1.0: E1",
+      "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERTA]  [production] App fatal on android 1.0: E1",
+        "body": "App fatal on android 1.0: E1\n\ncrash\nsecond line\n\nsource: app_error\nenvironment: production\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nreport_id: r1\ncode: E1\nseverity: fatal\nfingerprint: f1\nsuppressed: 3 earlier occurrence(s) of this fingerprint were not e-mailed\n\ntraceback (innermost last):\n  a.py:1 in f\n  b.py:2 in g\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f1",
+        "title": "App fatal on android 1.0: E1",
+        "summary": "crash\nsecond line",
+        "details": {
+          "report_id": "r1",
+          "code": "E1",
+          "severity": "fatal"
+        },
+        "traceback": [
+          "a.py:1 in f",
+          "b.py:2 in g"
+        ],
+        "environment": "production",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 3
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "environment": "staging\nx",
+        "suppressed": 1
+      },
+      "subject_prefix": "[ALERT]",
+      "subject": "[ALERT] [staging x] multi line title",
+      "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERT] [staging x] multi line title",
+        "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "details": {},
+        "traceback": [],
+        "environment": "staging\nx",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 1
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "environment": "staging\nx",
+        "suppressed": 1
+      },
+      "subject_prefix": "",
+      "subject": "[staging x] multi line title",
+      "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[staging x] multi line title",
+        "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "details": {},
+        "traceback": [],
+        "environment": "staging\nx",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 1
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "environment": "staging\nx",
+        "suppressed": 1
+      },
+      "subject_prefix": "[ALERTA]\n",
+      "subject": "[ALERTA]  [staging x] multi line title",
+      "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERTA]  [staging x] multi line title",
+        "body": "multi\nline title\n\n\n\nsource: api_server_error\nenvironment: staging\nx\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f2\nsuppressed: 1 earlier occurrence(s) of this fingerprint were not e-mailed\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f2",
+        "title": "multi\nline title",
+        "summary": "",
+        "details": {},
+        "traceback": [],
+        "environment": "staging\nx",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 1
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "environment": ""
+      },
+      "subject_prefix": "[ALERT]",
+      "subject": "[ALERT]",
+      "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERT]",
+        "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "details": {},
+        "traceback": [],
+        "environment": "",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "environment": ""
+      },
+      "subject_prefix": "",
+      "subject": "",
+      "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "",
+        "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "details": {},
+        "traceback": [],
+        "environment": "",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "environment": ""
+      },
+      "subject_prefix": "[ALERTA]\n",
+      "subject": "[ALERTA] ",
+      "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERTA] ",
+        "body": "\n\ns\n\nsource: api_server_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\nfingerprint: f3\n"
+      },
+      "dump": {
+        "source": "api_server_error",
+        "fingerprint": "f3",
+        "title": "",
+        "summary": "s",
+        "details": {},
+        "traceback": [],
+        "environment": "",
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        }
+      },
+      "subject_prefix": "[ALERT]",
+      "subject": "[ALERT] App error on web -: E\r Bcc: x@evil.com",
+      "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERT] App error on web -: E\r Bcc: x@evil.com",
+        "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        },
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        }
+      },
+      "subject_prefix": "",
+      "subject": "App error on web -: E\r Bcc: x@evil.com",
+      "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "App error on web -: E\r Bcc: x@evil.com",
+        "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        },
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    },
+    {
+      "alert": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        }
+      },
+      "subject_prefix": "[ALERTA]\n",
+      "subject": "[ALERTA]  App error on web -: E\r Bcc: x@evil.com",
+      "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n",
+      "call": {
+        "to": [
+          "ops@example.com",
+          "b@example.com"
+        ],
+        "subject": "[ALERTA]  App error on web -: E\r Bcc: x@evil.com",
+        "body": "App error on web -: E\r\nBcc: x@evil.com\n\ns\n\nsource: app_error\noccurred_at: 2026-03-04T05:06:07.000890+00:00\na: \nfingerprint: f4\n"
+      },
+      "dump": {
+        "source": "app_error",
+        "fingerprint": "f4",
+        "title": "App error on web -: E\r\nBcc: x@evil.com",
+        "summary": "s",
+        "details": {
+          "a": ""
+        },
+        "traceback": [],
+        "environment": null,
+        "occurred_at": "2026-03-04T05:06:07.000890Z",
+        "suppressed": 0
+      }
+    }
+  ],
+  "server_errors": {
+    "cases": [
+      {
+        "method": "GET",
+        "route": "/users/{user_id}",
+        "exception": {
+          "kind": "runtime",
+          "message": "boom"
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "RuntimeError",
+        "status": 500,
+        "message": "boom",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "c28ede5ddf32008a",
+          "title": "500 GET /users/{user_id}: RuntimeError",
+          "summary": "boom",
+          "details": {
+            "status": "500",
+            "method": "GET",
+            "route": "/users/{user_id}",
+            "exception": "RuntimeError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "POST",
+        "route": null,
+        "exception": {
+          "kind": "runtime",
+          "message": ""
+        },
+        "request_id": "req-1",
+        "policy": null,
+        "kind": "RuntimeError",
+        "status": 500,
+        "message": "",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "b12414ab826793d6",
+          "title": "500 POST <unmatched>: RuntimeError",
+          "summary": "RuntimeError",
+          "details": {
+            "status": "500",
+            "method": "POST",
+            "route": "<unmatched>",
+            "exception": "RuntimeError",
+            "request_id": "req-1"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "DELETE",
+        "route": "",
+        "exception": {
+          "kind": "custom",
+          "message": "card 4111 for ana@example.com token=abc Bearer xyz"
+        },
+        "request_id": "",
+        "policy": null,
+        "kind": "python_alerts_fixtures.PaymentGatewayError",
+        "status": 500,
+        "message": "card 4111 for ana@example.com token=abc Bearer xyz",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "38ecbe1bf29dea8a",
+          "title": "500 DELETE <unmatched>: python_alerts_fixtures.PaymentGatewayError",
+          "summary": "card 4111 for [REDACTED] token=[REDACTED] [REDACTED]",
+          "details": {
+            "status": "500",
+            "method": "DELETE",
+            "route": "<unmatched>",
+            "exception": "python_alerts_fixtures.PaymentGatewayError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "GET",
+        "route": "/a",
+        "exception": {
+          "kind": "http",
+          "status": 503,
+          "detail": "Down"
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "fastapi.exceptions.HTTPException",
+        "status": 503,
+        "message": "503: Down",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "914c67afa2a7903a",
+          "title": "503 GET /a: fastapi.exceptions.HTTPException",
+          "summary": "503: Down",
+          "details": {
+            "status": "503",
+            "method": "GET",
+            "route": "/a",
+            "exception": "fastapi.exceptions.HTTPException"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "GET",
+        "route": "/a",
+        "exception": {
+          "kind": "http",
+          "status": 502
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "fastapi.exceptions.HTTPException",
+        "status": 502,
+        "message": "502: Bad Gateway",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "914c67afa2a7903a",
+          "title": "502 GET /a: fastapi.exceptions.HTTPException",
+          "summary": "502: Bad Gateway",
+          "details": {
+            "status": "502",
+            "method": "GET",
+            "route": "/a",
+            "exception": "fastapi.exceptions.HTTPException"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "PUT",
+        "route": "/b",
+        "exception": {
+          "kind": "status",
+          "message": "teapot",
+          "status": 504
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "python_alerts_fixtures.StatusError",
+        "status": 504,
+        "message": "teapot",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "b975615073c1120c",
+          "title": "504 PUT /b: python_alerts_fixtures.StatusError",
+          "summary": "teapot",
+          "details": {
+            "status": "504",
+            "method": "PUT",
+            "route": "/b",
+            "exception": "python_alerts_fixtures.StatusError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "PUT",
+        "route": "/b",
+        "exception": {
+          "kind": "status",
+          "message": "odd",
+          "status": "504"
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "python_alerts_fixtures.StatusError",
+        "status": 500,
+        "message": "odd",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "b975615073c1120c",
+          "title": "500 PUT /b: python_alerts_fixtures.StatusError",
+          "summary": "odd",
+          "details": {
+            "status": "500",
+            "method": "PUT",
+            "route": "/b",
+            "exception": "python_alerts_fixtures.StatusError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "GET",
+        "route": "/long",
+        "exception": {
+          "kind": "runtime",
+          "message": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "RuntimeError",
+        "status": 500,
+        "message": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "878ccf39a29c1cc7",
+          "title": "500 GET /long: RuntimeError",
+          "summary": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé...[truncated]",
+          "details": {
+            "status": "500",
+            "method": "GET",
+            "route": "/long",
+            "exception": "RuntimeError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "GET",
+        "route": "/exact",
+        "exception": {
+          "kind": "runtime",
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "request_id": null,
+        "policy": null,
+        "kind": "RuntimeError",
+        "status": 500,
+        "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "4abe0f2a0437296b",
+          "title": "500 GET /exact: RuntimeError",
+          "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "details": {
+            "status": "500",
+            "method": "GET",
+            "route": "/exact",
+            "exception": "RuntimeError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      },
+      {
+        "method": "GET",
+        "route": "/p",
+        "exception": {
+          "kind": "runtime",
+          "message": "cpf=1 Bearer abc"
+        },
+        "request_id": null,
+        "policy": {
+          "extra_keys": [
+            "cpf"
+          ],
+          "replacement": "<x>"
+        },
+        "kind": "RuntimeError",
+        "status": 500,
+        "message": "cpf=1 Bearer abc",
+        "expected": {
+          "source": "api_server_error",
+          "fingerprint": "3ec92a3f8faf56ef",
+          "title": "500 GET /p: RuntimeError",
+          "summary": "cpf=<x> <x>",
+          "details": {
+            "status": "500",
+            "method": "GET",
+            "route": "/p",
+            "exception": "RuntimeError"
+          },
+          "traceback": [],
+          "environment": null,
+          "suppressed": 0
+        }
+      }
+    ],
+    "filter": [
+      {
+        "statuses": null,
+        "status": 500,
+        "delivered": 1
+      },
+      {
+        "statuses": null,
+        "status": 503,
+        "delivered": 1
+      },
+      {
+        "statuses": [
+          503
+        ],
+        "status": 500,
+        "delivered": 0
+      },
+      {
+        "statuses": [
+          503
+        ],
+        "status": 503,
+        "delivered": 1
+      },
+      {
+        "statuses": [],
+        "status": 500,
+        "delivered": 0
+      },
+      {
+        "statuses": [],
+        "status": 503,
+        "delivered": 0
+      }
+    ]
+  },
+  "notifier": {
+    "scenarios": [
+      {
+        "name": "dedup and held count",
+        "config": {
+          "window_seconds": 60,
+          "max_per_window": 5,
+          "environment": "prod"
+        },
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s",
+              "environment": "own"
+            }
+          ],
+          [
+            "advance",
+            61
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          true,
+          false,
+          false,
+          true,
+          null,
+          true,
+          false
+        ],
+        "deliveries": [
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": "prod",
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": "own",
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": "prod",
+              "suppressed": 2
+            }
+          }
+        ],
+        "calls": [
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            60
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            60
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            86400
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            86400
+          ],
+          [
+            "incr",
+            "alerts:fp:b"
+          ],
+          [
+            "expire",
+            "alerts:fp:b",
+            60
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "get",
+            "alerts:held:b"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            60
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            60
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "delete",
+            "alerts:held:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            86400
+          ]
+        ]
+      },
+      {
+        "name": "ceiling per source",
+        "config": {
+          "window_seconds": 100,
+          "max_per_window": 2,
+          "namespace": "svc"
+        },
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "c",
+              "title": "t-c",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "app_error",
+              "fingerprint": "x",
+              "title": "t-x",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "c",
+              "title": "t-c",
+              "summary": "s"
+            }
+          ],
+          [
+            "advance",
+            101
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "c",
+              "title": "t-c",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "d",
+              "title": "t-d",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          true,
+          true,
+          false,
+          true,
+          false,
+          null,
+          true,
+          true
+        ],
+        "deliveries": [
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "app_error",
+              "fingerprint": "x",
+              "title": "t-x",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "c",
+              "title": "t-c",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 2
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "d",
+              "title": "t-d",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          }
+        ],
+        "calls": [
+          [
+            "incr",
+            "svc:fp:a"
+          ],
+          [
+            "expire",
+            "svc:fp:a",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "svc:ceiling:api_server_error",
+            100
+          ],
+          [
+            "get",
+            "svc:held:a"
+          ],
+          [
+            "incr",
+            "svc:fp:b"
+          ],
+          [
+            "expire",
+            "svc:fp:b",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:api_server_error"
+          ],
+          [
+            "get",
+            "svc:held:b"
+          ],
+          [
+            "incr",
+            "svc:fp:c"
+          ],
+          [
+            "expire",
+            "svc:fp:c",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:api_server_error"
+          ],
+          [
+            "incr",
+            "svc:held:c"
+          ],
+          [
+            "expire",
+            "svc:held:c",
+            86400
+          ],
+          [
+            "incr",
+            "svc:fp:x"
+          ],
+          [
+            "expire",
+            "svc:fp:x",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:app_error"
+          ],
+          [
+            "expire",
+            "svc:ceiling:app_error",
+            100
+          ],
+          [
+            "get",
+            "svc:held:x"
+          ],
+          [
+            "incr",
+            "svc:fp:c"
+          ],
+          [
+            "incr",
+            "svc:held:c"
+          ],
+          [
+            "expire",
+            "svc:held:c",
+            86400
+          ],
+          [
+            "incr",
+            "svc:fp:c"
+          ],
+          [
+            "expire",
+            "svc:fp:c",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "svc:ceiling:api_server_error",
+            100
+          ],
+          [
+            "get",
+            "svc:held:c"
+          ],
+          [
+            "delete",
+            "svc:held:c"
+          ],
+          [
+            "incr",
+            "svc:fp:d"
+          ],
+          [
+            "expire",
+            "svc:fp:d",
+            100
+          ],
+          [
+            "incr",
+            "svc:ceiling:api_server_error"
+          ],
+          [
+            "get",
+            "svc:held:d"
+          ]
+        ]
+      },
+      {
+        "name": "held count outlives a long window",
+        "config": {
+          "window_seconds": 50000,
+          "max_per_window": 1
+        },
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "advance",
+            50001
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          true,
+          false,
+          null,
+          true
+        ],
+        "deliveries": [
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 1
+            }
+          }
+        ],
+        "calls": [
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            50000
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            50000
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            100000
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            50000
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            50000
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "delete",
+            "alerts:held:a"
+          ]
+        ]
+      },
+      {
+        "name": "disabled",
+        "config": {
+          "enabled": false
+        },
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          false
+        ],
+        "deliveries": [],
+        "calls": []
+      },
+      {
+        "name": "no recipients",
+        "config": {},
+        "recipients": [
+          " ",
+          ""
+        ],
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          false,
+          false
+        ],
+        "deliveries": [],
+        "calls": [
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            900
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            900
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            86400
+          ]
+        ]
+      },
+      {
+        "name": "channel fails",
+        "config": {},
+        "channel_fails": true,
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          false,
+          false
+        ],
+        "deliveries": [],
+        "calls": [
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "expire",
+            "alerts:fp:a",
+            900
+          ],
+          [
+            "incr",
+            "alerts:ceiling:api_server_error"
+          ],
+          [
+            "expire",
+            "alerts:ceiling:api_server_error",
+            900
+          ],
+          [
+            "get",
+            "alerts:held:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:held:a"
+          ],
+          [
+            "expire",
+            "alerts:held:a",
+            86400
+          ]
+        ]
+      },
+      {
+        "name": "backend fails",
+        "config": {},
+        "backend_fails": true,
+        "steps": [
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s"
+            }
+          ],
+          [
+            "notify",
+            {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s"
+            }
+          ]
+        ],
+        "results": [
+          true,
+          false,
+          true
+        ],
+        "deliveries": [
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "a",
+              "title": "t-a",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          },
+          {
+            "recipients": [
+              "ops@example.com",
+              "dev@example.com"
+            ],
+            "alert": {
+              "source": "api_server_error",
+              "fingerprint": "b",
+              "title": "t-b",
+              "summary": "s",
+              "details": {},
+              "traceback": [],
+              "environment": null,
+              "suppressed": 0
+            }
+          }
+        ],
+        "calls": [
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:a"
+          ],
+          [
+            "incr",
+            "alerts:fp:b"
+          ]
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "config": {
+          "window_seconds": 0
+        },
+        "error": "window_seconds must be > 0"
+      },
+      {
+        "config": {
+          "window_seconds": -1
+        },
+        "error": "window_seconds must be > 0"
+      },
+      {
+        "config": {
+          "max_per_window": 0
+        },
+        "error": "max_per_window must be >= 1"
+      },
+      {
+        "config": {
+          "window_seconds": 0,
+          "max_per_window": 0
+        },
+        "error": "window_seconds must be > 0"
+      }
+    ]
+  },
+  "recipients": [
+    {
+      "emails": [],
+      "expected": []
+    },
+    {
+      "emails": [
+        "a@x.com"
+      ],
+      "expected": [
+        "a@x.com"
+      ]
+    },
+    {
+      "emails": [
+        " a@x.com ",
+        "a@x.com",
+        "",
+        "  ",
+        "b@x.com",
+        "A@x.com",
+        "b@x.com"
+      ],
+      "expected": [
+        "a@x.com",
+        "b@x.com",
+        "A@x.com"
+      ]
+    },
+    {
+      "emails": [
+        "\ta@x.com\n",
+        "a@x.com"
+      ],
+      "expected": [
+        "a@x.com"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "env": {},
+      "ok": {
+        "ALERT_ENABLED": false,
+        "ALERT_EMAILS": [],
+        "ALERT_WINDOW_SECONDS": 900,
+        "ALERT_MAX_PER_WINDOW": 20,
+        "ALERT_SUBJECT_PREFIX": "[ALERT]",
+        "ALERT_APP_MIN_SEVERITY": "fatal"
+      },
+      "alert_kwargs": {
+        "enabled": false,
+        "window_seconds": 900,
+        "max_per_window": 20
+      },
+      "email_alert_kwargs": {
+        "subject_prefix": "[ALERT]"
+      },
+      "disabled_integrations": [
+        "alerts"
+      ]
+    },
+    {
+      "env": {
+        "ALERT_ENABLED": "true",
+        "ALERT_EMAILS": "[\"ops@example.com\", \"oncall@example.com\"]"
+      },
+      "ok": {
+        "ALERT_ENABLED": true,
+        "ALERT_EMAILS": [
+          "ops@example.com",
+          "oncall@example.com"
+        ],
+        "ALERT_WINDOW_SECONDS": 900,
+        "ALERT_MAX_PER_WINDOW": 20,
+        "ALERT_SUBJECT_PREFIX": "[ALERT]",
+        "ALERT_APP_MIN_SEVERITY": "fatal"
+      },
+      "alert_kwargs": {
+        "enabled": true,
+        "window_seconds": 900,
+        "max_per_window": 20
+      },
+      "email_alert_kwargs": {
+        "subject_prefix": "[ALERT]"
+      },
+      "disabled_integrations": []
+    },
+    {
+      "env": {
+        "ALERT_EMAILS": "ops@example.com"
+      },
+      "settings_error": "error parsing value for field \"ALERT_EMAILS\" from source \"EnvSettingsSource\""
+    },
+    {
+      "env": {
+        "ALERT_EMAILS": "[1]"
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "ALERT_EMAILS",
+            0
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        }
+      ],
+      "str": "1 validation error for AlertSettings\nALERT_EMAILS.0\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+    },
+    {
+      "env": {
+        "ALERT_WINDOW_SECONDS": "0",
+        "ALERT_MAX_PER_WINDOW": "0"
+      },
+      "errors": [
+        {
+          "type": "greater_than",
+          "loc": [
+            "ALERT_WINDOW_SECONDS"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": "0",
+          "ctx": {
+            "gt": 0
+          }
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "ALERT_MAX_PER_WINDOW"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "2 validation errors for AlertSettings\nALERT_WINDOW_SECONDS\n  Input should be greater than 0 [type=greater_than]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than\nALERT_MAX_PER_WINDOW\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+    },
+    {
+      "env": {
+        "ALERT_WINDOW_SECONDS": "3600",
+        "ALERT_MAX_PER_WINDOW": "1",
+        "ALERT_SUBJECT_PREFIX": "[ALERTA]"
+      },
+      "ok": {
+        "ALERT_ENABLED": false,
+        "ALERT_EMAILS": [],
+        "ALERT_WINDOW_SECONDS": 3600,
+        "ALERT_MAX_PER_WINDOW": 1,
+        "ALERT_SUBJECT_PREFIX": "[ALERTA]",
+        "ALERT_APP_MIN_SEVERITY": "fatal"
+      },
+      "alert_kwargs": {
+        "enabled": false,
+        "window_seconds": 3600,
+        "max_per_window": 1
+      },
+      "email_alert_kwargs": {
+        "subject_prefix": "[ALERTA]"
+      },
+      "disabled_integrations": [
+        "alerts"
+      ]
+    },
+    {
+      "env": {
+        "ALERT_WINDOW_SECONDS": "-5",
+        "ALERT_MAX_PER_WINDOW": "x"
+      },
+      "errors": [
+        {
+          "type": "greater_than",
+          "loc": [
+            "ALERT_WINDOW_SECONDS"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": "-5",
+          "ctx": {
+            "gt": 0
+          }
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "ALERT_MAX_PER_WINDOW"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ],
+      "str": "2 validation errors for AlertSettings\nALERT_WINDOW_SECONDS\n  Input should be greater than 0 [type=greater_than]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than\nALERT_MAX_PER_WINDOW\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+    },
+    {
+      "env": {
+        "ALERT_APP_MIN_SEVERITY": "error"
+      },
+      "ok": {
+        "ALERT_ENABLED": false,
+        "ALERT_EMAILS": [],
+        "ALERT_WINDOW_SECONDS": 900,
+        "ALERT_MAX_PER_WINDOW": 20,
+        "ALERT_SUBJECT_PREFIX": "[ALERT]",
+        "ALERT_APP_MIN_SEVERITY": "error"
+      },
+      "alert_kwargs": {
+        "enabled": false,
+        "window_seconds": 900,
+        "max_per_window": 20
+      },
+      "email_alert_kwargs": {
+        "subject_prefix": "[ALERT]"
+      },
+      "disabled_integrations": [
+        "alerts"
+      ]
+    },
+    {
+      "env": {
+        "ALERT_APP_MIN_SEVERITY": "FATAL"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "ALERT_APP_MIN_SEVERITY"
+          ],
+          "msg": "Input should be 'info', 'warning', 'error' or 'fatal'",
+          "input": "FATAL",
+          "ctx": {
+            "expected": "'info', 'warning', 'error' or 'fatal'"
+          }
+        }
+      ],
+      "str": "1 validation error for AlertSettings\nALERT_APP_MIN_SEVERITY\n  Input should be 'info', 'warning', 'error' or 'fatal' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum"
+    },
+    {
+      "env": {
+        "ALERT_APP_MIN_SEVERITY": " fatal"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "ALERT_APP_MIN_SEVERITY"
+          ],
+          "msg": "Input should be 'info', 'warning', 'error' or 'fatal'",
+          "input": " fatal",
+          "ctx": {
+            "expected": "'info', 'warning', 'error' or 'fatal'"
+          }
+        }
+      ],
+      "str": "1 validation error for AlertSettings\nALERT_APP_MIN_SEVERITY\n  Input should be 'info', 'warning', 'error' or 'fatal' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum"
+    },
+    {
+      "env": {
+        "ALERT_APP_MIN_SEVERITY": "critical"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "ALERT_APP_MIN_SEVERITY"
+          ],
+          "msg": "Input should be 'info', 'warning', 'error' or 'fatal'",
+          "input": "critical",
+          "ctx": {
+            "expected": "'info', 'warning', 'error' or 'fatal'"
+          }
+        }
+      ],
+      "str": "1 validation error for AlertSettings\nALERT_APP_MIN_SEVERITY\n  Input should be 'info', 'warning', 'error' or 'fatal' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum"
+    },
+    {
+      "env": {
+        "ALERT_ENABLED": "no",
+        "ALERT_SUBJECT_PREFIX": ""
+      },
+      "ok": {
+        "ALERT_ENABLED": false,
+        "ALERT_EMAILS": [],
+        "ALERT_WINDOW_SECONDS": 900,
+        "ALERT_MAX_PER_WINDOW": 20,
+        "ALERT_SUBJECT_PREFIX": "",
+        "ALERT_APP_MIN_SEVERITY": "fatal"
+      },
+      "alert_kwargs": {
+        "enabled": false,
+        "window_seconds": 900,
+        "max_per_window": 20
+      },
+      "email_alert_kwargs": {
+        "subject_prefix": ""
+      },
+      "disabled_integrations": [
+        "alerts"
+      ]
+    },
+    {
+      "env": {
+        "ALERT_ENABLED": "maybe"
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "ALERT_ENABLED"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": "maybe"
+        }
+      ],
+      "str": "1 validation error for AlertSettings\nALERT_ENABLED\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+    }
+  ]
+}

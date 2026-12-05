@@ -231,6 +231,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
   e 265 requisições contra um app FastAPI real.
 
+- `alerts` (D23): `AlertNotifier` (`AlertNotifierOptions`, `AlertConfigError`,
+  `notify`, `dispatch`, `drain`), `AlertSchema`, `AlertSourceEnum`, os traits
+  `AdminMailer` e `AlertChannel`, `AlertRecipientsProvider`,
+  `EmailAlertChannel` (`EmailAlertChannelOptions`), `static_recipients`,
+  `fingerprint_of`, `ALERT_SUMMARY_MAX_LENGTH`, `UNMATCHED_ROUTE`,
+  `SUPPRESSED_COUNT_TTL_SECONDS` e, com `api`, `server_error_alert` /
+  `make_server_error_alert`. `api`: `ExceptionHandlerOptions::on_server_error`
+  com `ServerError` / `ServerErrorCallback`. `core`: `AppErrorSeverityEnum`,
+  `DEFAULT_ALERT_*`, `make_sentry_before_send` / `SentryBeforeSend`,
+  `SENTRY_FILTERED`, `SENTRY_META_KEY`. `settings`: `AlertSettings`,
+  `AlertKwargs`, `EmailAlertKwargs`. Contrato com 11 eventos de Sentry, 15
+  e-mails, 10 alertas de `5xx`, 6 filtros de status, 7 cenários do notifier
+  (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
+  `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
+
 ### Diferente do Python
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
@@ -301,6 +316,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `session_dependency`.
 - `TokenAuth`: header não-ASCII responde `401` (no Python, `500`); `no-store`
   entra também quando o handler devolve um `Response` montado à mão.
+
+- `alerts`: o `kind` de um `5xx` é `"panic"`, o `code` do `AppError` ou
+  `"HTTPException"` (no Python, o nome da classe da exceção), então o
+  *fingerprint* do mesmo defeito difere; sem `traceback`, `frames_of` e
+  `redact_exception`; `on_server_error` recebe um `ServerError` em vez de
+  `(request, exc)`. `make_sentry_before_send` trabalha sobre
+  `serde_json::Value`, sem o crate `sentry`. Ainda não: `app_error_alert`,
+  `admin_recipients` e o `EmailUtils` concreto.
 
 ### Adicionado (continuação)
 

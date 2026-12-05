@@ -233,6 +233,13 @@ Rust e mostra o do Python.
 | `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
 | `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
 | `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
+| `on_server_error` | `Callable[[Request, Exception], Awaitable[None]]`, como `BackgroundTask`. | `ServerErrorCallback` recebe um `ServerError` (método, path, template da rota, status, tipo, mensagem, request id) e roda num `tokio::spawn` depois da resposta; `Err` vai para o log (D23). |
+| `kind` do alerta de `5xx` (`exception` e *fingerprint*) | `dotted_type_name(exc)`: `builtins.RuntimeError`, `app.errors.PaymentError`. | `"panic"`, o `code` do `AppError` ou `"HTTPException"`; a mensagem repete o `str(exc)` (`"502: Gateway down"`, `"503: Service Unavailable"`). O *fingerprint* de um mesmo defeito difere entre os SDKs. `tests/server_error_alerts.rs` fixa os três. |
+| `traceback` do alerta, `frames_of`, `ALERT_TRACEBACK_MAX_FRAMES` | Até 20 frames do traceback. | Não existem: pânico não traz traceback utilizável; o alerta sai com `traceback` vazio. |
+| `redact_exception` de `server_error_alert` | Troca o texto de erro de banco (`DBAPIError`) antes de ler a mensagem. | Não existe: o handler só vê `AppError` (mensagem pública) e pânico. |
+| `AlertNotifier(window_seconds<0)` | `ValueError`. | `window_seconds: u64`: não compila; `0` dá `AlertConfigError` com a mensagem do Python. |
+| `AlertNotifier.dispatch` fora de loop | `RuntimeError`. | `Err(TryCurrentError)` fora de um runtime tokio. |
+| `make_sentry_before_send` | Genérico em `Mapping`; `tuple`, `set`, `bytes` mantêm o tipo. | Sobre `serde_json::Value`; `SentryBeforeSend::redact` faz a ida e volta por JSON de qualquer tipo `serde` (o `Event` do crate `sentry`) e devolve `Err` em vez de evento sem redação. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -535,3 +542,45 @@ lugar de um model de usuário. `make_role_dependency` /
 ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
 com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `PermissionChecker::check` no handler.
+
+## D23 — Alertas e Sentry: canais sobre traits, `on_server_error` no handler, sem o crate `sentry` (2026-12-05)
+
+**Decisão:** o pacote `alerts` vira o módulo `alerts`, sempre compilado
+(como `throttle` e `authz`), com a parte que lê uma requisição atrás da
+feature `api`. `AdminMailer` e `AlertChannel` são traits de objeto
+(`Arc<dyn _>`, métodos devolvendo `BoxFuture`), e `AlertRecipientsProvider`
+é um `Arc<dyn Fn() -> BoxFuture<Result<Vec<String>, BoxError>>>`, o
+`Callable` do Python. O `AlertNotifier` conta no `ThrottleBackend` que o
+crate já tem. O `register_exception_handlers` ganha o
+`on_server_error`, que recebe um `ServerError` com o que sobrevive à
+requisição. `make_sentry_before_send` vive no `core` e trabalha sobre
+`serde_json::Value`, **sem depender do crate `sentry`**.
+
+**Por quê:**
+
+- O canal de e-mail do Python só conhece o protocolo `AdminMailer`; o SMTP é
+  do `EmailUtils`, que é outra fatia. Com o trait, o canal e o notifier
+  entram inteiros agora, e o `EmailUtils` em Rust só precisa implementar um
+  método.
+- O Python não tem canal HTTP (webhook, Slack, Telegram): `channels.py` só
+  traz o e-mail. Não há payload HTTP para portar; quem quiser um implementa
+  `AlertChannel`.
+- `on_server_error` é o ponto onde o alerta se liga ao app. Sem ele,
+  `make_server_error_alert` não teria onde entrar. `Request` e `Exception`
+  não sobrevivem ao handler em axum (o corpo foi consumido, o pânico é um
+  `Box<dyn Any>`), então o callback recebe um `ServerError` já reduzido, e
+  roda num `tokio::spawn`, o `BackgroundTask` do Starlette.
+- `sentry_sdk` não é importado pelo `core/sentry.py`: o callback só lê o
+  formato do evento. O crate `sentry` é um SDK de verdade, mas a parte que
+  usaríamos é a assinatura do `before_send`, e ele traz transporte HTTP,
+  TLS e um *upper bound* de versão que todo consumidor herdaria. O que o
+  Python configura é só o `before_send`: ambiente, *sample rate* e
+  transporte ficam com o serviço, que chama `sentry::init` como quiser.
+  `SentryBeforeSend::redact` cobre o `Event` tipado pela ida e volta em
+  JSON.
+
+**Consequências:** `app_error_alert` espera o `app_errors`;
+`admin_recipients` espera o model de usuário (D20 ainda não tem
+`BaseUserModel`); `frames_of` não existe. O teste de contrato
+(`tests/alerts_contract.rs`) roda os mesmos cenários do notifier nos dois
+SDKs, com relógio roteirizado, e compara **cada chamada** ao backend.
