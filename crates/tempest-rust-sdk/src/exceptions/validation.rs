@@ -19,6 +19,15 @@ impl AppException for OrderByNotAllowedException {
     const CODE: &'static str = "ORDER_BY_NOT_ALLOWED";
     const MESSAGE: &'static str = "Cannot order by this field";
     const FIELD: Option<&'static str> = Some("order_by");
+    const SUMMARY: &'static str =
+        "Raised when ``order_by`` names a column the listing does not sort by.";
+
+    fn details_example() -> Details {
+        let mut details: Details = Details::new();
+        details.insert("order_by".to_owned(), "hashed_password".into());
+        details.insert("allowed".to_owned(), vec!["created_at", "name"].into());
+        details
+    }
 
     fn details(&self) -> Details {
         let mut details: Details = Details::new();
@@ -52,7 +61,9 @@ impl axum::response::IntoResponse for OrderByNotAllowedException {
     parent = ValidationException,
     code = "PAGE_SIZE_TOO_LARGE",
     message = "Page size is above the allowed maximum",
-    field = "page_size"
+    field = "page_size",
+    summary = "Raised when a repository is asked for a page above its ceiling.",
+    details_example = r#"{"page_size": 500, "max_page_size": 100}"#
 )]
 pub struct PageSizeTooLargeException {
     /// The requested page size.
@@ -67,7 +78,9 @@ pub struct PageSizeTooLargeException {
     parent = ValidationException,
     code = "UNKNOWN_FILTER_KEY",
     message = "Unknown filter field",
-    field = "filters"
+    field = "filters",
+    summary = "Raised when a ``filters`` key names no column or no operator.",
+    details_example = r#"{"filter": "usr_id"}"#
 )]
 pub struct UnknownFilterKeyException {
     /// The unknown filter key, sent as `details.filter`.
@@ -93,7 +106,9 @@ pub const VALUE_RENDER_CAP: usize = 64;
     parent = ValidationException,
     code = "INVALID_FILTER_VALUE",
     message = "Invalid filter value",
-    field = "filters"
+    field = "filters",
+    summary = "Raised when a ``filters`` value cannot express its operator.",
+    details_example = r#"{"filter": "created_at__between", "value": "[1]"}"#
 )]
 pub struct InvalidFilterValueException {
     /// The rejected key, suffix included, sent as `details.filter`.

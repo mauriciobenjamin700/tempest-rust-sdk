@@ -65,6 +65,11 @@ pub fn derive_schema(input: TokenStream) -> TokenStream {
 /// - `parent = SomeException`: inherit `status`, `message`, `field` and
 ///   `message_key` from another `AppException`, like a Python base class.
 /// - `field = "..."`, `message_key = "..."`: optional.
+/// - `summary = "..."`: the one-line summary of the OpenAPI example.
+///   Defaults to the first line of the struct's doc comment, as Python
+///   reads the docstring.
+/// - `details_example = r#"{...}"#`: a representative `details`, as a JSON
+///   object checked at compile time. Inherited from `parent` when absent.
 ///
 /// Every named field becomes a `details` entry, in declaration order, keyed
 /// by the field name. Per field, `#[app_exception(rename = "key")]` changes
@@ -90,6 +95,8 @@ struct ClassArgs {
     field: Option<LitStr>,
     message_key: Option<LitStr>,
     parent: Option<Path>,
+    summary: Option<LitStr>,
+    details_example: Option<LitStr>,
 }
 
 /// The per-field arguments of `#[app_exception(...)]`.
@@ -125,9 +132,24 @@ fn parse_class_args(input: &DeriveInput) -> syn::Result<ClassArgs> {
                 args.message_key = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("parent") {
                 args.parent = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("summary") {
+                args.summary = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("details_example") {
+                let literal: LitStr = meta.value()?.parse()?;
+                if !matches!(
+                    serde_json::from_str::<serde_json::Value>(&literal.value()),
+                    Ok(serde_json::Value::Object(_))
+                ) {
+                    return Err(syn::Error::new_spanned(
+                        &literal,
+                        "details_example must be a JSON object",
+                    ));
+                }
+                args.details_example = Some(literal);
             } else {
                 return Err(meta.error(
-                    "unknown key: expected code, status, message, field, message_key or parent",
+                    "unknown key: expected code, status, message, field, message_key, parent, \
+                     summary or details_example",
                 ));
             }
             Ok(())
@@ -179,6 +201,29 @@ fn is_option(ty: &Type) -> bool {
     })
 }
 
+/// The first non-blank line of the doc comment, trimmed: Python's
+/// `__doc__.strip().splitlines()[0].strip()`. Empty without a doc.
+fn first_doc_line(attrs: &[syn::Attribute]) -> String {
+    attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("doc"))
+        .filter_map(|attr| match &attr.meta {
+            syn::Meta::NameValue(syn::MetaNameValue {
+                value:
+                    syn::Expr::Lit(syn::ExprLit {
+                        lit: syn::Lit::Str(text),
+                        ..
+                    }),
+                ..
+            }) => Some(text.value()),
+            _ => None,
+        })
+        .flat_map(|text| text.lines().map(str::to_owned).collect::<Vec<String>>())
+        .map(|line| line.trim().to_owned())
+        .find(|line| !line.is_empty())
+        .unwrap_or_default()
+}
+
 /// The resolved class-level constants of the derive.
 struct ClassConsts {
     code: LitStr,
@@ -186,6 +231,8 @@ struct ClassConsts {
     message: TokenStream2,
     field: TokenStream2,
     message_key: TokenStream2,
+    summary: String,
+    details_example: TokenStream2,
 }
 
 /// Resolve each constant from the attribute, else from `parent`.
@@ -196,6 +243,7 @@ struct ClassConsts {
 /// `message` is missing without a `parent`.
 fn resolve_consts(
     args: &ClassArgs,
+    input_attrs: &[syn::Attribute],
     name: &syn::Ident,
     root: &TokenStream2,
 ) -> syn::Result<ClassConsts> {
@@ -238,12 +286,26 @@ fn resolve_consts(
             (None, None) => quote!(::core::option::Option::None),
         }
     };
+    let details_example: TokenStream2 = match (&args.details_example, &args.parent) {
+        (Some(json), _) => quote! {
+            #root::__private::serde_json::from_str(#json).unwrap_or_default()
+        },
+        (None, Some(parent)) => {
+            quote!(<#parent as #root::exceptions::AppException>::details_example())
+        }
+        (None, None) => quote!(#root::exceptions::Details::new()),
+    };
     Ok(ClassConsts {
         code,
         status,
         message,
         field: optional_const(&args.field, quote!(FIELD)),
         message_key: optional_const(&args.message_key, quote!(MESSAGE_KEY)),
+        summary: args
+            .summary
+            .as_ref()
+            .map_or_else(|| first_doc_line(input_attrs), LitStr::value),
+        details_example,
     })
 }
 
@@ -316,7 +378,9 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
         message,
         field,
         message_key,
-    } = resolve_consts(&args, name, &root)?;
+        summary,
+        details_example,
+    } = resolve_consts(&args, &input.attrs, name, &root)?;
     let (detail_entries, param_entries) = field_entries(input, &root)?;
 
     Ok(quote! {
@@ -326,6 +390,11 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
             const MESSAGE: &'static str = #message;
             const FIELD: ::core::option::Option<&'static str> = #field;
             const MESSAGE_KEY: ::core::option::Option<&'static str> = #message_key;
+            const SUMMARY: &'static str = #summary;
+
+            fn details_example() -> #root::exceptions::Details {
+                #details_example
+            }
 
             fn details(&self) -> #root::exceptions::Details {
                 #[allow(unused_mut)]

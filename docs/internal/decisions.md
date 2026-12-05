@@ -190,6 +190,10 @@ Rust e mostra o do Python.
 | cursor inválido em `cursor_paginate` | `ValueError`, sem handler: **500** ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)). | `422 VALIDATION_ERROR`, mensagem `"Invalid cursor"`, `field` `cursor`. |
 | `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum serve o `HEAD` (RFC 9110); o `405` de outro método traz `Allow: GET,HEAD`. O teste de contrato fixa a troca. |
 | locale de erro | O resolver lê `request.state` depois do handler, inclusive `state.user.locale`. | O resolver roda antes do handler: só vê o que um layer de fora pôs na requisição (`RequestLocale`). O usuário logado entra com o `auth` (0.2). |
+| ordem dos exemplos de erro no OpenAPI | Ordem da declaração no `@raises`. | Alfabética pelo código: o `Content.examples` do `utoipa` é `BTreeMap`. Mesmo conteúdo. |
+| `ErrorResponseSchema.field` no OpenAPI | `anyOf` com `"title": "Field"`. | Sem o `title`: o `AnyOf` do `utoipa` não tem o campo. |
+| catálogo no `@raises` | `raises(..., catalog=, locale=)`. | `Raises<...>` é um tipo e não leva valor: exemplo traduzido sai de `error_responses` com `ErrorResponsesOptions`. |
+| `/docs` | Swagger UI do FastAPI. | O mesmo HTML, byte a byte (`docs_router`). Sem `utoipa-scalar`: ele era só um template de HTML, e a paridade pede o Swagger. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`

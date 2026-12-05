@@ -13,10 +13,11 @@ pagination, search, writes and transactions) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the
 first part of `api` (error envelopes for every failure, localized
 `detail`, `ValidJson`/`ValidQuery` with FastAPI's 422, `RequestIdMiddleware`,
-`make_health_router` and `run_server`) behind the `api` feature, and
-`#[derive(Schema)]`, which coerces and rejects input as Pydantic does. The
-release
-order is in
+`make_health_router` and `run_server`) behind the `api` feature, the
+error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
+`/docs` and `/redoc` as FastAPI serves them) behind the `openapi` feature,
+and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
+The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
 

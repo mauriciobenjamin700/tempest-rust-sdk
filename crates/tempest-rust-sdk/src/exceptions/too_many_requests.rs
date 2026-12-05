@@ -24,6 +24,7 @@ impl AppException for TooManyRequestsException {
     const STATUS_CODE: u16 = 429;
     const CODE: &'static str = "TOO_MANY_REQUESTS";
     const MESSAGE: &'static str = "Too many requests";
+    const SUMMARY: &'static str = "Raised when a client exceeds a rate limit or attempt budget.";
 
     fn message(&self) -> String {
         self.message

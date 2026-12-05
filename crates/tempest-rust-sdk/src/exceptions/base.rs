@@ -42,6 +42,17 @@ pub trait AppException: std::error::Error + Send + Sync + 'static {
     /// Catalog key used to localize `detail`. `None` falls back to
     /// [`CODE`](Self::CODE) when the message is resolved.
     const MESSAGE_KEY: Option<&'static str> = None;
+    /// One-line summary of the OpenAPI example. The derive takes the first
+    /// line of the doc comment; empty falls back to the type name, as
+    /// Python falls back to the class name without a docstring.
+    const SUMMARY: &'static str = "";
+
+    /// A representative `details`, shown in the OpenAPI example. Python's
+    /// `details_example` class attribute.
+    #[must_use]
+    fn details_example() -> Details {
+        Details::new()
+    }
 
     /// The message of this instance. Defaults to [`MESSAGE`](Self::MESSAGE).
     fn message(&self) -> String {
