@@ -1590,5 +1590,70 @@
         "E2"
       ]
     }
+  ],
+  "service": [
+    {
+      "step": "get_by_id",
+      "result": "{\"id\":\"00000000-0000-4000-8000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T10:00:00Z\",\"updated_at\":\"2024-01-01T10:00:00Z\",\"sku\":\"A1\",\"name\":\"Notebook Pro\",\"category\":\"eletronicos\",\"price\":5000,\"rating\":4.5,\"released_on\":\"2023-11-20\"}"
+    },
+    {
+      "step": "get_missing",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ProductModel not found",
+        "details": {}
+      }
+    },
+    {
+      "step": "list",
+      "result": [
+        "{\"id\":\"00000000-0000-4000-8000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T10:00:00Z\",\"updated_at\":\"2024-01-01T10:00:00Z\",\"sku\":\"A1\",\"name\":\"Notebook Pro\",\"category\":\"eletronicos\",\"price\":5000,\"rating\":4.5,\"released_on\":\"2023-11-20\"}",
+        "{\"id\":\"00000000-0000-4000-8000-000000000002\",\"is_active\":true,\"created_at\":\"2024-01-02T23:30:00Z\",\"updated_at\":\"2024-01-02T23:30:00Z\",\"sku\":\"A2\",\"name\":\"notebook air\",\"category\":\"eletronicos\",\"price\":4000,\"rating\":null,\"released_on\":\"2024-03-01\"}"
+      ]
+    },
+    {
+      "step": "paginate",
+      "result": "{\"items\":[{\"id\":\"00000000-0000-4000-8000-000000000003\",\"is_active\":false,\"created_at\":\"2024-01-02T00:00:00Z\",\"updated_at\":\"2024-01-02T00:00:00Z\",\"sku\":\"B1\",\"name\":\"Caneta 50%_off\",\"category\":\"papelaria\",\"price\":5,\"rating\":3.0,\"released_on\":null},{\"id\":\"00000000-0000-4000-8000-000000000004\",\"is_active\":true,\"created_at\":\"2024-01-03T12:00:00Z\",\"updated_at\":\"2024-01-03T12:00:00Z\",\"sku\":\"B2\",\"name\":\"Caderno\\\\pautado\",\"category\":null,\"price\":null,\"rating\":4.0,\"released_on\":\"2024-03-01\"}],\"total\":5,\"page\":2,\"page_size\":2,\"pages\":3}"
+    },
+    {
+      "step": "count",
+      "result": 4
+    },
+    {
+      "step": "update",
+      "result": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "is_active": true,
+        "created_at": "2024-01-01T10:00:00Z",
+        "sku": "A1",
+        "name": "Notebook Max",
+        "category": "eletronicos",
+        "price": 5000,
+        "rating": 4.5,
+        "released_on": "2023-11-20"
+      }
+    },
+    {
+      "step": "update_missing",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ProductModel not found",
+        "details": {}
+      }
+    },
+    {
+      "step": "delete",
+      "result": 4
+    },
+    {
+      "step": "service_get_or_none",
+      "result": null
+    },
+    {
+      "step": "service_exists",
+      "result": true
+    }
   ]
 }

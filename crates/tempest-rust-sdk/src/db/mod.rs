@@ -10,7 +10,7 @@ pub mod model;
 pub mod q;
 pub mod repository;
 pub mod search;
-mod values;
+pub(crate) mod values;
 
 pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,

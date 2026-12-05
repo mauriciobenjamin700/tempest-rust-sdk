@@ -545,6 +545,7 @@ async def _record_db_async() -> dict[str, Any]:
     ]
     await manager.disconnect()
     writes = await _write_scenario(ProductModel, seed)
+    service = await _service_scenario(ProductModel, seed)
     return {
         "python_sdk_version": version("tempest-fastapi-sdk"),
         "rows": PRODUCT_ROWS,
@@ -552,6 +553,7 @@ async def _record_db_async() -> dict[str, Any]:
         "q": trees,
         "repository": repository_cases,
         "writes": writes,
+        "service": service,
     }
 
 
@@ -764,6 +766,108 @@ async def _write_scenario(model: Any, seed: Any) -> list[dict[str, Any]]:
         ("delete_many", delete_many),
         ("delete_many_unknown", delete_many_unknown),
         ("remaining", remaining),
+    ]:
+        await step(name, action)
+    await manager.disconnect()
+    return steps
+
+
+async def _service_scenario(model: Any, seed: Any) -> list[dict[str, Any]]:
+    """Run ``BaseService`` and ``BaseController`` over a repository whose
+    ``map_to_response`` builds a response schema; record the JSON."""
+    from tempest_fastapi_sdk import (
+        AsyncDatabaseManager,
+        BaseController,
+        BasePaginationSchema,
+        BaseRepository,
+        BaseResponseSchema,
+        BaseSchema,
+        BaseService,
+    )
+
+    class ProductResponseSchema(BaseResponseSchema):
+        sku: str
+        name: str
+        category: str | None = None
+        price: int | None = None
+        rating: float | None = None
+        released_on: datetime.date | None = None
+
+    class ProductUpdateSchema(BaseSchema):
+        name: str | None = None
+        price: int | None = None
+        category: str | None = None
+
+    class ProductRepository(BaseRepository[Any, ProductResponseSchema]):
+        def map_to_response(self, instance: Any) -> ProductResponseSchema:
+            return ProductResponseSchema.model_validate(instance, from_attributes=True)
+
+    manager = AsyncDatabaseManager("sqlite+aiosqlite:///:memory:")
+    await manager.connect()
+    async with manager.engine.begin() as connection:
+        await connection.run_sync(model.__table__.create)
+    await seed(manager)
+    steps: list[dict[str, Any]] = []
+
+    async def step(name: str, action: Any) -> None:
+        async with manager.get_session_context() as session:
+            controller = BaseController(BaseService(ProductRepository(session, model=model)))
+            try:
+                result = await action(controller)
+            except AppException as error:
+                steps.append({"step": name, **_error(error)})
+                return
+            steps.append({"step": name, "result": result})
+
+    first = uuid.UUID("00000000-0000-4000-8000-000000000001")
+    missing = uuid.UUID("00000000-0000-4000-8000-0000000000ff")
+
+    async def get_by_id(controller: Any) -> Any:
+        return (await controller.get_by_id(first)).model_dump_json()
+
+    async def get_missing(controller: Any) -> Any:
+        return (await controller.get_by_id(missing)).model_dump_json()
+
+    async def list_ordered(controller: Any) -> Any:
+        rows = await controller.list({"category": "eletronicos"}, order_by=model.sku)
+        return [row.model_dump_json() for row in rows]
+
+    async def paginate(controller: Any) -> Any:
+        page = await controller.paginate({}, order_by="sku", page=2, page_size=2)
+        return BasePaginationSchema[ProductResponseSchema](**page).model_dump_json()
+
+    async def count(controller: Any) -> Any:
+        return await controller.count({"is_active": True})
+
+    async def update(controller: Any) -> Any:
+        updated = await controller.update(first, ProductUpdateSchema(name="Notebook Max", price=None))
+        return updated.model_dump(mode="json", exclude={"updated_at"})
+
+    async def update_missing(controller: Any) -> Any:
+        return (await controller.update(missing, ProductUpdateSchema(name="x"))).model_dump(mode="json")
+
+    async def delete(controller: Any) -> Any:
+        await controller.delete(first)
+        return await controller.count()
+
+    async def service_get_or_none(controller: Any) -> Any:
+        found = await controller.service.get_or_none({"sku": "ZZ"})
+        return None if found is None else found.model_dump_json()
+
+    async def service_exists(controller: Any) -> Any:
+        return await controller.service.exists({"sku": "B1"})
+
+    for name, action in [
+        ("get_by_id", get_by_id),
+        ("get_missing", get_missing),
+        ("list", list_ordered),
+        ("paginate", paginate),
+        ("count", count),
+        ("update", update),
+        ("update_missing", update_missing),
+        ("delete", delete),
+        ("service_get_or_none", service_get_or_none),
+        ("service_exists", service_exists),
     ]:
         await step(name, action)
     await manager.disconnect()
