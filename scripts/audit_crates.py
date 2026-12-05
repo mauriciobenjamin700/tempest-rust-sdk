@@ -26,6 +26,7 @@ PLANNED_CRATES: list[str] = [
     "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
     "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",
     "speedate", "strum", "utoipa-gen", "fancy-regex", "regex", "hmac", "getrandom",
+    "http-body",
 ]
 
 

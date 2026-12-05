@@ -301,6 +301,32 @@ before the others.
     `expose_checks: false` drops `checks` from the response. The status still
     says whether the service is ready.
 
+## Body size
+
+`BodySizeLimitMiddleware` is the Python one: it cuts a large body before the
+app pays for it. A contract test sends 10 bodies, declared and streamed, to
+both apps and compares status, `content-type` and body.
+
+```rust
+use axum::{Router, routing::post};
+use tempest_rust_sdk::api::BodySizeLimitMiddleware;
+
+let app: Router = Router::new()
+    .route("/api/items", post(|body: String| async move { body }))
+    .route("/uploads/avatar", post(|| async { "stored" }))
+    .layer(BodySizeLimitMiddleware::new(1_048_576).exclude_prefixes(["/uploads"]));
+```
+
+- A `Content-Length` above the cap answers `413` at once, without reading a
+  byte.
+- A chunked body (or one with a lying `Content-Length`) is counted as the app
+  reads it; past the cap, the app's answer becomes the `413`. A handler that
+  never reads the body keeps its answer.
+- The `413` is the SDK envelope:
+  `{"detail":"Request body too large.","code":"REQUEST_BODY_TOO_LARGE","details":{"max_bytes":N}}`.
+- `exclude_prefixes` matches by text prefix: `/uploads` covers
+  `/uploads-legacy` too. `0` disables the cap; do not ship that.
+
 ## CORS
 
 `CorsLayer` is Python's `apply_cors`: the same Starlette `CORSMiddleware`,
@@ -370,6 +396,7 @@ connections and finishes the requests already running.
 | `AccessLogMiddleware`: failure | The exception class name (`"error": "RuntimeError"`). | `"panic"` for a panic; the error type name for an `Err` from the inner service. |
 | `AccessLogMiddleware`: `logger_name` | The logger of the records, which `logging` routes. | The value of the `logger` key. The `tracing` target is fixed (`tempest.access`), and that is what `configure_logging` filters on. |
 | `AccessLogMiddleware`: WebSocket | The `websocket` scope does not go through it. | A request with `Upgrade: websocket` produces no line. |
+| `BodySizeLimitMiddleware`: streamed body over the cap | The handler reading the body gets `ClientDisconnect`, logged as an unhandled exception ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | The body ends in an error and the answer becomes the `413`, with no error log. |
 | `CorsLayer`: invalid regex | `re.compile` error when Starlette builds the stack. | `InvalidOriginRegex` from `CorsLayer::new`. |
 | `CorsLayer`: regex engine | Python's `re`. | `fancy-regex`: look-around and backreferences alike; syntax only one of them has does not compile in the other. |
 | `CorsLayer`: WebSocket | The `websocket` scope does not go through it. | The handshake with `Upgrade: websocket` passes untouched. |
@@ -388,6 +415,7 @@ connections and finishes the requests already running.
 - `ValidJson` and `ValidQuery` give FastAPI's `422`, with every error.
 - With a catalog, `detail` is translated by `?lang=`, `RequestLocale` or
   `Accept-Language`.
+- `BodySizeLimitMiddleware` cuts a large body with a `413`.
 - `CorsLayer` outside everything, with `CORSMiddleware`'s answers.
 - `make_health_router` gives liveness and readiness; `run_server` starts on
   `127.0.0.1:8000`.

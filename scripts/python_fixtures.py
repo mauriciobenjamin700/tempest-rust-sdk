@@ -33,6 +33,8 @@ Writes these files:
   ``python_bearer_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
   and raw body of every request in ``scripts/python_api_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/body_size.json``: what
+  ``BodySizeLimitMiddleware`` answers to declared and streamed bodies.
 - ``crates/tempest-rust-sdk/tests/fixtures/cors.json``: what ``apply_cors``
   answers, per configuration, to simple and preflight requests.
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
@@ -87,6 +89,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_bearer_fixtures import record_bearer
+from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
 from python_input_fixtures import record_input
@@ -932,6 +935,7 @@ def main() -> None:
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
