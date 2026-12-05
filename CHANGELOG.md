@@ -79,6 +79,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   do doc comment e aceita `summary` e `details_example` (JSON conferido na
   compilação). `ErrorResponseSchema` também existe sem a feature, para ler o
   envelope.
+- `testing` (feature `testing`): `make_test_database` com
+  `TestDatabaseOptions` (SQLite em memória privado por chamada, tabelas pelo
+  `SchemaBuilder` do SeaORM em ordem de FK), `ModelFactory` (`build`,
+  `create`, `create_many`, padrões por índice da linha) e `seq`.
 
 ### Diferente do Python
 
@@ -104,6 +108,7 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - No OpenAPI, os exemplos de erro de um status saem em ordem alfabética do
   código (o `utoipa` usa `BTreeMap`), o `field` do `ErrorResponseSchema` não
   tem `title`, e o `Raises` não recebe catálogo (use `error_responses`).
+- `seq` troca só `{n}`; o do Python passa pelo `str.format`.
 
 ### Adicionado (continuação)
 

@@ -16,6 +16,7 @@ first part of `api` (error envelopes for every failure, localized
 `make_health_router` and `run_server`) behind the `api` feature, the
 error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 `/docs` and `/redoc` as FastAPI serves them) behind the `openapi` feature,
+`make_test_database` and `ModelFactory` behind the `testing` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

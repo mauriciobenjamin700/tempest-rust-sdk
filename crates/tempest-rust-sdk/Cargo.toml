@@ -34,6 +34,7 @@ db = ["dep:sea-orm", "dep:tracing"]
 sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 openapi = ["api", "dep:utoipa"]
+testing = ["sqlite"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
