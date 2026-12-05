@@ -23,6 +23,7 @@ error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 `make_test_database` and `ModelFactory` behind the `testing` feature,
 bcrypt hashing, the password policy and `PyJWT`-compatible JWTs behind
 the `auth` feature,
+`CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,
