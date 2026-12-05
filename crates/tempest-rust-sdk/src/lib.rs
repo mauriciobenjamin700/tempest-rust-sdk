@@ -10,8 +10,9 @@
 //! `api` feature, and the OpenAPI documentation under
 //! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
-//! Python `core` package, and so is the attempt throttle
-//! (`tempest_rust_sdk::throttle`). The settings layer lives under
+//! Python `core` package, and so are the attempt throttle
+//! (`tempest_rust_sdk::throttle`) and `tempest_rust_sdk::authz` (the
+//! permission registry), like Python's `authz`. The settings layer lives under
 //! `tempest_rust_sdk::settings`, behind the `settings` feature.
 
 extern crate self as tempest_rust_sdk;
@@ -20,6 +21,7 @@ extern crate self as tempest_rust_sdk;
 pub mod api;
 #[cfg(feature = "auth")]
 pub mod auth;
+pub mod authz;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -140,6 +142,7 @@ mod docs_examples {
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.en.md")]
     struct AuthEnUs;
+
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/idempotency.md")]
     struct IdempotencyPtBr;
@@ -147,6 +150,14 @@ mod docs_examples {
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/idempotency.en.md")]
     struct IdempotencyEnUs;
+
+    #[cfg(all(feature = "auth", feature = "api"))]
+    #[doc = include_str!("../../../docs/authz.md")]
+    struct AuthzPtBr;
+
+    #[cfg(all(feature = "auth", feature = "api"))]
+    #[doc = include_str!("../../../docs/authz.en.md")]
+    struct AuthzEnUs;
 
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]

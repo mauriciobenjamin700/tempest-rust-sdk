@@ -23,7 +23,10 @@ error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 `make_test_database` and `ModelFactory` behind the `testing` feature,
 bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
 `typ`/`amr` token vocabulary behind the `auth` feature, plus the
-`BearerToken`/`MfaToken` extractors with `api` + `auth`,
+`BearerToken`/`MfaToken`, `JwtUser<U>`, `RoleToken`/`PermissionToken`
+extractors and the user guards with `api` + `auth`, the object-level
+`PermissionRegistry` (always compiled) with its `Permitted<U>` route guard,
+the `TokenAuth` shared-secret gate,
 `Db`/`Inject<T>` (controller per request), `BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
 `CsrfMiddleware` with the `CsrfToken` extractor, `HoneypotBanMiddleware`,
 `GracefulShutdownMiddleware`,

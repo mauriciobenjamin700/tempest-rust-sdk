@@ -36,6 +36,7 @@ mod rate_limit;
 mod request_id;
 mod server;
 mod signed_url;
+mod x_token;
 
 pub use access_log::{
     AccessLogMiddleware, AccessLogOptions, AccessLogService, DEFAULT_ACCESS_LOGGER, Redactor,
@@ -95,4 +96,8 @@ pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};
 pub use signed_url::{
     SIGNED_URL_EXPIRES_PARAM, SIGNED_URL_SIGNATURE_PARAM, SignedPath, SignedPathAuth,
     SignedUrlError, VerifyPathError, sign_path, sign_path_at, verify_path, verify_path_at,
+};
+pub use x_token::{
+    EmptySecretError, INVALID_X_TOKEN_MESSAGE, RequireXTokenError, RequireXTokenOptions, TokenAuth,
+    TokenAuthService, TokenOptions, require_x_token,
 };

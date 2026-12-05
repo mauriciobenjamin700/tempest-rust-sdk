@@ -214,6 +214,22 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `core`: `Clock`, `monotonic`, `BoxFuture` e `BoxError`, as formas dos
   backends plugáveis. `sha2` passa a ser dependência da base (era só do
   `auth`); a feature `api` liga `axum/matched-path`.
+- `authz` (sempre compilado): `PermissionRegistry<U>` com `register`,
+  `register_async`, `clear`, `has_perm`, `check_permission`,
+  `from_predicates`, `with_superuser` e `with_permission_resolver`; o trait
+  `AuthUser`; com `api`, `PermissionChecker` + o extractor `Permitted<U>`
+  (`make_permission_checker`) e `user_getter` / `object_getter`.
+- `auth`: os guards `require_authenticated`, `require_active`,
+  `require_admin`, `make_flag_guard` e `make_value_guard` (`GuardOptions`,
+  `GuardException`, `FlagGuard`). Com `api` + `auth`: `JwtUser<U>` e
+  `Option<JwtUser<U>>` (`make_jwt_user_dependency`, configurado por
+  `JwtUserAuth` com um loader genérico, D20), `JwtUser::getter` /
+  `soft_getter`, `RoleToken` / `RoleAuth` (`make_role_dependency`) e
+  `PermissionToken` / `PermissionAuth` (`make_permission_dependency`).
+- `api`: `TokenAuth` (`make_token_dependency`, um `Layer` com
+  `Cache-Control: no-store`) e `require_x_token`. Contrato com 72 casos de
+  padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
+  e 265 requisições contra um app FastAPI real.
 
 ### Diferente do Python
 
@@ -279,6 +295,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   aceita fábrica por requisição; `window_seconds` `NaN` é recusado;
   `key_by_body_field` não aceita `NaN`/`Infinity` no corpo. Relógio injetável
   com `with_clock`. Sem `RedisRateLimitStore` nem `policy=` por enquanto.
+- `authz`: sem `default_registry`, `@permission`, `PermissionMixin` nem
+  `@requires` (D20); `make_flag_guard` / `make_value_guard` recebem uma função
+  em vez do nome do atributo; `make_jwt_user_dependency` sem
+  `session_dependency`.
+- `TokenAuth`: header não-ASCII responde `401` (no Python, `500`); `no-store`
+  entra também quando o handler devolve um `Response` montado à mão.
 
 ### Adicionado (continuação)
 

@@ -46,6 +46,8 @@ mod signed_url;
 mod too_many_requests;
 mod validation;
 
+#[cfg(feature = "api")]
+pub(crate) use base::missing_extension;
 pub use base::{AppError, AppException, Details, MessageParams};
 pub use http::{
     ConflictException, ForbiddenException, MISSING_TOKEN_MESSAGE, MfaRequiredException,
