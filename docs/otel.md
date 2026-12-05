@@ -143,12 +143,11 @@ Com `otlp_endpoint`, os spans saem por OTLP/gRPC em lote. Um endpoint
 (padrão) é texto puro, o comum num collector dentro do cluster. O exportador
 precisa de um runtime Tokio rodando:
 
-```rust,no_run
+```rust
 use axum::Router;
 use tempest_rust_sdk::api::{ServerOptions, TracingOptions, run_server, setup_tracing};
 
-#[tokio::main]
-async fn main() -> std::io::Result<()> {
+async fn serve() -> std::io::Result<()> {
     let mut options: TracingOptions = TracingOptions::new("orders");
     options.otlp_endpoint = Some("http://otel-collector:4317".to_owned());
     options.sample_ratio = 0.1;
