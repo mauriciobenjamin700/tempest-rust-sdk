@@ -472,9 +472,6 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.exemplo.com.br/logi
 
 - `Display` não traz o link `For further information visit ...` que o
   Pydantic acrescenta a cada erro.
-- O `CORS_ORIGIN_REGEX` é compilado pelo crate `regex`, que não tem
-  look-around nem backreference. Um padrão com eles não compila e, como o
-  Python faz com regex inválido, fica para o middleware.
 - JSON com `NaN` ou `Infinity` é recusado: o `serde_json` segue a RFC 8259,
   o `json` do Python aceita.
 - `.env` que não é UTF-8 é um `SettingsError::Source`; no Python é um

@@ -30,6 +30,8 @@ Writes these files:
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
   and raw body of every request in ``scripts/python_api_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/cors.json``: what ``apply_cors``
+  answers, per configuration, to simple and preflight requests.
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
@@ -82,6 +84,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_core_fixtures import record_core
+from python_cors_fixtures import record_cors
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_settings_fixtures import record_settings
@@ -924,6 +927,7 @@ def main() -> None:
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")

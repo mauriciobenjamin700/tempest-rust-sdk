@@ -24,7 +24,6 @@ tracing-subscriber = { version = "0.3.23", default-features = false, features = 
 fancy-regex = { version = "0.21.0", default-features = false, features = ["std", "unicode", "perf"] }
 tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
 tower = { version = "0.5.3", default-features = false, optional = true }
-regex = { version = "1.13.2", optional = true }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
@@ -43,7 +42,7 @@ postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 openapi = ["api", "dep:utoipa"]
 testing = ["sqlite"]
 auth = ["dep:bcrypt", "dep:hmac", "dep:sha2", "dep:getrandom"]
-settings = ["dep:regex"]
+settings = []
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

@@ -1,0 +1,1641 @@
+{
+  "configurations": {
+    "defaults": {},
+    "listed": {
+      "CORS_ORIGINS": [
+        "https://app.example.com"
+      ],
+      "CORS_ALLOW_METHODS": [
+        "GET",
+        "POST"
+      ],
+      "CORS_ALLOW_HEADERS": [
+        "Authorization",
+        "X-Custom"
+      ],
+      "CORS_EXPOSE_HEADERS": [
+        "X-Request-ID",
+        "X-Total"
+      ],
+      "CORS_MAX_AGE": 300
+    },
+    "credentials": {
+      "CORS_ORIGINS": [
+        "https://app.example.com"
+      ],
+      "CORS_ALLOW_CREDENTIALS": true
+    },
+    "wildcard credentials": {
+      "CORS_ALLOW_CREDENTIALS": true,
+      "CORS_EXPOSE_HEADERS": []
+    },
+    "regex": {
+      "CORS_ORIGINS": [],
+      "CORS_ORIGIN_REGEX": "https://(?!evil)[a-z0-9]+\\.preview\\.example\\.com"
+    }
+  },
+  "cases": [
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {}
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com.evil.net"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "DELETE"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "authorization, X-Custom"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "authorization, X-Custom",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "X-Other"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "PURGE",
+          "Access-Control-Request-Headers": "X-Other",
+          "Access-Control-Request-Private-Network": "true"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS method, private-network",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "defaults",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {}
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com.evil.net"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-expose-headers": "X-Request-ID, X-Total",
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "DELETE"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS method",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "authorization, X-Custom"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "X-Other"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS headers",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "PURGE",
+          "Access-Control-Request-Headers": "X-Other",
+          "Access-Control-Request-Private-Network": "true"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin, method, headers, private-network",
+      "headers": {
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, X-Custom",
+        "access-control-max-age": "300",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "listed",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {}
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com.evil.net"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "DELETE"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "authorization, X-Custom"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "authorization, X-Custom",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "X-Other"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "PURGE",
+          "Access-Control-Request-Headers": "X-Other",
+          "Access-Control-Request-Private-Network": "true"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin, method, private-network",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {}
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://evil.example.org",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://evil.example.org",
+        "access-control-allow-credentials": "true",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://pr1.preview.example.com",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://evil.preview.example.com",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com.evil.net"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://pr1.preview.example.com.evil.net",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://evil.example.org",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "DELETE"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "authorization, X-Custom"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "authorization, X-Custom",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "X-Other"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "PURGE",
+          "Access-Control-Request-Headers": "X-Other",
+          "Access-Control-Request-Private-Network": "true"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS method, private-network",
+      "headers": {
+        "access-control-allow-origin": "https://evil.example.org",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://pr1.preview.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "wildcard credentials",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {}
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/vary",
+        "headers": {
+          "Origin": "https://evil.example.org"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Accept-Encoding, Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-allow-origin": "https://pr1.preview.example.com",
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.preview.example.com"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "GET",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com.evil.net"
+        }
+      },
+      "status": 200,
+      "body": "ok",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "access-control-expose-headers": "X-Request-ID",
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "DELETE"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "authorization, X-Custom"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "authorization, X-Custom",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "X-Other"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://evil.example.org",
+          "Access-Control-Request-Method": "PURGE",
+          "Access-Control-Request-Headers": "X-Other",
+          "Access-Control-Request-Private-Network": "true"
+        }
+      },
+      "status": 400,
+      "body": "Disallowed CORS origin, method, private-network",
+      "headers": {
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-allow-headers": "X-Other",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Origin": "https://pr1.preview.example.com",
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 200,
+      "body": "OK",
+      "headers": {
+        "access-control-allow-origin": "https://pr1.preview.example.com",
+        "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+        "access-control-max-age": "600",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "configuration": "regex",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/items",
+        "headers": {
+          "Access-Control-Request-Method": "GET"
+        }
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}",
+      "headers": {
+        "vary": "Origin",
+        "content-type": "application/json"
+      }
+    }
+  ]
+}

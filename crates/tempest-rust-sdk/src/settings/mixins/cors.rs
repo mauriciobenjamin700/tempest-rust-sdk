@@ -1,6 +1,6 @@
 //! `CorsSettings`: the CORS middleware configuration.
 
-use regex::Regex;
+use fancy_regex::Regex;
 
 use crate::settings::Settings;
 
@@ -61,14 +61,15 @@ impl CorsSettings {
     ///
     /// A regex that does not compile is left to the middleware, which
     /// refuses it, as the Python check leaves it to Starlette. The regex
-    /// is compiled by the `regex` crate, which has no look-around and no
-    /// backreference: a pattern using them does not compile here, though
-    /// Python's `re` accepts it.
+    /// is compiled by `fancy-regex`, the engine of
+    /// [`CorsLayer`](crate::api::CorsLayer), which has look-around and
+    /// backreferences as Python's `re`: a pattern the layer accepts is the
+    /// pattern judged here.
     fn regex_accepts_arbitrary_origins(&self) -> bool {
         Regex::new(&format!(r"\A(?:{})\z", self.cors_origin_regex)).is_ok_and(|pattern| {
             CORS_PROBE_ORIGINS
                 .iter()
-                .any(|origin| pattern.is_match(origin))
+                .any(|origin| pattern.is_match(origin).unwrap_or(false))
         })
     }
 
