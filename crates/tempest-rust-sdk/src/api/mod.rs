@@ -1,5 +1,6 @@
 //! The HTTP layer: error envelopes, request id, access log, client IP, CORS, body size,
-//! idempotency, signed URLs, cookies, health routes and the server, behind the `api`
+//! CSRF, honeypot bans, graceful shutdown, idempotency, signed URLs, cookies, health
+//! routes and the server, behind the `api`
 //! feature.
 //!
 //! The usual stack, innermost first:
@@ -21,10 +22,15 @@ mod body_size;
 mod client_ip;
 mod cookies;
 mod cors;
+mod csrf;
 mod exempt;
 mod extract;
+mod graceful;
 mod handlers;
 mod health;
+mod honeypot;
+#[cfg(feature = "db")]
+mod inject;
 mod idempotency;
 mod locale;
 mod request_id;
@@ -44,7 +50,15 @@ pub use cookies::{
 pub use cors::{
     ALL_METHODS, CorsLayer, CorsOptions, CorsService, InvalidOriginRegex, SAFELISTED_HEADERS,
 };
+pub use csrf::{
+    CSRF_COOKIE_NAME, CSRF_HEADER_NAME, CSRF_TOKEN_BYTES, CSRF_VALIDATION_FAILED, CsrfMiddleware,
+    CsrfService, CsrfToken, CsrfTokenOptions, generate_csrf_token,
+};
 pub use extract::{RequestValidationError, ValidJson, ValidQuery};
+pub use graceful::{
+    GracefulShutdownMiddleware, GracefulShutdownOptions, GracefulShutdownService,
+    SHUTTING_DOWN_BODY,
+};
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
     client_error_code, register_exception_handlers,
@@ -52,6 +66,13 @@ pub use handlers::{
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
 };
+pub use honeypot::{
+    BanStore, BanStoreError, DEFAULT_BAN_SECONDS, DEFAULT_HONEYPOT_PATTERNS,
+    DEFAULT_HONEYPOT_QUERY_PATTERNS, HoneypotBanMiddleware, HoneypotBanService,
+    InvalidHoneypotPattern, MemoryBanStore,
+};
+#[cfg(feature = "db")]
+pub use inject::{Db, FromConnection, Inject};
 pub use idempotency::{
     CachedResponse, DEFAULT_CREDENTIAL_HEADERS, IDEMPOTENCY_HEADER, IdempotencyConfigError,
     IdempotencyMiddleware, IdempotencyOptions, IdempotencyService, IdempotencyStore,

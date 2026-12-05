@@ -14,6 +14,7 @@ use serde_json::{Map, Value};
 
 use crate::db::errors::is_integrity_error;
 use crate::db::filters::{Filters, filters_condition};
+use crate::db::handle::ConnectionHandle;
 use crate::db::model::TempestModel;
 use crate::db::q::Where;
 use crate::db::search::{TokenMatchEnum, like_search_condition};
@@ -256,12 +257,13 @@ impl Default for CursorPaginateOptions {
 ///
 /// Holds a connection: the pool, where each write commits on its own, or
 /// a transaction from [`transaction`](Self::transaction), where the
-/// caller commits. Reads return `Vec` (empty is success); single-record
+/// caller commits. [`new`](Self::new) borrows it; [`owned`](Self::owned)
+/// takes it, for a repository built per request by an extractor. Reads return `Vec` (empty is success); single-record
 /// lookups raise the configured not-found error; a write that breaks a
 /// constraint raises the configured conflict error; any other database
 /// failure is a `500`.
 pub struct BaseRepository<'c, E: TempestModel, C = DatabaseConnection> {
-    connection: &'c C,
+    connection: ConnectionHandle<'c, C>,
     options: RepositoryOptions,
     entity: PhantomData<E>,
 }
@@ -319,7 +321,21 @@ where
     #[must_use]
     pub fn new(connection: &'c C) -> Self {
         Self {
-            connection,
+            connection: ConnectionHandle::Borrowed(connection),
+            options: RepositoryOptions::default(),
+            entity: PhantomData,
+        }
+    }
+
+    /// A repository that owns its connection, with the default options.
+    ///
+    /// `DatabaseConnection` is a pool handle, so this is a cheap clone of
+    /// it. The repository then borrows nothing and can be returned by a
+    /// request extractor (see `api::Inject`).
+    #[must_use]
+    pub fn owned(connection: C) -> Self {
+        Self {
+            connection: ConnectionHandle::Owned(connection),
             options: RepositoryOptions::default(),
             entity: PhantomData,
         }
@@ -334,6 +350,25 @@ where
     /// `max_page_size` is below 1.
     pub fn with_options(
         connection: &'c C,
+        options: RepositoryOptions,
+    ) -> Result<Self, RepositoryConfigError> {
+        Self::checked(ConnectionHandle::Borrowed(connection), options)
+    }
+
+    /// [`with_options`](Self::with_options) on an owned connection.
+    ///
+    /// # Errors
+    ///
+    /// The same [`RepositoryConfigError`].
+    pub fn owned_with_options(
+        connection: C,
+        options: RepositoryOptions,
+    ) -> Result<Self, RepositoryConfigError> {
+        Self::checked(ConnectionHandle::Owned(connection), options)
+    }
+
+    fn checked(
+        connection: ConnectionHandle<'c, C>,
         options: RepositoryOptions,
     ) -> Result<Self, RepositoryConfigError> {
         for (label, list) in [
@@ -371,8 +406,8 @@ where
 
     /// The connection the repository runs on.
     #[must_use]
-    pub fn connection(&self) -> &'c C {
-        self.connection
+    pub const fn connection(&self) -> &C {
+        self.connection.get()
     }
 
     /// The options in effect.
@@ -388,7 +423,7 @@ where
     ///
     /// The driver's error, as a `500`.
     pub async fn transaction(&self) -> Result<DatabaseTransaction, AppError> {
-        Ok(self.connection.begin().await?)
+        Ok(self.connection.get().begin().await?)
     }
 
     /// A savepoint: a nested transaction whose rollback undoes only its
@@ -496,7 +531,7 @@ where
         if options.for_update {
             query = query.lock_exclusive();
         }
-        let mut rows: Vec<E::Model> = query.limit(2).all(self.connection).await?;
+        let mut rows: Vec<E::Model> = query.limit(2).all(self.connection.get()).await?;
         if rows.len() > 1 {
             return Err(DbErr::Custom(format!(
                 "Multiple {} rows were found when one or none was required",
@@ -526,7 +561,7 @@ where
             query = query.lock_exclusive();
         }
         query
-            .one(self.connection)
+            .one(self.connection.get())
             .await?
             .ok_or_else(|| self.not_found())
     }
@@ -539,7 +574,7 @@ where
     pub async fn exists(&self, filters: &Filters, options: WhereOptions) -> Result<bool, AppError> {
         Ok(E::find()
             .filter(Self::condition(filters, options.where_.as_ref())?)
-            .one(self.connection)
+            .one(self.connection.get())
             .await?
             .is_some())
     }
@@ -558,7 +593,7 @@ where
         if let Some(column) = options.order_by {
             query = query.order_by(column, Self::direction(options.ascending));
         }
-        Ok(query.one(self.connection).await?)
+        Ok(query.one(self.connection.get()).await?)
     }
 
     /// Every record matching `filters`. Empty is success.
@@ -575,7 +610,7 @@ where
         if let Some(column) = options.order_by {
             query = query.order_by(column, Self::direction(options.ascending));
         }
-        Ok(query.all(self.connection).await?)
+        Ok(query.all(self.connection.get()).await?)
     }
 
     /// How many records match.
@@ -586,7 +621,7 @@ where
     pub async fn count(&self, filters: &Filters, options: WhereOptions) -> Result<u64, AppError> {
         Ok(E::find()
             .filter(Self::condition(filters, options.where_.as_ref())?)
-            .count(self.connection)
+            .count(self.connection.get())
             .await?)
     }
 
@@ -621,7 +656,7 @@ where
         if let Some(limit) = options.limit {
             query = query.limit(limit);
         }
-        Ok(query.all(self.connection).await?)
+        Ok(query.all(self.connection.get()).await?)
     }
 
     /// One numbered page.
@@ -650,7 +685,7 @@ where
         };
         let total: u64 = E::find()
             .filter(condition.clone())
-            .count(self.connection)
+            .count(self.connection.get())
             .await?;
         let offset: u64 =
             u64::try_from((options.page - 1).saturating_mul(options.page_size)).unwrap_or_default();
@@ -659,7 +694,7 @@ where
             .order_by(column, order)
             .offset(offset)
             .limit(u64::try_from(options.page_size).unwrap_or_default())
-            .all(self.connection)
+            .all(self.connection.get())
             .await?;
         let total: i64 = i64::try_from(total).unwrap_or(i64::MAX);
         let pages: i64 = if options.page_size > 0 {
@@ -735,7 +770,7 @@ where
             .order_by(column, order.clone())
             .order_by(id_column, order)
             .limit(limit + 1)
-            .all(self.connection)
+            .all(self.connection.get())
             .await?;
         let has_more: bool = rows.len() as u64 > limit;
         rows.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
@@ -762,7 +797,7 @@ where
     ///
     /// The create conflict error when a constraint is broken.
     pub async fn add(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
-        model.insert(self.connection).await.map_err(|error| {
+        model.insert(self.connection.get()).await.map_err(|error| {
             Self::write_error(
                 error,
                 "add",
@@ -782,7 +817,7 @@ where
     /// The bulk create conflict error when a constraint is broken; then
     /// nothing is inserted.
     pub async fn add_all(&self, models: Vec<E::ActiveModel>) -> Result<Vec<E::Model>, AppError> {
-        let transaction: DatabaseTransaction = self.connection.begin().await?;
+        let transaction: DatabaseTransaction = self.connection.get().begin().await?;
         let mut stored: Vec<E::Model> = Vec::with_capacity(models.len());
         for model in models {
             match model.insert(&transaction).await {
@@ -809,7 +844,7 @@ where
     /// The not-found error when the row is gone; the update conflict
     /// error when a constraint is broken.
     pub async fn update(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
-        match model.update(self.connection).await {
+        match model.update(self.connection.get()).await {
             Ok(row) => Ok(row),
             Err(DbErr::RecordNotUpdated) => Err(self.not_found()),
             Err(error) => Err(Self::write_error(
@@ -832,7 +867,7 @@ where
     pub async fn delete(&self, id: impl Into<sea_orm::Value> + Send) -> Result<(), AppError> {
         let result = E::delete_many()
             .filter(E::id_column().eq(id))
-            .exec(self.connection)
+            .exec(self.connection.get())
             .await?;
         if result.rows_affected == 0 {
             return Err(self.not_found());
@@ -856,7 +891,7 @@ where
         let condition: Condition = Self::condition(filters, options.where_.as_ref())?;
         Ok(E::delete_many()
             .filter(condition)
-            .exec(self.connection)
+            .exec(self.connection.get())
             .await?
             .rows_affected)
     }

@@ -2,6 +2,10 @@
 
 use std::fmt::Write;
 
+#[cfg(feature = "api")]
+use axum::http::HeaderMap;
+#[cfg(feature = "api")]
+use axum::http::header::COOKIE;
 use serde_json::Value;
 
 /// Whether `character` is whitespace for Python's `str.strip()`.
@@ -170,6 +174,88 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
         Value::Array(items) => !items.is_empty(),
         Value::Object(entries) => !entries.is_empty(),
     }
+}
+
+/// Python's `hmac.compare_digest` on bytes: equality in time that depends
+/// only on the lengths, never on where the first difference is.
+#[cfg(feature = "api")]
+pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let difference: u8 = left
+        .iter()
+        .zip(right)
+        .fold(0, |acc, (a, b)| acc | std::hint::black_box(a ^ b));
+    std::hint::black_box(difference) == 0
+}
+
+/// Header bytes decoded as Latin-1, as the ASGI server hands them over.
+#[cfg(feature = "api")]
+pub(crate) fn latin1(bytes: &[u8]) -> String {
+    bytes.iter().copied().map(char::from).collect()
+}
+
+/// The cookie `name` of a request, as Starlette's `request.cookies`: every `Cookie`
+/// header split on `;`, the last pair with the name wins, and a quoted
+/// value is unquoted as `http.cookies._unquote` does.
+#[cfg(feature = "api")]
+pub(crate) fn request_cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+    let mut found: Option<String> = None;
+    for header in headers.get_all(COOKIE) {
+        for chunk in latin1(header.as_bytes()).split(';') {
+            let (key, value): (&str, &str) = chunk.split_once('=').unwrap_or(("", chunk));
+            let (key, value): (&str, &str) = (strip(key), strip(value));
+            if (!key.is_empty() || !value.is_empty()) && key == name {
+                found = Some(unquote_cookie(value));
+            }
+        }
+    }
+    found
+}
+
+/// Python's `http.cookies._unquote`: a value in double quotes loses them,
+/// `\ooo` (octal, first digit 0-3) becomes that character and `\c` becomes
+/// `c`.
+#[cfg(feature = "api")]
+fn unquote_cookie(value: &str) -> String {
+    let Some(inner) = value
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+    else {
+        return value.to_owned();
+    };
+    let characters: Vec<char> = inner.chars().collect();
+    let mut unquoted: String = String::with_capacity(inner.len());
+    let mut index: usize = 0;
+    while index < characters.len() {
+        let current: char = characters[index];
+        if current != '\\' {
+            unquoted.push(current);
+            index += 1;
+            continue;
+        }
+        let octal: Option<char> = characters
+            .get(index + 1..index + 4)
+            .filter(|digits| {
+                ('0'..='3').contains(&digits[0])
+                    && ('0'..='7').contains(&digits[1])
+                    && ('0'..='7').contains(&digits[2])
+            })
+            .and_then(|digits| u32::from_str_radix(&digits.iter().collect::<String>(), 8).ok())
+            .and_then(char::from_u32);
+        if let Some(decoded) = octal {
+            unquoted.push(decoded);
+            index += 4;
+        } else if let Some(&escaped) = characters.get(index + 1).filter(|next| **next != '\n') {
+            unquoted.push(escaped);
+            index += 2;
+        } else {
+            unquoted.push(current);
+            index += 1;
+        }
+    }
+    unquoted
 }
 
 #[cfg(test)]

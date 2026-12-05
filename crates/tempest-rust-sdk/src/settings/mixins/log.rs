@@ -1,33 +1,9 @@
 //! `LogSettings`: level, format, files and rotation.
 
-use crate::python::{repr_str, strip};
+use crate::python::strip;
 use crate::settings::Settings;
 
-/// Every rotation unit `LOG_ROTATE_WHEN` accepts, compared in upper case.
-///
-/// Ported from `tempest_fastapi_sdk.core.logging.LOG_ROTATE_WHEN_CHOICES`,
-/// the branches of CPython's `TimedRotatingFileHandler`: `W0` is Monday.
-pub const LOG_ROTATE_WHEN_CHOICES: [&str; 12] = [
-    "D", "H", "M", "MIDNIGHT", "S", "W0", "W1", "W2", "W3", "W4", "W5", "W6",
-];
-
-/// Check a time-rotation unit before any handler is built: the Python
-/// `validate_rotate_when`.
-///
-/// # Errors
-///
-/// The Python `ValueError` message, listing the accepted values, when
-/// `when` is not one of [`LOG_ROTATE_WHEN_CHOICES`] in any case.
-pub fn validate_rotate_when(when: &str) -> Result<&str, String> {
-    if LOG_ROTATE_WHEN_CHOICES.contains(&when.to_uppercase().as_str()) {
-        return Ok(when);
-    }
-    Err(format!(
-        "invalid log rotation when={}; expected one of {} (case-insensitive, W0 is Monday)",
-        repr_str(when),
-        LOG_ROTATE_WHEN_CHOICES.join(", ")
-    ))
-}
+pub use crate::core::{LOG_ROTATE_WHEN_CHOICES, validate_rotate_when};
 
 /// Structured logging configuration. Each field reads the variable of the
 /// same name in upper case.

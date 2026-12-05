@@ -84,6 +84,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
 
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.md")]
+    struct TutorialPtBr;
+
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.en.md")]
+    struct TutorialEnUs;
+
     #[doc = include_str!("../../../docs/core.md")]
     struct CorePtBr;
 

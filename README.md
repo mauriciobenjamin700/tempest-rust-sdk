@@ -5,7 +5,7 @@
 
 **Status: building 0.1, not published yet.** Done so far: `core` (JSON
 logging on `tracing` with the Python line byte for byte, per-level files and
-size rotation, secret redaction, the request id in context), `exceptions` (the
+size or time rotation, secret redaction, the request id in context, per-layer timing), `exceptions` (the
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
 PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
 pagination, search, response fields, Pydantic-shaped validation errors) and
@@ -24,7 +24,9 @@ error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
 `typ`/`amr` token vocabulary behind the `auth` feature, plus the
 `BearerToken`/`MfaToken` extractors with `api` + `auth`,
-`BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
+`Db`/`Inject<T>` (controller per request), `BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
+`CsrfMiddleware` with the `CsrfToken` extractor, `HoneypotBanMiddleware`,
+`GracefulShutdownMiddleware`,
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,

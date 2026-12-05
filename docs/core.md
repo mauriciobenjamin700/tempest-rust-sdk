@@ -62,6 +62,7 @@ A saída no stdout:
 | `log_dir` | `Some("logs")` | Onde ficam os arquivos. |
 | `stdout` / `file_output` | `true` / `true` | Os dois desligados é erro: o serviço ficaria cego. |
 | `max_bytes` / `backup_count` | `10_000_000` / `5` | Rotação por tamanho; `max_bytes: 0` desliga. |
+| `rotate_when` / `rotate_interval` | `None` / `1` | Rotação por tempo, no lugar da de tamanho. |
 | `redact` | `None` | Uma `RedactionPolicy` aplicada a todo evento. |
 
 Chamar de novo para o mesmo `logger_name` **substitui** a configuração
@@ -212,6 +213,65 @@ tracing::subscriber::with_default(subscriber, || {
 });
 ```
 
+## Tempo por camada
+
+`Timed` é o `@timed` do Python: mede uma operação de uma camada, soma a
+duração no acumulador da requisição e loga
+`"<camada>.<op> <resultado> <ms>ms"` com os campos `layer`, `op`,
+`duration_ms` (3 casas), `outcome` (`"ok"` ou `"error"`) e, no erro,
+`error` com o nome do tipo do erro. Sucesso abaixo do `threshold_ms` é
+somado mas não logado; erro sempre é.
+
+```rust
+use tempest_rust_sdk::core::{Timed, with_layer_timings};
+
+# tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(async {
+let service: Timed = Timed::new("service").unwrap().threshold_ms(5.0).unwrap();
+let ((), timings) = with_layer_timings(async {
+    let total: Result<u64, std::io::Error> = service.run("count", async { Ok(3) }).await;
+    assert_eq!(total.unwrap(), 3);
+})
+.await;
+assert_eq!(timings[0].0, "service");
+# });
+```
+
+Com `AccessLogOptions { include_layer_timings: true, .. }`, o access log
+liga o acumulador em cada requisição e acrescenta à linha
+`"layers": {"service_ms": 2.5, "repository_ms": 0.375}`. Um teste de
+contrato compara as linhas com as do Python, com o relógio fixo nos dois
+lados.
+
+!!! tip "Campo JSON aninhado"
+    Campo do `tracing` é escalar. Um campo `<chave>_json` com um documento
+    JSON válido sai aninhado em `<chave>`: é assim que o `layers` chega ao
+    JSON. Use o mesmo sufixo para um `extra=` estruturado seu.
+
+## Rotação por tempo
+
+`rotate_when` troca a rotação por tamanho pela de tempo, como o
+`TimedRotatingFileHandler` do Python com `utc=True`: `S`, `M`, `H`, `D`,
+`midnight` ou `W0`–`W6` (`W0` é segunda), em qualquer caixa, a cada
+`rotate_interval` unidades. O arquivo girado leva o início do intervalo no
+nome (`info.log.2026-12-05`) e só os `backup_count` mais novos ficam.
+
+```rust
+use tempest_rust_sdk::core::{LoggingOptions, validate_rotate_when};
+
+let options: LoggingOptions = LoggingOptions {
+    rotate_when: Some("midnight".to_owned()),
+    rotate_interval: 1,
+    ..LoggingOptions::default()
+};
+assert_eq!(options.max_bytes, 10_000_000);
+assert!(validate_rotate_when("w7").is_err());
+```
+
+Valor fora da lista faz o `configure_logging` devolver
+`LoggingConfigError::InvalidRotateWhen` antes de abrir arquivo. Um teste de
+contrato gira os arquivos com o relógio fixo e compara nomes e conteúdo com
+os que o Python deixa no disco, em dez cenários.
+
 ## Diferente do Python
 
 | Onde | Python | Rust |
@@ -221,13 +281,13 @@ tracing::subscriber::with_default(subscriber, || {
 | `set_request_id` / `clear_request_id` | Liga e desliga uma `ContextVar`. | `with_request_id(id, futuro)`: o task-local só existe num escopo. |
 | `\w`, `\s` e `\b` dos padrões | Os do `re` do Python. | Os padrões do SDK escrevem as classes do Python por extenso (letra, número ou `_`; espaço Unicode mais `\x1c`–`\x1f`). Num padrão seu, valem as classes do `fancy-regex`. |
 | Padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste, e o texto inteiro vira `[REDACTED]`. |
+| `@timed` / `instrument_layer` | Decorator de função e de classe (envolve todo método público, inclusive os herdados). | `Timed::run` em volta de cada futuro; Rust não tem decorator de classe. Sem span do OpenTelemetry (chega na 0.5). |
+| `error` do `@timed` | Nome da classe da exceção. | Nome do tipo do `Err`. |
 
 ## O que ainda não veio
 
-- Rotação por tempo (`rotate_when`, `rotate_interval`, `validate_rotate_when`).
 - `trace_id` / `span_id` do OpenTelemetry e a chave `exception` com o
   traceback: chegam com a camada de operação (0.5).
-- `core/timing.py` (`timed`, `instrument_layer`, `layers` no access log).
 - `alerting`, `sentry`, `enums`, `docs_locale` e `typed`.
 
 ## Recapitulando
@@ -238,4 +298,5 @@ tracing::subscriber::with_default(subscriber, || {
   request.
 - `redact: Some(RedactionPolicy::default())` esconde e-mail, token, JWT e
   chave sensível de toda linha.
+- `Timed` mede uma camada; `include_layer_timings` põe o resumo no access log.
 - `RedactionPolicy` também redige um `serde_json::Value` fora do log.

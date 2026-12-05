@@ -124,5 +124,8 @@ módulo for portado:
 | `Depends(make_bearer_token_dependency(jwt, **kw))` | `BearerToken` + `Extension(BearerTokenAuth::new(jwt, BearerTokenOptions { .. }))` |
 | `make_bearer_token_dependency(..., soft=True)` | `Option<BearerToken>` |
 | `Depends(make_mfa_required_dependency(jwt, **kw))` | `MfaToken` + `Extension(MfaRequiredAuth::new(jwt, MfaRequiredOptions { .. }))` |
+| `Depends(db.session_dependency)` / `session_dependency_for(get_db)` | `Db` (estado com `FromRef<_> for DatabaseConnection`) |
+| `Depends(get_<domínio>_controller)` | `Inject<T>` com `T: FromConnection` (D16) |
+| `Depends(make_csrf_token_dependency(**kw))` | `CsrfToken` (devolvido na resposta) + `Extension(CsrfTokenOptions { .. })` opcional (D17) |
 | `Depends(make_signed_path_dependency(secret=, purpose=))` | `SignedPath` + `Extension(SignedPathAuth::new(secret, purpose)?)` |
 | `token_type_allowed(p, a, strict=, legacy_claims=)` | `token_type_allowed(p, a, TokenTypeOptions { strict, legacy_claims })` |
