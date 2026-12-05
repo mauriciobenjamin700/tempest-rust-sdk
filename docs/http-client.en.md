@@ -19,11 +19,10 @@ feature: in Python it needs no extra either.
 The client is cheap to clone: clones share the connection pool and the
 breakers. Build one at startup and keep it in the application state.
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::http_client::{HttpClient, HttpClientOptions, RequestOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let client: HttpClient = HttpClient::new(HttpClientOptions {
     base_url: "https://api.example.com/v1".to_owned(),
     timeout: 5.0,
@@ -53,12 +52,11 @@ ends in `/`, and the relative one loses its leading slash. With base
 
 `RequestOptions` gathers what `httpx` takes as keywords:
 
-```rust,no_run
+```rust
 use serde_json::json;
 use tempest_rust_sdk::http_client::{FilePart, HttpClient, HttpClientOptions, RequestBody, RequestOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let client: HttpClient = HttpClient::new(HttpClientOptions::default())?;
 
 client
@@ -205,11 +203,10 @@ A call counts as failed when it ended without a response, or with a status
 of `retry_statuses` once the attempts ran out. `404` and other `4xx` do not
 count: the host answered. `failure_threshold: 0` turns the breaker off.
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::http_client::{HttpClient, HttpClientError, HttpClientOptions, RequestOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let client: HttpClient = HttpClient::new(HttpClientOptions {
     failure_threshold: 3,
     recovery_seconds: 10.0,
@@ -238,13 +235,12 @@ chunks as they arrive (audio, a download). Opening goes through the same
 retry and breaker; a final status outside `2xx` becomes
 `HttpClientError::Status`, carrying the body of a `4xx`/`5xx`.
 
-```rust,no_run
+```rust
 use serde_json::json;
 use tempest_rust_sdk::http_client::reqwest::Method;
 use tempest_rust_sdk::http_client::{HttpClient, HttpClientOptions, RequestBody, RequestOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let client: HttpClient = HttpClient::new(HttpClientOptions::default())?;
 let mut lines = client
     .stream(
@@ -320,11 +316,10 @@ between the check and the connection (DNS rebinding) never opens a socket. A
 private IP literal is refused before any connection, and a guarded client
 ignores environment proxies.
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::http_client::{EgressGuard, HttpClient, HttpClientError, HttpClientOptions, RequestOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let untrusted: HttpClient = HttpClient::new(HttpClientOptions {
     egress: Some(EgressGuard::default()),
     ..HttpClientOptions::default()

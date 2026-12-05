@@ -144,15 +144,14 @@ The sender serializes the payload as Python's
 the verifier and `POST`s it with the event, delivery id and timestamp
 headers:
 
-```rust,no_run
+```rust
 use serde_json::json;
 use tempest_rust_sdk::webhooks::{
     WebhookSendOptions, WebhookSender, WebhookSenderOptions, WebhookSignatureVerifier,
     WebhookSignatureVerifierOptions,
 };
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# async fn run() -> Result<(), Box<dyn std::error::Error>> {
 let signer = WebhookSignatureVerifier::new("whsec_test_secret", WebhookSignatureVerifierOptions::default())?;
 let sender = WebhookSender::new(WebhookSenderOptions {
     signer: Some(signer),

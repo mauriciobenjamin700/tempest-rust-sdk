@@ -250,8 +250,7 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// Floats use [`repr_float`], Python's `float.__repr__`.
 #[cfg(feature = "cache")]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
-    let (item, key): (&'static str, &'static str) =
-        if compact { (",", ":") } else { (", ", ": ") };
+    let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();
     write_json(
         &mut rendered,
