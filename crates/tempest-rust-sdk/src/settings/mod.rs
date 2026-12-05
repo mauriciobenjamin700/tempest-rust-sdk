@@ -2,10 +2,10 @@
 //!
 //! Port of `tempest_fastapi_sdk.settings`: `BaseAppSettings` and the
 //! mixins `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`,
-//! `CORSSettings` (here [`CorsSettings`]), `LogSettings`, and the
-//! infrastructure ones: `RedisSettings`, `RabbitMQSettings`, `JWTSettings`,
-//! `UploadSettings`, `TokenSettings`, `KafkaSettings`, `TaskIQSettings`,
-//! `SessionSettings` and `WebSocketSettings`. A service
+//! `CORSSettings` (here [`CorsSettings`]), `LogSettings`, `EmailSettings`,
+//! and the infrastructure ones: `RedisSettings`, `RabbitMQSettings`,
+//! `JWTSettings`, `UploadSettings`, `TokenSettings`, `KafkaSettings`,
+//! `TaskIQSettings`, `SessionSettings` and `WebSocketSettings`. A service
 //! composes the fragments it needs into one struct with
 //! `#[derive(Settings)]`, and [`BaseAppSettings::load`] builds it the way
 //! `pydantic-settings` builds the Python class:
@@ -41,9 +41,9 @@ use crate::schemas::input::InputErrors;
 pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
 pub use mixins::{
-    CorsSettings, DatabaseSettings, EnvironmentSettings, JwtSettings, KafkaSaslMechanismEnum,
-    KafkaSecurityProtocolEnum, KafkaSettings, LOG_ROTATE_WHEN_CHOICES, LogSettings,
-    RabbitMqSettings, RedisSettings, SPOOFABLE_IP_HEADERS, ServerSettings,
+    CorsSettings, DatabaseSettings, EmailSettings, EnvironmentSettings, JwtSettings,
+    KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings, LOG_ROTATE_WHEN_CHOICES,
+    LogSettings, RabbitMqSettings, RedisSettings, SPOOFABLE_IP_HEADERS, ServerSettings,
     SessionCookieDeleteKwargs, SessionCookieKwargs, SessionCookieSameSite, SessionSettings,
     TaskIqSettings, TokenSettings, UploadSettings, WebSocketSettings, validate_rotate_when,
 };

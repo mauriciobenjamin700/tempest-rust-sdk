@@ -1,0 +1,3022 @@
+{
+  "uris": [
+    {
+      "issuer": "Tempest",
+      "account_name": "ana@example.com",
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "expected": "otpauth://totp/Tempest:ana%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Tempest"
+    },
+    {
+      "issuer": "My App",
+      "account_name": "ana maria@example.com",
+      "secret": "JBSWY3DPEHPK3PXP",
+      "expected": "otpauth://totp/My%20App:ana%20maria%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=My%20App"
+    },
+    {
+      "issuer": "Café & Co:/?",
+      "account_name": "a/b+c@exämple.com",
+      "secret": "JBSWY3DPEHPK3PXP",
+      "expected": "otpauth://totp/Caf%C3%A9%20%26%20Co%3A/%3F:a/b%2Bc%40ex%C3%A4mple.com?secret=JBSWY3DPEHPK3PXP&issuer=Caf%C3%A9%20%26%20Co%3A%2F%3F"
+    },
+    {
+      "issuer": "",
+      "account_name": "",
+      "secret": "",
+      "expected": "otpauth://totp/Secret?secret="
+    },
+    {
+      "issuer": "x~y_z.-",
+      "account_name": "~_.-",
+      "secret": "AB==",
+      "expected": "otpauth://totp/x~y_z.-:~_.-?secret=AB%3D%3D&issuer=x~y_z.-"
+    }
+  ],
+  "matching": [
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "684735",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "121315",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "428264",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "876629",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "712614",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "823906",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "875300",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "875300",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "875300",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "076808",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "076808",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "076808",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "798909",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "798909",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "798909",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "372834",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "372834",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "372834",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "207064",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "207064",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "207064",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "482507",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "482507",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "482507",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "751301",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "751301",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "751301",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3P",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "268053",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "268053",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "268053",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "647625",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "647625",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "647625",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "967185",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "967185",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "967185",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "628547",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "628547",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "628547",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "057067",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "057067",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "057067",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "504468",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "504468",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "504468",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "839906",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "839906",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "839906",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "485841",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "485841",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "485841",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "155440",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "155440",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "155440",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "681566",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "681566",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "681566",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "193223",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "193223",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "193223",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "490018",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "490018",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "490018",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "704606",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "704606",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "704606",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "924169",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "924169",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "924169",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "329846",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "329846",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "329846",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "958859",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "958859",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "958859",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "170135",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "170135",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "170135",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "017320",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "017320",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "017320",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "208382",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "208382",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "208382",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "373716",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "373716",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "373716",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "000872",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "000872",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "000872",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEH",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPE",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "A",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "746747",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "746747",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "746747",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "285443",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "285443",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "285443",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "",
+      "code": "441989",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "441989",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "",
+      "code": "441989",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "",
+      "code": "455857",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "",
+      "code": "455857",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "",
+      "code": "455857",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "",
+      "code": "423803",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "423803",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "",
+      "code": "423803",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "",
+      "code": "047836",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "047836",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "047836",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "",
+      "code": "715093",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "715093",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "715093",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "087668",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "227893",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333331
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "054243",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333332
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 0,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "192681",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333333
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "973852",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333334
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "510158",
+      "now": 1900000015,
+      "window": 2,
+      "step": 63333335
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 0,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "603835",
+      "now": 1900000015,
+      "window": 2,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX=",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DP=HPK3PXP",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Non-base32 digit found",
+      "error_type": "Error"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PX1",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "string argument should contain only ASCII characters",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXÁ",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 0,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "123456",
+      "now": 1900000015,
+      "window": 2,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "000000",
+      "now": 1900000015,
+      "window": 1,
+      "error": "Incorrect padding",
+      "error_type": "Error"
+    },
+    {
+      "secret": "========",
+      "code": "abc",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": " 700 670 ",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700-670",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "\t700670\n",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": " 700670 ",
+      "now": 1900000015,
+      "window": 1,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "70067",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "7006700",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "12345a",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "١٢٣٤٥٦",
+      "now": 1900000015,
+      "window": 1,
+      "error": "comparing strings with non-ASCII characters is not supported",
+      "error_type": "TypeError"
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "12345²",
+      "now": 1900000015,
+      "window": 1,
+      "error": "comparing strings with non-ASCII characters is not supported",
+      "error_type": "TypeError"
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "+12345",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "1_2345",
+      "now": 1900000015,
+      "window": 1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700670",
+      "now": 1900000015,
+      "window": -1,
+      "step": null
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "700670",
+      "now": 1900000015,
+      "window": 100,
+      "step": 63333333
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "287082",
+      "now": 59,
+      "window": 1,
+      "step": 1
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "287082",
+      "now": 59,
+      "window": 0,
+      "step": 1
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "287082",
+      "now": 10,
+      "window": 1,
+      "error": "input must be positive integer",
+      "error_type": "ValueError"
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "code": "755224",
+      "now": 10,
+      "window": 1,
+      "error": "input must be positive integer",
+      "error_type": "ValueError"
+    }
+  ],
+  "opaque": {
+    "hash": [
+      {
+        "plaintext": "",
+        "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "plaintext": "abc",
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      {
+        "plaintext": "ação",
+        "expected": "0664077f33cc3ebbaa4bbdacac0eb70e740983080f01dce29929e73b7785a7ad"
+      },
+      {
+        "plaintext": "tok_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expected": "7dfd34a12ea6ea1607a30a173cb7541992dd0da871329b9aaf2cadae964dce73"
+      },
+      {
+        "plaintext": "😀",
+        "expected": "f0443a342c5ef54783a111b51ba56c938e474c32324d90c3a60c9c8e3a37e2d9"
+      }
+    ],
+    "verify": [
+      {
+        "plaintext": "",
+        "token_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expected": true
+      },
+      {
+        "plaintext": "",
+        "token_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "expected": false
+      },
+      {
+        "plaintext": "",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": false
+      },
+      {
+        "plaintext": "",
+        "token_hash": "",
+        "expected": false
+      },
+      {
+        "plaintext": "abc",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": true
+      },
+      {
+        "plaintext": "abc",
+        "token_hash": "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD",
+        "expected": false
+      },
+      {
+        "plaintext": "abc",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": true
+      },
+      {
+        "plaintext": "abc",
+        "token_hash": "",
+        "expected": false
+      },
+      {
+        "plaintext": "ação",
+        "token_hash": "0664077f33cc3ebbaa4bbdacac0eb70e740983080f01dce29929e73b7785a7ad",
+        "expected": true
+      },
+      {
+        "plaintext": "ação",
+        "token_hash": "0664077F33CC3EBBAA4BBDACAC0EB70E740983080F01DCE29929E73B7785A7AD",
+        "expected": false
+      },
+      {
+        "plaintext": "ação",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": false
+      },
+      {
+        "plaintext": "ação",
+        "token_hash": "",
+        "expected": false
+      },
+      {
+        "plaintext": "tok_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "token_hash": "7dfd34a12ea6ea1607a30a173cb7541992dd0da871329b9aaf2cadae964dce73",
+        "expected": true
+      },
+      {
+        "plaintext": "tok_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "token_hash": "7DFD34A12EA6EA1607A30A173CB7541992DD0DA871329B9AAF2CADAE964DCE73",
+        "expected": false
+      },
+      {
+        "plaintext": "tok_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": false
+      },
+      {
+        "plaintext": "tok_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "token_hash": "",
+        "expected": false
+      },
+      {
+        "plaintext": "😀",
+        "token_hash": "f0443a342c5ef54783a111b51ba56c938e474c32324d90c3a60c9c8e3a37e2d9",
+        "expected": true
+      },
+      {
+        "plaintext": "😀",
+        "token_hash": "F0443A342C5EF54783A111B51BA56C938E474C32324D90C3A60C9C8E3A37E2D9",
+        "expected": false
+      },
+      {
+        "plaintext": "😀",
+        "token_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": false
+      },
+      {
+        "plaintext": "😀",
+        "token_hash": "",
+        "expected": false
+      }
+    ]
+  }
+}

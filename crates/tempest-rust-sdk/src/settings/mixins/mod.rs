@@ -7,6 +7,7 @@
 
 mod cors;
 mod database;
+mod email;
 mod environment;
 mod jwt;
 mod kafka;
@@ -22,6 +23,7 @@ mod websocket;
 
 pub use cors::CorsSettings;
 pub use database::DatabaseSettings;
+pub use email::EmailSettings;
 pub use environment::EnvironmentSettings;
 pub use jwt::JwtSettings;
 pub use kafka::{KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings};
