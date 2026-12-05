@@ -19,6 +19,8 @@ mod alerting;
 mod backend;
 mod context;
 mod logging;
+#[cfg(feature = "otel")]
+mod otel;
 mod redaction;
 mod sentry;
 pub(crate) mod timing;

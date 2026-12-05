@@ -26,6 +26,7 @@ features:
 	cargo check -p tempest-rust-sdk --features email
 	cargo check -p tempest-rust-sdk --features settings,email
 	cargo check -p tempest-rust-sdk --features settings,api
+	cargo check -p tempest-rust-sdk --features otel
 
 test:
 	cargo test --workspace --all-features

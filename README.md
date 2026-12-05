@@ -32,6 +32,9 @@ the `TokenAuth` shared-secret gate,
 `GracefulShutdownMiddleware`,
 `RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
 the `AttemptThrottle` login/OTP throttle,
+OpenTelemetry tracing behind the `otel` feature (`setup_tracing`, the
+FastAPI instrumentation's request span, `Timed` spans and `trace_id`/`span_id`
+in the JSON log),
 critical-failure alerts (`AlertNotifier`, the e-mail channel over an
 `AdminMailer` trait, `on_server_error`) and the Sentry `before_send` that
 redacts by value,

@@ -71,6 +71,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
   e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
   ``AlertSettings`` (see ``python_alerts_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/otel.json``: ``setup_tracing``
+  (resource, sampler, OTLP target), the request and ``@timed`` spans with an
+  in-memory exporter and the ids ``JSONFormatter`` writes (see
+  ``python_otel_fixtures.py``; recorded in a child process).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings_integ.json``: builds,
   production rules and ``*_kwargs()`` of the integration fragments, VAPID
   subjects and private storage endpoints of
@@ -130,6 +134,7 @@ from python_idempotency_fixtures import record_cookies, record_idempotency, reco
 from python_email_fixtures import record_email
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
+from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
@@ -447,6 +452,7 @@ def main() -> None:
         ("settings_auth.json", record_settings_auth),
         ("settings_integ.json", record_settings_integ),
         ("alerts.json", record_alerts),
+        ("otel.json", record_otel),
         ("db.json", record_db),
     ]
     for name, record in recorders:
