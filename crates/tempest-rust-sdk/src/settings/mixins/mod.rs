@@ -5,6 +5,7 @@
 //! as a base class. Names, defaults, constraints, validators and the
 //! production rules are the Python ones.
 
+mod auth;
 mod cors;
 mod database;
 mod email;
@@ -12,6 +13,7 @@ mod environment;
 mod jwt;
 mod kafka;
 mod log;
+mod oauth;
 mod rabbitmq;
 mod redis;
 mod server;
@@ -21,6 +23,7 @@ mod token;
 mod upload;
 mod websocket;
 
+pub use auth::{AuthLocale, AuthSettings, CookieSameSite, TokenDelivery, WebAuthnRequirement};
 pub use cors::CorsSettings;
 pub use database::DatabaseSettings;
 pub use email::EmailSettings;
@@ -28,6 +31,9 @@ pub use environment::EnvironmentSettings;
 pub use jwt::JwtSettings;
 pub use kafka::{KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings};
 pub use log::{LOG_ROTATE_WHEN_CHOICES, LogSettings, validate_rotate_when};
+pub use oauth::{
+    DEFAULT_OAUTH_PREFIX, GitHubOAuthKwargs, GoogleOAuthKwargs, OAuthRedirectOptions, OAuthSettings,
+};
 pub use rabbitmq::RabbitMqSettings;
 pub use redis::RedisSettings;
 pub use server::{SPOOFABLE_IP_HEADERS, ServerSettings};

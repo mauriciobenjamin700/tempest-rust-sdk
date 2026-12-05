@@ -50,6 +50,7 @@ fn parse_field(field: &syn::Field) -> syn::Result<SettingsFieldArgs> {
 #[derive(Default)]
 struct ContainerArgs {
     production_violations: Option<Expr>,
+    production_violations_with_disabled: Option<Expr>,
     disabled_integrations: Option<Expr>,
     deprecated_env_aliases: Option<Expr>,
     deprecated_env_converters: Option<Expr>,
@@ -66,6 +67,8 @@ fn parse_container(input: &DeriveInput) -> syn::Result<ContainerArgs> {
         attribute.parse_nested_meta(|meta| {
             let slot: &mut Option<Expr> = if meta.path.is_ident("production_violations") {
                 &mut args.production_violations
+            } else if meta.path.is_ident("production_violations_with_disabled") {
+                &mut args.production_violations_with_disabled
             } else if meta.path.is_ident("disabled_integrations") {
                 &mut args.disabled_integrations
             } else if meta.path.is_ident("deprecated_env_aliases") {
@@ -76,9 +79,9 @@ fn parse_container(input: &DeriveInput) -> syn::Result<ContainerArgs> {
                 &mut args.model_validator
             } else {
                 return Err(meta.error(
-                    "expected `production_violations`, `disabled_integrations`, \
-                     `deprecated_env_aliases`, `deprecated_env_converters` or \
-                     `model_validator`",
+                    "expected `production_violations`, `production_violations_with_disabled`, \
+                     `disabled_integrations`, `deprecated_env_aliases`, \
+                     `deprecated_env_converters` or `model_validator`",
                 ));
             };
             *slot = Some(meta.value()?.parse()?);
@@ -128,7 +131,10 @@ impl Pieces {
         self.converters
             .push(quote!(#settings::deprecated_env_converters(converters);));
         self.violations.push(quote! {
-            violations.extend(#root::BaseAppSettings::production_violations(&self.#ident));
+            violations.extend(#root::BaseAppSettings::production_violations_within(
+                &self.#ident,
+                disabled,
+            ));
         });
         self.integrations.push(quote! {
             integrations.extend(#root::BaseAppSettings::disabled_integrations(&self.#ident));
@@ -207,6 +213,10 @@ impl Pieces {
         if let Some(hook) = &container.production_violations {
             self.violations
                 .push(quote!(violations = (#hook)(self, violations);));
+        }
+        if let Some(hook) = &container.production_violations_with_disabled {
+            self.violations
+                .push(quote!(violations = (#hook)(self, violations, disabled);));
         }
         if let Some(hook) = &container.disabled_integrations {
             self.integrations
@@ -320,7 +330,10 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
                 found
             }
 
-            fn production_violations(&self) -> ::std::vec::Vec<::std::string::String> {
+            fn production_violations_within(
+                &self,
+                disabled: &[::std::string::String],
+            ) -> ::std::vec::Vec<::std::string::String> {
                 let mut violations: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
                 #(#violations)*
                 violations

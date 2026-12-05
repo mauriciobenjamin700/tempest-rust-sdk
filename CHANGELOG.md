@@ -145,6 +145,22 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `settings`: fragmentos `AuthSettings` (os 73 campos `AUTH_*` dos fluxos de
+  signup, ativação, reset, troca de e-mail, páginas, MFA, WebAuthn, OAuth e
+  cookies, com os validadores e as mensagens do Python) e `OAuthSettings`
+  (`oauth_redirect_uri`, `google_kwargs`, `github_kwargs` com
+  `OAuthRedirectOptions`, `GoogleOAuthKwargs`, `GitHubOAuthKwargs`). Valores
+  fechados `AuthLocale`, `TokenDelivery`, `WebAuthnRequirement` e
+  `CookieSameSite` (com `api`, `api::SameSite::from`). O guard de produção
+  recusa `AUTH_AUTO_ACTIVATE`, `AUTH_RETURN_TOKEN_IN_RESPONSE` e link de
+  e-mail sem `https` ou com host local/reservado, e pula os links quando a
+  struct desligou a integração `email`. Teste de contrato compara 94 builds,
+  10 listas de violação, 89 links e 7 callbacks com o Python.
+- `#[settings(production_violations_with_disabled = ...)]` e
+  `BaseAppSettings::production_violations_within` (D25): a regra de produção
+  de um fragmento recebe as integrações que a struct de fora desligou, como o
+  mixin do Python lê o atributo do irmão. `production_violations()` virou
+  método provido do trait.
 - `core::Timed`, `with_layer_timings`, `record_layer_timing` e
   `get_layer_timings`: o `core.timing` do Python, e `include_layer_timings`
   no `AccessLogMiddleware` (chave `layers`). Contrato com 7 chamadas e as
@@ -325,6 +341,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   recusa `JWT_ALGORITHM` que não seja HMAC. Sem `redis_kwargs()`,
   `upload_kwargs()`, `kafka_kwargs()` nem `kafka_ssl_context()` até o
   cliente de cada um chegar.
+- `AuthSettings`: template de link que o `urlsplit` não lê (`https://[::1`)
+  entra na lista do guard como host inalcançável; no Python o `ValueError`
+  aborta o guard com só essa mensagem. Sem a checagem NFKC do `urlsplit` para
+  netloc não ASCII. Sair de produção pela integração `email` depende de
+  `"email"` em `disabled_integrations()`, não do atributo `EMAIL_ENABLED`.
 - Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
   `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
   `422` antes da dependência); função de chave é síncrona; o `store` não

@@ -243,6 +243,9 @@ Rust e mostra o do Python.
 | anexo por caminho | `EmailAttachment(path=Path(...))`. | Sempre bytes; `EmailAttachment::from_path` lê o arquivo. |
 | `set[str]` de settings no `model_dump` | Ordem do `set`, que depende do hash de string (sal por processo): `UPLOAD_ALLOWED_EXTENSIONS` muda de ordem entre execuções. | `BTreeSet<String>`: ordem alfabética. A fixture grava o dump do Python ordenado, a única forma determinística. |
 | `JWTSettings.jwt_kwargs()` com `JWT_ALGORITHM` fora de HMAC | Monta o `JWTUtils` com qualquer algoritmo do `PyJWT`. | `jwt_options()` devolve `UnsupportedAlgorithmError`; o build aceita qualquer texto, como o Python. Segue a linha "algoritmos de JWT" acima. |
+| link de e-mail que o `urlsplit` não lê (`AuthSettings`) | `https://[::1`, `https://[zz]/`, `https://[1.2.3.4]/`: o `ValueError` sai de dentro do `production_violations` e o build de produção falha só com ele (`Value error, Invalid IPv6 URL`), escondendo as outras violações; fora do guard, `production_violations()` levanta. | O hook não levanta: o template entra na lista como `e-mailed link points at a local or reserved host`, junto com as outras. `tests/settings_auth_contract.rs` fixa os 11 templates. |
+| netloc não ASCII no link de e-mail | O `urlsplit` normaliza com NFKC e levanta quando surge `/?#@:` (`https://ac℀me.io/`). | Sem a checagem (seria depender de `unicode-normalization` para um caso de borda): o host é julgado como está escrito. |
+| `EMAIL_ENABLED` e os links do `AuthSettings` | `getattr(self, "EMAIL_ENABLED", True) is False`. | `"email"` em `disabled_integrations()` da struct de fora (D25), que é o que o `EmailSettings` declara quando desligado. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -623,3 +626,33 @@ casos e o validador próprio de uma struct.
   `SetCookieOptions` com `api`). `redis_kwargs()`, `upload_kwargs()`,
   `kafka_kwargs()` e `kafka_ssl_context()` esperam o cliente Redis, o upload
   e o broker Kafka; os campos já estão no fragmento.
+
+## D25 — Regra de produção que depende de fragmento irmão (2026-12-05)
+
+**Decisão:** o trait `BaseAppSettings` ganha
+`production_violations_within(&self, disabled: &[String])`, gerado pelo
+derive, e `production_violations()` vira método provido que o chama com
+`self.disabled_integrations()`. O fragmento embutido recebe a lista da struct
+de **fora** e a repassa aos que embute. Um hook novo no struct,
+`#[settings(production_violations_with_disabled = path)]`, é
+`fn(&Self, Vec<String>, &[String]) -> Vec<String>`; o
+`production_violations = path` de dois argumentos continua igual.
+
+**Por quê:** o `AuthSettings.production_violations` do Python lê
+`getattr(self, "EMAIL_ENABLED", True)`. Lá `self` é a classe composta, então
+o mixin enxerga o campo do `EmailSettings` irmão; na D14 um fragmento só vê a
+si mesmo. A lista de `disabled_integrations()` é o contrato público que o
+Python já define para "integração desligada" (`"email"`, `"storage"`, ...),
+então o fragmento pergunta por ela em vez de conhecer o tipo do irmão. O
+hook antigo não mudou de assinatura, para não quebrar os fragmentos que outras
+fatias escrevem em paralelo.
+
+**Consequências:**
+
+- `AuthSettings` sozinho (ou numa struct sem `EmailSettings`) aplica a regra
+  dos links, como o Python sem o atributo.
+- Struct de serviço que acrescenta `"email"` no próprio
+  `disabled_integrations` também desliga a regra; no Python só o atributo
+  `EMAIL_ENABLED` desliga (linha na tabela D11).
+- A lista é calculada uma vez por chamada, na struct de fora.
+
