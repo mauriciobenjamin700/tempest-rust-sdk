@@ -53,12 +53,23 @@ repository igual ao do Python:
 - **testing** (`tests`): banco SQLite em memória por teste e `ModelFactory`.
 - **docs**: site bilíngue com o tutorial "primeiro serviço".
 
+**Estado em 05/12/2026** (`[Unreleased]` do `CHANGELOG.md`): tudo acima
+entrou, com teste de contrato contra fixture gravada do Python, menos o
+tutorial "primeiro serviço". Mudou no caminho: o OpenAPI usa `Raises<...>` +
+`error_responses` sobre o `utoipa` e serve o Swagger UI/ReDoc do FastAPI byte
+a byte, sem Scalar; CORS é o `CorsLayer` próprio (port do `CORSMiddleware`).
+
 ## 0.2.0 — Auth e segurança HTTP
 
 `auth`: JWT, hash de senha, signup/ativação/reset e MFA TOTP. `authz`.
 Extractors `JwtUser`, `require_role` e `require_permission`. Rate limit em
 memória e no Redis, body size, CSRF, idempotência, honeypot, graceful
 shutdown, cookies e URL assinada.
+
+**Adiantado em 05/12/2026:** hash bcrypt, política e geração de senha,
+`JwtUtils` (HS256/384/512, tokens byte a byte do `PyJWT`), `token_types`,
+os extractors `BearerToken`/`MfaToken` (D15) e o `BodySizeLimitMiddleware`.
+Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
 
