@@ -233,6 +233,9 @@ Rust e mostra o do Python.
 | `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
 | `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
 | `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
+| `LINKEDIN_API_VERSION` com dígito não ASCII | `\d` e `int()` aceitam qualquer dígito Unicode: `２０２５０５` carrega e vai no header `LinkedIn-Version`, que só leva ASCII. | Só dígitos ASCII; o resto é `must be in YYYYMM format`. `tests/settings_integ_contract.rs` fixa os dois. |
+| `MinIOSettings` | Classe filha de `StorageSettings` que emite `DeprecationWarning` ao ser composta ou instanciada, com os atributos `MINIO_*` de leitura. | `MinioSettings` é um `type` com `#[deprecated]`: aviso de compilação, sem atributos `MINIO_*` (leia `storage_*`). As variáveis `MINIO_*` continuam valendo nos dois. |
+| `*_kwargs()` das integrações | `TypedDict` para espalhar no construtor; `ValueError` quando falta o modelo. | Struct com os mesmos nomes de chave (`NotRequired` é `Option` omitido no JSON); o erro é `HostedGenAiError` com a mesma mensagem. `StorageKwargs` e afins existem antes do cliente. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -330,10 +333,11 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
 - O `production_violations` cooperativo (`super()` e depois `append`) é uma
   função `fn(&Self, Vec<String>) -> Vec<String>` declarada no atributo:
   recebe a lista dos fragmentos e pode acrescentar ou filtrar.
-- O guard de `EnvironmentSettings` roda no fim do build, no struct de cima,
-  porque um fragmento não enxerga os irmãos (no Python, `self` é a classe
-  composta). O campo marcado `#[settings(environment)]` liga o guard e a
-  regra de `ENV=test` sem `.env`.
+- O guard de `EnvironmentSettings` olha o struct de cima, porque um
+  fragmento não enxerga os irmãos (no Python, `self` é a classe composta). O
+  campo marcado `#[settings(environment)]` liga o guard e a regra de
+  `ENV=test` sem `.env`. **Revisto na D26:** o guard roda na posição do
+  `EnvironmentSettings` na cadeia de validadores de modelo, não no fim.
 - As fontes são injetáveis (`SettingsSources`): no Rust 2024
   `std::env::set_var` é `unsafe` e o crate proíbe `unsafe`, então teste
   nenhum mexe no ambiente do processo. `load()` lê o processo e `./.env`.
@@ -535,3 +539,36 @@ lugar de um model de usuário. `make_role_dependency` /
 ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
 com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `PermissionChecker::check` no handler.
+
+## D26 — Settings: validadores de modelo em cadeia, na ordem do Python (2026-12-05)
+
+**Decisão:** o `model_validator(mode="after")` do Python vira
+`#[settings(model_validator = path)]`, uma `fn(&Self) -> Result<(), String>`.
+O derive gera `BaseAppSettings::check_model`, que roda os validadores na ordem
+do Python: cada fragmento na ordem de declaração (o inverso da lista de
+bases), o guard de produção na posição do campo `#[settings(environment)]`, e
+o validador da própria struct depois dos fragmentos. O primeiro `Err` para a
+cadeia e vira um `value_error` com `loc` vazio, como a primeira exceção no
+Python. Junto, dois argumentos de campo: `before = path` (o
+`field_validator(mode="before")`, `fn(&Value) -> Value`) e `allow_inf_nan =
+false` (o `finite_number`).
+
+**Por quê:** a ordem é observável. Medido no Python 0.385.0: com
+`class A(EnvironmentSettings, WebPushSettings, HostBridgeSettings, ...)` em
+produção e os três errados, sai o erro do host bridge; com as bases na ordem
+inversa, sai o do guard. O Pydantic junta os validadores pelo MRO ao
+contrário, a mesma ordem em que coleta os campos, e para no primeiro.
+Deixar o guard no fim (D14) daria a mensagem errada sempre que um fragmento
+com validador de modelo fosse declarado depois do `EnvironmentSettings`.
+
+**Consequências:**
+
+- Sem validador de modelo nos fragmentos da 0.1, nada muda: o guard era o
+  único elo e continua sendo o último quando o `EnvironmentSettings` é o
+  último campo.
+- O guard recebe, por closure, as violações do struct de cima; o fragmento
+  que declara o ambiente não precisa enxergar os irmãos.
+- `SecretStr` (o `pydantic.SecretStr`) mora em `settings`: `Debug`,
+  `Display` e `Serialize` mascaram, `get_secret_value()` revela. Outra fatia
+  que precise de segredo (JWT, Redis) usa o mesmo tipo.
+

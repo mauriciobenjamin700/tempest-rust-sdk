@@ -27,6 +27,10 @@ impl SettingsField for Map<String, Value> {
     const ENV_DECODE: EnvDecode = EnvDecode::Json;
 }
 
+impl<T: FromInput> SettingsField for indexmap::IndexMap<String, T> {
+    const ENV_DECODE: EnvDecode = EnvDecode::Json;
+}
+
 impl<T: SettingsField> SettingsField for Option<T> {
     const ENV_DECODE: EnvDecode = match T::ENV_DECODE {
         EnvDecode::Raw => EnvDecode::Raw,
@@ -36,7 +40,7 @@ impl<T: SettingsField> SettingsField for Option<T> {
 
 /// Parse a Python `Literal[...]`: the exact string, no strip, no case
 /// folding, or Pydantic's `literal_error` listing every choice.
-fn literal<T: Copy>(
+pub(crate) fn literal<T: Copy>(
     input: &Value,
     choices: &[(&str, T)],
     loc: &[Loc],

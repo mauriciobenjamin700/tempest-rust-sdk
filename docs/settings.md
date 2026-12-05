@@ -9,11 +9,16 @@ tempest-rust-sdk = { version = "0.1", features = ["settings"] }
 
 É o porte do `BaseAppSettings` do `tempest-fastapi-sdk` e dos fragmentos
 `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`, `CORSSettings`
-(aqui `CorsSettings`) e `LogSettings`. O comportamento é o do
+(aqui `CorsSettings`) e `LogSettings`, mais a configuração das integrações
+(push, storage, IA, pagamentos, host bridge, scraping, LinkedIn, zap-api,
+Google). O comportamento é o do
 `pydantic-settings` que o Python usa: o mesmo nome de variável, a mesma
 prioridade entre ambiente e `.env`, a mesma conversão de tipo e os mesmos
 erros. Um teste de contrato compara 92 builds, 26 arquivos `.env` e 10
-listas de violação de produção com fixtures gravadas do Python.
+listas de violação de produção com fixtures gravadas do Python; outro
+compara 80 builds das integrações, com os `*_kwargs()` de cada uma
+(`cargo test --features settings --test settings_contract --test
+settings_integ_contract`).
 
 ## Primeiro settings
 
@@ -238,6 +243,113 @@ Com a feature `db`, `DatabaseSettings::database_options()` devolve as
 `DatabaseOptions` do `AsyncDatabaseManager` (o `database_kwargs()` do
 Python).
 
+## As integrações
+
+Cada integração do Python tem o seu fragmento. Aqui entra **só a
+configuração**: ler, validar, recusar valor de desenvolvimento em produção e
+montar as opções do cliente (`*_kwargs()`). O cliente de cada integração
+chega depois, na fase dele.
+
+| Fragmento (Python) | Variáveis |
+| --- | --- |
+| `WebPushSettings` | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `WEBPUSH_DEFAULT_TTL_SECONDS` |
+| `FirebaseSettings` | `FIREBASE_ENABLED`, `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS_PATH`, `FIREBASE_CREDENTIALS_JSON` |
+| `PushSettings` | os dois acima, com `web_enabled()`, `mobile_enabled()` e `enabled()` |
+| `StorageSettings` (e o nome velho `MinioSettings`) | `STORAGE_*`; os oito que eram `MINIO_*` ainda leem o nome velho |
+| `GenAiSettings` (`GenAISettings`) | `GENAI_CACHE_DIR`, `GENAI_OFFLINE`, `GENAI_HF_TOKEN` |
+| `HostedGenAiSettings` (`HostedGenAISettings`) | `GENAI_PROVIDER`, `GENAI_API_KEY`, `GENAI_BASE_URL` e `<PROVEDOR>_API_KEY`/`_BASE_URL`/`_MODEL` de Anthropic, OpenAI, DeepSeek e Google |
+| `OpenPixSettings` | `OPENPIX_APP_ID`, `OPENPIX_ENVIRONMENT` (`sandbox`) |
+| `MercadoPagoSettings` | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `MERCADOPAGO_BASE_URL` |
+| `RevenueCatSettings` | `REVENUECAT_ENABLED`, `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_WEBHOOK_SIGNING_SECRET`, `REVENUECAT_API_KEY` |
+| `HostBridgeSettings` | `HOST_ALLOWED_BASE_PATHS` (`[]` nega tudo), `HOST_*_BINARY`, `HOST_COMMAND_TIMEOUT`, `HOST_MAX_FILE_READ_BYTES`, `HOST_BRIDGE_URL`, `HOST_BRIDGE_TOKEN` |
+| `ApifySettings`, `LinkedInSettings`, `ZapSettings`, `GoogleDriveSettings`, `GooglePlacesSettings`, `GmapsScraperSettings` | `APIFY_*`, `LINKEDIN_*`, `ZAP_*`, `GOOGLE_DRIVE_*`, `GOOGLE_PLACES_*`, `GMAPS_SCRAPER_*` |
+
+Os defaults são os do Python; o rustdoc de cada campo traz o seu.
+
+```rust
+use tempest_rust_sdk::settings::{
+    BaseAppSettings, EnvironmentSettings, HostedGenAiSettings, HostedProvider, Settings,
+    SettingsSources, StorageSettings,
+};
+
+#[derive(Debug, Settings)]
+struct AppSettings {
+    #[settings(flatten)]
+    storage: StorageSettings,
+    #[settings(flatten)]
+    genai: HostedGenAiSettings,
+    #[settings(flatten)]
+    environment: EnvironmentSettings,
+}
+
+let settings: AppSettings = AppSettings::load_from(SettingsSources::new().with_envs([
+    ("ENV", "development"),
+    ("MINIO_ENDPOINT", "minio:9000"),
+    ("GENAI_PROVIDER", " openai "),
+    ("OPENAI_API_KEY", "sk-test"),
+]))
+.unwrap();
+assert_eq!(settings.storage.storage_kwargs().endpoint, "minio:9000");
+assert_eq!(settings.genai.genai_provider, Some(HostedProvider::Openai));
+let options = settings.genai.hosted_kwargs("gpt-5", None).unwrap();
+assert_eq!(options.api_key, "sk-test");
+assert!(settings.genai.hosted_kwargs("claude-haiku-5-5", None).is_err());
+```
+
+### Kill-switch
+
+As integrações com `<NOME>_ENABLED` (`FIREBASE`, `STORAGE`, `REVENUECAT`,
+`APIFY`, `LINKEDIN`, `ZAP`, `GOOGLE_PLACES`, `GMAPS_SCRAPER`) desligadas não
+passam pelo guard de produção e aparecem em `disabled_integrations()`, na
+ordem dos fragmentos. O `GMAPS_SCRAPER_ENABLED` é `false` por padrão: o
+scraper é um sidecar opcional.
+
+### Segredos
+
+`HOST_BRIDGE_TOKEN` e o `secret_key` de cada `STORAGE_BUCKET_CREDENTIALS` são
+`SecretStr`, como no Python: `Debug`, `Display` e o `model_dump()` imprimem
+`**********` (ou nada, se vazio). O valor sai com `get_secret_value()`. Os
+outros segredos (`VAPID_PRIVATE_KEY`, as chaves de API) são `String` no
+Python e continuam `String` aqui.
+
+```rust
+use tempest_rust_sdk::settings::{BaseAppSettings, HostBridgeSettings, SettingsSources};
+
+let settings: HostBridgeSettings = HostBridgeSettings::load_from(
+    SettingsSources::new()
+        .with_env("HOST_BRIDGE_URL", "http://host.docker.internal:8765")
+        .with_env("HOST_BRIDGE_TOKEN", "s3cr3t"),
+)
+.unwrap();
+assert!(!format!("{settings:?}").contains("s3cr3t"));
+assert_eq!(settings.remote_hostbridge_kwargs().token, "s3cr3t");
+```
+
+### Validadores de modelo
+
+Duas regras olham mais de um campo e recusam o build fora de produção também:
+`VAPID_SUBJECT` precisa ser `mailto:<email>` ou `https://<host>` quando há
+`VAPID_PRIVATE_KEY` (a regra do `py_vapid`, em `check_vapid_subject`), e
+`HOST_BRIDGE_URL` precisa de `HOST_BRIDGE_TOKEN`. São o
+`model_validator(mode="after")` do Python, e rodam na ordem dele: cada
+fragmento na ordem de declaração, o guard de produção na posição do
+`EnvironmentSettings`, e o validador da própria struct
+(`#[settings(model_validator = Self::check)]`, uma
+`fn(&Self) -> Result<(), String>`) por último. O primeiro que recusa para a
+cadeia, num `value_error` sem `loc`.
+
+```rust
+use tempest_rust_sdk::settings::{BaseAppSettings, SettingsError, SettingsSources, WebPushSettings};
+
+let error: SettingsError = WebPushSettings::load_from(
+    SettingsSources::new()
+        .with_env("VAPID_PRIVATE_KEY", "key")
+        .with_env("VAPID_SUBJECT", "admin@example.com"),
+)
+.unwrap_err();
+assert!(error.to_string().contains("got a bare e-mail; prefix it with 'mailto:'"));
+```
+
 ## Produção
 
 Com `ENV=production`, o build recusa **todo** valor de desenvolvimento que
@@ -277,6 +389,11 @@ struct lista:
 | `ServerSettings` | `SERVER_DEBUG` ou `SERVER_RELOAD` ligado |
 | `DatabaseSettings` | `DATABASE_URL` SQLite |
 | `CorsSettings` | `"*"` em `CORS_ORIGINS`; com `CORS_ALLOW_CREDENTIALS=true`, também `"*"`, a origem `"null"` ou um `CORS_ORIGIN_REGEX` que aceita origem qualquer |
+| `StorageSettings` | a credencial `minioadmin` (também por bucket) e HTTP puro, salvo bucket privado atrás de endpoint público HTTPS; com `STORAGE_BACKEND=local`, o segredo de desenvolvimento, URL pública sem `https` e diretório relativo |
+| `HostedGenAiSettings` | `GENAI_PROVIDER` sem chave nenhuma |
+| `MercadoPagoSettings` | `MERCADOPAGO_BASE_URL` que não é o host do Mercado Pago |
+| `RevenueCatSettings` | os dois segredos de webhook vazios |
+| `ApifySettings`, `LinkedInSettings`, `ZapSettings`, `GooglePlacesSettings`, `GmapsScraperSettings` | ligadas sem a credencial ou a URL |
 
 A mensagem nomeia o campo e o motivo, nunca o valor.
 
@@ -351,6 +468,10 @@ assert_eq!(
 ```
 
 `#[settings(env = "NOME")]` troca o nome da variável de um campo.
+`#[settings(before = Self::f)]` roda uma `fn(&Value) -> Value` no valor cru
+antes da conversão (o `field_validator(mode="before")`), e
+`allow_inf_nan = false` recusa `inf` e `nan` num `f64` com o
+`finite_number` do Pydantic.
 
 ## Variáveis renomeadas
 
@@ -478,6 +599,18 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.exemplo.com.br/logi
   `UnicodeDecodeError` fora do `SettingsError`.
 - Inteiro é `i64`: `SERVER_PORT` não é `u16`, para que `65536` responda o
   `less_than_equal` do Python.
+- `LINKEDIN_API_VERSION` só aceita dígitos ASCII. O Python aceita qualquer
+  dígito Unicode (`２０２５０５`), que depois não cabe no header.
+- `MinioSettings` é um `type` com `#[deprecated]`: o aviso sai na
+  compilação, não no boot, e os atributos `MINIO_*` de leitura não existem
+  (leia `storage_*`). As variáveis `MINIO_*` continuam valendo.
+- Os `*_kwargs()` devolvem structs (`StorageKwargs`, `HttpClientKwargs`...)
+  com os nomes de chave do Python; o `ValueError` de `openai_kwargs`,
+  `openai_speech_kwargs`, `gemini_kwargs` e `hosted_kwargs` é um
+  `HostedGenAiError` com a mesma mensagem.
+- O `firebase_enabled` do Python é campo (`FIREBASE_ENABLED`) e propriedade;
+  aqui o campo é `firebase_enabled` e a propriedade, o método
+  `firebase_enabled()`.
 
 ## Recapitulando
 
@@ -490,3 +623,5 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.exemplo.com.br/logi
   `.env`.
 - Variável renomeada se declara na struct, com aviso, conflito e modo
   estrito.
+- Cada integração tem o seu fragmento, com guard de produção, kill-switch e
+  `*_kwargs()`; segredo é `SecretStr`.

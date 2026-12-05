@@ -232,9 +232,9 @@ fn declared<T: BaseAppSettings>() -> (
     )
 }
 
-/// The production guard of `EnvironmentSettings`: one `value_error` at the
-/// root listing every violation, sorted.
-fn production_guard<T: BaseAppSettings>(settings: &T, input: &Value) -> Result<(), SettingsError> {
+/// The production guard of `EnvironmentSettings`: every violation, sorted,
+/// in one message.
+fn production_guard<T: BaseAppSettings>(settings: &T) -> Result<(), String> {
     if settings.environment() != Some(AppEnvironment::Production) {
         return Ok(());
     }
@@ -243,10 +243,18 @@ fn production_guard<T: BaseAppSettings>(settings: &T, input: &Value) -> Result<(
         return Ok(());
     }
     violations.sort();
-    let message: String = format!(
+    Err(format!(
         "ENV=production refuses development values:\n- {}",
         violations.join("\n- ")
-    );
+    ))
+}
+
+/// The model validators of `T`, the production guard among them: the
+/// first refusal as one `value_error` at the root.
+fn model_validators<T: BaseAppSettings>(settings: &T, input: &Value) -> Result<(), SettingsError> {
+    let Err(message) = settings.check_model(&mut || production_guard(settings)) else {
+        return Ok(());
+    };
     Err(SettingsError::Validation {
         title: T::TITLE,
         errors: vec![ValidationErrorItem {
@@ -352,6 +360,6 @@ fn build_into<T: BaseAppSettings>(
         },
         crate::schemas::ValidateError::App(error) => SettingsError::Source(error.to_string()),
     })?;
-    production_guard(&settings, &input)?;
+    model_validators(&settings, &input)?;
     Ok(settings)
 }

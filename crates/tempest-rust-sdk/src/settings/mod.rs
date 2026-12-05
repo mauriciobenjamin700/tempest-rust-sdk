@@ -23,7 +23,9 @@
 
 mod dotenv;
 mod env_aliases;
+mod kwargs;
 mod mixins;
+mod secret;
 mod sources;
 mod values;
 
@@ -37,10 +39,13 @@ use crate::schemas::input::InputErrors;
 
 pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
-pub use mixins::{
-    CorsSettings, DatabaseSettings, EnvironmentSettings, LOG_ROTATE_WHEN_CHOICES, LogSettings,
-    SPOOFABLE_IP_HEADERS, ServerSettings, validate_rotate_when,
+pub use kwargs::{
+    AnthropicKwargs, DeepSeekKwargs, FirebaseKwargs, GeminiKwargs, HostBridgeKwargs,
+    HostedGenAiKwargs, HttpClientKwargs, LocalStorageKwargs, OpenAiKwargs, OpenAiSpeechKwargs,
+    RemoteHostBridgeKwargs, StorageKwargs, WebPushKwargs,
 };
+pub use mixins::*;
+pub use secret::SecretStr;
 pub use sources::SettingsSources;
 pub use tempest_rust_sdk_macros::Settings;
 pub use values::{
@@ -183,6 +188,21 @@ pub trait BaseAppSettings: Sized {
     /// The integrations a `<NAME>_ENABLED` flag switched off, collected the
     /// same way as [`production_violations`](Self::production_violations).
     fn disabled_integrations(&self) -> Vec<String>;
+
+    /// Run the model validators, Pydantic's `model_validator(mode="after")`,
+    /// in the order Python runs them: each fragment's in declaration order
+    /// (the reverse of the Python base list), the production guard at the
+    /// position of the [`AppEnvironment`] field, and the struct's own
+    /// `model_validator` last. The first refusal stops the chain, as the
+    /// first exception does in Python.
+    ///
+    /// `guard` is the production guard of the struct being built: it sees
+    /// the whole struct, not the fragment that declares the environment.
+    ///
+    /// # Errors
+    ///
+    /// The message of the first validator that refused.
+    fn check_model(&self, guard: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String>;
 
     /// Every field by variable name, fragments included: Pydantic's
     /// `model_dump(mode="json")`.
