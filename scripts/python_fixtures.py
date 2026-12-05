@@ -60,6 +60,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_infra.json``: builds,
+  production violations and mappings of the infrastructure mixins
+  (``scripts/python_settings_infra_fixtures.py``).
 """
 
 import asyncio
@@ -118,6 +121,7 @@ from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_fixtures import record_settings
+from python_settings_infra_fixtures import record_settings_infra
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 
@@ -975,6 +979,9 @@ def main() -> None:
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "settings_infra.json").write_text(
+        json.dumps(record_settings_infra(), ensure_ascii=False, indent=2) + "\n"
+    )
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()

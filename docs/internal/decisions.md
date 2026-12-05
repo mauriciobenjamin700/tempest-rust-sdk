@@ -241,6 +241,8 @@ Rust e mostra o do Python.
 | tipo de anexo adivinhado | `mimetypes` com a tabela embutida **e** o `/etc/mime.types` da máquina. | Só a tabela embutida do CPython 3.13 (`TYPES_MAP`): a resposta não depende da máquina. O contrato grava o Python com a tabela embutida. |
 | `batch_size` / `max_concurrency` zero | `ValueError`. | `NonZeroUsize`: não compila. |
 | anexo por caminho | `EmailAttachment(path=Path(...))`. | Sempre bytes; `EmailAttachment::from_path` lê o arquivo. |
+| `set[str]` de settings no `model_dump` | Ordem do `set`, que depende do hash de string (sal por processo): `UPLOAD_ALLOWED_EXTENSIONS` muda de ordem entre execuções. | `BTreeSet<String>`: ordem alfabética. A fixture grava o dump do Python ordenado, a única forma determinística. |
+| `JWTSettings.jwt_kwargs()` com `JWT_ALGORITHM` fora de HMAC | Monta o `JWTUtils` com qualquer algoritmo do `PyJWT`. | `jwt_options()` devolve `UnsupportedAlgorithmError`; o build aceita qualquer texto, como o Python. Segue a linha "algoritmos de JWT" acima. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -584,3 +586,40 @@ com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 **Consequências:** dependências novas `sha1` e `lettre` (opcionais) e
 `mail-parser` (dev). `lettre` sem default features: `builder`,
 `smtp-transport`, `tokio1-rustls-tls`.
+
+## D24 — Settings: validador de modelo na ordem do Pydantic (2026-12-05)
+
+**Decisão:** `#[settings(model_validator = Self::f)]`, com
+`f: fn(&Self) -> Result<(), String>`, é o `@model_validator(mode="after")`
+do Python. O derive gera `BaseAppSettings::model_validators(&self, guard)`,
+que percorre os campos na ordem de declaração: cada fragmento roda os seus,
+o campo `#[settings(environment)]` roda o guard de produção, e o validador da
+própria struct roda por último. O primeiro `Err` vira um `value_error` na
+raiz, com o input inteiro, como o `ValueError` do Python.
+
+**Por quê:** o `KafkaSettings` recusa no boot combinação que o protocolo
+ignoraria (SASL sem usuário, arquivo TLS sem TLS, chave sem certificado), e
+isso cruza campos; o `validate` de campo não enxerga o vizinho. A ordem foi
+medida: o Pydantic roda primeiro o validador da classe mais base, e só um
+erro sai. Com `class S(EnvironmentSettings, KafkaSettings, ...)` um Kafka
+incoerente em produção responde o erro do Kafka; com
+`class S(KafkaSettings, EnvironmentSettings, ...)` responde o guard. O
+Rust declara os fragmentos na ordem inversa das bases (D14), então rodar na
+ordem de declaração dá a mesma resposta; o teste de contrato fixa os dois
+casos e o validador próprio de uma struct.
+
+**Consequências:**
+
+- O guard de produção deixou de ser um passo fixo depois do build: é o
+  validador do `EnvironmentSettings` e roda onde ele está declarado. Struct
+  sem `EnvironmentSettings` não tem guard, como antes.
+- Os validadores só rodam quando todo campo passou, como no Pydantic: erro
+  de campo em qualquer fragmento esconde o do Kafka.
+- `mode="before"` de modelo não tem par: nenhum mixin do SDK usa. O
+  `field_validator(mode="before")` do `SESSION_COOKIE_SAMESITE` (strip antes
+  do literal) mora no `FromInput` do `SessionCookieSameSite`.
+- Os `*_kwargs()` seguem a D14: viram conversão quando o tipo Rust existe
+  (`JwtSettings::jwt_options()` com `auth`, `SessionCookieKwargs` →
+  `SetCookieOptions` com `api`). `redis_kwargs()`, `upload_kwargs()`,
+  `kafka_kwargs()` e `kafka_ssl_context()` esperam o cliente Redis, o upload
+  e o broker Kafka; os campos já estão no fragmento.
