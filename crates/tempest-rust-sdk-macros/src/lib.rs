@@ -79,9 +79,13 @@ pub fn derive_schema(input: TokenStream) -> TokenStream {
 /// On the struct, `#[settings(...)]` takes `production_violations = path`
 /// and `disabled_integrations = path` (a `fn(&Self, Vec<String>) ->
 /// Vec<String>` receiving the fragments' entries, the `super()` call of
-/// the Python override), `model_validator = path` (a `fn(&Self) ->
-/// Result<(), String>`, Pydantic's `model_validator(mode="after")`, run
-/// after the fragments' own), `deprecated_env_aliases = &[("OLD", "NEW")]` and
+/// the Python override), `production_violations_with_disabled = path` (a
+/// `fn(&Self, Vec<String>, &[String]) -> Vec<String>` that also receives
+/// the integrations the **whole** settings struct switched off, for a rule
+/// that depends on a sibling fragment), `model_validator = path` (a
+/// `fn(&Self) -> Result<(), String>`, Pydantic's
+/// `model_validator(mode="after")`, run after the fragments' own),
+/// `deprecated_env_aliases = &[("OLD", "NEW")]` and
 /// `deprecated_env_converters = &[DeprecatedEnvConverter { .. }]`.
 #[proc_macro_derive(Settings, attributes(settings))]
 pub fn derive_settings(input: TokenStream) -> TokenStream {

@@ -18,6 +18,16 @@ use crate::settings::{AppEnvironment, Settings};
 /// - [`CorsSettings`](super::CorsSettings): `"*"` in `CORS_ORIGINS`, and
 ///   credentials together with `"*"`, `"null"` or a regex that accepts
 ///   arbitrary origins.
+/// - [`JwtSettings`](super::JwtSettings): the placeholder `JWT_SECRET`.
+/// - [`TokenSettings`](super::TokenSettings): an empty `TOKEN_SECRET`.
+/// - [`KafkaSettings`](super::KafkaSettings): `SASL_PLAINTEXT` with
+///   `PLAIN`, or an empty password under SASL.
+/// - [`TaskIqSettings`](super::TaskIqSettings): an empty
+///   `TASKIQ_BROKER_URL`.
+///
+/// The guard is this fragment's model validator: it runs where the
+/// fragment is declared among the others' (see
+/// [`BaseAppSettings::model_validators`](crate::settings::BaseAppSettings::model_validators)).
 ///
 /// `ENV` has no default: a production host that forgot it must not boot
 /// with every development value and the guard off.

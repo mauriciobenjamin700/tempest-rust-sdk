@@ -163,14 +163,31 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `*_kwargs()`), 25 assuntos VAPID e 26 endpoints de storage contra o
   `tempest-fastapi-sdk` 0.385.0; 12 mutações nas regras centrais, todas
   reprovadas.
-- `#[derive(Settings)]`: `model_validator = path` na struct (o
-  `model_validator(mode="after")`, em cadeia na ordem do Python, com o guard
-  de produção na posição do `EnvironmentSettings`, D26); por campo,
-  `before = path` (`field_validator(mode="before")`) e `allow_inf_nan =
-  false` (`finite_number`, também no `#[derive(Schema)]`). `FromInput` e
-  `SettingsField` para `IndexMap<String, T>` (o `dict[str, T]`).
+- `#[derive(Settings)]`, por campo: `before = path`
+  (`field_validator(mode="before")`) e `allow_inf_nan = false`
+  (`finite_number`, também no `#[derive(Schema)]`). `FromInput` e
+  `SettingsField` para `IndexMap<String, T>` (o `dict[str, T]`) e
+  `From<&str>` / `From<String>` para `SecretStr` (D26, emenda à D24). Os
+  `model_validator` das integrações usam o mecanismo da D24, e o contrato
+  delas mede de novo a ordem dele.
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `settings`: fragmentos `AuthSettings` (os 73 campos `AUTH_*` dos fluxos de
+  signup, ativação, reset, troca de e-mail, páginas, MFA, WebAuthn, OAuth e
+  cookies, com os validadores e as mensagens do Python) e `OAuthSettings`
+  (`oauth_redirect_uri`, `google_kwargs`, `github_kwargs` com
+  `OAuthRedirectOptions`, `GoogleOAuthKwargs`, `GitHubOAuthKwargs`). Valores
+  fechados `AuthLocale`, `TokenDelivery`, `WebAuthnRequirement` e
+  `CookieSameSite` (com `api`, `api::SameSite::from`). O guard de produção
+  recusa `AUTH_AUTO_ACTIVATE`, `AUTH_RETURN_TOKEN_IN_RESPONSE` e link de
+  e-mail sem `https` ou com host local/reservado, e pula os links quando a
+  struct desligou a integração `email`. Teste de contrato compara 94 builds,
+  10 listas de violação, 89 links e 7 callbacks com o Python.
+- `#[settings(production_violations_with_disabled = ...)]` e
+  `BaseAppSettings::production_violations_within` (D25): a regra de produção
+  de um fragmento recebe as integrações que a struct de fora desligou, como o
+  mixin do Python lê o atributo do irmão. `production_violations()` virou
+  método provido do trait.
 - `core::Timed`, `with_layer_timings`, `record_layer_timing` e
   `get_layer_timings`: o `core.timing` do Python, e `include_layer_timings`
   no `AccessLogMiddleware` (chave `layers`). Contrato com 7 chamadas e as
@@ -256,6 +273,52 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `Cache-Control: no-store`) e `require_x_token`. Contrato com 72 casos de
   padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
   e 265 requisições contra um app FastAPI real.
+- `auth::TotpHelper` (feature `mfa`, que liga `auth`): `generate_secret`,
+  `provisioning_uri`, `verify` e `matching_step` com relógio injetável. Código
+  e URI iguais aos do `pyotp`, provados por 386 verificações gravadas do
+  Python. Dependência nova: `sha1` (RustCrypto, mesma família do `sha2`).
+- `auth::generate_opaque_token`, `hash_opaque_token`, `verify_opaque_token`:
+  o token opaco de uso único do Python, com o mesmo hash.
+- `email::EmailUtils` (feature `email`, sobre o `lettre`): `send` e
+  `send_many` com `BulkEmailReport` (`5xx` em `permanent`, `4xx` em
+  `transient`), `EmailAttachment` com a validação e o `mimetypes` do Python.
+  Teste de contrato contra um servidor SMTP falso em processo: a conversa
+  SMTP e o MIME normalizado de 30 cenários gravados do Python.
+- `IntegrationDisabledException` (`503 INTEGRATION_DISABLED`) e
+  `EmailDeliveryException` (`503 EMAIL_UNAVAILABLE`).
+- `settings::EmailSettings`: `SMTP_*` e `EMAIL_ENABLED`, guard de produção,
+  `disabled_integrations()` e `email_utils()`.
+- Páginas "MFA e tokens opacos" e "E-mail".
+- `settings`: fragmentos de infraestrutura `RedisSettings`,
+  `RabbitMqSettings`, `JwtSettings` (`jwt_options()` com `auth`),
+  `UploadSettings`, `TokenSettings`, `KafkaSettings` (com
+  `KafkaSecurityProtocolEnum` e `KafkaSaslMechanismEnum`), `TaskIqSettings`,
+  `SessionSettings` (`session_cookie_kwargs()` /
+  `session_cookie_delete_kwargs()`, com `SessionCookieKwargs`,
+  `SessionCookieDeleteKwargs` e `SessionCookieSameSite`; com `api`, viram
+  `SetCookieOptions` / `ClearCookieOptions`) e `WebSocketSettings`, com os
+  defaults, as restrições, os validadores e as regras de produção do Python.
+  `SecretStr` (mascarado no `Debug` e no dump), `set[str]` como
+  `BTreeSet<String>` e `#[settings(model_validator = ...)]`, o
+  `@model_validator(mode="after")` do Python, rodando na ordem do Pydantic
+  junto com o guard de produção (D24). Contrato com 57 builds, 9 listas de
+  violação e 3 conjuntos de mapeamentos contra o `tempest-fastapi-sdk`
+  0.385.0.
+
+- `alerts` (D23): `AlertNotifier` (`AlertNotifierOptions`, `AlertConfigError`,
+  `notify`, `dispatch`, `drain`), `AlertSchema`, `AlertSourceEnum`, os traits
+  `AdminMailer` e `AlertChannel`, `AlertRecipientsProvider`,
+  `EmailAlertChannel` (`EmailAlertChannelOptions`), `static_recipients`,
+  `fingerprint_of`, `ALERT_SUMMARY_MAX_LENGTH`, `UNMATCHED_ROUTE`,
+  `SUPPRESSED_COUNT_TTL_SECONDS` e, com `api`, `server_error_alert` /
+  `make_server_error_alert`. `api`: `ExceptionHandlerOptions::on_server_error`
+  com `ServerError` / `ServerErrorCallback`. `core`: `AppErrorSeverityEnum`,
+  `DEFAULT_ALERT_*`, `make_sentry_before_send` / `SentryBeforeSend`,
+  `SENTRY_FILTERED`, `SENTRY_META_KEY`. `settings`: `AlertSettings`,
+  `AlertKwargs`, `EmailAlertKwargs`. Contrato com 11 eventos de Sentry, 15
+  e-mails, 10 alertas de `5xx`, 6 filtros de status, 7 cenários do notifier
+  (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
+  `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
 
 ### Diferente do Python
 
@@ -315,6 +378,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- `settings`: `set[str]` (`UPLOAD_ALLOWED_*`) sai do dump em ordem
+  alfabética, não na ordem de hash do Python; `JwtSettings::jwt_options()`
+  recusa `JWT_ALGORITHM` que não seja HMAC. Sem `redis_kwargs()`,
+  `upload_kwargs()`, `kafka_kwargs()` nem `kafka_ssl_context()` até o
+  cliente de cada um chegar.
+- `AuthSettings`: template de link que o `urlsplit` não lê (`https://[::1`)
+  entra na lista do guard como host inalcançável; no Python o `ValueError`
+  aborta o guard com só essa mensagem. Sem a checagem NFKC do `urlsplit` para
+  netloc não ASCII. Sair de produção pela integração `email` depende de
+  `"email"` em `disabled_integrations()`, não do atributo `EMAIL_ENABLED`.
 - Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
   `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
   `422` antes da dependência); função de chave é síncrona; o `store` não
@@ -327,6 +400,24 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `session_dependency`.
 - `TokenAuth`: header não-ASCII responde `401` (no Python, `500`); `no-store`
   entra também quando o handler devolve um `Response` montado à mão.
+- TOTP: código com dígito que não é ASCII (`"١٢٣٤٥٦"`) é `Ok(None)`; no
+  Python o `hmac.compare_digest` levanta `TypeError` (500). O QR code
+  (`segno`) ficou de fora: o crate `qrcode` não gera a mesma matriz.
+- `verify_opaque_token` com hash não ASCII é `false`; no Python, `TypeError`.
+- E-mail: nome de exibição com acento é enviado (no Python, `503` sem
+  `SMTPUTF8`); endereço que o `lettre` não lê não chega ao servidor (`503` no
+  `send`, `501 5.1.3` em `permanent` no `send_many`); o `503` loga em
+  `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
+  `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
+  é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
+
+- `alerts`: o `kind` de um `5xx` é `"panic"`, o `code` do `AppError` ou
+  `"HTTPException"` (no Python, o nome da classe da exceção), então o
+  *fingerprint* do mesmo defeito difere; sem `traceback`, `frames_of` e
+  `redact_exception`; `on_server_error` recebe um `ServerError` em vez de
+  `(request, exc)`. `make_sentry_before_send` trabalha sobre
+  `serde_json::Value`, sem o crate `sentry`. Ainda não: `app_error_alert` e
+  `admin_recipients`. O `EmailUtils` (feature `email`) implementa `AdminMailer`.
 - `settings` das integrações: `LINKEDIN_API_VERSION` só aceita dígitos ASCII
   (o Python aceita `２０２５０５`, que não cabe no header); `MinioSettings` é um
   alias `#[deprecated]`, sem aviso no boot e sem os atributos `MINIO_*` de

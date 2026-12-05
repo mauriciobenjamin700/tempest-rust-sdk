@@ -233,6 +233,26 @@ Rust e mostra o do Python.
 | `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
 | `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
 | `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
+| código TOTP com dígito não ASCII | `"١٢٣٤٥٦"` passa no `str.isdigit` e o `hmac.compare_digest` levanta `TypeError`: 500. | `matching_step` devolve `Ok(None)`: só seis dígitos ASCII são código. |
+| `verify_opaque_token` com hash não ASCII | `TypeError` do `hmac.compare_digest`. | `false`. |
+| nome de exibição não ASCII no e-mail | Contra servidor sem `SMTPUTF8`, o `aiosmtplib` recusa (`utf8_required`) e o `send` responde `503`. | O `lettre` codifica o nome (RFC 2047) e envia. Cenário `non_ascii_display_name` do contrato. |
+| endereço que não se lê | Vai ao servidor como veio; quem recusa é o servidor. | O `lettre` recusa antes: `send` responde `503 EMAIL_UNAVAILABLE`, `send_many` põe o endereço em `permanent` com `501 5.1.3 Bad recipient address syntax`. |
+| nível de log do `503` de e-mail | `WARNING`. | `ERROR`: o handler loga todo `5xx` assim. Código, status e envelope iguais. |
+| tipo de anexo adivinhado | `mimetypes` com a tabela embutida **e** o `/etc/mime.types` da máquina. | Só a tabela embutida do CPython 3.13 (`TYPES_MAP`): a resposta não depende da máquina. O contrato grava o Python com a tabela embutida. |
+| `batch_size` / `max_concurrency` zero | `ValueError`. | `NonZeroUsize`: não compila. |
+| anexo por caminho | `EmailAttachment(path=Path(...))`. | Sempre bytes; `EmailAttachment::from_path` lê o arquivo. |
+| `set[str]` de settings no `model_dump` | Ordem do `set`, que depende do hash de string (sal por processo): `UPLOAD_ALLOWED_EXTENSIONS` muda de ordem entre execuções. | `BTreeSet<String>`: ordem alfabética. A fixture grava o dump do Python ordenado, a única forma determinística. |
+| `JWTSettings.jwt_kwargs()` com `JWT_ALGORITHM` fora de HMAC | Monta o `JWTUtils` com qualquer algoritmo do `PyJWT`. | `jwt_options()` devolve `UnsupportedAlgorithmError`; o build aceita qualquer texto, como o Python. Segue a linha "algoritmos de JWT" acima. |
+| link de e-mail que o `urlsplit` não lê (`AuthSettings`) | `https://[::1`, `https://[zz]/`, `https://[1.2.3.4]/`: o `ValueError` sai de dentro do `production_violations` e o build de produção falha só com ele (`Value error, Invalid IPv6 URL`), escondendo as outras violações; fora do guard, `production_violations()` levanta. | O hook não levanta: o template entra na lista como `e-mailed link points at a local or reserved host`, junto com as outras. `tests/settings_auth_contract.rs` fixa os 11 templates. |
+| netloc não ASCII no link de e-mail | O `urlsplit` normaliza com NFKC e levanta quando surge `/?#@:` (`https://ac℀me.io/`). | Sem a checagem (seria depender de `unicode-normalization` para um caso de borda): o host é julgado como está escrito. |
+| `EMAIL_ENABLED` e os links do `AuthSettings` | `getattr(self, "EMAIL_ENABLED", True) is False`. | `"email"` em `disabled_integrations()` da struct de fora (D25), que é o que o `EmailSettings` declara quando desligado. |
+| `on_server_error` | `Callable[[Request, Exception], Awaitable[None]]`, como `BackgroundTask`. | `ServerErrorCallback` recebe um `ServerError` (método, path, template da rota, status, tipo, mensagem, request id) e roda num `tokio::spawn` depois da resposta; `Err` vai para o log (D23). |
+| `kind` do alerta de `5xx` (`exception` e *fingerprint*) | `dotted_type_name(exc)`: `builtins.RuntimeError`, `app.errors.PaymentError`. | `"panic"`, o `code` do `AppError` ou `"HTTPException"`; a mensagem repete o `str(exc)` (`"502: Gateway down"`, `"503: Service Unavailable"`). O *fingerprint* de um mesmo defeito difere entre os SDKs. `tests/server_error_alerts.rs` fixa os três. |
+| `traceback` do alerta, `frames_of`, `ALERT_TRACEBACK_MAX_FRAMES` | Até 20 frames do traceback. | Não existem: pânico não traz traceback utilizável; o alerta sai com `traceback` vazio. |
+| `redact_exception` de `server_error_alert` | Troca o texto de erro de banco (`DBAPIError`) antes de ler a mensagem. | Não existe: o handler só vê `AppError` (mensagem pública) e pânico. |
+| `AlertNotifier(window_seconds<0)` | `ValueError`. | `window_seconds: u64`: não compila; `0` dá `AlertConfigError` com a mensagem do Python. |
+| `AlertNotifier.dispatch` fora de loop | `RuntimeError`. | `Err(TryCurrentError)` fora de um runtime tokio. |
+| `make_sentry_before_send` | Genérico em `Mapping`; `tuple`, `set`, `bytes` mantêm o tipo. | Sobre `serde_json::Value`; `SentryBeforeSend::redact` faz a ida e volta por JSON de qualquer tipo `serde` (o `Event` do crate `sentry`) e devolve `Err` em vez de evento sem redação. |
 | `LINKEDIN_API_VERSION` com dígito não ASCII | `\d` e `int()` aceitam qualquer dígito Unicode: `２０２５０５` carrega e vai no header `LinkedIn-Version`, que só leva ASCII. | Só dígitos ASCII; o resto é `must be in YYYYMM format`. `tests/settings_integ_contract.rs` fixa os dois. |
 | `MinIOSettings` | Classe filha de `StorageSettings` que emite `DeprecationWarning` ao ser composta ou instanciada, com os atributos `MINIO_*` de leitura. | `MinioSettings` é um `type` com `#[deprecated]`: aviso de compilação, sem atributos `MINIO_*` (leia `storage_*`). As variáveis `MINIO_*` continuam valendo nos dois. |
 | `*_kwargs()` das integrações | `TypedDict` para espalhar no construtor; `ValueError` quando falta o modelo. | Struct com os mesmos nomes de chave (`NotRequired` é `Option` omitido no JSON); o erro é `HostedGenAiError` com a mesma mensagem. `StorageKwargs` e afins existem antes do cliente. |
@@ -336,7 +356,7 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
 - O guard de `EnvironmentSettings` olha o struct de cima, porque um
   fragmento não enxerga os irmãos (no Python, `self` é a classe composta). O
   campo marcado `#[settings(environment)]` liga o guard e a regra de
-  `ENV=test` sem `.env`. **Revisto na D26:** o guard roda na posição do
+  `ENV=test` sem `.env`. **Revisto na D24:** o guard roda na posição do
   `EnvironmentSettings` na cadeia de validadores de modelo, não no fim.
 - As fontes são injetáveis (`SettingsSources`): no Rust 2024
   `std::env::set_var` é `unsafe` e o crate proíbe `unsafe`, então teste
@@ -540,35 +560,173 @@ ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
 com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `PermissionChecker::check` no handler.
 
-## D26 — Settings: validadores de modelo em cadeia, na ordem do Python (2026-12-05)
+## D21 — MFA e e-mail: features com o nome do extra, SMTP à mão sobre o `lettre` (2026-12-05)
 
-**Decisão:** o `model_validator(mode="after")` do Python vira
-`#[settings(model_validator = path)]`, uma `fn(&Self) -> Result<(), String>`.
-O derive gera `BaseAppSettings::check_model`, que roda os validadores na ordem
-do Python: cada fragmento na ordem de declaração (o inverso da lista de
-bases), o guard de produção na posição do campo `#[settings(environment)]`, e
-o validador da própria struct depois dos fragmentos. O primeiro `Err` para a
-cadeia e vira um `value_error` com `loc` vazio, como a primeira exceção no
-Python. Junto, dois argumentos de campo: `before = path` (o
-`field_validator(mode="before")`, `fn(&Value) -> Value`) e `allow_inf_nan =
-false` (o `finite_number`).
+**Decisão:**
 
-**Por quê:** a ordem é observável. Medido no Python 0.385.0: com
-`class A(EnvironmentSettings, WebPushSettings, HostBridgeSettings, ...)` em
-produção e os três errados, sai o erro do host bridge; com as bases na ordem
-inversa, sai o do guard. O Pydantic junta os validadores pelo MRO ao
-contrário, a mesma ordem em que coleta os campos, e para no primeiro.
-Deixar o guard no fim (D14) daria a mensagem errada sempre que um fragmento
-com validador de modelo fosse declarado depois do `EnvironmentSettings`.
+- Features `mfa` e `email`, com o nome dos extras `[mfa]` e `[email]` do
+  Python. `mfa` liga `auth` e traz só o `sha1`; o TOTP mora em
+  `auth::TotpHelper`. Os tokens opacos vêm com `auth`, como no Python vêm
+  sem extra.
+- TOTP implementado sobre `hmac` + `sha1`, sem o `totp-rs`: o valor é uma
+  função HOTP de vinte linhas, e o que precisa ser igual ao `pyotp` (o
+  `b32decode` com padding, a URI com o `quote` do Python, a janela, a ordem
+  da busca) é exatamente o que o `totp-rs` faz diferente.
+- QR code fora. O `qrcode` 0.15 só bate com o `segno` na versão 2; nas
+  versões 6 e 9, que uma URI real usa, difere em ~148 módulos mesmo com a
+  máscara forçada. Sem matriz igual não há contrato, e o cliente já tem
+  biblioteca de QR.
+- `EmailUtils` sobre o `lettre` só para montar o MIME e falar os comandos
+  (`AsyncSmtpConnection`): a transação (`MAIL`, `RCPT`, `DATA`, `RSET` depois
+  de recusa, destinatários parciais, uma conexão por lote, `QUIT` depois de
+  login falho no lote) é escrita à mão para seguir o `aiosmtplib`. O
+  `AsyncSmtpTransport` do `lettre` derruba a mensagem inteira na primeira
+  recusa e não diz qual destinatário falhou, o que o `BulkEmailReport`
+  precisa.
+- O contrato roda os dois lados contra o mesmo servidor SMTP falso em
+  processo (reescrito em Rust nos testes) e compara o resultado, a conversa
+  de cada conexão e cada mensagem recebida, decodificada pelo `mail-parser`
+  0.11 (dev-dependency; a 1.x pede rustc 1.98) e reduzida ao que um cliente
+  de e-mail mostra. Fica de fora, nos dois lados, o que não é determinístico
+  ou é escolha do transporte: `Date`, `Message-ID`, `MIME-Version`,
+  boundary, transfer encoding, CRLF × LF, nome do `EHLO` e parâmetros do
+  `MAIL FROM`. Nada de rede externa.
+- `EmailSettings::email_utils()` no lugar do `email_kwargs()`: o Rust não tem
+  `**kwargs`, e o mapeamento `SMTP_USE_SSL` → `use_tls`, `SMTP_USE_TLS` →
+  `use_starttls` fica num lugar só.
+- `auth/email_delivery.py` e `auth/token_delivery.py` ficam para quando o
+  router de auth existir: dependem dele e dos cookies.
+
+**Consequências:** dependências novas `sha1` e `lettre` (opcionais) e
+`mail-parser` (dev). `lettre` sem default features: `builder`,
+`smtp-transport`, `tokio1-rustls-tls`.
+
+## D23 — Alertas e Sentry: canais sobre traits, `on_server_error` no handler, sem o crate `sentry` (2026-12-05)
+
+**Decisão:** o pacote `alerts` vira o módulo `alerts`, sempre compilado
+(como `throttle` e `authz`), com a parte que lê uma requisição atrás da
+feature `api`. `AdminMailer` e `AlertChannel` são traits de objeto
+(`Arc<dyn _>`, métodos devolvendo `BoxFuture`), e `AlertRecipientsProvider`
+é um `Arc<dyn Fn() -> BoxFuture<Result<Vec<String>, BoxError>>>`, o
+`Callable` do Python. O `AlertNotifier` conta no `ThrottleBackend` que o
+crate já tem. O `register_exception_handlers` ganha o
+`on_server_error`, que recebe um `ServerError` com o que sobrevive à
+requisição. `make_sentry_before_send` vive no `core` e trabalha sobre
+`serde_json::Value`, **sem depender do crate `sentry`**.
+
+**Por quê:**
+
+- O canal de e-mail do Python só conhece o protocolo `AdminMailer`; o SMTP é
+  do `EmailUtils`, que é outra fatia. Com o trait, o canal e o notifier
+  entram inteiros agora, e o `EmailUtils` em Rust só precisa implementar um
+  método.
+- O Python não tem canal HTTP (webhook, Slack, Telegram): `channels.py` só
+  traz o e-mail. Não há payload HTTP para portar; quem quiser um implementa
+  `AlertChannel`.
+- `on_server_error` é o ponto onde o alerta se liga ao app. Sem ele,
+  `make_server_error_alert` não teria onde entrar. `Request` e `Exception`
+  não sobrevivem ao handler em axum (o corpo foi consumido, o pânico é um
+  `Box<dyn Any>`), então o callback recebe um `ServerError` já reduzido, e
+  roda num `tokio::spawn`, o `BackgroundTask` do Starlette.
+- `sentry_sdk` não é importado pelo `core/sentry.py`: o callback só lê o
+  formato do evento. O crate `sentry` é um SDK de verdade, mas a parte que
+  usaríamos é a assinatura do `before_send`, e ele traz transporte HTTP,
+  TLS e um *upper bound* de versão que todo consumidor herdaria. O que o
+  Python configura é só o `before_send`: ambiente, *sample rate* e
+  transporte ficam com o serviço, que chama `sentry::init` como quiser.
+  `SentryBeforeSend::redact` cobre o `Event` tipado pela ida e volta em
+  JSON.
+
+**Consequências:** `app_error_alert` espera o `app_errors`;
+`admin_recipients` espera o model de usuário (D20 ainda não tem
+`BaseUserModel`); `frames_of` não existe. O teste de contrato
+(`tests/alerts_contract.rs`) roda os mesmos cenários do notifier nos dois
+SDKs, com relógio roteirizado, e compara **cada chamada** ao backend.
+
+## D24 — Settings: validador de modelo na ordem do Pydantic (2026-12-05)
+
+**Decisão:** `#[settings(model_validator = Self::f)]`, com
+`f: fn(&Self) -> Result<(), String>`, é o `@model_validator(mode="after")`
+do Python. O derive gera `BaseAppSettings::model_validators(&self, guard)`,
+que percorre os campos na ordem de declaração: cada fragmento roda os seus,
+o campo `#[settings(environment)]` roda o guard de produção, e o validador da
+própria struct roda por último. O primeiro `Err` vira um `value_error` na
+raiz, com o input inteiro, como o `ValueError` do Python.
+
+**Por quê:** o `KafkaSettings` recusa no boot combinação que o protocolo
+ignoraria (SASL sem usuário, arquivo TLS sem TLS, chave sem certificado), e
+isso cruza campos; o `validate` de campo não enxerga o vizinho. A ordem foi
+medida: o Pydantic roda primeiro o validador da classe mais base, e só um
+erro sai. Com `class S(EnvironmentSettings, KafkaSettings, ...)` um Kafka
+incoerente em produção responde o erro do Kafka; com
+`class S(KafkaSettings, EnvironmentSettings, ...)` responde o guard. O
+Rust declara os fragmentos na ordem inversa das bases (D14), então rodar na
+ordem de declaração dá a mesma resposta; o teste de contrato fixa os dois
+casos e o validador próprio de uma struct.
 
 **Consequências:**
 
-- Sem validador de modelo nos fragmentos da 0.1, nada muda: o guard era o
-  único elo e continua sendo o último quando o `EnvironmentSettings` é o
-  último campo.
-- O guard recebe, por closure, as violações do struct de cima; o fragmento
-  que declara o ambiente não precisa enxergar os irmãos.
-- `SecretStr` (o `pydantic.SecretStr`) mora em `settings`: `Debug`,
-  `Display` e `Serialize` mascaram, `get_secret_value()` revela. Outra fatia
-  que precise de segredo (JWT, Redis) usa o mesmo tipo.
+- O guard de produção deixou de ser um passo fixo depois do build: é o
+  validador do `EnvironmentSettings` e roda onde ele está declarado. Struct
+  sem `EnvironmentSettings` não tem guard, como antes.
+- Os validadores só rodam quando todo campo passou, como no Pydantic: erro
+  de campo em qualquer fragmento esconde o do Kafka.
+- `mode="before"` de modelo não tem par: nenhum mixin do SDK usa. O
+  `field_validator(mode="before")` do `SESSION_COOKIE_SAMESITE` (strip antes
+  do literal) mora no `FromInput` do `SessionCookieSameSite`.
+- Os `*_kwargs()` seguem a D14: viram conversão quando o tipo Rust existe
+  (`JwtSettings::jwt_options()` com `auth`, `SessionCookieKwargs` →
+  `SetCookieOptions` com `api`). `redis_kwargs()`, `upload_kwargs()`,
+  `kafka_kwargs()` e `kafka_ssl_context()` esperam o cliente Redis, o upload
+  e o broker Kafka; os campos já estão no fragmento.
 
+## D25 — Regra de produção que depende de fragmento irmão (2026-12-05)
+
+**Decisão:** o trait `BaseAppSettings` ganha
+`production_violations_within(&self, disabled: &[String])`, gerado pelo
+derive, e `production_violations()` vira método provido que o chama com
+`self.disabled_integrations()`. O fragmento embutido recebe a lista da struct
+de **fora** e a repassa aos que embute. Um hook novo no struct,
+`#[settings(production_violations_with_disabled = path)]`, é
+`fn(&Self, Vec<String>, &[String]) -> Vec<String>`; o
+`production_violations = path` de dois argumentos continua igual.
+
+**Por quê:** o `AuthSettings.production_violations` do Python lê
+`getattr(self, "EMAIL_ENABLED", True)`. Lá `self` é a classe composta, então
+o mixin enxerga o campo do `EmailSettings` irmão; na D14 um fragmento só vê a
+si mesmo. A lista de `disabled_integrations()` é o contrato público que o
+Python já define para "integração desligada" (`"email"`, `"storage"`, ...),
+então o fragmento pergunta por ela em vez de conhecer o tipo do irmão. O
+hook antigo não mudou de assinatura, para não quebrar os fragmentos que outras
+fatias escrevem em paralelo.
+
+**Consequências:**
+
+- `AuthSettings` sozinho (ou numa struct sem `EmailSettings`) aplica a regra
+  dos links, como o Python sem o atributo.
+- Struct de serviço que acrescenta `"email"` no próprio
+  `disabled_integrations` também desliga a regra; no Python só o atributo
+  `EMAIL_ENABLED` desliga (linha na tabela D11).
+- A lista é calculada uma vez por chamada, na struct de fora.
+
+## D26 — Settings: emenda à D24 para as integrações (2026-12-05)
+
+**Decisão:** as integrações usam o validador de modelo da D24 sem mudança. A
+emenda é por campo: `before = path` (o `field_validator(mode="before")`,
+`fn(&Value) -> Value`, no `GENAI_PROVIDER` em branco virando ausente) e
+`allow_inf_nan = false` (o `finite_number` de `Field(allow_inf_nan=False)`,
+nos timeouts de zap, Places e Maps), os dois também no `#[derive(Schema)]`.
+`SecretStr` é o da `values.rs` (D24), com `From<&str>` e `From<String>`.
+
+**Por quê:** a ordem da D24 foi medida de novo com os validadores das
+integrações (WebPush, HostBridge, Storage, RevenueCat no guard), em duas
+ordens de base e com validador próprio na struct de cima: o Pydantic sai
+pelo primeiro validador do MRO ao contrário, o guard na posição do
+`EnvironmentSettings`, o da struct por último. O contrato
+(`tests/settings_integ_contract.rs`, casos `ChainA`, `ChainB`, `OwnCheck`)
+fixa os três casos. O `before` e o `allow_inf_nan` não têm outra forma de
+dar o mesmo erro: sem o `before`, `GENAI_PROVIDER=""` seria `literal_error`;
+sem o `allow_inf_nan`, `inf` passaria no `gt = 0`.
+
+**Consequências:** nenhuma mudança na D24. O `mode="before"` de modelo
+continua sem par.

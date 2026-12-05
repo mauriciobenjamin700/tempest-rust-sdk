@@ -33,10 +33,10 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5 |
 | 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health na 0.1; segurança HTTP na 0.2; OAuth na 0.7 |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
-| 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping) também, e o cliente de cada uma chega com ela |
+| 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
 | 0.1 | `exceptions` | 3863 | 87 | (base) | thiserror, axum | base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono |
-| 0.1 | `core` | 2912 | 54 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
+| 0.1 | `core` | 2912 | 54 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings, `alerting`, `sentry` (`before_send` sem depender do crate `sentry`, D23). `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
 | 0.1 | `schemas` | 1479 | 23 | (base) | serde, chrono, uuid, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
 | 0.1 | `services` | 658 | 4 | (base) | — | BaseService |
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
@@ -57,7 +57,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
 | 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |
 | 0.7 | `app_errors` | 967 | 16 | (base) | — | — |
-| 0.7 | `alerts` | 959 | 23 | (base) | — | e-mail aos admins em 5xx/crash; depende do `on_server_error` e do e-mail |
+| 0.7 | `alerts` | 959 | 23 | (base) | — | adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
@@ -109,6 +109,8 @@ módulo for portado:
 | --- | --- |
 | `RequestIDMiddleware` | `RequestIdMiddleware` |
 | `JWTSettings` | `JwtSettings` |
+| `RabbitMQSettings` | `RabbitMqSettings` |
+| `TaskIQSettings` | `TaskIqSettings` |
 | `CORSSettings` | `CorsSettings` |
 | `MFARequiredException` | `MfaRequiredException` |
 | `OIDCProvider` | `OidcProvider` |

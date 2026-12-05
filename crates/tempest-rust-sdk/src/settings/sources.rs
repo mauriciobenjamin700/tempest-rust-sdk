@@ -232,8 +232,8 @@ fn declared<T: BaseAppSettings>() -> (
     )
 }
 
-/// The production guard of `EnvironmentSettings`: every violation, sorted,
-/// in one message.
+/// The production guard of `EnvironmentSettings`: every violation,
+/// sorted, in one message.
 fn production_guard<T: BaseAppSettings>(settings: &T) -> Result<(), String> {
     if settings.environment() != Some(AppEnvironment::Production) {
         return Ok(());
@@ -249,13 +249,10 @@ fn production_guard<T: BaseAppSettings>(settings: &T) -> Result<(), String> {
     ))
 }
 
-/// The model validators of `T`, the production guard among them: the
-/// first refusal as one `value_error` at the root.
-fn model_validators<T: BaseAppSettings>(settings: &T, input: &Value) -> Result<(), SettingsError> {
-    let Err(message) = settings.check_model(&mut || production_guard(settings)) else {
-        return Ok(());
-    };
-    Err(SettingsError::Validation {
+/// A model validator's refusal: one `value_error` at the root carrying the
+/// whole input, as Pydantic reports a `ValueError` raised after validation.
+fn model_error<T: BaseAppSettings>(message: String, input: &Value) -> SettingsError {
+    SettingsError::Validation {
         title: T::TITLE,
         errors: vec![ValidationErrorItem {
             error_type: "value_error".to_owned(),
@@ -264,7 +261,7 @@ fn model_validators<T: BaseAppSettings>(settings: &T, input: &Value) -> Result<(
             input: input.clone(),
             ctx: Some(Map::from_iter([("error".to_owned(), Value::from(message))])),
         }],
-    })
+    }
 }
 
 /// Build `T` from `sources`, with the deprecation warnings emitted.
@@ -360,6 +357,9 @@ fn build_into<T: BaseAppSettings>(
         },
         crate::schemas::ValidateError::App(error) => SettingsError::Source(error.to_string()),
     })?;
-    model_validators(&settings, &input)?;
+    let guard = || production_guard(&settings);
+    settings
+        .model_validators(&guard)
+        .map_err(|message| model_error::<T>(message, &input))?;
     Ok(settings)
 }
