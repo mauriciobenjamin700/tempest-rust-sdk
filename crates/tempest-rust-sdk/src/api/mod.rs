@@ -1,0 +1,36 @@
+//! The HTTP layer: error envelopes, request id, health routes and the
+//! server, behind the `api` feature.
+//!
+//! The usual stack, innermost first:
+//!
+//! ```
+//! use axum::Router;
+//! use tempest_rust_sdk::api::{
+//!     ExceptionHandlerOptions, HealthRouterOptions, RequestIdMiddleware, make_health_router,
+//!     register_exception_handlers,
+//! };
+//!
+//! let routes: Router = Router::new().merge(make_health_router(HealthRouterOptions::default()).unwrap());
+//! let app: Router = register_exception_handlers(routes, ExceptionHandlerOptions::default())
+//!     .layer(RequestIdMiddleware::default());
+//! ```
+
+mod handlers;
+mod health;
+mod locale;
+mod request_id;
+mod server;
+
+pub use handlers::{
+    ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
+    client_error_code, register_exception_handlers,
+};
+pub use health::{
+    HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
+};
+pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
+pub use request_id::{
+    MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
+    get_request_id, is_valid_request_id,
+};
+pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};

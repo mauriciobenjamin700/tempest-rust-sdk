@@ -1,0 +1,212 @@
+# API
+
+A camada HTTP fica atrás da feature `api`:
+
+```toml
+[dependencies]
+tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+```
+
+Ela traz o que um serviço FastAPI do `tempest-fastapi-sdk` ganha ao chamar
+`register_exception_handlers`, `RequestIDMiddleware`, `make_health_router` e
+`run_server`. As respostas são as mesmas do Python, byte a byte: um teste de
+contrato manda as mesmas requisições para um app FastAPI real e para o app
+Rust e compara status, headers e corpo.
+
+## Montando o app
+
+A ordem importa. O tratamento de erro fica por dentro, e o request id por
+fora, para o envelope de erro enxergar o id:
+
+```rust
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{
+    ExceptionHandlerOptions, HealthRouterOptions, RequestIdMiddleware, make_health_router,
+    register_exception_handlers,
+};
+use tempest_rust_sdk::{AppError, NotFoundException};
+
+async fn get_item() -> Result<String, AppError> {
+    Err(NotFoundException::default().into())
+}
+
+let routes: Router = Router::new()
+    .route("/api/items/{item_id}", get(get_item))
+    .merge(make_health_router(HealthRouterOptions::default()).unwrap());
+
+let app: Router = register_exception_handlers(routes, ExceptionHandlerOptions::default())
+    .layer(RequestIdMiddleware::default());
+```
+
+!!! tip "Erro é `Result<_, AppError>`"
+    O handler devolve `Err(...)` em vez de levantar exceção. Qualquer exceção
+    do SDK vira `AppError` com `.into()`, e o `?` faz a conversão sozinho.
+
+## O envelope de erro
+
+Toda falha sai no mesmo formato:
+
+```json
+{"detail": "Item not found", "code": "NOT_FOUND", "details": {"item_id": "7"}}
+```
+
+`register_exception_handlers` cobre quatro casos:
+
+| Falha | Resposta |
+| --- | --- |
+| `AppError` devolvido pelo handler | O envelope da exceção, com `field` quando houver. |
+| Pânico no handler | `500 INTERNAL_SERVER_ERROR` com `details.request_id`. A mensagem do pânico vai para o log, nunca para o cliente. |
+| Status de erro sem corpo (rota inexistente, método errado, handler que devolve só `StatusCode`) | `{"detail": "Not Found"}`, com a frase do status. |
+| Status 5xx sem corpo | O envelope completo, `code` `INTERNAL_SERVER_ERROR`. |
+
+Uma resposta de erro que o próprio handler escreveu, com corpo, passa
+intacta.
+
+### Envelope também nos 4xx do framework
+
+Por padrão, um 404 de rota inexistente responde só `{"detail": "Not Found"}`,
+como o FastAPI. Com `envelope_client_errors`, ele ganha `code` e `details`:
+
+```json
+{"detail": "Not Found", "code": "NOT_FOUND", "details": {"request_id": "req-42"}}
+```
+
+O `code` vem de `STATUS_ERROR_CODES`. Status fora da tabela (400, 405)
+respondem `HTTP_<status>`.
+
+## Mensagens traduzidas
+
+Com um catálogo, o `detail` sai no idioma da requisição:
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::api::{ExceptionHandlerOptions, LocaleResolverOptions, make_locale_resolver};
+use tempest_rust_sdk::default_message_catalog;
+
+let catalog = Arc::new(default_message_catalog());
+let options = ExceptionHandlerOptions {
+    locale_resolver: Some(make_locale_resolver(
+        &LocaleResolverOptions::default(),
+        Some(Arc::clone(&catalog)),
+    )),
+    catalog: Some(catalog),
+    envelope_client_errors: true,
+    ..ExceptionHandlerOptions::default()
+};
+```
+
+O idioma é escolhido nesta ordem:
+
+1. o parâmetro `?lang=` da URL;
+2. a extensão `RequestLocale`, que um layer seu coloca na requisição;
+3. o header `Accept-Language`;
+4. `default_locale` (`pt-BR`).
+
+Uma tag que o catálogo não tem é ignorada e a próxima fonte responde.
+
+!!! warning "O idioma é decidido antes do handler"
+    O resolver lê a requisição **antes** de ela chegar ao handler. Um
+    `RequestLocale` precisa vir de um layer **por fora** do
+    `register_exception_handlers`, não do handler.
+
+## Request id
+
+`RequestIdMiddleware` lê o `X-Request-ID` da requisição e devolve o mesmo
+valor na resposta. Quando o header falta ou é inválido, gera um UUID v4.
+
+Válido é o que o Python aceita: de 1 a 128 caracteres entre letras ASCII,
+dígitos e `._-:+/=`. Espaço, quebra de linha e acento ficam de fora, então o
+id não forja linha de log nem header.
+
+O handler lê o id pela extensão `RequestId`, e qualquer código da mesma
+requisição pelo `get_request_id()`:
+
+```rust
+use axum::Extension;
+use tempest_rust_sdk::api::{RequestId, get_request_id};
+
+async fn show(Extension(RequestId(id)): Extension<RequestId>) -> String {
+    assert_eq!(get_request_id().as_deref(), Some(id.as_str()));
+    id
+}
+```
+
+## Health
+
+`make_health_router` cria duas rotas sob `/health`:
+
+- `GET /health/liveness`: sempre `200 {"status": "ok"}`;
+- `GET /health/readiness`: roda as verificações ao mesmo tempo e responde
+  `200 {"status": "ready", ...}` ou `503 {"status": "not_ready", ...}`.
+
+```rust
+use std::time::Duration;
+
+use tempest_rust_sdk::api::{HealthRouterOptions, health_check, make_health_router};
+
+let options = HealthRouterOptions {
+    checks: [("cache".to_owned(), health_check(|| async { true }))]
+        .into_iter()
+        .collect(),
+    version: Some("1.2.3".to_owned()),
+    timeout: Some(Duration::from_secs(2)),
+    ..HealthRouterOptions::default()
+};
+let health: axum::Router = make_health_router(options).unwrap();
+```
+
+A resposta de readiness fica assim:
+
+```json
+{"status": "ready", "checks": {"cache": true}, "version": "1.2.3"}
+```
+
+Uma verificação que entra em pânico ou passa do `timeout` (3 s por padrão)
+conta como `false`. Com a feature `db`, `db: Some(manager)` adiciona a
+verificação `database` antes das outras.
+
+!!! tip "Esconda os nomes de um balanceador público"
+    `expose_checks: false` tira `checks` da resposta. O status continua
+    dizendo se está pronto.
+
+## Subindo o servidor
+
+```rust
+use axum::Router;
+use tempest_rust_sdk::api::{ServerOptions, run_server};
+
+async fn serve(app: Router) -> std::io::Result<()> {
+    run_server(app, &ServerOptions::default()).await
+}
+```
+
+`run_server` escuta em `127.0.0.1:8000` por padrão. `0.0.0.0` só quando
+outra máquina precisa alcançar o serviço. No Ctrl+C ele para de aceitar
+conexões e termina as requisições em andamento.
+
+## Diferente do Python
+
+| Onde | Python | Rust |
+| --- | --- | --- |
+| `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum responde o `HEAD`, como pede a RFC 9110; o `405` de outro método traz `Allow: GET,HEAD`. |
+| Falha não tratada | Exceção Python. | Pânico. O envelope é o mesmo. |
+| Idioma pelo usuário logado | `make_locale_resolver` lê `request.state.user.locale`. | Ainda não: vem com a camada `auth` (0.2). Use `RequestLocale`. |
+| `run_server` | Recebe `settings` e `reload`. | Só `host` e `port`; `settings` chega com a camada de configuração, e `reload` não existe em binário compilado. |
+
+## O que ainda não veio
+
+- O `422` de validação de entrada (`envelope_validation_errors`): chega com
+  o extractor de validação e o atributo `#[schema]`.
+- `on_server_error`, `envelope_builder`, `redact_exception` e
+  `include_traceback`.
+- `AccessLogMiddleware`, CORS e o OpenAPI com os erros declarados.
+
+## Recapitulando
+
+- `register_exception_handlers` por dentro, `RequestIdMiddleware` por fora.
+- Handler devolve `Result<_, AppError>`; pânico vira 500 sem vazar detalhe.
+- Com catálogo, o `detail` sai traduzido por `?lang=`, `RequestLocale` ou
+  `Accept-Language`.
+- `make_health_router` dá liveness e readiness; `run_server` sobe em
+  `127.0.0.1:8000`.

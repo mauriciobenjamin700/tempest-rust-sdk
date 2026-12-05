@@ -45,7 +45,8 @@ repository igual ao do Python:
   `update`, `delete`, `delete_many`, `soft_delete`, `restore`, `count`;
   `Filters` + `Q`; `transaction` e `savepoint`.
 - **services / controllers**: `BaseService`, `BaseController`.
-- **api**: app factory + `run_server` (bind `127.0.0.1` por default);
+- **api**: `run_server` (bind `127.0.0.1` por default; o Python não tem app
+  factory, então o Rust também não);
   `TempestApiRouter` com `raises`/`error_responses` no OpenAPI (utoipa +
   Scalar); exception handlers; `RequestIdMiddleware`; `AccessLogMiddleware`;
   CORS; `make_health_router`.

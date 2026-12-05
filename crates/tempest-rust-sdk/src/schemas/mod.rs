@@ -8,7 +8,7 @@
 mod base;
 mod cursor;
 mod datetime;
-mod link_headers;
+pub(crate) mod link_headers;
 mod pagination;
 mod response;
 mod search;

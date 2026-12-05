@@ -5,7 +5,7 @@ the real Python code and not from a reading of it:
 
     uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
 
-Writes three files:
+Writes these files:
 
 - ``crates/tempest-rust-sdk/src/exceptions/builtin_translations.json``: the
   built-in message catalog, embedded by the Rust crate.
@@ -20,6 +20,8 @@ Writes three files:
   every filter dictionary and ``Q`` tree, the rows a repository on SQLite
   returns or the error it raises; then every ``BaseRepository`` operation of
   :data:`REPOSITORY_CASES` and the write scenario, with results and errors.
+- ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
+  and raw body of every request in ``scripts/python_api_fixtures.py``.
 """
 
 import asyncio
@@ -62,6 +64,8 @@ from tempest_fastapi_sdk import (
     encode_cursor,
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
+
+from python_api_fixtures import record_api
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -899,6 +903,7 @@ def main() -> None:
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(

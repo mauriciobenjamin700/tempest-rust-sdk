@@ -1,0 +1,423 @@
+{
+  "cases": [
+    {
+      "name": "found",
+      "method": "GET",
+      "path": "/items/1",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"id\":\"1\"}"
+    },
+    {
+      "name": "app_exception",
+      "method": "GET",
+      "path": "/items/7",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Item not found\",\"code\":\"NOT_FOUND\",\"details\":{\"item_id\":\"7\"}}"
+    },
+    {
+      "name": "conflict_field",
+      "method": "GET",
+      "path": "/conflict",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 409,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Resource conflict\",\"code\":\"CONFLICT\",\"details\":{\"sku\":\"A-1\"},\"field\":\"sku\"}"
+    },
+    {
+      "name": "unhandled",
+      "method": "GET",
+      "path": "/boom",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 500,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "bare_status",
+      "method": "GET",
+      "path": "/bad-request",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 400,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Bad Request\"}"
+    },
+    {
+      "name": "bare_server_status",
+      "method": "GET",
+      "path": "/down",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 503,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Service Unavailable\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "no_route",
+      "method": "GET",
+      "path": "/missing",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "name": "wrong_method",
+      "method": "POST",
+      "path": "/conflict",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 405,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": "GET",
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Method Not Allowed\"}"
+    },
+    {
+      "name": "liveness",
+      "method": "GET",
+      "path": "/health/liveness",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"status\":\"ok\"}"
+    },
+    {
+      "name": "readiness",
+      "method": "GET",
+      "path": "/health/readiness",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"status\":\"ready\",\"checks\":{\"cache\":true},\"version\":\"1.2.3\"}"
+    },
+    {
+      "name": "readiness_failing",
+      "method": "GET",
+      "path": "/health/readiness",
+      "failing": true,
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 503,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"status\":\"not_ready\",\"checks\":{\"cache\":false},\"version\":\"1.2.3\"}"
+    },
+    {
+      "name": "localized_app_exception",
+      "method": "GET",
+      "path": "/conflict",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR,en;q=0.5"
+      },
+      "status": 409,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Conflito de recurso\",\"code\":\"CONFLICT\",\"details\":{\"sku\":\"A-1\"},\"field\":\"sku\"}"
+    },
+    {
+      "name": "localized_no_route",
+      "method": "GET",
+      "path": "/missing",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Recurso não encontrado\",\"code\":\"NOT_FOUND\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_by_query",
+      "method": "GET",
+      "path": "/missing?lang=en-US",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Resource not found\",\"code\":\"NOT_FOUND\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_wrong_method",
+      "method": "POST",
+      "path": "/conflict",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 405,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": "GET",
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Method Not Allowed\",\"code\":\"HTTP_405\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_bare_status",
+      "method": "GET",
+      "path": "/bad-request",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 400,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Bad Request\",\"code\":\"HTTP_400\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_bare_server_status",
+      "method": "GET",
+      "path": "/down",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 503,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Service Unavailable\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_unhandled",
+      "method": "GET",
+      "path": "/boom",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 500,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{\"request_id\":\"req-42\"}}"
+    },
+    {
+      "name": "localized_unsupported",
+      "method": "GET",
+      "path": "/items/7",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "fr"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Recurso não encontrado\",\"code\":\"NOT_FOUND\",\"details\":{\"item_id\":\"7\"}}"
+    },
+    {
+      "name": "localized_with_details",
+      "method": "GET",
+      "path": "/items/7",
+      "localized": true,
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 404,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Recurso não encontrado\",\"code\":\"NOT_FOUND\",\"details\":{\"item_id\":\"7\"}}"
+    },
+    {
+      "name": "invalid_request_id",
+      "method": "GET",
+      "path": "/items/1",
+      "generated_id": true,
+      "request_headers": {
+        "X-Request-ID": "has space"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "<uuid4>",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"id\":\"1\"}"
+    },
+    {
+      "name": "missing_request_id",
+      "method": "GET",
+      "path": "/items/1",
+      "generated_id": true,
+      "request_headers": {},
+      "status": 200,
+      "headers": {
+        "x-request-id": "<uuid4>",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"id\":\"1\"}"
+    },
+    {
+      "name": "long_request_id",
+      "method": "GET",
+      "path": "/items/1",
+      "generated_id": true,
+      "request_headers": {
+        "X-Request-ID": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "<uuid4>",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"id\":\"1\"}"
+    },
+    {
+      "name": "unhandled_generated_id",
+      "method": "GET",
+      "path": "/boom",
+      "generated_id": true,
+      "request_headers": {},
+      "status": 500,
+      "headers": {
+        "x-request-id": "<uuid4>",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{\"request_id\":\"<uuid4>\"}}"
+    },
+    {
+      "name": "edge_request_id",
+      "method": "GET",
+      "path": "/items/1",
+      "request_headers": {
+        "X-Request-ID": "A-z_0.9:+/=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "A-z_0.9:+/=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"id\":\"1\"}"
+    }
+  ]
+}

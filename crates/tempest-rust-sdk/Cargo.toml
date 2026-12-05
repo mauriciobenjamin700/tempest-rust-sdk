@@ -20,17 +20,21 @@ serde_json = { version = "1.0.154", features = ["preserve_order"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"], optional = true }
 tracing = { version = "0.1.44", default-features = false, features = ["std"], optional = true }
+tokio = { version = "1.54.1", default-features = false, features = ["net", "rt", "signal", "time"], optional = true }
+tower = { version = "0.5.3", default-features = false, optional = true }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 
 [features]
 default = []
+api = ["dep:tokio", "dep:tower", "dep:tracing", "axum/http1", "axum/json", "axum/tokio"]
 db = ["dep:sea-orm", "dep:tracing"]
 sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
-tokio = { version = "1.54.1", features = ["macros", "rt"] }
+tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "io-util", "net", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid", "sqlx-sqlite", "runtime-tokio"] }
 
 [lints]
