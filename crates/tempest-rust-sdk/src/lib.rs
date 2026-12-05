@@ -12,8 +12,13 @@
 //! layer (logging, redaction, request id) is always compiled, like the
 //! Python `core` package, and so are the attempt throttle
 //! (`tempest_rust_sdk::throttle`) and `tempest_rust_sdk::authz` (the
-//! permission registry), like Python's `authz`. The settings layer lives under
-//! `tempest_rust_sdk::settings`, behind the `settings` feature.
+//! permission registry), like Python's `authz`, and the retry policy
+//! (`tempest_rust_sdk::retry`). The settings layer lives under
+//! `tempest_rust_sdk::settings`, behind the `settings` feature; the HTTP
+//! client and the egress guard under `tempest_rust_sdk::http_client`, behind
+//! the `http` feature; and webhook signatures under
+//! `tempest_rust_sdk::webhooks`, with the verification extractor behind
+//! `api` and the signed sender behind `http`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -31,9 +36,14 @@ pub mod db;
 pub mod email;
 mod encoding;
 pub mod exceptions;
+#[cfg(feature = "http")]
+pub mod http_client;
+#[cfg(any(feature = "email", feature = "http"))]
+mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 mod python;
+pub mod retry;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
@@ -42,6 +52,8 @@ pub mod settings;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
+#[cfg(any(feature = "api", feature = "http"))]
+pub mod webhooks;
 
 pub use crate::core::*;
 pub use exceptions::*;
@@ -184,6 +196,22 @@ mod docs_examples {
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.en.md")]
     struct EmailEnUs;
+
+    #[cfg(feature = "http")]
+    #[doc = include_str!("../../../docs/http-client.md")]
+    struct HttpClientPtBr;
+
+    #[cfg(feature = "http")]
+    #[doc = include_str!("../../../docs/http-client.en.md")]
+    struct HttpClientEnUs;
+
+    #[cfg(all(feature = "api", feature = "http"))]
+    #[doc = include_str!("../../../docs/webhooks.md")]
+    struct WebhooksPtBr;
+
+    #[cfg(all(feature = "api", feature = "http"))]
+    #[doc = include_str!("../../../docs/webhooks.en.md")]
+    struct WebhooksEnUs;
 }
 
 #[cfg(test)]

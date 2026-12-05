@@ -38,7 +38,11 @@ feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
 report, attachments) behind the `email` feature with `EmailSettings` in
-`settings`,
+`settings`, the retry policy (`RetryPolicy`, `async_retry`), the
+`HttpClient` (retries, per-host circuit breaker, request id propagation,
+streaming) and the `EgressGuard` against SSRF behind the `http` feature,
+webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
+extractor with `api`, the signed `WebhookSender` with `http`),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

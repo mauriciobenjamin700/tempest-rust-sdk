@@ -46,6 +46,26 @@ pub(crate) fn encode_base64(bytes: &[u8]) -> String {
     encoded
 }
 
+/// Standard base64 with `=` padding: Python's `base64.b64encode`.
+#[cfg(any(feature = "api", feature = "http"))]
+pub(crate) fn encode_base64_standard(bytes: &[u8]) -> String {
+    let mut encoded: String = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let block: u32 = chunk.iter().enumerate().fold(0, |acc, (index, byte)| {
+            acc | (u32::from(*byte) << (16 - 8 * index))
+        });
+        for position in 0..4 {
+            if position <= chunk.len() {
+                let sextet: usize = ((block >> (18 - 6 * position)) & 0x3f) as usize;
+                encoded.push(char::from(ALPHABET[sextet]));
+            } else {
+                encoded.push('=');
+            }
+        }
+    }
+    encoded
+}
+
 /// Decode base64 as `CPython`'s non-strict `binascii.a2b_base64` does.
 ///
 /// Characters outside the alphabet are skipped, enough `=` after two or

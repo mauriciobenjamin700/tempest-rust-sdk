@@ -4,7 +4,7 @@
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, OnceLock};
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 /// A boxed, `Send` future: what a pluggable backend method returns, so the
 /// backend can live behind `Arc<dyn Trait>`.
@@ -39,6 +39,20 @@ pub type Clock = Arc<dyn Fn() -> f64 + Send + Sync>;
 pub fn monotonic() -> f64 {
     static ORIGIN: OnceLock<Instant> = OnceLock::new();
     ORIGIN.get_or_init(Instant::now).elapsed().as_secs_f64()
+}
+
+/// Seconds since the Unix epoch, on the wall clock: Python's `time.time`.
+#[must_use]
+pub fn unix_time() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0.0, |elapsed| elapsed.as_secs_f64())
+}
+
+/// [`unix_time`] as a [`Clock`].
+#[cfg(any(feature = "api", feature = "http"))]
+pub(crate) fn unix_clock() -> Clock {
+    Arc::new(unix_time)
 }
 
 /// [`monotonic`] as a [`Clock`].

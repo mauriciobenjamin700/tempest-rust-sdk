@@ -57,6 +57,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/http.json`` and ``webhooks.json``:
+  ``RetryPolicy``/``async_retry``, the egress check, ``HTTPClient`` and the
+  webhook verifier, dependency and sender against a scripted HTTP server
+  (see ``python_http_fixtures.py`` and ``python_webhooks_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
@@ -111,6 +115,7 @@ from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
 from python_guards_fixtures import record_guards
+from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
 from python_input_fixtures import record_input
@@ -120,6 +125,7 @@ from python_rate_limit_fixtures import record_rate_limit
 from python_settings_fixtures import record_settings
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
+from python_webhooks_fixtures import record_webhooks
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -959,6 +965,8 @@ def main() -> None:
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "http.json").write_text(json.dumps(record_http(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "webhooks.json").write_text(json.dumps(record_webhooks(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")

@@ -247,6 +247,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `disabled_integrations()` e `email_utils()`.
 - Páginas "MFA e tokens opacos" e "E-mail".
 
+- `http` (feature, o extra `[http]` do Python, sobre `reqwest` + `rustls`):
+  `HttpClient` com retry, circuit breaker por host, propagação do request id,
+  `RequestBody` (JSON, form, multipart, bytes ou stream), `stream` /
+  `stream_bytes` e `HttpClientError`; `EgressGuard` (também como resolvedor
+  de DNS do cliente, contra DNS rebinding), `is_public_address` e
+  `is_public_ip`. Contrato contra o `HTTPClient` Python no mesmo servidor
+  HTTP falso: 32 cenários (tentativas, sleeps, breaker, cada requisição
+  recebida), 84 endereços e 54 URLs de egress.
+- `retry` (sempre compilado): `RetryPolicy`, `async_retry` com as linhas de
+  log do Python e o `Sleep` injetável.
+- `webhooks`: `WebhookSignatureVerifier` (HMAC SHA-1/SHA-2, hex ou base64,
+  prefixo), o extractor `VerifiedWebhook` com janela de timestamp (`api`) e
+  o `WebhookSender` com retry e guard de egress ligado (`http`). Contrato:
+  40 assinaturas (mais 48 de algoritmo que o Rust recusa), 60 requisições
+  contra o app FastAPI e 14 cenários do sender, byte a byte.
+- Páginas "Cliente HTTP" e "Webhooks".
+
 ### Diferente do Python
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
@@ -327,6 +344,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
   `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
   é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
+
+- HTTP: `max_attempts` é `NonZeroU32`; timeout de conexão é repetido e
+  conta no breaker; conexão derrubada conta no breaker; a chave do breaker
+  é o host da URL montada (no Python, `base_url + url` quebra com
+  `"health"`); `4xx` no `stream` não conta no breaker; `stream` é sempre
+  UTF-8; o cliente aceita um guard de egress, que o Python não tem.
+- Webhooks: só SHA-1/SHA-2; assinatura não ASCII responde `401` (no Python,
+  `500`); o sender tem guard de egress ligado, descarta header extra com
+  nome de header próprio em outra caixa (no Python vai junto, antes do
+  verdadeiro) e falha antes de tentar com header extra inválido. O
+  `RSAWebhookSignatureVerifier` e a caixa de entrada não foram portados.
 
 ### Adicionado (continuação)
 

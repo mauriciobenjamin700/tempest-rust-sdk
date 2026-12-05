@@ -16,7 +16,6 @@
 
 mod attachment;
 mod message;
-mod mimetypes;
 mod smtp;
 
 use std::fmt;
