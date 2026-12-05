@@ -1,15 +1,31 @@
-//! Password hashing, the password policy and signed JWTs.
+//! Password hashing, the password policy, signed JWTs, the token-type
+//! vocabulary and, with the `api` feature, the bearer-token extractors.
 //!
-//! Port of `tempest_fastapi_sdk.utils.password` and
-//! `tempest_fastapi_sdk.utils.jwt`, behind the `auth` feature, as the
-//! Python `[auth]` extra.
+//! Port of `tempest_fastapi_sdk.utils.password`,
+//! `tempest_fastapi_sdk.utils.jwt`, `tempest_fastapi_sdk.utils.token_types`
+//! and the bearer/MFA dependencies of
+//! `tempest_fastapi_sdk.api.dependencies.auth`, behind the `auth` feature,
+//! as the Python `[auth]` extra.
 
+#[cfg(feature = "api")]
+mod bearer;
 mod jwt;
 mod password;
+mod token_types;
 
+#[cfg(feature = "api")]
+pub use bearer::{
+    BearerToken, BearerTokenAuth, BearerTokenOptions, MfaRequiredAuth, MfaRequiredOptions, MfaToken,
+};
 pub use jwt::{JwtAlgorithm, JwtOptions, JwtUtils, TokenError, UnsupportedAlgorithmError};
 pub use password::{
     BCRYPT_MAX_BYTES, DEFAULT_GENERATED_PASSWORD_LENGTH, PasswordPolicy, PasswordPolicyViolation,
     PasswordUtils, PasswordViolationCode, UnsatisfiablePolicyError, check_password_policy,
     generate_password,
+};
+pub use token_types::{
+    ACCESS_TOKEN_TYPE, ACT_CLAIM, AMR_CLAIM, AMR_EMAIL_LINK, AMR_EXTERNAL, AMR_HARDWARE_KEY,
+    AMR_OTP, AMR_PASSWORD, MFA_AMR, MFA_AMR_METHODS, MFA_TOKEN_TYPE, PASSWORD_AMR,
+    REFRESH_TOKEN_TYPE, STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr,
+    token_type_allowed,
 };

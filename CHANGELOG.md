@@ -89,6 +89,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   tokens byte a byte iguais aos do `PyJWT`, validação na ordem do `PyJWT`) e
   as exceções `InvalidTokenException` / `ExpiredTokenException`. Contrato com
   46 casos de decode, 6 de encode, 17 de política e 16 de bcrypt.
+- `auth`: o vocabulário de `token_types` (`ACCESS_TOKEN_TYPE`,
+  `REFRESH_TOKEN_TYPE`, `MFA_TOKEN_TYPE`, `STREAM_TOKEN_TYPE`, `AMR_*`,
+  `PASSWORD_AMR`, `MFA_AMR`, `MFA_AMR_METHODS`, `ACT_CLAIM`) e as funções
+  `token_type_allowed` (com `TokenTypeOptions`), `token_actor` e `token_amr`.
+  Com `api` + `auth`, os extractors `BearerToken` (e `Option<BearerToken>`
+  para o `soft=True`) e `MfaToken`, portas de `make_bearer_token_dependency`
+  e `make_mfa_required_dependency`, configurados por `BearerTokenAuth` /
+  `MfaRequiredAuth` numa `Extension` (D15), e a constante
+  `MISSING_TOKEN_MESSAGE`. Contrato com 828 casos de `token_type_allowed`, 10
+  de `token_actor`, 10 de `token_amr` e 72 requisições contra um app FastAPI
+  real.
 
 - `core` (sempre compilado, como o `core` do Python): `configure_logging` com
   `LoggingOptions` (stdout JSON ou texto, um arquivo por nível, `500.log` pelo

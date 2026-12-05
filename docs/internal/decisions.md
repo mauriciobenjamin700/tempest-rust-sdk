@@ -335,3 +335,45 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
 - Os `*_kwargs()` do Python viram conversões para as opções do Rust quando o
   alvo existe: `DatabaseSettings::database_options()` (feature `db`). O
   `logging_kwargs()` chega com o `core` de logging.
+
+## D15 — Bearer token: extractor com a configuração numa `Extension` (2026-12-05)
+
+**Decisão:** `make_bearer_token_dependency` vira o extractor `BearerToken`
+(`FromRequestParts`), e `make_mfa_required_dependency` vira `MfaToken`. Os
+kwargs viram `BearerTokenOptions` / `MfaRequiredOptions` (D3: mesmos nomes de
+campo), e a configuração completa (`Arc<JwtUtils>` + opções) é
+`BearerTokenAuth` / `MfaRequiredAuth`, que o extractor lê das extensões da
+requisição. O router a põe com `.layer(Extension(auth))`; a rota que aceita
+outro tipo de token troca com `.route_layer(Extension(outra))`, porque a
+camada de dentro insere por último. `soft=True` é `Option<BearerToken>`
+(`OptionalFromRequestParts` do axum 0.8).
+
+**Por quê:** no FastAPI cada rota chama a fábrica com as suas opções, e a
+mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
+`query_param`) e de MFA. As alternativas medidas no desenho:
+
+- `State` + `FromRef`: verificado em tempo de compilação, mas o estado tem
+  **uma** configuração por tipo; rota com outro `accepted_typ` exigiria um
+  tipo marcador por variante ou um estado por sub-router.
+- Genérico sobre um marcador (`BearerToken<RefreshOnly>`): fecha o tipo, mas
+  cada variante vira um `impl` de trait que o consumidor escreve à mão, o
+  oposto de passar opções.
+- `Extension`: uma configuração por camada, sobrescrita por rota, e o mesmo
+  papel do `tokens: Callable[[Request], JWTUtils]` do Python (helper montado
+  no `create_app`, lido por requisição). O custo é o erro de montagem virar
+  runtime: sem a extensão, o extractor responde `500` e loga com
+  `tracing::error!`. O teste de contrato fixa esse `500`.
+
+**Consequências:**
+
+- `bearer_scheme` não é portado: o header é lido como o `HTTPBearer
+  (auto_error=False)` lê (esquema até o primeiro espaço, sem diferença de
+  caixa, credencial com strip, Latin-1), sem objeto de esquema.
+- O cookie segue o `cookie_parser` do Starlette (todos os headers `Cookie`,
+  último par vence, `_unquote` do `http.cookies`); a query, o
+  `query_params.get` (último valor vence).
+- `BearerTokenAuth::verify` / `verify_soft` e `MfaRequiredAuth::verify` são
+  públicos, para um extractor de usuário (`JwtUser<U>`, D3) reaproveitar a
+  leitura sem repetir a regra.
+- Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
+  status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.

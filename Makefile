@@ -20,6 +20,7 @@ features:
 	cargo check -p tempest-rust-sdk --features openapi
 	cargo check -p tempest-rust-sdk --features testing
 	cargo check -p tempest-rust-sdk --features auth
+	cargo check -p tempest-rust-sdk --features api,auth
 	cargo check -p tempest-rust-sdk --features settings
 
 test:

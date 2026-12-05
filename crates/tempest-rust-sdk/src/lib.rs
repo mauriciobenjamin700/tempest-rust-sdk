@@ -114,11 +114,11 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/testing.en.md")]
     struct TestingEnUs;
 
-    #[cfg(feature = "auth")]
+    #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.md")]
     struct AuthPtBr;
 
-    #[cfg(feature = "auth")]
+    #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.en.md")]
     struct AuthEnUs;
     #[cfg(feature = "settings")]
