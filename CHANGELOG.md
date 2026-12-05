@@ -40,6 +40,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `start_in`…); `Q` com `&`, `|`, `!` e `Where`. Um teste de contrato roda os
   mesmos 47 filtros e 6 árvores `Q` contra um repository Python no SQLite.
 - `InvalidFilterValueException` (`422 INVALID_FILTER_VALUE`).
+- `BaseRepository` (D13): `get`, `get_or_none`, `get_by_id`, `exists`, `first`,
+  `list`, `count`, `search` (com `TokenMatchEnum` e colunas secretas),
+  `paginate`, `cursor_paginate`, `add`, `add_all`, `update`, `delete`,
+  `delete_many`, `soft_delete`, `restore`, `transaction` e `savepoint`. As
+  opções do construtor Python ficam em `RepositoryOptions`. O cursor é igual
+  ao do Python byte a byte; um teste de contrato compara 40 leituras e 14
+  passos de escrita com o repository Python no SQLite.
+- `#[model(secret_columns = [...])]`, o `__secret_columns__` do Python.
 
 ### Diferente do Python
 
@@ -53,6 +61,8 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `ilike`, `contains` e afins passam o padrão para minúsculas com Unicode
   (a busca `"CAFÉ"` acha `"café"` também no SQLite). A coluna segue no
   `lower()` ASCII do SQLite (tempest-fastapi-sdk#945).
+- Cursor inválido em `cursor_paginate` responde `422 VALIDATION_ERROR`; no
+  Python é 500 (tempest-fastapi-sdk#946).
 - `input` de erro de string mostra o valor já sem espaço nas bordas.
 
 ### Adicionado (continuação)

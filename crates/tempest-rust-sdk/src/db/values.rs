@@ -88,3 +88,62 @@ pub(crate) fn bind(
     };
     bound.ok_or_else(refuse)
 }
+
+/// Python's `str()` of a timestamp: a space between date and time, six
+/// fraction digits only when there is a fraction, and the offset when
+/// the value carries one.
+fn python_datetime(naive: chrono::NaiveDateTime, offset: Option<&str>) -> String {
+    let base: String = naive.format("%Y-%m-%d %H:%M:%S").to_string();
+    let micros: u32 = naive.and_utc().timestamp_subsec_micros();
+    let fraction: String = if micros == 0 {
+        String::new()
+    } else {
+        format!(".{micros:06}")
+    };
+    format!("{base}{fraction}{}", offset.unwrap_or(""))
+}
+
+/// The JSON the Python cursor holds for a column value.
+///
+/// `encode_cursor` dumps with `default=str`, so a UUID, a date and a
+/// timestamp are their Python `str()`; numbers, text and booleans stay
+/// JSON. A cursor written by either SDK reads on the other.
+pub(crate) fn cursor_json(value: &sea_orm::Value) -> Json {
+    use sea_orm::Value as V;
+    match value {
+        V::Bool(Some(flag)) => Json::from(*flag),
+        V::TinyInt(Some(number)) => Json::from(*number),
+        V::SmallInt(Some(number)) => Json::from(*number),
+        V::Int(Some(number)) => Json::from(*number),
+        V::BigInt(Some(number)) => Json::from(*number),
+        V::TinyUnsigned(Some(number)) => Json::from(*number),
+        V::SmallUnsigned(Some(number)) => Json::from(*number),
+        V::Unsigned(Some(number)) => Json::from(*number),
+        V::BigUnsigned(Some(number)) => Json::from(*number),
+        V::Float(Some(number)) => Json::from(*number),
+        V::Double(Some(number)) => Json::from(*number),
+        V::String(Some(text)) => Json::from(text.as_str()),
+        V::Char(Some(character)) => Json::from(character.to_string()),
+        V::Uuid(Some(id)) => Json::from(id.hyphenated().to_string()),
+        V::ChronoDate(Some(day)) => Json::from(day.format("%Y-%m-%d").to_string()),
+        V::ChronoTime(Some(time)) => Json::from(time.to_string()),
+        V::ChronoDateTime(Some(naive)) => Json::from(python_datetime(*naive, None)),
+        V::ChronoDateTimeUtc(Some(utc)) => {
+            Json::from(python_datetime(utc.naive_utc(), Some("+00:00")))
+        }
+        V::Json(Some(json)) => json.as_ref().clone(),
+        _ => Json::Null,
+    }
+}
+
+/// Bind a cursor value read back from JSON: `null` stays `NULL`, which no
+/// comparison matches, as in Python.
+pub(crate) fn bind_cursor(
+    column_type: &ColumnType,
+    value: &Json,
+) -> Result<sea_orm::Value, AppError> {
+    if value.is_null() {
+        return Ok(sea_orm::Value::String(None));
+    }
+    bind(column_type, "cursor", value)
+}

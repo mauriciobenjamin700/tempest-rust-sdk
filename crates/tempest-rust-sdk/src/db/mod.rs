@@ -4,18 +4,30 @@
 //! their driver.
 
 pub mod connection;
+pub mod errors;
 pub mod filters;
 pub mod model;
 pub mod q;
+pub mod repository;
+pub mod search;
 mod values;
 
 pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,
 };
+pub use errors::is_integrity_error;
 pub use filters::{
     COMPARISON_OPERATORS, FILTER_OPERATORS, Filters, build_filter_condition, escape_like,
     filters_condition, resolve_filter_key,
 };
 pub use model::{PrimaryKeyKind, TempestModel, stamp, utc_now};
 pub use q::{Connector, Q, Where};
+pub use repository::{
+    BaseRepository, CursorPaginateOptions, ExceptionFactory, GetOptions, ListOptions,
+    PaginateOptions, RepositoryConfigError, RepositoryOptions, SearchOptions, WhereOptions,
+    conflict_exception, not_found_exception,
+};
+pub use search::{
+    ALWAYS_SECRET_COLUMNS, TokenMatchEnum, like_search_condition, resolve_search_column, tokenize,
+};
 pub use tempest_rust_sdk_macros::model;

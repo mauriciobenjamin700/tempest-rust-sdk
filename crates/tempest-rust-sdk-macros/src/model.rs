@@ -4,7 +4,7 @@ use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
 use syn::meta::ParseNestedMeta;
 use syn::parse::Parser;
-use syn::{Field, Fields, ItemStruct, LitStr};
+use syn::{Expr, ExprArray, Field, Fields, ItemStruct, Lit, LitStr};
 
 /// The arguments of `#[model(...)]`.
 #[derive(Default)]
@@ -13,6 +13,7 @@ struct ModelArgs {
     integer_pk: bool,
     soft_delete: bool,
     custom_behavior: bool,
+    secret_columns: Vec<LitStr>,
 }
 
 impl ModelArgs {
@@ -26,9 +27,20 @@ impl ModelArgs {
             self.soft_delete = true;
         } else if meta.path.is_ident("custom_behavior") {
             self.custom_behavior = true;
+        } else if meta.path.is_ident("secret_columns") {
+            let array: ExprArray = meta.value()?.parse()?;
+            for element in array.elems {
+                match element {
+                    Expr::Lit(literal) => match literal.lit {
+                        Lit::Str(text) => self.secret_columns.push(text),
+                        other => return Err(syn::Error::new_spanned(other, "expected a string")),
+                    },
+                    other => return Err(syn::Error::new_spanned(other, "expected a string")),
+                }
+            }
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete or custom_behavior",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior or secret_columns",
             ));
         }
         Ok(())
@@ -110,6 +122,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
             }
         }
     };
+    let secret_columns: &[LitStr] = &parsed.secret_columns;
     let id_kind = if parsed.integer_pk {
         quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Integer)
     } else {
@@ -121,6 +134,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         impl ::tempest_rust_sdk::db::TempestModel for Entity {
             const MODEL_NAME: &'static str = #name;
             const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
+            const SECRET_COLUMNS: &'static [&'static str] = &[#(#secret_columns),*];
 
             fn id_column() -> Column {
                 Column::Id

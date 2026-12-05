@@ -198,6 +198,152 @@ assert!(Q::new(json!({"usr_id": 1})).resolve::<product::Entity>().is_err());
 A ready SeaORM condition, written with the typed columns, also fits where
 the repository takes a `Q`: `Where` accepts both.
 
+## The repository
+
+`BaseRepository` is the Python generic repository. It takes a SeaORM
+connection and the model, and already knows how to read, paginate, search
+and write:
+
+```rust
+# mod product {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ProductModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "product")]
+#     pub struct Model {
+#         #[sea_orm(unique)]
+#         pub sku: String,
+#         pub name: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+use serde_json::json;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, DatabaseOptions, GetOptions, PaginateOptions,
+};
+
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(product::Entity)).await.unwrap();
+let products = BaseRepository::<product::Entity>::new(&db);
+
+let created = products
+    .add(product::ActiveModel {
+        sku: Set("A1".to_owned()),
+        name: Set("Notebook".to_owned()),
+        ..Default::default()
+    })
+    .await
+    .unwrap();
+
+let page = products
+    .paginate(json!({"name": "note"}).as_object().unwrap(), PaginateOptions::default())
+    .await
+    .unwrap();
+assert_eq!((page.total, page.pages), (1, 1));
+
+let duplicate = products
+    .add(product::ActiveModel {
+        sku: Set("A1".to_owned()),
+        name: Set("Outro".to_owned()),
+        ..Default::default()
+    })
+    .await
+    .unwrap_err();
+assert_eq!((duplicate.status_code, duplicate.message.as_str()), (409, "Conflict creating ProductModel"));
+
+products.delete(created.id).await.unwrap();
+let missing = products.get_by_id(created.id, GetOptions::default()).await.unwrap_err();
+assert_eq!(missing.message, "ProductModel not found");
+# }
+```
+
+The Python optional arguments become options structs with the same names
+and `Default`: `GetOptions`, `ListOptions`, `PaginateOptions`,
+`CursorPaginateOptions`, `SearchOptions` and `WhereOptions`. Python's
+`where=` is `where_`, because `where` is a keyword.
+
+| Method | Returns | Error |
+| --- | --- | --- |
+| `get`, `get_by_id` | the record | 404 with the configured message |
+| `get_or_none`, `first` | `Option` | — |
+| `exists`, `count` | `bool`, `u64` | — |
+| `list`, `search` | `Vec` (empty is success) | search with no column or a secret one: 422 |
+| `paginate` | `BasePaginationSchema` | `PAGE_SIZE_TOO_LARGE`, `ORDER_BY_NOT_ALLOWED` |
+| `cursor_paginate` | `CursorPaginationSchema` | the same, and 422 for an invalid cursor |
+| `add`, `add_all`, `update` | the record as stored | 409 on a constraint violation |
+| `delete`, `soft_delete`, `restore` | `()`, the record | 404 |
+| `delete_many` | how many rows | — |
+
+The cursor comes out as Python's, byte for byte: a client can start
+scrolling on one backend and carry on with the other.
+
+### Limits and messages
+
+`RepositoryOptions` holds the Python constructor arguments:
+`orderable_columns`, `max_page_size`, `searchable_columns`, the exception
+factories (`not_found_exception`, `conflict_exception` and the per-operation
+ones) and the messages. Use `BaseRepository::with_options`, which refuses a
+column the model does not have: a typo in the list would block the column on
+every request.
+
+### Transactions
+
+A repository on the pool commits each write at once. For several writes in
+one block, open a transaction and build the repository on it:
+
+```rust
+# mod product {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ProductModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "product")]
+#     pub struct Model {
+#         pub name: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+# use tempest_rust_sdk::db::{AsyncDatabaseManager, BaseRepository, DatabaseOptions, Filters, WhereOptions};
+# fn named(name: &str) -> product::ActiveModel {
+#     product::ActiveModel { name: Set(name.to_owned()), ..Default::default() }
+# }
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(product::Entity)).await.unwrap();
+let products = BaseRepository::<product::Entity>::new(&db);
+
+let transaction = products.transaction().await?;
+let inside = BaseRepository::<product::Entity, _>::new(&transaction);
+inside.add(named("Caneta")).await?;
+inside.add(named("Lápis")).await?;
+transaction.commit().await.unwrap();
+
+assert_eq!(products.count(&Filters::new(), WhereOptions::default()).await?, 2);
+# Ok(())
+# }
+```
+
+Inside a transaction, `savepoint()` opens a return point: rolling the
+savepoint back undoes only what came after it. `add_all` already runs in its
+own transaction: all or nothing.
+
+!!! note "What did not come over from Python"
+    `commit`, `flush`, `rollback` and `autocommit`: in SeaORM each write on
+    the pool is already committed, and a transaction commits or rolls back
+    through its own object. `with_` (loading relationships) comes with
+    relations. Bulk writes (`bulk_update`, `bulk_upsert`), audit and outbox
+    are on the roadmap of later versions.
+
 ## Different from Python
 
 - A value that does not fit the column type (`{"price__between": ["x", 1]}`
@@ -209,10 +355,16 @@ the repository takes a `Q`: `Where` accepts both.
   `"CAFÉ"` is not found by `"café"` on SQLite, here or in Python. On
   PostgreSQL both find it.
 
-!!! note "The repository comes next"
-    `BaseRepository`, with `paginate`, `cursor_paginate` and the writes, is
-    the next slice. Until then, `filters_condition` and `Q::resolve` hand
-    the condition to a SeaORM query.
+- A cursor that does not decode answers `422 VALIDATION_ERROR`
+  (`"Invalid cursor"`). In Python it is a `ValueError`, which becomes a 500
+  ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)).
+
+!!! warning "A cursor on a nullable column loses rows"
+    With `order_by` on a column that accepts `NULL`, the rows holding
+    `NULL` drop out of the following pages. The defect is in the keyset and
+    sits in both SDKs, which generate the same SQL
+    ([tempest-fastapi-sdk#947](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/947)).
+    Until the fix, cursor-paginate only on a `NOT NULL` column.
 
 ## Recap
 
@@ -221,3 +373,5 @@ the repository takes a `Q`: `Where` accepts both.
   defaults.
 - `Filters` is the Python dictionary, with the same keys and the same
   errors; `Q` combines conditions.
+- `BaseRepository` reads, paginates, searches and writes with the Python
+  messages and errors; the cursor is the same byte for byte.
