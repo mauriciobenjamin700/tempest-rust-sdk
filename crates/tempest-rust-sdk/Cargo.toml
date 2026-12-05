@@ -26,6 +26,10 @@ tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macr
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
 utoipa = { version = "6.0.0", features = ["preserve_order"], optional = true }
+bcrypt = { version = "0.19.3", default-features = false, features = ["std"], optional = true }
+hmac = { version = "0.13.0", optional = true }
+sha2 = { version = "0.11.3", optional = true }
+getrandom = { version = "0.4.3", features = ["std"], optional = true }
 
 [features]
 default = []
@@ -35,6 +39,7 @@ sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 openapi = ["api", "dep:utoipa"]
 testing = ["sqlite"]
+auth = ["dep:bcrypt", "dep:hmac", "dep:sha2", "dep:getrandom"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

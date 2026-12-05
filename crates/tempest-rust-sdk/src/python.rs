@@ -104,7 +104,7 @@ pub(crate) fn repr_value(value: &Value) -> String {
 
 /// Python's `str()` of a JSON-decoded value: the text itself for a
 /// string, `repr()` for everything else.
-#[cfg(any(feature = "db", feature = "api"))]
+#[cfg(any(feature = "db", feature = "api", feature = "auth"))]
 pub(crate) fn str_value(value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
@@ -113,7 +113,7 @@ pub(crate) fn str_value(value: &Value) -> String {
 }
 
 /// Python's truthiness of a JSON-decoded value.
-#[cfg(feature = "db")]
+#[cfg(any(feature = "db", feature = "auth"))]
 pub(crate) fn is_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,

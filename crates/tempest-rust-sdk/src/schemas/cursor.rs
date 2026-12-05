@@ -1,11 +1,10 @@
 //! Opaque pagination cursors: URL-safe base64 of a compact JSON object.
 
-use std::fmt::{self, Write};
+use std::fmt;
 
 use serde_json::{Map, Value};
 
-/// The standard base64 alphabet; the URL-safe one swaps `+/` for `-_`.
-const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+use crate::encoding::{decode_base64_lenient, encode_base64, to_ascii_json};
 
 /// Why a cursor could not be decoded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,85 +26,6 @@ impl fmt::Display for InvalidCursorError {
 }
 
 impl std::error::Error for InvalidCursorError {}
-
-/// Compact JSON with every non-ASCII character escaped, as Python's
-/// `json.dumps(..., separators=(",", ":"))` writes it.
-fn to_ascii_json(payload: &Map<String, Value>) -> String {
-    let compact: String = serde_json::to_string(payload).unwrap_or_else(|_| "{}".to_owned());
-    let mut escaped: String = String::with_capacity(compact.len());
-    for character in compact.chars() {
-        if character.is_ascii() {
-            escaped.push(character);
-        } else {
-            let mut units: [u16; 2] = [0; 2];
-            for unit in character.encode_utf16(&mut units) {
-                let _ = write!(escaped, "\\u{unit:04x}");
-            }
-        }
-    }
-    escaped
-}
-
-/// URL-safe base64 without padding.
-fn encode_base64(bytes: &[u8]) -> String {
-    let mut encoded: String = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let block: u32 = chunk.iter().enumerate().fold(0, |acc, (index, byte)| {
-            acc | (u32::from(*byte) << (16 - 8 * index))
-        });
-        for position in 0..=chunk.len() {
-            let sextet: usize = ((block >> (18 - 6 * position)) & 0x3f) as usize;
-            let symbol: char = match ALPHABET[sextet] {
-                b'+' => '-',
-                b'/' => '_',
-                other => char::from(other),
-            };
-            encoded.push(symbol);
-        }
-    }
-    encoded
-}
-
-/// Decode base64 as `CPython`'s non-strict `binascii.a2b_base64` does.
-///
-/// Characters outside the alphabet are skipped, enough `=` after two or
-/// three data characters ends the input, and a dangling data group fails.
-fn decode_base64_lenient(text: &[u8]) -> Option<Vec<u8>> {
-    let mut decoded: Vec<u8> = Vec::with_capacity(text.len() / 4 * 3);
-    let mut quad_position: u8 = 0;
-    let mut pads: u8 = 0;
-    let mut left: u8 = 0;
-    for &symbol in text {
-        if symbol == b'=' {
-            if quad_position >= 2 {
-                pads += 1;
-                if quad_position + pads >= 4 {
-                    return Some(decoded);
-                }
-            }
-            continue;
-        }
-        let Some(value) = ALPHABET.iter().position(|candidate| *candidate == symbol) else {
-            continue;
-        };
-        let value: u8 = u8::try_from(value).unwrap_or(0);
-        pads = 0;
-        match quad_position {
-            0 => left = value,
-            1 => {
-                decoded.push((left << 2) | (value >> 4));
-                left = value & 0x0f;
-            }
-            2 => {
-                decoded.push((left << 4) | (value >> 2));
-                left = value & 0x03;
-            }
-            _ => decoded.push((left << 6) | value),
-        }
-        quad_position = (quad_position + 1) & 3;
-    }
-    (quad_position == 0).then_some(decoded)
-}
 
 /// Encode a cursor payload as an opaque URL-safe string.
 ///

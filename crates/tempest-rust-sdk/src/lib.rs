@@ -14,10 +14,13 @@ extern crate self as tempest_rust_sdk;
 
 #[cfg(feature = "api")]
 pub mod api;
+#[cfg(feature = "auth")]
+pub mod auth;
 #[cfg(feature = "db")]
 pub mod controllers;
 #[cfg(feature = "db")]
 pub mod db;
+mod encoding;
 pub mod exceptions;
 #[cfg(feature = "openapi")]
 pub mod openapi;
