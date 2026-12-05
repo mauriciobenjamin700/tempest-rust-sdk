@@ -1,0 +1,2599 @@
+{
+  "guess": [
+    {
+      "filename": "invoice.pdf",
+      "expected": "application/pdf"
+    },
+    {
+      "filename": "INVOICE.PDF",
+      "expected": "application/pdf"
+    },
+    {
+      "filename": "photo.JPG",
+      "expected": "image/jpeg"
+    },
+    {
+      "filename": "page.html",
+      "expected": "text/html"
+    },
+    {
+      "filename": "data.json",
+      "expected": "application/json"
+    },
+    {
+      "filename": "table.csv",
+      "expected": "text/csv"
+    },
+    {
+      "filename": "notes.txt",
+      "expected": "text/plain"
+    },
+    {
+      "filename": "archive.zip",
+      "expected": "application/zip"
+    },
+    {
+      "filename": "report.tar.gz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "data.csv.gz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "image.svgz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "bundle.tgz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "bundle.TGZ",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.GZ",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.gz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.Z",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.bz2",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.xz",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "file.br",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "plain.tar",
+      "expected": "application/x-tar"
+    },
+    {
+      "filename": "noext",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": ".pdf",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "..pdf",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "a.b.unknownext",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "trailing.",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "video.mp4",
+      "expected": "video/mp4"
+    },
+    {
+      "filename": "song.mp3",
+      "expected": "audio/mpeg"
+    },
+    {
+      "filename": "sheet.xlsx",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "doc.docx",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "font.woff2",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "script.js",
+      "expected": "text/javascript"
+    },
+    {
+      "filename": "style.css",
+      "expected": "text/css"
+    },
+    {
+      "filename": "vector.svg",
+      "expected": "image/svg+xml"
+    },
+    {
+      "filename": "pic.webp",
+      "expected": "image/webp"
+    },
+    {
+      "filename": "ab:c.pdf",
+      "expected": "application/pdf"
+    },
+    {
+      "filename": "a.pdf:x",
+      "expected": "application/octet-stream"
+    },
+    {
+      "filename": "data:text,x.pdf",
+      "expected": "text/plain"
+    },
+    {
+      "filename": "x:y.pdf",
+      "expected": "application/pdf"
+    },
+    {
+      "filename": "1a:b.pdf",
+      "expected": "application/pdf"
+    },
+    {
+      "filename": "relatório final.PDF",
+      "expected": "application/pdf"
+    }
+  ],
+  "attachments": [
+    {
+      "filename": "ok.pdf",
+      "content_type": null,
+      "error": null
+    },
+    {
+      "filename": "",
+      "content_type": null,
+      "error": "Attachment filename must not be empty"
+    },
+    {
+      "filename": "a/b.pdf",
+      "content_type": null,
+      "error": "Attachment filename 'a/b.pdf' contains forbidden characters: ['/']"
+    },
+    {
+      "filename": "a\\b.pdf",
+      "content_type": null,
+      "error": "Attachment filename 'a\\\\b.pdf' contains forbidden characters: ['\\\\']"
+    },
+    {
+      "filename": "a\r\nb.pdf",
+      "content_type": null,
+      "error": "Attachment filename 'a\\r\\nb.pdf' contains forbidden characters: ['\\n', '\\r']"
+    },
+    {
+      "filename": "a\u0000b.pdf",
+      "content_type": null,
+      "error": "Attachment filename 'a\\x00b.pdf' contains forbidden characters: ['\\x00']"
+    },
+    {
+      "filename": "a/\nb.pdf",
+      "content_type": null,
+      "error": "Attachment filename 'a/\\nb.pdf' contains forbidden characters: ['\\n', '/']"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "application/pdf",
+      "error": null
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "application/pdf; charset=x",
+      "error": "Attachment content_type 'application/pdf; charset=x' is not a bare 'type/subtype' such as 'application/pdf'"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "pdf",
+      "error": "Attachment content_type 'pdf' is not a bare 'type/subtype' such as 'application/pdf'"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "text/plain ",
+      "error": "Attachment content_type 'text/plain ' is not a bare 'type/subtype' such as 'application/pdf'"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "x-y/z+w.1",
+      "error": null
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "a/b/c",
+      "error": "Attachment content_type 'a/b/c' is not a bare 'type/subtype' such as 'application/pdf'"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "Ação/x",
+      "error": "Attachment content_type 'Ação/x' is not a bare 'type/subtype' such as 'application/pdf'"
+    },
+    {
+      "filename": "ok.bin",
+      "content_type": "",
+      "error": "Attachment content_type '' is not a bare 'type/subtype' such as 'application/pdf'"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "non_ascii_display_name",
+      "method": "send",
+      "args": {
+        "to": [
+          "Ana Ção <ana@example.com>"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "QUIT"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "plain",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "Hello",
+        "body": "Hello\nworld"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "Hello"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "Hello\nworld\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "everything",
+      "method": "send",
+      "args": {
+        "to": [
+          "Ana Silva <ana@example.com>",
+          "bob@example.com"
+        ],
+        "subject": "Olá, relatório de março — ✓",
+        "body": "Olá Ana,\r\nsegue o relatório.\r\n\r\nAbraços",
+        "html": "<p>Olá <b>Ana</b></p>",
+        "cc": [
+          "carol@example.com"
+        ],
+        "bcc": [
+          "dave@example.com"
+        ],
+        "reply_to": "suporte@example.com",
+        "from_addr": "Equipe Tempest <time@example.com>",
+        "attachments": [
+          {
+            "filename": "relatório.pdf",
+            "base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PD4+CmVuZG9iagolUERGLTEuNAol4uPP0woxIDAgb2JqCjw8Pj4KZW5kb2JqCiVQREYtMS40CiXi48/TCjEgMCBvYmoKPDw+PgplbmRvYmoK"
+          },
+          {
+            "filename": "data.csv.gz",
+            "base64": "H4sIAA=="
+          },
+          {
+            "filename": "x.bin",
+            "base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+            "content_type": "application/x-custom"
+          },
+          {
+            "filename": "notes.txt",
+            "base64": "bGluaGEgMQpsaW5oYSAyCg=="
+          }
+        ]
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<time@example.com>",
+          "RCPT TO:<ana@example.com>",
+          "RCPT TO:<bob@example.com>",
+          "RCPT TO:<carol@example.com>",
+          "RCPT TO:<dave@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "Equipe Tempest <time@example.com>",
+            "To": "Ana Silva <ana@example.com>, bob@example.com",
+            "Cc": "carol@example.com",
+            "Bcc": null,
+            "Reply-To": "suporte@example.com",
+            "Subject": "Olá, relatório de março — ✓"
+          },
+          "body": {
+            "content_type": "multipart/mixed",
+            "parts": [
+              {
+                "content_type": "multipart/alternative",
+                "parts": [
+                  {
+                    "content_type": "text/plain",
+                    "charset": "utf-8",
+                    "disposition": null,
+                    "filename": null,
+                    "text": "Olá Ana,\nsegue o relatório.\n\nAbraços\n"
+                  },
+                  {
+                    "content_type": "text/html",
+                    "charset": "utf-8",
+                    "disposition": null,
+                    "filename": null,
+                    "text": "<p>Olá <b>Ana</b></p>\n"
+                  }
+                ]
+              },
+              {
+                "content_type": "application/pdf",
+                "charset": null,
+                "disposition": "attachment",
+                "filename": "relatório.pdf",
+                "base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PD4+CmVuZG9iagolUERGLTEuNAol4uPP0woxIDAgb2JqCjw8Pj4KZW5kb2JqCiVQREYtMS40CiXi48/TCjEgMCBvYmoKPDw+PgplbmRvYmoK"
+              },
+              {
+                "content_type": "application/octet-stream",
+                "charset": null,
+                "disposition": "attachment",
+                "filename": "data.csv.gz",
+                "base64": "H4sIAA=="
+              },
+              {
+                "content_type": "application/x-custom",
+                "charset": null,
+                "disposition": "attachment",
+                "filename": "x.bin",
+                "base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="
+              },
+              {
+                "content_type": "text/plain",
+                "charset": null,
+                "disposition": "attachment",
+                "filename": "notes.txt",
+                "base64": "bGluaGEgMQpsaW5oYSAyCg=="
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "attachment_without_html",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "Anexo",
+        "body": "Veja o anexo.",
+        "attachments": [
+          {
+            "filename": "a.pdf",
+            "base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PD4+CmVuZG9iagolUERGLTEuNAol4uPP0woxIDAgb2JqCjw8Pj4KZW5kb2JqCiVQREYtMS40CiXi48/TCjEgMCBvYmoKPDw+PgplbmRvYmoK"
+          }
+        ]
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "Anexo"
+          },
+          "body": {
+            "content_type": "multipart/mixed",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Veja o anexo.\n"
+              },
+              {
+                "content_type": "application/pdf",
+                "charset": null,
+                "disposition": "attachment",
+                "filename": "a.pdf",
+                "base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PD4+CmVuZG9iagolUERGLTEuNAol4uPP0woxIDAgb2JqCjw8Pj4KZW5kb2JqCiVQREYtMS40CiXi48/TCjEgMCBvYmoKPDw+PgplbmRvYmoK"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "html_only_alternative",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "Html",
+        "body": "",
+        "html": ""
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "Html"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "\n"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_and_odd_lines",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "body": "palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra \rsecond\n\nthird  \n.\n..dots\n"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra \nsecond\n\nthird  \n.\n..dots\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "accented",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "Ação",
+        "body": "Olá, ação!\nçã"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "Ação"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "Olá, ação!\nçã\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "accented_long",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação \n\nfim"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação ação \n\nfim\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "method": "send",
+      "mailer": {
+        "username": "user",
+        "password": "pa ss"
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "AUTH PLAIN AHVzZXIAcGEgc3M=",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "login_username_only",
+      "method": "send",
+      "mailer": {
+        "username": "user"
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "AUTH PLAIN AHVzZXIA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "login_refused",
+      "method": "send",
+      "mailer": {
+        "username": "wrong",
+        "password": "x"
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "AUTH PLAIN AHdyb25nAHg="
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "login_without_auth",
+      "method": "send",
+      "server": {
+        "auth": false
+      },
+      "mailer": {
+        "username": "user",
+        "password": "x"
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "partial_refusal",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com",
+          "perm1@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "ok": null,
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "RCPT TO:<perm1@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "ana@example.com, perm1@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "all_refused",
+      "method": "send",
+      "args": {
+        "to": [
+          "perm1@example.com",
+          "temp1@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<perm1@example.com>",
+          "RCPT TO:<temp1@example.com>",
+          "RSET",
+          "QUIT"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "data_refused",
+      "method": "send",
+      "args": {
+        "to": [
+          "datafail@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<datafail@example.com>",
+          "DATA",
+          "RSET",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "datafail@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sender_refused",
+      "method": "send",
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b",
+        "from_addr": "badsender@example.com"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<badsender@example.com>",
+          "RSET",
+          "QUIT"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "connection_dropped",
+      "method": "send",
+      "args": {
+        "to": [
+          "drop@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<drop@example.com>"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "unreachable",
+      "method": "send",
+      "server": {
+        "closed": true
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [],
+      "messages": []
+    },
+    {
+      "name": "timeout",
+      "method": "send",
+      "server": {
+        "silent": true
+      },
+      "mailer": {
+        "timeout": 0.3
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        []
+      ],
+      "messages": []
+    },
+    {
+      "name": "disabled",
+      "method": "send",
+      "mailer": {
+        "enabled": false
+      },
+      "args": {
+        "to": [
+          "ana@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The email integration is disabled in this environment",
+        "details": {
+          "integration": "email"
+        }
+      },
+      "connections": [],
+      "messages": []
+    },
+    {
+      "name": "bulk",
+      "method": "send_many",
+      "args": {
+        "recipients": [
+          "a@example.com",
+          "perm1@example.com",
+          "temp1@example.com",
+          "b@example.com",
+          "",
+          "c@example.com",
+          "datafail@example.com",
+          "badsender-not@example.com"
+        ],
+        "subject": "Novidades",
+        "body": "Oi!",
+        "html": "<p>Oi!</p>",
+        "reply_to": "r@example.com",
+        "batch_size": 3,
+        "max_concurrency": 1
+      },
+      "report": {
+        "delivered": 4,
+        "permanent": [
+          {
+            "email": "datafail@example.com",
+            "code": 554,
+            "message": "5.6.0 Message rejected"
+          },
+          {
+            "email": "perm1@example.com",
+            "code": 550,
+            "message": "5.1.1 No such user"
+          }
+        ],
+        "transient": [
+          {
+            "email": "temp1@example.com",
+            "code": 450,
+            "message": "4.2.1 Mailbox busy"
+          }
+        ]
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<a@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<perm1@example.com>",
+          "RSET",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<temp1@example.com>",
+          "RSET",
+          "QUIT"
+        ],
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<b@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<c@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<datafail@example.com>",
+          "DATA",
+          "RSET",
+          "QUIT"
+        ],
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<badsender-not@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "a@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "b@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "c@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "datafail@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "badsender-not@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk_sender_refused",
+      "method": "send_many",
+      "args": {
+        "recipients": [
+          "a@example.com",
+          "b@example.com"
+        ],
+        "subject": "s",
+        "body": "b",
+        "from_addr": "badsender@example.com",
+        "max_concurrency": 1
+      },
+      "report": {
+        "delivered": 0,
+        "permanent": [
+          {
+            "email": "a@example.com",
+            "code": 553,
+            "message": "5.1.8 Sender rejected"
+          },
+          {
+            "email": "b@example.com",
+            "code": 553,
+            "message": "5.1.8 Sender rejected"
+          }
+        ],
+        "transient": []
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<badsender@example.com>",
+          "RSET",
+          "MAIL FROM:<badsender@example.com>",
+          "RSET",
+          "QUIT"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "bulk_login",
+      "method": "send_many",
+      "mailer": {
+        "username": "user",
+        "password": "pw"
+      },
+      "args": {
+        "recipients": [
+          "a@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "report": {
+        "delivered": 1,
+        "permanent": [],
+        "transient": []
+      },
+      "connections": [
+        [
+          "EHLO",
+          "AUTH PLAIN AHVzZXIAcHc=",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<a@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "a@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk_username_only",
+      "method": "send_many",
+      "mailer": {
+        "username": "user"
+      },
+      "args": {
+        "recipients": [
+          "a@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "report": {
+        "delivered": 1,
+        "permanent": [],
+        "transient": []
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<a@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "a@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk_login_refused",
+      "method": "send_many",
+      "mailer": {
+        "username": "wrong",
+        "password": "pw"
+      },
+      "args": {
+        "recipients": [
+          "a@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "AUTH PLAIN AHdyb25nAHB3",
+          "QUIT"
+        ]
+      ],
+      "messages": []
+    },
+    {
+      "name": "bulk_dropped",
+      "method": "send_many",
+      "args": {
+        "recipients": [
+          "a@example.com",
+          "drop@example.com"
+        ],
+        "subject": "s",
+        "body": "b",
+        "max_concurrency": 1
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<a@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<drop@example.com>"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "a@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk_empty",
+      "method": "send_many",
+      "args": {
+        "recipients": [
+          "",
+          ""
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "report": {
+        "delivered": 0,
+        "permanent": [],
+        "transient": []
+      },
+      "connections": [],
+      "messages": []
+    },
+    {
+      "name": "bulk_unreachable",
+      "method": "send_many",
+      "server": {
+        "closed": true
+      },
+      "args": {
+        "recipients": [
+          "a@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "EMAIL_UNAVAILABLE",
+        "detail": "The e-mail server could not be reached; try again later",
+        "details": {}
+      },
+      "connections": [],
+      "messages": []
+    },
+    {
+      "name": "bulk_disabled",
+      "method": "send_many",
+      "mailer": {
+        "enabled": false
+      },
+      "args": {
+        "recipients": [
+          "a@example.com"
+        ],
+        "subject": "s",
+        "body": "b"
+      },
+      "error": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The email integration is disabled in this environment",
+        "details": {
+          "integration": "email"
+        }
+      },
+      "connections": [],
+      "messages": []
+    },
+    {
+      "name": "bulk_parallel",
+      "method": "send_many",
+      "args": {
+        "recipients": [
+          "u0@example.com",
+          "u1@example.com",
+          "u2@example.com",
+          "u3@example.com",
+          "u4@example.com",
+          "u5@example.com",
+          "u6@example.com"
+        ],
+        "subject": "s",
+        "body": "b",
+        "batch_size": 2,
+        "max_concurrency": 3
+      },
+      "report": {
+        "delivered": 7,
+        "permanent": [],
+        "transient": []
+      },
+      "connections": [
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u0@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u1@example.com>",
+          "DATA",
+          "QUIT"
+        ],
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u2@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u3@example.com>",
+          "DATA",
+          "QUIT"
+        ],
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u4@example.com>",
+          "DATA",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u5@example.com>",
+          "DATA",
+          "QUIT"
+        ],
+        [
+          "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<u6@example.com>",
+          "DATA",
+          "QUIT"
+        ]
+      ],
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u0@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u1@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u2@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u3@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u4@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u5@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "u6@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
+    }
+  ],
+  "exceptions": {
+    "responses": {
+      "disabled": {
+        "status": 503,
+        "body": "{\"detail\":\"The email integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}"
+      },
+      "disabled_storage": {
+        "status": 503,
+        "body": "{\"detail\":\"The storage integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"storage\"}}"
+      },
+      "disabled_message": {
+        "status": 503,
+        "body": "{\"detail\":\"Mail is off\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}"
+      },
+      "disabled_empty_message": {
+        "status": 503,
+        "body": "{\"detail\":\"The email integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}"
+      },
+      "delivery": {
+        "status": 503,
+        "body": "{\"detail\":\"The e-mail server could not be reached; try again later\",\"code\":\"EMAIL_UNAVAILABLE\",\"details\":{}}"
+      }
+    },
+    "pt_br": {
+      "INTEGRATION_DISABLED": "A integração email está desligada neste ambiente",
+      "EMAIL_UNAVAILABLE": "Não foi possível falar com o servidor de e-mail; tente de novo mais tarde"
+    }
+  },
+  "settings": [
+    {
+      "env": {},
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "noreply@example.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "localhost",
+        "port": 587,
+        "from_addr": "noreply@example.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail",
+        "SMTP_HOST: still the declared default, with no SMTP_USERNAME"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "smtp.gmail.com",
+        "SMTP_PORT": "587",
+        "SMTP_USERNAME": "me@gmail.com",
+        "SMTP_PASSWORD": "app",
+        "SMTP_FROM_ADDR": "me@gmail.com",
+        "SMTP_TIMEOUT_SECONDS": "5"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "smtp.gmail.com",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": "me@gmail.com",
+        "SMTP_PASSWORD": "app",
+        "SMTP_FROM_ADDR": "me@gmail.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 5.0
+      },
+      "email_kwargs": {
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "from_addr": "me@gmail.com",
+        "username": "me@gmail.com",
+        "password": "app",
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 5.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "EMAIL_ENABLED": "false"
+      },
+      "ok": {
+        "EMAIL_ENABLED": false,
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "noreply@example.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "localhost",
+        "port": 587,
+        "from_addr": "noreply@example.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0,
+        "enabled": false
+      },
+      "violations": [],
+      "disabled": [
+        "email"
+      ]
+    },
+    {
+      "env": {
+        "EMAIL_ENABLED": "0",
+        "SMTP_HOST": "mailpit"
+      },
+      "ok": {
+        "EMAIL_ENABLED": false,
+        "SMTP_HOST": "mailpit",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "noreply@example.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "mailpit",
+        "port": 587,
+        "from_addr": "noreply@example.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0,
+        "enabled": false
+      },
+      "violations": [],
+      "disabled": [
+        "email"
+      ]
+    },
+    {
+      "env": {
+        "SMTP_HOST": "mailpit.internal",
+        "SMTP_FROM_ADDR": "a@b.test"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "mailpit.internal",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@b.test",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "mailpit.internal",
+        "port": 587,
+        "from_addr": "a@b.test",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail",
+        "SMTP_HOST: a development mail catcher"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "MailHog",
+        "SMTP_FROM_ADDR": "noreply@localhost"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "MailHog",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "noreply@localhost",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "MailHog",
+        "port": 587,
+        "from_addr": "noreply@localhost",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail",
+        "SMTP_HOST: a development mail catcher"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": "1025",
+        "SMTP_USERNAME": "u",
+        "SMTP_FROM_ADDR": "a@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": 1025,
+        "SMTP_USERNAME": "u",
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "localhost",
+        "port": 1025,
+        "from_addr": "a@real.com",
+        "username": "u",
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_PORT: loopback on 1025 is the Mailpit/MailHog development pair"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "127.0.0.1",
+        "SMTP_PORT": "1025",
+        "SMTP_FROM_ADDR": "a@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "127.0.0.1",
+        "SMTP_PORT": 1025,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "127.0.0.1",
+        "port": 1025,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_PORT: loopback on 1025 is the Mailpit/MailHog development pair"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "::1",
+        "SMTP_PORT": "1025",
+        "SMTP_FROM_ADDR": "a@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "::1",
+        "SMTP_PORT": 1025,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "::1",
+        "port": 1025,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_PORT: loopback on 1025 is the Mailpit/MailHog development pair"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "127.0.0.1",
+        "SMTP_FROM_ADDR": "a@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "127.0.0.1",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "127.0.0.1",
+        "port": 587,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": " LOCALHOST ",
+        "SMTP_FROM_ADDR": "a@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "LOCALHOST",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "LOCALHOST",
+        "port": 587,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "noreply-at-real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "noreply-at-real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "noreply-at-real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": ""
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@mail.example.org"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@mail.example.org",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@mail.example.org",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@x.invalid."
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@x.invalid.",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@x.invalid.",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "A@Example.COM"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "A@Example.COM",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "A@Example.COM",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@notexample.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@notexample.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@notexample.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@b@real.com"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@b@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@b@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_SSL": "true"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": true,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": true,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_USE_SSL: both SMTP_USE_SSL and SMTP_USE_TLS are true; turn one off — 587 needs SMTP_USE_TLS=true and SMTP_USE_SSL=false, 465 needs SMTP_USE_SSL=true and SMTP_USE_TLS=false"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_SSL": "true",
+        "SMTP_USE_TLS": "false"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 587,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": false,
+        "SMTP_USE_SSL": true,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 587,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": true,
+        "use_starttls": false,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_USE_SSL: implicit TLS on 587, the STARTTLS port; 587 needs SMTP_USE_TLS=true and SMTP_USE_SSL=false (or move to SMTP_PORT=465)"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_PORT": "465"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 465,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": true,
+        "SMTP_USE_SSL": false,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 465,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": false,
+        "use_starttls": true,
+        "timeout": 30.0
+      },
+      "violations": [
+        "SMTP_USE_TLS: STARTTLS on 465, the implicit-TLS port; 465 needs SMTP_USE_SSL=true and SMTP_USE_TLS=false (or move to SMTP_PORT=587)"
+      ],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_PORT": "465",
+        "SMTP_USE_SSL": "1",
+        "SMTP_USE_TLS": "0"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 465,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": false,
+        "SMTP_USE_SSL": true,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 465,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": true,
+        "use_starttls": false,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_HOST": "relay",
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_PORT": "2525",
+        "SMTP_USE_SSL": "1",
+        "SMTP_USE_TLS": "0"
+      },
+      "ok": {
+        "EMAIL_ENABLED": true,
+        "SMTP_HOST": "relay",
+        "SMTP_PORT": 2525,
+        "SMTP_USERNAME": null,
+        "SMTP_PASSWORD": null,
+        "SMTP_FROM_ADDR": "a@real.com",
+        "SMTP_USE_TLS": false,
+        "SMTP_USE_SSL": true,
+        "SMTP_TIMEOUT_SECONDS": 30.0
+      },
+      "email_kwargs": {
+        "host": "relay",
+        "port": 2525,
+        "from_addr": "a@real.com",
+        "username": null,
+        "password": null,
+        "use_tls": true,
+        "use_starttls": false,
+        "timeout": 30.0
+      },
+      "violations": [],
+      "disabled": []
+    },
+    {
+      "env": {
+        "SMTP_PORT": "0",
+        "SMTP_TIMEOUT_SECONDS": "0"
+      },
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "SMTP_PORT"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        },
+        {
+          "type": "greater_than",
+          "loc": [
+            "SMTP_TIMEOUT_SECONDS"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": "0",
+          "ctx": {
+            "gt": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "env": {
+        "SMTP_PORT": "65536",
+        "SMTP_TIMEOUT_SECONDS": "-1",
+        "EMAIL_ENABLED": "maybe"
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "EMAIL_ENABLED"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": "maybe"
+        },
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "SMTP_PORT"
+          ],
+          "msg": "Input should be less than or equal to 65535",
+          "input": "65536",
+          "ctx": {
+            "le": 65535
+          }
+        },
+        {
+          "type": "greater_than",
+          "loc": [
+            "SMTP_TIMEOUT_SECONDS"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": "-1",
+          "ctx": {
+            "gt": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "env": {
+        "SMTP_PORT": "abc",
+        "SMTP_USERNAME": "",
+        "SMTP_PASSWORD": ""
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SMTP_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "abc"
+        }
+      ]
+    }
+  ]
+}

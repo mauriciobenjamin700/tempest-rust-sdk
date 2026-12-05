@@ -38,7 +38,7 @@ repository igual ao do Python:
   sync); `BaseSearchSchema`; os mixins de resposta; `build_pagination_link_header`.
 - **settings**: `BaseAppSettings`, `EnvironmentSettings` com
   `production_violations()`, `ServerSettings`, `DatabaseSettings`,
-  `CorsSettings`, `LogSettings`.
+  `CorsSettings`, `LogSettings`, `AuthSettings`, `OAuthSettings`.
 - **db** (`sqlite`, `postgres`): `AsyncDatabaseManager`; mixins de model;
   `BaseRepository` com `get`, `get_or_none`, `get_by_id`, `exists`, `first`,
   `list`, `search`, `paginate`, `cursor_paginate`, `add`, `add_all`,

@@ -28,8 +28,8 @@ tempest-rust-sdk = { version = "0.1", features = ["api", "settings"] }
 ## The mailer
 
 The e-mail channel does not speak SMTP: it calls an `AdminMailer`, a
-one-method trait. The SDK's e-mail utility implements it; in a test, a fake
-is enough:
+one-method trait. The SDK's `EmailUtils` (`email` feature) implements it and
+plugs straight into the channel; in a test, a fake is enough:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -312,7 +312,6 @@ event sent to Sentry.
   `app_errors`.
 - `admin_recipients`, which reads the active admins from the user table: it
   comes with the user model.
-- The concrete `EmailUtils` (SMTP) that implements `AdminMailer`.
 
 ## Recap
 

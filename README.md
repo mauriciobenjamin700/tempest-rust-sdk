@@ -35,9 +35,15 @@ the `AttemptThrottle` login/OTP throttle,
 critical-failure alerts (`AlertNotifier`, the e-mail channel over an
 `AdminMailer` trait, `on_server_error`) and the Sentry `before_send` that
 redacts by value,
-`#[derive(Settings)]` with the server, database, CORS, log, alert and
-environment fragments (production guard, deprecated aliases) behind the
+`#[derive(Settings)]` with the server, database, CORS, log, environment,
+alert, auth and OAuth fragments plus the infrastructure ones (Redis,
+RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket), with
+production guard, model validators and deprecated aliases, behind the
 `settings` feature,
+TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
+opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
+report, attachments) behind the `email` feature with `EmailSettings` in
+`settings`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

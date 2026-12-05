@@ -29,6 +29,8 @@ pub mod controllers;
 pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
+#[cfg(feature = "email")]
+pub mod email;
 mod encoding;
 pub mod exceptions;
 #[cfg(feature = "openapi")]
@@ -168,6 +170,22 @@ mod docs_examples {
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.en.md")]
     struct SettingsEnUs;
+
+    #[cfg(feature = "mfa")]
+    #[doc = include_str!("../../../docs/mfa.md")]
+    struct MfaPtBr;
+
+    #[cfg(feature = "mfa")]
+    #[doc = include_str!("../../../docs/mfa.en.md")]
+    struct MfaEnUs;
+
+    #[cfg(all(feature = "email", feature = "settings"))]
+    #[doc = include_str!("../../../docs/email.md")]
+    struct EmailPtBr;
+
+    #[cfg(all(feature = "email", feature = "settings"))]
+    #[doc = include_str!("../../../docs/email.en.md")]
+    struct EmailEnUs;
 
     #[cfg(all(feature = "api", feature = "settings"))]
     #[doc = include_str!("../../../docs/alerts.md")]

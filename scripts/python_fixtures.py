@@ -60,6 +60,13 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_infra.json``: builds,
+  production violations and mappings of the infrastructure mixins
+  (``scripts/python_settings_infra_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_auth.json``: builds,
+  production violations, e-mail link judgments and OAuth callbacks of
+  ``AuthSettings`` / ``OAuthSettings``, from
+  ``scripts/python_settings_auth_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
   e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
   ``AlertSettings`` (see ``python_alerts_fixtures.py``).
@@ -116,12 +123,16 @@ from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
 from python_guards_fixtures import record_guards
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
+from python_email_fixtures import record_email
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
+from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
+from python_settings_infra_fixtures import record_settings_infra
 from python_timing_fixtures import record_timing
+from python_totp_fixtures import record_totp
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -960,6 +971,8 @@ def main() -> None:
     tests_dir.mkdir(parents=True, exist_ok=True)
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
@@ -975,6 +988,11 @@ def main() -> None:
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "settings_infra.json").write_text(
+        json.dumps(record_settings_infra(), ensure_ascii=False, indent=2) + "\n"
+    (tests_dir / "settings_auth.json").write_text(
+        json.dumps(record_settings_auth(), ensure_ascii=False, indent=2) + "\n"
+    )
     (tests_dir / "alerts.json").write_text(json.dumps(record_alerts(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
