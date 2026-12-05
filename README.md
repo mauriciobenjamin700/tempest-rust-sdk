@@ -5,8 +5,11 @@
 
 **Status: building 0.1, not published yet.** Done so far: `exceptions` (the
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
-PT-BR/EN-US message catalog) and `schemas` (page, cursor and sync
-pagination, search, response fields, Pydantic-shaped validation errors). The release order is in
+PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
+pagination, search, response fields, Pydantic-shaped validation errors) and
+the first half of `db` (`AsyncDatabaseManager`, the `#[model]` attribute,
+filters with the Python conventions and `Q`, behind the `sqlite` /
+`postgres` features). The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
 
@@ -16,7 +19,9 @@ Same names, same semantics and the same HTTP contract as the Python SDK,
 translated into Rust's type system:
 
 - generic base classes become traits with associated types;
-- `dict` filters become typed `Filters<E>` over SeaORM columns;
+- `dict` filters stay the same dictionary, in JSON, checked against the
+  SeaORM columns; a typed SeaORM `Condition` fits where Python takes a
+  SQLAlchemy clause;
 - optional kwargs become `Options` structs with `Default`;
 - each Python extra becomes a Cargo feature with the same name.
 

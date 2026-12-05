@@ -45,9 +45,8 @@ inteiro.
 | Python | Rust | Exemplo |
 | --- | --- | --- |
 | classe base genérica + herança (`BaseRepository[M, R, PK]`) | trait com tipos associados e métodos *provided*; o consumidor implementa o trait e sobrescreve o que precisar | `impl BaseRepository for UserRepository { type Entity = user::Entity; type Response = UserResponseSchema; fn db(&self) -> &DatabaseConnection { … } }` |
-| `filters: dict[str, Any]` com `coluna__op` | `Filters<E>` tipado sobre `E::Column`, com os mesmos operadores (`eq`, `gte`, `in_`, `is_null`…) | `Filters::new().eq(user::Column::IsActive, true).gte(user::Column::Price, 10)` |
-| filtro vindo da query string (chave textual) | `Filters::<E>::from_query(&params, &allowlist)`: chave desconhecida vira `UnknownFilterKeyException`, como hoje | — |
-| `Q` / `WhereClause` | `Q::all([...])`, `Q::any([...])`, `Q::not(...)`, um *wrapper* fino sobre `sea_query::Condition` | — |
+| `filters: dict[str, Any]` com `coluna__op` | **revisto na D12**: `Filters`, o mesmo dicionário em JSON (`serde_json::Map`), validado contra as colunas de `E` | `json!({"is_active": true, "price__gte": 10})` |
+| `Q` / `WhereClause` | **revisto na D12**: `Q` com `&`, `\|` e `!`; `Where` aceita `Q` ou um `sea_query::Condition` tipado | `Q::new(json!({"status": "open"})) \| Q::new(json!({"status": "pending"}))` |
 | kwargs opcionais com default | struct `<Método>Options` com `Default` e os **mesmos nomes de campo** dos kwargs | `repo.list(filters, ListOptions { ascending: false, ..Default::default() })` |
 | argumento posicional obrigatório | continua posicional | `repo.get_by_id(id)` |
 | `AppException` com `code` e `status_code` no corpo da classe | trait `AppException` com `const CODE` e `const STATUS_CODE`, mais `#[derive(AppException)]`; o tipo apagado `AppError` carrega qualquer um via `?` | `#[app_exception(code = "CATEGORY_IN_USE", status = 409)] struct CategoryInUseException { category_id: Uuid }` |
@@ -56,7 +55,7 @@ inteiro.
 | `BaseSchema` (Pydantic, `extra="ignore"`, `str_strip_whitespace`, `from_attributes`) | atributo `#[tempest::schema]` que deriva `Serialize`, `Deserialize`, `Validate` (D10) e `utoipa::ToSchema` a partir de **uma** declaração, e aplica o trim de string | — |
 | mixin de schema (`TimestampSchemaMixin`) | struct embutido com `#[serde(flatten)]`, ou flag do atributo: `#[tempest::schema(timestamps)]` | — |
 | `map_to_response` / `from_attributes` | `impl From<user::Model> for UserResponseSchema` | — |
-| mixin de model (`UUIDPrimaryKeyMixin`, `TimestampMixin`, `ActiveFlagMixin`, `SoftDeleteMixin`) | atributo `#[tempest::model(uuid_pk, timestamps, active_flag, soft_delete)]`, que injeta as colunas e o `ActiveModelBehavior` que mantém o `updated_at` | — |
+| mixin de model (`UUIDPrimaryKeyMixin`, `TimestampMixin`, `ActiveFlagMixin`, `SoftDeleteMixin`) | atributo `#[model(name = "...")]` (o `BaseModel` inteiro), com `integer_pk`, `soft_delete` e `custom_behavior`; injeta as colunas e o `ActiveModelBehavior` que preenche os padrões e mantém o `updated_at` (D12) | `#[model(name = "ProductModel", soft_delete)]` |
 | `Depends(make_jwt_user_dependency(...))` | extractor: `JwtUser<U>` em `FromRequestParts` | `async fn me(user: JwtUser<UserModel>) -> …` |
 | middleware Starlette | `tower::Layer` + `Service` | `RequestIdLayer` |
 | `BaseSettings` + mixins por herança | struct com `#[serde(flatten)]` por fragmento + `#[derive(Settings)]` (prefixo, alias, `.env`) | `struct AppSettings { #[serde(flatten)] db: DatabaseSettings, … }` |
@@ -183,3 +182,34 @@ Rust e mostra o do Python.
 | `build_pagination_link_header` | Codifica de novo o query que já vinha na URL: `q=a%20b` vira `q=a%2520b`, e o link `next` manda o literal `a%20b`. `+` e acento também quebram ([tempest-fastapi-sdk#943](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/943)). | Decodifica o query existente antes de recodificar: `q=a+b`. |
 | `input` de erro de string | O valor cru: `q="   "` reporta `"   "`, embora o tamanho seja medido depois do strip. | O valor já sem espaço (`""`): o strip acontece na desserialização. `type`, `msg` e `ctx` são iguais. |
 | `to_dict` | `exclude_unset`: campo com default que o cliente não mandou fica de fora. | Rust não sabe o que foi "mandado". Fica só o `exclude_none`. Campo de filtro deve ser `Option`, porque um default vira filtro. |
+| valor de filtro fora do tipo da coluna | Vai para o banco: `{"price__between": ["x", 1]}` numa coluna inteira devolve `[]` no SQLite e 500 no PostgreSQL. | `422 INVALID_FILTER_VALUE` antes de montar a consulta: o valor é convertido para o tipo da coluna. |
+| `ilike` e afins no SQLite | `lower(col) LIKE lower(?)`: o `lower()` do SQLite só conhece ASCII, então `"CAFÉ"` não acha `"café"`. | O padrão vai para minúsculas no Rust, com Unicode; a coluna continua no `lower()` do banco. No PostgreSQL o SQLAlchemy usa `ILIKE`; aqui é `lower() LIKE` nos dois bancos, com as mesmas linhas. |
+
+## D12 — Filtros são o dicionário JSON do Python (2026-12-05)
+
+**Decisão:** o `filters` do repository é `Filters = serde_json::Map<String,
+Value>`, com as chaves e os erros do Python. O caminho tipado é o
+`sea_query::Condition` do próprio SeaORM, aceito no `Where` como o Python
+aceita um `ColumnElement`. Revê as linhas de `Filters<E>` e `Q` da D3.
+
+**Por quê:** o filtro chega da query string (`get_conditions()` já devolve o
+mapa JSON), e o Python valida a chave contra o model em tempo de execução. Um
+`Filters<E>` tipado duplicaria o que `Column::eq/gte/is_in` do SeaORM já
+fazem, e o caminho textual teria de existir de qualquer forma. Com o mapa, o
+teste de contrato roda **os mesmos dicionários** nos dois lados
+(`tests/fixtures/db.json`).
+
+**Consequências:**
+
+- O valor JSON é convertido pelo tipo da coluna (`ColumnType`): UUID, data,
+  timestamp, número. O que não converte é `INVALID_FILTER_VALUE` (D11).
+- `AAAA-MM-DD` numa coluna de data ou timestamp é o `date` do Python: o dia
+  inteiro. O Python decide pelo tipo do valor; o JSON não tem tipo de data.
+- A chave só casa com o nome do campo em `snake_case`. O `FromStr` do
+  SeaORM aceita também `camelCase`; o Python não.
+- `DroppedFilterWarning` vira `tracing::warn!` com a mesma mensagem.
+- O `AppError` é o erro do crate inteiro, então o lint
+  `clippy::result_large_err` fica desligado no workspace em vez de
+  encaixotar cada `Result`.
+- `#[model]` exige `name`: o nome da classe Python vai nas mensagens
+  (`"ProductModel not found"`) e não se deduz do `Model` do SeaORM.

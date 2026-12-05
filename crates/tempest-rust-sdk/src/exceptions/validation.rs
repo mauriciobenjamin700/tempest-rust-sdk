@@ -74,3 +74,49 @@ pub struct UnknownFilterKeyException {
     #[app_exception(rename = "filter")]
     pub filter_key: String,
 }
+
+/// Longest rendering of a rejected value in
+/// [`InvalidFilterValueException`]'s `details.value`.
+///
+/// Ported from `tempest_fastapi_sdk`'s `_VALUE_RENDER_CAP`.
+pub const VALUE_RENDER_CAP: usize = 64;
+
+/// 422: a filter value cannot express its operator.
+///
+/// `between` needs an ordered two-item `[lo, hi]` array. A value that does
+/// not fit is refused before any statement runs, because dropping the
+/// condition would widen the query instead of narrowing it.
+/// `details.value` is Python's `repr()` of the value, cut at
+/// [`VALUE_RENDER_CAP`] characters with a trailing `...`.
+#[derive(Debug, Clone, PartialEq, Eq, crate::AppException)]
+#[app_exception(
+    parent = ValidationException,
+    code = "INVALID_FILTER_VALUE",
+    message = "Invalid filter value",
+    field = "filters"
+)]
+pub struct InvalidFilterValueException {
+    /// The rejected key, suffix included, sent as `details.filter`.
+    #[app_exception(rename = "filter")]
+    pub filter_key: String,
+    /// The bounded `repr()` of the rejected value.
+    pub value: String,
+}
+
+impl InvalidFilterValueException {
+    /// Build the refusal from the key and the value as the caller sent it.
+    #[must_use]
+    pub fn new(filter_key: &str, value: &serde_json::Value) -> Self {
+        let rendered: String = crate::python::repr_value(value);
+        let value: String = if rendered.chars().count() > VALUE_RENDER_CAP {
+            let cut: String = rendered.chars().take(VALUE_RENDER_CAP).collect();
+            format!("{cut}...")
+        } else {
+            rendered
+        };
+        Self {
+            filter_key: filter_key.to_owned(),
+            value,
+        }
+    }
+}

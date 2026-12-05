@@ -17,7 +17,7 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 | No Python | No Rust |
 | --- | --- |
 | classe base genérica | trait com tipos associados |
-| `filters: dict` | `Filters<E>` tipado sobre as colunas |
+| `filters: dict` | o mesmo dicionário em JSON, validado contra as colunas |
 | kwargs opcionais | struct com `Default` e os mesmos nomes de campo |
 | extra (`[auth]`) | Cargo feature com o mesmo nome |
 
@@ -27,3 +27,5 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
   derive para as suas e o catálogo de mensagens PT-BR/EN-US.
 - [Schemas](schemas.md): paginação por página, cursor e sincronização, busca,
   campos de resposta, datas UTC no formato do Pydantic e o Link header.
+- [Banco de dados](db.md): a conexão, o `#[model]` com as colunas do
+  `BaseModel`, os filtros com as convenções do Python e o `Q`.

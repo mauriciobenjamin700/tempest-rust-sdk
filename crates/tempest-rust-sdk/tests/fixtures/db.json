@@ -1,0 +1,740 @@
+{
+  "python_sdk_version": "0.385.0",
+  "rows": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "sku": "A1",
+      "name": "Notebook Pro",
+      "category": "eletronicos",
+      "price": 5000,
+      "rating": 4.5,
+      "released_on": "2023-11-20",
+      "is_active": true,
+      "created_at": "2024-01-01T10:00:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "sku": "A2",
+      "name": "notebook air",
+      "category": "eletronicos",
+      "price": 4000,
+      "rating": null,
+      "released_on": "2024-03-01",
+      "is_active": true,
+      "created_at": "2024-01-02T23:30:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "sku": "B1",
+      "name": "Caneta 50%_off",
+      "category": "papelaria",
+      "price": 5,
+      "rating": 3.0,
+      "released_on": null,
+      "is_active": false,
+      "created_at": "2024-01-02T00:00:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "sku": "B2",
+      "name": "Caderno\\pautado",
+      "category": null,
+      "price": null,
+      "rating": 4.0,
+      "released_on": "2024-03-01",
+      "is_active": true,
+      "created_at": "2024-01-03T12:00:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "sku": "C1",
+      "name": "Café",
+      "category": "mercado",
+      "price": 30,
+      "rating": 5.0,
+      "released_on": null,
+      "is_active": true,
+      "created_at": "2024-01-05T08:00:00Z"
+    }
+  ],
+  "filters": [
+    {
+      "filters": {},
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "B2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category": "eletronicos"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name": "NOTEBOOK"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name": "50%_"
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name": "\\"
+      },
+      "result": {
+        "skus": [
+          "B2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "is_active": false
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category": null
+      },
+      "result": {
+        "skus": [
+          "B2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category": [
+          "papelaria",
+          "mercado"
+        ]
+      },
+      "result": {
+        "skus": [
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category": []
+      },
+      "result": {
+        "skus": []
+      }
+    },
+    {
+      "filters": {
+        "sku": "A1",
+        "is_active": true
+      },
+      "result": {
+        "skus": [
+          "A1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "id": "00000000-0000-4000-8000-000000000003"
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "id__in": [
+          "00000000-0000-4000-8000-000000000001",
+          "00000000-0000-4000-8000-000000000005"
+        ]
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__gt": 30
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__gte": 30
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__lt": 4000
+      },
+      "result": {
+        "skus": [
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__lte": 4000
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__ne": 5
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__ne": null
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__gt": null
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "B2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "rating__gte": 4.5
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__in": "papelaria"
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__notin": [
+          "papelaria"
+        ]
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__not_in": "papelaria"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__between": [
+          5,
+          4000
+        ]
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "price__between": [
+          1
+        ]
+      },
+      "result": {
+        "error": {
+          "code": "INVALID_FILTER_VALUE",
+          "details": {
+            "filter": "price__between",
+            "value": "[1]"
+          }
+        }
+      }
+    },
+    {
+      "filters": {
+        "price__between": 5
+      },
+      "result": {
+        "error": {
+          "code": "INVALID_FILTER_VALUE",
+          "details": {
+            "filter": "price__between",
+            "value": "5"
+          }
+        }
+      }
+    },
+    {
+      "filters": {
+        "price__between": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          1
+        ]
+      },
+      "result": {
+        "skus": []
+      }
+    },
+    {
+      "filters": {
+        "sku__iexact": "a1"
+      },
+      "result": {
+        "skus": [
+          "A1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__like": "Note%"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__ilike": "%CAF%"
+      },
+      "result": {
+        "skus": [
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__contains": "book"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__icontains": "BOOK"
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__contains": "_"
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__contains": 5
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__startswith": "cane"
+      },
+      "result": {
+        "skus": [
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "name__endswith": "AIR"
+      },
+      "result": {
+        "skus": [
+          "A2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__isnull": true
+      },
+      "result": {
+        "skus": [
+          "B2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__isnull": false
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "category__isnull": 0
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "created_at": "2024-01-02"
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "created_at__gte": "2024-01-02T23:30:00Z"
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "released_on": "2024-03-01"
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "start_in": "2024-01-02",
+        "end_in": "2024-01-03"
+      },
+      "result": {
+        "skus": [
+          "A2",
+          "B1",
+          "B2"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "start_in": null,
+        "end_in": "2024-01-01"
+      },
+      "result": {
+        "skus": [
+          "A1"
+        ]
+      }
+    },
+    {
+      "filters": {
+        "usr_id": 1
+      },
+      "result": {
+        "error": {
+          "code": "UNKNOWN_FILTER_KEY",
+          "details": {
+            "filter": "usr_id"
+          }
+        }
+      }
+    },
+    {
+      "filters": {
+        "price__foo": 1
+      },
+      "result": {
+        "error": {
+          "code": "UNKNOWN_FILTER_KEY",
+          "details": {
+            "filter": "price__foo"
+          }
+        }
+      }
+    },
+    {
+      "filters": {
+        "createdAt": "2024-01-02"
+      },
+      "result": {
+        "error": {
+          "code": "UNKNOWN_FILTER_KEY",
+          "details": {
+            "filter": "createdAt"
+          }
+        }
+      }
+    }
+  ],
+  "q": [
+    {
+      "q": {
+        "or": [
+          {
+            "leaf": {
+              "category": "eletronicos"
+            }
+          },
+          {
+            "leaf": {
+              "category": "mercado"
+            }
+          }
+        ]
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "q": {
+        "and": [
+          {
+            "leaf": {
+              "is_active": true
+            }
+          },
+          {
+            "not": {
+              "leaf": {
+                "category": "papelaria"
+              }
+            }
+          }
+        ]
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "q": {
+        "not": {
+          "leaf": {
+            "price__gt": null
+          }
+        }
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2",
+          "B1",
+          "B2",
+          "C1"
+        ]
+      }
+    },
+    {
+      "q": {
+        "not": {
+          "or": [
+            {
+              "leaf": {
+                "name": "café"
+              }
+            },
+            {
+              "leaf": {
+                "price__lt": 10
+              }
+            }
+          ]
+        }
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "q": {
+        "or": [
+          {
+            "leaf": {
+              "sku": "A1"
+            }
+          },
+          {
+            "leaf": {
+              "usr_id": 1
+            }
+          }
+        ]
+      },
+      "result": {
+        "error": {
+          "code": "UNKNOWN_FILTER_KEY",
+          "details": {
+            "filter": "usr_id"
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "leaf": {
+          "sku__in": [
+            "A1",
+            "B2"
+          ],
+          "rating__isnull": false
+        }
+      },
+      "result": {
+        "skus": [
+          "A1",
+          "B2"
+        ]
+      }
+    }
+  ]
+}

@@ -16,10 +16,16 @@ Writes three files:
 - ``crates/tempest-rust-sdk/tests/fixtures/schemas.json``: datetime
   serialization, cursors, Link headers, ``to_dict`` and the validation result
   of every pagination and search case.
+- ``crates/tempest-rust-sdk/tests/fixtures/db.json``: a set of rows and, for
+  every filter dictionary and ``Q`` tree, the rows a repository on SQLite
+  returns or the error it raises.
 """
 
+import asyncio
+import datetime
 import json
 import pathlib
+import uuid
 from importlib.metadata import version
 from typing import Any, ClassVar
 
@@ -30,6 +36,7 @@ from tempest_fastapi_sdk import (
     AppException,
     ConflictException,
     ForbiddenException,
+    InvalidFilterValueException,
     MFARequiredException,
     NotFoundException,
     OrderByNotAllowedException,
@@ -76,6 +83,8 @@ CASES: dict[str, AppException] = {
     "order_by_not_allowed_no_allowed": OrderByNotAllowedException("hashed_password"),
     "page_size_too_large": PageSizeTooLargeException(500, max_page_size=100),
     "unknown_filter_key": UnknownFilterKeyException("usr_id"),
+    "invalid_filter_value": InvalidFilterValueException("created_at__between", [1]),
+    "invalid_filter_value_long": InvalidFilterValueException("id__between", ["x" * 80]),
     "non_ascii": NotFoundException("Usuário não encontrado — ç", details={"nome": "João"}),
 }
 
@@ -318,6 +327,228 @@ def record_schemas() -> dict[str, Any]:
     }
 
 
+PRODUCT_ROWS: list[dict[str, Any]] = [
+    {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "sku": "A1",
+        "name": "Notebook Pro",
+        "category": "eletronicos",
+        "price": 5000,
+        "rating": 4.5,
+        "released_on": "2023-11-20",
+        "is_active": True,
+        "created_at": "2024-01-01T10:00:00Z",
+    },
+    {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "sku": "A2",
+        "name": "notebook air",
+        "category": "eletronicos",
+        "price": 4000,
+        "rating": None,
+        "released_on": "2024-03-01",
+        "is_active": True,
+        "created_at": "2024-01-02T23:30:00Z",
+    },
+    {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "sku": "B1",
+        "name": "Caneta 50%_off",
+        "category": "papelaria",
+        "price": 5,
+        "rating": 3.0,
+        "released_on": None,
+        "is_active": False,
+        "created_at": "2024-01-02T00:00:00Z",
+    },
+    {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "sku": "B2",
+        "name": "Caderno\\pautado",
+        "category": None,
+        "price": None,
+        "rating": 4.0,
+        "released_on": "2024-03-01",
+        "is_active": True,
+        "created_at": "2024-01-03T12:00:00Z",
+    },
+    {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "sku": "C1",
+        "name": "Café",
+        "category": "mercado",
+        "price": 30,
+        "rating": 5.0,
+        "released_on": None,
+        "is_active": True,
+        "created_at": "2024-01-05T08:00:00Z",
+    },
+]
+"""The rows both sides insert before running :data:`FILTER_CASES`."""
+
+FILTER_CASES: list[dict[str, Any]] = [
+    {},
+    {"category": "eletronicos"},
+    {"name": "NOTEBOOK"},
+    {"name": "50%_"},
+    {"name": "\\"},
+    {"is_active": False},
+    {"category": None},
+    {"category": ["papelaria", "mercado"]},
+    {"category": []},
+    {"sku": "A1", "is_active": True},
+    {"id": "00000000-0000-4000-8000-000000000003"},
+    {"id__in": ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000005"]},
+    {"price__gt": 30},
+    {"price__gte": 30},
+    {"price__lt": 4000},
+    {"price__lte": 4000},
+    {"price__ne": 5},
+    {"price__ne": None},
+    {"price__gt": None},
+    {"rating__gte": 4.5},
+    {"category__in": "papelaria"},
+    {"category__notin": ["papelaria"]},
+    {"category__not_in": "papelaria"},
+    {"price__between": [5, 4000]},
+    {"price__between": [1]},
+    {"price__between": 5},
+    {"price__between": ["x" * 80, 1]},
+    {"sku__iexact": "a1"},
+    {"name__like": "Note%"},
+    {"name__ilike": "%CAF%"},
+    {"name__contains": "book"},
+    {"name__icontains": "BOOK"},
+    {"name__contains": "_"},
+    {"name__contains": 5},
+    {"name__startswith": "cane"},
+    {"name__endswith": "AIR"},
+    {"category__isnull": True},
+    {"category__isnull": False},
+    {"category__isnull": 0},
+    {"created_at": "2024-01-02"},
+    {"created_at__gte": "2024-01-02T23:30:00Z"},
+    {"released_on": "2024-03-01"},
+    {"start_in": "2024-01-02", "end_in": "2024-01-03"},
+    {"start_in": None, "end_in": "2024-01-01"},
+    {"usr_id": 1},
+    {"price__foo": 1},
+    {"createdAt": "2024-01-02"},
+]
+"""Filter dictionaries, run through ``BaseRepository.list(filters=...)``."""
+
+Q_CASES: list[dict[str, Any]] = [
+    {"or": [{"leaf": {"category": "eletronicos"}}, {"leaf": {"category": "mercado"}}]},
+    {"and": [{"leaf": {"is_active": True}}, {"not": {"leaf": {"category": "papelaria"}}}]},
+    {"not": {"leaf": {"price__gt": None}}},
+    {"not": {"or": [{"leaf": {"name": "café"}}, {"leaf": {"price__lt": 10}}]}},
+    {"or": [{"leaf": {"sku": "A1"}}, {"leaf": {"usr_id": 1}}]},
+    {"leaf": {"sku__in": ["A1", "B2"], "rating__isnull": False}},
+]
+"""``Q`` trees: ``leaf`` is ``Q(**conditions)``; ``and``, ``or``, ``not`` are
+``&``, ``|`` and ``~``. Run through ``BaseRepository.list(where=...)``."""
+
+
+def _python_value(model: Any, key: str, value: Any) -> Any:
+    """Turn a JSON filter value into what a Pydantic schema would hand over.
+
+    The Rust side reads a ``YYYY-MM-DD`` string on a date or timestamp
+    column as a ``date``, an ISO timestamp there as a ``datetime`` and a
+    UUID string on a UUID column as a ``UUID``; this applies the same
+    reading, so both sides compare the same values.
+    """
+    base: str = key.rpartition("__")[0] if "__" in key else key
+    if base in ("start_in", "end_in"):
+        base = "created_at"
+    column = model.__table__.columns.get(base)
+    if column is None:
+        return value
+    if isinstance(value, list):
+        return [_python_value(model, key, item) for item in value]
+    python_type: type = column.type.python_type
+    if python_type is uuid.UUID and isinstance(value, str):
+        return uuid.UUID(value)
+    if issubclass(python_type, datetime.date) and isinstance(value, str):
+        if len(value) == 10:
+            return datetime.date.fromisoformat(value)
+        return datetime.datetime.fromisoformat(value)
+    return value
+
+
+def _q(tree: dict[str, Any], model: Any) -> Any:
+    """Build the ``Q`` a :data:`Q_CASES` tree describes."""
+    from tempest_fastapi_sdk import Q
+
+    if "leaf" in tree:
+        return Q(**{key: _python_value(model, key, value) for key, value in tree["leaf"].items()})
+    if "not" in tree:
+        return ~_q(tree["not"], model)
+    left, right = (_q(child, model) for child in tree.get("and") or tree["or"])
+    return left & right if "and" in tree else left | right
+
+
+async def _record_db_async() -> dict[str, Any]:
+    """Insert :data:`PRODUCT_ROWS` and run every filter and ``Q`` case."""
+    import warnings
+
+    from sqlalchemy import Date, String
+    from sqlalchemy.orm import Mapped, mapped_column
+
+    from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel, BaseRepository, DroppedFilterWarning
+
+    class ProductModel(BaseModel):
+        sku: Mapped[str] = mapped_column(String(20))
+        name: Mapped[str] = mapped_column(String(100))
+        category: Mapped[str | None] = mapped_column(String(50), nullable=True)
+        price: Mapped[int | None] = mapped_column(nullable=True)
+        rating: Mapped[float | None] = mapped_column(nullable=True)
+        released_on: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+
+    manager = AsyncDatabaseManager("sqlite+aiosqlite:///:memory:")
+    await manager.connect()
+    async with manager.engine.begin() as connection:
+        await connection.run_sync(ProductModel.__table__.create)
+
+    async def run(**kwargs: Any) -> dict[str, Any]:
+        async with manager.get_session_context() as session:
+            repository = BaseRepository(session, model=ProductModel)
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", DroppedFilterWarning)
+                    rows = await repository.list(**kwargs)
+            except AppException as error:
+                return {"error": {"code": error.code, "details": error.details}}
+            return {"skus": sorted(row.sku for row in rows)}
+
+    async with manager.get_session_context() as session:
+        for row in PRODUCT_ROWS:
+            values = {key: _python_value(ProductModel, key, value) for key, value in row.items()}
+            values["created_at"] = datetime.datetime.fromisoformat(row["created_at"])
+            values["updated_at"] = values["created_at"]
+            session.add(ProductModel(**values))
+        await session.commit()
+    filters = [
+        {
+            "filters": case,
+            "result": await run(filters={key: _python_value(ProductModel, key, value) for key, value in case.items()}),
+        }
+        for case in FILTER_CASES
+    ]
+    trees = [{"q": tree, "result": await run(where=_q(tree, ProductModel))} for tree in Q_CASES]
+    await manager.disconnect()
+    return {
+        "python_sdk_version": version("tempest-fastapi-sdk"),
+        "rows": PRODUCT_ROWS,
+        "filters": filters,
+        "q": trees,
+    }
+
+
+def record_db() -> dict[str, Any]:
+    """Record the repository filter behavior on SQLite."""
+    return asyncio.run(_record_db_async())
+
+
 def main() -> None:
     """Write every fixture file."""
     catalog = default_message_catalog()
@@ -338,6 +569,7 @@ def main() -> None:
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
