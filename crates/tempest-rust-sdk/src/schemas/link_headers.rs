@@ -166,3 +166,23 @@ pub fn build_pagination_link_header(
     }
     parts.join(", ")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{LinkHeaderOptions, build_pagination_link_header};
+
+    #[test]
+    fn existing_query_values_survive_the_round_trip() {
+        let header: String = build_pagination_link_header(
+            "https://api.example.com/items?q=a%20b&name=Jo%C3%A3o&plus=a+b",
+            1,
+            10,
+            2,
+            &LinkHeaderOptions::default(),
+        );
+        assert_eq!(
+            header.split('>').next().unwrap_or_default(),
+            "<https://api.example.com/items?q=a+b&name=Jo%C3%A3o&plus=a+b&page=2&page_size=10",
+        );
+    }
+}

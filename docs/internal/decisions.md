@@ -180,6 +180,6 @@ Rust e mostra o do Python.
 
 | Onde | Python | Rust |
 | --- | --- | --- |
-| `build_pagination_link_header` | Codifica de novo o query que já vinha na URL: `q=a%20b` vira `q=a%2520b`, e o link `next` manda o literal `a%20b`. | Decodifica o query existente antes de recodificar: `q=a+b`. |
+| `build_pagination_link_header` | Codifica de novo o query que já vinha na URL: `q=a%20b` vira `q=a%2520b`, e o link `next` manda o literal `a%20b`. `+` e acento também quebram ([tempest-fastapi-sdk#943](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/943)). | Decodifica o query existente antes de recodificar: `q=a+b`. |
 | `input` de erro de string | O valor cru: `q="   "` reporta `"   "`, embora o tamanho seja medido depois do strip. | O valor já sem espaço (`""`): o strip acontece na desserialização. `type`, `msg` e `ctx` são iguais. |
 | `to_dict` | `exclude_unset`: campo com default que o cliente não mandou fica de fora. | Rust não sabe o que foi "mandado". Fica só o `exclude_none`. Campo de filtro deve ser `Option`, porque um default vira filtro. |
