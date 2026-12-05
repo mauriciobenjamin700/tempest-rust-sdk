@@ -14,18 +14,25 @@ use axum::extract::{Path, Request};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Json, Response};
 use axum::routing::get;
+use serde::Serialize;
 use serde_json::{Value, json};
 use tempest_rust_sdk::api::{
     ExceptionHandlerOptions, HealthRouterOptions, LocaleResolverOptions, RequestIdMiddleware,
-    health_check, make_health_router, make_locale_resolver, register_exception_handlers,
+    ValidJson, ValidQuery, health_check, make_health_router, make_locale_resolver,
+    register_exception_handlers,
 };
 use tempest_rust_sdk::{
-    AppError, ConflictException, Details, MessageCatalog, NotFoundException,
+    AppError, ConflictException, Details, MessageCatalog, NotFoundException, Schema,
     default_message_catalog,
 };
 use tower::ServiceExt;
 
 const FIXTURES: &str = include_str!("fixtures/api.json");
+
+/// D11: the reason of a malformed JSON body comes from `serde_json`, not
+/// from Python's `json` module. Position, type and shape are the same.
+const SERDE_REASON: &str = "key must be a string";
+const PYTHON_REASON: &str = "Expecting property name enclosed in double quotes";
 
 async fn get_item(Path(item_id): Path<String>) -> Result<Json<Value>, AppError> {
     if item_id != "1" {
@@ -61,6 +68,39 @@ async fn bad_request() -> StatusCode {
     StatusCode::BAD_REQUEST
 }
 
+#[derive(Serialize, Schema)]
+struct ProductCreateSchema {
+    #[schema(min_length = 1)]
+    name: String,
+    #[schema(ge = 0)]
+    price: i64,
+    #[schema(max_length = 8)]
+    sku: Option<String>,
+    #[schema(default)]
+    tags: Vec<String>,
+}
+
+#[derive(Serialize, Schema)]
+struct ProductQuerySchema {
+    category: String,
+    #[schema(default = 1, ge = 1)]
+    page: i64,
+    #[schema(default)]
+    ids: Vec<i64>,
+}
+
+async fn create_product(
+    ValidJson(body): ValidJson<ProductCreateSchema>,
+) -> Json<ProductCreateSchema> {
+    Json(body)
+}
+
+async fn list_products(
+    ValidQuery(query): ValidQuery<ProductQuerySchema>,
+) -> Json<ProductQuerySchema> {
+    Json(query)
+}
+
 async fn down() -> StatusCode {
     StatusCode::SERVICE_UNAVAILABLE
 }
@@ -86,6 +126,7 @@ fn build_app(localized: bool, failing: bool) -> Router {
         .route("/boom", get(boom))
         .route("/bad-request", get(bad_request))
         .route("/down", get(down))
+        .route("/products", get(list_products).post(create_product))
         .merge(health);
     let options: ExceptionHandlerOptions = if localized {
         let catalog: Arc<MessageCatalog> = Arc::new(default_message_catalog());
@@ -109,10 +150,21 @@ async fn send(app: Router, case: &Value) -> (StatusCode, HeaderMap, String) {
         .method(case["method"].as_str().expect("method"))
         .uri(case["path"].as_str().expect("path"));
     for (name, value) in case["request_headers"].as_object().expect("headers") {
-        request = request.header(name, value.as_str().expect("header value"));
+        if let Some(value) = value.as_str() {
+            request = request.header(name, value);
+        }
     }
     let response: Response = app
-        .oneshot(request.body(Body::empty()).expect("request"))
+        .oneshot(
+            request
+                .body(Body::from(
+                    case.get("content")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned(),
+                ))
+                .expect("request"),
+        )
         .await
         .expect("infallible")
         .into_response();
@@ -163,6 +215,9 @@ async fn responses_match_python() {
                 continue;
             }
             assert_eq!(&actual, expected, "header {key} of {name}");
+        }
+        if name.ends_with("body_invalid_json") {
+            body = body.replace(SERDE_REASON, PYTHON_REASON);
         }
         assert_eq!(body, case["body"].as_str().expect("body"), "body of {name}");
     }

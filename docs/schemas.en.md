@@ -266,10 +266,71 @@ let user: UserCreateSchema = serde_json::from_str(r#"{"name": "  Ada  "}"#).unwr
 assert_eq!(user.name, "Ada");
 ```
 
-!!! note "The `#[schema]` attribute comes with the `api` layer"
-    It will apply stripping, validation and OpenAPI from a single
-    declaration. Until then, `strip_whitespace` and
-    `tempest_rust_sdk::schemas::constraints` do it by hand.
+## Input schemas with `#[derive(Schema)]`
+
+`serde` stops at the first error and refuses `"12"` for an integer.
+Pydantic coerces (`"12"` becomes `12`, `true` becomes `1`, `" 1 "` becomes
+`1`), collects **every** error and reports the raw value of each.
+`#[derive(Schema)]` follows Pydantic's rules, so the 422 a client receives is
+the Python one:
+
+```rust
+use tempest_rust_sdk::{Schema, ValidateError};
+
+#[derive(Debug, Schema)]
+struct ProductCreateSchema {
+    #[schema(min_length = 1, max_length = 80)]
+    name: String,
+    #[schema(ge = 0)]
+    price: i64,
+    sku: Option<String>,
+    #[schema(default)]
+    tags: Vec<String>,
+}
+
+let product = ProductCreateSchema::model_validate(&serde_json::json!({
+    "name": " Pen ",
+    "price": "12",
+})).unwrap();
+assert_eq!((product.name.as_str(), product.price), ("Pen", 12));
+
+let Err(ValidateError::Fields(errors)) =
+    ProductCreateSchema::model_validate(&serde_json::json!({"name": " ", "price": -1}))
+else {
+    panic!("two errors");
+};
+assert_eq!(errors[0].error_type, "string_too_short");
+assert_eq!(errors[0].input, " ");
+assert_eq!(errors[1].error_type, "greater_than_equal");
+```
+
+The constraints are those of Pydantic's `Field`:
+
+| `#[schema(...)]` | On | Error |
+| --- | --- | --- |
+| `gt`, `ge`, `lt`, `le` | number | `greater_than`, `greater_than_equal`, `less_than`, `less_than_equal` |
+| `min_length`, `max_length` | `String` | `string_too_short`, `string_too_long` |
+| `min_length`, `max_length` | `Vec` | `too_short`, `too_long` |
+| `default`, `default = expr` | any | the field is no longer required |
+
+An `Option` field is optional and is `None` when absent. The supported types
+are `String`, integers, `f32`/`f64`, `bool`, `Uuid`, `DateTime<Utc>`, `Vec`,
+`Option`, `serde_json::Value`, `Map<String, Value>` and another schema with
+the derive. Dates go through `speedate`, the pydantic-core parser: ISO 8601,
+a date alone, or a Unix timestamp.
+
+A whole-model validator, like `model_validator(mode="after")`, is your
+`Validate` with `#[schema(validate)]` on the struct. It runs only when every
+field passed.
+
+!!! warning "Different from Python"
+    - An integer has the size of its Rust type: `300` for an `i8` is
+      `int_parsing_size`. In Python integers are unbounded.
+    - `Option<T>` without `default` is optional. In Python, `T | None`
+      without a default is required.
+
+In an endpoint, the derive is used by the `ValidJson` and `ValidQuery`
+extractors ([API](api.md#input-validation)).
 
 ## Link header
 
@@ -302,3 +363,4 @@ assert!(header.starts_with(r#"<https://api.example.com/items?q=a+b&page=1&page_s
 - Cursor, dates and Link header come out as in Python, except for the Link
   header bug.
 - An optional filter field is an `Option`.
+- An input schema uses `#[derive(Schema)]`: Pydantic's coercion and errors.

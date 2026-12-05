@@ -15,12 +15,14 @@
 //!     .layer(RequestIdMiddleware::default());
 //! ```
 
+mod extract;
 mod handlers;
 mod health;
 mod locale;
 mod request_id;
 mod server;
 
+pub use extract::{RequestValidationError, ValidJson, ValidQuery};
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
     client_error_code, register_exception_handlers,

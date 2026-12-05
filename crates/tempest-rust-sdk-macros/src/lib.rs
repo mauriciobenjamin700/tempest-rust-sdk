@@ -5,6 +5,7 @@
 //! on its own.
 
 mod model;
+mod schema;
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
@@ -31,6 +32,23 @@ use syn::{
 #[proc_macro_attribute]
 pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
     model::expand(args.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Derive `tempest_rust_sdk::schemas::input::Schema` for a struct: parse it
+/// from JSON or query input with Pydantic's lax rules and error items.
+///
+/// Per field, `#[schema(...)]` takes the constraints of Pydantic's `Field`:
+/// `gt`, `ge`, `lt`, `le` (numbers), `min_length`, `max_length` (strings
+/// and lists), and `default` / `default = expr`. An `Option` field is
+/// optional and defaults to `None`. On the struct, `#[schema(validate)]`
+/// runs its `Validate` implementation once every field parsed, as a
+/// Pydantic `model_validator(mode="after")`.
+#[proc_macro_derive(Schema, attributes(schema))]
+pub fn derive_schema(input: TokenStream) -> TokenStream {
+    let input: DeriveInput = parse_macro_input!(input as DeriveInput);
+    schema::expand(&input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

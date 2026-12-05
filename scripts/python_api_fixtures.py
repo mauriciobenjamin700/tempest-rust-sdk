@@ -6,12 +6,14 @@ request to a real FastAPI app built with the SDK and records the status, the
 headers the SDK owns and the raw body.
 """
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.testclient import TestClient
+from pydantic import Field
 
 from tempest_fastapi_sdk import (
+    BaseSchema,
     ConflictException,
     NotFoundException,
     RequestIDMiddleware,
@@ -26,6 +28,23 @@ RECORDED_HEADERS: tuple[str, ...] = ("x-request-id", "allow", "content-type", "r
 
 FIXED_ID: str = "req-42"
 """A valid inbound ``X-Request-ID``, so bodies that carry it are stable."""
+
+
+class ProductCreateSchema(BaseSchema):
+    """The body of ``POST /products``."""
+
+    name: str = Field(min_length=1)
+    price: int = Field(ge=0)
+    sku: str | None = Field(default=None, max_length=8)
+    tags: list[str] = Field(default_factory=list)
+
+
+class ProductQuerySchema(BaseSchema):
+    """The query of ``GET /products``."""
+
+    category: str
+    page: int = Field(default=1, ge=1)
+    ids: list[int] = Field(default_factory=list)
 
 
 async def _healthy() -> bool:
@@ -128,7 +147,76 @@ def build_app(*, localized: bool, failing: bool) -> FastAPI:
         """
         raise HTTPException(status_code=503)
 
+    @app.post("/products")
+    async def create_product(body: ProductCreateSchema) -> dict[str, Any]:
+        """Echo a valid body.
+
+        Args:
+            body (ProductCreateSchema): The validated body.
+
+        Returns:
+            dict[str, Any]: The body as parsed.
+        """
+        return body.model_dump()
+
+    @app.get("/products")
+    async def list_products(query: Annotated[ProductQuerySchema, Query()]) -> dict[str, Any]:
+        """Echo a valid query.
+
+        Args:
+            query (ProductQuerySchema): The validated query.
+
+        Returns:
+            dict[str, Any]: The query as parsed.
+        """
+        return query.model_dump()
+
     return app
+
+
+BODY_CASES: list[tuple[str, str | None, str]] = [
+    ("valid", "application/json", '{"name":" Pen ","price":"12","tags":["a"]}'),
+    ("missing", "application/json", '{"price":3}'),
+    ("many", "application/json", '{"name":" ","price":-1,"sku":"123456789","tags":["a",2]}'),
+    ("invalid_json", "application/json", "{bad"),
+    ("not_object", "application/json", "[1]"),
+    ("null", "application/json", "null"),
+    ("empty", "application/json", ""),
+    ("plain_text", "text/plain", '{"name":"Pen","price":3}'),
+    ("no_content_type", None, '{"name":"Pen","price":3}'),
+    ("vendor_json", "application/vnd.api+json; charset=utf-8", '{"name":"Pen","price":3}'),
+]
+"""Body cases: name, ``Content-Type`` (``None`` drops it) and raw body."""
+
+QUERY_CASES: list[tuple[str, str]] = [
+    ("valid", "?category=a&page=2&ids=1&ids=2"),
+    ("missing", "?other=1"),
+    ("unparsable", "?category=a&page=abc&other=1"),
+    ("bound", "?category=a&page=0"),
+    ("list_item", "?category=a&ids=1&ids=x"),
+    ("last_wins", "?category=a&page=1&page=3"),
+    ("blank", "?category=&page="),
+]
+"""Query cases: name and query string."""
+
+
+def _validation_cases() -> list[dict[str, Any]]:
+    """Every body and query case, plain and localized.
+
+    Returns:
+        list[dict[str, Any]]: Entries in the shape of :data:`API_CASES`.
+    """
+    cases: list[dict[str, Any]] = []
+    for localized in (False, True):
+        prefix: str = "localized_" if localized else ""
+        extra: dict[str, Any] = {"localized": True, "headers": {"Accept-Language": "pt-BR"}} if localized else {}
+        for name, content_type, body in BODY_CASES:
+            headers: dict[str, Any] = {**extra.get("headers", {}), "Content-Type": content_type}
+            cases.append({**extra, "name": f"{prefix}body_{name}", "method": "POST", "path": "/products",
+                          "headers": headers, "content": body})
+        for name, query in QUERY_CASES:
+            cases.append({**extra, "name": f"{prefix}query_{name}", "method": "GET", "path": f"/products{query}"})
+    return cases
 
 
 API_CASES: list[dict[str, Any]] = [
@@ -192,7 +280,9 @@ def _send(client: TestClient, case: dict[str, Any]) -> dict[str, Any]:
             headers.pop(name, None)
         else:
             headers[name] = value
-    response = client.request(case["method"], case["path"], headers=headers)
+    response = client.request(
+        case["method"], case["path"], headers=headers, content=case.get("content", "").encode()
+    )
     recorded: dict[str, Any] = {
         key: value for key, value in case.items() if key not in {"headers"}
     }
@@ -217,7 +307,7 @@ def record_api() -> dict[str, Any]:
     """
     clients: dict[tuple[bool, bool], TestClient] = {}
     cases: list[dict[str, Any]] = []
-    for case in API_CASES:
+    for case in API_CASES + _validation_cases():
         key: tuple[bool, bool] = (bool(case.get("localized")), bool(case.get("failing")))
         if key not in clients:
             clients[key] = TestClient(

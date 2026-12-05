@@ -418,6 +418,622 @@
         "retry-after": null
       },
       "body": "{\"id\":\"1\"}"
+    },
+    {
+      "name": "body_valid",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\" Pen \",\"price\":\"12\",\"tags\":[\"a\"]}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"name\":\"Pen\",\"price\":12,\"sku\":null,\"tags\":[\"a\"]}"
+    },
+    {
+      "name": "body_missing",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"name\"],\"msg\":\"Field required\",\"input\":{\"price\":3}}]}"
+    },
+    {
+      "name": "body_many",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\" \",\"price\":-1,\"sku\":\"123456789\",\"tags\":[\"a\",2]}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"name\"],\"msg\":\"String should have at least 1 character\",\"input\":\" \",\"ctx\":{\"min_length\":1}},{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"price\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0}},{\"type\":\"string_too_long\",\"loc\":[\"body\",\"sku\"],\"msg\":\"String should have at most 8 characters\",\"input\":\"123456789\",\"ctx\":{\"max_length\":8}},{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",1],\"msg\":\"Input should be a valid string\",\"input\":2}]}"
+    },
+    {
+      "name": "body_invalid_json",
+      "method": "POST",
+      "path": "/products",
+      "content": "{bad",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}"
+    },
+    {
+      "name": "body_not_object",
+      "method": "POST",
+      "path": "/products",
+      "content": "[1]",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[1]}]}"
+    },
+    {
+      "name": "body_null",
+      "method": "POST",
+      "path": "/products",
+      "content": "null",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+    },
+    {
+      "name": "body_empty",
+      "method": "POST",
+      "path": "/products",
+      "content": "",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+      "name": "body_plain_text",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "text/plain"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"name\\\":\\\"Pen\\\",\\\"price\\\":3}\"}]}"
+    },
+    {
+      "name": "body_no_content_type",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"name\\\":\\\"Pen\\\",\\\"price\\\":3}\"}]}"
+    },
+    {
+      "name": "body_vendor_json",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Content-Type": "application/vnd.api+json; charset=utf-8"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"name\":\"Pen\",\"price\":3,\"sku\":null,\"tags\":[]}"
+    },
+    {
+      "name": "query_valid",
+      "method": "GET",
+      "path": "/products?category=a&page=2&ids=1&ids=2",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"category\":\"a\",\"page\":2,\"ids\":[1,2]}"
+    },
+    {
+      "name": "query_missing",
+      "method": "GET",
+      "path": "/products?other=1",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"category\"],\"msg\":\"Field required\",\"input\":{\"other\":\"1\"}}]}"
+    },
+    {
+      "name": "query_unparsable",
+      "method": "GET",
+      "path": "/products?category=a&page=abc&other=1",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+    },
+    {
+      "name": "query_bound",
+      "method": "GET",
+      "path": "/products?category=a&page=0",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+    },
+    {
+      "name": "query_list_item",
+      "method": "GET",
+      "path": "/products?category=a&ids=1&ids=x",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"ids\",1],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\"}]}"
+    },
+    {
+      "name": "query_last_wins",
+      "method": "GET",
+      "path": "/products?category=a&page=1&page=3",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"category\":\"a\",\"page\":3,\"ids\":[]}"
+    },
+    {
+      "name": "query_blank",
+      "method": "GET",
+      "path": "/products?category=&page=",
+      "request_headers": {
+        "X-Request-ID": "req-42"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_valid",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\" Pen \",\"price\":\"12\",\"tags\":[\"a\"]}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"name\":\"Pen\",\"price\":12,\"sku\":null,\"tags\":[\"a\"]}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_missing",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\",\"name\"],\"type\":\"missing\",\"msg\":\"Campo obrigatório\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_many",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\" \",\"price\":-1,\"sku\":\"123456789\",\"tags\":[\"a\",2]}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\",\"name\"],\"type\":\"string_too_short\",\"msg\":\"O texto deve ter no mínimo 1 caractere(s)\"},{\"loc\":[\"body\",\"price\"],\"type\":\"greater_than_equal\",\"msg\":\"Deve ser maior ou igual a 0\"},{\"loc\":[\"body\",\"sku\"],\"type\":\"string_too_long\",\"msg\":\"O texto deve ter no máximo 8 caractere(s)\"},{\"loc\":[\"body\",\"tags\",1],\"type\":\"string_type\",\"msg\":\"Deve ser um texto válido\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_invalid_json",
+      "method": "POST",
+      "path": "/products",
+      "content": "{bad",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\",1],\"type\":\"json_invalid\",\"msg\":\"JSON inválido: Expecting property name enclosed in double quotes\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_not_object",
+      "method": "POST",
+      "path": "/products",
+      "content": "[1]",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\"],\"type\":\"model_attributes_type\",\"msg\":\"Deve ser um dicionário válido, ou um objeto do qual extrair os campos\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_null",
+      "method": "POST",
+      "path": "/products",
+      "content": "null",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\"],\"type\":\"model_attributes_type\",\"msg\":\"Deve ser um dicionário válido, ou um objeto do qual extrair os campos\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_empty",
+      "method": "POST",
+      "path": "/products",
+      "content": "",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/json"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\"],\"type\":\"missing\",\"msg\":\"Campo obrigatório\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_plain_text",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "text/plain"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\"],\"type\":\"model_attributes_type\",\"msg\":\"Deve ser um dicionário válido, ou um objeto do qual extrair os campos\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_no_content_type",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"body\"],\"type\":\"model_attributes_type\",\"msg\":\"Deve ser um dicionário válido, ou um objeto do qual extrair os campos\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_body_vendor_json",
+      "method": "POST",
+      "path": "/products",
+      "content": "{\"name\":\"Pen\",\"price\":3}",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR",
+        "Content-Type": "application/vnd.api+json; charset=utf-8"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"name\":\"Pen\",\"price\":3,\"sku\":null,\"tags\":[]}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_valid",
+      "method": "GET",
+      "path": "/products?category=a&page=2&ids=1&ids=2",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"category\":\"a\",\"page\":2,\"ids\":[1,2]}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_missing",
+      "method": "GET",
+      "path": "/products?other=1",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"query\",\"category\"],\"type\":\"missing\",\"msg\":\"Campo obrigatório\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_unparsable",
+      "method": "GET",
+      "path": "/products?category=a&page=abc&other=1",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"query\",\"page\"],\"type\":\"int_parsing\",\"msg\":\"Deve ser um inteiro válido; não foi possível interpretar o texto como inteiro\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_bound",
+      "method": "GET",
+      "path": "/products?category=a&page=0",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"query\",\"page\"],\"type\":\"greater_than_equal\",\"msg\":\"Deve ser maior ou igual a 1\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_list_item",
+      "method": "GET",
+      "path": "/products?category=a&ids=1&ids=x",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"query\",\"ids\",1],\"type\":\"int_parsing\",\"msg\":\"Deve ser um inteiro válido; não foi possível interpretar o texto como inteiro\"}],\"request_id\":\"req-42\"}}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_last_wins",
+      "method": "GET",
+      "path": "/products?category=a&page=1&page=3",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 200,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"category\":\"a\",\"page\":3,\"ids\":[]}"
+    },
+    {
+      "localized": true,
+      "name": "localized_query_blank",
+      "method": "GET",
+      "path": "/products?category=&page=",
+      "request_headers": {
+        "X-Request-ID": "req-42",
+        "Accept-Language": "pt-BR"
+      },
+      "status": 422,
+      "headers": {
+        "x-request-id": "req-42",
+        "allow": null,
+        "content-type": "application/json",
+        "retry-after": null
+      },
+      "body": "{\"detail\":\"Erro de validação\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"errors\":[{\"loc\":[\"query\",\"page\"],\"type\":\"int_parsing\",\"msg\":\"Deve ser um inteiro válido; não foi possível interpretar o texto como inteiro\"}],\"request_id\":\"req-42\"}}"
     }
   ]
 }
