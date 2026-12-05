@@ -184,8 +184,9 @@ Rust e mostra o do Python.
 | `to_dict` | `exclude_unset`: campo com default que o cliente não mandou fica de fora. | Rust não sabe o que foi "mandado". Fica só o `exclude_none`. Campo de filtro deve ser `Option`, porque um default vira filtro. |
 | valor de filtro fora do tipo da coluna | Vai para o banco: `{"price__between": ["x", 1]}` numa coluna inteira devolve `[]` no SQLite e `ProgrammingError` (500) no PostgreSQL ([tempest-fastapi-sdk#944](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/944)). | `422 INVALID_FILTER_VALUE` antes de montar a consulta: o valor é convertido para o tipo da coluna. |
 | `ilike` e afins no SQLite | `lower(col) LIKE lower(?)`: o `lower()` do SQLite só conhece ASCII, então a busca `"CAFÉ"` não acha a linha `"café"`. No PostgreSQL acha ([tempest-fastapi-sdk#945](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/945)). | O **padrão** vai para minúsculas no Rust, com Unicode: a busca `"CAFÉ"` acha `"café"`. A **coluna** continua no `lower()` do SQLite, então a linha `"CAFÉ"` ainda não é achada por `"café"`. A correção completa é registrar um `lower` Unicode na conexão; o `sqlx` só faz isso por FFI `unsafe`, que o crate proíbe. Fica junto com a #945. No PostgreSQL as linhas são as mesmas. |
-
 | cursor inválido em `cursor_paginate` | `ValueError`, sem handler: **500** ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)). | `422 VALIDATION_ERROR`, mensagem `"Invalid cursor"`, `field` `cursor`. |
+| `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum serve o `HEAD` (RFC 9110); o `405` de outro método traz `Allow: GET,HEAD`. O teste de contrato fixa a troca. |
+| locale de erro | O resolver lê `request.state` depois do handler, inclusive `state.user.locale`. | O resolver roda antes do handler: só vê o que um layer de fora pôs na requisição (`RequestLocale`). O usuário logado entra com o `auth` (0.2). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`

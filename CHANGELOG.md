@@ -52,6 +52,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Python, com a resposta mapeada por `From<Model>`; `update` aplica só os
   campos não nulos do schema. Teste de contrato compara o JSON de 10 passos
   com o `BaseController(BaseService(...))` Python, byte a byte.
+- `api` (feature `api`): `register_exception_handlers` com
+  `ExceptionHandlerOptions` (envelope para `AppError`, pânico → 500 com
+  `request_id`, status de erro sem corpo → JSON, `envelope_client_errors`,
+  tradução do `detail` por catálogo); `make_locale_resolver` e
+  `RequestLocale`; `RequestIdMiddleware`, `RequestId` e `get_request_id`;
+  `make_health_router` com `HealthRouterOptions` e `health_check`;
+  `run_server` em `127.0.0.1:8000`. Teste de contrato compara status,
+  headers e corpo de 25 requisições com um app FastAPI real.
 
 ### Diferente do Python
 
@@ -68,6 +76,8 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - Cursor inválido em `cursor_paginate` responde `422 VALIDATION_ERROR`; no
   Python é 500 (tempest-fastapi-sdk#946).
 - `input` de erro de string mostra o valor já sem espaço nas bordas.
+- Rota `GET` responde `HEAD` (axum); o `405` traz `Allow: GET,HEAD`. No
+  Python, `HEAD` é 405.
 
 ### Adicionado (continuação)
 

@@ -6,10 +6,13 @@
 //! `tempest_rust_sdk::schemas`). The database layer is the exception: it
 //! stays under `tempest_rust_sdk::db`, `tempest_rust_sdk::services` and
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
-//! features.
+//! features, and the HTTP layer under `tempest_rust_sdk::api`, behind the
+//! `api` feature.
 
 extern crate self as tempest_rust_sdk;
 
+#[cfg(feature = "api")]
+pub mod api;
 #[cfg(feature = "db")]
 pub mod controllers;
 #[cfg(feature = "db")]
@@ -65,6 +68,14 @@ mod docs_examples {
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/api.md")]
+    struct ApiPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/api.en.md")]
+    struct ApiEnUs;
 }
 
 #[cfg(test)]

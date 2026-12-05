@@ -31,3 +31,5 @@ identical. Every page proves it with a contract test against Python.
   columns, filters with the Python conventions, `Q` and `BaseRepository`.
 - [Services and controllers](services.md): `BaseService` and
   `BaseController`, with the response mapped by `From<Model>`.
+- [API](api.md): the error envelope for every failure, translated messages,
+  request id, health routes and `run_server`.

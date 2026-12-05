@@ -31,3 +31,5 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
   `BaseModel`, os filtros com as convenções do Python, o `Q` e o `BaseRepository`.
 - [Services e controllers](services.md): `BaseService` e `BaseController`,
   com a resposta mapeada por `From<Model>`.
+- [API](api.md): o envelope de erro para toda falha, mensagens traduzidas,
+  request id, rotas de health e `run_server`.

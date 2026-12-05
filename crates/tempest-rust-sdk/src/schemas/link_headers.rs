@@ -53,7 +53,7 @@ fn hex_value(digit: u8) -> Option<u8> {
 
 /// Python's `urllib.parse.unquote_plus`: `+` is a space, a valid `%XX` is
 /// its byte, anything else stays as is, and invalid UTF-8 is replaced.
-fn unquote_plus(value: &str) -> String {
+pub(crate) fn unquote_plus(value: &str) -> String {
     let bytes: &[u8] = value.as_bytes();
     let mut decoded: Vec<u8> = Vec::with_capacity(bytes.len());
     let mut index: usize = 0;

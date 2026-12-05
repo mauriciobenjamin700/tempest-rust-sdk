@@ -209,8 +209,11 @@ impl<E: AppException> From<E> for AppError {
 }
 
 impl IntoResponse for AppError {
+    /// The envelope, its headers and, as a response extension, the error
+    /// itself, which the `api` layer reads to localize and log it.
     fn into_response(self) -> Response {
         let mut response: Response = (self.status(), self.envelope()).into_response();
+        response.extensions_mut().insert(self.clone());
         let headers = response.headers_mut();
         headers.insert(
             header::CONTENT_TYPE,
