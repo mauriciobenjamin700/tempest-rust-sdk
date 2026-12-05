@@ -19,10 +19,10 @@ mod password;
 #[cfg(feature = "api")]
 mod roles;
 mod token_types;
-#[cfg(feature = "api")]
-mod user;
 #[cfg(feature = "mfa")]
 mod totp;
+#[cfg(feature = "api")]
+mod user;
 
 #[cfg(feature = "api")]
 pub use bearer::{
@@ -51,9 +51,9 @@ pub use token_types::{
     REFRESH_TOKEN_TYPE, STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr,
     token_type_allowed,
 };
-#[cfg(feature = "api")]
-pub use user::{JwtUser, JwtUserAuth, JwtUserOptions, UserLoader};
 #[cfg(feature = "mfa")]
 pub use totp::{
     TOTP_DIGITS, TOTP_INTERVAL, TOTP_SECRET_LENGTH, TotpError, TotpHelper, TotpVerifyOptions,
 };
+#[cfg(feature = "api")]
+pub use user::{JwtUser, JwtUserAuth, JwtUserOptions, UserLoader};
