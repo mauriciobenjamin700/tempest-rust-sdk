@@ -26,6 +26,7 @@ mod health;
 mod locale;
 mod request_id;
 mod server;
+mod x_token;
 
 pub use access_log::{
     AccessLogMiddleware, AccessLogOptions, AccessLogService, DEFAULT_ACCESS_LOGGER, Redactor,
@@ -51,3 +52,7 @@ pub use request_id::{
     get_request_id, is_valid_request_id,
 };
 pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};
+pub use x_token::{
+    EmptySecretError, INVALID_X_TOKEN_MESSAGE, RequireXTokenError, RequireXTokenOptions, TokenAuth,
+    TokenAuthService, TokenOptions, require_x_token,
+};

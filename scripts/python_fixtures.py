@@ -28,6 +28,9 @@ Writes these files:
   error responses ``@raises`` documents and the docs pages FastAPI serves.
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
+  registry and every request to the user, role, permission, ``X-Token``
+  and guard dependencies (see ``python_authz_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/bearer.json``: the ``typ``/``amr``
   helpers and every request to the bearer and MFA dependencies (see
   ``python_bearer_fixtures.py``).
@@ -88,6 +91,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
@@ -934,6 +938,7 @@ def main() -> None:
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")

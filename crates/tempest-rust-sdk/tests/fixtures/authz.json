@@ -1,0 +1,5800 @@
+{
+  "secret": "s3cret-key-with-at-least-32-bytes!!",
+  "x_secret": "shared-secret",
+  "users": {
+    "1": {
+      "id": "1",
+      "is_active": true,
+      "is_admin": true,
+      "permissions": [],
+      "is_staff": true,
+      "plan": "team"
+    },
+    "2": {
+      "id": "2",
+      "is_active": true,
+      "is_admin": false,
+      "permissions": [
+        "order.create",
+        "order.delete",
+        "report.view"
+      ],
+      "is_staff": false,
+      "plan": "pro"
+    },
+    "3": {
+      "id": "3",
+      "is_active": false,
+      "is_admin": false,
+      "permissions": [],
+      "is_staff": false,
+      "plan": "free"
+    },
+    "4": {
+      "id": "4",
+      "is_active": true,
+      "is_admin": false,
+      "permissions": [],
+      "is_staff": true,
+      "plan": null
+    },
+    "5": {
+      "id": "5",
+      "is_active": false,
+      "is_admin": true,
+      "permissions": [],
+      "is_staff": false,
+      "plan": null
+    }
+  },
+  "orders": {
+    "a": {
+      "id": "a",
+      "owner_id": "2",
+      "status": "closed"
+    },
+    "b": {
+      "id": "b",
+      "owner_id": "4",
+      "status": "open"
+    },
+    "c": {
+      "id": "c",
+      "owner_id": "4",
+      "status": "closed"
+    }
+  },
+  "matches": [
+    {
+      "pattern": "*",
+      "permission": "order.delete",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "order.read",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "order",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "order.",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "order.delete.hard",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "orders.read",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "report.view",
+      "expected": true
+    },
+    {
+      "pattern": "*",
+      "permission": "",
+      "expected": true
+    },
+    {
+      "pattern": "order.*",
+      "permission": "order.delete",
+      "expected": true
+    },
+    {
+      "pattern": "order.*",
+      "permission": "order.read",
+      "expected": true
+    },
+    {
+      "pattern": "order.*",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "order.*",
+      "permission": "order.",
+      "expected": true
+    },
+    {
+      "pattern": "order.*",
+      "permission": "order.delete.hard",
+      "expected": true
+    },
+    {
+      "pattern": "order.*",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.*",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "order.*",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "order.delete",
+      "expected": true
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "order",
+      "expected": true
+    },
+    {
+      "pattern": "order",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "order",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "order.",
+      "expected": true
+    },
+    {
+      "pattern": "order.",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "order.",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "ord*",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "*.delete",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "order.delete.hard",
+      "expected": true
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "order.delete.*",
+      "permission": "",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "order.delete",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "order.read",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "order",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "order.",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "order.delete.hard",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "orders.read",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "report.view",
+      "expected": false
+    },
+    {
+      "pattern": "",
+      "permission": "",
+      "expected": true
+    }
+  ],
+  "has_perm": [
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.delete",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.delete",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.read",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.create",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "report.view",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": null,
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.delete",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.read",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.read",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.read",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.create",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.create",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "order.create",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "report.view",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "report.view",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "report.view",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "report.view",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.free",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "unknown",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "unknown",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "unknown",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "1",
+      "permission": "unknown",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.delete",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.create",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "report.view",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "2",
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "report.view",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "3",
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "report.view",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "report.view",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "report.view",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "report.view",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "default",
+      "user": "4",
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.delete",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.delete",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.read",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.create",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "report.view",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": null,
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.delete",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.read",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.read",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.read",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.create",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.create",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "order.create",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "report.view",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "report.view",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "report.view",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "report.view",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.free",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "unknown",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "unknown",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "unknown",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "1",
+      "permission": "unknown",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.read",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.create",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "report.view",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.free",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "2",
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.delete",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.read",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.read",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.read",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.read",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.create",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.create",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.create",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "order.create",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "report.view",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "report.view",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "report.view",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "report.view",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.free",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "unknown",
+      "object": null,
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "unknown",
+      "object": "a",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "unknown",
+      "object": "b",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "3",
+      "permission": "unknown",
+      "object": "c",
+      "expected": false
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.delete",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.delete",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.read",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.read",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.read",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.read",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.create",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.create",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.create",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "order.create",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "report.view",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "report.view",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "report.view",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "report.view",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.pro",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.free",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "plan.free",
+      "object": "c",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "unknown",
+      "object": null,
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "unknown",
+      "object": "a",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "unknown",
+      "object": "b",
+      "expected": true
+    },
+    {
+      "registry": "custom",
+      "user": "4",
+      "permission": "unknown",
+      "object": "c",
+      "expected": true
+    }
+  ],
+  "check_permission": [
+    {
+      "user": "4",
+      "permission": "order.create",
+      "message": null,
+      "ok": false,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "detail": "Permission denied: order.create"
+    },
+    {
+      "user": "4",
+      "permission": "order.create",
+      "message": "Sem permissão",
+      "ok": false,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "detail": "Sem permissão"
+    },
+    {
+      "user": "4",
+      "permission": "order.create",
+      "message": "",
+      "ok": false,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "detail": "Permission denied: order.create"
+    },
+    {
+      "user": "2",
+      "permission": "order.create",
+      "message": null,
+      "ok": true
+    }
+  ],
+  "cases": [
+    {
+      "name": "user missing",
+      "path": "/me",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user admin",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "user member",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "user unknown subject",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user loader raises",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxMyIsImV4cCI6MTAwMDAwMDAwMDB9.gg6RCxujGQXGN-eSh7j7TayBEVJfjPn4F40DNoIdF5Y",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Conta bloqueada\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user without sub",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJleHAiOjEwMDAwMDAwMDAwfQ.yJLkHnsy8MBMhTnBqtKPRzNEnmw45zVDzgevq8OSHEk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user null sub",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOm51bGwsImV4cCI6MTAwMDAwMDAwMDB9.dQsxKTJXRtuFViFsyiGrx2GkFlfqJx5ATMn_Km7N01g",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
+    },
+    {
+      "name": "user empty sub",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIiLCJleHAiOjEwMDAwMDAwMDAwfQ.LdRMb5ZrwSPvPtgOoiXRGpeVc7FNp8yjmWug9yNAIBw",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user garbage",
+      "path": "/me",
+      "authorization": "Bearer garbage",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
+    },
+    {
+      "name": "user refresh",
+      "path": "/me",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJyZWZyZXNoIiwic3ViIjoiMSIsImV4cCI6MTAwMDAwMDAwMDB9.NPrBMR-O512tsoNhQuEoH4SnwR5n82sNJRDmrfuHV-Y",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user wrong scheme",
+      "path": "/me",
+      "authorization": "Basic abc",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "user cookie ignored",
+      "path": "/me",
+      "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "soft missing",
+      "path": "/me/soft",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":null}"
+    },
+    {
+      "name": "soft member",
+      "path": "/me/soft",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "soft unknown",
+      "path": "/me/soft",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":null}"
+    },
+    {
+      "name": "soft without sub",
+      "path": "/me/soft",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJleHAiOjEwMDAwMDAwMDAwfQ.yJLkHnsy8MBMhTnBqtKPRzNEnmw45zVDzgevq8OSHEk",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":null}"
+    },
+    {
+      "name": "soft garbage",
+      "path": "/me/soft",
+      "authorization": "Bearer garbage",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":null}"
+    },
+    {
+      "name": "soft loader raises",
+      "path": "/me/soft",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxMyIsImV4cCI6MTAwMDAwMDAwMDB9.gg6RCxujGQXGN-eSh7j7TayBEVJfjPn4F40DNoIdF5Y",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Conta bloqueada\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "claim uid",
+      "path": "/me/claim",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwidWlkIjoiMiIsImV4cCI6MTAwMDAwMDAwMDB9.7WayfcHfcmHG-yvYm9pxJrJryXkJvh46u_zsJ1i8z2Y",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "claim uid number",
+      "path": "/me/claim",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwidWlkIjoyLCJleHAiOjEwMDAwMDAwMDAwfQ.15yyHguuMYU15-NiaICgOTKhxwfVLqiGI-7EAAMCb88",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "claim missing",
+      "path": "/me/claim",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "claim uid null",
+      "path": "/me/claim",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwidWlkIjpudWxsLCJleHAiOjEwMDAwMDAwMDAwfQ.-8Cs-cKodBfLyN1CyrYA-tA2PrY_Ufci2hL9t-8mE_Y",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "claim no token",
+      "path": "/me/claim",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "claim unknown",
+      "path": "/me/claim",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJ1aWQiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.AkWBXqPjbROvM2nrqrVpput645s9xtCi90wNmKtdTiA",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "cookie user",
+      "path": "/me/cookie",
+      "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "cookie header wins",
+      "path": "/me/cookie",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "/roles/any no roles claim",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any admin",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iXSwiZXhwIjoxMDAwMDAwMDAwMH0.3yUogCCKniOL-apJwyq-Mmm7fM7j1PkX7luTLoyFQs8",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any staff",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsic3RhZmYiXSwiZXhwIjoxMDAwMDAwMDAwMH0.KcXFWk4fBNg8DB39be-Qs42wbetC6UrY9YIhxR2oJAs",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any admin and staff",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.blDhIfZtcMzc7jVU7v7o9xDmihUC--mmS7kRTd3jqy4",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any other",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiZ3Vlc3QiXSwiZXhwIjoxMDAwMDAwMDAwMH0.uHMyfpk9Y0s_4bocl8abPJfeLHXdP3AfXAAMRcZRZe4",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any empty list",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.ek9hSkZDuasPp8R9AnT4OGQ1ohvjQjAFa1M6eyMjwMY",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any text",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiIsImV4cCI6MTAwMDAwMDAwMDB9.o0gAmsv3EEqrl3tduvrCu5-wQOK0L-UYkmS7B-FWNmc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any text with both",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiBzdGFmZiIsImV4cCI6MTAwMDAwMDAwMDB9.g1Zfq1ns4Xg27R0NgmUmS2Rhr0b5n4pE7n-V-0Xzurg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any number",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOjcsImV4cCI6MTAwMDAwMDAwMDB9.Po609R3GIGxr95LFx8HKUxgGSqv6it5RzC8YhW5XjS0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any null",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOm51bGwsImV4cCI6MTAwMDAwMDAwMDB9.zedNj5CQulJTf-QFQKwfnMFPFKbbwjNBOkODrYfyHQ8",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any object keys",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOnsiYWRtaW4iOnRydWUsInN0YWZmIjpmYWxzZX0sImV4cCI6MTAwMDAwMDAwMDB9.mgeKTGHBXW_vPcwbBQlzp1iM769bSLmt-3KgG3UXcjc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any numbers in list",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsxLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.TC8SjPkP5jdEYEthg25p4L23La0xHcPRv9tmnIXaWF0",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any booleans in list",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlt0cnVlLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.zt8nmwaAXRt3McUAp65QIEpIWRPgVD4ccmRYNDf-Kgg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any nested list",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltbImFkbWluIl0sInN0YWZmIl0sImV4cCI6MTAwMDAwMDAwMDB9.710jXowtZa8sdLL8AI2mQvQQguCaxZehRecG32vwFGc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any null in list",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltudWxsLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.mvcKk3peDaqgNNoglAGFzVaTOy1fY7vh3qFn1LVjosI",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/any missing",
+      "path": "/roles/any",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all no roles claim",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all admin",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iXSwiZXhwIjoxMDAwMDAwMDAwMH0.3yUogCCKniOL-apJwyq-Mmm7fM7j1PkX7luTLoyFQs8",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all staff",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsic3RhZmYiXSwiZXhwIjoxMDAwMDAwMDAwMH0.KcXFWk4fBNg8DB39be-Qs42wbetC6UrY9YIhxR2oJAs",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all admin and staff",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.blDhIfZtcMzc7jVU7v7o9xDmihUC--mmS7kRTd3jqy4",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/all other",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiZ3Vlc3QiXSwiZXhwIjoxMDAwMDAwMDAwMH0.uHMyfpk9Y0s_4bocl8abPJfeLHXdP3AfXAAMRcZRZe4",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all empty list",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.ek9hSkZDuasPp8R9AnT4OGQ1ohvjQjAFa1M6eyMjwMY",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all text",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiIsImV4cCI6MTAwMDAwMDAwMDB9.o0gAmsv3EEqrl3tduvrCu5-wQOK0L-UYkmS7B-FWNmc",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all text with both",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiBzdGFmZiIsImV4cCI6MTAwMDAwMDAwMDB9.g1Zfq1ns4Xg27R0NgmUmS2Rhr0b5n4pE7n-V-0Xzurg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all number",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOjcsImV4cCI6MTAwMDAwMDAwMDB9.Po609R3GIGxr95LFx8HKUxgGSqv6it5RzC8YhW5XjS0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all null",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOm51bGwsImV4cCI6MTAwMDAwMDAwMDB9.zedNj5CQulJTf-QFQKwfnMFPFKbbwjNBOkODrYfyHQ8",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all object keys",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOnsiYWRtaW4iOnRydWUsInN0YWZmIjpmYWxzZX0sImV4cCI6MTAwMDAwMDAwMDB9.mgeKTGHBXW_vPcwbBQlzp1iM769bSLmt-3KgG3UXcjc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/all numbers in list",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsxLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.TC8SjPkP5jdEYEthg25p4L23La0xHcPRv9tmnIXaWF0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all booleans in list",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlt0cnVlLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.zt8nmwaAXRt3McUAp65QIEpIWRPgVD4ccmRYNDf-Kgg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all nested list",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltbImFkbWluIl0sInN0YWZmIl0sImV4cCI6MTAwMDAwMDAwMDB9.710jXowtZa8sdLL8AI2mQvQQguCaxZehRecG32vwFGc",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all null in list",
+      "path": "/roles/all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltudWxsLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.mvcKk3peDaqgNNoglAGFzVaTOy1fY7vh3qFn1LVjosI",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/all missing",
+      "path": "/roles/all",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none no roles claim",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none admin",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iXSwiZXhwIjoxMDAwMDAwMDAwMH0.3yUogCCKniOL-apJwyq-Mmm7fM7j1PkX7luTLoyFQs8",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none staff",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsic3RhZmYiXSwiZXhwIjoxMDAwMDAwMDAwMH0.KcXFWk4fBNg8DB39be-Qs42wbetC6UrY9YIhxR2oJAs",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none admin and staff",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.blDhIfZtcMzc7jVU7v7o9xDmihUC--mmS7kRTd3jqy4",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none other",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiZ3Vlc3QiXSwiZXhwIjoxMDAwMDAwMDAwMH0.uHMyfpk9Y0s_4bocl8abPJfeLHXdP3AfXAAMRcZRZe4",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none empty list",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.ek9hSkZDuasPp8R9AnT4OGQ1ohvjQjAFa1M6eyMjwMY",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none text",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiIsImV4cCI6MTAwMDAwMDAwMDB9.o0gAmsv3EEqrl3tduvrCu5-wQOK0L-UYkmS7B-FWNmc",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none text with both",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiBzdGFmZiIsImV4cCI6MTAwMDAwMDAwMDB9.g1Zfq1ns4Xg27R0NgmUmS2Rhr0b5n4pE7n-V-0Xzurg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none number",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOjcsImV4cCI6MTAwMDAwMDAwMDB9.Po609R3GIGxr95LFx8HKUxgGSqv6it5RzC8YhW5XjS0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none null",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOm51bGwsImV4cCI6MTAwMDAwMDAwMDB9.zedNj5CQulJTf-QFQKwfnMFPFKbbwjNBOkODrYfyHQ8",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none object keys",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOnsiYWRtaW4iOnRydWUsInN0YWZmIjpmYWxzZX0sImV4cCI6MTAwMDAwMDAwMDB9.mgeKTGHBXW_vPcwbBQlzp1iM769bSLmt-3KgG3UXcjc",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none numbers in list",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsxLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.TC8SjPkP5jdEYEthg25p4L23La0xHcPRv9tmnIXaWF0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none booleans in list",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlt0cnVlLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.zt8nmwaAXRt3McUAp65QIEpIWRPgVD4ccmRYNDf-Kgg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none nested list",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltbImFkbWluIl0sInN0YWZmIl0sImV4cCI6MTAwMDAwMDAwMDB9.710jXowtZa8sdLL8AI2mQvQQguCaxZehRecG32vwFGc",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none null in list",
+      "path": "/roles/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltudWxsLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.mvcKk3peDaqgNNoglAGFzVaTOy1fY7vh3qFn1LVjosI",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none missing",
+      "path": "/roles/none",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/none-all no roles claim",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all admin",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iXSwiZXhwIjoxMDAwMDAwMDAwMH0.3yUogCCKniOL-apJwyq-Mmm7fM7j1PkX7luTLoyFQs8",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all staff",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsic3RhZmYiXSwiZXhwIjoxMDAwMDAwMDAwMH0.KcXFWk4fBNg8DB39be-Qs42wbetC6UrY9YIhxR2oJAs",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all admin and staff",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiYWRtaW4iLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.blDhIfZtcMzc7jVU7v7o9xDmihUC--mmS7kRTd3jqy4",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all other",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsiZ3Vlc3QiXSwiZXhwIjoxMDAwMDAwMDAwMH0.uHMyfpk9Y0s_4bocl8abPJfeLHXdP3AfXAAMRcZRZe4",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all empty list",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.ek9hSkZDuasPp8R9AnT4OGQ1ohvjQjAFa1M6eyMjwMY",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all text",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiIsImV4cCI6MTAwMDAwMDAwMDB9.o0gAmsv3EEqrl3tduvrCu5-wQOK0L-UYkmS7B-FWNmc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all text with both",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOiJhZG1pbiBzdGFmZiIsImV4cCI6MTAwMDAwMDAwMDB9.g1Zfq1ns4Xg27R0NgmUmS2Rhr0b5n4pE7n-V-0Xzurg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all number",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOjcsImV4cCI6MTAwMDAwMDAwMDB9.Po609R3GIGxr95LFx8HKUxgGSqv6it5RzC8YhW5XjS0",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all null",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOm51bGwsImV4cCI6MTAwMDAwMDAwMDB9.zedNj5CQulJTf-QFQKwfnMFPFKbbwjNBOkODrYfyHQ8",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all object keys",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOnsiYWRtaW4iOnRydWUsInN0YWZmIjpmYWxzZX0sImV4cCI6MTAwMDAwMDAwMDB9.mgeKTGHBXW_vPcwbBQlzp1iM769bSLmt-3KgG3UXcjc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all numbers in list",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlsxLCJzdGFmZiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.TC8SjPkP5jdEYEthg25p4L23La0xHcPRv9tmnIXaWF0",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all booleans in list",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOlt0cnVlLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.zt8nmwaAXRt3McUAp65QIEpIWRPgVD4ccmRYNDf-Kgg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all nested list",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltbImFkbWluIl0sInN0YWZmIl0sImV4cCI6MTAwMDAwMDAwMDB9.710jXowtZa8sdLL8AI2mQvQQguCaxZehRecG32vwFGc",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all null in list",
+      "path": "/roles/none-all",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicm9sZXMiOltudWxsLCJhZG1pbiJdLCJleHAiOjEwMDAwMDAwMDAwfQ.mvcKk3peDaqgNNoglAGFzVaTOy1fY7vh3qFn1LVjosI",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/none-all missing",
+      "path": "/roles/none-all",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/perms no permissions claim",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms read",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOnJlYWQiXSwiZXhwIjoxMDAwMDAwMDAwMH0.km7FTe1WzZC6B8S8_ix_cp6mMObwq7m_GIP_IHKABHg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms read and write",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOnJlYWQiLCJvcmRlcnM6d3JpdGUiXSwiZXhwIjoxMDAwMDAwMDAwMH0.9DsAkXoPAYj7NPwCkuhfm2uK_QMpbcKiz-w5wgPzsXk",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms write and more",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOndyaXRlIiwib3JkZXJzOnJlYWQiLCJ1c2VyczpkZWxldGUiXSwiZXhwIjoxMDAwMDAwMDAwMH0.mHza1eK_pFYjZ46O0OMIGgy-jaEEz16c9nr_JRprGWQ",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms text",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOiJvcmRlcnM6cmVhZCIsImV4cCI6MTAwMDAwMDAwMDB9.RK17wZL7FEuRsUpGWwVKe7d5JD-cPJrSIC68l8UGbzs",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms empty",
+      "path": "/perms",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.eQbm4W36yzy5ZVy_COqTJ9QoYqyCfJF1NKL4d5AN6N0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms missing",
+      "path": "/perms",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/perms/any no permissions claim",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms/any read",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOnJlYWQiXSwiZXhwIjoxMDAwMDAwMDAwMH0.km7FTe1WzZC6B8S8_ix_cp6mMObwq7m_GIP_IHKABHg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms/any read and write",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOnJlYWQiLCJvcmRlcnM6d3JpdGUiXSwiZXhwIjoxMDAwMDAwMDAwMH0.9DsAkXoPAYj7NPwCkuhfm2uK_QMpbcKiz-w5wgPzsXk",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms/any write and more",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOlsib3JkZXJzOndyaXRlIiwib3JkZXJzOnJlYWQiLCJ1c2VyczpkZWxldGUiXSwiZXhwIjoxMDAwMDAwMDAwMH0.mHza1eK_pFYjZ46O0OMIGgy-jaEEz16c9nr_JRprGWQ",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms/any text",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOiJvcmRlcnM6cmVhZCIsImV4cCI6MTAwMDAwMDAwMDB9.RK17wZL7FEuRsUpGWwVKe7d5JD-cPJrSIC68l8UGbzs",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/perms/any empty",
+      "path": "/perms/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwicGVybWlzc2lvbnMiOltdLCJleHAiOjEwMDAwMDAwMDAwfQ.eQbm4W36yzy5ZVy_COqTJ9QoYqyCfJF1NKL4d5AN6N0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient permissions for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/perms/any missing",
+      "path": "/perms/any",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/odd int",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6WzFdLCJleHAiOjEwMDAwMDAwMDAwfQ.mp703DfHHJiv6VsLMAD1pfW9Z78J3TWD38oFb_cR8L8",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd float",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6WzEuNV0sImV4cCI6MTAwMDAwMDAwMDB9.8Eb1iFVOnOZRwPjnbbUy_GaHH6osrJZoHOedjbRwlD8",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd float integral",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6WzEuMF0sImV4cCI6MTAwMDAwMDAwMDB9.AZPlupwDaQsrtrjvSSANmx7XP54KoxPtH0So7_MXP-M",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/odd true",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6W3RydWVdLCJleHAiOjEwMDAwMDAwMDAwfQ.hgEhHosQAH0KFAJOmDv-pdQCybYPl6Sev3DWQCxAlGA",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd null",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6W251bGxdLCJleHAiOjEwMDAwMDAwMDAwfQ.yxDMqw41BM8YgHAzemkDHxrtk6fGTqIOWFyj5Uj3aks",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd list",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6W1siYWRtaW4iXV0sImV4cCI6MTAwMDAwMDAwMDB9.BkBcJD6i2hbjvOyKSBzCayQv3qzlNdzM7YouIlJKqoU",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd object",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6W3siYSI6MX1dLCJleHAiOjEwMDAwMDAwMDAwfQ.bD5_HmvzpKhPx0lXKAgZvaeVJ38oVkolWavpq7fnO0o",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd text",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6WyIxIl0sImV4cCI6MTAwMDAwMDAwMDB9.4wMlySQN3FFx-dhaaMhAYRMESQUkGtIzAj3DG4gUoMQ",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/odd bare int",
+      "path": "/roles/odd",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6MSwiZXhwIjoxMDAwMDAwMDAwMH0.JCGl7KmK9iwWD2D2YNVF6VHfzqKD-Ewyk-N4yX9c9T0",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Insufficient role for this operation\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any refresh",
+      "path": "/roles/any",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJyZWZyZXNoIiwicm9sZXMiOlsiYWRtaW4iXSwiZXhwIjoxMDAwMDAwMDAwMH0.GsD7Cl7nx4i2QrhA1dWWgOL8O-PqNUGrXjXnazNriCU",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/any garbage",
+      "path": "/roles/any",
+      "authorization": "Bearer garbage",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/custom groups",
+      "path": "/roles/custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJncm91cHMiOlsib3BzIl0sImV4cCI6MTAwMDAwMDAwMDB9.C_JxpNnv33AwF9MQE5FKRYlR1E3WHkaptjBnTfrCgSE",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/roles/custom roles ignored",
+      "path": "/roles/custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJyb2xlcyI6WyJvcHMiXSwiZXhwIjoxMDAwMDAwMDAwMH0.88Eg9sm6XqGGFovA1f17g2v3MPr5-nsZlv8CHCmuNeI",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Papel insuficiente\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/custom missing",
+      "path": "/roles/custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/custom refresh",
+      "path": "/roles/custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJyZWZyZXNoIiwiZ3JvdXBzIjpbIm9wcyJdLCJleHAiOjEwMDAwMDAwMDAwfQ.m_SzJuGyuRVVA8K6q4AUrqRC_H8lq7sjBO04THQZc3o",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/roles/custom cookie ignored",
+      "path": "/roles/custom",
+      "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJncm91cHMiOlsib3BzIl0sImV4cCI6MTAwMDAwMDAwMDB9.C_JxpNnv33AwF9MQE5FKRYlR1E3WHkaptjBnTfrCgSE",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token missing",
+      "path": "/x-token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token right",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": "shared-secret"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token wrong",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": "nope"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token prefix",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": "shared-secre"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token longer",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": "shared-secretx"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token empty",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": ""
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token lowercase name",
+      "path": "/x-token",
+      "request_headers": {
+        "x-token": "shared-secret"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token padded",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Token": "  shared-secret  "
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom missing",
+      "path": "/x-token/custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom right",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": "shared-secret"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token/custom wrong",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": "nope"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom prefix",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": "shared-secre"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom longer",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": "shared-secretx"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom empty",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": ""
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom lowercase name",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "x-api-key": "shared-secret"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token/custom padded",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Api-Key": "  shared-secret  "
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token other header",
+      "path": "/x-token",
+      "request_headers": {
+        "X-Api-Key": "shared-secret"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/custom default header",
+      "path": "/x-token/custom",
+      "request_headers": {
+        "X-Token": "shared-secret"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Chave inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token repeated, first wins",
+      "path": "/x-token",
+      "header_list": [
+        [
+          "X-Token",
+          "shared-secret"
+        ],
+        [
+          "X-Token",
+          "nope"
+        ]
+      ],
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token repeated, first loses",
+      "path": "/x-token",
+      "header_list": [
+        [
+          "X-Token",
+          "nope"
+        ],
+        [
+          "X-Token",
+          "shared-secret"
+        ]
+      ],
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token non-ascii",
+      "path": "/x-token",
+      "header_list": [
+        [
+          "X-Token",
+          "café"
+        ]
+      ],
+      "status": 500,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/open missing",
+      "path": "/x-token/open",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token/open anything",
+      "path": "/x-token/open",
+      "request_headers": {
+        "X-Token": "anything"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token/blank missing",
+      "path": "/x-token/blank",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/blank right",
+      "path": "/x-token/blank",
+      "request_headers": {
+        "X-Token": "  "
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": "no-store"
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "/x-token/raises right",
+      "path": "/x-token/raises",
+      "request_headers": {
+        "X-Token": "shared-secret"
+      },
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Sumiu\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "/x-token/raises wrong",
+      "path": "/x-token/raises",
+      "request_headers": {
+        "X-Token": "nope"
+      },
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard authenticated anonymous",
+      "path": "/guards/authenticated",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard authenticated admin",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard authenticated member",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "guard authenticated inactive",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"3\"}"
+    },
+    {
+      "name": "guard authenticated staff",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard authenticated inactive admin",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"5\"}"
+    },
+    {
+      "name": "guard authenticated unknown",
+      "path": "/guards/authenticated",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard authenticated-custom anonymous",
+      "path": "/guards/authenticated-custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard authenticated-custom admin",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard authenticated-custom member",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "guard authenticated-custom inactive",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"3\"}"
+    },
+    {
+      "name": "guard authenticated-custom staff",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard authenticated-custom inactive admin",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"5\"}"
+    },
+    {
+      "name": "guard authenticated-custom unknown",
+      "path": "/guards/authenticated-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard active anonymous",
+      "path": "/guards/active",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard active admin",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard active member",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "guard active inactive",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"User account is inactive\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "guard active staff",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard active inactive admin",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"User account is inactive\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "guard active unknown",
+      "path": "/guards/active",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin anonymous",
+      "path": "/guards/admin",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin admin",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard admin member",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Admin privileges required\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin inactive",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Admin privileges required\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin staff",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Admin privileges required\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin inactive admin",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"5\"}"
+    },
+    {
+      "name": "guard admin unknown",
+      "path": "/guards/admin",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin-custom anonymous",
+      "path": "/guards/admin-custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin-custom admin",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard admin-custom member",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente administradores\",\"code\":\"USER_IS_NOT_ADMIN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin-custom inactive",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente administradores\",\"code\":\"USER_IS_NOT_ADMIN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin-custom staff",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente administradores\",\"code\":\"USER_IS_NOT_ADMIN\",\"details\":{}}"
+    },
+    {
+      "name": "guard admin-custom inactive admin",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"5\"}"
+    },
+    {
+      "name": "guard admin-custom unknown",
+      "path": "/guards/admin-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard active-custom anonymous",
+      "path": "/guards/active-custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard active-custom admin",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard active-custom member",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "guard active-custom inactive",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente administradores\",\"code\":\"USER_IS_NOT_ADMIN\",\"details\":{}}"
+    },
+    {
+      "name": "guard active-custom staff",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard active-custom inactive admin",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente administradores\",\"code\":\"USER_IS_NOT_ADMIN\",\"details\":{}}"
+    },
+    {
+      "name": "guard active-custom unknown",
+      "path": "/guards/active-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff anonymous",
+      "path": "/guards/staff",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff admin",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard staff member",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff inactive",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff staff",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard staff inactive admin",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff unknown",
+      "path": "/guards/staff",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff-custom anonymous",
+      "path": "/guards/staff-custom",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff-custom admin",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard staff-custom member",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff-custom inactive",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff-custom staff",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"4\"}"
+    },
+    {
+      "name": "guard staff-custom inactive admin",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Somente equipe\",\"code\":\"USER_IS_NOT_STAFF\",\"details\":{}}"
+    },
+    {
+      "name": "guard staff-custom unknown",
+      "path": "/guards/staff-custom",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Faça login\",\"code\":\"LOGIN_REQUIRED\",\"details\":{}}"
+    },
+    {
+      "name": "guard plan anonymous",
+      "path": "/guards/plan",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "guard plan admin",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"1\"}"
+    },
+    {
+      "name": "guard plan member",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"user\":\"2\"}"
+    },
+    {
+      "name": "guard plan inactive",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIzIiwiZXhwIjoxMDAwMDAwMDAwMH0.-P3PLz5X1PL0zZ3LVjXaLPqepVc8RZ78-YggctNnEds",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Plano sem acesso\",\"code\":\"PLAN_NOT_ALLOWED\",\"details\":{}}"
+    },
+    {
+      "name": "guard plan staff",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Plano sem acesso\",\"code\":\"PLAN_NOT_ALLOWED\",\"details\":{}}"
+    },
+    {
+      "name": "guard plan inactive admin",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI1IiwiZXhwIjoxMDAwMDAwMDAwMH0.ZbiZhrc648rbuU6xA6XeIZoBc6mZtP_fp4MKtkEE58s",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Plano sem acesso\",\"code\":\"PLAN_NOT_ALLOWED\",\"details\":{}}"
+    },
+    {
+      "name": "guard plan unknown",
+      "path": "/guards/plan",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a anonymous",
+      "method": "DELETE",
+      "path": "/orders/a",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a admin",
+      "method": "DELETE",
+      "path": "/orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/a member",
+      "method": "DELETE",
+      "path": "/orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/a staff",
+      "method": "DELETE",
+      "path": "/orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a unknown",
+      "method": "DELETE",
+      "path": "/orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/b anonymous",
+      "method": "DELETE",
+      "path": "/orders/b",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/b admin",
+      "method": "DELETE",
+      "path": "/orders/b",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b member",
+      "method": "DELETE",
+      "path": "/orders/b",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b staff",
+      "method": "DELETE",
+      "path": "/orders/b",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b unknown",
+      "method": "DELETE",
+      "path": "/orders/b",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/c anonymous",
+      "method": "DELETE",
+      "path": "/orders/c",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/c admin",
+      "method": "DELETE",
+      "path": "/orders/c",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/c member",
+      "method": "DELETE",
+      "path": "/orders/c",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/c staff",
+      "method": "DELETE",
+      "path": "/orders/c",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/c unknown",
+      "method": "DELETE",
+      "path": "/orders/c",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none anonymous",
+      "method": "DELETE",
+      "path": "/orders/none",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none admin",
+      "method": "DELETE",
+      "path": "/orders/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/none member",
+      "method": "DELETE",
+      "path": "/orders/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/none staff",
+      "method": "DELETE",
+      "path": "/orders/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none unknown",
+      "method": "DELETE",
+      "path": "/orders/none",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/zzz anonymous",
+      "method": "DELETE",
+      "path": "/orders/zzz",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/zzz admin",
+      "method": "DELETE",
+      "path": "/orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/zzz member",
+      "method": "DELETE",
+      "path": "/orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/zzz staff",
+      "method": "DELETE",
+      "path": "/orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/zzz unknown",
+      "method": "DELETE",
+      "path": "/orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a/read anonymous",
+      "method": "DELETE",
+      "path": "/orders/a/read",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a/read admin",
+      "method": "DELETE",
+      "path": "/orders/a/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/a/read member",
+      "method": "DELETE",
+      "path": "/orders/a/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.read\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a/read staff",
+      "method": "DELETE",
+      "path": "/orders/a/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.read\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/a/read unknown",
+      "method": "DELETE",
+      "path": "/orders/a/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/b/read anonymous",
+      "method": "DELETE",
+      "path": "/orders/b/read",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/b/read admin",
+      "method": "DELETE",
+      "path": "/orders/b/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b/read member",
+      "method": "DELETE",
+      "path": "/orders/b/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b/read staff",
+      "method": "DELETE",
+      "path": "/orders/b/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/b/read unknown",
+      "method": "DELETE",
+      "path": "/orders/b/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none/read anonymous",
+      "method": "DELETE",
+      "path": "/orders/none/read",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none/read admin",
+      "method": "DELETE",
+      "path": "/orders/none/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders/none/read member",
+      "method": "DELETE",
+      "path": "/orders/none/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.read\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none/read staff",
+      "method": "DELETE",
+      "path": "/orders/none/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.read\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders/none/read unknown",
+      "method": "DELETE",
+      "path": "/orders/none/read",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders anonymous",
+      "method": "DELETE",
+      "path": "/orders",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders admin",
+      "method": "DELETE",
+      "path": "/orders",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders member",
+      "method": "DELETE",
+      "path": "/orders",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /orders staff",
+      "method": "DELETE",
+      "path": "/orders",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Não pode criar\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /orders unknown",
+      "method": "DELETE",
+      "path": "/orders",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/a anonymous",
+      "method": "DELETE",
+      "path": "/soft-orders/a",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/a admin",
+      "method": "DELETE",
+      "path": "/soft-orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /soft-orders/a member",
+      "method": "DELETE",
+      "path": "/soft-orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"ok\":true}"
+    },
+    {
+      "name": "checker /soft-orders/a staff",
+      "method": "DELETE",
+      "path": "/soft-orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/a unknown",
+      "method": "DELETE",
+      "path": "/soft-orders/a",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Permission denied: order.delete\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/zzz anonymous",
+      "method": "DELETE",
+      "path": "/soft-orders/zzz",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/zzz admin",
+      "method": "DELETE",
+      "path": "/soft-orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwMH0.LNGjSz9cxGXOwUHnZznavj7KrIoknKCjJvaFB7E7Opo",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/zzz member",
+      "method": "DELETE",
+      "path": "/soft-orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiIyIiwiZXhwIjoxMDAwMDAwMDAwMH0.nu9vzCt6qWDLzIRlbDoenzzVsNSGO-gvYBoCYSxOHps",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/zzz staff",
+      "method": "DELETE",
+      "path": "/soft-orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI0IiwiZXhwIjoxMDAwMDAwMDAwMH0.bcgRPgcICTTa3mqUyvpoBv_moEeA0wS5_UAWkMj7rTg",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "name": "checker /soft-orders/zzz unknown",
+      "method": "DELETE",
+      "path": "/soft-orders/zzz",
+      "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.qRZsZsABLJg58BSmXsJH5T36y5lWU-qGf_qhjlRaiZk",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": null,
+        "cache-control": null
+      },
+      "body": "{\"detail\":\"Order not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    }
+  ],
+  "x_token": [
+    {
+      "secret": "shared-secret",
+      "token": "shared-secret",
+      "allow_unauthenticated": false,
+      "error_message": null,
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "secret": "shared-secret",
+      "token": "nope",
+      "allow_unauthenticated": false,
+      "error_message": null,
+      "outcome": {
+        "unauthorized": "Invalid or missing token"
+      }
+    },
+    {
+      "secret": "shared-secret",
+      "token": "nope",
+      "allow_unauthenticated": false,
+      "error_message": "Chave inválida",
+      "outcome": {
+        "unauthorized": "Chave inválida"
+      }
+    },
+    {
+      "secret": "shared-secret",
+      "token": "",
+      "allow_unauthenticated": false,
+      "error_message": null,
+      "outcome": {
+        "unauthorized": "Invalid or missing token"
+      }
+    },
+    {
+      "secret": "",
+      "token": "anything",
+      "allow_unauthenticated": true,
+      "error_message": null,
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "secret": "",
+      "token": "anything",
+      "allow_unauthenticated": false,
+      "error_message": null,
+      "outcome": {
+        "value_error": "require_x_token() got an empty secret, which would let every request through. Set TOKEN_SECRET (e.g. with `tempest secrets init`), or pass allow_unauthenticated=True for a local run nothing else reaches."
+      }
+    },
+    {
+      "secret": "   ",
+      "token": "anything",
+      "allow_unauthenticated": false,
+      "error_message": null,
+      "outcome": {
+        "value_error": "require_x_token() got an empty secret, which would let every request through. Set TOKEN_SECRET (e.g. with `tempest secrets init`), or pass allow_unauthenticated=True for a local run nothing else reaches."
+      }
+    },
+    {
+      "secret": "  ",
+      "token": "  ",
+      "allow_unauthenticated": true,
+      "error_message": null,
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "secret": "  ",
+      "token": "x",
+      "allow_unauthenticated": true,
+      "error_message": null,
+      "outcome": {
+        "unauthorized": "Invalid or missing token"
+      }
+    },
+    {
+      "factory": true,
+      "secret": "",
+      "allow_unauthenticated": false,
+      "outcome": {
+        "value_error": "make_token_dependency() got an empty secret, which would let every request through. Set TOKEN_SECRET (e.g. with `tempest secrets init`), or pass allow_unauthenticated=True for a local run nothing else reaches."
+      }
+    },
+    {
+      "factory": true,
+      "secret": "  \t",
+      "allow_unauthenticated": false,
+      "outcome": {
+        "value_error": "make_token_dependency() got an empty secret, which would let every request through. Set TOKEN_SECRET (e.g. with `tempest secrets init`), or pass allow_unauthenticated=True for a local run nothing else reaches."
+      }
+    },
+    {
+      "factory": true,
+      "secret": "",
+      "allow_unauthenticated": true,
+      "outcome": {
+        "ok": true
+      }
+    }
+  ]
+}

@@ -241,3 +241,13 @@ impl IntoResponse for AppError {
         response
     }
 }
+
+/// The configuration missing from the extensions: a wiring error, `500`.
+#[cfg(feature = "api")]
+pub(crate) fn missing_extension(name: &str) -> AppError {
+    tracing::error!(
+        extension = name,
+        "the extractor needs the extension; add .layer(Extension(...))"
+    );
+    AppError::default()
+}

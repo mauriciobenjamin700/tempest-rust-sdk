@@ -214,6 +214,12 @@ Rust e mostra o do Python.
 | `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
 | JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
 | `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
+| `default_registry`, `@permission`, `PermissionMixin` | Registry global do processo, preenchido por decorador na importação; `clear()` existe para o teste não vazar regra. | Não existem: `PermissionRegistry<U>` é um valor montado no startup e compartilhado com `Arc` (D17). |
+| `@requires` | Decorador que introspecta a assinatura, acha o parâmetro do usuário e avisa (`GuardContractWarning`) quando o guard devolve `False` ou levanta fora de `AppException`. | Não portado: guard é `fn(Option<U>) -> Result<U, AppError>` encadeado com `?`; os erros que o decorador pega não compilam (D17). |
+| `make_flag_guard` / `make_value_guard` | Nome do atributo (`getattr`), enum comparado por `.value`. | Função que lê o campo (`Fn(&U) -> bool` / `Fn(&U) -> Option<V>`); o tipo fecha a comparação. |
+| `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
+| `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
+| `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -378,3 +384,39 @@ mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
   leitura sem repetir a regra.
 - Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
   status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.
+
+## D17 — Autorização: loader genérico, registry por valor, sem `@requires` (2026-12-05)
+
+**Decisão:** `make_jwt_user_dependency` vira o extractor `JwtUser<U>`, com a
+configuração `JwtUserAuth<U>` numa `Extension` (D15) e um **loader genérico**
+`Fn(serde_json::Value) -> Future<Output = Result<Option<U>, AppError>>` no
+lugar de um model de usuário. `make_role_dependency` /
+`make_permission_dependency` viram `RoleToken` / `PermissionToken`;
+`make_permission_checker` vira `PermissionChecker<U>` + o extractor
+`Permitted<U>`, com `get_user` / `get_object` como closures sobre `&mut Parts`
+(`UserGetter`, `ObjectGetter`). `make_token_dependency` vira `TokenAuth`, um
+`Layer`. O que a autorização lê do usuário (`is_active`, `is_admin`,
+`permissions`) é o trait `AuthUser`.
+
+**Por quê:**
+
+- O crate ainda não tem `BaseUserModel`, e prender o extractor a um model
+  obrigaria todo serviço a usar o nosso. O loader é o mesmo ponto de extensão
+  do Python (`user_loader`), e `Ok(None)` recusa como lá.
+- O registry global do Python é estado mutável do processo preenchido por
+  decorador na importação. Em Rust, um `static` genérico sobre `U` não existe,
+  e um mapa por `TypeId` atrás de `Mutex` traria o vazamento de regra entre
+  testes que o `clear()` do Python remenda. Um valor em `Arc` é explícito.
+- O `@requires` existe para pegar, por introspecção, guard com aridade
+  errada, guard `async` em função síncrona, guard que devolve `False` e erro
+  fora de `AppException`. Com guard tipado `Fn(Option<U>) -> Result<U,
+  AppError>`, nenhum desses compila; o que sobra é encadear com `?`.
+- O objeto de `has_perm` é `&(dyn Any + Send + Sync)`: cada regra conhece o
+  seu tipo e faz `downcast_ref`, como a regra Python lê o objeto que espera.
+- `make_token_dependency` escreve `Cache-Control` na resposta; no axum só um
+  middleware alcança a resposta, por isso `Layer` e não extractor.
+
+**Consequências:** sessão, Redis, WebAuthn e Firebase (o resto de `auth`)
+ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
+com o mesmo `U` disputam a mesma `Extension`; para isso, chame
+`PermissionChecker::check` no handler.

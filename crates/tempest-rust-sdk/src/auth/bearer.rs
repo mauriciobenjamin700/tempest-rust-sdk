@@ -22,6 +22,7 @@ use super::token_types::{
 };
 use crate::exceptions::{
     AppError, AppException, MISSING_TOKEN_MESSAGE, MfaRequiredException, UnauthorizedException,
+    missing_extension,
 };
 use crate::python::strip;
 use crate::schemas::input::query_pairs;
@@ -259,15 +260,6 @@ fn unquote_cookie(value: &str) -> String {
         }
     }
     unquoted
-}
-
-/// The configuration missing from the extensions: a wiring error, `500`.
-fn missing_extension(name: &str) -> AppError {
-    tracing::error!(
-        extension = name,
-        "the extractor needs the extension; add .layer(Extension(...))"
-    );
-    AppError::default()
 }
 
 /// The decoded claims of the request's bearer token: Python's
