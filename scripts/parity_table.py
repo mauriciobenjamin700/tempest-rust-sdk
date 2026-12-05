@@ -19,14 +19,14 @@ PHASE_ORDER: list[str] = [
 ]
 
 MAPPING: dict[str, tuple[str, str, str, str]] = {
-    "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
+    "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings, trace_id/span_id e span do `Timed` (feature `otel`). `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
     "exceptions": ("0.1", "(base)", "thiserror, axum", "base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono"),
     "schemas": ("0.1", "(base)", "serde, chrono, uuid, utoipa", "BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor"),
     "settings": ("0.1", "settings", "serde, fancy-regex (parser `.env` próprio, D5; D14)", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
     "db": ("0.1", "sqlite / postgres", "sea-orm, sea-orm-migration", "DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5"),
     "services": ("0.1", "(base)", "—", "BaseService"),
     "controllers": ("0.1", "(base)", "—", "BaseController"),
-    "api": ("0.1", "(base) / http / prometheus / otel / oidc", "axum, tower, http-body, utoipa", "app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health na 0.1; segurança HTTP na 0.2; OAuth na 0.7"),
+    "api": ("0.1", "(base) / http / prometheus / otel / oidc", "axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp", "app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; OAuth na 0.7"),
     "testing": ("0.1", "tests", "sea-orm (sqlite memory)", "test database + ModelFactory na 0.1; fakes de integração chegam com a integração"),
     "utils": ("0.1", "(base)", "—", "porta sob demanda, junto com quem usa"),
     "auth": ("0.2", "auth / mfa", "jsonwebtoken, argon2/bcrypt, totp-rs", "JWT, hash, signup/activation/reset, MFA"),

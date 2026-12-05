@@ -28,7 +28,7 @@ impl Default for LinkHeaderOptions {
 
 /// Python's `urllib.parse.quote_plus`: `+` for space, `%XX` for anything
 /// outside letters, digits and `_.-~`.
-fn quote_plus(value: &str) -> String {
+pub(crate) fn quote_plus(value: &str) -> String {
     let mut quoted: String = String::with_capacity(value.len());
     for byte in value.bytes() {
         match byte {

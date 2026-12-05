@@ -57,6 +57,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/otel.json``: ``setup_tracing``
+  (resource, sampler, OTLP target), the request and ``@timed`` spans with an
+  in-memory exporter and the ids ``JSONFormatter`` writes (see
+  ``python_otel_fixtures.py``; recorded in a child process).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
@@ -114,6 +118,7 @@ from python_guards_fixtures import record_guards
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
+from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_fixtures import record_settings
@@ -971,6 +976,7 @@ def main() -> None:
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "otel.json").write_text(json.dumps(record_otel(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()

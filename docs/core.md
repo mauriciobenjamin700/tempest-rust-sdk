@@ -236,6 +236,10 @@ assert_eq!(timings[0].0, "service");
 # });
 ```
 
+Com a feature `otel`, cada `run` abre também um span `"<camada>.<op>"` do
+OpenTelemetry, e a linha do log leva o `trace_id` e o `span_id` dele: veja
+[Rastreamento](otel.md).
+
 Com `AccessLogOptions { include_layer_timings: true, .. }`, o access log
 liga o acumulador em cada requisição e acrescenta à linha
 `"layers": {"service_ms": 2.5, "repository_ms": 0.375}`. Um teste de
@@ -281,13 +285,14 @@ os que o Python deixa no disco, em dez cenários.
 | `set_request_id` / `clear_request_id` | Liga e desliga uma `ContextVar`. | `with_request_id(id, futuro)`: o task-local só existe num escopo. |
 | `\w`, `\s` e `\b` dos padrões | Os do `re` do Python. | Os padrões do SDK escrevem as classes do Python por extenso (letra, número ou `_`; espaço Unicode mais `\x1c`–`\x1f`). Num padrão seu, valem as classes do `fancy-regex`. |
 | Padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste, e o texto inteiro vira `[REDACTED]`. |
-| `@timed` / `instrument_layer` | Decorator de função e de classe (envolve todo método público, inclusive os herdados). | `Timed::run` em volta de cada futuro; Rust não tem decorator de classe. Sem span do OpenTelemetry (chega na 0.5). |
+| `@timed` / `instrument_layer` | Decorator de função e de classe (envolve todo método público, inclusive os herdados). | `Timed::run` em volta de cada futuro; Rust não tem decorator de classe. O span do OpenTelemetry vem com a feature `otel` ([Rastreamento](otel.md)); o erro precisa de `Display`. |
 | `error` do `@timed` | Nome da classe da exceção. | Nome do tipo do `Err`. |
 
 ## O que ainda não veio
 
-- `trace_id` / `span_id` do OpenTelemetry e a chave `exception` com o
-  traceback: chegam com a camada de operação (0.5).
+- A chave `exception` com o traceback: chega com a camada de operação
+  (0.5). O `trace_id` / `span_id` do OpenTelemetry já vêm com a feature
+  `otel` ([Rastreamento](otel.md)).
 - `alerting`, `sentry`, `enums`, `docs_locale` e `typed`.
 
 ## Recapitulando

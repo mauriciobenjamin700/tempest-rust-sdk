@@ -209,7 +209,7 @@ Rust e mostra o do Python.
 | WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 | `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
 | `BodySizeLimitMiddleware` com corpo em streaming acima do limite | O `receive` devolve `http.disconnect`; o handler que lê o corpo levanta `ClientDisconnect`, logado como exceção não tratada a cada requisição ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | O corpo termina em erro, a resposta do app é trocada pelo `413` e nada é logado como erro. O cliente vê o mesmo `413` (contrato). |
-| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; sem span até a camada de OTel (0.5). `error` é o nome do tipo do `Err`. |
+| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; o span vem com a feature `otel` (D22), e `run` exige `E: Display` para o `exception.message`. `Timed::record` não abre span. `error` é o nome do tipo do `Err`. |
 | `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
 | `make_rate_limit_dependency` e `Response` próprio | O handler que devolve `Response` descarta os `RateLimit-*` da dependência. | O layer escreve os headers em toda resposta que não é envelope de erro (`AppError` ou `422`). O teste de contrato fixa a troca (`/own-response`). |
@@ -233,6 +233,12 @@ Rust e mostra o do Python.
 | `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
 | `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
 | `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
+| `setup_tracing` | Recebe o `app`, instrumenta no lugar e devolve o `TracerProvider`; o chamador acrescenta processor depois (`add_span_processor`). Chamado do lifespan, emite `RuntimeWarning` e o app cai na telemetria própria do FastAPI. | `setup_tracing(Router, TracingOptions) -> (Router, SdkTracerProvider)`; o provider do Rust fecha ao ser montado, então o processor extra entra antes, por `configure_provider`. O router é um valor: não existe "tarde demais", nem o aviso. |
+| spans `<rota> http send` / `http receive` | A instrumentação ASGI abre um span `INTERNAL` por evento de envio (dois por resposta). | Não existem: o tower não tem eventos ASGI. A fixture conta os do Python (`asgi_event_spans`) e o contrato afirma que o Rust não os emite. |
+| fim do span da requisição | Depois do último pedaço do corpo. | Quando a resposta (cabeçalho) volta do serviço interno: corpo em streaming fica fora da duração. |
+| propagador da requisição | O global (`OTEL_PROPAGATORS`, padrão `tracecontext,baggage`). | Sempre o `traceparent` W3C com a regex e as recusas do propagador Python (`extract_traceparent`); `baggage` não é lido. O `TraceContextPropagator` do SDK Rust aceitaria id curto (`00-abc-...`), por isso a extração é nossa. |
+| evento `exception` | `exception.stacktrace`; `exception.type` com o módulo fora dos builtins. | Sem stacktrace; o tipo é o nome curto do tipo Rust. Pânico que atravessa o `OpenTelemetryMiddleware` vira `exception.type = "panic"` e continua desenrolando. |
+| `ConsoleSpanExporter` | Atributos do resource na ordem de inserção; `telemetry.sdk.language` `python`. | Em ordem de chave (o `Resource` do SDK Rust é mapa de hash); `rust`. A fixture dá o resource já em ordem de chave para comparar byte a byte. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -535,3 +541,54 @@ lugar de um model de usuário. `make_role_dependency` /
 ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
 com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `PermissionChecker::check` no handler.
+
+## D22 — OpenTelemetry pelo `Context` do próprio OpenTelemetry, sem a ponte do `tracing` (2026-12-05)
+
+**Decisão:** a feature `otel` (que liga `api`) usa `opentelemetry` 0.33,
+`opentelemetry_sdk` e `opentelemetry-otlp` (gRPC/`tonic`, TLS por `rustls`
++ `ring` com as raízes do sistema). O span ativo vive no `Context` do
+OpenTelemetry, que `FutureExt::with_context` liga enquanto o futuro roda: o
+papel das `contextvars` do Python. O `JsonFormatter` lê o `trace_id` /
+`span_id` dali, e o `Timed::run` abre o span filho do `Context` atual. O span
+de requisição é o `OpenTelemetryMiddleware`, que porta os atributos do
+`FastAPIInstrumentor` no modo padrão (convenções HTTP antigas) e usa o mesmo
+escopo, `opentelemetry.instrumentation.fastapi`.
+
+**Por quê:**
+
+- O `tracing-opentelemetry` faz cada span do `tracing` virar span do
+  OpenTelemetry, mas o nome de span do `tracing` é estático (o nome dinâmico
+  vai num campo `otel.name`), e o id do span só existe nas extensões do
+  registry: o `JsonFormatterLayer` teria de exigir `LookupSpan` e, dentro do
+  `on_event`, o dispatcher atual não pode ser consultado de novo. O `Context`
+  do OpenTelemetry é um thread-local legível de qualquer ponto, como a
+  `contextvar` que o Python lê.
+- A instrumentação de axum disponível em crate grava outros atributos (as
+  convenções novas) e outro nome de escopo; a paridade é com o que o
+  `FastAPIInstrumentor` grava, então o middleware é nosso. A extração do
+  `traceparent` também, porque o `TraceContextPropagator` do Rust aceita id
+  mais curto que 32 hex.
+- O `ConsoleSpanExporter` é nosso (~400 linhas com o JSON indentado do
+  Python): o `opentelemetry-stdout` imprime outro formato e seria uma crate
+  só para depuração.
+- OTLP/gRPC é protocolo de verdade (`tonic`, `prost`): depender é o certo.
+  Custo medido: a árvore de dependências normais com `--features otel` tem
+  178 crates, contra 107 com `--features api`
+  (`cargo tree -p tempest-rust-sdk --features <f> -e normal --prefix none | sort -u | wc -l`).
+  Nenhuma das três crates tem teto de versão além do semver; MSRV do `tonic`
+  é 1.88, a do workspace.
+
+**Consequências:**
+
+- `setup_tracing` devolve o router embrulhado e o provider (D11). Um provider
+  por processo, guardado num `Mutex`: a segunda chamada reaproveita.
+- `run_server` passa a pôr `ServerAddress` (o `scope["server"]` do ASGI) em
+  cada requisição; sem ele, `http.host`/`net.host.port` são `0.0.0.0:80`,
+  o padrão do Python.
+- `Timed::run` exige `E: Display` em qualquer build, para a feature não
+  mudar a assinatura.
+- O exportador OTLP precisa de runtime Tokio; o lote só sai inteiro com
+  `provider.shutdown()`.
+- Fora: instrumentação do SeaORM (o Python instrumenta o SQLAlchemy) e de
+  cliente HTTP (o crate não tem). O `tracing-opentelemetry` segue em
+  `PLANNED_CRATES`, sem uso.
