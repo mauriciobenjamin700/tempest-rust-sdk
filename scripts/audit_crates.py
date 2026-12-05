@@ -17,7 +17,7 @@ MAX_AGE_DAYS: int = 365
 
 PLANNED_CRATES: list[str] = [
     "axum", "tokio", "tower", "tower-http", "sea-orm", "sea-orm-migration",
-    "serde", "serde_json", "garde", "utoipa", "utoipa-axum", "utoipa-scalar",
+    "serde", "serde_json", "utoipa", "utoipa-axum", "utoipa-scalar",
     "tracing", "tracing-subscriber", "thiserror", "clap", "jsonwebtoken",
     "argon2", "bcrypt", "totp-rs", "lettre", "minijinja", "askama", "redis",
     "lapin", "rdkafka", "async-nats", "apalis", "reqwest", "reqwest-middleware",

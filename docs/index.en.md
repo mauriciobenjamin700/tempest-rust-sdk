@@ -25,3 +25,5 @@ identical. Every page proves it with a contract test against Python.
 
 - [Exceptions](exceptions.md): the error envelope, the ready-made
   exceptions, the derive for your own and the PT-BR/EN-US message catalog.
+- [Schemas](schemas.md): page, cursor and sync pagination, search, response
+  fields, UTC dates in the Pydantic format and the Link header.
