@@ -173,6 +173,31 @@ A tag the catalog lacks is skipped and the next source answers.
     `RequestLocale` must come from a layer **outside**
     `register_exception_handlers`, not from the handler.
 
+## Database per request
+
+`Db` is Python's `Depends(db.session_dependency)`: the router state's
+`DatabaseConnection`. `Inject<T>` is `Depends(get_controller)`: it builds a
+`T` that implements `FromConnection` from it. `BaseRepository`,
+`BaseService` and `BaseController` already do, owning the connection
+(`BaseRepository::owned`). The state is the `DatabaseConnection` itself or
+any state with `FromRef<State> for DatabaseConnection`.
+
+```rust
+use axum::{Router, routing::get};
+use sea_orm::DatabaseConnection;
+use tempest_rust_sdk::api::Db;
+
+async fn ping(Db(db): Db) -> &'static str {
+    if db.ping().await.is_ok() { "up" } else { "down" }
+}
+
+fn app(db: DatabaseConnection) -> Router {
+    Router::new().route("/ping", get(ping)).with_state(db)
+}
+```
+
+Your domain controller, through `Inject`, is in [First service](tutorial.md).
+
 ## Request id
 
 `RequestIdMiddleware` reads the request's `X-Request-ID` and sends the same

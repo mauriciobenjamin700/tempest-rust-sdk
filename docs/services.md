@@ -159,8 +159,9 @@ impl ProductService<'_> {
 ```
 
 O `BaseController` é a fronteira que o router recebe por injeção: a rota
-nunca constrói service nem repository. A camada `api` traz o extractor que
-monta essa cadeia por requisição.
+nunca constrói service nem repository. `FromConnection` + `Inject<T>` (feature
+`api`) montam essa cadeia por requisição; o [Primeiro serviço](tutorial.md)
+mostra o caminho inteiro.
 
 ## Recapitulando
 

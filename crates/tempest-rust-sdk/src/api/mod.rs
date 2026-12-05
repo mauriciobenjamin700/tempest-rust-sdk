@@ -23,6 +23,8 @@ mod exempt;
 mod extract;
 mod handlers;
 mod health;
+#[cfg(feature = "db")]
+mod inject;
 mod locale;
 mod request_id;
 mod server;
@@ -45,6 +47,8 @@ pub use handlers::{
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
 };
+#[cfg(feature = "db")]
+pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
