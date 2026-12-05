@@ -1,4 +1,4 @@
-.PHONY: check fmt fmt-check lint features test doc audit-crates docs docs-serve
+.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve
 
 check: fmt-check lint features test doc docs
 
@@ -25,9 +25,14 @@ features:
 	cargo check -p tempest-rust-sdk --features mfa
 	cargo check -p tempest-rust-sdk --features email
 	cargo check -p tempest-rust-sdk --features settings,email
+	cargo check -p tempest-rust-sdk --features cache
+	cargo check -p tempest-rust-sdk --features api,cache
 
 test:
-	cargo test --workspace --all-features
+	scripts/with_redis.sh cargo test --workspace --all-features
+
+fixtures:
+	scripts/with_redis.sh uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps

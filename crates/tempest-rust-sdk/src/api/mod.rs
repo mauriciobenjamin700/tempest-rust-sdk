@@ -33,6 +33,8 @@ mod idempotency;
 mod inject;
 mod locale;
 mod rate_limit;
+#[cfg(feature = "cache")]
+mod redis_stores;
 mod request_id;
 mod server;
 mod signed_url;
@@ -87,6 +89,11 @@ pub use rate_limit::{
     RateLimitDependencyService, RateLimitKeyFn, RateLimitKeyFunc, RateLimitMiddleware,
     RateLimitOptions, RateLimitResult, RateLimitService, RateLimitStore, key_by_body_field,
     key_by_header, key_by_ip, key_by_jwt_claim, key_by_jwt_subject, make_rate_limit_dependency,
+};
+#[cfg(feature = "cache")]
+pub use redis_stores::{
+    RedisBanStore, RedisBanStoreOptions, RedisIdempotencyStore, RedisIdempotencyStoreOptions,
+    RedisRateLimitStore, RedisRateLimitStoreOptions,
 };
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,

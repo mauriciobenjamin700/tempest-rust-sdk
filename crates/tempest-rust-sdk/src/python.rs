@@ -155,6 +155,84 @@ fn write_json(rendered: &mut String, value: &Value) {
     }
 }
 
+/// Python's `json.dumps(value)` with `ensure_ascii` on, as the cache and
+/// the Redis stores write it.
+///
+/// `compact` picks `separators=(",", ":")`; otherwise the defaults, `", "`
+/// and `": "`. A string escapes `"`, `\\`, the five short escapes, and
+/// every other character outside printable ASCII (`DEL` included) as
+/// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
+/// Floats use [`repr_float`], Python's `float.__repr__`.
+#[cfg(feature = "cache")]
+pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
+    let mut rendered: String = String::new();
+    let separators: (&str, &str) = if compact { (",", ":") } else { (", ", ": ") };
+    write_ascii_json(&mut rendered, value, separators);
+    rendered
+}
+
+#[cfg(feature = "cache")]
+fn write_ascii_json(rendered: &mut String, value: &Value, separators: (&str, &str)) {
+    match value {
+        Value::Null => rendered.push_str("null"),
+        Value::Bool(flag) => rendered.push_str(if *flag { "true" } else { "false" }),
+        Value::Number(number) => {
+            if number.is_f64() {
+                rendered.push_str(&repr_float(number.as_f64().unwrap_or(f64::NAN)));
+            } else {
+                rendered.push_str(&number.to_string());
+            }
+        }
+        Value::String(text) => write_ascii_string(rendered, text),
+        Value::Array(items) => {
+            rendered.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(separators.0);
+                }
+                write_ascii_json(rendered, item, separators);
+            }
+            rendered.push(']');
+        }
+        Value::Object(entries) => {
+            rendered.push('{');
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(separators.0);
+                }
+                write_ascii_string(rendered, key);
+                rendered.push_str(separators.1);
+                write_ascii_json(rendered, item, separators);
+            }
+            rendered.push('}');
+        }
+    }
+}
+
+#[cfg(feature = "cache")]
+fn write_ascii_string(rendered: &mut String, text: &str) {
+    rendered.push('"');
+    for character in text.chars() {
+        match character {
+            '"' => rendered.push_str("\\\""),
+            '\\' => rendered.push_str("\\\\"),
+            '\n' => rendered.push_str("\\n"),
+            '\r' => rendered.push_str("\\r"),
+            '\t' => rendered.push_str("\\t"),
+            '\u{8}' => rendered.push_str("\\b"),
+            '\u{c}' => rendered.push_str("\\f"),
+            ' '..='~' => rendered.push(character),
+            other => {
+                let mut units: [u16; 2] = [0; 2];
+                for unit in other.encode_utf16(&mut units) {
+                    let _ = write!(rendered, "\\u{unit:04x}");
+                }
+            }
+        }
+    }
+    rendered.push('"');
+}
+
 /// Python's `str()` of a JSON-decoded value: the text itself for a
 /// string, `repr()` for everything else.
 pub(crate) fn str_value(value: &Value) -> String {

@@ -60,6 +60,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/cache.json``: ``@cached``,
+  ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
+  (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
+  run through ``make fixtures``.
 """
 
 import asyncio
@@ -107,6 +111,7 @@ from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
+from python_cache_fixtures import record_cache
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
@@ -956,6 +961,7 @@ def main() -> None:
     }
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
+    (tests_dir / "cache.json").write_text(json.dumps(record_cache(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")

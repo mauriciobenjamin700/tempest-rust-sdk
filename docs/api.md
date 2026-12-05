@@ -484,8 +484,8 @@ let app: Router = Router::new()
 - `exempt_paths` (igualdade) e `exempt_prefixes` (prefixo) liberam o serviço
   que serve de verdade algo da lista. `status_code` troca o `403`.
 - O `BanStore` é um trait com `is_banned` e `ban`. `MemoryBanStore` serve
-  para uma réplica e para teste; com várias réplicas, implemente o trait sobre
-  o Redis.
+  para uma réplica e para teste; com várias réplicas, use o `RedisBanStore`
+  da feature `cache` (veja [Cache e stores Redis](cache.md#os-stores-redis)).
 
 !!! warning "Falha aberta"
     Erro do store vira `WARN` no log e a requisição segue: um Redis fora do ar
@@ -591,7 +591,6 @@ confiável.
 | `HoneypotBanMiddleware`: padrões | Objetos `re.Pattern` compilados. | Texto na sintaxe do `re`, compilado no `fancy-regex`; `İ` (U+0130) não casa com `i` (dobra de caixa simples do Unicode). |
 | `HoneypotBanMiddleware`: WebSocket | O escopo `websocket` não passa por ele. | O handshake com `Upgrade: websocket` passa intocado. |
 | `GracefulShutdownMiddleware` | `drain_timeout` em segundos (`float`); `install_signal_handlers` encadeia o handler anterior. | `Duration`; `install_signal_handlers` recebe os `SignalKind` (só Unix) e não tem padrão. |
-| `RedisBanStore` | Existe (`[cache]`). | Ainda não: vem com o `cache` (0.3). Implemente `BanStore`. |
 
 ## O que ainda não veio
 

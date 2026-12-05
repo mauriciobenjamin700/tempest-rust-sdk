@@ -246,8 +246,35 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `settings::EmailSettings`: `SMTP_*` e `EMAIL_ENABLED`, guard de produção,
   `disabled_integrations()` e `email_utils()`.
 - Páginas "MFA e tokens opacos" e "E-mail".
+- `cache` (feature `cache`, sobre o crate `redis` 1.8): `AsyncRedisManager`
+  (`connect`, `disconnect`, `client`, `client_proxy`, `health_check`,
+  `with_config`), `RedisClient`, `CacheError`, `DEFAULT_CONNECTION_RETRIES`;
+  `cached` + `Cached::call`, `CachedOptions`, `CacheArgs`, `TagSpec`,
+  `default_key_builder`; `CacheInvalidator` (`invalidate_namespace`,
+  `invalidate_tag`, `invalidate_tags`, `invalidate_keys`),
+  `namespace_registry_key` e `tag_registry_key`. O crate `redis` sai
+  re-exportado em `cache::redis`. Página nova "Cache e stores Redis".
+- Stores Redis com `api` + `cache`: `RedisRateLimitStore` (o mesmo script Lua
+  do Python, no relógio do servidor), `RedisBanStore` e
+  `RedisIdempotencyStore`; e `RedisClient` como `ThrottleBackend` do
+  `AttemptThrottle`. Chaves, valores e TTLs iguais aos do Python: um Redis
+  serve as duas linguagens. Teste de contrato contra um Redis real nos dois
+  lados (`make fixtures` / `make test`): 8 chaves, 28 operações em 6 cenários
+  do `cached`, 6 hits do rate limit (mais o SHA-1 do script), 17 operações do
+  throttle, 6 do ban, 15 da idempotência e 10 de falha aberta.
+- `make test` e `make fixtures` sobem um Redis descartável
+  (`scripts/with_redis.sh`) e exportam `TEMPEST_TEST_REDIS_URL` (D27).
 
 ### Diferente do Python
+
+- `@cached` vira `cached(...)` + `Cached::call(nome, &args, || futuro)`; os
+  argumentos da chave são JSON. Tipo rico (UUID, data, `Decimal`) entra como
+  texto: a chave é a da chamada Python com `str(valor)`.
+- `AsyncRedisManager::disconnect` é síncrono; `rediss://` ainda
+  não é aceito (D28); duas tentativas de reconexão (~3,5 s até falhar) em vez
+  das do `redis-py` (~5 s).
+- O `Debug` do manager e do `RedisClient` não mostra a URL; o `repr` do
+  `client_proxy` do Python mostra a senha.
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).

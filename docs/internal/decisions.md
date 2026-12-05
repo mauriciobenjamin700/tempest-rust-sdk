@@ -241,6 +241,13 @@ Rust e mostra o do Python.
 | tipo de anexo adivinhado | `mimetypes` com a tabela embutida **e** o `/etc/mime.types` da máquina. | Só a tabela embutida do CPython 3.13 (`TYPES_MAP`): a resposta não depende da máquina. O contrato grava o Python com a tabela embutida. |
 | `batch_size` / `max_concurrency` zero | `ValueError`. | `NonZeroUsize`: não compila. |
 | anexo por caminho | `EmailAttachment(path=Path(...))`. | Sempre bytes; `EmailAttachment::from_path` lê o arquivo. |
+| argumento da chave do `@cached` | Qualquer valor; UUID, data, `Decimal`, `bytes`, dataclass e model Pydantic viram objeto marcado (`{"__t__": "UUID", ...}`), e lista ou dict que os contém vira `{"__seq__"...}`/`{"__dict__"...}`; objeto sem codificação roda sem cache. | `CacheArgs` de `serde_json::Value`: a chave é a do Python para `str`/`int`/`float`/`bool`/`None`/`list`/`dict` (fixture `keys`); tipo rico entra como texto, e a chave é a da chamada Python com `str(valor)`. Sem receptor `self`/`cls`: os argumentos são os que o chamador passa. |
+| `serializer` / `deserializer` do `@cached` | Plugáveis. | `serde`, escrevendo o `json.dumps` do Python (`ensure_ascii`, `", "`/`": "`, `float.__repr__`); valor que não decodifica como `T` é recalculado, como o `ValueError` do Python. |
+| `AsyncRedisManager.disconnect`, `**client_kwargs` | `disconnect` `async` fecha o pool; `**client_kwargs` e `decode_responses` vão ao `redis-py`. | `disconnect` síncrono solta o cliente; `with_config(url, ConnectionManagerConfig)`. Leitura em bytes ou texto pelo tipo pedido. `connect` segue `async`: o cliente do `redis` faz `tokio::spawn`, que entra em pânico fora do runtime (a primeira versão síncrona quebrou os doctests assim). |
+| tentativas de reconexão | As do `redis-py`: ~5 s até o comando falhar contra Redis fora do ar. | `DEFAULT_CONNECTION_RETRIES = 2`: ~3,5 s. O padrão do crate `redis` (6) segurava 16,5 s cada requisição de um store *fail open*. |
+| `rediss://` | Suportado. | Recusado no `connect` (D28). |
+| `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
+| `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -584,3 +591,63 @@ com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 **Consequências:** dependências novas `sha1` e `lettre` (opcionais) e
 `mail-parser` (dev). `lettre` sem default features: `builder`,
 `smtp-transport`, `tokio1-rustls-tls`.
+
+## D27 — Redis nos testes: container descartável do `make` (2026-12-05)
+
+**Decisão:** o contrato do `cache` roda contra um Redis de verdade, o mesmo
+nos dois lados. `scripts/with_redis.sh` sobe `redis:7-alpine` num container
+próprio (`trs-redis-<worktree>`, porta aleatória em `127.0.0.1`), exporta
+`TEMPEST_TEST_REDIS_URL` e derruba o container no fim, passe ou falhe. O
+`make test` (e com ele o `make check`) e o `make fixtures` (o
+`python_fixtures.py`) passam por ele.
+
+**Por quê:** o que precisa ser igual ao Python é o que fica gravado no Redis
+(chave, tipo, valor, TTL) e o script Lua que o servidor executa. Um mock do
+protocolo provaria só que o Rust manda os comandos que o mock espera. O
+`fakeredis` não roda do lado Rust, e o rate limit lê o `TIME` do servidor.
+
+**Consequências:**
+
+- Teste que precisa de Redis **falha** sem a variável, em vez de pular: um
+  gate que pula em silêncio deixa de ser gate. Rodar `cargo test` fora do
+  `make` exige exportar a variável à mão.
+- O script nunca reaproveita um Redis que já roda na máquina, nem respeita
+  uma `TEMPEST_TEST_REDIS_URL` já exportada: os testes dão `FLUSHDB`.
+- Cada teste usa um banco próprio (`/1` a `/8`); os binários de teste rodam
+  em sequência, os testes de um binário em paralelo.
+- A fixture apaga o banco 0 antes de cada cenário e grava o *dump* (chaves em
+  ordem, tipo, `TTL`, valor ou membros). Membro e score do sorted set do rate
+  limit são aleatório e relógio do servidor: ficam só a contagem e o formato
+  (32 hex), e o SHA-1 do script, conferido com `SCRIPT EXISTS` depois de o
+  Rust rodá-lo.
+- Exige Docker no `make check`.
+
+## D28 — Cliente Redis: crate `redis`, sem TLS por enquanto (2026-12-05)
+
+**Decisão:** feature `cache` sobre o crate `redis` 1.8 (redis-rs), sem
+default features, com `aio`, `tokio-comp`, `connection-manager` e `script`.
+`AsyncRedisManager` guarda um `ConnectionManager` preguiçoso
+(`new_lazy_with_config`); `client_proxy()` devolve `RedisClient`, que resolve
+o cliente vivo a cada comando, o papel do `_LiveRedisClientProxy`. O
+`RedisClient` implementa `ThrottleBackend`, como o Python passa o cliente ao
+`AttemptThrottle`. Os stores do HTTP moram em `api/redis_stores.rs`, atrás de
+`api` + `cache`.
+
+**Por quê:** cliente Redis é protocolo (RESP, pipeline, `EVALSHA` com
+recarga do script, reconexão), a engenharia que a regra de dependência manda
+aceitar. Entre os dois candidatos, o `fred` não passa na D9 (última release
+em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
+1.88, a do workspace. A 2.0 ainda é RC e pede 1.96.
+
+**Consequências:**
+
+- `rediss://` é recusado no `connect` (`CacheError::Redis`, testado): TLS
+  pede `tokio-rustls-comp` e um provedor de cripto do `rustls`. Fica para
+  quando houver um Redis com TLS no gate para provar.
+- `@cached` vira `cached(&redis, CachedOptions) -> Cached` e
+  `Cached::call(nome, &CacheArgs, || futuro)`; `default_key_builder` é
+  público para o chamador calcular a chave do `invalidate_keys`.
+- O crate `redis` sai re-exportado em `tempest_rust_sdk::cache::redis`, para
+  o consumidor usar o `ConnectionManager` de `client()` na versão certa.
+- `DEFAULT_CONNECTION_RETRIES = 2` (D11).
+

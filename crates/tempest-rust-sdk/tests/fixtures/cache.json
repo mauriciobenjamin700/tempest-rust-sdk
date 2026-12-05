@@ -1,0 +1,2249 @@
+{
+  "keys": [
+    {
+      "name": "get_profile",
+      "args": [],
+      "kwargs": {},
+      "key": "get_profile:97fcdad9fe31227a9ec60e519ff7635a"
+    },
+    {
+      "name": "get_profile",
+      "args": [
+        1,
+        "a"
+      ],
+      "kwargs": {},
+      "key": "get_profile:fcc75a8980f48c801b2bbcda9284af1f"
+    },
+    {
+      "name": "get_profile",
+      "args": [],
+      "kwargs": {
+        "user_id": 42
+      },
+      "key": "get_profile:52b15f6681352b05605f5a7cfea8cf5d"
+    },
+    {
+      "name": "calc",
+      "args": [
+        1.5,
+        1e+16,
+        -0.0,
+        1e-07,
+        100.0,
+        0.1,
+        123456789.125
+      ],
+      "kwargs": {},
+      "key": "calc:a2897e82de0d9e3b9c1d4df33166894e"
+    },
+    {
+      "name": "text",
+      "args": [
+        "café",
+        "",
+        "tab\there",
+        "emoji 😀",
+        "quote\"back\\slash",
+        "\u0000\u001f "
+      ],
+      "kwargs": {},
+      "key": "text:b118e843eb870d3a2ce50dfcf8cc1b31"
+    },
+    {
+      "name": "nested",
+      "args": [
+        {
+          "b": 1,
+          "a": [
+            1,
+            2,
+            {
+              "z": null,
+              "y": true
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "z": false,
+        "a": null,
+        "é": 1,
+        "B": 2
+      },
+      "key": "nested:4b22ea1f99a6e8f82a771ad5ce0db31a"
+    },
+    {
+      "name": "empty",
+      "args": [
+        [],
+        {}
+      ],
+      "kwargs": {
+        "x": {},
+        "y": []
+      },
+      "key": "empty:61d7aa1f1f40923d96e95abfbf7c5ab9"
+    },
+    {
+      "name": "ints",
+      "args": [
+        9223372036854775807,
+        -9223372036854775808,
+        0
+      ],
+      "kwargs": {
+        "big": 18446744073709551615
+      },
+      "key": "ints:690bec9a8b0cfcebb9ac2fc4c3530a84"
+    }
+  ],
+  "cached": [
+    {
+      "name": "labels",
+      "options": {
+        "ttl": 60,
+        "key_prefix": "users:",
+        "namespace": "profiles",
+        "tags": {
+          "per_call": "user:"
+        }
+      },
+      "operations": [
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 2
+          },
+          "result": {
+            "id": 2,
+            "name": "Zoë",
+            "calls": 2
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 2, \"name\": \"Zo\\u00eb\", \"calls\": 2}"
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_tag",
+          "name": "user:1",
+          "deleted": 1,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 2, \"name\": \"Zo\\u00eb\", \"calls\": 2}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 3
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 2, \"name\": \"Zo\\u00eb\", \"calls\": 2}"
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 3}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_tags",
+          "names": [
+            "user:1",
+            "user:2",
+            "user:9"
+          ],
+          "deleted": 2,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 4
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 4}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 2
+          },
+          "result": {
+            "id": 2,
+            "name": "Zoë",
+            "calls": 5
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 2, \"name\": \"Zo\\u00eb\", \"calls\": 5}"
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 4}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_tags",
+          "names": [],
+          "deleted": 0,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 2, \"name\": \"Zo\\u00eb\", \"calls\": 5}"
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 4}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_namespace",
+          "name": "profiles",
+          "deleted": 2,
+          "redis": [
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 6
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 6}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_keys",
+          "keys": [],
+          "deleted": 0,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 6}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_keys",
+          "keys": [
+            "users:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+            "users:missing"
+          ],
+          "deleted": 1,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 3
+          },
+          "result": {
+            "id": 3,
+            "name": "Zoë",
+            "calls": 7
+          },
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:all",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4",
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:3",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4"
+              ]
+            },
+            {
+              "key": "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 3, \"name\": \"Zo\\u00eb\", \"calls\": 7}"
+            }
+          ]
+        },
+        {
+          "op": "invalidate_tag",
+          "name": "all",
+          "deleted": 3,
+          "redis": [
+            {
+              "key": "users:__ns__:profiles",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4",
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:1",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:2",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:a74e22ad4c5618efa470bf9b0909a2e3"
+              ]
+            },
+            {
+              "key": "users:__tag__:user:3",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "users:get_profile:1b81ed64a5205b9a7e825cc99831e6b4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no_ttl",
+      "options": {
+        "ttl": 0,
+        "key_prefix": "",
+        "tags": [
+          "t",
+          "u"
+        ]
+      },
+      "operations": [
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "__tag__:t",
+              "type": "set",
+              "ttl": -1,
+              "members": [
+                "get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "__tag__:u",
+              "type": "set",
+              "ttl": -1,
+              "members": [
+                "get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "__tag__:t",
+              "type": "set",
+              "ttl": -1,
+              "members": [
+                "get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "__tag__:u",
+              "type": "set",
+              "ttl": -1,
+              "members": [
+                "get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "corrupt",
+      "options": {
+        "ttl": 60,
+        "key_prefix": "c:"
+      },
+      "operations": [
+        {
+          "op": "raw_set",
+          "key": "c:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+          "value": "not json",
+          "redis": [
+            {
+              "key": "c:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": -1,
+              "value": "not json"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "c:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "c:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "skip",
+      "options": {
+        "ttl": 60,
+        "key_prefix": "s:",
+        "skip_user_id": 0,
+        "namespace": "n"
+      },
+      "operations": [
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 0
+          },
+          "result": {
+            "id": 0,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": []
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 0
+          },
+          "result": {
+            "id": 0,
+            "name": "Zoë",
+            "calls": 2
+          },
+          "redis": []
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 1
+          },
+          "result": {
+            "id": 1,
+            "name": "Zoë",
+            "calls": 3
+          },
+          "redis": [
+            {
+              "key": "s:__ns__:n",
+              "type": "set",
+              "ttl": 60,
+              "members": [
+                "s:get_profile:f99bbc3653386c325841ec6d176cb5ed"
+              ]
+            },
+            {
+              "key": "s:get_profile:f99bbc3653386c325841ec6d176cb5ed",
+              "type": "string",
+              "ttl": 60,
+              "value": "{\"id\": 1, \"name\": \"Zo\\u00eb\", \"calls\": 3}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "key_builder",
+      "options": {
+        "ttl": 45,
+        "key_prefix": "kb:",
+        "key_builder": true
+      },
+      "operations": [
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 5
+          },
+          "result": {
+            "id": 5,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "kb:get_profile/5",
+              "type": "string",
+              "ttl": 45,
+              "value": "{\"id\": 5, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "get_profile",
+          "args": [],
+          "kwargs": {
+            "user_id": 5
+          },
+          "result": {
+            "id": 5,
+            "name": "Zoë",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "kb:get_profile/5",
+              "type": "string",
+              "ttl": 45,
+              "value": "{\"id\": 5, \"name\": \"Zo\\u00eb\", \"calls\": 1}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "positional",
+      "options": {
+        "ttl": 30,
+        "key_prefix": "p:"
+      },
+      "operations": [
+        {
+          "op": "call",
+          "func": "lookup",
+          "args": [
+            "BR"
+          ],
+          "kwargs": {
+            "lang": "pt-BR"
+          },
+          "result": {
+            "code": "BR",
+            "lang": "pt-BR",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "p:lookup:66a3a8c38a3d143ea7e1d98bd833dbd8",
+              "type": "string",
+              "ttl": 30,
+              "value": "{\"code\": \"BR\", \"lang\": \"pt-BR\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "lookup",
+          "args": [
+            "BR"
+          ],
+          "kwargs": {
+            "lang": "pt-BR"
+          },
+          "result": {
+            "code": "BR",
+            "lang": "pt-BR",
+            "calls": 1
+          },
+          "redis": [
+            {
+              "key": "p:lookup:66a3a8c38a3d143ea7e1d98bd833dbd8",
+              "type": "string",
+              "ttl": 30,
+              "value": "{\"code\": \"BR\", \"lang\": \"pt-BR\", \"calls\": 1}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "func": "lookup",
+          "args": [
+            "BR"
+          ],
+          "kwargs": {},
+          "result": {
+            "code": "BR",
+            "lang": "pt",
+            "calls": 2
+          },
+          "redis": [
+            {
+              "key": "p:lookup:66a3a8c38a3d143ea7e1d98bd833dbd8",
+              "type": "string",
+              "ttl": 30,
+              "value": "{\"code\": \"BR\", \"lang\": \"pt-BR\", \"calls\": 1}"
+            },
+            {
+              "key": "p:lookup:ed58f8ff1a912225300eb2a4ad8d86c0",
+              "type": "string",
+              "ttl": 30,
+              "value": "{\"code\": \"BR\", \"lang\": \"pt\", \"calls\": 2}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "script_sha1": "c1047391614b22f82c93a83afda9f00f13e623ba",
+    "scenarios": [
+      {
+        "namespace": null,
+        "key": "client-a",
+        "max_requests": 3,
+        "window_seconds": 60.0,
+        "results": [
+          {
+            "allowed": true,
+            "remaining": 2,
+            "retry_after": 0
+          },
+          {
+            "allowed": true,
+            "remaining": 1,
+            "retry_after": 0
+          },
+          {
+            "allowed": true,
+            "remaining": 0,
+            "retry_after": 0
+          },
+          {
+            "allowed": false,
+            "remaining": 0,
+            "retry_after": 60
+          }
+        ],
+        "redis": [
+          {
+            "key": "ratelimit:client-a",
+            "type": "zset",
+            "ttl": 60,
+            "card": 3,
+            "members_hex32": true
+          }
+        ]
+      },
+      {
+        "namespace": "rl",
+        "key": "client-b",
+        "max_requests": 1,
+        "window_seconds": 90.25,
+        "results": [
+          {
+            "allowed": true,
+            "remaining": 0,
+            "retry_after": 0
+          },
+          {
+            "allowed": false,
+            "remaining": 0,
+            "retry_after": 91
+          }
+        ],
+        "redis": [
+          {
+            "key": "rl:client-b",
+            "type": "zset",
+            "ttl": 90,
+            "card": 1,
+            "members_hex32": true
+          }
+        ]
+      }
+    ]
+  },
+  "throttle": [
+    {
+      "throttle": "default",
+      "op": "status",
+      "key": "k",
+      "result": {
+        "attempts": 0,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": []
+    },
+    {
+      "throttle": "default",
+      "op": "hit",
+      "key": "k",
+      "result": {
+        "attempts": 1,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "hit",
+      "key": "k",
+      "result": {
+        "attempts": 2,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "hit",
+      "key": "k",
+      "result": {
+        "attempts": 3,
+        "blocked": true,
+        "retry_after_seconds": 60
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "status",
+      "key": "k",
+      "result": {
+        "attempts": 3,
+        "blocked": true,
+        "retry_after_seconds": 60
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "reserve",
+      "key": "k",
+      "refused": {
+        "status": 429,
+        "retry_after_seconds": 60
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "release",
+      "key": "k",
+      "result": null,
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "status",
+      "key": "k",
+      "result": {
+        "attempts": 3,
+        "blocked": true,
+        "retry_after_seconds": 60
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "reset",
+      "key": "k",
+      "result": null,
+      "redis": []
+    },
+    {
+      "throttle": "default",
+      "op": "status",
+      "key": "k",
+      "result": {
+        "attempts": 0,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": []
+    },
+    {
+      "throttle": "default",
+      "op": "reserve",
+      "key": "k",
+      "result": {
+        "attempts": 1,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": [
+        {
+          "key": "throttle:k",
+          "type": "string",
+          "ttl": 60,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "throttle": "default",
+      "op": "release",
+      "key": "k",
+      "result": null,
+      "redis": []
+    },
+    {
+      "throttle": "default",
+      "op": "release",
+      "key": "k",
+      "result": null,
+      "redis": []
+    },
+    {
+      "throttle": "login",
+      "op": "reserve",
+      "key": "ana",
+      "result": {
+        "attempts": 1,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": [
+        {
+          "key": "login:ana",
+          "type": "string",
+          "ttl": 900,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "throttle": "login",
+      "op": "raise_if_blocked",
+      "key": "ana",
+      "result": {
+        "attempts": 1,
+        "blocked": false,
+        "retry_after_seconds": 0
+      },
+      "redis": [
+        {
+          "key": "login:ana",
+          "type": "string",
+          "ttl": 900,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "throttle": "login",
+      "op": "hit",
+      "key": "ana",
+      "result": {
+        "attempts": 2,
+        "blocked": true,
+        "retry_after_seconds": 900
+      },
+      "redis": [
+        {
+          "key": "login:ana",
+          "type": "string",
+          "ttl": 900,
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "throttle": "login",
+      "op": "raise_if_blocked",
+      "key": "ana",
+      "refused": {
+        "status": 429,
+        "retry_after_seconds": 900
+      },
+      "redis": [
+        {
+          "key": "login:ana",
+          "type": "string",
+          "ttl": 900,
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "ban": [
+    {
+      "store": "default",
+      "op": "is_banned",
+      "ip": "203.0.113.7",
+      "result": false,
+      "redis": []
+    },
+    {
+      "store": "default",
+      "op": "ban",
+      "ip": "203.0.113.7",
+      "ttl_seconds": 86400,
+      "reason": "/.env?x=1",
+      "redis": [
+        {
+          "key": "honeypot:ban:203.0.113.7",
+          "type": "string",
+          "ttl": 86400,
+          "value": "/.env?x=1"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "is_banned",
+      "ip": "203.0.113.7",
+      "result": true,
+      "redis": [
+        {
+          "key": "honeypot:ban:203.0.113.7",
+          "type": "string",
+          "ttl": 86400,
+          "value": "/.env?x=1"
+        }
+      ]
+    },
+    {
+      "store": "custom",
+      "op": "is_banned",
+      "ip": "203.0.113.7",
+      "result": false,
+      "redis": [
+        {
+          "key": "honeypot:ban:203.0.113.7",
+          "type": "string",
+          "ttl": 86400,
+          "value": "/.env?x=1"
+        }
+      ]
+    },
+    {
+      "store": "custom",
+      "op": "ban",
+      "ip": "2001:db8::1",
+      "ttl_seconds": 60,
+      "reason": "/wp-login.php",
+      "redis": [
+        {
+          "key": "ban:2001:db8::1",
+          "type": "string",
+          "ttl": 60,
+          "value": "/wp-login.php"
+        },
+        {
+          "key": "honeypot:ban:203.0.113.7",
+          "type": "string",
+          "ttl": 86400,
+          "value": "/.env?x=1"
+        }
+      ]
+    },
+    {
+      "store": "custom",
+      "op": "is_banned",
+      "ip": "2001:db8::1",
+      "result": true,
+      "redis": [
+        {
+          "key": "ban:2001:db8::1",
+          "type": "string",
+          "ttl": 60,
+          "value": "/wp-login.php"
+        },
+        {
+          "key": "honeypot:ban:203.0.113.7",
+          "type": "string",
+          "ttl": 86400,
+          "value": "/.env?x=1"
+        }
+      ]
+    }
+  ],
+  "idempotency": [
+    {
+      "store": "default",
+      "op": "get",
+      "key": "k1",
+      "result": null,
+      "redis": []
+    },
+    {
+      "store": "default",
+      "op": "set",
+      "key": "k1",
+      "response": {
+        "status_code": 201,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-name",
+            "Zoë"
+          ],
+          [
+            "x-dup",
+            "1"
+          ],
+          [
+            "x-dup",
+            "2"
+          ]
+        ],
+        "body_hex": "7b226964223a317d00ff0a",
+        "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "ttl_seconds": 60,
+      "redis": [
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "k1",
+      "result": {
+        "status_code": 201,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-name",
+            "Zoë"
+          ],
+          [
+            "x-dup",
+            "1"
+          ],
+          [
+            "x-dup",
+            "2"
+          ]
+        ],
+        "body_hex": "7b226964223a317d00ff0a",
+        "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "redis": [
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        }
+      ]
+    },
+    {
+      "store": "custom",
+      "op": "set",
+      "key": "k1",
+      "response": {
+        "status_code": 201,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-name",
+            "Zoë"
+          ],
+          [
+            "x-dup",
+            "1"
+          ],
+          [
+            "x-dup",
+            "2"
+          ]
+        ],
+        "body_hex": "",
+        "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "ttl_seconds": 5,
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        }
+      ]
+    },
+    {
+      "store": "custom",
+      "op": "get",
+      "key": "k1",
+      "result": {
+        "status_code": 201,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-name",
+            "Zoë"
+          ],
+          [
+            "x-dup",
+            "1"
+          ],
+          [
+            "x-dup",
+            "2"
+          ]
+        ],
+        "body_hex": "",
+        "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "raw_set",
+      "key": "idem:legacy",
+      "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}",
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "legacy",
+      "result": {
+        "status_code": 200,
+        "headers": [],
+        "body_hex": "6869",
+        "fingerprint": ""
+      },
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "raw_set",
+      "key": "idem:odd",
+      "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}",
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "odd",
+      "result": {
+        "status_code": 204,
+        "headers": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "body_hex": "6869",
+        "fingerprint": "None"
+      },
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "raw_set",
+      "key": "idem:number",
+      "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}",
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "number",
+      "result": {
+        "status_code": 200,
+        "headers": [],
+        "body_hex": "",
+        "fingerprint": "5"
+      },
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "raw_set",
+      "key": "idem:pad",
+      "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk\"}",
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        },
+        {
+          "key": "idem:pad",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "pad",
+      "error": true,
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        },
+        {
+          "key": "idem:pad",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "raw_set",
+      "key": "idem:garbage",
+      "value": "not json",
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:garbage",
+          "type": "string",
+          "ttl": -1,
+          "value": "not json"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        },
+        {
+          "key": "idem:pad",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk\"}"
+        }
+      ]
+    },
+    {
+      "store": "default",
+      "op": "get",
+      "key": "garbage",
+      "error": true,
+      "redis": [
+        {
+          "key": "idem2:k1",
+          "type": "string",
+          "ttl": 5,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:garbage",
+          "type": "string",
+          "ttl": -1,
+          "value": "not json"
+        },
+        {
+          "key": "idem:k1",
+          "type": "string",
+          "ttl": 60,
+          "value": "{\"status_code\": 201, \"headers\": [[\"content-type\", \"application/json\"], [\"x-name\", \"Zo\\u00eb\"], [\"x-dup\", \"1\"], [\"x-dup\", \"2\"]], \"body_b64\": \"eyJpZCI6MX0A/wo=\", \"media_type\": null, \"fingerprint\": \"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}"
+        },
+        {
+          "key": "idem:legacy",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk=\", \"media_type\": \"text/plain\"}"
+        },
+        {
+          "key": "idem:number",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"\", \"fingerprint\": 5}"
+        },
+        {
+          "key": "idem:odd",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 204, \"headers\": [[\"a\", \"b\"]], \"body_b64\": \"a G\\nk=\", \"fingerprint\": null}"
+        },
+        {
+          "key": "idem:pad",
+          "type": "string",
+          "ttl": -1,
+          "value": "{\"status_code\": 200, \"headers\": [], \"body_b64\": \"aGk\"}"
+        }
+      ]
+    }
+  ],
+  "fail_open": [
+    {
+      "target": "closed",
+      "store": "rate_limit",
+      "fail_open": true,
+      "result": {
+        "allowed": true,
+        "remaining": 4,
+        "retry_after": 0
+      }
+    },
+    {
+      "target": "closed",
+      "store": "rate_limit",
+      "fail_open": false,
+      "error": true
+    },
+    {
+      "target": "closed",
+      "store": "throttle",
+      "fail_open": true,
+      "result": {
+        "attempts": 0,
+        "blocked": false,
+        "retry_after_seconds": 0
+      }
+    },
+    {
+      "target": "closed",
+      "store": "throttle",
+      "fail_open": false,
+      "error": true
+    },
+    {
+      "target": "closed",
+      "store": "health_check",
+      "result": false
+    },
+    {
+      "target": "unconnected",
+      "store": "rate_limit",
+      "fail_open": true,
+      "result": {
+        "allowed": true,
+        "remaining": 4,
+        "retry_after": 0
+      }
+    },
+    {
+      "target": "unconnected",
+      "store": "rate_limit",
+      "fail_open": false,
+      "error": true
+    },
+    {
+      "target": "unconnected",
+      "store": "throttle",
+      "fail_open": true,
+      "result": {
+        "attempts": 0,
+        "blocked": false,
+        "retry_after_seconds": 0
+      }
+    },
+    {
+      "target": "unconnected",
+      "store": "throttle",
+      "fail_open": false,
+      "error": true
+    },
+    {
+      "target": "unconnected",
+      "store": "health_check",
+      "result": false
+    }
+  ]
+}
