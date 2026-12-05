@@ -29,9 +29,9 @@ mod graceful;
 mod handlers;
 mod health;
 mod honeypot;
+mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
-mod idempotency;
 mod locale;
 mod request_id;
 mod server;
@@ -71,13 +71,13 @@ pub use honeypot::{
     DEFAULT_HONEYPOT_QUERY_PATTERNS, HoneypotBanMiddleware, HoneypotBanService,
     InvalidHoneypotPattern, MemoryBanStore,
 };
-#[cfg(feature = "db")]
-pub use inject::{Db, FromConnection, Inject};
 pub use idempotency::{
     CachedResponse, DEFAULT_CREDENTIAL_HEADERS, IDEMPOTENCY_HEADER, IdempotencyConfigError,
     IdempotencyMiddleware, IdempotencyOptions, IdempotencyService, IdempotencyStore,
     MemoryIdempotencyStore, PrincipalResolver, StoreFuture, UNBUFFERED_MEDIA_TYPES,
 };
+#[cfg(feature = "db")]
+pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
