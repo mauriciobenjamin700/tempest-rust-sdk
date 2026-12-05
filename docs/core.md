@@ -1,13 +1,14 @@
 # Core: logging, redação e request id
 
 O módulo `core` vem sempre compilado, sem feature, como o pacote `core` do
-Python vem sempre instalado. Ele traz três coisas:
+Python vem sempre instalado. Ele traz quatro coisas:
 
 - **logging JSON** sobre `tracing`, com a mesma linha do `JSONFormatter`
   Python: mesmas chaves, mesma ordem, mesmo timestamp, mesmos separadores;
 - **redação** de e-mail, token, JWT e credenciais de URL antes que cheguem
   ao log;
-- o **request id** do request em andamento, que toda linha de log carrega.
+- o **request id** do request em andamento, que toda linha de log carrega;
+- o `before_send` do **Sentry**, que esconde credencial pelo valor.
 
 Um teste de contrato compara cada linha com a que o Python grava, byte a
 byte.
@@ -276,6 +277,54 @@ Valor fora da lista faz o `configure_logging` devolver
 contrato gira os arquivos com o relógio fixo e compara nomes e conteúdo com
 os que o Python deixa no disco, em dez cenários.
 
+## Sentry
+
+O scrubber do Sentry esconde um valor pelo **nome da chave**. Credencial sem
+chave própria passa: com as variáveis de frame ligadas, os headers de um
+request aparecem nos `vars` como lista de pares, e o token chega ao Sentry
+em texto claro. `make_sentry_before_send` monta um `before_send` que passa
+uma `RedactionPolicy` por **toda string** do evento, em qualquer
+profundidade, sem mudar o formato do evento:
+
+```rust
+use serde_json::{Value, json};
+use tempest_rust_sdk::core::{SENTRY_FILTERED, make_sentry_before_send};
+
+let before_send = make_sentry_before_send(None);
+let event: Value = before_send.call(json!({
+    "message": "Authorization: Bearer abc123",
+    "exception": {"values": [{"stacktrace": {"frames": [{"vars": {
+        "headers": [["b'authorization'", "b'Bearer eyJ0eXAi.eyJzdWIi.c2ln'"]],
+        "token": "abc",
+    }}]}}]},
+    "_meta": {"token": {"": {"rem": [["!limit", "x"]]}}},
+}));
+assert_eq!(event["message"], "Authorization: [Filtered]");
+let vars: &Value = &event["exception"]["values"][0]["stacktrace"]["frames"][0]["vars"];
+assert_eq!(vars["headers"][0][1], "b'Bearer [Filtered]'");
+assert_eq!(vars["token"], SENTRY_FILTERED);
+assert_eq!(event["_meta"]["token"][""]["rem"][0][0], "!limit");
+```
+
+- O padrão é a política default (e-mail, `Bearer`, JWT, URL de capacidade)
+  mais o `SECRET_KEY_PATTERN` (`sk_live_...`), escrita como `[Filtered]`, o
+  mesmo texto do scrubber do Sentry. Passe `Some(policy)` para trocar.
+- O `_meta` do topo (as anotações do SDK do Sentry) fica intocado e volta
+  por último, como no Python.
+- `call` recebe e devolve o evento em JSON. Para um tipo `serde`, como o
+  `Event` do crate `sentry`, use `redact`, que serializa, redige e lê de
+  volta; no `before_send`, descarte o evento quando ele falhar, em vez de
+  mandar sem redação: `before_send.redact(event).ok()`.
+
+O crate não depende do `sentry`, assim como o Python não importa o
+`sentry_sdk`: o callback só precisa do formato do evento. Um teste de
+contrato compara onze eventos, com a ordem das chaves, com a saída do
+Python.
+
+`AppErrorSeverityEnum` (`info` < `warning` < `error` < `fatal`) e os
+defaults `DEFAULT_ALERT_*` também moram no `core`; quem os usa é a página
+[Alertas](alerts.md).
+
 ## Diferente do Python
 
 | Onde | Python | Rust |
@@ -287,13 +336,14 @@ os que o Python deixa no disco, em dez cenários.
 | Padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste, e o texto inteiro vira `[REDACTED]`. |
 | `@timed` / `instrument_layer` | Decorator de função e de classe (envolve todo método público, inclusive os herdados). | `Timed::run` em volta de cada futuro; Rust não tem decorator de classe. O span do OpenTelemetry vem com a feature `otel` ([Rastreamento](otel.md)); o erro precisa de `Display`. |
 | `error` do `@timed` | Nome da classe da exceção. | Nome do tipo do `Err`. |
+| `make_sentry_before_send` | Genérico em qualquer `Mapping`; `tuple`, `set` e `bytes` mantêm o tipo. | Recebe `serde_json::Value`; `redact` cobre qualquer tipo `serde` pelo JSON. |
 
 ## O que ainda não veio
 
 - A chave `exception` com o traceback: chega com a camada de operação
   (0.5). O `trace_id` / `span_id` do OpenTelemetry já vêm com a feature
   `otel` ([Rastreamento](otel.md)).
-- `alerting`, `sentry`, `enums`, `docs_locale` e `typed`.
+- `enums`, `docs_locale` e `typed`.
 
 ## Recapitulando
 

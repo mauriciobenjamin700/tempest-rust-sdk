@@ -1,6 +1,9 @@
 //! Field types of the settings mixins and how the environment decodes them.
 
-use serde::Serialize;
+use std::collections::BTreeSet;
+use std::fmt;
+
+use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
@@ -23,6 +26,10 @@ impl<T: FromInput> SettingsField for Vec<T> {
     const ENV_DECODE: EnvDecode = EnvDecode::Json;
 }
 
+impl<T: FromInput + Ord> SettingsField for BTreeSet<T> {
+    const ENV_DECODE: EnvDecode = EnvDecode::Json;
+}
+
 impl SettingsField for Map<String, Value> {
     const ENV_DECODE: EnvDecode = EnvDecode::Json;
 }
@@ -36,9 +43,32 @@ impl<T: SettingsField> SettingsField for Option<T> {
 
 /// Parse a Python `Literal[...]`: the exact string, no strip, no case
 /// folding, or Pydantic's `literal_error` listing every choice.
-fn literal<T: Copy>(
+pub(in crate::settings) fn literal<T: Copy>(
     input: &Value,
     choices: &[(&str, T)],
+    loc: &[Loc],
+    errors: &mut InputErrors,
+) -> Option<T> {
+    choice(input, choices, "literal_error", loc, errors)
+}
+
+/// Parse a Python string `Enum` member by value: the exact string, or
+/// Pydantic's `enum` error listing every value.
+pub(in crate::settings) fn enum_member<T: Copy>(
+    input: &Value,
+    choices: &[(&str, T)],
+    loc: &[Loc],
+    errors: &mut InputErrors,
+) -> Option<T> {
+    choice(input, choices, "enum", loc, errors)
+}
+
+/// The exact string among `choices`, or `error_type` with Pydantic's
+/// `Input should be 'a', 'b' or 'c'`.
+fn choice<T: Copy>(
+    input: &Value,
+    choices: &[(&str, T)],
+    error_type: &str,
     loc: &[Loc],
     errors: &mut InputErrors,
 ) -> Option<T> {
@@ -54,7 +84,7 @@ fn literal<T: Copy>(
     };
     errors.push(
         loc,
-        "literal_error",
+        error_type,
         format!("Input should be {expected}"),
         input,
         Some(Map::from_iter([(
@@ -64,6 +94,75 @@ fn literal<T: Copy>(
     );
     None
 }
+
+/// The mask Pydantic prints for a non-empty secret.
+const SECRET_MASK: &str = "**********";
+
+/// A string kept out of logs: Pydantic's `SecretStr`.
+///
+/// `Debug`, `Display` and the [`model_dump`](super::BaseAppSettings::model_dump)
+/// value print `**********` (nothing when the secret is empty); read the
+/// value with [`get_secret_value`](Self::get_secret_value). It parses as a
+/// settings string, surrounding whitespace stripped.
+///
+/// ```
+/// use tempest_rust_sdk::settings::SecretStr;
+///
+/// let password: SecretStr = SecretStr::new("hunter2");
+/// assert_eq!(password.get_secret_value(), "hunter2");
+/// assert_eq!(format!("{password:?}"), "SecretStr('**********')");
+/// assert_eq!(SecretStr::default().to_string(), "");
+/// ```
+#[derive(Clone, Default, PartialEq, Eq, Hash)]
+pub struct SecretStr(String);
+
+impl SecretStr {
+    /// Wrap a secret.
+    #[must_use]
+    pub fn new(secret: impl Into<String>) -> Self {
+        Self(secret.into())
+    }
+
+    /// The secret itself.
+    #[must_use]
+    pub fn get_secret_value(&self) -> &str {
+        &self.0
+    }
+
+    /// The masked text: `**********`, or `""` for an empty secret.
+    const fn display(&self) -> &'static str {
+        if self.0.is_empty() { "" } else { SECRET_MASK }
+    }
+}
+
+impl fmt::Debug for SecretStr {
+    /// `SecretStr('**********')`, Python's `repr`.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "SecretStr({})", repr_str(self.display()))
+    }
+}
+
+impl fmt::Display for SecretStr {
+    /// The mask, never the secret.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.display())
+    }
+}
+
+impl Serialize for SecretStr {
+    /// The mask, as Pydantic's `model_dump(mode="json")`.
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.display())
+    }
+}
+
+impl FromInput for SecretStr {
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        String::from_input(input, loc, errors).map(Self)
+    }
+}
+
+impl SettingsField for SecretStr {}
 
 /// The deployment environments `EnvironmentSettings` recognises: the
 /// Python `AppEnvironment` literal.

@@ -64,7 +64,7 @@ pub use graceful::{
 };
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
-    client_error_code, register_exception_handlers,
+    ServerError, ServerErrorCallback, client_error_code, register_exception_handlers,
 };
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
