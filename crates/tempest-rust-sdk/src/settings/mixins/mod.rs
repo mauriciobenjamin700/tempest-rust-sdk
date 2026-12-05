@@ -7,12 +7,14 @@
 
 mod cors;
 mod database;
+mod email;
 mod environment;
 mod log;
 mod server;
 
 pub use cors::CorsSettings;
 pub use database::DatabaseSettings;
+pub use email::EmailSettings;
 pub use environment::EnvironmentSettings;
 pub use log::{LOG_ROTATE_WHEN_CHOICES, LogSettings, validate_rotate_when};
 pub use server::{SPOOFABLE_IP_HEADERS, ServerSettings};
