@@ -167,7 +167,8 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `JwtUtils::encode` com TTL zero gera token já expirado; no Python cai no TTL
   padrão (tempest-fastapi-sdk#968). Só algoritmos HMAC.
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
-  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto).
+  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
+  tempest-fastapi-sdk#963).
 - `CorsLayer`: regex inválida falha no `CorsLayer::new` (no Python, quando o
   Starlette monta a pilha); handshake WebSocket passa sem header de CORS.
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
