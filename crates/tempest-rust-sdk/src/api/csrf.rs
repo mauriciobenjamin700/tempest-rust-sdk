@@ -23,6 +23,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponseParts, Response, ResponseParts};
 use tower::{Layer, Service};
 
+use super::cookies::SameSite;
 use super::exempt::PathExemption;
 use crate::encoding::encode_base64;
 use crate::exceptions::AppError;
@@ -65,28 +66,6 @@ pub fn generate_csrf_token(n_bytes: usize) -> io::Result<String> {
     let mut bytes: Vec<u8> = vec![0; n_bytes];
     getrandom::fill(&mut bytes).map_err(io::Error::from)?;
     Ok(encode_base64(&bytes))
-}
-
-/// The `SameSite` attribute of the CSRF cookie.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum SameSite {
-    /// `SameSite=lax`: sent on top-level navigations from other sites.
-    #[default]
-    Lax,
-    /// `SameSite=strict`: never sent from other sites.
-    Strict,
-    /// `SameSite=none`: always sent; browsers require `secure`.
-    None,
-}
-
-impl SameSite {
-    const fn as_str(self) -> &'static str {
-        match self {
-            Self::Lax => "lax",
-            Self::Strict => "strict",
-            Self::None => "none",
-        }
-    }
 }
 
 /// The keyword arguments of Python's `make_csrf_token_dependency`.

@@ -182,6 +182,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   drenagem do Python e teste em socket real.
 - `run_server` entrega `ConnectInfo<SocketAddr>` ao app e para também no
   `SIGTERM`, como o uvicorn (D17).
+- `api::IdempotencyMiddleware`, `IdempotencyOptions`, o trait
+  `IdempotencyStore` e `MemoryIdempotencyStore`: o `Idempotency-Key` do
+  Python (escopo por credencial, `422 IDEMPOTENCY_KEY_REUSED` para chave
+  reusada com outro pedido, `Set-Cookie` fora da repetição, `5xx` não
+  guardado, stream não lido, concorrência serializada). Teste de contrato com
+  28 cenários / 78 requisições, 2 casos de concorrência e relógio controlável.
+- `api::sign_path`, `verify_path` (e `*_at`), o extractor `SignedPath` com
+  `SignedPathAuth`, e as exceções `InvalidSignedUrlException` /
+  `ExpiredSignedUrlException` (`403`): URLs iguais às do Python byte a byte.
+  Contrato com 22 assinaturas, 17 verificações e 29 requisições HTTP.
+- `api::set_cookie` / `clear_cookie` (`SetCookieOptions`,
+  `ClearCookieOptions`, `SameSite`, `CookieError`): o `Set-Cookie` do
+  Starlette com os padrões endurecidos do SDK. Contrato com 30 casos.
+- A feature `api` passa a ligar `hmac` e `sha2` (já usadas pelo `auth`) e
+  `axum/original-uri`.
 
 ### Diferente do Python
 
@@ -222,6 +237,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (tempest-fastapi-sdk#973).
 - `CorsLayer`: regex inválida falha no `CorsLayer::new` (no Python, quando o
   Starlette monta a pilha); handshake WebSocket passa sem header de CORS.
+- `IdempotencyMiddleware` mantém headers repetidos (dois `Set-Cookie`, dois
+  `Link`); o Python remonta a resposta a partir de um `dict` e só o último
+  valor sobra, já na primeira resposta. Sem `RedisIdempotencyStore` por ora.
+- `set_cookie` recusa caractere de controle em `path`/`domain`
+  (`CookieError::InvalidHeaderValue`); o Python escreve o header quebrado.
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
   `CRITICAL` só num `LogRecord` montado à mão.
 - `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
