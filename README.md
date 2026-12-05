@@ -3,7 +3,9 @@
 > Shared **axum + SeaORM** building blocks: a Rust port of the conventions in
 > [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 
-**Status: planning.** No public surface yet. The release order is in
+**Status: building 0.1, not published yet.** Done so far: `exceptions` (the
+error envelope, ready-made exceptions, `#[derive(AppException)]` and the
+PT-BR/EN-US message catalog). The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
 

@@ -1,0 +1,198 @@
+{
+  "python_sdk_version": "0.385.0",
+  "responses": {
+    "app_exception_default": {
+      "status": 500,
+      "retry_after": null,
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+    },
+    "app_exception_custom": {
+      "status": 418,
+      "retry_after": null,
+      "body": "{\"detail\":\"Custom failure\",\"code\":\"CUSTOM\",\"details\":{\"b\":1,\"a\":2},\"field\":\"email\"}"
+    },
+    "not_found": {
+      "status": 404,
+      "retry_after": null,
+      "body": "{\"detail\":\"Resource not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    "not_found_message": {
+      "status": 404,
+      "retry_after": null,
+      "body": "{\"detail\":\"User not found\",\"code\":\"NOT_FOUND\",\"details\":{\"user_id\":\"42\"}}"
+    },
+    "conflict": {
+      "status": 409,
+      "retry_after": null,
+      "body": "{\"detail\":\"Resource conflict\",\"code\":\"CONFLICT\",\"details\":{}}"
+    },
+    "forbidden": {
+      "status": 403,
+      "retry_after": null,
+      "body": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+    },
+    "mfa_required": {
+      "status": 403,
+      "retry_after": null,
+      "body": "{\"detail\":\"This operation requires a session that passed MFA\",\"code\":\"MFA_REQUIRED\",\"details\":{}}"
+    },
+    "unauthorized": {
+      "status": 401,
+      "retry_after": null,
+      "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    "validation": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Validation error\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}"
+    },
+    "too_many_requests": {
+      "status": 429,
+      "retry_after": null,
+      "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{}}"
+    },
+    "too_many_requests_retry": {
+      "status": 429,
+      "retry_after": "30",
+      "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":30}}"
+    },
+    "order_by_not_allowed": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Cannot order by this field\",\"code\":\"ORDER_BY_NOT_ALLOWED\",\"details\":{\"order_by\":\"hashed_password\",\"allowed\":[\"created_at\",\"name\"]},\"field\":\"order_by\"}"
+    },
+    "order_by_not_allowed_no_allowed": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Cannot order by this field\",\"code\":\"ORDER_BY_NOT_ALLOWED\",\"details\":{\"order_by\":\"hashed_password\"},\"field\":\"order_by\"}"
+    },
+    "page_size_too_large": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Page size is above the allowed maximum\",\"code\":\"PAGE_SIZE_TOO_LARGE\",\"details\":{\"page_size\":500,\"max_page_size\":100},\"field\":\"page_size\"}"
+    },
+    "unknown_filter_key": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Unknown filter field\",\"code\":\"UNKNOWN_FILTER_KEY\",\"details\":{\"filter\":\"usr_id\"},\"field\":\"filters\"}"
+    },
+    "non_ascii": {
+      "status": 404,
+      "retry_after": null,
+      "body": "{\"detail\":\"Usuário não encontrado — ç\",\"code\":\"NOT_FOUND\",\"details\":{\"nome\":\"João\"}}"
+    }
+  },
+  "resolve": [
+    {
+      "key": "NOT_FOUND",
+      "locale": "pt-BR",
+      "params": {},
+      "expected": "Recurso não encontrado"
+    },
+    {
+      "key": "NOT_FOUND",
+      "locale": "pt",
+      "params": {},
+      "expected": "Recurso não encontrado"
+    },
+    {
+      "key": "NOT_FOUND",
+      "locale": "PT_br",
+      "params": {},
+      "expected": "Recurso não encontrado"
+    },
+    {
+      "key": "NOT_FOUND",
+      "locale": "en",
+      "params": {},
+      "expected": "Resource not found"
+    },
+    {
+      "key": "NOT_FOUND",
+      "locale": "en-GB",
+      "params": {},
+      "expected": "Resource not found"
+    },
+    {
+      "key": "NOT_FOUND",
+      "locale": "fr",
+      "params": {},
+      "expected": null
+    },
+    {
+      "key": "MISSING_KEY",
+      "locale": "pt-BR",
+      "params": {},
+      "expected": null
+    },
+    {
+      "key": "VALIDATION.value_error",
+      "locale": "pt-BR",
+      "params": {},
+      "expected": null
+    },
+    {
+      "key": "VALIDATION.value_error",
+      "locale": "pt-BR",
+      "params": {
+        "error": "boom"
+      },
+      "expected": "Valor inválido: boom"
+    }
+  ],
+  "accept_language": [
+    {
+      "header": "",
+      "expected": []
+    },
+    {
+      "header": "pt-BR,pt;q=0.9,en;q=0.8",
+      "expected": [
+        "pt-BR",
+        "pt",
+        "en"
+      ]
+    },
+    {
+      "header": "en;q=0.5, pt-BR;q=0.5, fr",
+      "expected": [
+        "fr",
+        "en",
+        "pt-BR"
+      ]
+    },
+    {
+      "header": "*, de;q=bad, es;q=0.1",
+      "expected": [
+        "de",
+        "es"
+      ]
+    },
+    {
+      "header": " , ;q=1",
+      "expected": []
+    }
+  ],
+  "negotiate": [
+    {
+      "header": "",
+      "expected": "pt-BR"
+    },
+    {
+      "header": "pt-BR,pt;q=0.9,en;q=0.8",
+      "expected": "pt-BR"
+    },
+    {
+      "header": "en;q=0.5, pt-BR;q=0.5, fr",
+      "expected": "en"
+    },
+    {
+      "header": "*, de;q=bad, es;q=0.1",
+      "expected": "pt-BR"
+    },
+    {
+      "header": " , ;q=1",
+      "expected": "pt-BR"
+    }
+  ]
+}

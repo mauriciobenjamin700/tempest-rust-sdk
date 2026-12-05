@@ -42,7 +42,15 @@ Não existe CI. O repositório é fora da org `7rc`, então nada de GitHub
 Actions. O gate é você:
 
 ```bash
-make check   # fmt --check · clippy -D warnings · test · rustdoc -D warnings
+make check   # fmt --check · clippy -D warnings · test · rustdoc -D warnings · mkdocs --strict
 ```
+
+- **Fixtures de contrato** vêm do Python real:
+  `uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py`.
+  O script grava `tests/fixtures/*.json` e `builtin_translations.json`. Nunca
+  edite fixture à mão: caso novo entra no script e é regenerado.
+- **Página nova do site** entra no `nav` do `mkdocs.yml` (PT + `nav_translations`)
+  e no módulo `docs_examples` do `lib.rs`. É ele que compila e roda os blocos
+  Rust da página como doctest.
 
 Publicar é `cargo publish` local, por target do `Makefile` (entra na 0.1).

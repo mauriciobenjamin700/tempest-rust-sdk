@@ -24,7 +24,7 @@ PLANNED_CRATES: list[str] = [
     "openidconnect", "webauthn-rs", "rmcp", "rust_xlsxwriter", "calamine",
     "opentelemetry", "tracing-opentelemetry", "prometheus-client",
     "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
-    "kurrentdb", "uuid", "chrono",
+    "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",
 ]
 
 
