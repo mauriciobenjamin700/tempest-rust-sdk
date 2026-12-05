@@ -256,13 +256,14 @@ fn production_violations_match_python() {
     }
 }
 
-/// D11: Python's `re` accepts look-around, so it judges
-/// `(?=https)https://.*` as accepting arbitrary origins and refuses the
-/// production build. The `regex` crate does not compile it, and a regex
-/// that does not compile is left to the middleware, as Python leaves an
-/// invalid one: the build succeeds.
+/// Python's `re` accepts look-around, so it judges `(?=https)https://.*`
+/// as accepting arbitrary origins and refuses the production build. This
+/// was a D11 deviation while the check used the `regex` crate, which does
+/// not compile look-around: the build passed, and `CorsLayer`, on
+/// `fancy-regex`, then echoed any origin with credentials. The check now
+/// uses the layer's engine and refuses as Python does.
 #[test]
-fn deviation_look_around_regex_is_left_to_the_middleware() {
+fn a_look_around_regex_that_accepts_any_origin_is_refused() {
     let sources: SettingsSources = SettingsSources::new().with_envs([
         ("ENV", "production"),
         ("DATABASE_URL", "postgresql://db"),
@@ -270,8 +271,13 @@ fn deviation_look_around_regex_is_left_to_the_middleware() {
         ("CORS_ALLOW_CREDENTIALS", "true"),
         ("CORS_ORIGIN_REGEX", "(?=https)https://.*"),
     ]);
-    let settings: FullSettings = FullSettings::load_from(sources).expect("builds");
-    assert!(settings.production_violations().is_empty());
+    let error: SettingsError = FullSettings::load_from(sources).expect_err("refused");
+    assert!(
+        error.to_string().contains(
+            "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins"
+        ),
+        "{error}"
+    );
 }
 
 /// D11: Python's `json.loads` reads `NaN` (dumped as `null`); `serde_json`

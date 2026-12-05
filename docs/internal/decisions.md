@@ -199,7 +199,7 @@ Rust e mostra o do Python.
 | `JWTUtils.encode(ttl=timedelta(0))` | `ttl or default`: zero vira o TTL padrão ([tempest-fastapi-sdk#968](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/968)). | `Some(TimeDelta::zero())` gera `exp == iat`, já expirado. |
 | algoritmos de JWT | Qualquer um do `PyJWT`. | Só HMAC (`HS256/384/512`), sobre `hmac` + `sha2`. O `jsonwebtoken` com `rust_crypto` traz o `rsa` (RUSTSEC-2023-0071, sem correção); RSA/ECDSA ficam para quando houver necessidade. |
 | classes de caractere da política | `str.islower/isupper/isdigit/isalnum`. | `char::is_lowercase/is_uppercase/is_numeric/is_alphanumeric`: `½` é dígito no Rust e não no Python. |
-| `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor`. | Literal (`NoExpand`). |
+| `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor` ([tempest-fastapi-sdk#963](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/963)). | Literal (`NoExpand`). |
 | níveis de log | `CRITICAL`; não existe `TRACE`. | `WARN` do `tracing` sai `"WARNING"`; `TRACE` sai `"TRACE"`; `LogLevel::Critical` só num `LogRecord` montado à mão. |
 | `set_request_id` / `clear_request_id` | `ContextVar` com token. | `with_request_id(id, futuro)`: task-local do tokio só existe em escopo, e `tokio::spawn` não herda. |
 | `error` do `AccessLogMiddleware` | Nome da classe da exceção (`RuntimeError`). | `"panic"` num pânico; o nome do tipo de `S::Error` num `Err`. O teste fixa o pânico. |
@@ -208,7 +208,9 @@ Rust e mostra o do Python.
 | padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste e o texto inteiro vira o `replacement` (falha fechada). |
 | WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 | `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
-| `CORS_ORIGIN_REGEX` com look-around ou backreference | O `re` compila; `(?=https)https://.*` com credenciais recusa produção. | O crate `regex` não compila o padrão; regex que não compila fica para o middleware, como o Python faz com regex inválido. O build passa. |
+| `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
+| motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
+| `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
 | JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
 | `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
 
@@ -325,10 +327,11 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
   `int_parsing_size`. `Literal` vira enum (`AppEnvironment`, `PublicScheme`,
   `DocsLocale`); o `""` de `SERVER_PUBLIC_SCHEME` é
   `PublicScheme::Connection`.
-- Feature `settings`, embora no Python o módulo seja base: ela traz o
-  `tracing` e o `regex`. O `regex` (rust-lang) compila o `CORS_ORIGIN_REGEX`
-  da regra de produção; um motor de regex é engenharia real, não wrapper,
-  e passou na D9 (`make audit-crates`).
+- Feature `settings`, embora no Python o módulo seja base. O
+  `CORS_ORIGIN_REGEX` da regra de produção compila no `fancy-regex`, o mesmo
+  motor do `CorsLayer`. A primeira versão usava o crate `regex`, sem
+  look-around: `(?=https)https://.*` com credenciais passava no guard e o
+  layer depois ecoava qualquer origem com credenciais.
 - Os `*_kwargs()` do Python viram conversões para as opções do Rust quando o
   alvo existe: `DatabaseSettings::database_options()` (feature `db`). O
   `logging_kwargs()` chega com o `core` de logging.

@@ -297,6 +297,50 @@ verificação `database` antes das outras.
     `expose_checks: false` tira `checks` da resposta. O status continua
     dizendo se está pronto.
 
+## CORS
+
+`CorsLayer` é o `apply_cors` do Python: o mesmo `CORSMiddleware` do
+Starlette, com as mesmas respostas. Um teste de contrato manda 17 requisições
+contra 5 configurações para os dois apps e compara status, corpo e headers.
+
+```rust
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{CorsLayer, CorsOptions};
+
+let app: Router = Router::new()
+    .route("/api/items", get(|| async { "ok" }))
+    .layer(
+        CorsLayer::new(CorsOptions {
+            origins: vec!["https://app.example.com".to_owned()],
+            origin_regex: Some(r"https://[a-z0-9-]+\.preview\.example\.com".to_owned()),
+            allow_credentials: true,
+            ..CorsOptions::default()
+        })
+        .unwrap(),
+    );
+```
+
+- O padrão de `CorsOptions` é o do `CORSSettings`: toda origem, todo método,
+  todo header, sem credenciais, `X-Request-ID` exposto, preflight cacheado
+  por 600 s.
+- Preflight (`OPTIONS` com `Origin` e `Access-Control-Request-Method`) nunca
+  chega no app: responde `200 OK` ou `400 Disallowed CORS origin, method,
+  headers, private-network`, com o que falhou.
+- `origin_regex` precisa casar com a origem inteira, como o `re.fullmatch`:
+  `https://pr1.preview.example.com.evil.net` não passa no padrão acima.
+- Com a feature `settings`, `CorsOptions::from(&cors_settings)` monta as
+  opções a partir do `CorsSettings`; `CORS_ORIGIN_REGEX` vazio desliga o
+  padrão.
+
+!!! warning "Fica por fora de tudo"
+    Adicione o `CorsLayer` por último, depois do `RequestIdMiddleware`: assim
+    o preflight não passa pelas outras camadas e a resposta de erro também
+    leva os headers.
+
+O guard de produção do `CorsSettings` compila `CORS_ORIGIN_REGEX` com o mesmo
+motor do `CorsLayer` (`fancy-regex`, com look-around como o `re`): o padrão que
+o layer aceita é o padrão que o guard julga.
+
 ## Subindo o servidor
 
 ```rust
@@ -324,13 +368,15 @@ conexões e termina as requisições em andamento.
 | `AccessLogMiddleware`: falha | O nome da classe da exceção (`"error": "RuntimeError"`). | `"panic"` para pânico; o nome do tipo de erro para um `Err` do serviço interno. |
 | `AccessLogMiddleware`: `logger_name` | O logger dos registros, que o `logging` roteia. | O valor da chave `logger`. O target do `tracing` é fixo (`tempest.access`), e é por ele que o `configure_logging` filtra. |
 | `AccessLogMiddleware`: WebSocket | O escopo `websocket` não passa por ele. | A requisição com `Upgrade: websocket` não gera linha. |
+| `CorsLayer`: regex inválida | Erro do `re.compile` quando o Starlette monta a pilha. | `InvalidOriginRegex` no `CorsLayer::new`. |
+| `CorsLayer`: motor da regex | `re` do Python. | `fancy-regex`: look-around e backreference iguais; sintaxe exclusiva de um dos dois não compila no outro. |
+| `CorsLayer`: WebSocket | O escopo `websocket` não passa por ele. | O handshake com `Upgrade: websocket` passa intocado. |
 
 ## O que ainda não veio
 
 - `on_server_error`, `envelope_builder`, `redact_exception` e
   `include_traceback`.
-- `include_layer_timings` do `AccessLogMiddleware` (vem com `core/timing`),
-  CORS e o OpenAPI com os erros declarados.
+- `include_layer_timings` do `AccessLogMiddleware` (vem com `core/timing`).
 
 ## Recapitulando
 
@@ -339,6 +385,7 @@ conexões e termina as requisições em andamento.
 - `ValidJson` e `ValidQuery` dão o `422` do FastAPI, com todos os erros.
 - Com catálogo, o `detail` sai traduzido por `?lang=`, `RequestLocale` ou
   `Accept-Language`.
+- `CorsLayer` por fora de tudo, com as respostas do `CORSMiddleware`.
 - `make_health_router` dá liveness e readiness; `run_server` sobe em
   `127.0.0.1:8000`.
 - `AccessLogMiddleware` dá uma linha por requisição, com path e query

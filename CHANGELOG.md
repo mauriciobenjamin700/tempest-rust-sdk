@@ -137,9 +137,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `deprecated_env_converters`, `ENV_ALIASES_STRICT`) com conflito e aviso.
   Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
   violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
-  `python-dotenv` 1.2.3). Dependência nova: `regex` (D14).
+  `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `api::CorsLayer` e `CorsOptions`: o `apply_cors` do Python, port do
+  `CORSMiddleware` do Starlette (preflight `200 OK` / `400 Disallowed CORS
+  ...`, origem ecoada, `Vary`, `fullmatch` da regex). Teste de contrato com 85
+  respostas gravadas (17 requisições × 5 configurações). Com `settings`,
+  `CorsOptions::from(&CorsSettings)`. O guard de produção do `CorsSettings`
+  passa a compilar a regex no `fancy-regex`, o motor do layer: padrão com
+  look-around que aceita qualquer origem é recusado, como no Python.
 
 ### Diferente do Python
 
@@ -171,14 +178,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `JwtUtils::encode` com TTL zero gera token já expirado; no Python cai no TTL
   padrão (tempest-fastapi-sdk#968). Só algoritmos HMAC.
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
-  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto).
+  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
+  tempest-fastapi-sdk#963).
+- `CorsLayer`: regex inválida falha no `CorsLayer::new` (no Python, quando o
+  Starlette monta a pilha); handshake WebSocket passa sem header de CORS.
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
   `CRITICAL` só num `LogRecord` montado à mão.
 - `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
   chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
 - `settings`: o `Display` do erro de validação não traz o link de
-  documentação do Pydantic; `CORS_ORIGIN_REGEX` com look-around ou
-  backreference não compila no crate `regex` e fica para o middleware; JSON
+  documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
 
