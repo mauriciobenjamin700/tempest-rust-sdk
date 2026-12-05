@@ -230,6 +230,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `Cache-Control: no-store`) e `require_x_token`. Contrato com 72 casos de
   padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
   e 265 requisições contra um app FastAPI real.
+- `settings`: fragmentos de infraestrutura `RedisSettings`,
+  `RabbitMqSettings`, `JwtSettings` (`jwt_options()` com `auth`),
+  `UploadSettings`, `TokenSettings`, `KafkaSettings` (com
+  `KafkaSecurityProtocolEnum` e `KafkaSaslMechanismEnum`), `TaskIqSettings`,
+  `SessionSettings` (`session_cookie_kwargs()` /
+  `session_cookie_delete_kwargs()`, com `SessionCookieKwargs`,
+  `SessionCookieDeleteKwargs` e `SessionCookieSameSite`; com `api`, viram
+  `SetCookieOptions` / `ClearCookieOptions`) e `WebSocketSettings`, com os
+  defaults, as restrições, os validadores e as regras de produção do Python.
+  `SecretStr` (mascarado no `Debug` e no dump), `set[str]` como
+  `BTreeSet<String>` e `#[settings(model_validator = ...)]`, o
+  `@model_validator(mode="after")` do Python, rodando na ordem do Pydantic
+  junto com o guard de produção (D24). Contrato com 57 builds, 9 listas de
+  violação e 3 conjuntos de mapeamentos contra o `tempest-fastapi-sdk`
+  0.385.0.
 
 ### Diferente do Python
 
@@ -289,6 +304,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- `settings`: `set[str]` (`UPLOAD_ALLOWED_*`) sai do dump em ordem
+  alfabética, não na ordem de hash do Python; `JwtSettings::jwt_options()`
+  recusa `JWT_ALGORITHM` que não seja HMAC. Sem `redis_kwargs()`,
+  `upload_kwargs()`, `kafka_kwargs()` nem `kafka_ssl_context()` até o
+  cliente de cada um chegar.
 - Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
   `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
   `422` antes da dependência); função de chave é síncrona; o `store` não

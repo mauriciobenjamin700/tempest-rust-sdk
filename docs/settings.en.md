@@ -9,11 +9,17 @@ tempest-rust-sdk = { version = "0.1", features = ["settings"] }
 
 It ports `BaseAppSettings` from `tempest-fastapi-sdk` and the fragments
 `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`, `CORSSettings`
-(here `CorsSettings`) and `LogSettings`. The behavior is that of the
-`pydantic-settings` the Python SDK uses: the same variable names, the same
-priority between the environment and `.env`, the same type coercion and the
-same errors. A contract test compares 92 builds, 26 `.env` files and 10
-production violation lists with fixtures recorded from Python.
+(here `CorsSettings`) and `LogSettings`, plus the infrastructure ones:
+`RedisSettings`, `RabbitMQSettings` (here `RabbitMqSettings`),
+`JWTSettings` (`JwtSettings`), `UploadSettings`, `TokenSettings`,
+`KafkaSettings`, `TaskIQSettings` (`TaskIqSettings`), `SessionSettings` and
+`WebSocketSettings`. The behavior is that of the `pydantic-settings` the
+Python SDK uses: the same variable names, the same priority between the
+environment and `.env`, the same type coercion and the same errors. A
+contract test compares 92 builds, 26 `.env` files and 10 production
+violation lists with fixtures recorded from Python; another compares 57
+builds, 9 violation lists and 3 sets of mappings of the infrastructure
+fragments.
 
 ## First settings
 
@@ -226,6 +232,15 @@ JSON, conflicting renamed variables, strict mode, an unreadable `.env`.
 | `DatabaseSettings` | `DATABASE_URL` (`sqlite+aiosqlite:///./app.db`), `DATABASE_ECHO` (`false`), `DATABASE_POOL_SIZE` (`10`), `DATABASE_MAX_OVERFLOW` (`20`), `DATABASE_POOL_RECYCLE` (`3600`), `DATABASE_SQLITE_WAL` (`true`), `DATABASE_SQLITE_BUSY_TIMEOUT` (`30.0`), `DATABASE_SQLITE_FOREIGN_KEYS` (`true`) |
 | `CorsSettings` | `CORS_ORIGINS` (`["*"]`), `CORS_ORIGIN_REGEX` (`""`), `CORS_ALLOW_CREDENTIALS` (`false`), `CORS_ALLOW_METHODS` (`["*"]`), `CORS_ALLOW_HEADERS` (`["*"]`), `CORS_EXPOSE_HEADERS` (`["X-Request-ID"]`), `CORS_MAX_AGE` (`600`) |
 | `LogSettings` | `LOG_LEVEL` (`INFO`), `LOG_JSON` (`true`), `LOG_DIR` (`logs`), `LOG_MAX_BYTES` (`10000000`), `LOG_BACKUP_COUNT` (`5`), `LOG_ROTATE_WHEN` (`""`), `LOG_ROTATE_INTERVAL` (`1`), `LOG_REDACT` (`false`) |
+| `RedisSettings` | `REDIS_URL` (`redis://localhost:6379/0`), `REDIS_DECODE_RESPONSES` (`true`) |
+| `RabbitMqSettings` | `RABBITMQ_URL` (`amqp://guest:guest@localhost:5672/`), `RABBITMQ_PREFETCH_COUNT` (`10`, at least 1) |
+| `JwtSettings` | `JWT_SECRET` (`change-me-change-me-change-me-32`, at least 32 characters), `JWT_ALGORITHM` (`HS256`), `JWT_ACCESS_TTL_SECONDS` (`3600`), `JWT_REFRESH_TTL_SECONDS` (`604800`), `JWT_ISSUER` (none) |
+| `UploadSettings` | `UPLOAD_DIR` (`./var/uploads`), `UPLOAD_MAX_SIZE_BYTES` (`10485760`, `0` turns it off), `UPLOAD_ALLOWED_EXTENSIONS` (empty), `UPLOAD_ALLOWED_MIMETYPES` (empty) |
+| `TokenSettings` | `TOKEN_SECRET` (`""`) |
+| `KafkaSettings` | `KAFKA_BOOTSTRAP_SERVERS` (`["localhost:9092"]`, at least one), `KAFKA_CLIENT_ID` (none), `KAFKA_SECURITY_PROTOCOL` (`PLAINTEXT`), `KAFKA_SASL_MECHANISM` (`PLAIN`), `KAFKA_SASL_USERNAME` (`""`), `KAFKA_SASL_PASSWORD` (empty, `SecretStr`), `KAFKA_SSL_CAFILE`, `KAFKA_SSL_CERTFILE`, `KAFKA_SSL_KEYFILE` (none), `KAFKA_SSL_KEY_PASSWORD` (empty, `SecretStr`) |
+| `TaskIqSettings` | `TASKIQ_BROKER_URL` (`amqp://guest:guest@localhost:5672/`), `TASKIQ_RESULT_BACKEND_URL` (none), `TASKIQ_STORE_RESULTS` (`true`), `TASKIQ_RESULT_TTL_SECONDS` (`86400`, `0` keeps forever), `TASKIQ_WORKER_HEARTBEAT_FILE` (`""`), `TASKIQ_SCHEDULER_HEARTBEAT_FILE` (`""`), `TASKIQ_HEARTBEAT_SECONDS` (`30`) |
+| `SessionSettings` | `SESSION_TTL_SECONDS` (`86400`, at least 60), `SESSION_SLIDING` (`true`), `SESSION_COOKIE_NAME` (`tempest_session`), `SESSION_COOKIE_DOMAIN` (none), `SESSION_COOKIE_PATH` (`/`), `SESSION_COOKIE_SECURE` (`true`), `SESSION_COOKIE_HTTPONLY` (`true`), `SESSION_COOKIE_SAMESITE` (`lax`), `SESSION_ROTATE_ON_LOGIN` (`true`) |
+| `WebSocketSettings` | `WS_HEARTBEAT_SECONDS` (`30`), `WS_HEARTBEAT_TIMEOUT_SECONDS` (`60`), `WS_MAX_CONNECTIONS_PER_USER` (`5`), `WS_MAX_MESSAGE_BYTES` (`65536`), all at least 1 |
 
 Python's validators come along:
 
@@ -236,9 +251,30 @@ Python's validators come along:
   catalog (`pt-PT`, `es-MX`) is refused instead of falling back to English.
 - `LOG_ROTATE_WHEN` accepts `midnight`, `H`, `D`, `W0`-`W6`, `S` or `M`, in
   any case.
+- `UPLOAD_ALLOWED_EXTENSIONS` and `UPLOAD_ALLOWED_MIMETYPES` are Python's
+  `set[str]`: a JSON list, duplicates dropped (`BTreeSet<String>`).
+- `SESSION_COOKIE_SAMESITE` accepts `lax`, `strict` or `none` with
+  surrounding whitespace, but not `Lax`.
+- `KAFKA_SECURITY_PROTOCOL` and `KAFKA_SASL_MECHANISM` are Python enums
+  (`KafkaSecurityProtocolEnum`, `KafkaSaslMechanismEnum`): the exact value,
+  no case folding, no stripping.
+- `KAFKA_SASL_PASSWORD` and `KAFKA_SSL_KEY_PASSWORD` are `SecretStr`:
+  `Debug` and `model_dump()` show `**********`, and the value comes from
+  `get_secret_value()`.
 
-With the `db` feature, `DatabaseSettings::database_options()` returns the
-`AsyncDatabaseManager`'s `DatabaseOptions` (Python's `database_kwargs()`).
+Python's `*_kwargs()` become conversions to the Rust type that consumes the
+value, when it exists:
+
+- With the `db` feature, `DatabaseSettings::database_options()` returns the
+  `AsyncDatabaseManager`'s `DatabaseOptions` (`database_kwargs()`).
+- With the `auth` feature, `JwtSettings::jwt_options()` returns the
+  `JwtUtils`' `JwtOptions` (`jwt_kwargs()` without the secret, which
+  `JwtUtils::new` takes on its own).
+- `SessionSettings::session_cookie_kwargs()` and
+  `session_cookie_delete_kwargs()` return `SessionCookieKwargs` and
+  `SessionCookieDeleteKwargs`, with Python's fields. With the `api` feature,
+  `SetCookieOptions::from(&kwargs)` and `ClearCookieOptions::from(&kwargs)`
+  lead to `set_cookie` and `clear_cookie`.
 
 ## Production
 
@@ -279,6 +315,10 @@ struct lists:
 | `ServerSettings` | `SERVER_DEBUG` or `SERVER_RELOAD` on |
 | `DatabaseSettings` | a SQLite `DATABASE_URL` |
 | `CorsSettings` | `"*"` in `CORS_ORIGINS`; with `CORS_ALLOW_CREDENTIALS=true`, also `"*"`, the `"null"` origin or a `CORS_ORIGIN_REGEX` that accepts any origin |
+| `JwtSettings` | `JWT_SECRET` still equal to the public default |
+| `TokenSettings` | an empty `TOKEN_SECRET` |
+| `KafkaSettings` | `SASL_PLAINTEXT` with `PLAIN` (the password travels in clear); an empty `KAFKA_SASL_PASSWORD` under `SASL_*` |
+| `TaskIqSettings` | an empty `TASKIQ_BROKER_URL` (the in-memory broker runs the task in the web process) |
 
 The message names the field and the reason, never the value.
 
@@ -318,6 +358,63 @@ assert!(
     AppSettings::load_from(SettingsSources::new().with_env("ENV", "production")).is_err()
 );
 ```
+
+## Model validator
+
+A rule across fields is Python's `@model_validator(mode="after")`: it runs
+after **every** field passed, and the first `Err` becomes a `value_error` at
+the root. `KafkaSettings` ships one: a `SASL_*` protocol without
+`KAFKA_SASL_USERNAME`, a `KAFKA_SSL_*` file under a protocol without TLS,
+and `KAFKA_SSL_KEYFILE` without `KAFKA_SSL_CERTFILE` stop the boot. The
+struct declares its own with `model_validator`:
+
+```rust
+use tempest_rust_sdk::settings::{
+    BaseAppSettings, EnvironmentSettings, KafkaSettings, Settings, SettingsError,
+    SettingsSources,
+};
+
+#[derive(Debug, Settings)]
+#[settings(model_validator = Self::named_client)]
+struct AppSettings {
+    #[settings(flatten)]
+    kafka: KafkaSettings,
+    #[settings(flatten)]
+    environment: EnvironmentSettings,
+}
+
+impl AppSettings {
+    fn named_client(&self) -> Result<(), String> {
+        if self.kafka.kafka_client_id.is_none() {
+            return Err("KAFKA_CLIENT_ID: required by this service".to_owned());
+        }
+        Ok(())
+    }
+}
+
+let sasl: SettingsError = AppSettings::load_from(SettingsSources::new().with_envs([
+    ("ENV", "development"),
+    ("KAFKA_SECURITY_PROTOCOL", "SASL_SSL"),
+]))
+.unwrap_err();
+assert_eq!(
+    sasl.to_string(),
+    "1 validation error for AppSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL \
+     authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). \
+     [type=value_error]"
+);
+
+let own: SettingsError =
+    AppSettings::load_from(SettingsSources::new().with_env("ENV", "development")).unwrap_err();
+assert!(own.to_string().contains("KAFKA_CLIENT_ID: required by this service"));
+```
+
+The order is Pydantic's, which runs the validator of the most basic class
+first: the fragments in the order the struct declares them, the production
+guard where `EnvironmentSettings` sits, and the struct's own last.
+Declaring `EnvironmentSettings` after the other fragments (Python with
+`EnvironmentSettings` first in the base list), an inconsistent Kafka setup
+is refused before the guard.
 
 ## Field constraints and validators
 
@@ -483,6 +580,15 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.example.com/login")
   `UnicodeDecodeError` outside `SettingsError`.
 - Integers are `i64`: `SERVER_PORT` is not `u16`, so that `65536` answers
   Python's `less_than_equal`.
+- `set[str]` leaves `model_dump()` in alphabetical order (`BTreeSet`); in
+  Python a `set`'s order changes with every process.
+- `JwtSettings::jwt_options()` refuses a `JWT_ALGORITHM` other than
+  `HS256`, `HS384` and `HS512` with `UnsupportedAlgorithmError`: the Rust
+  `JwtUtils` signs only with HMAC. The build accepts any text, as Python
+  does.
+- No counterpart yet: `redis_kwargs()`, `upload_kwargs()`, `kafka_kwargs()`
+  and `kafka_ssl_context()`. The fields are here; the conversion arrives
+  with the Rust Redis client, upload and Kafka broker.
 
 ## Recap
 
@@ -494,5 +600,7 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.example.com/login")
   JSON.
 - `ENV=production` refuses development values; `ENV=test` does not read
   `.env`.
+- A rule across fields is `#[settings(model_validator = ...)]`, in
+  Pydantic's order.
 - Renamed variables are declared on the struct, with warning, conflict and
   strict mode.

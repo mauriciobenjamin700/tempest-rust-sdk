@@ -33,8 +33,9 @@ the `TokenAuth` shared-secret gate,
 `RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
 the `AttemptThrottle` login/OTP throttle,
 `#[derive(Settings)]` with the server, database, CORS, log and environment
-fragments (production guard, deprecated aliases) behind the `settings`
-feature,
+fragments plus the infrastructure ones (Redis, RabbitMQ, JWT, upload,
+X-Token, Kafka, TaskIQ, session, WebSocket), with production guard, model
+validators and deprecated aliases, behind the `settings` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
