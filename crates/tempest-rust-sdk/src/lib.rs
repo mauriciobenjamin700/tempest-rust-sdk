@@ -25,6 +25,8 @@ mod python;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "testing")]
+pub mod testing;
 
 pub use exceptions::*;
 pub use schemas::*;
@@ -87,6 +89,14 @@ mod docs_examples {
     #[cfg(feature = "openapi")]
     #[doc = include_str!("../../../docs/openapi.en.md")]
     struct OpenapiEnUs;
+
+    #[cfg(feature = "testing")]
+    #[doc = include_str!("../../../docs/testing.md")]
+    struct TestingPtBr;
+
+    #[cfg(feature = "testing")]
+    #[doc = include_str!("../../../docs/testing.en.md")]
+    struct TestingEnUs;
 }
 
 #[cfg(test)]

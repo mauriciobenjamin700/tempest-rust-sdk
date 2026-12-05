@@ -194,6 +194,7 @@ Rust e mostra o do Python.
 | `ErrorResponseSchema.field` no OpenAPI | `anyOf` com `"title": "Field"`. | Sem o `title`: o `AnyOf` do `utoipa` não tem o campo. |
 | catálogo no `@raises` | `raises(..., catalog=, locale=)`. | `Raises<...>` é um tipo e não leva valor: exemplo traduzido sai de `error_responses` com `ErrorResponsesOptions`. |
 | `/docs` | Swagger UI do FastAPI. | O mesmo HTML, byte a byte (`docs_router`). Sem `utoipa-scalar`: ele era só um template de HTML, e a paridade pede o Swagger. |
+| `seq` | `template.format(n=...)`: `{{` vira `{`, outro campo levanta `KeyError`. | Troca só `{n}`; o resto do texto fica como está. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
