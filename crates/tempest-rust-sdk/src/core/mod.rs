@@ -1,0 +1,35 @@
+//! Cross-cutting primitives: the request id in context, JSON logging and
+//! redaction.
+//!
+//! Always compiled, as the Python `core` package is always installed.
+//!
+//! ```
+//! use tempest_rust_sdk::core::{RedactionPolicy, redact_capability_url, RedactCapabilityUrlOptions};
+//!
+//! let policy: RedactionPolicy = RedactionPolicy::default();
+//! assert_eq!(policy.redact_text("token=abc"), "token=[REDACTED]");
+//! assert_eq!(
+//!     redact_capability_url("/activate/abc", &RedactCapabilityUrlOptions::default()),
+//!     "/activate/[REDACTED]",
+//! );
+//! ```
+
+mod context;
+mod logging;
+mod redaction;
+
+pub use context::{get_request_id, with_request_id};
+pub use logging::{
+    DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
+    JsonFormatter, JsonFormatterLayer, LogLevel, LogRecord, LoggingConfigError, LoggingOptions,
+    RedactionFilter, configure_logging, configure_root_once, format_timestamp,
+    reinitialize_logging,
+};
+pub use redaction::{
+    BEARER_PATTERN, CAPABILITY_PATH_PATTERN, CAPABILITY_PATH_SEGMENTS, CAPABILITY_QUERY_PATTERN,
+    DEFAULT_REDACT_KEYS, DEFAULT_REDACT_PATTERNS, EMAIL_PATTERN, JWT_PATTERN, REDACTED,
+    RedactCapabilityUrlOptions, RedactionPolicy, RedactionPolicyOptions, SECRET_KEY_PATTERN,
+    redact_capability_url,
+};
+
+pub use fancy_regex;

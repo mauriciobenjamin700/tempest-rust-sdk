@@ -84,6 +84,27 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `SchemaBuilder` do SeaORM em ordem de FK), `ModelFactory` (`build`,
   `create`, `create_many`, padrões por índice da linha) e `seq`.
 
+- `core` (sempre compilado, como o `core` do Python): `configure_logging` com
+  `LoggingOptions` (stdout JSON ou texto, um arquivo por nível, `500.log` pelo
+  campo `http_500`, rotação por tamanho do `RotatingFileHandler`),
+  `configure_root_once`, `reinitialize_logging`; `JsonFormatter` (também como
+  layer do `tracing_subscriber`) com a linha do `JSONFormatter` Python byte a
+  byte; `LogRecord`, `LogLevel`, `format_timestamp`; `get_request_id` e
+  `with_request_id`; redação inteira (`RedactionPolicy`,
+  `RedactionPolicyOptions`, `RedactionFilter`, `redact_capability_url`, os
+  padrões `EMAIL_PATTERN`, `BEARER_PATTERN`, `JWT_PATTERN`,
+  `SECRET_KEY_PATTERN`, `CAPABILITY_PATH_PATTERN`, `CAPABILITY_QUERY_PATTERN`
+  e `DEFAULT_REDACT_KEYS`). Os handlers de erro marcam os 500 com `http_500`.
+- `api::AccessLogMiddleware` com `AccessLogOptions` (os kwargs do Python, sem
+  `include_layer_timings`) e `api::get_client_ip_from_scope` /
+  `parse_client_ip` sobre `ConnectInfo`. Teste de contrato
+  (`tests/core_contract.rs`) compara 238 textos redigidos, 64 chaves, 42
+  valores, 10 linhas JSON byte a byte, 4 cenários de rotação, 31 IPs e a
+  linha de log de 18 requisições com o Python.
+- Dependências novas: `tracing-subscriber` e `fancy-regex` (D9); `tracing` e
+  `tokio` (`rt`) passam a ser obrigatórias, porque o `core` não tem feature.
+  `api::get_request_id` continua exportado, agora vindo de `core`.
+
 ### Diferente do Python
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
@@ -109,6 +130,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   código (o `utoipa` usa `BTreeMap`), o `field` do `ErrorResponseSchema` não
   tem `title`, e o `Raises` não recebe catálogo (use `error_responses`).
 - `seq` troca só `{n}`; o do Python passa pelo `str.format`.
+- `replacement` da redação é literal; no Python passa pelo `re.sub` como
+  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto).
+- O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
+  `CRITICAL` só num `LogRecord` montado à mão.
+- `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
+  chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
 
 ### Adicionado (continuação)
 

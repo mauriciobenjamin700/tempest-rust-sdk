@@ -196,6 +196,73 @@ async fn show(Extension(RequestId(id)): Extension<RequestId>) -> String {
 }
 ```
 
+## Access log
+
+`AccessLogMiddleware` writes **one line per request**, with structured
+fields, on the `tempest.access` target:
+
+```rust
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{AccessLogMiddleware, AccessLogOptions, RequestIdMiddleware};
+
+let app: Router = Router::new()
+    .route("/api/items/{item_id}", get(|| async { "ok" }))
+    .layer(AccessLogMiddleware::new(AccessLogOptions {
+        exempt_paths: vec!["/health".to_owned()],
+        exempt_prefixes: vec!["/api/sse".to_owned()],
+        trusted_ip_header: Some("x-real-ip".to_owned()),
+        ..AccessLogOptions::default()
+    }))
+    .layer(RequestIdMiddleware::default());
+```
+
+With [`configure_logging`](core.md), the line is the same as Python's:
+
+```json
+{"timestamp": "...", "level": "INFO", "logger": "tempest.access", "message": "GET /api/items/1 200 2.5ms", "request_id": "req-1", "http_method": "GET", "http_path": "/api/items/1", "http_query": "token=[REDACTED]&q=1", "http_status": 200, "duration_ms": 2.458, "client_ip": "203.0.113.9"}
+```
+
+- Status `500` and up is logged at `ERROR`; the rest at the options'
+  `level`.
+- Path and query go through `redact_capability_url`: a reset token in the
+  log is an account takeover for whoever reads the log.
+  `redact_capability_urls: false` turns it off; `redact` adds your own
+  function after it.
+- `exempt_paths` compares by equality, `exempt_prefixes` by prefix.
+- `request_id` comes from the context when the access log sits inside
+  `RequestIdMiddleware`, and from the response header when it sits outside:
+  order does not matter.
+- A panic is logged with status `500` and `"error": "panic"`, and keeps
+  unwinding.
+
+A contract test compares the line of 18 requests with the Python
+`AccessLogMiddleware` one (only `timestamp` and `duration_ms` vary).
+
+## Client IP
+
+`get_client_ip_from_scope` resolves the IP from the request's headers and
+extensions. It trusts a **single** header the edge proxy writes, and falls
+back to the TCP peer from `ConnectInfo` when the header is missing or is not
+an IP:
+
+```rust
+use std::net::SocketAddr;
+use axum::extract::ConnectInfo;
+use axum::http::Request;
+use tempest_rust_sdk::api::get_client_ip_from_scope;
+
+let mut request: Request<()> = Request::builder().header("x-real-ip", "2001:0db8::1").body(()).unwrap();
+request.extensions_mut().insert(ConnectInfo(SocketAddr::from(([10, 0, 0, 1], 5000))));
+assert_eq!(get_client_ip_from_scope(request.headers(), request.extensions(), Some("x-real-ip")), "2001:db8::1");
+```
+
+!!! danger "Never `X-Forwarded-For`"
+    The client writes whatever it wants in that header. Use the single-hop
+    header the edge overwrites (`X-Real-IP`, `CF-Connecting-IP`).
+
+Without `ConnectInfo` (a router served without
+`into_make_service_with_connect_info`), the peer is `"unknown"`.
+
 ## Health
 
 `make_health_router` creates two routes under `/health`:
@@ -258,12 +325,16 @@ connections and finishes the requests already running.
 | Language of the logged-in user | `make_locale_resolver` reads `request.state.user.locale`. | Not yet: it comes with the `auth` layer (0.2). Use `RequestLocale`. |
 | Malformed JSON | `ctx.error` (and the translated message) comes from Python's `json` module: `Expecting property name enclosed in double quotes`. | It comes from `serde_json`: `key must be a string`. Position, type and shape are the same. |
 | `run_server` | Takes `settings` and `reload`. | Only `host` and `port`; `settings` comes with the configuration layer, and `reload` does not exist in a compiled binary. |
+| `AccessLogMiddleware`: failure | The exception class name (`"error": "RuntimeError"`). | `"panic"` for a panic; the error type name for an `Err` from the inner service. |
+| `AccessLogMiddleware`: `logger_name` | The logger of the records, which `logging` routes. | The value of the `logger` key. The `tracing` target is fixed (`tempest.access`), and that is what `configure_logging` filters on. |
+| `AccessLogMiddleware`: WebSocket | The `websocket` scope does not go through it. | A request with `Upgrade: websocket` produces no line. |
 
 ## Not here yet
 
 - `on_server_error`, `envelope_builder`, `redact_exception` and
   `include_traceback`.
-- `AccessLogMiddleware`, CORS and OpenAPI with the declared errors.
+- `AccessLogMiddleware`'s `include_layer_timings` (comes with `core/timing`),
+  CORS and OpenAPI with the declared errors.
 
 ## Recap
 
@@ -275,3 +346,5 @@ connections and finishes the requests already running.
   `Accept-Language`.
 - `make_health_router` gives liveness and readiness; `run_server` starts on
   `127.0.0.1:8000`.
+- `AccessLogMiddleware` writes one line per request, with path and query
+  redacted; `get_client_ip_from_scope` trusts a single header.

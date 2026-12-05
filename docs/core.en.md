@@ -1,0 +1,242 @@
+# Core: logging, redaction and request id
+
+The `core` module is always compiled, with no feature, just as the Python
+`core` package is always installed. It brings three things:
+
+- **JSON logging** on `tracing`, with the same line as the Python
+  `JSONFormatter`: same keys, same order, same timestamp, same separators;
+- **redaction** of e-mails, tokens, JWTs and URL credentials before they
+  reach the log;
+- the **request id** of the running request, which every log line carries.
+
+A contract test compares each line with the one Python writes, byte for
+byte.
+
+## First log
+
+Call `configure_logging` once, at the start of `main`, and use the `tracing`
+macros as usual:
+
+```rust
+use tempest_rust_sdk::core::{LoggingOptions, configure_logging};
+
+configure_logging(LoggingOptions {
+    file_output: false,
+    ..LoggingOptions::default()
+})
+.unwrap();
+
+tracing::info!(order_id = 7, "Order created");
+```
+
+The stdout output:
+
+```json
+{"timestamp": "2026-12-05T20:09:57.280555Z", "level": "INFO", "logger": "my_service", "message": "Order created", "order_id": 7}
+```
+
+- `logger` is the event's *target*: the module path, or whatever you pass in
+  `target: "..."`.
+- Each event field (`order_id = 7`) becomes a top-level JSON key, like
+  Python's `extra=`.
+- The separators are those of Python's `json.dumps` (`", "` and `": "`),
+  and a float is written as Python's `repr` (`1e-05`, `2.0`).
+
+!!! info "Same defaults as Python"
+    Without `file_output: false`, the call also writes to `logs/`: one file
+    per level (`debug.log` … `critical.log`, each with only its own level)
+    and `500.log` with only the failures the 500 handler marks with the
+    `http_500` field. Files rotate every ~10 MB and keep 5 copies
+    (`DEFAULT_LOG_MAX_BYTES`, `DEFAULT_LOG_BACKUP_COUNT`), by the same rule
+    as `RotatingFileHandler`.
+
+### The options
+
+`LoggingOptions` has the same names as the Python kwargs:
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `level` | `LogLevel::Info` | Minimum level. |
+| `json_output` | `true` | `false` switches stdout to `"<time> <LEVEL> <logger> <message>"`. Files stay JSON. |
+| `logger_name` | `None` | Configures only the events of that target and its children (`name.child`, `name::child`). |
+| `log_dir` | `Some("logs")` | Where the files go. |
+| `stdout` / `file_output` | `true` / `true` | Both off is an error: the service would be blind. |
+| `max_bytes` / `backup_count` | `10_000_000` / `5` | Size rotation; `max_bytes: 0` turns it off. |
+| `redact` | `None` | A `RedactionPolicy` applied to every event. |
+
+Calling it again for the same `logger_name` **replaces** the previous setup
+and closes its files. `configure_root_once` only configures the first time;
+`reinitialize_logging` clears that latch.
+
+!!! warning "A folder that will not open does not stop the boot"
+    If `log_dir` cannot be created (read-only disk, hardened container), the
+    files are skipped, a warning goes to stdout and the service carries on.
+    That is the Python behavior.
+
+## The request id on every line
+
+Inside a request that went through
+[`RequestIdMiddleware`](api.md#request-id), every line gets `request_id`
+right after `message`, without you passing anything. Outside the
+middleware, use `with_request_id`:
+
+```rust
+use tempest_rust_sdk::core::{get_request_id, with_request_id};
+
+# tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(async {
+let id: Option<String> = with_request_id("req-42".to_owned(), async {
+    tracing::info!("inside the scope");
+    get_request_id()
+})
+.await;
+assert_eq!(id.as_deref(), Some("req-42"));
+# });
+```
+
+!!! tip "A new task does not inherit the id"
+    The id lives in a tokio task-local. A `tokio::spawn` starts without it:
+    wrap the spawned future in `with_request_id`.
+
+## Hiding secrets
+
+A service that handles personal data cannot leave e-mails, tokens or
+verification codes in the log, including in logs it did not write. Turn on
+redaction with the default policy:
+
+```rust
+use tempest_rust_sdk::core::{LoggingOptions, RedactionPolicy, configure_logging};
+
+configure_logging(LoggingOptions {
+    file_output: false,
+    redact: Some(RedactionPolicy::default()),
+    ..LoggingOptions::default()
+})
+.unwrap();
+
+tracing::info!(password = "hunter2", "Login from a@b.com");
+```
+
+```json
+{"timestamp": "...", "level": "INFO", "logger": "my_service", "message": "Login from [REDACTED]", "password": "[REDACTED]"}
+```
+
+The policy does two things together:
+
+- **Sensitive keys.** A field whose name, lowercased and with `-` turned
+  into `_`, *contains* a fragment of `DEFAULT_REDACT_KEYS` (`password`,
+  `token`, `secret`, `authorization`, `email`…) has its whole value
+  replaced. The same keys apply to free text: `password=hunter2` becomes
+  `password=[REDACTED]`.
+- **Text patterns.** JWTs, `Bearer <credential>`, e-mails and the token of
+  the SDK's capability routes (`/password-reset/<token>`) vanish from any
+  string.
+
+### Fitting your domain
+
+```rust
+use fancy_regex::Regex;
+use tempest_rust_sdk::core::{RedactionPolicy, RedactionPolicyOptions};
+
+let policy: RedactionPolicy = RedactionPolicy::new(RedactionPolicyOptions {
+    extra_keys: vec!["cpf".to_owned()],
+    exact_keys: vec!["code".to_owned()],
+    extra_patterns: vec![Regex::new(r"\d{3}\.\d{3}\.\d{3}-\d{2}").unwrap()],
+    ..RedactionPolicyOptions::default()
+});
+
+assert_eq!(policy.redact_text("cpf 123.456.789-01"), "cpf [REDACTED]");
+assert_eq!(policy.redact_text("code=9 status_code=200"), "code=[REDACTED] status_code=200");
+```
+
+- `extra_keys` and `extra_patterns` **add** to the defaults; `keys` and
+  `patterns` replace them.
+- `exact_keys` compares by equality: `code` hides `code` but not
+  `status_code`. Use it for a short name a fragment would over-match.
+- Patterns are `fancy_regex::Regex` (the crate is re-exported as
+  `tempest_rust_sdk::core::fancy_regex`), so they accept *lookaround* like
+  Python's `re`.
+
+### Outside the log
+
+The policy also works on a payload about to leave the process:
+
+```rust
+use serde_json::{Value, json};
+use tempest_rust_sdk::core::RedactionPolicy;
+
+let policy: RedactionPolicy = RedactionPolicy::default();
+let event: Value = json!({"user": {"email": "a@b.com", "id": 1}});
+assert_eq!(policy.redact_value(&event), json!({"user": {"email": "[REDACTED]", "id": 1}}));
+
+let mut payload: Value = json!({"headers": {"Authorization": "Bearer abc"}});
+policy.redact_in_place(&mut payload);
+assert_eq!(payload, json!({"headers": {"Authorization": "[REDACTED]"}}));
+```
+
+`redact_value` returns a copy and, below eight levels, redacts the rest as
+text. `redact_in_place` changes the value and has no depth limit.
+
+### Capability URLs
+
+`redact_capability_url` hides only what the SDK itself puts in a URL: the
+token of `/activate/{token}`, `/password-reset/{token}`,
+`/email-change/{token}` and `/email-verify/{token}`, and the value of
+`signature=` and `*token=` in the query.
+
+```rust
+use tempest_rust_sdk::core::{RedactCapabilityUrlOptions, redact_capability_url};
+
+let options: RedactCapabilityUrlOptions = RedactCapabilityUrlOptions::default();
+assert_eq!(redact_capability_url("/auth/password-reset/abc123", &options), "/auth/password-reset/[REDACTED]");
+assert_eq!(redact_capability_url("/auth/password-reset/request", &options), "/auth/password-reset/request");
+assert_eq!(redact_capability_url("expires=60&signature=deadbeef", &options), "expires=60&signature=[REDACTED]");
+```
+
+[`AccessLogMiddleware`](api.md#access-log) applies this function to the
+path and query of every request.
+
+## Using only the formatter
+
+`JsonFormatter` also works without `configure_logging`, as a
+`tracing_subscriber` layer, for whoever builds their own subscriber:
+
+```rust
+use tracing_subscriber::Registry;
+use tracing_subscriber::layer::SubscriberExt;
+use tempest_rust_sdk::core::{JsonFormatter, RedactionFilter};
+
+let layer = JsonFormatter::with_redaction(RedactionFilter::default()).layer(std::io::stdout);
+let subscriber = Registry::default().with(layer);
+tracing::subscriber::with_default(subscriber, || {
+    tracing::warn!(token = "abc", "Careful");
+});
+```
+
+## Different from Python
+
+| Where | Python | Rust |
+| --- | --- | --- |
+| Levels | `CRITICAL`; no `TRACE`. | `tracing` has no `CRITICAL` and has `TRACE`. `WARN` is written `"WARNING"`, `TRACE` as `"TRACE"`; `LogLevel::Critical` exists for a hand-built `LogRecord`. |
+| Redaction `replacement` | Goes through `re.sub` as a template: `\o` crashes the call and `\n` becomes a line break in part of the text. | Literal: `$` and `\` mean nothing. |
+| `set_request_id` / `clear_request_id` | Set and reset a `ContextVar`. | `with_request_id(id, future)`: a task-local only exists in a scope. |
+| `\w`, `\s` and `\b` in patterns | Python's `re` ones. | The SDK's patterns spell Python's classes out (letter, number or `_`; Unicode space plus `\x1c`–`\x1f`). In a pattern of yours, `fancy-regex`'s classes apply. |
+| A pattern that blows the backtracking budget | Hangs the thread. | `fancy-regex` gives up, and the whole text becomes `[REDACTED]`. |
+
+## Not here yet
+
+- Time-based rotation (`rotate_when`, `rotate_interval`,
+  `validate_rotate_when`).
+- OpenTelemetry `trace_id` / `span_id` and the `exception` key with the
+  traceback: they come with the operations layer (0.5).
+- `core/timing.py` (`timed`, `instrument_layer`, `layers` in the access log).
+- `alerting`, `sentry`, `enums`, `docs_locale` and `typed`.
+
+## Recap
+
+- `configure_logging(LoggingOptions::default())` at the start of `main`:
+  JSON on stdout, one file per level, `500.log` and rotation.
+- An event field becomes a JSON key; `request_id` comes in by itself inside
+  a request.
+- `redact: Some(RedactionPolicy::default())` hides e-mails, tokens, JWTs and
+  sensitive keys from every line.
+- `RedactionPolicy` also redacts a `serde_json::Value` outside the log.

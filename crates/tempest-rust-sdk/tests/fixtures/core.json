@@ -1,0 +1,3441 @@
+{
+  "peer": [
+    "203.0.113.9",
+    50000
+  ],
+  "access_apps": {
+    "inner": {
+      "order": "inner",
+      "options": {}
+    },
+    "outer": {
+      "order": "outer",
+      "options": {}
+    },
+    "custom": {
+      "order": "inner",
+      "options": {
+        "logger_name": "custom.access",
+        "level": 30,
+        "exempt_paths": [
+          "/health"
+        ],
+        "exempt_prefixes": [
+          "/api/sse"
+        ],
+        "trusted_ip_header": "x-real-ip"
+      }
+    },
+    "no_capability": {
+      "order": "inner",
+      "options": {
+        "redact_capability_urls": false
+      }
+    },
+    "redact_digits": {
+      "order": "inner",
+      "options": {
+        "redact": "digits"
+      }
+    },
+    "correlation": {
+      "order": "outer",
+      "options": {
+        "request_id_header": "X-Correlation-ID"
+      },
+      "request_id_header": "X-Correlation-ID"
+    }
+  },
+  "redaction": {
+    "policies": {
+      "default": {},
+      "exact_code": {
+        "exact_keys": [
+          "code",
+          "PIN"
+        ]
+      },
+      "domain": {
+        "extra_keys": [
+          "cpf"
+        ],
+        "extra_patterns": [
+          "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}"
+        ]
+      },
+      "stars": {
+        "replacement": "***"
+      },
+      "no_keys": {
+        "keys": []
+      },
+      "only_email": {
+        "keys": [],
+        "patterns": [
+          "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}"
+        ]
+      },
+      "secret_keys": {
+        "extra_patterns": [
+          "\\b(?:sk|rk)_(?:live_|test_)?[A-Za-z0-9]{8,}"
+        ]
+      }
+    },
+    "capability_url": [
+      {
+        "value": "/auth/password-reset/abc123",
+        "replacement": null,
+        "expected": "/auth/password-reset/[REDACTED]"
+      },
+      {
+        "value": "/auth/activate/abc123/extra",
+        "replacement": null,
+        "expected": "/auth/activate/[REDACTED]/extra"
+      },
+      {
+        "value": "/activate/activate/x",
+        "replacement": null,
+        "expected": "/activate/[REDACTED]/[REDACTED]"
+      },
+      {
+        "value": "/auth/password-reset/request",
+        "replacement": null,
+        "expected": "/auth/password-reset/request"
+      },
+      {
+        "value": "/auth/password-reset/request/abc",
+        "replacement": null,
+        "expected": "/auth/password-reset/request/abc"
+      },
+      {
+        "value": "/auth/email-change/confirm",
+        "replacement": null,
+        "expected": "/auth/email-change/confirm"
+      },
+      {
+        "value": "/auth/email-change/confirmed",
+        "replacement": null,
+        "expected": "/auth/email-change/[REDACTED]"
+      },
+      {
+        "value": "/auth/email-change/Confirm",
+        "replacement": null,
+        "expected": "/auth/email-change/[REDACTED]"
+      },
+      {
+        "value": "/auth/email-verify/tok?x=1",
+        "replacement": null,
+        "expected": "/auth/email-verify/[REDACTED]?x=1"
+      },
+      {
+        "value": "/auth/password-reset/",
+        "replacement": null,
+        "expected": "/auth/password-reset/"
+      },
+      {
+        "value": "/auth/password-reset/a\"b",
+        "replacement": null,
+        "expected": "/auth/password-reset/[REDACTED]\"b"
+      },
+      {
+        "value": "/auth/password-reset/a b",
+        "replacement": null,
+        "expected": "/auth/password-reset/[REDACTED] b"
+      },
+      {
+        "value": "/xactivate/abc",
+        "replacement": null,
+        "expected": "/xactivate/abc"
+      },
+      {
+        "value": "/users/42",
+        "replacement": null,
+        "expected": "/users/42"
+      },
+      {
+        "value": "expires=60&signature=deadbeef",
+        "replacement": null,
+        "expected": "expires=60&signature=[REDACTED]"
+      },
+      {
+        "value": "token=abc&q=1",
+        "replacement": null,
+        "expected": "token=[REDACTED]&q=1"
+      },
+      {
+        "value": "access_token=a&refresh-token=b&q=1",
+        "replacement": null,
+        "expected": "access_token=[REDACTED]&refresh-token=[REDACTED]&q=1"
+      },
+      {
+        "value": "q=1&Token=x#frag",
+        "replacement": null,
+        "expected": "q=1&Token=[REDACTED]#frag"
+      },
+      {
+        "value": "q=1&mytoken=x&a.b-token=y",
+        "replacement": null,
+        "expected": "q=1&mytoken=[REDACTED]&a.b-token=[REDACTED]"
+      },
+      {
+        "value": "tokens=1&notatoken=2",
+        "replacement": null,
+        "expected": "tokens=1&notatoken=[REDACTED]"
+      },
+      {
+        "value": "a=1?token=2",
+        "replacement": null,
+        "expected": "a=1?token=[REDACTED]"
+      },
+      {
+        "value": "signature=",
+        "replacement": null,
+        "expected": "signature=[REDACTED]"
+      },
+      {
+        "value": "/auth/password-reset/abc123",
+        "replacement": "<hidden>",
+        "expected": "/auth/password-reset/<hidden>"
+      },
+      {
+        "value": "token=abc",
+        "replacement": "$0",
+        "expected": "token=$0"
+      }
+    ],
+    "text": [
+      {
+        "policy": "default",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "default",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "default",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "header bearer   tok",
+        "expected": "header [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt [REDACTED] end"
+      },
+      {
+        "policy": "default",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none [REDACTED] tail"
+      },
+      {
+        "policy": "default",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "default",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=[REDACTED] status_code=200"
+      },
+      {
+        "policy": "default",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: [REDACTED], user: bob"
+      },
+      {
+        "policy": "default",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': '[REDACTED]', 'n': 1}"
+      },
+      {
+        "policy": "default",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"[REDACTED]\", \"ok\": true}"
+      },
+      {
+        "policy": "default",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: [REDACTED]; Set-Cookie: [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=[REDACTED]&grant_type=x"
+      },
+      {
+        "policy": "default",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "token=***",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "password=***hunter2",
+        "expected": "password=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "[token=abc]",
+        "expected": "[token=[REDACTED]]"
+      },
+      {
+        "policy": "default",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "default",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "default",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "default",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/[REDACTED] 200"
+      },
+      {
+        "policy": "default",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=[REDACTED] verification_code=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=[REDACTED] email_verified: [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "token = 'abc'",
+        "expected": "token = '[REDACTED]'"
+      },
+      {
+        "policy": "default",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"[REDACTED] def\""
+      },
+      {
+        "policy": "default",
+        "text": "token:digest abc",
+        "expected": "token:[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "default",
+        "text": "ação password=çã",
+        "expected": "ação password=[REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "text": "password=\u001cx",
+        "expected": "password=\u001c[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "exact_code",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "exact_code",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: [REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "header bearer   tok",
+        "expected": "header [REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt [REDACTED] end"
+      },
+      {
+        "policy": "exact_code",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none [REDACTED] tail"
+      },
+      {
+        "policy": "exact_code",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "exact_code",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=[REDACTED] status_code=200"
+      },
+      {
+        "policy": "exact_code",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: [REDACTED], user: bob"
+      },
+      {
+        "policy": "exact_code",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': '[REDACTED]', 'n': 1}"
+      },
+      {
+        "policy": "exact_code",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"[REDACTED]\", \"ok\": true}"
+      },
+      {
+        "policy": "exact_code",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: [REDACTED]; Set-Cookie: [REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=[REDACTED]&grant_type=x"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token=***",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "password=***hunter2",
+        "expected": "password=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "[token=abc]",
+        "expected": "[token=[REDACTED]]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=[REDACTED] status_code=200 country_code=BR Code=[REDACTED] pin=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "exact_code",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "exact_code",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/[REDACTED] 200"
+      },
+      {
+        "policy": "exact_code",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=[REDACTED] verification_code=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=[REDACTED] email_verified: [REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token = 'abc'",
+        "expected": "token = '[REDACTED]'"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"[REDACTED] def\""
+      },
+      {
+        "policy": "exact_code",
+        "text": "token:digest abc",
+        "expected": "token:[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "exact_code",
+        "text": "ação password=çã",
+        "expected": "ação password=[REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "exact_code",
+        "text": "password=\u001cx",
+        "expected": "password=\u001c[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "domain",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "domain",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: [REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "header bearer   tok",
+        "expected": "header [REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt [REDACTED] end"
+      },
+      {
+        "policy": "domain",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none [REDACTED] tail"
+      },
+      {
+        "policy": "domain",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "domain",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=[REDACTED] status_code=200"
+      },
+      {
+        "policy": "domain",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: [REDACTED], user: bob"
+      },
+      {
+        "policy": "domain",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': '[REDACTED]', 'n': 1}"
+      },
+      {
+        "policy": "domain",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"[REDACTED]\", \"ok\": true}"
+      },
+      {
+        "policy": "domain",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: [REDACTED]; Set-Cookie: [REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=[REDACTED]&grant_type=x"
+      },
+      {
+        "policy": "domain",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "token=***",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "password=***hunter2",
+        "expected": "password=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "[token=abc]",
+        "expected": "[token=[REDACTED]]"
+      },
+      {
+        "policy": "domain",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "domain",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf [REDACTED] and cpf=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "domain",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/[REDACTED] 200"
+      },
+      {
+        "policy": "domain",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=[REDACTED] verification_code=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=[REDACTED] email_verified: [REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "token = 'abc'",
+        "expected": "token = '[REDACTED]'"
+      },
+      {
+        "policy": "domain",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"[REDACTED] def\""
+      },
+      {
+        "policy": "domain",
+        "text": "token:digest abc",
+        "expected": "token:[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "domain",
+        "text": "ação password=çã",
+        "expected": "ação password=[REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "domain",
+        "text": "password=\u001cx",
+        "expected": "password=\u001c[REDACTED]"
+      },
+      {
+        "policy": "stars",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "stars",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user *** logged in"
+      },
+      {
+        "policy": "stars",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: ***"
+      },
+      {
+        "policy": "stars",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=***"
+      },
+      {
+        "policy": "stars",
+        "text": "header bearer   tok",
+        "expected": "header ***"
+      },
+      {
+        "policy": "stars",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt *** end"
+      },
+      {
+        "policy": "stars",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none *** tail"
+      },
+      {
+        "policy": "stars",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "stars",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=*** status_code=200"
+      },
+      {
+        "policy": "stars",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: ***, user: bob"
+      },
+      {
+        "policy": "stars",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': '***', 'n': 1}"
+      },
+      {
+        "policy": "stars",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"***\", \"ok\": true}"
+      },
+      {
+        "policy": "stars",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: ***; Set-Cookie: ***"
+      },
+      {
+        "policy": "stars",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=***&grant_type=x"
+      },
+      {
+        "policy": "stars",
+        "text": "token=[REDACTED]",
+        "expected": "token=***]"
+      },
+      {
+        "policy": "stars",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=***]supersecret"
+      },
+      {
+        "policy": "stars",
+        "text": "token=***",
+        "expected": "token=***"
+      },
+      {
+        "policy": "stars",
+        "text": "password=***hunter2",
+        "expected": "password=***"
+      },
+      {
+        "policy": "stars",
+        "text": "[token=abc]",
+        "expected": "[token=***]"
+      },
+      {
+        "policy": "stars",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "stars",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "stars",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "stars",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/*** 200"
+      },
+      {
+        "policy": "stars",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=*** verification_code=***"
+      },
+      {
+        "policy": "stars",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=*** email_verified: ***"
+      },
+      {
+        "policy": "stars",
+        "text": "token = 'abc'",
+        "expected": "token = '***'"
+      },
+      {
+        "policy": "stars",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"*** def\""
+      },
+      {
+        "policy": "stars",
+        "text": "token:digest abc",
+        "expected": "token:***"
+      },
+      {
+        "policy": "stars",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=***"
+      },
+      {
+        "policy": "stars",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=***"
+      },
+      {
+        "policy": "stars",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "stars",
+        "text": "ação password=çã",
+        "expected": "ação password=***"
+      },
+      {
+        "policy": "stars",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos ***"
+      },
+      {
+        "policy": "stars",
+        "text": "password=\u001cx",
+        "expected": "password=\u001c***"
+      },
+      {
+        "policy": "no_keys",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "no_keys",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "no_keys",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: [REDACTED]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=[REDACTED]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "header bearer   tok",
+        "expected": "header [REDACTED]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt [REDACTED] end"
+      },
+      {
+        "policy": "no_keys",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none [REDACTED] tail"
+      },
+      {
+        "policy": "no_keys",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "no_keys",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=hunter2 status_code=200"
+      },
+      {
+        "policy": "no_keys",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: hunter2, user: bob"
+      },
+      {
+        "policy": "no_keys",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': 'x', 'n': 1}"
+      },
+      {
+        "policy": "no_keys",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"abc\", \"ok\": true}"
+      },
+      {
+        "policy": "no_keys",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: k1; Set-Cookie: s=1"
+      },
+      {
+        "policy": "no_keys",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=abc&grant_type=x"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]supersecret"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token=***",
+        "expected": "token=***"
+      },
+      {
+        "policy": "no_keys",
+        "text": "password=***hunter2",
+        "expected": "password=***hunter2"
+      },
+      {
+        "policy": "no_keys",
+        "text": "[token=abc]",
+        "expected": "[token=abc]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "no_keys",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "no_keys",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "no_keys",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/[REDACTED] 200"
+      },
+      {
+        "policy": "no_keys",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=123456 verification_code=999"
+      },
+      {
+        "policy": "no_keys",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=true email_verified: false"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token = 'abc'",
+        "expected": "token = 'abc'"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"abc def\""
+      },
+      {
+        "policy": "no_keys",
+        "text": "token:digest abc",
+        "expected": "token:digest abc"
+      },
+      {
+        "policy": "no_keys",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=Basic Zm9vOmJhcg=="
+      },
+      {
+        "policy": "no_keys",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=abc-def_ghi"
+      },
+      {
+        "policy": "no_keys",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "no_keys",
+        "text": "ação password=çã",
+        "expected": "ação password=çã"
+      },
+      {
+        "policy": "no_keys",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "no_keys",
+        "text": "password=\u001cx",
+        "expected": "password=\u001cx"
+      },
+      {
+        "policy": "only_email",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "only_email",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "only_email",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr=="
+      },
+      {
+        "policy": "only_email",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=bearer abc123"
+      },
+      {
+        "policy": "only_email",
+        "text": "header bearer   tok",
+        "expected": "header bearer   tok"
+      },
+      {
+        "policy": "only_email",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end"
+      },
+      {
+        "policy": "only_email",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail"
+      },
+      {
+        "policy": "only_email",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "only_email",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=hunter2 status_code=200"
+      },
+      {
+        "policy": "only_email",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: hunter2, user: bob"
+      },
+      {
+        "policy": "only_email",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': 'x', 'n': 1}"
+      },
+      {
+        "policy": "only_email",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"abc\", \"ok\": true}"
+      },
+      {
+        "policy": "only_email",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: k1; Set-Cookie: s=1"
+      },
+      {
+        "policy": "only_email",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=abc&grant_type=x"
+      },
+      {
+        "policy": "only_email",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "only_email",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]supersecret"
+      },
+      {
+        "policy": "only_email",
+        "text": "token=***",
+        "expected": "token=***"
+      },
+      {
+        "policy": "only_email",
+        "text": "password=***hunter2",
+        "expected": "password=***hunter2"
+      },
+      {
+        "policy": "only_email",
+        "text": "[token=abc]",
+        "expected": "[token=abc]"
+      },
+      {
+        "policy": "only_email",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "only_email",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "only_email",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short"
+      },
+      {
+        "policy": "only_email",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/abc123 200"
+      },
+      {
+        "policy": "only_email",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=123456 verification_code=999"
+      },
+      {
+        "policy": "only_email",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=true email_verified: false"
+      },
+      {
+        "policy": "only_email",
+        "text": "token = 'abc'",
+        "expected": "token = 'abc'"
+      },
+      {
+        "policy": "only_email",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"abc def\""
+      },
+      {
+        "policy": "only_email",
+        "text": "token:digest abc",
+        "expected": "token:digest abc"
+      },
+      {
+        "policy": "only_email",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=Basic Zm9vOmJhcg=="
+      },
+      {
+        "policy": "only_email",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=abc-def_ghi"
+      },
+      {
+        "policy": "only_email",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "only_email",
+        "text": "ação password=çã",
+        "expected": "ação password=çã"
+      },
+      {
+        "policy": "only_email",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "only_email",
+        "text": "password=\u001cx",
+        "expected": "password=\u001cx"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "plain message",
+        "expected": "plain message"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "user a.b+c@example.com.br logged in",
+        "expected": "user [REDACTED] logged in"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "Authorization: Bearer abc.def-ghi~jkl/mno+pqr==",
+        "expected": "Authorization: [REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "authorization=bearer abc123",
+        "expected": "authorization=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "header bearer   tok",
+        "expected": "header [REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_value-1 end",
+        "expected": "jwt [REDACTED] end"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "alg none eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0. tail",
+        "expected": "alg none [REDACTED] tail"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+        "expected": "xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "password=hunter2 status_code=200",
+        "expected": "password=[REDACTED] status_code=200"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "password: hunter2, user: bob",
+        "expected": "password: [REDACTED], user: bob"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "{'password': 'x', 'n': 1}",
+        "expected": "{'password': '[REDACTED]', 'n': 1}"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "{\"api_key\": \"abc\", \"ok\": true}",
+        "expected": "{\"api_key\": \"[REDACTED]\", \"ok\": true}"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "X-API-Key: k1; Set-Cookie: s=1",
+        "expected": "X-API-Key: [REDACTED]; Set-Cookie: [REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "client_secret=abc&grant_type=x",
+        "expected": "client_secret=[REDACTED]&grant_type=x"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token=[REDACTED]",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token=[REDACTED]supersecret",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token=***",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "password=***hunter2",
+        "expected": "password=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "[token=abc]",
+        "expected": "[token=[REDACTED]]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "code=123 status_code=200 country_code=BR Code=9 pin=4321",
+        "expected": "code=123 status_code=200 country_code=BR Code=9 pin=4321"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "cpf 123.456.789-01 and cpf=12345678901",
+        "expected": "cpf 123.456.789-01 and cpf=12345678901"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "keys sk_live_abcdefgh12 rk_test_12345678 sk_short",
+        "expected": "keys [REDACTED] [REDACTED] sk_short"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "GET /auth/password-reset/abc123 200",
+        "expected": "GET /auth/password-reset/[REDACTED] 200"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "otp 123456 otp=123456 verification_code=999",
+        "expected": "otp 123456 otp=[REDACTED] verification_code=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "emailverified=true email_verified: false",
+        "expected": "emailverified=[REDACTED] email_verified: [REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token = 'abc'",
+        "expected": "token = '[REDACTED]'"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token=\"abc def\"",
+        "expected": "token=\"[REDACTED] def\""
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token:digest abc",
+        "expected": "token:[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "token=Basic Zm9vOmJhcg==",
+        "expected": "token=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "my-token=abc-def_ghi",
+        "expected": "my-token=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "não=1 senha=2 tokén=3",
+        "expected": "não=1 senha=2 tokén=3"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "ação password=çã",
+        "expected": "ação password=[REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "sem igual nem dois pontos a@b.co",
+        "expected": "sem igual nem dois pontos [REDACTED]"
+      },
+      {
+        "policy": "secret_keys",
+        "text": "password=\u001cx",
+        "expected": "password=\u001c[REDACTED]"
+      }
+    ],
+    "keys": [
+      {
+        "policy": "default",
+        "key": "password",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "Password",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "X-API-Key",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "access_token",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "token_type",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "email_verified",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "Set-Cookie",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "status_code",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "code",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "Code",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "pin",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "PIN",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "user",
+        "expected": false
+      },
+      {
+        "policy": "default",
+        "key": "OTP",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "private-key",
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "key": "apikey",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "password",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "Password",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "X-API-Key",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "access_token",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "token_type",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "email_verified",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "Set-Cookie",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "status_code",
+        "expected": false
+      },
+      {
+        "policy": "exact_code",
+        "key": "code",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "Code",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "pin",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "PIN",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "user",
+        "expected": false
+      },
+      {
+        "policy": "exact_code",
+        "key": "OTP",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "private-key",
+        "expected": true
+      },
+      {
+        "policy": "exact_code",
+        "key": "apikey",
+        "expected": true
+      },
+      {
+        "policy": "no_keys",
+        "key": "password",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "Password",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "X-API-Key",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "access_token",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "token_type",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "email_verified",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "Set-Cookie",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "status_code",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "code",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "Code",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "pin",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "PIN",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "user",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "OTP",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "private-key",
+        "expected": false
+      },
+      {
+        "policy": "no_keys",
+        "key": "apikey",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "password",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "Password",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "X-API-Key",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "access_token",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "token_type",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "email_verified",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "Set-Cookie",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "status_code",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "code",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "Code",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "pin",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "PIN",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "user",
+        "expected": false
+      },
+      {
+        "policy": "domain",
+        "key": "OTP",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "private-key",
+        "expected": true
+      },
+      {
+        "policy": "domain",
+        "key": "apikey",
+        "expected": true
+      }
+    ],
+    "values": [
+      {
+        "policy": "default",
+        "value": null,
+        "expected": null
+      },
+      {
+        "policy": "default",
+        "value": true,
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "value": 3,
+        "expected": 3
+      },
+      {
+        "policy": "default",
+        "value": 1.5,
+        "expected": 1.5
+      },
+      {
+        "policy": "default",
+        "value": "mail a@b.com",
+        "expected": "mail [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "value": {
+          "password": "x",
+          "user": {
+            "email": "a@b.com",
+            "id": 1
+          },
+          "list": [
+            "a@b.com",
+            2,
+            null
+          ]
+        },
+        "expected": {
+          "password": "[REDACTED]",
+          "user": {
+            "email": "[REDACTED]",
+            "id": 1
+          },
+          "list": [
+            "[REDACTED]",
+            2,
+            null
+          ]
+        }
+      },
+      {
+        "policy": "default",
+        "value": {
+          "token": {
+            "nested": 1
+          },
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": 3
+              }
+            ]
+          ]
+        },
+        "expected": {
+          "token": "[REDACTED]",
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": "[REDACTED]"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "policy": "default",
+        "value": [
+          {
+            "a": "password=1"
+          },
+          [
+            "tuple",
+            "a@b.com"
+          ]
+        ],
+        "expected": [
+          {
+            "a": "password=[REDACTED]"
+          },
+          [
+            "tuple",
+            "[REDACTED]"
+          ]
+        ]
+      },
+      {
+        "policy": "default",
+        "value": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "a@b.com",
+                          "password": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expected": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": "{'d9': '[REDACTED]', 'password': [REDACTED]}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "policy": "default",
+        "value": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "x"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        "['deep', 1.5, None, True, {'password': '[REDACTED]'}]"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "policy": "default",
+        "value": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" a@b.com",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" [REDACTED]",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": null,
+        "expected": null
+      },
+      {
+        "policy": "stars",
+        "value": true,
+        "expected": true
+      },
+      {
+        "policy": "stars",
+        "value": 3,
+        "expected": 3
+      },
+      {
+        "policy": "stars",
+        "value": 1.5,
+        "expected": 1.5
+      },
+      {
+        "policy": "stars",
+        "value": "mail a@b.com",
+        "expected": "mail ***"
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "password": "x",
+          "user": {
+            "email": "a@b.com",
+            "id": 1
+          },
+          "list": [
+            "a@b.com",
+            2,
+            null
+          ]
+        },
+        "expected": {
+          "password": "***",
+          "user": {
+            "email": "***",
+            "id": 1
+          },
+          "list": [
+            "***",
+            2,
+            null
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "token": {
+            "nested": 1
+          },
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": 3
+              }
+            ]
+          ]
+        },
+        "expected": {
+          "token": "***",
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": "***"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": [
+          {
+            "a": "password=1"
+          },
+          [
+            "tuple",
+            "a@b.com"
+          ]
+        ],
+        "expected": [
+          {
+            "a": "password=***"
+          },
+          [
+            "tuple",
+            "***"
+          ]
+        ]
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "a@b.com",
+                          "password": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expected": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": "{'d9': '***', 'password': ***}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "policy": "stars",
+        "value": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "x"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        "['deep', 1.5, None, True, {'password': '***'}]"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" a@b.com",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" ***",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "in_place": [
+      {
+        "policy": "default",
+        "value": null,
+        "expected": null
+      },
+      {
+        "policy": "default",
+        "value": true,
+        "expected": true
+      },
+      {
+        "policy": "default",
+        "value": 3,
+        "expected": 3
+      },
+      {
+        "policy": "default",
+        "value": 1.5,
+        "expected": 1.5
+      },
+      {
+        "policy": "default",
+        "value": "mail a@b.com",
+        "expected": "mail [REDACTED]"
+      },
+      {
+        "policy": "default",
+        "value": {
+          "password": "x",
+          "user": {
+            "email": "a@b.com",
+            "id": 1
+          },
+          "list": [
+            "a@b.com",
+            2,
+            null
+          ]
+        },
+        "expected": {
+          "password": "[REDACTED]",
+          "user": {
+            "email": "[REDACTED]",
+            "id": 1
+          },
+          "list": [
+            "[REDACTED]",
+            2,
+            null
+          ]
+        }
+      },
+      {
+        "policy": "default",
+        "value": {
+          "token": {
+            "nested": 1
+          },
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": 3
+              }
+            ]
+          ]
+        },
+        "expected": {
+          "token": "[REDACTED]",
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": "[REDACTED]"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "policy": "default",
+        "value": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "a@b.com",
+                          "password": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expected": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "[REDACTED]",
+                          "password": "[REDACTED]"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "policy": "default",
+        "value": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "x"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "[REDACTED]"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "policy": "default",
+        "value": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" a@b.com",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" [REDACTED]",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": null,
+        "expected": null
+      },
+      {
+        "policy": "stars",
+        "value": true,
+        "expected": true
+      },
+      {
+        "policy": "stars",
+        "value": 3,
+        "expected": 3
+      },
+      {
+        "policy": "stars",
+        "value": 1.5,
+        "expected": 1.5
+      },
+      {
+        "policy": "stars",
+        "value": "mail a@b.com",
+        "expected": "mail ***"
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "password": "x",
+          "user": {
+            "email": "a@b.com",
+            "id": 1
+          },
+          "list": [
+            "a@b.com",
+            2,
+            null
+          ]
+        },
+        "expected": {
+          "password": "***",
+          "user": {
+            "email": "***",
+            "id": 1
+          },
+          "list": [
+            "***",
+            2,
+            null
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "token": {
+            "nested": 1
+          },
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": 3
+              }
+            ]
+          ]
+        },
+        "expected": {
+          "token": "***",
+          "ok": [
+            1,
+            [
+              2,
+              {
+                "secret": "***"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "a@b.com",
+                          "password": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expected": {
+          "d1": {
+            "d2": {
+              "d3": {
+                "d4": {
+                  "d5": {
+                    "d6": {
+                      "d7": {
+                        "d8": {
+                          "d9": "***",
+                          "password": "***"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "policy": "stars",
+        "value": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "x"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          "deep",
+                          1.5,
+                          null,
+                          true,
+                          {
+                            "password": "***"
+                          }
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "policy": "stars",
+        "value": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" a@b.com",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "l1": [
+            {
+              "l2": [
+                {
+                  "l3": [
+                    {
+                      "l4": {
+                        "x": "it's \"q\" ***",
+                        "f": 1e-05,
+                        "g": 1e+16
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "filter": [
+      {
+        "message": "login a@b.com",
+        "extra": {
+          "user_email": "a@b.com",
+          "count": 2
+        },
+        "expected_message": "login [REDACTED]",
+        "expected_extra": {
+          "user_email": "[REDACTED]",
+          "count": 2
+        }
+      },
+      {
+        "message": "token=abc ok",
+        "extra": {
+          "headers": {
+            "Authorization": "Bearer x",
+            "accept": "*/*"
+          }
+        },
+        "expected_message": "token=[REDACTED] ok",
+        "expected_extra": {
+          "headers": {
+            "Authorization": "[REDACTED]",
+            "accept": "*/*"
+          }
+        }
+      },
+      {
+        "message": "plain",
+        "extra": {
+          "note": "password=1",
+          "items": [
+            "a@b.com",
+            1.5,
+            null
+          ]
+        },
+        "expected_message": "plain",
+        "expected_extra": {
+          "note": "password=[REDACTED]",
+          "items": [
+            "[REDACTED]",
+            1.5,
+            null
+          ]
+        }
+      },
+      {
+        "message": "jwt eyJa.eyJb.c",
+        "extra": {
+          "request_id": "req-1",
+          "secret_sauce": 1
+        },
+        "expected_message": "jwt [REDACTED]",
+        "expected_extra": {
+          "request_id": "req-1",
+          "secret_sauce": "[REDACTED]"
+        }
+      }
+    ]
+  },
+  "formatter": {
+    "timestamps": [
+      {
+        "created": 1700000000.0,
+        "expected": "2023-11-14T22:13:20Z"
+      },
+      {
+        "created": 1700000000.5,
+        "expected": "2023-11-14T22:13:20.500000Z"
+      },
+      {
+        "created": 1700000000.25,
+        "expected": "2023-11-14T22:13:20.250000Z"
+      },
+      {
+        "created": 0.0,
+        "expected": "1970-01-01T00:00:00Z"
+      },
+      {
+        "created": 1700000000.000001,
+        "expected": "2023-11-14T22:13:20.000001Z"
+      }
+    ],
+    "lines": [
+      {
+        "name": "svc.orders",
+        "level": 20,
+        "msg": "hello",
+        "levelname": "INFO",
+        "extra": [],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"INFO\", \"logger\": \"svc.orders\", \"message\": \"hello\"}"
+      },
+      {
+        "name": "svc.orders",
+        "level": 30,
+        "msg": "warn",
+        "levelname": "WARNING",
+        "extra": [
+          [
+            "order_id",
+            7
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"WARNING\", \"logger\": \"svc.orders\", \"message\": \"warn\", \"order_id\": 7}"
+      },
+      {
+        "name": "root",
+        "level": 40,
+        "msg": "x",
+        "levelname": "ERROR",
+        "extra": [
+          [
+            "price",
+            1e-05
+          ],
+          [
+            "big",
+            1e+16
+          ],
+          [
+            "f",
+            2.0
+          ],
+          [
+            "g",
+            0.1
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"ERROR\", \"logger\": \"root\", \"message\": \"x\", \"price\": 1e-05, \"big\": 1e+16, \"f\": 2.0, \"g\": 0.1}"
+      },
+      {
+        "name": "a",
+        "level": 10,
+        "msg": "ação ✓",
+        "levelname": "DEBUG",
+        "extra": [
+          [
+            "text",
+            "tab\tnl\nq\"bs\\ctl\u0001 "
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"DEBUG\", \"logger\": \"a\", \"message\": \"ação ✓\", \"text\": \"tab\\tnl\\nq\\\"bs\\\\ctl\\u0001 \"}"
+      },
+      {
+        "name": "a",
+        "level": 50,
+        "msg": "c",
+        "levelname": "CRITICAL",
+        "extra": [
+          [
+            "nested",
+            {
+              "k": [
+                1,
+                null,
+                true,
+                "s"
+              ]
+            }
+          ],
+          [
+            "_private",
+            1
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"CRITICAL\", \"logger\": \"a\", \"message\": \"c\", \"nested\": {\"k\": [1, null, true, \"s\"]}}"
+      },
+      {
+        "name": "a",
+        "level": 20,
+        "msg": "r",
+        "request_id": "req-1",
+        "levelname": "INFO",
+        "extra": [
+          [
+            "user",
+            "u"
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"INFO\", \"logger\": \"a\", \"message\": \"r\", \"request_id\": \"req-1\", \"user\": \"u\"}"
+      },
+      {
+        "name": "a",
+        "level": 20,
+        "msg": "r",
+        "request_id": "req-1",
+        "levelname": "INFO",
+        "extra": [
+          [
+            "user",
+            "u"
+          ],
+          [
+            "request_id",
+            "extra-id"
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"INFO\", \"logger\": \"a\", \"message\": \"r\", \"request_id\": \"extra-id\", \"user\": \"u\"}"
+      },
+      {
+        "name": "a",
+        "level": 20,
+        "msg": "r",
+        "levelname": "INFO",
+        "extra": [
+          [
+            "user",
+            "u"
+          ],
+          [
+            "request_id",
+            "extra-id"
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"INFO\", \"logger\": \"a\", \"message\": \"r\", \"user\": \"u\", \"request_id\": \"extra-id\"}"
+      },
+      {
+        "name": "a",
+        "level": 20,
+        "msg": "o",
+        "levelname": "INFO",
+        "extra": [
+          [
+            "logger",
+            "override"
+          ],
+          [
+            "level",
+            "custom"
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"custom\", \"logger\": \"override\", \"message\": \"o\"}"
+      },
+      {
+        "name": "a",
+        "level": 20,
+        "msg": "neg",
+        "levelname": "INFO",
+        "extra": [
+          [
+            "n",
+            -5
+          ],
+          [
+            "z",
+            0
+          ],
+          [
+            "big_int",
+            12345678901234567890
+          ]
+        ],
+        "expected": "{\"timestamp\": \"2023-11-14T22:13:20.500000Z\", \"level\": \"INFO\", \"logger\": \"a\", \"message\": \"neg\", \"n\": -5, \"z\": 0, \"big_int\": 12345678901234567890}"
+      }
+    ]
+  },
+  "rotation": [
+    {
+      "max_bytes": 400,
+      "backup_count": 2,
+      "messages": [
+        "line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "files": {
+        "500.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "critical.log": [],
+        "debug.log": [],
+        "error.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "info.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "info.log.1": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "info.log.2": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "warning.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"rotation.probe\", \"message\": \"careful\"}"
+        ]
+      }
+    },
+    {
+      "max_bytes": 50,
+      "backup_count": 1,
+      "messages": [
+        "line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "files": {
+        "500.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "critical.log": [],
+        "debug.log": [],
+        "error.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "info.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "info.log.1": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "warning.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"rotation.probe\", \"message\": \"careful\"}"
+        ]
+      }
+    },
+    {
+      "max_bytes": 50,
+      "backup_count": 0,
+      "messages": [
+        "line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "files": {
+        "500.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "critical.log": [],
+        "debug.log": [],
+        "error.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "info.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "warning.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"rotation.probe\", \"message\": \"careful\"}"
+        ]
+      }
+    },
+    {
+      "max_bytes": 0,
+      "backup_count": 2,
+      "messages": [
+        "line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "files": {
+        "500.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "critical.log": [],
+        "debug.log": [],
+        "error.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"rotation.probe\", \"message\": \"boom\", \"http_500\": true}"
+        ],
+        "info.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"rotation.probe\", \"message\": \"line 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+        ],
+        "warning.log": [
+          "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"rotation.probe\", \"message\": \"careful\"}"
+        ]
+      }
+    }
+  ],
+  "client_ip": {
+    "parse": [
+      {
+        "value": "1.2.3.4",
+        "expected": "1.2.3.4"
+      },
+      {
+        "value": " 1.2.3.4 ",
+        "expected": "1.2.3.4"
+      },
+      {
+        "value": "\t10.0.0.1\n",
+        "expected": "10.0.0.1"
+      },
+      {
+        "value": "2001:0db8::1",
+        "expected": "2001:db8::1"
+      },
+      {
+        "value": "2001:DB8:0:0:0:0:0:1",
+        "expected": "2001:db8::1"
+      },
+      {
+        "value": "::ffff:1.2.3.4",
+        "expected": "::ffff:1.2.3.4"
+      },
+      {
+        "value": "::ffff:0102:0304",
+        "expected": "::ffff:1.2.3.4"
+      },
+      {
+        "value": "::1.2.3.4",
+        "expected": "::102:304"
+      },
+      {
+        "value": "fe80::1%eth0",
+        "expected": "fe80::1%eth0"
+      },
+      {
+        "value": "fe80::1%",
+        "expected": null
+      },
+      {
+        "value": "fe80::1%a%b",
+        "expected": null
+      },
+      {
+        "value": "1.2.3.4%eth0",
+        "expected": null
+      },
+      {
+        "value": "01.2.3.4",
+        "expected": null
+      },
+      {
+        "value": "1.2.3.4:80",
+        "expected": null
+      },
+      {
+        "value": "[::1]",
+        "expected": null
+      },
+      {
+        "value": "1.2.3.4, 5.6.7.8",
+        "expected": null
+      },
+      {
+        "value": "localhost",
+        "expected": null
+      },
+      {
+        "value": "",
+        "expected": null
+      },
+      {
+        "value": "256.1.1.1",
+        "expected": null
+      },
+      {
+        "value": "::",
+        "expected": "::"
+      },
+      {
+        "value": "0.0.0.0",
+        "expected": "0.0.0.0"
+      }
+    ],
+    "scope": [
+      {
+        "headers": [],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": null,
+        "expected": "10.1.1.1"
+      },
+      {
+        "headers": [
+          [
+            "x-real-ip",
+            "9.9.9.9"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": null,
+        "expected": "10.1.1.1"
+      },
+      {
+        "headers": [
+          [
+            "X-Real-IP",
+            "9.9.9.9"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": "x-real-ip",
+        "expected": "9.9.9.9"
+      },
+      {
+        "headers": [
+          [
+            "x-real-ip",
+            "nope"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": "X-Real-IP",
+        "expected": "10.1.1.1"
+      },
+      {
+        "headers": [
+          [
+            "x-real-ip",
+            ""
+          ],
+          [
+            "x-real-ip",
+            "8.8.8.8"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": "x-real-ip",
+        "expected": "8.8.8.8"
+      },
+      {
+        "headers": [
+          [
+            "x-real-ip",
+            "bad"
+          ],
+          [
+            "x-real-ip",
+            "8.8.8.8"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": "x-real-ip",
+        "expected": "10.1.1.1"
+      },
+      {
+        "headers": [
+          [
+            "x-real-ip",
+            "2001:0db8::1"
+          ]
+        ],
+        "client": null,
+        "trusted": "x-real-ip",
+        "expected": "2001:db8::1"
+      },
+      {
+        "headers": [],
+        "client": null,
+        "trusted": "x-real-ip",
+        "expected": "unknown"
+      },
+      {
+        "headers": [
+          [
+            "x-forwarded-for",
+            "1.1.1.1, 2.2.2.2"
+          ]
+        ],
+        "client": null,
+        "trusted": "x-forwarded-for",
+        "expected": "unknown"
+      },
+      {
+        "headers": [
+          [
+            "cf-connecting-ip",
+            "é"
+          ]
+        ],
+        "client": [
+          "10.1.1.1",
+          1
+        ],
+        "trusted": "cf-connecting-ip",
+        "expected": "10.1.1.1"
+      }
+    ]
+  },
+  "access_log": [
+    {
+      "app": "inner",
+      "path": "/items/1?token=abc&q=1",
+      "headers": {
+        "X-Request-ID": "req-1"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/1 200 <duration>ms\", \"request_id\": \"req-1\", \"http_method\": \"GET\", \"http_path\": \"/items/1\", \"http_query\": \"token=[REDACTED]&q=1\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "inner",
+      "path": "/items/a%20b%2Fc",
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/a b/c 200 <duration>ms\", \"request_id\": \"<uuid4>\", \"http_method\": \"GET\", \"http_path\": \"/items/a b/c\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "inner",
+      "path": "/auth/password-reset/abc123?signature=s1&expires=9",
+      "status": 404,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /auth/password-reset/[REDACTED] 404 <duration>ms\", \"request_id\": \"<uuid4>\", \"http_method\": \"GET\", \"http_path\": \"/auth/password-reset/[REDACTED]\", \"http_query\": \"signature=[REDACTED]&expires=9\", \"http_status\": 404, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "inner",
+      "path": "/missing",
+      "status": 404,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /missing 404 <duration>ms\", \"request_id\": \"<uuid4>\", \"http_method\": \"GET\", \"http_path\": \"/missing\", \"http_query\": \"\", \"http_status\": 404, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "inner",
+      "path": "/unavailable",
+      "headers": {
+        "X-Request-ID": "req-2"
+      },
+      "status": 503,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"tempest.access\", \"message\": \"GET /unavailable 503 <duration>ms\", \"request_id\": \"req-2\", \"http_method\": \"GET\", \"http_path\": \"/unavailable\", \"http_query\": \"\", \"http_status\": 503, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "inner",
+      "path": "/items/%C3%A7%FF",
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/ç� 200 <duration>ms\", \"request_id\": \"<uuid4>\", \"http_method\": \"GET\", \"http_path\": \"/items/ç�\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "outer",
+      "path": "/items/1?q=x",
+      "headers": {
+        "X-Request-ID": "req-3"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/1 200 <duration>ms\", \"http_method\": \"GET\", \"http_path\": \"/items/1\", \"http_query\": \"q=x\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\", \"request_id\": \"req-3\"}"
+      ]
+    },
+    {
+      "app": "outer",
+      "path": "/unavailable",
+      "headers": {
+        "X-Request-ID": "req-4"
+      },
+      "status": 503,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"tempest.access\", \"message\": \"GET /unavailable 503 <duration>ms\", \"http_method\": \"GET\", \"http_path\": \"/unavailable\", \"http_query\": \"\", \"http_status\": 503, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\", \"request_id\": \"req-4\"}"
+      ]
+    },
+    {
+      "app": "custom",
+      "path": "/health",
+      "status": 200,
+      "lines": []
+    },
+    {
+      "app": "custom",
+      "path": "/health/deep",
+      "headers": {
+        "X-Request-ID": "req-5"
+      },
+      "status": 404,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"custom.access\", \"message\": \"GET /health/deep 404 <duration>ms\", \"request_id\": \"req-5\", \"http_method\": \"GET\", \"http_path\": \"/health/deep\", \"http_query\": \"\", \"http_status\": 404, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "custom",
+      "path": "/api/sse/stream",
+      "status": 200,
+      "lines": []
+    },
+    {
+      "app": "custom",
+      "path": "/api/sse-legacy",
+      "status": 404,
+      "lines": []
+    },
+    {
+      "app": "custom",
+      "path": "/items/1",
+      "headers": {
+        "X-Request-ID": "req-6",
+        "X-Real-IP": "2001:0db8::1"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"custom.access\", \"message\": \"GET /items/1 200 <duration>ms\", \"request_id\": \"req-6\", \"http_method\": \"GET\", \"http_path\": \"/items/1\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"2001:db8::1\"}"
+      ]
+    },
+    {
+      "app": "custom",
+      "path": "/items/1",
+      "headers": {
+        "X-Request-ID": "req-7",
+        "X-Real-IP": "spoofed"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"custom.access\", \"message\": \"GET /items/1 200 <duration>ms\", \"request_id\": \"req-7\", \"http_method\": \"GET\", \"http_path\": \"/items/1\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "custom",
+      "path": "/unavailable",
+      "headers": {
+        "X-Request-ID": "req-8"
+      },
+      "status": 503,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"custom.access\", \"message\": \"GET /unavailable 503 <duration>ms\", \"request_id\": \"req-8\", \"http_method\": \"GET\", \"http_path\": \"/unavailable\", \"http_query\": \"\", \"http_status\": 503, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "no_capability",
+      "path": "/auth/activate/abc?token=t",
+      "headers": {
+        "X-Request-ID": "req-9"
+      },
+      "status": 404,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /auth/activate/abc 404 <duration>ms\", \"request_id\": \"req-9\", \"http_method\": \"GET\", \"http_path\": \"/auth/activate/abc\", \"http_query\": \"token=t\", \"http_status\": 404, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "redact_digits",
+      "path": "/items/123?card=4111&token=99",
+      "headers": {
+        "X-Request-ID": "req-10"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/### 200 <duration>ms\", \"request_id\": \"req-10\", \"http_method\": \"GET\", \"http_path\": \"/items/###\", \"http_query\": \"card=####&token=[REDACTED]\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\"}"
+      ]
+    },
+    {
+      "app": "correlation",
+      "path": "/items/1",
+      "headers": {
+        "X-Correlation-ID": "corr-1"
+      },
+      "status": 200,
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /items/1 200 <duration>ms\", \"http_method\": \"GET\", \"http_path\": \"/items/1\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"203.0.113.9\", \"request_id\": \"corr-1\"}"
+      ]
+    }
+  ]
+}

@@ -8,7 +8,9 @@
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
 //! features, the HTTP layer under `tempest_rust_sdk::api`, behind the
 //! `api` feature, and the OpenAPI documentation under
-//! `tempest_rust_sdk::openapi`, behind the `openapi` feature.
+//! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
+//! layer (logging, redaction, request id) is always compiled, like the
+//! Python `core` package.
 
 extern crate self as tempest_rust_sdk;
 
@@ -16,6 +18,7 @@ extern crate self as tempest_rust_sdk;
 pub mod api;
 #[cfg(feature = "db")]
 pub mod controllers;
+pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
 pub mod exceptions;
@@ -28,6 +31,7 @@ pub mod services;
 #[cfg(feature = "testing")]
 pub mod testing;
 
+pub use crate::core::*;
 pub use exceptions::*;
 pub use schemas::*;
 
@@ -73,6 +77,12 @@ mod docs_examples {
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
+
+    #[doc = include_str!("../../../docs/core.md")]
+    struct CorePtBr;
+
+    #[doc = include_str!("../../../docs/core.en.md")]
+    struct CoreEnUs;
 
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/api.md")]

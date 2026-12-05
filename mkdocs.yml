@@ -71,6 +71,7 @@ plugins:
           site_name: tempest-rust-sdk
           nav_translations:
             Início: Home
+            "Core: logging e redação": "Core: logging and redaction"
             Exceções: Exceptions
             Schemas: Schemas
             Banco de dados: Database
@@ -79,6 +80,7 @@ plugins:
 
 nav:
   - Início: index.md
+  - "Core: logging e redação": core.md
   - Exceções: exceptions.md
   - Schemas: schemas.md
   - Banco de dados: db.md

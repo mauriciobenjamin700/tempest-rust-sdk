@@ -195,6 +195,14 @@ Rust e mostra o do Python.
 | catálogo no `@raises` | `raises(..., catalog=, locale=)`. | `Raises<...>` é um tipo e não leva valor: exemplo traduzido sai de `error_responses` com `ErrorResponsesOptions`. |
 | `/docs` | Swagger UI do FastAPI. | O mesmo HTML, byte a byte (`docs_router`). Sem `utoipa-scalar`: ele era só um template de HTML, e a paridade pede o Swagger. |
 | `seq` | `template.format(n=...)`: `{{` vira `{`, outro campo levanta `KeyError`. | Troca só `{n}`; o resto do texto fica como está. |
+| `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor`. | Literal (`NoExpand`). |
+| níveis de log | `CRITICAL`; não existe `TRACE`. | `WARN` do `tracing` sai `"WARNING"`; `TRACE` sai `"TRACE"`; `LogLevel::Critical` só num `LogRecord` montado à mão. |
+| `set_request_id` / `clear_request_id` | `ContextVar` com token. | `with_request_id(id, futuro)`: task-local do tokio só existe em escopo, e `tokio::spawn` não herda. |
+| `error` do `AccessLogMiddleware` | Nome da classe da exceção (`RuntimeError`). | `"panic"` num pânico; o nome do tipo de `S::Error` num `Err`. O teste fixa o pânico. |
+| `logger_name` do `AccessLogMiddleware` | Nome do logger, que o `logging` roteia e filtra. | Valor da chave `logger`; o target do `tracing` é estático (`tempest.access`), e o `configure_logging` filtra por ele. |
+| `\w`, `\s`, `\b` nos padrões de redação | Os do `re`. | Os padrões do SDK escrevem as classes do Python por extenso (`[\p{L}\p{N}_]`, `\s` + `\x1c-\x1f`, `\b` como *lookbehind*). Padrão do usuário compila no `fancy-regex`. |
+| padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste e o texto inteiro vira o `replacement` (falha fechada). |
+| WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
