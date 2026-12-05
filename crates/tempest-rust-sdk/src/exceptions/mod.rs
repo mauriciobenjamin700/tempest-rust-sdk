@@ -42,6 +42,7 @@ mod base;
 mod http;
 mod i18n;
 mod jwt;
+mod signed_url;
 mod too_many_requests;
 mod validation;
 
@@ -55,6 +56,7 @@ pub use i18n::{
     default_message_catalog, parse_accept_language,
 };
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
+pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;
 pub use validation::{

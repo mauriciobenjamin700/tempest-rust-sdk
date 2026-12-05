@@ -24,7 +24,7 @@ error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
 `typ`/`amr` token vocabulary behind the `auth` feature, plus the
 `BearerToken`/`MfaToken` extractors with `api` + `auth`,
-`BodySizeLimitMiddleware`, `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
+`BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,

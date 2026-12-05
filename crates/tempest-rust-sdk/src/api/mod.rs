@@ -1,5 +1,6 @@
 //! The HTTP layer: error envelopes, request id, access log, client IP, CORS, body size,
-//! health routes and the server, behind the `api` feature.
+//! idempotency, signed URLs, cookies, health routes and the server, behind the `api`
+//! feature.
 //!
 //! The usual stack, innermost first:
 //!
@@ -18,14 +19,17 @@
 mod access_log;
 mod body_size;
 mod client_ip;
+mod cookies;
 mod cors;
 mod exempt;
 mod extract;
 mod handlers;
 mod health;
+mod idempotency;
 mod locale;
 mod request_id;
 mod server;
+mod signed_url;
 
 pub use access_log::{
     AccessLogMiddleware, AccessLogOptions, AccessLogService, DEFAULT_ACCESS_LOGGER, Redactor,
@@ -34,6 +38,9 @@ pub use body_size::{
     BodySizeLimitMiddleware, BodySizeLimitService, REQUEST_BODY_TOO_LARGE_MESSAGE,
 };
 pub use client_ip::{IPV4_MAPPED_PREFIX, get_client_ip_from_scope, parse_client_ip};
+pub use cookies::{
+    ClearCookieOptions, CookieError, SameSite, SetCookieOptions, clear_cookie, set_cookie,
+};
 pub use cors::{
     ALL_METHODS, CorsLayer, CorsOptions, CorsService, InvalidOriginRegex, SAFELISTED_HEADERS,
 };
@@ -45,9 +52,18 @@ pub use handlers::{
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
 };
+pub use idempotency::{
+    CachedResponse, DEFAULT_CREDENTIAL_HEADERS, IDEMPOTENCY_HEADER, IdempotencyConfigError,
+    IdempotencyMiddleware, IdempotencyOptions, IdempotencyService, IdempotencyStore,
+    MemoryIdempotencyStore, PrincipalResolver, StoreFuture, UNBUFFERED_MEDIA_TYPES,
+};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
     get_request_id, is_valid_request_id,
 };
 pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};
+pub use signed_url::{
+    SIGNED_URL_EXPIRES_PARAM, SIGNED_URL_SIGNATURE_PARAM, SignedPath, SignedPathAuth,
+    SignedUrlError, VerifyPathError, sign_path, sign_path_at, verify_path, verify_path_at,
+};

@@ -114,6 +114,8 @@ módulo for portado:
 | `OIDCProvider` | `OidcProvider` |
 | `CSRFMiddleware` | `CsrfMiddleware` |
 | `JWTUtils` | `JwtUtils` |
+| `InvalidSignedURLException` | `InvalidSignedUrlException` |
+| `ExpiredSignedURLException` | `ExpiredSignedUrlException` |
 
 ## Fábrica de dependência → extractor (D3, D15)
 
@@ -122,4 +124,5 @@ módulo for portado:
 | `Depends(make_bearer_token_dependency(jwt, **kw))` | `BearerToken` + `Extension(BearerTokenAuth::new(jwt, BearerTokenOptions { .. }))` |
 | `make_bearer_token_dependency(..., soft=True)` | `Option<BearerToken>` |
 | `Depends(make_mfa_required_dependency(jwt, **kw))` | `MfaToken` + `Extension(MfaRequiredAuth::new(jwt, MfaRequiredOptions { .. }))` |
+| `Depends(make_signed_path_dependency(secret=, purpose=))` | `SignedPath` + `Extension(SignedPathAuth::new(secret, purpose)?)` |
 | `token_type_allowed(p, a, strict=, legacy_claims=)` | `token_type_allowed(p, a, TokenTypeOptions { strict, legacy_claims })` |

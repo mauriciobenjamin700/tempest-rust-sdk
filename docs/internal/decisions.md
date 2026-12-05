@@ -213,6 +213,9 @@ Rust e mostra o do Python.
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
 | `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
 | JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
+| `IdempotencyMiddleware` e header repetido | A resposta (a primeira e a repetida) é remontada de um `dict`: só o último valor de cada nome fica. Login com dois `Set-Cookie` entrega um. | Headers repetidos ficam, em ordem; `Set-Cookie` segue fora da repetição. `tests/idempotency_contract.rs` fixa os dois. |
+| `IdempotencyMiddleware`: corpo sem fim | Sem `Content-Length` ou mídia de stream. | Sem `Content-Length` **e** sem `size_hint` exato (o axum não põe `Content-Length` na resposta), ou mídia de stream. |
+| `set_cookie` com controle em `path`/`domain` | Escreve o header; o servidor recusa depois. | `CookieError::InvalidHeaderValue`, nada escrito. |
 | `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
@@ -378,3 +381,20 @@ mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
   leitura sem repetir a regra.
 - Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
   status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.
+
+## D17 — Idempotência: store como trait de objeto, layer com a configuração (2026-12-05)
+
+**Decisão:** `IdempotencyStore` é um trait *dyn-compatible* (`get`/`set`
+devolvem `StoreFuture`, um `Pin<Box<dyn Future>>`), e o
+`IdempotencyMiddleware::new(Arc<dyn IdempotencyStore>, IdempotencyOptions)`
+segue o `store=` do Python. O `MemoryIdempotencyStore` mede o TTL no relógio
+do tokio (`tokio::time::Instant`), então o teste pausa e avança o tempo sem
+API de relógio. Os erros do store são `AppError`. `SignedPath` segue a D15:
+extractor + `Extension(SignedPathAuth)`.
+
+**Por quê:** genérico sobre o store (`IdempotencyMiddleware<S>`) vazaria o
+tipo para cada `Router`; o custo do `Box` é uma alocação por requisição com
+chave, ao lado de um hash SHA-256 do corpo. A feature `api` passa a ligar
+`hmac` e `sha2`, já no lockfile pelo `auth`, porque URL assinada e
+idempotência são base no Python (stdlib).
+

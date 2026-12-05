@@ -1,0 +1,2104 @@
+{
+  "scenarios": [
+    {
+      "name": "no key passes through",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "same key and body replays",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "a"
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "a"
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"a\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"a\",\"query\":\"\"}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "query and body are part of the request",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items?page=1&q=a%20b",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "{\"x\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/items?page=1&q=a%20b",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "{\"x\":1}"
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"{\\\"x\\\":1}\",\"query\":\"page=1&q=a%20b\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"{\\\"x\\\":1}\",\"query\":\"page=1&q=a%20b\"}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "another body is a reused key",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "a"
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "b"
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "a"
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"a\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 422,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"detail\":\"Idempotency-Key was already used for a different request\",\"code\":\"IDEMPOTENCY_KEY_REUSED\",\"details\":{}}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"a\",\"query\":\"\"}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "another query is a reused key",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items?page=1",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items?page=2",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"page=1\"}",
+          "calls": 1
+        },
+        {
+          "status": 422,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"detail\":\"Idempotency-Key was already used for a different request\",\"code\":\"IDEMPOTENCY_KEY_REUSED\",\"details\":{}}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "another path is another entry",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items/other",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items/other",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "another method is another entry",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "PUT",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "PUT",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "patch and delete are cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "p"
+        },
+        {
+          "method": "PATCH",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "p"
+        },
+        {
+          "method": "DELETE",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "DELETE",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"p\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"p\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "reads are not cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "an empty key passes through",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": ""
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": ""
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "another key is another entry",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k2"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "anonymous requests are not cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "anonymous requests share a scope when allowed",
+      "options": {
+        "allow_anonymous": true
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "callers do not share keys",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-b",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "a cookie is a credential",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Cookie": "session=a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Cookie": "session=b",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Cookie": "session=a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "x-token and x-api-key are credentials",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-Token": "t",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-API-Key": "t",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-Token": "t",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "every credential header is in the scope",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Cookie": "session=a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Cookie": "session=b",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        }
+      ]
+    },
+    {
+      "name": "custom credential headers replace the defaults",
+      "options": {
+        "credential_headers": [
+          " X-Tenant-Key ",
+          "x-tenant-key",
+          ""
+        ]
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-Tenant-Key": "t1",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-Tenant-Key": "t1",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-Tenant-Key": "t2",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "4"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":4,\"body\":\"\",\"query\":\"\"}",
+          "calls": 4
+        }
+      ]
+    },
+    {
+      "name": "a principal resolver scopes the key",
+      "options": {
+        "principal_resolver": "x-user"
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-User": "u1",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-User": "u1",
+            "Authorization": "Bearer other",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "X-User": "u2",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "4"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":4,\"body\":\"\",\"query\":\"\"}",
+          "calls": 4
+        }
+      ]
+    },
+    {
+      "name": "server errors are not cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/error",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/error",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 500,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        },
+        {
+          "status": 500,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2}",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "server errors are cached when asked",
+      "options": {
+        "cache_server_errors": true
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/error",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/error",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 500,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        },
+        {
+          "status": 500,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "client errors are cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/bad",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/bad",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 400,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        },
+        {
+          "status": 400,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "set-cookie is not replayed",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/cookie",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/cookie",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "set-cookie",
+              "session=abc; Path=/; SameSite=lax"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "duplicate headers",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/dup",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/dup",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "set-cookie",
+              "refresh=r; Path=/; SameSite=lax"
+            ],
+            [
+              "link",
+              "</b>; rel=b"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "link",
+              "</b>; rel=b"
+            ]
+          ],
+          "body": "{\"call\":1}",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "name": "a streamed body is not cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/stream",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/stream",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ]
+          ],
+          "body": "call 1",
+          "calls": 1
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ]
+          ],
+          "body": "call 2",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "an event stream is not cached",
+      "options": {},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/sse",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/sse",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "text/event-stream; charset=utf-8"
+            ]
+          ],
+          "body": "data: 1\n\n",
+          "calls": 1
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "text/event-stream; charset=utf-8"
+            ]
+          ],
+          "body": "data: 2\n\n",
+          "calls": 2
+        }
+      ]
+    },
+    {
+      "name": "a custom header name",
+      "options": {
+        "header_name": "X-Request-Key"
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "X-Request-Key": "r1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "X-Request-Key": "r1"
+          },
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "X-Request-Key": "r1"
+          },
+          "body": "changed"
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "3"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":3,\"body\":\"\",\"query\":\"\"}",
+          "calls": 3
+        },
+        {
+          "status": 422,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"detail\":\"X-Request-Key was already used for a different request\",\"code\":\"IDEMPOTENCY_KEY_REUSED\",\"details\":{}}",
+          "calls": 3
+        }
+      ]
+    },
+    {
+      "name": "entries expire after the ttl",
+      "options": {
+        "ttl_seconds": 10
+      },
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "",
+          "advance": 0
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "",
+          "advance": 10
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "",
+          "advance": 1
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Authorization": "Bearer token-a",
+            "Idempotency-Key": "k1"
+          },
+          "body": "",
+          "advance": 5
+        }
+      ],
+      "outcomes": [
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "1"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":1,\"body\":\"\",\"query\":\"\"}",
+          "calls": 1
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        },
+        {
+          "status": 201,
+          "headers": [
+            [
+              "x-call",
+              "2"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"call\":2,\"body\":\"\",\"query\":\"\"}",
+          "calls": 2
+        }
+      ]
+    }
+  ],
+  "concurrent": [
+    {
+      "same_key": true,
+      "statuses": [
+        201,
+        201
+      ],
+      "bodies": [
+        "{\"call\":1}",
+        "{\"call\":1}"
+      ],
+      "calls": 1
+    },
+    {
+      "same_key": false,
+      "statuses": [
+        201,
+        201
+      ],
+      "bodies": [
+        "{\"call\":1}",
+        "{\"call\":2}"
+      ],
+      "calls": 2
+    }
+  ],
+  "config_errors": [
+    {
+      "credential_headers": [],
+      "error": "credential_headers must name at least one header"
+    },
+    {
+      "credential_headers": [
+        "",
+        "  "
+      ],
+      "error": "credential_headers must name at least one header"
+    }
+  ]
+}

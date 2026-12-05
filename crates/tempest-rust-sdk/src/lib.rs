@@ -121,6 +121,14 @@ mod docs_examples {
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.en.md")]
     struct AuthEnUs;
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.md")]
+    struct IdempotencyPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.en.md")]
+    struct IdempotencyEnUs;
+
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]
     struct SettingsPtBr;
