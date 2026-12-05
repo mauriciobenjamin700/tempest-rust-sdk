@@ -394,6 +394,167 @@ let app: Router = Router::new()
 `CorsLayer`'s engine (`fancy-regex`, with look-around as `re`): the pattern the
 layer accepts is the pattern the guard judges.
 
+## CSRF
+
+`CsrfMiddleware` is Python's `CSRFMiddleware`: the double-submit cookie
+defense. A third-party site can make the browser send a `POST` with the
+session cookie, but it cannot **read** the cookie. So the server hands out a
+token in a cookie, the frontend echoes the same value in a header, and the
+middleware refuses the `POST`, `PUT`, `PATCH` or `DELETE` where the two are
+missing or differ. Nothing is stored on the server.
+
+First, the route that renders the page with the forms takes the token with
+the `CsrfToken` extractor, Python's `Depends(make_csrf_token_dependency())`:
+
+```rust
+use axum::{Router, routing::{get, post}};
+use tempest_rust_sdk::api::{CsrfMiddleware, CsrfToken};
+
+async fn login_page(csrf: CsrfToken) -> (CsrfToken, String) {
+    let page: String = format!("<input type=hidden name=csrf value={}>", csrf.token());
+    (csrf, page)
+}
+
+let app: Router = Router::new()
+    .route("/login", get(login_page))
+    .route("/admin/users", post(|| async { "created" }))
+    .route("/api/items", post(|| async { "created" }))
+    .layer(CsrfMiddleware::new().exclude_prefixes(["/api/"]));
+```
+
+- Without the cookie, `CsrfToken` mints a new token (32 bytes from the
+  operating system, 43 URL-safe characters) and, **returned in the response
+  tuple**, writes the `Set-Cookie`:
+  `csrf_token=<token>; Path=/; SameSite=lax; Secure`. With the cookie, it
+  returns its value and writes nothing.
+- The options (`cookie_name`, `secure`, `samesite`, `max_age`) live in
+  `CsrfTokenOptions`, in an `Extension` on the router; without it the
+  defaults apply.
+- The cookie is not `HttpOnly`: the frontend has to read the value to send
+  it in the `X-CSRF-Token` header. Put nothing else in that cookie.
+- Missing cookie or header (or an empty one): `403` with
+  `{"detail":"CSRF token missing.","code":"CSRF_VALIDATION_FAILED","details":{}}`.
+  Different values: `CSRF token mismatch.`. The comparison runs in constant
+  time.
+- `GET`, `HEAD`, `OPTIONS` and any other method pass straight through.
+- The cookie is read as Starlette reads it (every `Cookie` header, the last
+  pair wins, a quoted value is unquoted); the header, by its first value.
+  `exclude_prefixes` compares by text prefix on the decoded path:
+  `/webhooks` covers `/webhooks-legacy`.
+
+!!! tip "Bearer needs no CSRF"
+    The browser never attaches `Authorization: Bearer` on its own, so an API
+    route with a bearer token is not exposed to CSRF. Exclude its prefix, as
+    `/api/` above, and keep the guard on the routes that authenticate by
+    cookie.
+
+A contract test sends 35 requests against 3 configurations and 20 token
+requests to both SDKs and compares status, `content-type`, length, body and
+`Set-Cookie`.
+
+## Honeypot
+
+`HoneypotBanMiddleware` is Python's: it bans the IP the first time it asks
+for a path only a scanner asks for (`/.env`, `/.git/config`, `/wp-admin/`,
+`/phpmyadmin/`, `?-d+allow_url_include=1`...). An honest client never asks
+for those, so one hit is enough.
+
+```rust
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{HoneypotBanMiddleware, MemoryBanStore};
+
+let app: Router = Router::new()
+    .route("/api/users", get(|| async { "ok" }))
+    .layer(
+        HoneypotBanMiddleware::new(MemoryBanStore::new())
+            .trusted_ip_header("x-real-ip")
+            .ban_seconds(3_600),
+    );
+```
+
+- A banned IP gets `403 {"detail": "Forbidden"}` before routing,
+  authentication and rate limiting. The answer does not reveal the ban, so
+  the scanner does not learn to rotate. The probe that caused the ban gets
+  the same answer.
+- The decoded path is matched against `DEFAULT_HONEYPOT_PATTERNS`; the raw
+  query against `DEFAULT_HONEYPOT_QUERY_PATTERNS`. `.well-known` is left
+  out, and a backup extension (`.zip`, `.sql`) only counts at the root or
+  under `/backup/`: `/storage/<bucket>/<uuid>.zip` is an honest download.
+- `patterns(...)` and `query_patterns(...)` replace the lists. A pattern is
+  Python `re` syntax (`\b`, `\w` and `$` with Python's meaning); write `(?i)`
+  to ignore case, as the SDK's patterns do.
+- The IP comes from `get_client_ip_from_scope`: the header the edge proxy
+  sets (`x-real-ip`) or the connection peer. Never point it at a bare
+  `X-Forwarded-For`: its left side belongs to the client.
+- `exempt_paths` (equality) and `exempt_prefixes` (prefix) free the service
+  that really serves something on the list. `status_code` changes the `403`.
+- `BanStore` is a trait with `is_banned` and `ban`. `MemoryBanStore` fits one
+  replica and tests; with several replicas, implement the trait over Redis.
+
+!!! warning "Fails open"
+    A store error becomes a `WARN` log and the request goes on: Redis being
+    down does not take the API down. The probe is still refused; only the ban
+    is lost.
+
+A contract test compares the 35 pattern sources (34 for the path, 1 for the query), 112 `matches` targets, 60
+requests in 3 configurations (with the bans the store received), the failing
+store and `MemoryBanStore`'s expiry under a frozen clock.
+
+## Graceful shutdown
+
+`GracefulShutdownMiddleware` is Python's. When the orchestrator removes a
+replica it sends `SIGTERM` and, after the grace period, `SIGKILL`; a request
+still running is severed. While draining, the middleware answers new
+requests `503` with `Retry-After`, so the load balancer stops sending
+traffic, and counts the ones in flight.
+
+```rust
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{GracefulShutdownMiddleware, GracefulShutdownOptions};
+
+let shutdown: GracefulShutdownMiddleware =
+    GracefulShutdownMiddleware::new(GracefulShutdownOptions::default());
+let app: Router = Router::new()
+    .route("/api/items", get(|| async { "ok" }))
+    .layer(shutdown.clone());
+
+shutdown.begin_drain();
+assert!(shutdown.is_draining());
+```
+
+- While draining, a new request gets `503` with
+  `{"detail":"Server is shutting down."}`, `Retry-After: 5` and
+  `Connection: close`. The one already running finishes normally.
+- `wait_drained().await` waits for the requests in flight up to
+  `drain_timeout` (30 s): `true` when all finished, `false` when the time ran
+  out.
+- `exempt_paths` and `exempt_prefixes` keep being served while draining.
+  Usually leave them empty: the health route answering `503` is what takes
+  the replica out of the load balancer.
+- Keep a clone: clones share the state.
+
+!!! warning "Drain before `SIGTERM`"
+    `run_server`, like uvicorn, stops accepting connections on `SIGTERM` and
+    finishes what was running. Draining there refuses nobody. Start draining
+    **before**, from a signal the server does not use, sent by the
+    orchestrator's pre-stop hook (`kill -USR1 1 && sleep 15`).
+    The orchestrator's grace period must exceed the pre-stop `sleep`.
+
+The `SIGUSR1` hook:
+
+```rust
+use tempest_rust_sdk::api::GracefulShutdownMiddleware;
+use tokio::signal::unix::SignalKind;
+
+fn hook(shutdown: &GracefulShutdownMiddleware) -> std::io::Result<()> {
+    shutdown.install_signal_handlers(&[SignalKind::user_defined1()])
+}
+```
+
+A contract test replays the Python scenario (one request held, the drain,
+five new requests, the wait before and after releasing the held one) and
+another does the same over a real socket.
+
 ## Starting the server
 
 ```rust
@@ -406,8 +567,11 @@ async fn serve(app: Router) -> std::io::Result<()> {
 ```
 
 `run_server` listens on `127.0.0.1:8000` by default. `0.0.0.0` only when
-another machine must reach the service. On Ctrl+C it stops accepting
-connections and finishes the requests already running.
+another machine must reach the service. On Ctrl+C or `SIGTERM`, like
+uvicorn, it stops accepting connections and finishes the requests already
+running. The client address reaches the app as `ConnectInfo<SocketAddr>`, the
+ASGI `client`: that is what `get_client_ip_from_scope` falls back to when
+there is no trusted header.
 
 ## Different from Python
 
@@ -425,6 +589,14 @@ connections and finishes the requests already running.
 | `CorsLayer`: invalid regex | `re.compile` error when Starlette builds the stack. | `InvalidOriginRegex` from `CorsLayer::new`. |
 | `CorsLayer`: regex engine | Python's `re`. | `fancy-regex`: look-around and backreferences alike; syntax only one of them has does not compile in the other. |
 | `CorsLayer`: WebSocket | The `websocket` scope does not go through it. | The handshake with `Upgrade: websocket` passes untouched. |
+| `CsrfMiddleware`: non-ASCII token | `hmac.compare_digest` raises `TypeError` on a non-ASCII `str`: `500`. | Compares the bytes: `403 CSRF token mismatch.`, or passes when equal. |
+| `CsrfToken`: the `Set-Cookie` | The dependency writes it on the injected `Response`; it is lost if the handler builds its own response. | Only written when the handler returns the `CsrfToken` in the response tuple. |
+| `HoneypotBanMiddleware`: `%3F` in the path | The decoded path and the query become `path?query` and are split at the first `?`: `/a%3F/.env` escapes the ban and `/foo%3F-d+x` is banned. | Path and query are matched apart: `/a%3F/.env` is banned, `/foo%3F-d+x` is not. |
+| `HoneypotBanMiddleware`: unknown IP | Bans `"unknown"`: every request without an IP is banned with it. | Refuses the probe and bans nothing; logs a warning. |
+| `HoneypotBanMiddleware`: patterns | Compiled `re.Pattern` objects. | Text in `re` syntax, compiled by `fancy-regex`; `İ` (U+0130) does not match `i` (Unicode simple case folding). |
+| `HoneypotBanMiddleware`: WebSocket | The `websocket` scope does not go through it. | The handshake with `Upgrade: websocket` passes untouched. |
+| `GracefulShutdownMiddleware` | `drain_timeout` in seconds (`float`); `install_signal_handlers` chains the previous handler. | `Duration`; `install_signal_handlers` takes the `SignalKind`s (Unix only) and has no default. |
+| `RedisBanStore` | Exists (`[cache]`). | Not yet: comes with `cache` (0.3). Implement `BanStore`. |
 
 ## Not here yet
 
@@ -440,6 +612,9 @@ connections and finishes the requests already running.
 - With a catalog, `detail` is translated by `?lang=`, `RequestLocale` or
   `Accept-Language`.
 - `BodySizeLimitMiddleware` cuts a large body with a `413`.
+- `CsrfMiddleware` + `CsrfToken` give the double-submit cookie;
+  `HoneypotBanMiddleware` bans a scanner on its first probe;
+  `GracefulShutdownMiddleware` drains before exit.
 - `CorsLayer` outside everything, with `CORSMiddleware`'s answers.
 - `make_health_router` gives liveness and readiness; `run_server` starts on
   `127.0.0.1:8000`.

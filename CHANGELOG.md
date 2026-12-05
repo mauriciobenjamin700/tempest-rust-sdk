@@ -166,6 +166,22 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CorsOptions::from(&CorsSettings)`. O guard de produção do `CorsSettings`
   passa a compilar a regex no `fancy-regex`, o motor do layer: padrão com
   look-around que aceita qualquer origem é recusado, como no Python.
+- `api::CsrfMiddleware`, `CsrfToken`, `CsrfTokenOptions`, `SameSite` e
+  `generate_csrf_token`: o `CSRFMiddleware` (double-submit cookie, comparação
+  em tempo constante, cookie lido como o Starlette) e o
+  `make_csrf_token_dependency` do Python. Teste de contrato com 105
+  requisições (35 × 3 configurações) e 20 pedidos de token.
+- `api::HoneypotBanMiddleware`, `BanStore`, `MemoryBanStore`,
+  `DEFAULT_HONEYPOT_PATTERNS` e `DEFAULT_HONEYPOT_QUERY_PATTERNS`: bane o IP na
+  primeira sonda de scanner, falhando aberto. Teste de contrato com as fontes
+  dos padrões, 112 alvos de `matches`, 60 requisições com os bans gravados,
+  store que falha e expiração com relógio parado.
+- `api::GracefulShutdownMiddleware` e `GracefulShutdownOptions`: `503` com
+  `Retry-After` durante a drenagem, contagem das requisições em andamento,
+  `wait_drained` e `install_signal_handlers` (Unix). Contrato com o cenário de
+  drenagem do Python e teste em socket real.
+- `run_server` entrega `ConnectInfo<SocketAddr>` ao app e para também no
+  `SIGTERM`, como o uvicorn (D17).
 
 ### Diferente do Python
 
@@ -210,6 +226,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CRITICAL` só num `LogRecord` montado à mão.
 - `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
   chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
+- `CsrfMiddleware`: token não ASCII é comparado (403 ou passa); no Python a
+  `compare_digest` levanta `TypeError` e responde 500. O `Set-Cookie` do
+  `CsrfToken` só sai se o handler devolver o extractor.
+- `HoneypotBanMiddleware`: path e query são comparados separados (no Python,
+  `%3F` no path desloca o corte e `/a%3F/.env` escapa do ban); IP
+  desconhecido não é banido; `İ` não casa com `i` nos padrões sem caixa.
 - `settings`: o `Display` do erro de validação não traz o link de
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira

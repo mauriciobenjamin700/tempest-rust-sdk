@@ -41,6 +41,8 @@ Writes these files:
   a fixed clock and the access-log ``layers`` summary.
 - ``crates/tempest-rust-sdk/tests/fixtures/rotation_time.json``: the files
   ``TimedRotatingFileHandler`` leaves per scenario, under a scripted clock.
+- ``crates/tempest-rust-sdk/tests/fixtures/guards.json``: CSRF, honeypot and
+  graceful-shutdown answers of ``scripts/python_guards_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
@@ -96,6 +98,7 @@ from python_bearer_fixtures import record_bearer
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
+from python_guards_fixtures import record_guards
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_rotation_fixtures import record_rotation_time
@@ -945,6 +948,7 @@ def main() -> None:
     (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "timing.json").write_text(json.dumps(record_timing(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "rotation_time.json").write_text(json.dumps(record_rotation_time(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "guards.json").write_text(json.dumps(record_guards(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
