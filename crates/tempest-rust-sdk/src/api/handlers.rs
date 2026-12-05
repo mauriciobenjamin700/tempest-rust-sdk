@@ -9,7 +9,7 @@ use std::task::{Context, Poll};
 
 use axum::Router;
 use axum::body::{Body, HttpBody};
-use axum::extract::Request;
+use axum::extract::{MatchedPath, Request};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{HeaderValue, Method, StatusCode};
 use axum::response::Response;
@@ -19,6 +19,7 @@ use tower::{Layer, Service};
 use super::extract::RequestValidationError;
 use super::locale::{LocaleResolver, resolve_request_locale};
 use super::request_id::get_request_id;
+use crate::core::BoxError;
 use crate::exceptions::{
     AppError, DEFAULT_LOCALE, MessageCatalog, MessageParams, VALIDATION_KEY_PREFIX,
 };
@@ -49,6 +50,34 @@ pub fn client_error_code(status: u16) -> String {
         .map_or_else(|| format!("HTTP_{status}"), |(_, code)| (*code).to_owned())
 }
 
+/// A `5xx` the handlers answered, as [`ExceptionHandlerOptions::on_server_error`]
+/// receives it: Python's `(request, exc)` pair, reduced to what outlives
+/// the request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerError {
+    /// The request method.
+    pub method: String,
+    /// The concrete path, query string excluded.
+    pub path: String,
+    /// The matched route's template (`/users/{user_id}`), `None` when no
+    /// route matched.
+    pub route: Option<String>,
+    /// The status answered.
+    pub status: u16,
+    /// What failed: `"panic"` for a panic, the error `code` for an
+    /// [`AppError`], `"HTTPException"` for a bare `5xx` status.
+    pub kind: String,
+    /// Python's `str(exc)`: the panic message, `"<status>: <message>"` for
+    /// an [`AppError`], `"<status>: <reason phrase>"` for a bare status.
+    pub message: String,
+    /// The request id bound while the request ran, if any.
+    pub request_id: Option<String>,
+}
+
+/// What [`ExceptionHandlerOptions::on_server_error`] calls after a `5xx`.
+pub type ServerErrorCallback =
+    Arc<dyn Fn(ServerError) -> crate::core::BoxFuture<'static, Result<(), BoxError>> + Send + Sync>;
+
 /// How [`register_exception_handlers`] writes error responses.
 #[derive(Clone)]
 pub struct ExceptionHandlerOptions {
@@ -67,6 +96,12 @@ pub struct ExceptionHandlerOptions {
     /// FastAPI's `{"detail": [...]}`. `envelope_client_errors` turns it on
     /// too, as in Python.
     pub envelope_validation_errors: bool,
+    /// Called with the [`ServerError`] after any `5xx` response is built,
+    /// on a task of its own, so it never delays or alters the response.
+    /// Fires on the three `5xx` paths (panic, [`AppError`] with a `5xx`
+    /// status, bare `5xx` status) and never on a `4xx`; an `Err` is logged.
+    /// See [`make_server_error_alert`](crate::alerts::make_server_error_alert).
+    pub on_server_error: Option<ServerErrorCallback>,
 }
 
 impl Default for ExceptionHandlerOptions {
@@ -77,6 +112,7 @@ impl Default for ExceptionHandlerOptions {
             locale_resolver: None,
             envelope_client_errors: false,
             envelope_validation_errors: false,
+            on_server_error: None,
         }
     }
 }
@@ -93,6 +129,7 @@ impl std::fmt::Debug for ExceptionHandlerOptions {
                 "envelope_validation_errors",
                 &self.envelope_validation_errors,
             )
+            .field("on_server_error", &self.on_server_error.is_some())
             .finish()
     }
 }
@@ -173,6 +210,7 @@ pub struct ExceptionHandlerService<S> {
 struct RequestFacts {
     method: Method,
     path: String,
+    route: Option<String>,
     header_request_id: Option<String>,
     locale: Option<String>,
     options: Arc<ExceptionHandlerOptions>,
@@ -181,6 +219,31 @@ struct RequestFacts {
 impl RequestFacts {
     fn request_id(&self) -> Option<String> {
         get_request_id().or_else(|| self.header_request_id.clone())
+    }
+
+    /// Hand the failure to `on_server_error` on a task of its own.
+    fn report(&self, status: u16, kind: String, message: String) {
+        let Some(callback) = self.options.on_server_error.clone() else {
+            return;
+        };
+        let error: ServerError = ServerError {
+            method: self.method.to_string(),
+            path: self.path.clone(),
+            route: self.route.clone(),
+            status,
+            kind,
+            message,
+            request_id: self.request_id(),
+        };
+        let (method, path): (String, String) = (error.method.clone(), error.path.clone());
+        tokio::spawn(async move {
+            if let Err(error) = callback(error).await {
+                tracing::error!(
+                    error = %error,
+                    "on_server_error callback failed while reporting {method} {path}"
+                );
+            }
+        });
     }
 
     fn id_details(&self) -> Map<String, Value> {
@@ -220,6 +283,10 @@ where
         let facts: RequestFacts = RequestFacts {
             method: request.method().clone(),
             path: request.uri().path().to_owned(),
+            route: request
+                .extensions()
+                .get::<MatchedPath>()
+                .map(|matched| matched.as_str().to_owned()),
             header_request_id: request
                 .headers()
                 .get("x-request-id")
@@ -298,6 +365,7 @@ fn unhandled(facts: &RequestFacts, panic: &(dyn Any + Send)) -> Response {
         facts.method,
         facts.path,
     );
+    facts.report(500, "panic".to_owned(), panic_message(panic).to_owned());
     json_response(
         StatusCode::INTERNAL_SERVER_ERROR,
         &json!({
@@ -344,6 +412,11 @@ fn app_error(facts: &RequestFacts, response: Response, error: &AppError) -> Resp
             facts.method,
             facts.path,
             error.message,
+        );
+        facts.report(
+            error.status_code,
+            error.code.clone(),
+            format!("{}: {}", error.status_code, error.message),
         );
     } else {
         tracing::info!(
@@ -451,6 +524,11 @@ fn bare_status(facts: &RequestFacts, response: Response) -> Response {
             facts.method,
             facts.path,
             phrase,
+        );
+        facts.report(
+            status.as_u16(),
+            "HTTPException".to_owned(),
+            format!("{}: {phrase}", status.as_u16()),
         );
         let body: Value = json!({
             "detail": phrase,

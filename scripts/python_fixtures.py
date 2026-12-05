@@ -19,7 +19,8 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/db.json``: a set of rows and, for
   every filter dictionary and ``Q`` tree, the rows a repository on SQLite
   returns or the error it raises; then every ``BaseRepository`` operation of
-  :data:`REPOSITORY_CASES` and the write scenario, with results and errors.
+  ``REPOSITORY_CASES`` and the write scenario, with results and errors
+  (``scripts/python_db_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/input.json``: how Pydantic
   coerces or rejects every input of ``scripts/python_input_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/openapi.json`` and
@@ -64,13 +65,33 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_infra.json``: builds,
+  production violations and mappings of the infrastructure mixins
+  (``scripts/python_settings_infra_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_auth.json``: builds,
+  production violations, e-mail link judgments and OAuth callbacks of
+  ``AuthSettings`` / ``OAuthSettings``, from
+  ``scripts/python_settings_auth_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
+  e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
+  ``AlertSettings`` (see ``python_alerts_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/otel.json``: ``setup_tracing``
+  (resource, sampler, OTLP target), the request and ``@timed`` spans with an
+  in-memory exporter and the ids ``JSONFormatter`` writes (see
+  ``python_otel_fixtures.py``; recorded in a child process).
+- ``crates/tempest-rust-sdk/tests/fixtures/settings_integ.json``: builds,
+  production rules and ``*_kwargs()`` of the integration fragments, VAPID
+  subjects and private storage endpoints of
+  ``scripts/python_settings_integ_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/cache.json``: ``@cached``,
+  ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
+  (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
+  run through ``make fixtures``.
 """
 
-import asyncio
-import datetime
 import json
 import pathlib
-import uuid
+from collections.abc import Callable
 from importlib.metadata import version
 from typing import Any, ClassVar
 
@@ -107,12 +128,15 @@ from tempest_fastapi_sdk import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
+from python_cache_fixtures import record_cache
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
+from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
 from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
@@ -120,9 +144,13 @@ from python_idempotency_fixtures import record_cookies, record_idempotency, reco
 from python_email_fixtures import record_email
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
+from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
+from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
+from python_settings_infra_fixtures import record_settings_infra
+from python_settings_integ_fixtures import record_settings_integ
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -392,557 +420,6 @@ def record_schemas() -> dict[str, Any]:
     }
 
 
-PRODUCT_ROWS: list[dict[str, Any]] = [
-    {
-        "id": "00000000-0000-4000-8000-000000000001",
-        "sku": "A1",
-        "name": "Notebook Pro",
-        "category": "eletronicos",
-        "price": 5000,
-        "rating": 4.5,
-        "released_on": "2023-11-20",
-        "is_active": True,
-        "created_at": "2024-01-01T10:00:00Z",
-    },
-    {
-        "id": "00000000-0000-4000-8000-000000000002",
-        "sku": "A2",
-        "name": "notebook air",
-        "category": "eletronicos",
-        "price": 4000,
-        "rating": None,
-        "released_on": "2024-03-01",
-        "is_active": True,
-        "created_at": "2024-01-02T23:30:00Z",
-    },
-    {
-        "id": "00000000-0000-4000-8000-000000000003",
-        "sku": "B1",
-        "name": "Caneta 50%_off",
-        "category": "papelaria",
-        "price": 5,
-        "rating": 3.0,
-        "released_on": None,
-        "is_active": False,
-        "created_at": "2024-01-02T00:00:00Z",
-    },
-    {
-        "id": "00000000-0000-4000-8000-000000000004",
-        "sku": "B2",
-        "name": "Caderno\\pautado",
-        "category": None,
-        "price": None,
-        "rating": 4.0,
-        "released_on": "2024-03-01",
-        "is_active": True,
-        "created_at": "2024-01-03T12:00:00Z",
-    },
-    {
-        "id": "00000000-0000-4000-8000-000000000005",
-        "sku": "C1",
-        "name": "Café",
-        "category": "mercado",
-        "price": 30,
-        "rating": 5.0,
-        "released_on": None,
-        "is_active": True,
-        "created_at": "2024-01-05T08:00:00Z",
-    },
-]
-"""The rows both sides insert before running :data:`FILTER_CASES`."""
-
-FILTER_CASES: list[dict[str, Any]] = [
-    {},
-    {"category": "eletronicos"},
-    {"name": "NOTEBOOK"},
-    {"name": "50%_"},
-    {"name": "\\"},
-    {"is_active": False},
-    {"category": None},
-    {"category": ["papelaria", "mercado"]},
-    {"category": []},
-    {"sku": "A1", "is_active": True},
-    {"id": "00000000-0000-4000-8000-000000000003"},
-    {"id__in": ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000005"]},
-    {"price__gt": 30},
-    {"price__gte": 30},
-    {"price__lt": 4000},
-    {"price__lte": 4000},
-    {"price__ne": 5},
-    {"price__ne": None},
-    {"price__gt": None},
-    {"rating__gte": 4.5},
-    {"category__in": "papelaria"},
-    {"category__notin": ["papelaria"]},
-    {"category__not_in": "papelaria"},
-    {"price__between": [5, 4000]},
-    {"price__between": [1]},
-    {"price__between": 5},
-    {"price__between": ["x" * 80, 1]},
-    {"sku__iexact": "a1"},
-    {"name__like": "Note%"},
-    {"name__ilike": "%CAF%"},
-    {"name__contains": "book"},
-    {"name__icontains": "BOOK"},
-    {"name__contains": "_"},
-    {"name__contains": 5},
-    {"name__startswith": "cane"},
-    {"name__endswith": "AIR"},
-    {"category__isnull": True},
-    {"category__isnull": False},
-    {"category__isnull": 0},
-    {"created_at": "2024-01-02"},
-    {"created_at__gte": "2024-01-02T23:30:00Z"},
-    {"released_on": "2024-03-01"},
-    {"start_in": "2024-01-02", "end_in": "2024-01-03"},
-    {"start_in": None, "end_in": "2024-01-01"},
-    {"usr_id": 1},
-    {"price__foo": 1},
-    {"createdAt": "2024-01-02"},
-]
-"""Filter dictionaries, run through ``BaseRepository.list(filters=...)``."""
-
-Q_CASES: list[dict[str, Any]] = [
-    {"or": [{"leaf": {"category": "eletronicos"}}, {"leaf": {"category": "mercado"}}]},
-    {"and": [{"leaf": {"is_active": True}}, {"not": {"leaf": {"category": "papelaria"}}}]},
-    {"not": {"leaf": {"price__gt": None}}},
-    {"not": {"or": [{"leaf": {"name": "café"}}, {"leaf": {"price__lt": 10}}]}},
-    {"or": [{"leaf": {"sku": "A1"}}, {"leaf": {"usr_id": 1}}]},
-    {"leaf": {"sku__in": ["A1", "B2"], "rating__isnull": False}},
-]
-"""``Q`` trees: ``leaf`` is ``Q(**conditions)``; ``and``, ``or``, ``not`` are
-``&``, ``|`` and ``~``. Run through ``BaseRepository.list(where=...)``."""
-
-
-def _python_value(model: Any, key: str, value: Any) -> Any:
-    """Turn a JSON filter value into what a Pydantic schema would hand over.
-
-    The Rust side reads a ``YYYY-MM-DD`` string on a date or timestamp
-    column as a ``date``, an ISO timestamp there as a ``datetime`` and a
-    UUID string on a UUID column as a ``UUID``; this applies the same
-    reading, so both sides compare the same values.
-    """
-    base: str = key.rpartition("__")[0] if "__" in key else key
-    if base in ("start_in", "end_in"):
-        base = "created_at"
-    column = model.__table__.columns.get(base)
-    if column is None:
-        return value
-    if isinstance(value, list):
-        return [_python_value(model, key, item) for item in value]
-    python_type: type = column.type.python_type
-    if python_type is uuid.UUID and isinstance(value, str):
-        return uuid.UUID(value)
-    if issubclass(python_type, datetime.date) and isinstance(value, str):
-        if len(value) == 10:
-            return datetime.date.fromisoformat(value)
-        return datetime.datetime.fromisoformat(value)
-    return value
-
-
-def _q(tree: dict[str, Any], model: Any) -> Any:
-    """Build the ``Q`` a :data:`Q_CASES` tree describes."""
-    from tempest_fastapi_sdk import Q
-
-    if "leaf" in tree:
-        return Q(**{key: _python_value(model, key, value) for key, value in tree["leaf"].items()})
-    if "not" in tree:
-        return ~_q(tree["not"], model)
-    left, right = (_q(child, model) for child in tree.get("and") or tree["or"])
-    return left & right if "and" in tree else left | right
-
-
-async def _record_db_async() -> dict[str, Any]:
-    """Insert :data:`PRODUCT_ROWS` and run every filter and ``Q`` case."""
-    import warnings
-
-    from sqlalchemy import Date, String
-    from sqlalchemy.orm import Mapped, mapped_column
-
-    from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel, BaseRepository, DroppedFilterWarning
-
-    class ProductModel(BaseModel):
-        sku: Mapped[str] = mapped_column(String(20), unique=True)
-        name: Mapped[str] = mapped_column(String(100))
-        category: Mapped[str | None] = mapped_column(String(50), nullable=True)
-        price: Mapped[int | None] = mapped_column(nullable=True)
-        rating: Mapped[float | None] = mapped_column(nullable=True)
-        released_on: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
-
-    manager = AsyncDatabaseManager("sqlite+aiosqlite:///:memory:")
-    await manager.connect()
-    async with manager.engine.begin() as connection:
-        await connection.run_sync(ProductModel.__table__.create)
-
-    async def run(**kwargs: Any) -> dict[str, Any]:
-        async with manager.get_session_context() as session:
-            repository = BaseRepository(session, model=ProductModel)
-            try:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore", DroppedFilterWarning)
-                    rows = await repository.list(**kwargs)
-            except AppException as error:
-                return {"error": {"code": error.code, "details": error.details}}
-            return {"skus": sorted(row.sku for row in rows)}
-
-    async def seed(target: Any) -> None:
-        async with target.get_session_context() as session:
-            for row in PRODUCT_ROWS:
-                values = {key: _python_value(ProductModel, key, value) for key, value in row.items()}
-                values["created_at"] = datetime.datetime.fromisoformat(row["created_at"])
-                values["updated_at"] = values["created_at"]
-                session.add(ProductModel(**values))
-            await session.commit()
-
-    await seed(manager)
-    filters = [
-        {
-            "filters": case,
-            "result": await run(filters={key: _python_value(ProductModel, key, value) for key, value in case.items()}),
-        }
-        for case in FILTER_CASES
-    ]
-    trees = [{"q": tree, "result": await run(where=_q(tree, ProductModel))} for tree in Q_CASES]
-    repository_cases = [
-        {"op": op, "args": args, "result": await _repository_case(manager, ProductModel, op, args)}
-        for op, args in REPOSITORY_CASES
-    ]
-    await manager.disconnect()
-    writes = await _write_scenario(ProductModel, seed)
-    service = await _service_scenario(ProductModel, seed)
-    return {
-        "python_sdk_version": version("tempest-fastapi-sdk"),
-        "rows": PRODUCT_ROWS,
-        "filters": filters,
-        "q": trees,
-        "repository": repository_cases,
-        "writes": writes,
-        "service": service,
-    }
-
-
-REPOSITORY_CASES: list[tuple[str, dict[str, Any]]] = [
-    ("paginate", {}),
-    ("paginate", {"page": 2, "page_size": 2}),
-    ("paginate", {"page": 3, "page_size": 2}),
-    ("paginate", {"page": 9, "page_size": 2}),
-    ("paginate", {"order_by": "name", "page_size": 3}),
-    ("paginate", {"order_by": "price", "ascending": False}),
-    ("paginate", {"filters": {"category": "eletronicos"}, "order_by": "sku"}),
-    ("paginate", {"filters": {"category": "nada"}}),
-    ("paginate", {"order_by": "nope"}),
-    ("paginate", {"order_by": "price", "orderable_columns": ["name", "created_at"]}),
-    ("paginate", {"page_size": 3, "max_page_size": 2}),
-    ("paginate", {"filters": {"usr_id": 1}}),
-    ("cursor", {}),
-    ("cursor", {"limit": 2}),
-    ("cursor", {"limit": 2, "order_by": "name", "ascending": True}),
-    ("cursor", {"limit": 2, "order_by": "price"}),
-    ("cursor", {"limit": 1, "order_by": "sku", "ascending": True, "filters": {"is_active": True}}),
-    ("cursor", {"limit": 2, "order_by": "id", "ascending": True}),
-    ("cursor", {"limit": 3, "max_page_size": 2}),
-    ("cursor", {"order_by": "hashed"}),
-    ("get", {"filters": {"sku": "B1"}}),
-    ("get", {"filters": {"sku": "ZZ"}}),
-    ("get_by_id", {"id": "00000000-0000-4000-8000-000000000005"}),
-    ("get_by_id", {"id": "00000000-0000-4000-8000-0000000000ff"}),
-    ("get_or_none", {"filters": {"sku": "ZZ"}}),
-    ("exists", {"filters": {"category": "mercado"}}),
-    ("exists", {"filters": {"category": "nada"}}),
-    ("count", {}),
-    ("count", {"filters": {"is_active": True}}),
-    ("first", {"order_by": "name"}),
-    ("first", {"order_by": "price", "ascending": False}),
-    ("first", {"filters": {"category": "nada"}}),
-    ("list", {"order_by": "created_at", "ascending": False}),
-    ("search", {"term": "note pro", "fields": ["name"]}),
-    ("search", {"term": "note pro", "fields": ["name"], "token_match": "any"}),
-    ("search", {"term": "a1 caf", "fields": ["sku", "name"], "token_match": "any"}),
-    ("search", {"term": "   ", "fields": ["name"]}),
-    ("search", {"term": "x", "fields": []}),
-    ("search", {"term": "x", "fields": ["nope"]}),
-    ("search", {"term": "x", "fields": ["price"], "searchable_columns": ["name", "sku"]}),
-]
-"""Read operations on the seeded table: ``op`` and its arguments."""
-
-
-def _error(error: AppException) -> dict[str, Any]:
-    """The parts of an ``AppException`` both sides compare."""
-    return {
-        "error": {
-            "status": error.status_code,
-            "code": error.code,
-            "message": error.message,
-            "details": error.details,
-        }
-    }
-
-
-async def _repository_case(manager: Any, model: Any, op: str, args: dict[str, Any]) -> dict[str, Any]:
-    """Run one :data:`REPOSITORY_CASES` entry against a fresh session."""
-    from tempest_fastapi_sdk import BaseRepository
-
-    options = {key: args[key] for key in ("orderable_columns", "max_page_size", "searchable_columns") if key in args}
-    filters = args.get("filters", {})
-    async with manager.get_session_context() as session:
-        repository = BaseRepository(session, model=model, **options)
-        try:
-            if op == "paginate":
-                page = await repository.paginate(
-                    filters,
-                    order_by=args.get("order_by"),
-                    page=args.get("page", 1),
-                    page_size=args.get("page_size", 20),
-                    ascending=args.get("ascending", True),
-                )
-                return {**page, "items": [row.sku for row in page["items"]]}
-            if op == "cursor":
-                pages: list[dict[str, Any]] = []
-                cursor: str | None = None
-                while True:
-                    page = await repository.cursor_paginate(
-                        filters,
-                        cursor=cursor,
-                        limit=args.get("limit", 20),
-                        order_by=args.get("order_by", "created_at"),
-                        ascending=args.get("ascending", False),
-                    )
-                    pages.append({**page, "items": [row.sku for row in page["items"]]})
-                    cursor = page["next_cursor"]
-                    if cursor is None:
-                        return {"pages": pages}
-            if op in ("get", "get_or_none"):
-                found = await getattr(repository, op)(filters)
-                return {"sku": None if found is None else found.sku}
-            if op == "get_by_id":
-                return {"sku": (await repository.get_by_id(uuid.UUID(args["id"]))).sku}
-            if op == "exists":
-                return {"value": await repository.exists(filters)}
-            if op == "count":
-                return {"value": await repository.count(filters)}
-            if op in ("first", "list"):
-                order_by = getattr(model, args["order_by"]) if "order_by" in args else None
-                found = await getattr(repository, op)(filters, order_by=order_by, ascending=args.get("ascending", True))
-                if op == "first":
-                    return {"sku": None if found is None else found.sku}
-                return {"items": [row.sku for row in found]}
-            if op == "search":
-                from tempest_fastapi_sdk.db.search import TokenMatchEnum
-
-                rows = await repository.search(
-                    args["term"],
-                    fields=args["fields"],
-                    token_match=TokenMatchEnum(args.get("token_match", "all")),
-                    order_by=model.sku,
-                )
-                return {"items": [row.sku for row in rows]}
-        except AppException as error:
-            return _error(error)
-        raise ValueError(f"unknown op {op}")
-
-
-async def _write_scenario(model: Any, seed: Any) -> list[dict[str, Any]]:
-    """Run the writes, in order, on a freshly seeded database."""
-    from tempest_fastapi_sdk import AsyncDatabaseManager, BaseRepository
-
-    manager = AsyncDatabaseManager("sqlite+aiosqlite:///:memory:")
-    await manager.connect()
-    async with manager.engine.begin() as connection:
-        await connection.run_sync(model.__table__.create)
-    await seed(manager)
-    steps: list[dict[str, Any]] = []
-
-    async def step(name: str, action: Any) -> None:
-        async with manager.get_session_context() as session:
-            repository = BaseRepository(session, model=model)
-            try:
-                result = await action(repository)
-            except AppException as error:
-                steps.append({"step": name, **_error(error)})
-                return
-            steps.append({"step": name, "result": result})
-
-    def row(found: Any) -> dict[str, Any]:
-        return {"sku": found.sku, "name": found.name, "is_active": found.is_active}
-
-    async def add_new(repository: Any) -> Any:
-        return row(await repository.add(model(sku="D1", name="Régua", price=12)))
-
-    async def add_duplicate(repository: Any) -> Any:
-        return row(await repository.add(model(sku="A1", name="Outro")))
-
-    async def add_all_duplicate(repository: Any) -> Any:
-        rows = await repository.add_all([model(sku="E1", name="Um"), model(sku="A2", name="Dois")])
-        return [row(found) for found in rows]
-
-    async def add_all(repository: Any) -> Any:
-        rows = await repository.add_all([model(sku="E1", name="Um"), model(sku="E2", name="Dois")])
-        return [row(found) for found in rows]
-
-    async def update_name(repository: Any) -> Any:
-        found = await repository.get({"sku": "C1"})
-        found.name = "Café especial"
-        return row(await repository.update(found))
-
-    async def update_conflict(repository: Any) -> Any:
-        found = await repository.get({"sku": "C1"})
-        found.sku = "A1"
-        return row(await repository.update(found))
-
-    async def soft_delete(repository: Any) -> Any:
-        return row(await repository.soft_delete(uuid.UUID("00000000-0000-4000-8000-000000000001")))
-
-    async def restore(repository: Any) -> Any:
-        return row(await repository.restore(uuid.UUID("00000000-0000-4000-8000-000000000001")))
-
-    async def soft_delete_missing(repository: Any) -> Any:
-        return row(await repository.soft_delete(uuid.UUID("00000000-0000-4000-8000-0000000000ff")))
-
-    async def delete(repository: Any) -> Any:
-        await repository.delete(uuid.UUID("00000000-0000-4000-8000-000000000004"))
-        return None
-
-    async def delete_missing(repository: Any) -> Any:
-        await repository.delete(uuid.UUID("00000000-0000-4000-8000-000000000004"))
-        return None
-
-    async def delete_many(repository: Any) -> Any:
-        return await repository.delete_many({"category": "eletronicos"})
-
-    async def delete_many_unknown(repository: Any) -> Any:
-        return await repository.delete_many({"usr_id": 1})
-
-    async def remaining(repository: Any) -> Any:
-        return sorted(found.sku for found in await repository.list())
-
-    for name, action in [
-        ("add_new", add_new),
-        ("add_duplicate", add_duplicate),
-        ("add_all_duplicate", add_all_duplicate),
-        ("add_all", add_all),
-        ("update_name", update_name),
-        ("update_conflict", update_conflict),
-        ("soft_delete", soft_delete),
-        ("restore", restore),
-        ("soft_delete_missing", soft_delete_missing),
-        ("delete", delete),
-        ("delete_missing", delete_missing),
-        ("delete_many", delete_many),
-        ("delete_many_unknown", delete_many_unknown),
-        ("remaining", remaining),
-    ]:
-        await step(name, action)
-    await manager.disconnect()
-    return steps
-
-
-async def _service_scenario(model: Any, seed: Any) -> list[dict[str, Any]]:
-    """Run ``BaseService`` and ``BaseController`` over a repository whose
-    ``map_to_response`` builds a response schema; record the JSON."""
-    from tempest_fastapi_sdk import (
-        AsyncDatabaseManager,
-        BaseController,
-        BasePaginationSchema,
-        BaseRepository,
-        BaseResponseSchema,
-        BaseSchema,
-        BaseService,
-    )
-
-    class ProductResponseSchema(BaseResponseSchema):
-        sku: str
-        name: str
-        category: str | None = None
-        price: int | None = None
-        rating: float | None = None
-        released_on: datetime.date | None = None
-
-    class ProductUpdateSchema(BaseSchema):
-        name: str | None = None
-        price: int | None = None
-        category: str | None = None
-
-    class ProductRepository(BaseRepository[Any, ProductResponseSchema]):
-        def map_to_response(self, instance: Any) -> ProductResponseSchema:
-            return ProductResponseSchema.model_validate(instance, from_attributes=True)
-
-    manager = AsyncDatabaseManager("sqlite+aiosqlite:///:memory:")
-    await manager.connect()
-    async with manager.engine.begin() as connection:
-        await connection.run_sync(model.__table__.create)
-    await seed(manager)
-    steps: list[dict[str, Any]] = []
-
-    async def step(name: str, action: Any) -> None:
-        async with manager.get_session_context() as session:
-            controller = BaseController(BaseService(ProductRepository(session, model=model)))
-            try:
-                result = await action(controller)
-            except AppException as error:
-                steps.append({"step": name, **_error(error)})
-                return
-            steps.append({"step": name, "result": result})
-
-    first = uuid.UUID("00000000-0000-4000-8000-000000000001")
-    missing = uuid.UUID("00000000-0000-4000-8000-0000000000ff")
-
-    async def get_by_id(controller: Any) -> Any:
-        return (await controller.get_by_id(first)).model_dump_json()
-
-    async def get_missing(controller: Any) -> Any:
-        return (await controller.get_by_id(missing)).model_dump_json()
-
-    async def list_ordered(controller: Any) -> Any:
-        rows = await controller.list({"category": "eletronicos"}, order_by=model.sku)
-        return [row.model_dump_json() for row in rows]
-
-    async def paginate(controller: Any) -> Any:
-        page = await controller.paginate({}, order_by="sku", page=2, page_size=2)
-        return BasePaginationSchema[ProductResponseSchema](**page).model_dump_json()
-
-    async def count(controller: Any) -> Any:
-        return await controller.count({"is_active": True})
-
-    async def update(controller: Any) -> Any:
-        updated = await controller.update(first, ProductUpdateSchema(name="Notebook Max", price=None))
-        return updated.model_dump(mode="json", exclude={"updated_at"})
-
-    async def update_missing(controller: Any) -> Any:
-        return (await controller.update(missing, ProductUpdateSchema(name="x"))).model_dump(mode="json")
-
-    async def delete(controller: Any) -> Any:
-        await controller.delete(first)
-        return await controller.count()
-
-    async def service_get_or_none(controller: Any) -> Any:
-        found = await controller.service.get_or_none({"sku": "ZZ"})
-        return None if found is None else found.model_dump_json()
-
-    async def service_exists(controller: Any) -> Any:
-        return await controller.service.exists({"sku": "B1"})
-
-    for name, action in [
-        ("get_by_id", get_by_id),
-        ("get_missing", get_missing),
-        ("list", list_ordered),
-        ("paginate", paginate),
-        ("count", count),
-        ("update", update),
-        ("update_missing", update_missing),
-        ("delete", delete),
-        ("service_get_or_none", service_get_or_none),
-        ("service_exists", service_exists),
-    ]:
-        await step(name, action)
-    await manager.disconnect()
-    return steps
-
-
-def record_db() -> dict[str, Any]:
-    """Record the repository filter behavior on SQLite."""
-    return asyncio.run(_record_db_async())
-
-
 def main() -> None:
     """Write every fixture file."""
     catalog = default_message_catalog()
@@ -962,28 +439,38 @@ def main() -> None:
     }
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
-    (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "http.json").write_text(json.dumps(record_http(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "webhooks.json").write_text(json.dumps(record_webhooks(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "timing.json").write_text(json.dumps(record_timing(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "rotation_time.json").write_text(json.dumps(record_rotation_time(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "guards.json").write_text(json.dumps(record_guards(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "idempotency.json").write_text(json.dumps(record_idempotency(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "signed_url.json").write_text(json.dumps(record_signed_url(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "cookies.json").write_text(json.dumps(record_cookies(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "rate_limit.json").write_text(json.dumps(record_rate_limit(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
+    recorders: list[tuple[str, Callable[[], Any]]] = [
+        ("cache.json", record_cache),
+        ("schemas.json", record_schemas),
+        ("input.json", record_input),
+        ("email.json", record_email),
+        ("http.json", record_http),
+        ("webhooks.json", record_webhooks),
+        ("totp.json", record_totp),
+        ("auth.json", record_auth),
+        ("authz.json", record_authz),
+        ("bearer.json", record_bearer),
+        ("body_size.json", record_body_size),
+        ("cors.json", record_cors),
+        ("timing.json", record_timing),
+        ("rotation_time.json", record_rotation_time),
+        ("guards.json", record_guards),
+        ("idempotency.json", record_idempotency),
+        ("signed_url.json", record_signed_url),
+        ("cookies.json", record_cookies),
+        ("rate_limit.json", record_rate_limit),
+        ("core.json", record_core),
+        ("api.json", record_api),
+        ("settings.json", record_settings),
+        ("settings_infra.json", record_settings_infra),
+        ("settings_auth.json", record_settings_auth),
+        ("settings_integ.json", record_settings_integ),
+        ("alerts.json", record_alerts),
+        ("otel.json", record_otel),
+        ("db.json", record_db),
+    ]
+    for name, record in recorders:
+        (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()
     (tests_dir / "openapi.json").write_text(json.dumps(openapi, ensure_ascii=False, indent=2) + "\n")

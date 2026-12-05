@@ -62,6 +62,15 @@ Toda falha sai no mesmo formato:
 Uma resposta de erro que o próprio handler escreveu, com corpo, passa
 intacta.
 
+### Avisando no 5xx
+
+`ExceptionHandlerOptions::on_server_error` recebe um `ServerError` (método,
+path, template da rota, status, tipo, mensagem e request id) depois de
+qualquer resposta `5xx`, numa task à parte: não atrasa nem altera a
+resposta, e um `Err` dele vai só para o log. Dispara nos três caminhos de
+`5xx` e nunca num `4xx`. O uso comum é o
+[`make_server_error_alert`](alerts.md), que manda o e-mail aos admins.
+
 ### Envelope também nos 4xx do framework
 
 Por padrão, um 404 de rota inexistente responde só `{"detail": "Not Found"}`,
@@ -484,8 +493,8 @@ let app: Router = Router::new()
 - `exempt_paths` (igualdade) e `exempt_prefixes` (prefixo) liberam o serviço
   que serve de verdade algo da lista. `status_code` troca o `403`.
 - O `BanStore` é um trait com `is_banned` e `ban`. `MemoryBanStore` serve
-  para uma réplica e para teste; com várias réplicas, implemente o trait sobre
-  o Redis.
+  para uma réplica e para teste; com várias réplicas, use o `RedisBanStore`
+  da feature `cache` (veja [Cache e stores Redis](cache.md#os-stores-redis)).
 
 !!! warning "Falha aberta"
     Erro do store vira `WARN` no log e a requisição segue: um Redis fora do ar
@@ -591,12 +600,10 @@ confiável.
 | `HoneypotBanMiddleware`: padrões | Objetos `re.Pattern` compilados. | Texto na sintaxe do `re`, compilado no `fancy-regex`; `İ` (U+0130) não casa com `i` (dobra de caixa simples do Unicode). |
 | `HoneypotBanMiddleware`: WebSocket | O escopo `websocket` não passa por ele. | O handshake com `Upgrade: websocket` passa intocado. |
 | `GracefulShutdownMiddleware` | `drain_timeout` em segundos (`float`); `install_signal_handlers` encadeia o handler anterior. | `Duration`; `install_signal_handlers` recebe os `SignalKind` (só Unix) e não tem padrão. |
-| `RedisBanStore` | Existe (`[cache]`). | Ainda não: vem com o `cache` (0.3). Implemente `BanStore`. |
 
 ## O que ainda não veio
 
-- `on_server_error`, `envelope_builder`, `redact_exception` e
-  `include_traceback`.
+- `envelope_builder`, `redact_exception` e `include_traceback`.
 
 ## Recapitulando
 

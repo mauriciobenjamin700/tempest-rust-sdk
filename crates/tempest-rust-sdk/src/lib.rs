@@ -8,13 +8,17 @@
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
 //! features, the HTTP layer under `tempest_rust_sdk::api`, behind the
 //! `api` feature, and the OpenAPI documentation under
-//! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
+//! `tempest_rust_sdk::openapi`, behind the `openapi` feature, and the
+//! OpenTelemetry tracing in `tempest_rust_sdk::api` too, behind the `otel`
+//! feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
 //! Python `core` package, and so are the attempt throttle
-//! (`tempest_rust_sdk::throttle`) and `tempest_rust_sdk::authz` (the
-//! permission registry), like Python's `authz`, and the retry policy
+//! (`tempest_rust_sdk::throttle`), `tempest_rust_sdk::authz` (the
+//! permission registry), like Python's `authz`,
+//! `tempest_rust_sdk::alerts` (critical-failure e-mails) and the retry policy
 //! (`tempest_rust_sdk::retry`). The settings layer lives under
-//! `tempest_rust_sdk::settings`, behind the `settings` feature; the HTTP
+//! `tempest_rust_sdk::settings`, behind the `settings` feature; the Redis
+//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature; the HTTP
 //! client and the egress guard under `tempest_rust_sdk::http_client`, behind
 //! the `http` feature; and webhook signatures under
 //! `tempest_rust_sdk::webhooks`, with the verification extractor behind
@@ -22,11 +26,14 @@
 
 extern crate self as tempest_rust_sdk;
 
+pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
 #[cfg(feature = "auth")]
 pub mod auth;
 pub mod authz;
+#[cfg(feature = "cache")]
+pub mod cache;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -173,6 +180,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/authz.en.md")]
     struct AuthzEnUs;
 
+    #[cfg(feature = "otel")]
+    #[doc = include_str!("../../../docs/otel.md")]
+    struct OtelPtBr;
+
+    #[cfg(feature = "otel")]
+    #[doc = include_str!("../../../docs/otel.en.md")]
+    struct OtelEnUs;
+
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]
     struct SettingsPtBr;
@@ -196,6 +211,22 @@ mod docs_examples {
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.en.md")]
     struct EmailEnUs;
+
+    #[cfg(all(feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/alerts.md")]
+    struct AlertsPtBr;
+
+    #[cfg(all(feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/alerts.en.md")]
+    struct AlertsEnUs;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/cache.md")]
+    struct CachePtBr;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/cache.en.md")]
+    struct CacheEnUs;
 
     #[cfg(feature = "http")]
     #[doc = include_str!("../../../docs/http-client.md")]

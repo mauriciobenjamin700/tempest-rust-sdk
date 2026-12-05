@@ -4,6 +4,9 @@
 //! decoded JSON as Python objects), measured case by case in
 //! `tests/fixtures/input.json`.
 
+use std::collections::BTreeSet;
+
+use indexmap::IndexMap;
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
@@ -350,27 +353,88 @@ impl<T: FromInput> FromInput for Option<T> {
     }
 }
 
+/// Parse every item of a JSON array, each at its index, or record
+/// `error_type` when the input is no array.
+fn items<T: FromInput>(
+    input: &Value,
+    loc: &[Loc],
+    errors: &mut InputErrors,
+    error_type: &str,
+    message: &str,
+) -> Option<Vec<T>> {
+    let Value::Array(items) = input else {
+        errors.push(loc, error_type, message, input, None);
+        return None;
+    };
+    let mut parsed: Vec<T> = Vec::with_capacity(items.len());
+    let mut failed: bool = false;
+    for (index, item) in items.iter().enumerate() {
+        let mut item_loc: Vec<Loc> = loc.to_vec();
+        item_loc.push(Loc::from(index));
+        match T::from_input(item, &item_loc, errors) {
+            Some(value) => parsed.push(value),
+            None => failed = true,
+        }
+    }
+    (!failed).then_some(parsed)
+}
+
 impl<T: FromInput> FromInput for Vec<T> {
     const IS_SEQUENCE: bool = true;
 
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
-        let Value::Array(items) = input else {
+        items(
+            input,
+            loc,
+            errors,
+            "list_type",
+            "Input should be a valid list",
+        )
+    }
+}
+
+/// A Python `set[T]`: a JSON array whose items parse as `T`, duplicates
+/// dropped after parsing (`[" a ", "a"]` is one string). Anything else is
+/// Pydantic's `set_type`.
+impl<T: FromInput + Ord> FromInput for BTreeSet<T> {
+    const IS_SEQUENCE: bool = true;
+
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        items(
+            input,
+            loc,
+            errors,
+            "set_type",
+            "Input should be a valid set",
+        )
+        .map(|parsed: Vec<T>| parsed.into_iter().collect())
+    }
+}
+
+impl<T: FromInput> FromInput for IndexMap<String, T> {
+    /// A `dict[str, T]`: every key stripped like a string field, every
+    /// value parsed at `loc + [key]`, insertion order kept (a repeated key
+    /// keeps its first position and its last value, as a Python `dict`).
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        let Value::Object(object) = input else {
             errors.push(
                 loc,
-                "list_type",
-                "Input should be a valid list",
+                "dict_type",
+                "Input should be a valid dictionary",
                 input,
                 None,
             );
             return None;
         };
-        let mut parsed: Vec<T> = Vec::with_capacity(items.len());
+        let mut parsed: Self = Self::with_capacity(object.len());
         let mut failed: bool = false;
-        for (index, item) in items.iter().enumerate() {
+        for (key, item) in object {
             let mut item_loc: Vec<Loc> = loc.to_vec();
-            item_loc.push(Loc::from(index));
+            item_loc.push(Loc::from(key.as_str()));
             match T::from_input(item, &item_loc, errors) {
-                Some(value) => parsed.push(value),
+                Some(value) => {
+                    parsed.insert(key.trim().to_owned(), value);
+                }
                 None => failed = true,
             }
         }

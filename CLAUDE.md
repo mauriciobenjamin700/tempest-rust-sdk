@@ -42,8 +42,12 @@ Não existe CI. O repositório é fora da org `7rc`, então nada de GitHub
 Actions. O gate é você:
 
 ```bash
-make check   # fmt --check · clippy -D warnings · test · rustdoc -D warnings · mkdocs --strict
+make check   # fmt --check · size-check · clippy -D warnings · test · rustdoc -D warnings · mkdocs --strict · fixtures-check
 ```
+
+`size-check` reprova `.rs`/`.py` acima de 1000 linhas. `fixtures-check`
+grava as fixtures de novo e reprova se alguma mudar: pega gerador quebrado
+ou não determinístico, que nenhum teste Rust nota.
 
 - **Fixtures de contrato** vêm do Python real:
   `uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py`.

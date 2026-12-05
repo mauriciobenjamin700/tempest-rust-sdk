@@ -38,7 +38,12 @@ repository igual ao do Python:
   sync); `BaseSearchSchema`; os mixins de resposta; `build_pagination_link_header`.
 - **settings**: `BaseAppSettings`, `EnvironmentSettings` com
   `production_violations()`, `ServerSettings`, `DatabaseSettings`,
-  `CorsSettings`, `LogSettings`.
+  `CorsSettings`, `LogSettings`, `AuthSettings`, `OAuthSettings`; a
+  configuração das integrações (só configuração, sem cliente):
+  `WebPushSettings`, `FirebaseSettings`, `PushSettings`, `StorageSettings`,
+  `GenAiSettings`, `HostedGenAiSettings`, `OpenPixSettings`,
+  `MercadoPagoSettings`, `RevenueCatSettings`, `HostBridgeSettings`, Apify,
+  LinkedIn, Zap, Google Drive/Places e GmapsScraper, com os `*_kwargs()`.
 - **db** (`sqlite`, `postgres`): `AsyncDatabaseManager`; mixins de model;
   `BaseRepository` com `get`, `get_or_none`, `get_by_id`, `exists`, `first`,
   `list`, `search`, `paginate`, `cursor_paginate`, `add`, `add_all`,
@@ -70,15 +75,15 @@ shutdown, cookies e URL assinada.
 `JwtUtils` (HS256/384/512, tokens byte a byte do `PyJWT`), `token_types`,
 os extractors `BearerToken`/`MfaToken` (D15), o `BodySizeLimitMiddleware`,
 CSRF, honeypot e graceful shutdown (D17),
-o `IdempotencyMiddleware` (store em memória; Redis com o `cache`), URL
-assinada e cookies, o rate limit em memória (middleware e por rota, D19) e o
-`AttemptThrottle`. O store Redis do rate limit e as cotas (`quota.py`) ficam
-pendentes.
+o `IdempotencyMiddleware`, URL assinada e cookies, o rate limit
+(middleware e por rota, D19) e o `AttemptThrottle`, com os stores em memória
+e, com a feature `cache`, no Redis. As cotas (`quota.py`) ficam pendentes.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
 
-`cache`, `sessions`, `sse`, `websockets`, `flags`, `storage` (local,
+`cache` (adiantado em 05/12/2026: `AsyncRedisManager`, `cached`,
+`CacheInvalidator` e os stores Redis, D27/D28), `sessions`, `sse`, `websockets`, `flags`, `storage` (local,
 S3/MinIO, tus, criptografia), email (`lettre` + `minijinja`), cliente HTTP
 com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 
@@ -101,7 +106,16 @@ lote, export/import, RBAC e trilha de auditoria.
 ## 0.7.0 — Identidade e notificação
 
 OAuth2/OIDC (Google, GitHub, OIDC genérico), WebAuthn, `push` (FCM),
-`privacy` (LGPD/GDPR) e `app_errors`.
+`privacy` (LGPD/GDPR), `app_errors` e `alerts`.
+
+**Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação
+por *fingerprint* e teto por origem sobre o `ThrottleBackend`, com queda para
+a memória), `EmailAlertChannel` sobre o trait `AdminMailer`,
+`static_recipients`, `server_error_alert` / `make_server_error_alert` e o
+`on_server_error` do `register_exception_handlers`; `AlertSettings`; no
+`core`, `AppErrorSeverityEnum` e o `make_sentry_before_send`. Ficam para
+depois: `app_error_alert` (com o `app_errors`), `admin_recipients` (com o
+model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
 ## 0.8.0 — Módulos de domínio
 

@@ -100,25 +100,10 @@ let options: IdempotencyOptions = IdempotencyOptions {
 ### Store
 
 `MemoryIdempotencyStore` fits one replica. With more, replicas must see each
-other's entries: implement the `IdempotencyStore` trait (`get` and `set`) over
-your Redis. An `Err` from the store becomes its error response.
-
-```rust
-use tempest_rust_sdk::AppError;
-use tempest_rust_sdk::api::{CachedResponse, IdempotencyStore, StoreFuture};
-
-struct NoStore;
-
-impl IdempotencyStore for NoStore {
-    fn get<'a>(&'a self, _key: &'a str) -> StoreFuture<'a, Option<CachedResponse>> {
-        Box::pin(async { Ok(None) })
-    }
-
-    fn set<'a>(&'a self, _key: &'a str, _response: CachedResponse, _ttl_seconds: u64) -> StoreFuture<'a, ()> {
-        Box::pin(async { Err(AppError::default()) })
-    }
-}
-```
+other's entries: use the `cache` feature's `RedisIdempotencyStore`, which
+writes the entry in Python's JSON (see
+[Cache and Redis stores](cache.md#the-redis-stores)). An `Err` from the store
+becomes its error response.
 
 ## Signed URLs
 
@@ -218,7 +203,7 @@ clear_cookie(&mut logout, "refresh_token", &ClearCookieOptions {
 | --- | --- | --- |
 | `IdempotencyMiddleware`: repeated header | The response is rebuilt from a `dict` of its headers: only the last value of each name survives, **on the first response too**. A login that sets two `Set-Cookie` delivers one. | Repeated headers stay, in order, on the response and on the replay (`Set-Cookie` is still left out of the replay). |
 | `IdempotencyMiddleware`: endless body | No `Content-Length`, or a streaming media type. | The same, with "known size" meaning `Content-Length` or an exact body `size_hint` (axum does not put `Content-Length` on the response). |
-| `RedisIdempotencyStore` | Built in. | Not yet: implement `IdempotencyStore` (it comes with the `cache` feature, 0.3). |
+| `RedisIdempotencyStore` | Built in. | `cache` feature (+ `api`); writes `media_type` as `null` and ignores it on read. |
 | `CachedResponse.media_type` | Stored field (always `None` in the middleware). | Absent. |
 | `set_cookie`: control character in `path`/`domain` | Writes the header, which the server rejects later. | `CookieError::InvalidHeaderValue`, nothing written. |
 | `set_cookie`: target | Takes the `Response`. | Takes the `HeaderMap` (`response.headers_mut()`). |

@@ -178,8 +178,9 @@ chave pede.
 ## O store e a falha
 
 `MemoryRateLimitStore` guarda as janelas na memória do processo: certo para
-um worker só. Com várias réplicas, implemente o trait `RateLimitStore` sobre
-um backend compartilhado.
+um worker só. Com várias réplicas, use o `RedisRateLimitStore` da feature
+`cache`: um script Lua atômico sobre um sorted set, no relógio do servidor
+Redis (veja [Cache e stores Redis](cache.md#os-stores-redis)).
 
 Store que falha responde `500`: limitador que não conta não protege. Para a
 rota em que perder a requisição é pior (o endpoint que recebe relatório de
@@ -283,7 +284,9 @@ assert_eq!(refused.headers, vec![("Retry-After".to_owned(), "900".to_owned())]);
 O backend é o trait `ThrottleBackend` (`incr`, `expire`, `ttl`, `get`,
 `delete` e, opcional, `decr`), com as respostas do Redis.
 `InMemoryThrottleBackend` serve num processo só: com vários workers, o
-orçamento vira `max_attempts * workers`.
+orçamento vira `max_attempts * workers`. Com a feature `cache`, o
+`RedisClient` do `AsyncRedisManager` é um `ThrottleBackend`:
+`AttemptThrottle::new(Arc::new(redis.client_proxy()), ...)`.
 
 ## Diferente do Python
 
@@ -300,8 +303,6 @@ orçamento vira `max_attempts * workers`.
 
 ## O que ainda não veio
 
-- `RedisRateLimitStore` e o backend Redis do throttle: implemente
-  `RateLimitStore` / `ThrottleBackend` sobre o seu cliente por enquanto.
 - `policy=` e `quota_store=` (token bucket, cotas por plano), que dependem de
   `quota.py`.
 

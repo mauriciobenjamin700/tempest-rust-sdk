@@ -527,3 +527,27 @@ impl EmailUtils {
         Ok(report)
     }
 }
+
+impl crate::alerts::AdminMailer for EmailUtils {
+    /// Plain-text [`EmailUtils::send`] with default options: the Python
+    /// `EmailUtils` satisfies `AdminMailer` structurally, so the alert
+    /// e-mail channel takes the SDK mailer as is.
+    fn send<'a>(
+        &'a self,
+        to: &'a [String],
+        subject: &'a str,
+        body: &'a str,
+    ) -> crate::core::BoxFuture<'a, Result<(), crate::core::BoxError>> {
+        Box::pin(async move {
+            Self::send(
+                self,
+                to.iter().cloned(),
+                subject,
+                body,
+                SendOptions::default(),
+            )
+            .await
+            .map_err(|error: AppError| -> crate::core::BoxError { Box::new(error) })
+        })
+    }
+}

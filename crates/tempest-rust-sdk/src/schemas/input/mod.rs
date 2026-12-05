@@ -16,7 +16,9 @@ use crate::exceptions::AppError;
 use crate::schemas::link_headers::unquote_plus;
 use crate::schemas::validation::{Loc, ValidateError, ValidationErrorItem};
 
-pub use constraints::{Constrained, Length, LengthKind, ge, gt, le, lt, max_length, min_length};
+pub use constraints::{
+    Constrained, Length, LengthKind, finite, ge, gt, le, lt, max_length, min_length,
+};
 
 /// What parsing found wrong so far.
 ///

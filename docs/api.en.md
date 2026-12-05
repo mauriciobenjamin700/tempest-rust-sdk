@@ -61,6 +61,15 @@ Every failure has the same shape:
 
 An error response the handler wrote itself, with a body, passes untouched.
 
+### Telling someone about a 5xx
+
+`ExceptionHandlerOptions::on_server_error` receives a `ServerError`
+(method, path, route template, status, kind, message and request id) after
+any `5xx` response, on a task of its own: it neither delays nor alters the
+response, and an `Err` from it only reaches the log. It fires on the three
+`5xx` paths and never on a `4xx`. The common use is
+[`make_server_error_alert`](alerts.md), which e-mails the admins.
+
 ### Envelope on the framework's 4xx too
 
 By default, a 404 for a missing route answers only `{"detail": "Not Found"}`,
@@ -489,7 +498,8 @@ let app: Router = Router::new()
 - `exempt_paths` (equality) and `exempt_prefixes` (prefix) free the service
   that really serves something on the list. `status_code` changes the `403`.
 - `BanStore` is a trait with `is_banned` and `ban`. `MemoryBanStore` fits one
-  replica and tests; with several replicas, implement the trait over Redis.
+  replica and tests; with several replicas, use the `cache` feature's
+  `RedisBanStore` (see [Cache and Redis stores](cache.md#the-redis-stores)).
 
 !!! warning "Fails open"
     A store error becomes a `WARN` log and the request goes on: Redis being
@@ -596,12 +606,10 @@ there is no trusted header.
 | `HoneypotBanMiddleware`: patterns | Compiled `re.Pattern` objects. | Text in `re` syntax, compiled by `fancy-regex`; `İ` (U+0130) does not match `i` (Unicode simple case folding). |
 | `HoneypotBanMiddleware`: WebSocket | The `websocket` scope does not go through it. | The handshake with `Upgrade: websocket` passes untouched. |
 | `GracefulShutdownMiddleware` | `drain_timeout` in seconds (`float`); `install_signal_handlers` chains the previous handler. | `Duration`; `install_signal_handlers` takes the `SignalKind`s (Unix only) and has no default. |
-| `RedisBanStore` | Exists (`[cache]`). | Not yet: comes with `cache` (0.3). Implement `BanStore`. |
 
 ## Not here yet
 
-- `on_server_error`, `envelope_builder`, `redact_exception` and
-  `include_traceback`.
+- `envelope_builder`, `redact_exception` and `include_traceback`.
 
 ## Recap
 
