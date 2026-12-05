@@ -1,12 +1,34 @@
 //! Shared axum + `SeaORM` building blocks: a Rust port of the conventions in
 //! [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 //!
-//! The crate is in planning. The parity map between the Python modules and
-//! the Cargo features of this crate lives in `docs/internal/parity-map.md`,
-//! and the release order in `ROADMAP.md`.
+//! Every public item is re-exported at the crate root, as the Python
+//! package does, and also lives in its module (`tempest_rust_sdk::exceptions`).
+
+extern crate self as tempest_rust_sdk;
+
+pub mod exceptions;
+
+pub use exceptions::*;
 
 /// The version of this crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[doc(hidden)]
+pub mod __private {
+    pub use axum;
+    pub use serde_json;
+}
+
+/// The Rust examples of the documentation site, compiled and run as
+/// doctests so a page never shows code that does not build.
+#[cfg(doctest)]
+mod docs_examples {
+    #[doc = include_str!("../../../docs/exceptions.md")]
+    struct ExceptionsPtBr;
+
+    #[doc = include_str!("../../../docs/exceptions.en.md")]
+    struct ExceptionsEnUs;
+}
 
 #[cfg(test)]
 mod tests {

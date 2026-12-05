@@ -1,11 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["crates/tempest-rust-sdk"]
+members = ["crates/tempest-rust-sdk", "crates/tempest-rust-sdk-macros"]
 
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT"
 authors = ["Mauricio Benjamin"]
 repository = "https://github.com/mauriciobenjamin700/tempest-rust-sdk"

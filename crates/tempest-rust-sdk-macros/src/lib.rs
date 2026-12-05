@@ -1,0 +1,320 @@
+//! Procedural macros of `tempest-rust-sdk`.
+//!
+//! Depend on `tempest-rust-sdk` and use the re-exports there: the generated
+//! code names paths under `::tempest_rust_sdk`, so this crate is not usable
+//! on its own.
+
+use proc_macro::TokenStream;
+use proc_macro2::TokenStream as TokenStream2;
+use quote::quote;
+use syn::{
+    Data, DeriveInput, Fields, GenericArgument, LitInt, LitStr, Path, PathArguments, Type,
+    parse_macro_input,
+};
+
+/// Derive `tempest_rust_sdk::AppException` for a struct.
+///
+/// The port of a Python `AppException` subclass. Class-level attributes go
+/// in `#[app_exception(...)]` on the struct:
+///
+/// - `code = "..."`: **required**. The Python SDK warns at class creation
+///   when a subclass inherits a generic code (`InheritedErrorCodeWarning`);
+///   here the missing code does not compile.
+/// - `status = 409`, `message = "..."`: required without `parent`.
+/// - `parent = SomeException`: inherit `status`, `message`, `field` and
+///   `message_key` from another `AppException`, like a Python base class.
+/// - `field = "..."`, `message_key = "..."`: optional.
+///
+/// Every named field becomes a `details` entry, in declaration order, keyed
+/// by the field name. Per field, `#[app_exception(rename = "key")]` changes
+/// the key, `#[app_exception(skip)]` leaves the field out and
+/// `#[app_exception(param)]` also exposes it as a message param. An
+/// `Option` field is left out of `details` when it is `None`.
+///
+/// Also generates `Display` (the message), `Error` and `IntoResponse`.
+#[proc_macro_derive(AppException, attributes(app_exception))]
+pub fn derive_app_exception(input: TokenStream) -> TokenStream {
+    let input: DeriveInput = parse_macro_input!(input as DeriveInput);
+    expand(&input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// The class-level arguments of `#[app_exception(...)]`.
+#[derive(Default)]
+struct ClassArgs {
+    code: Option<LitStr>,
+    status: Option<LitInt>,
+    message: Option<LitStr>,
+    field: Option<LitStr>,
+    message_key: Option<LitStr>,
+    parent: Option<Path>,
+}
+
+/// The per-field arguments of `#[app_exception(...)]`.
+#[derive(Default)]
+struct FieldArgs {
+    rename: Option<LitStr>,
+    skip: bool,
+    param: bool,
+}
+
+/// Parse the struct-level attribute.
+///
+/// # Errors
+///
+/// Returns a spanned error on an unknown key or a malformed value.
+fn parse_class_args(input: &DeriveInput) -> syn::Result<ClassArgs> {
+    let mut args: ClassArgs = ClassArgs::default();
+    for attr in input
+        .attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("app_exception"))
+    {
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("code") {
+                args.code = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("status") {
+                args.status = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("message") {
+                args.message = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("field") {
+                args.field = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("message_key") {
+                args.message_key = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("parent") {
+                args.parent = Some(meta.value()?.parse()?);
+            } else {
+                return Err(meta.error(
+                    "unknown key: expected code, status, message, field, message_key or parent",
+                ));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(args)
+}
+
+/// Parse the attribute of one field.
+///
+/// # Errors
+///
+/// Returns a spanned error on an unknown key or a malformed value.
+fn parse_field_args(field: &syn::Field) -> syn::Result<FieldArgs> {
+    let mut args: FieldArgs = FieldArgs::default();
+    for attr in field
+        .attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("app_exception"))
+    {
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("rename") {
+                args.rename = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("skip") {
+                args.skip = true;
+            } else if meta.path.is_ident("param") {
+                args.param = true;
+            } else {
+                return Err(meta.error("unknown key: expected rename, skip or param"));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(args)
+}
+
+/// Whether a field type is spelled `Option<T>`.
+///
+/// Syntactic on purpose: a type alias of `Option` is not detected, and is
+/// then serialized as `null` instead of being left out.
+fn is_option(ty: &Type) -> bool {
+    let Type::Path(path) = ty else {
+        return false;
+    };
+    path.path.segments.last().is_some_and(|segment| {
+        segment.ident == "Option"
+            && matches!(&segment.arguments, PathArguments::AngleBracketed(args)
+                if matches!(args.args.first(), Some(GenericArgument::Type(_))))
+    })
+}
+
+/// The resolved class-level constants of the derive.
+struct ClassConsts {
+    code: LitStr,
+    status: TokenStream2,
+    message: TokenStream2,
+    field: TokenStream2,
+    message_key: TokenStream2,
+}
+
+/// Resolve each constant from the attribute, else from `parent`.
+///
+/// # Errors
+///
+/// Returns a spanned error when `code` is missing, or when `status` or
+/// `message` is missing without a `parent`.
+fn resolve_consts(
+    args: &ClassArgs,
+    name: &syn::Ident,
+    root: &TokenStream2,
+) -> syn::Result<ClassConsts> {
+    let Some(code) = args.code.clone() else {
+        return Err(syn::Error::new_spanned(
+            name,
+            "#[app_exception(code = \"...\")] is required: an exception without its own code \
+             cannot be told apart from any other with the same status",
+        ));
+    };
+    let parent_const = |konst: TokenStream2| -> Option<TokenStream2> {
+        args.parent
+            .as_ref()
+            .map(|parent| quote!(<#parent as #root::exceptions::AppException>::#konst))
+    };
+    let status: TokenStream2 = match (&args.status, parent_const(quote!(STATUS_CODE))) {
+        (Some(status), _) => quote!(#status),
+        (None, Some(inherited)) => inherited,
+        (None, None) => {
+            return Err(syn::Error::new_spanned(
+                name,
+                "#[app_exception(status = ...)] is required without `parent`",
+            ));
+        }
+    };
+    let message: TokenStream2 = match (&args.message, parent_const(quote!(MESSAGE))) {
+        (Some(message), _) => quote!(#message),
+        (None, Some(inherited)) => inherited,
+        (None, None) => {
+            return Err(syn::Error::new_spanned(
+                name,
+                "#[app_exception(message = \"...\")] is required without `parent`",
+            ));
+        }
+    };
+    let optional_const = |value: &Option<LitStr>, konst: TokenStream2| -> TokenStream2 {
+        match (value, parent_const(konst)) {
+            (Some(value), _) => quote!(::core::option::Option::Some(#value)),
+            (None, Some(inherited)) => inherited,
+            (None, None) => quote!(::core::option::Option::None),
+        }
+    };
+    Ok(ClassConsts {
+        code,
+        status,
+        message,
+        field: optional_const(&args.field, quote!(FIELD)),
+        message_key: optional_const(&args.message_key, quote!(MESSAGE_KEY)),
+    })
+}
+
+/// Build the `details` inserts and the `message_params` inserts.
+///
+/// # Errors
+///
+/// Returns a spanned error when the input is not a struct or a field
+/// attribute is malformed.
+fn field_entries(
+    input: &DeriveInput,
+    root: &TokenStream2,
+) -> syn::Result<(Vec<TokenStream2>, Vec<TokenStream2>)> {
+    let Data::Struct(data) = &input.data else {
+        return Err(syn::Error::new_spanned(
+            &input.ident,
+            "AppException can only be derived for a struct",
+        ));
+    };
+    let mut detail_entries: Vec<TokenStream2> = Vec::new();
+    let mut param_entries: Vec<TokenStream2> = Vec::new();
+    let Fields::Named(named) = &data.fields else {
+        return Ok((detail_entries, param_entries));
+    };
+    for item in &named.named {
+        let field_args: FieldArgs = parse_field_args(item)?;
+        let ident: &syn::Ident = item.ident.as_ref().expect("named field");
+        let key: String = field_args
+            .rename
+            .as_ref()
+            .map_or_else(|| ident.to_string(), LitStr::value);
+        if field_args.param {
+            param_entries.push(quote! {
+                params.insert(::std::string::String::from(#key), ::std::string::ToString::to_string(&self.#ident));
+            });
+        }
+        if field_args.skip {
+            continue;
+        }
+        let insert: TokenStream2 = quote! {
+            details.insert(
+                ::std::string::String::from(#key),
+                #root::__private::serde_json::to_value(value)
+                    .unwrap_or(#root::__private::serde_json::Value::Null),
+            );
+        };
+        detail_entries.push(if is_option(&item.ty) {
+            quote! { if let ::core::option::Option::Some(value) = &self.#ident { #insert } }
+        } else {
+            quote! { { let value = &self.#ident; #insert } }
+        });
+    }
+    Ok((detail_entries, param_entries))
+}
+
+/// Build the `impl` blocks for the derive.
+///
+/// # Errors
+///
+/// Returns a spanned error when a required argument is missing or the input
+/// is not a struct.
+fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
+    let args: ClassArgs = parse_class_args(input)?;
+    let name: &syn::Ident = &input.ident;
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    let root: TokenStream2 = quote!(::tempest_rust_sdk);
+    let ClassConsts {
+        code,
+        status,
+        message,
+        field,
+        message_key,
+    } = resolve_consts(&args, name, &root)?;
+    let (detail_entries, param_entries) = field_entries(input, &root)?;
+
+    Ok(quote! {
+        impl #impl_generics #root::exceptions::AppException for #name #ty_generics #where_clause {
+            const STATUS_CODE: u16 = #status;
+            const CODE: &'static str = #code;
+            const MESSAGE: &'static str = #message;
+            const FIELD: ::core::option::Option<&'static str> = #field;
+            const MESSAGE_KEY: ::core::option::Option<&'static str> = #message_key;
+
+            fn details(&self) -> #root::exceptions::Details {
+                #[allow(unused_mut)]
+                let mut details = #root::exceptions::Details::new();
+                #(#detail_entries)*
+                details
+            }
+
+            fn message_params(&self) -> #root::exceptions::MessageParams {
+                #[allow(unused_mut)]
+                let mut params = #root::exceptions::MessageParams::new();
+                #(#param_entries)*
+                params
+            }
+        }
+
+        impl #impl_generics ::core::fmt::Display for #name #ty_generics #where_clause {
+            fn fmt(&self, formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                formatter.write_str(<Self as #root::exceptions::AppException>::MESSAGE)
+            }
+        }
+
+        impl #impl_generics ::std::error::Error for #name #ty_generics #where_clause {}
+
+        impl #impl_generics #root::__private::axum::response::IntoResponse for #name #ty_generics #where_clause {
+            fn into_response(self) -> #root::__private::axum::response::Response {
+                #root::__private::axum::response::IntoResponse::into_response(
+                    #root::exceptions::AppError::from(self),
+                )
+            }
+        }
+    })
+}

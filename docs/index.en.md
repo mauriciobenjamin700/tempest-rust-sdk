@@ -1,0 +1,27 @@
+# tempest-rust-sdk
+
+Shared **axum + SeaORM** building blocks: the Rust port of the conventions in
+[`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
+
+!!! warning "Under construction"
+    The crate is not published yet. What exists is documented here; the rest
+    follows the 0.1 roadmap.
+
+## The promise
+
+**Same names, same semantics and the same HTTP contract** as the Python
+SDK, translated into Rust's type system. A React client cannot tell which of
+the two SDKs answers: error envelope, pagination and status codes are
+identical. Every page proves it with a contract test against Python.
+
+| In Python | In Rust |
+| --- | --- |
+| generic base class | trait with associated types |
+| `filters: dict` | typed `Filters<E>` over the columns |
+| optional kwargs | struct with `Default` and the same field names |
+| extra (`[auth]`) | Cargo feature with the same name |
+
+## What exists
+
+- [Exceptions](exceptions.md): the error envelope, the ready-made
+  exceptions, the derive for your own and the PT-BR/EN-US message catalog.

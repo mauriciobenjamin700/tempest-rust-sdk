@@ -1,0 +1,60 @@
+//! Application exceptions and the error envelope.
+//!
+//! Port of `tempest_fastapi_sdk.exceptions`. Every exception answers the
+//! same envelope as the Python SDK, so a client cannot tell the two
+//! backends apart:
+//!
+//! ```json
+//! {"detail":"Resource not found","code":"NOT_FOUND","details":{}}
+//! ```
+//!
+//! Declare a domain exception with the derive; `code` is required:
+//!
+//! ```
+//! use tempest_rust_sdk::{AppError, AppException, ConflictException};
+//!
+//! #[derive(Debug, AppException)]
+//! #[app_exception(parent = ConflictException, code = "CATEGORY_IN_USE")]
+//! struct CategoryInUseException {
+//!     category_id: String,
+//! }
+//!
+//! let error: AppError = CategoryInUseException { category_id: "7".to_owned() }.into();
+//! assert_eq!(error.status_code, 409);
+//! assert_eq!(
+//!     error.envelope(),
+//!     r#"{"detail":"Resource conflict","code":"CATEGORY_IN_USE","details":{"category_id":"7"}}"#,
+//! );
+//! ```
+//!
+//! An exception without its own `code` does not compile. The Python SDK
+//! only warns (`InheritedErrorCodeWarning`) and ships the generic code:
+//!
+//! ```compile_fail
+//! use tempest_rust_sdk::{AppException, ConflictException};
+//!
+//! #[derive(Debug, AppException)]
+//! #[app_exception(parent = ConflictException)]
+//! struct CategoryInUseException;
+//! ```
+
+mod base;
+mod http;
+mod i18n;
+mod too_many_requests;
+mod validation;
+
+pub use base::{AppError, AppException, Details, MessageParams};
+pub use http::{
+    ConflictException, ForbiddenException, MfaRequiredException, NotFoundException,
+    UnauthorizedException, ValidationException,
+};
+pub use i18n::{
+    DEFAULT_LOCALE, MessageCatalog, NegotiateOptions, VALIDATION_KEY_PREFIX,
+    default_message_catalog, parse_accept_language,
+};
+pub use tempest_rust_sdk_macros::AppException;
+pub use too_many_requests::TooManyRequestsException;
+pub use validation::{
+    OrderByNotAllowedException, PageSizeTooLargeException, UnknownFilterKeyException,
+};

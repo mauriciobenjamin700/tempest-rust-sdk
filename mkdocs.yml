@@ -1,0 +1,78 @@
+site_name: tempest-rust-sdk
+site_description: Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.
+site_url: https://mauriciobenjamin700.github.io/tempest-rust-sdk/
+repo_url: https://github.com/mauriciobenjamin700/tempest-rust-sdk
+repo_name: mauriciobenjamin700/tempest-rust-sdk
+
+exclude_docs: |
+  internal/
+  requirements.txt
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Alternar para o modo claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Alternar para o modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Alternar para o modo automático
+  features:
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: false
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: pt
+          name: Português (BR)
+          default: true
+          build: true
+        - locale: en
+          name: English (US)
+          build: true
+          site_name: tempest-rust-sdk
+          nav_translations:
+            Início: Home
+            Exceções: Exceptions
+
+nav:
+  - Início: index.md
+  - Exceções: exceptions.md
