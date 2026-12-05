@@ -9,11 +9,14 @@ tempest-rust-sdk = { version = "0.1", features = ["settings"] }
 
 É o porte do `BaseAppSettings` do `tempest-fastapi-sdk` e dos fragmentos
 `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`, `CORSSettings`
-(aqui `CorsSettings`) e `LogSettings`. O comportamento é o do
+(aqui `CorsSettings`), `LogSettings`, `AuthSettings` e `OAuthSettings`. O
+comportamento é o do
 `pydantic-settings` que o Python usa: o mesmo nome de variável, a mesma
 prioridade entre ambiente e `.env`, a mesma conversão de tipo e os mesmos
 erros. Um teste de contrato compara 92 builds, 26 arquivos `.env` e 10
-listas de violação de produção com fixtures gravadas do Python.
+listas de violação de produção com fixtures gravadas do Python; outro
+compara 94 builds, 10 listas de violação, 89 links de e-mail e 7 callbacks
+de OAuth do `AuthSettings` e do `OAuthSettings`.
 
 ## Primeiro settings
 
@@ -222,6 +225,8 @@ malformado, variável renomeada em conflito, modo estrito, `.env` ilegível.
 | `ServerSettings` | `SERVER_HOST` (`127.0.0.1`), `SERVER_PORT` (`8000`, 1 a 65535), `SERVER_RELOAD` (`false`), `SERVER_DEBUG` (`false`), `TRUSTED_IP_HEADER` (nenhum), `SERVER_PUBLIC_SCHEME` (`""`), `API_DOCS_LOCALE` (`en-US`) |
 | `DatabaseSettings` | `DATABASE_URL` (`sqlite+aiosqlite:///./app.db`), `DATABASE_ECHO` (`false`), `DATABASE_POOL_SIZE` (`10`), `DATABASE_MAX_OVERFLOW` (`20`), `DATABASE_POOL_RECYCLE` (`3600`), `DATABASE_SQLITE_WAL` (`true`), `DATABASE_SQLITE_BUSY_TIMEOUT` (`30.0`), `DATABASE_SQLITE_FOREIGN_KEYS` (`true`) |
 | `CorsSettings` | `CORS_ORIGINS` (`["*"]`), `CORS_ORIGIN_REGEX` (`""`), `CORS_ALLOW_CREDENTIALS` (`false`), `CORS_ALLOW_METHODS` (`["*"]`), `CORS_ALLOW_HEADERS` (`["*"]`), `CORS_EXPOSE_HEADERS` (`["X-Request-ID"]`), `CORS_MAX_AGE` (`600`) |
+| `AuthSettings` | 73 variáveis `AUTH_*`: signup, ativação, reset, troca de e-mail, páginas, MFA, WebAuthn, OAuth e cookies (veja [Auth e OAuth](#auth-e-oauth)) |
+| `OAuthSettings` | `OAUTH_REDIRECT_BASE_URL` (`""`), `OAUTH_GOOGLE_CLIENT_ID` (`""`), `OAUTH_GOOGLE_CLIENT_SECRET` (`""`), `OAUTH_GOOGLE_EXTRA_AUDIENCES` (`[]`), `OAUTH_GITHUB_CLIENT_ID` (`""`), `OAUTH_GITHUB_CLIENT_SECRET` (`""`) |
 | `LogSettings` | `LOG_LEVEL` (`INFO`), `LOG_JSON` (`true`), `LOG_DIR` (`logs`), `LOG_MAX_BYTES` (`10000000`), `LOG_BACKUP_COUNT` (`5`), `LOG_ROTATE_WHEN` (`""`), `LOG_ROTATE_INTERVAL` (`1`), `LOG_REDACT` (`false`) |
 
 Os validadores do Python vêm junto:
@@ -277,6 +282,7 @@ struct lista:
 | `ServerSettings` | `SERVER_DEBUG` ou `SERVER_RELOAD` ligado |
 | `DatabaseSettings` | `DATABASE_URL` SQLite |
 | `CorsSettings` | `"*"` em `CORS_ORIGINS`; com `CORS_ALLOW_CREDENTIALS=true`, também `"*"`, a origem `"null"` ou um `CORS_ORIGIN_REGEX` que aceita origem qualquer |
+| `AuthSettings` | `AUTH_AUTO_ACTIVATE` ou `AUTH_RETURN_TOKEN_IN_RESPONSE` ligado; link de e-mail sem `https` ou com host local/reservado, salvo com a integração `email` desligada |
 
 A mensagem nomeia o campo e o motivo, nunca o valor.
 
@@ -316,6 +322,124 @@ assert!(
     AppSettings::load_from(SettingsSources::new().with_env("ENV", "production")).is_err()
 );
 ```
+
+## Auth e OAuth
+
+`AuthSettings` é a configuração dos fluxos de autenticação que o SDK traz:
+signup, ativação, reset de senha, troca de e-mail, páginas server-side, MFA,
+WebAuthn, login social e cookies. São 73 variáveis `AUTH_*`, com os defaults
+de produção do Python; cada uma está documentada no campo do struct.
+`OAuthSettings` guarda **quem o serviço é** em cada provedor (Google,
+GitHub) e deriva a URL de callback, que precisa bater byte a byte com a
+registrada no console do provedor:
+
+```rust
+use tempest_rust_sdk::settings::{
+    AuthLocale, AuthSettings, BaseAppSettings, EnvironmentSettings, GoogleOAuthKwargs,
+    OAuthRedirectOptions, OAuthSettings, Settings, SettingsSources, TokenDelivery,
+};
+
+#[derive(Debug, Settings)]
+struct AppSettings {
+    #[settings(flatten)]
+    oauth: OAuthSettings,
+    #[settings(flatten)]
+    auth: AuthSettings,
+    #[settings(flatten)]
+    environment: EnvironmentSettings,
+}
+
+let settings: AppSettings = AppSettings::load_from(
+    SettingsSources::new()
+        .with_env("ENV", "development")
+        .with_env("AUTH_DEFAULT_LOCALE", "en_us")
+        .with_env("AUTH_TOKEN_DELIVERY", "cookie")
+        .with_env("OAUTH_REDIRECT_BASE_URL", "https://api.acme.io/")
+        .with_env("OAUTH_GOOGLE_CLIENT_ID", "g-id")
+        .with_env("OAUTH_GOOGLE_EXTRA_AUDIENCES", "[\"android-id\"]"),
+)
+.unwrap();
+
+assert_eq!(settings.auth.auth_default_locale, AuthLocale::EnUs);
+assert_eq!(settings.auth.auth_token_delivery, TokenDelivery::Cookie);
+assert_eq!(settings.auth.auth_password_min_length, 8);
+
+let google: GoogleOAuthKwargs = settings.oauth.google_kwargs(&OAuthRedirectOptions::default());
+assert_eq!(google.redirect_uri, "https://api.acme.io/auth/oauth/google/callback");
+assert_eq!(google.extra_audiences, ["android-id"]);
+```
+
+1. `AUTH_DEFAULT_LOCALE` aceita qualquer caixa e separador (`PT_br`,
+   `ptbr`, `en`); o que não reconhece vira `pt-BR`, sem erro, como no
+   Python.
+2. `AUTH_TOKEN_DELIVERY`, `AUTH_COOKIE_SAMESITE` e os dois
+   `AUTH_WEBAUTHN_*` são enums: o valor tem que ser exato
+   (`literal_error` do Pydantic).
+3. `oauth_redirect_uri` tira as barras do fim da base e junta
+   `{prefix}/oauth/{provider}/callback`; o `prefix` padrão é `/auth`, o do
+   `make_auth_router`.
+
+Os validadores do Python vêm junto: `AUTH_EMAIL_BRAND_COLOR` só aceita
+`#rgb`/`#rrggbb`, `AUTH_EMAIL_BRAND_LOGO_URL` só URL `http(s)` absoluta,
+`AUTH_PAGES_PREFIX` vazio ou `/caminho` sem barra no fim, e os
+`AUTH_PAGES_*_REDIRECT` só caminho deste site (`//host`, `/\host` e URL
+absoluta são recusados).
+
+### Links de e-mail em produção
+
+Com `ENV=production`, `AuthSettings` recusa `AUTH_AUTO_ACTIVATE` e
+`AUTH_RETURN_TOKEN_IN_RESPONSE` ligados, e todo template de link enviado por
+e-mail (`AUTH_ACTIVATION_URL_TEMPLATE`, `AUTH_PASSWORD_RESET_URL_TEMPLATE`,
+`AUTH_EMAIL_CHANGE_URL_TEMPLATE`, `AUTH_EMAIL_VERIFICATION_URL_TEMPLATE`)
+que não seja `https` ou cujo host ninguém de fora alcança: `localhost`,
+loopback, `0.0.0.0`, `example.com` e os domínios `.test`, `.example`,
+`.invalid`, `.localhost`. O default `http://localhost:3000/...` falha nos
+dois.
+
+A regra dos links não vale quando a integração de e-mail está desligada,
+porque aí o link nunca sai do processo. No Python o mixin lê o
+`EMAIL_ENABLED` do `EmailSettings` irmão; aqui o fragmento recebe as
+integrações que a struct inteira desligou (`disabled_integrations()`), e
+`"email"` na lista pula os links:
+
+```rust
+use tempest_rust_sdk::settings::{
+    AuthSettings, BaseAppSettings, EnvironmentSettings, Settings, SettingsSources,
+};
+
+#[derive(Debug, Settings)]
+#[settings(disabled_integrations = Self::email_switch)]
+struct AppSettings {
+    #[settings(flatten)]
+    auth: AuthSettings,
+    #[settings(flatten)]
+    environment: EnvironmentSettings,
+    #[settings(default = true)]
+    email_enabled: bool,
+}
+
+impl AppSettings {
+    fn email_switch(&self, mut disabled: Vec<String>) -> Vec<String> {
+        if !self.email_enabled {
+            disabled.push("email".to_owned());
+        }
+        disabled
+    }
+}
+
+let sources = |email: &str| {
+    SettingsSources::new()
+        .with_env("ENV", "production")
+        .with_env("EMAIL_ENABLED", email)
+};
+assert!(AppSettings::load_from(sources("true")).is_err());
+assert!(AppSettings::load_from(sources("false")).is_ok());
+```
+
+Uma regra sua que dependa de outro fragmento usa o mesmo caminho:
+`#[settings(production_violations_with_disabled = Self::regra)]` aponta uma
+`fn(&Self, Vec<String>, &[String]) -> Vec<String>`, que recebe também a
+lista de integrações desligadas.
 
 ## Restrições e validadores de campo
 
@@ -478,6 +602,14 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.exemplo.com.br/logi
   `UnicodeDecodeError` fora do `SettingsError`.
 - Inteiro é `i64`: `SERVER_PORT` não é `u16`, para que `65536` responda o
   `less_than_equal` do Python.
+- Template de link de e-mail que o `urlsplit` do Python não lê
+  (`https://[::1`) entra na lista do guard como host inalcançável. No Python
+  o `ValueError` aborta o guard com só essa mensagem.
+- Netloc não ASCII não passa pela checagem NFKC do `urlsplit`: o host é
+  julgado como está escrito.
+- A regra dos links do `AuthSettings` sai com `"email"` em
+  `disabled_integrations()`; no Python, com o atributo `EMAIL_ENABLED`
+  falso.
 
 ## Recapitulando
 
@@ -490,3 +622,5 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.exemplo.com.br/logi
   `.env`.
 - Variável renomeada se declara na struct, com aviso, conflito e modo
   estrito.
+- `AuthSettings` recusa em produção link de e-mail sem `https` ou com host
+  local, salvo com `"email"` desligado; `OAuthSettings` deriva o callback.

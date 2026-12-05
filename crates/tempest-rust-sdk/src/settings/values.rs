@@ -36,7 +36,7 @@ impl<T: SettingsField> SettingsField for Option<T> {
 
 /// Parse a Python `Literal[...]`: the exact string, no strip, no case
 /// folding, or Pydantic's `literal_error` listing every choice.
-fn literal<T: Copy>(
+pub(super) fn literal<T: Copy>(
     input: &Value,
     choices: &[(&str, T)],
     loc: &[Loc],
