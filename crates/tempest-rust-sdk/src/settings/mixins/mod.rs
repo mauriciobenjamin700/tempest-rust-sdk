@@ -13,9 +13,9 @@ mod environment;
 mod jwt;
 mod kafka;
 mod log;
+mod oauth;
 mod rabbitmq;
 mod redis;
-mod oauth;
 mod server;
 mod session;
 mod taskiq;
@@ -31,11 +31,11 @@ pub use environment::EnvironmentSettings;
 pub use jwt::JwtSettings;
 pub use kafka::{KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings};
 pub use log::{LOG_ROTATE_WHEN_CHOICES, LogSettings, validate_rotate_when};
-pub use rabbitmq::RabbitMqSettings;
-pub use redis::RedisSettings;
 pub use oauth::{
     DEFAULT_OAUTH_PREFIX, GitHubOAuthKwargs, GoogleOAuthKwargs, OAuthRedirectOptions, OAuthSettings,
 };
+pub use rabbitmq::RabbitMqSettings;
+pub use redis::RedisSettings;
 pub use server::{SPOOFABLE_IP_HEADERS, ServerSettings};
 pub use session::{
     SessionCookieDeleteKwargs, SessionCookieKwargs, SessionCookieSameSite, SessionSettings,
