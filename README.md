@@ -49,6 +49,9 @@ TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
 report, attachments) behind the `email` feature with `EmailSettings` in
 `settings`,
+the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
+the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
+and the attempt throttle that share keys and values with the Python SDK,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

@@ -16,7 +16,8 @@
 //! (`tempest_rust_sdk::throttle`), `tempest_rust_sdk::authz` (the
 //! permission registry), like Python's `authz`, and
 //! `tempest_rust_sdk::alerts` (critical-failure e-mails). The settings layer lives under
-//! `tempest_rust_sdk::settings`, behind the `settings` feature.
+//! `tempest_rust_sdk::settings`, behind the `settings` feature, and the Redis
+//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -26,6 +27,8 @@ pub mod api;
 #[cfg(feature = "auth")]
 pub mod auth;
 pub mod authz;
+#[cfg(feature = "cache")]
+pub mod cache;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -204,6 +207,14 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "settings"))]
     #[doc = include_str!("../../../docs/alerts.en.md")]
     struct AlertsEnUs;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/cache.md")]
+    struct CachePtBr;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/cache.en.md")]
+    struct CacheEnUs;
 }
 
 #[cfg(test)]

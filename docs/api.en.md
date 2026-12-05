@@ -498,7 +498,8 @@ let app: Router = Router::new()
 - `exempt_paths` (equality) and `exempt_prefixes` (prefix) free the service
   that really serves something on the list. `status_code` changes the `403`.
 - `BanStore` is a trait with `is_banned` and `ban`. `MemoryBanStore` fits one
-  replica and tests; with several replicas, implement the trait over Redis.
+  replica and tests; with several replicas, use the `cache` feature's
+  `RedisBanStore` (see [Cache and Redis stores](cache.md#the-redis-stores)).
 
 !!! warning "Fails open"
     A store error becomes a `WARN` log and the request goes on: Redis being
@@ -605,7 +606,6 @@ there is no trusted header.
 | `HoneypotBanMiddleware`: patterns | Compiled `re.Pattern` objects. | Text in `re` syntax, compiled by `fancy-regex`; `İ` (U+0130) does not match `i` (Unicode simple case folding). |
 | `HoneypotBanMiddleware`: WebSocket | The `websocket` scope does not go through it. | The handshake with `Upgrade: websocket` passes untouched. |
 | `GracefulShutdownMiddleware` | `drain_timeout` in seconds (`float`); `install_signal_handlers` chains the previous handler. | `Duration`; `install_signal_handlers` takes the `SignalKind`s (Unix only) and has no default. |
-| `RedisBanStore` | Exists (`[cache]`). | Not yet: comes with `cache` (0.3). Implement `BanStore`. |
 
 ## Not here yet
 

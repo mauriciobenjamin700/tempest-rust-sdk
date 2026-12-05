@@ -52,7 +52,16 @@ def main() -> int:
     """
     before: dict[pathlib.Path, bytes] = snapshot()
     recorded: subprocess.CompletedProcess[bytes] = subprocess.run(
-        ["uv", "run", "-q", "--project", "../tempest-fastapi-sdk", "python", "scripts/python_fixtures.py"],
+        [
+            "scripts/with_redis.sh",
+            "uv",
+            "run",
+            "-q",
+            "--project",
+            "../tempest-fastapi-sdk",
+            "python",
+            "scripts/python_fixtures.py",
+        ],
         cwd=ROOT,
         capture_output=True,
         check=False,

@@ -63,11 +63,10 @@ skips the rule and puts `"email"` in `disabled_integrations()`.
 closes. Plain text, alternative HTML, `cc`, `bcc`, `reply_to` and
 attachments go in `SendOptions`:
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::email::{EmailAttachment, EmailUtils, EmailUtilsOptions, SendOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() {
+# async fn run() {
 let mailer = EmailUtils::new("smtp.example.org", 587, "no-reply@example.org", EmailUtilsOptions::default());
 let invoice = EmailAttachment::new("invoice.pdf", b"%PDF-1.4".to_vec(), None).unwrap();
 
@@ -148,11 +147,10 @@ in batches of `batch_size` over one connection each, with at most
 call: it lands in the `BulkEmailReport`, `5xx` in `permanent` (remove the
 address) and `4xx` in `transient` (try again).
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::email::{BulkEmailReport, EmailUtils, EmailUtilsOptions, SendManyOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() {
+# async fn run() {
 let mailer = EmailUtils::new("smtp.example.org", 587, "no-reply@example.org", EmailUtilsOptions::default());
 let report: BulkEmailReport = mailer
     .send_many(["ana@example.org", "bia@example.org"], "News", "...", SendManyOptions::default())

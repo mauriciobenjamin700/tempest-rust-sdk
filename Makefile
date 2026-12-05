@@ -1,4 +1,4 @@
-.PHONY: check fmt fmt-check lint features test doc audit-crates docs docs-serve size-check fixtures-check
+.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve size-check fixtures-check
 
 check: fmt-check size-check lint features test doc docs fixtures-check
 
@@ -27,9 +27,14 @@ features:
 	cargo check -p tempest-rust-sdk --features settings,email
 	cargo check -p tempest-rust-sdk --features settings,api
 	cargo check -p tempest-rust-sdk --features otel
+	cargo check -p tempest-rust-sdk --features cache
+	cargo check -p tempest-rust-sdk --features api,cache
 
 test:
-	cargo test --workspace --all-features
+	scripts/with_redis.sh cargo test --workspace --all-features
+
+fixtures:
+	scripts/with_redis.sh uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
@@ -44,6 +49,7 @@ audit-crates:
 	python3 scripts/audit_crates.py
 
 docs:
+	@! grep -rnE '^```rust,' docs --include='*.md' || { echo 'fence ```rust,<attr> breaks pymdownx.superfences: use ```rust'; exit 1; }
 	uv run --isolated --no-project --with-requirements docs/requirements.txt mkdocs build --strict
 
 docs-serve:

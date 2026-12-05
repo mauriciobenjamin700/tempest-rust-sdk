@@ -38,3 +38,6 @@ identical. Every page proves it with a contract test against Python.
 - [Settings](settings.md): `#[derive(Settings)]` reading the environment and
   `.env` as `pydantic-settings` does, the server, database, CORS and log
   fragments, the production guard and renamed variables.
+- [Cache and Redis stores](cache.md): `cached` with namespace and tag
+  invalidation, and the Redis stores of the rate limit, the honeypot,
+  idempotency and the throttle, with Python's keys.

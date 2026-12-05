@@ -38,6 +38,7 @@ lettre = { version = "0.11.25", default-features = false, features = ["builder",
 opentelemetry = { version = "0.33.1", default-features = false, features = ["trace"], optional = true }
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"], optional = true }
 opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["trace", "grpc-tonic", "tls-ring", "tls-roots"], optional = true }
+redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 
 [features]
 default = []
@@ -52,6 +53,7 @@ settings = []
 mfa = ["auth", "dep:sha1"]
 email = ["dep:lettre", "tokio/time", "tokio/sync"]
 otel = ["api", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp"]
+cache = ["dep:redis"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

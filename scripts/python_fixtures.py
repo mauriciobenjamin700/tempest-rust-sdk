@@ -79,6 +79,10 @@ Writes these files:
   production rules and ``*_kwargs()`` of the integration fragments, VAPID
   subjects and private storage endpoints of
   ``scripts/python_settings_integ_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/cache.json``: ``@cached``,
+  ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
+  (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
+  run through ``make fixtures``.
 """
 
 import json
@@ -125,6 +129,7 @@ from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
+from python_cache_fixtures import record_cache
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
@@ -429,6 +434,7 @@ def main() -> None:
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
     recorders: list[tuple[str, Callable[[], Any]]] = [
+        ("cache.json", record_cache),
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),
