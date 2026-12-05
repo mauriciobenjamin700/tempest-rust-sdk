@@ -27,6 +27,8 @@ bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
 `Db`/`Inject<T>` (controller per request), `BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
 `CsrfMiddleware` with the `CsrfToken` extractor, `HoneypotBanMiddleware`,
 `GracefulShutdownMiddleware`,
+`RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
+the `AttemptThrottle` login/OTP throttle,
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,

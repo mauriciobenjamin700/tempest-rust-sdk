@@ -1,7 +1,6 @@
 //! The HTTP layer: error envelopes, request id, access log, client IP, CORS, body size,
-//! CSRF, honeypot bans, graceful shutdown, idempotency, signed URLs, cookies, health
-//! routes and the server, behind the `api`
-//! feature.
+//! CSRF, honeypot bans, graceful shutdown, idempotency, signed URLs, cookies, rate
+//! limit, health routes and the server, behind the `api` feature.
 //!
 //! The usual stack, innermost first:
 //!
@@ -33,6 +32,7 @@ mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
 mod locale;
+mod rate_limit;
 mod request_id;
 mod server;
 mod signed_url;
@@ -79,6 +79,14 @@ pub use idempotency::{
 #[cfg(feature = "db")]
 pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
+pub use rate_limit::{
+    BodyKeysFn, FailOpenRateLimitStore, HeadKeysFn, JwtDecoder, KeyByBodyFieldOptions,
+    KeyByHeaderOptions, KeyByJwtClaimOptions, KeyByJwtSubjectOptions, MemoryRateLimitStore,
+    RateLimitConfigError, RateLimitDependency, RateLimitDependencyOptions,
+    RateLimitDependencyService, RateLimitKeyFn, RateLimitKeyFunc, RateLimitMiddleware,
+    RateLimitOptions, RateLimitResult, RateLimitService, RateLimitStore, key_by_body_field,
+    key_by_header, key_by_ip, key_by_jwt_claim, key_by_jwt_subject, make_rate_limit_dependency,
+};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
     get_request_id, is_valid_request_id,

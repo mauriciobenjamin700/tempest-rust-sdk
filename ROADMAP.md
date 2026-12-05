@@ -71,7 +71,9 @@ shutdown, cookies e URL assinada.
 os extractors `BearerToken`/`MfaToken` (D15), o `BodySizeLimitMiddleware`,
 CSRF, honeypot e graceful shutdown (D17),
 o `IdempotencyMiddleware` (store em memória; Redis com o `cache`), URL
-assinada e cookies.
+assinada e cookies, o rate limit em memória (middleware e por rota, D19) e o
+`AttemptThrottle`. O store Redis do rate limit e as cotas (`quota.py`) ficam
+pendentes.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request

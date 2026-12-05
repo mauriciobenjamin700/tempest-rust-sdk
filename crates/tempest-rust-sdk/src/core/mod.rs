@@ -1,5 +1,5 @@
 //! Cross-cutting primitives: the request id in context, JSON logging,
-//! redaction and per-layer timing.
+//! redaction, per-layer timing and the shapes of pluggable async backends.
 //!
 //! Always compiled, as the Python `core` package is always installed.
 //!
@@ -14,11 +14,14 @@
 //! );
 //! ```
 
+mod backend;
 mod context;
 mod logging;
 mod redaction;
 pub(crate) mod timing;
 
+pub(crate) use backend::monotonic_clock;
+pub use backend::{BoxError, BoxFuture, Clock, monotonic};
 pub use context::{get_request_id, with_request_id};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,

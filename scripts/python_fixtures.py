@@ -47,6 +47,10 @@ Writes these files:
   ``signed_url.json`` and ``cookies.json``: ``IdempotencyMiddleware``
   scenarios, ``sign_path``/``verify_path`` and the signed-URL dependency, and
   ``set_cookie``/``clear_cookie`` (see ``python_idempotency_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/rate_limit.json``: the rate limit
+  key functions, ``RateLimitMiddleware`` and ``make_rate_limit_dependency``
+  scenarios on a fake clock, and ``AttemptThrottle`` operations (see
+  ``python_rate_limit_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
@@ -107,6 +111,7 @@ from python_idempotency_fixtures import record_cookies, record_idempotency, reco
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_rotation_fixtures import record_rotation_time
+from python_rate_limit_fixtures import record_rate_limit
 from python_settings_fixtures import record_settings
 from python_timing_fixtures import record_timing
 
@@ -957,6 +962,7 @@ def main() -> None:
     (tests_dir / "idempotency.json").write_text(json.dumps(record_idempotency(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "signed_url.json").write_text(json.dumps(record_signed_url(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "cookies.json").write_text(json.dumps(record_cookies(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "rate_limit.json").write_text(json.dumps(record_rate_limit(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
