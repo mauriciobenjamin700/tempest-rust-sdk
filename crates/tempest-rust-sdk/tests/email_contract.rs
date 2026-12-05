@@ -21,6 +21,7 @@ use fake_smtp::{FakeSmtp, decode_base64, encode_base64, free_port};
 use mail_parser::{Address, MessageParser, MessagePart, MimeHeaders, PartType};
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::AppError;
+use tempest_rust_sdk::alerts::AdminMailer;
 use tempest_rust_sdk::email::{
     BulkEmailReport, EmailAttachment, EmailUtils, EmailUtilsOptions, FailedRecipient,
     SendManyOptions, SendOptions,
@@ -367,6 +368,28 @@ async fn deviation_unparseable_addresses_are_refused_before_the_server() {
     assert_eq!(report.failed(), 1);
     let recorded = server.recorded.lock().expect("lock");
     assert_eq!(recorded.connections.len(), 1);
+}
+
+/// The alert e-mail channel takes the SDK mailer: `AdminMailer::send`
+/// delivers one plain-text message, as Python's structural `AdminMailer`.
+#[tokio::test(flavor = "multi_thread")]
+async fn email_utils_is_the_alerts_admin_mailer() {
+    let server: FakeSmtp = FakeSmtp::start(true, false).await;
+    let mailer: EmailUtils = EmailUtils::new(
+        "127.0.0.1",
+        server.port,
+        "noreply@tempest.dev",
+        EmailUtilsOptions::default(),
+    );
+    let admin: &dyn AdminMailer = &mailer;
+    admin
+        .send(&["ops@example.com".to_owned()], "[ALERT] down", "body")
+        .await
+        .expect("sent");
+    let recorded = server.recorded.lock().expect("lock");
+    assert_eq!(recorded.messages.len(), 1);
+    let message: Value = normalize(&recorded.messages[0]);
+    assert_eq!(message["headers"]["Subject"], "[ALERT] down");
 }
 
 #[test]

@@ -235,6 +235,7 @@ JSON, conflicting renamed variables, strict mode, an unreadable `.env`.
 | `CorsSettings` | `CORS_ORIGINS` (`["*"]`), `CORS_ORIGIN_REGEX` (`""`), `CORS_ALLOW_CREDENTIALS` (`false`), `CORS_ALLOW_METHODS` (`["*"]`), `CORS_ALLOW_HEADERS` (`["*"]`), `CORS_EXPOSE_HEADERS` (`["X-Request-ID"]`), `CORS_MAX_AGE` (`600`) |
 | `AuthSettings` | 73 `AUTH_*` variables: signup, activation, reset, e-mail change, pages, MFA, WebAuthn, OAuth and cookies (see [Auth and OAuth](#auth-and-oauth)) |
 | `OAuthSettings` | `OAUTH_REDIRECT_BASE_URL` (`""`), `OAUTH_GOOGLE_CLIENT_ID` (`""`), `OAUTH_GOOGLE_CLIENT_SECRET` (`""`), `OAUTH_GOOGLE_EXTRA_AUDIENCES` (`[]`), `OAUTH_GITHUB_CLIENT_ID` (`""`), `OAUTH_GITHUB_CLIENT_SECRET` (`""`) |
+| `AlertSettings` | `ALERT_ENABLED` (`false`), `ALERT_EMAILS` (`[]`), `ALERT_WINDOW_SECONDS` (`900`, `> 0`), `ALERT_MAX_PER_WINDOW` (`20`, `>= 1`), `ALERT_SUBJECT_PREFIX` (`[ALERT]`), `ALERT_APP_MIN_SEVERITY` (`fatal`); see [Alerts](alerts.md#configuration) |
 | `LogSettings` | `LOG_LEVEL` (`INFO`), `LOG_JSON` (`true`), `LOG_DIR` (`logs`), `LOG_MAX_BYTES` (`10000000`), `LOG_BACKUP_COUNT` (`5`), `LOG_ROTATE_WHEN` (`""`), `LOG_ROTATE_INTERVAL` (`1`), `LOG_REDACT` (`false`) |
 | `RedisSettings` | `REDIS_URL` (`redis://localhost:6379/0`), `REDIS_DECODE_RESPONSES` (`true`) |
 | `RabbitMqSettings` | `RABBITMQ_URL` (`amqp://guest:guest@localhost:5672/`), `RABBITMQ_PREFETCH_COUNT` (`10`, at least 1) |

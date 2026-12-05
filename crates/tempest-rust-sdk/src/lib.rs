@@ -11,12 +11,14 @@
 //! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
 //! Python `core` package, and so are the attempt throttle
-//! (`tempest_rust_sdk::throttle`) and `tempest_rust_sdk::authz` (the
-//! permission registry), like Python's `authz`. The settings layer lives under
+//! (`tempest_rust_sdk::throttle`), `tempest_rust_sdk::authz` (the
+//! permission registry), like Python's `authz`, and
+//! `tempest_rust_sdk::alerts` (critical-failure e-mails). The settings layer lives under
 //! `tempest_rust_sdk::settings`, behind the `settings` feature.
 
 extern crate self as tempest_rust_sdk;
 
+pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
 #[cfg(feature = "auth")]
@@ -184,6 +186,14 @@ mod docs_examples {
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.en.md")]
     struct EmailEnUs;
+
+    #[cfg(all(feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/alerts.md")]
+    struct AlertsPtBr;
+
+    #[cfg(all(feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/alerts.en.md")]
+    struct AlertsEnUs;
 }
 
 #[cfg(test)]

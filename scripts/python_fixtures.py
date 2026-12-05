@@ -67,6 +67,9 @@ Writes these files:
   production violations, e-mail link judgments and OAuth callbacks of
   ``AuthSettings`` / ``OAuthSettings``, from
   ``scripts/python_settings_auth_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
+  e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
+  ``AlertSettings`` (see ``python_alerts_fixtures.py``).
 """
 
 import asyncio
@@ -110,6 +113,7 @@ from tempest_fastapi_sdk import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_authz_fixtures import record_authz
@@ -989,6 +993,7 @@ def main() -> None:
     (tests_dir / "settings_auth.json").write_text(
         json.dumps(record_settings_auth(), ensure_ascii=False, indent=2) + "\n"
     )
+    (tests_dir / "alerts.json").write_text(json.dumps(record_alerts(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()

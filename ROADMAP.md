@@ -101,7 +101,16 @@ lote, export/import, RBAC e trilha de auditoria.
 ## 0.7.0 — Identidade e notificação
 
 OAuth2/OIDC (Google, GitHub, OIDC genérico), WebAuthn, `push` (FCM),
-`privacy` (LGPD/GDPR) e `app_errors`.
+`privacy` (LGPD/GDPR), `app_errors` e `alerts`.
+
+**Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação
+por *fingerprint* e teto por origem sobre o `ThrottleBackend`, com queda para
+a memória), `EmailAlertChannel` sobre o trait `AdminMailer`,
+`static_recipients`, `server_error_alert` / `make_server_error_alert` e o
+`on_server_error` do `register_exception_handlers`; `AlertSettings`; no
+`core`, `AppErrorSeverityEnum` e o `make_sentry_before_send`. Ficam para
+depois: `app_error_alert` (com o `app_errors`), `admin_recipients` (com o
+model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
 ## 0.8.0 — Módulos de domínio
 

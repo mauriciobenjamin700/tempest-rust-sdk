@@ -3,8 +3,8 @@
 //! Port of `tempest_fastapi_sdk.settings`: `BaseAppSettings` and the
 //! mixins `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`,
 //! `CORSSettings` (here [`CorsSettings`]), `LogSettings`, `EmailSettings`,
-//! `AuthSettings`, `OAuthSettings` and the infrastructure ones:
-//! `RedisSettings`, `RabbitMQSettings`, `JWTSettings`, `UploadSettings`,
+//! `AlertSettings`, `AuthSettings`, `OAuthSettings` and the infrastructure
+//! ones: `RedisSettings`, `RabbitMQSettings`, `JWTSettings`, `UploadSettings`,
 //! `TokenSettings`, `KafkaSettings`, `TaskIQSettings`, `SessionSettings` and
 //! `WebSocketSettings`. A service composes the fragments it needs into one
 //! struct with `#[derive(Settings)]`, and [`BaseAppSettings::load`] builds it
@@ -41,13 +41,14 @@ use crate::schemas::input::InputErrors;
 pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
 pub use mixins::{
-    AuthLocale, AuthSettings, CookieSameSite, CorsSettings, DEFAULT_OAUTH_PREFIX, DatabaseSettings,
-    EmailSettings, EnvironmentSettings, GitHubOAuthKwargs, GoogleOAuthKwargs, JwtSettings,
-    KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings, LOG_ROTATE_WHEN_CHOICES,
-    LogSettings, OAuthRedirectOptions, OAuthSettings, RabbitMqSettings, RedisSettings,
-    SPOOFABLE_IP_HEADERS, ServerSettings, SessionCookieDeleteKwargs, SessionCookieKwargs,
-    SessionCookieSameSite, SessionSettings, TaskIqSettings, TokenDelivery, TokenSettings,
-    UploadSettings, WebAuthnRequirement, WebSocketSettings, validate_rotate_when,
+    AlertKwargs, AlertSettings, AuthLocale, AuthSettings, CookieSameSite, CorsSettings,
+    DEFAULT_OAUTH_PREFIX, DatabaseSettings, EmailAlertKwargs, EmailSettings, EnvironmentSettings,
+    GitHubOAuthKwargs, GoogleOAuthKwargs, JwtSettings, KafkaSaslMechanismEnum,
+    KafkaSecurityProtocolEnum, KafkaSettings, LOG_ROTATE_WHEN_CHOICES, LogSettings,
+    OAuthRedirectOptions, OAuthSettings, RabbitMqSettings, RedisSettings, SPOOFABLE_IP_HEADERS,
+    ServerSettings, SessionCookieDeleteKwargs, SessionCookieKwargs, SessionCookieSameSite,
+    SessionSettings, TaskIqSettings, TokenDelivery, TokenSettings, UploadSettings,
+    WebAuthnRequirement, WebSocketSettings, validate_rotate_when,
 };
 pub use sources::SettingsSources;
 pub use tempest_rust_sdk_macros::Settings;

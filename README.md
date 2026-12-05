@@ -32,10 +32,14 @@ the `TokenAuth` shared-secret gate,
 `GracefulShutdownMiddleware`,
 `RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
 the `AttemptThrottle` login/OTP throttle,
+critical-failure alerts (`AlertNotifier`, the e-mail channel over an
+`AdminMailer` trait, `on_server_error`) and the Sentry `before_send` that
+redacts by value,
 `#[derive(Settings)]` with the server, database, CORS, log, environment,
-auth and OAuth fragments plus the infrastructure ones (Redis, RabbitMQ, JWT,
-upload, X-Token, Kafka, TaskIQ, session, WebSocket), with production guard,
-model validators and deprecated aliases, behind the `settings` feature,
+alert, auth and OAuth fragments plus the infrastructure ones (Redis,
+RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket), with
+production guard, model validators and deprecated aliases, behind the
+`settings` feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
 report, attachments) behind the `email` feature with `EmailSettings` in
