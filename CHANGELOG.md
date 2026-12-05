@@ -140,6 +140,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `api::BodySizeLimitMiddleware`: `413 REQUEST_BODY_TOO_LARGE` pelo
+  `Content-Length` declarado ou contando o corpo em streaming, com
+  `exclude_prefixes`. Teste de contrato com 10 corpos gravados do Python.
+  Dependência nova: `http-body` (o trait de body do hyper, já transitiva).
 - `api::CorsLayer` e `CorsOptions`: o `apply_cors` do Python, port do
   `CORSMiddleware` do Starlette (preflight `200 OK` / `400 Disallowed CORS
   ...`, origem ecoada, `Vary`, `fullmatch` da regex). Teste de contrato com 85
@@ -180,6 +184,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
+- `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
+  de erro; no Python o `ClientDisconnect` sai como exceção não tratada
+  (tempest-fastapi-sdk#973).
 - `CorsLayer`: regex inválida falha no `CorsLayer::new` (no Python, quando o
   Starlette monta a pilha); handshake WebSocket passa sem header de CORS.
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e

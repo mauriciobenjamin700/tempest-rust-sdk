@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "name": "under the cap",
+      "max_bytes": 10,
+      "path": "/echo",
+      "size": 5,
+      "chunked": false,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "5"
+    },
+    {
+      "name": "exactly the cap",
+      "max_bytes": 10,
+      "path": "/echo",
+      "size": 10,
+      "chunked": false,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "10"
+    },
+    {
+      "name": "declared over the cap",
+      "max_bytes": 10,
+      "path": "/echo",
+      "size": 11,
+      "chunked": false,
+      "status": 413,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Request body too large.\",\"code\":\"REQUEST_BODY_TOO_LARGE\",\"details\":{\"max_bytes\":10}}"
+    },
+    {
+      "name": "streamed over the cap",
+      "max_bytes": 10,
+      "path": "/echo",
+      "size": 25,
+      "chunked": true,
+      "status": 413,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Request body too large.\",\"code\":\"REQUEST_BODY_TOO_LARGE\",\"details\":{\"max_bytes\":10}}"
+    },
+    {
+      "name": "streamed under the cap",
+      "max_bytes": 10,
+      "path": "/echo",
+      "size": 8,
+      "chunked": true,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "8"
+    },
+    {
+      "name": "excluded prefix",
+      "max_bytes": 10,
+      "path": "/uploads/big",
+      "size": 50,
+      "chunked": false,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "50"
+    },
+    {
+      "name": "excluded prefix is textual",
+      "max_bytes": 10,
+      "path": "/uploads-legacy",
+      "size": 50,
+      "chunked": false,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "50"
+    },
+    {
+      "name": "disabled with zero",
+      "max_bytes": 0,
+      "path": "/echo",
+      "size": 50,
+      "chunked": false,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "50"
+    },
+    {
+      "name": "handler never reads the body",
+      "max_bytes": 10,
+      "path": "/ignore",
+      "size": 25,
+      "chunked": true,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "ignored"
+    },
+    {
+      "name": "declared over, handler never reads",
+      "max_bytes": 10,
+      "path": "/ignore",
+      "size": 25,
+      "chunked": false,
+      "status": 413,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Request body too large.\",\"code\":\"REQUEST_BODY_TOO_LARGE\",\"details\":{\"max_bytes\":10}}"
+    }
+  ]
+}

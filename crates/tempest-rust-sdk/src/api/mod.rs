@@ -1,4 +1,4 @@
-//! The HTTP layer: error envelopes, request id, access log, client IP, CORS,
+//! The HTTP layer: error envelopes, request id, access log, client IP, CORS, body size,
 //! health routes and the server, behind the `api` feature.
 //!
 //! The usual stack, innermost first:
@@ -16,6 +16,7 @@
 //! ```
 
 mod access_log;
+mod body_size;
 mod client_ip;
 mod cors;
 mod exempt;
@@ -28,6 +29,9 @@ mod server;
 
 pub use access_log::{
     AccessLogMiddleware, AccessLogOptions, AccessLogService, DEFAULT_ACCESS_LOGGER, Redactor,
+};
+pub use body_size::{
+    BodySizeLimitMiddleware, BodySizeLimitService, REQUEST_BODY_TOO_LARGE_MESSAGE,
 };
 pub use client_ip::{IPV4_MAPPED_PREFIX, get_client_ip_from_scope, parse_client_ip};
 pub use cors::{
