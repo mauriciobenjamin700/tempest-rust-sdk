@@ -151,6 +151,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CorsOptions::from(&CorsSettings)`. O guard de produção do `CorsSettings`
   passa a compilar a regex no `fancy-regex`, o motor do layer: padrão com
   look-around que aceita qualquer origem é recusado, como no Python.
+- Rate limit (feature `api`): `RateLimitMiddleware` (janela deslizante,
+  `RateLimit-*`, `Retry-After`, `429 TOO_MANY_REQUESTS`, `exempt_paths` /
+  `exempt_prefixes`), `make_rate_limit_dependency` (limite por rota como
+  `tower::Layer` para `route_layer`, D17), `MemoryRateLimitStore`,
+  `FailOpenRateLimitStore`, o trait `RateLimitStore`, `key_by_ip`,
+  `key_by_header`, `key_by_jwt_claim`, `key_by_jwt_subject`,
+  `key_by_body_field` e o trait `JwtDecoder` (implementado pelo `JwtUtils`).
+  Página nova "Limite de requisições". Teste de contrato com relógio falso nos
+  dois lados: 56 requisições em 14 cenários do middleware, 31 nas rotas
+  limitadas, 220 + 80 chaves.
+- `throttle` (sempre compilado): `AttemptThrottle` (`status`, `hit`,
+  `reserve`, `release`, `reset`, `raise_if_blocked`), `ThrottleBackend`,
+  `InMemoryThrottleBackend`, `ThrottleStatus` e `login_throttle_key`. Teste de
+  contrato com 50 operações, 21 verbos do backend e 5 chaves de login.
+- `core`: `Clock`, `monotonic`, `BoxFuture` e `BoxError`, as formas dos
+  backends plugáveis. `sha2` passa a ser dependência da base (era só do
+  `auth`); a feature `api` liga `axum/matched-path`.
 
 ### Diferente do Python
 
@@ -197,6 +214,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
+  `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
+  `422` antes da dependência); função de chave é síncrona; o `store` não
+  aceita fábrica por requisição; `window_seconds` `NaN` é recusado;
+  `key_by_body_field` não aceita `NaN`/`Infinity` no corpo. Relógio injetável
+  com `with_clock`. Sem `RedisRateLimitStore` nem `policy=` por enquanto.
 
 ### Adicionado (continuação)
 

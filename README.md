@@ -25,6 +25,8 @@ bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
 `typ`/`amr` token vocabulary behind the `auth` feature, plus the
 `BearerToken`/`MfaToken` extractors with `api` + `auth`,
 `BodySizeLimitMiddleware`, `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
+`RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
+the `AttemptThrottle` login/OTP throttle,
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,

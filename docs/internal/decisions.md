@@ -211,6 +211,10 @@ Rust e mostra o do Python.
 | `BodySizeLimitMiddleware` com corpo em streaming acima do limite | O `receive` devolve `http.disconnect`; o handler que lê o corpo levanta `ClientDisconnect`, logado como exceção não tratada a cada requisição ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | O corpo termina em erro, a resposta do app é trocada pelo `413` e nada é logado como erro. O cliente vê o mesmo `413` (contrato). |
 | `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
+| `make_rate_limit_dependency` e `Response` próprio | O handler que devolve `Response` descarta os `RateLimit-*` da dependência. | O layer escreve os headers em toda resposta que não é envelope de erro (`AppError` ou `422`). O teste de contrato fixa a troca (`/own-response`). |
+| JSON malformado em rota com `make_rate_limit_dependency` | O FastAPI responde `422` antes de resolver a dependência: a requisição não conta. | O layer roda antes do handler: conta, e o `422` sai sem `RateLimit-*`. O teste de contrato fixa a troca. |
+| `window_seconds` `NaN` no rate limit | Aceito (`NaN <= 0` é falso); a janela nunca expira. | `RateLimitConfigError("window_seconds must be > 0")`. |
+| `key_by_body_field` com `NaN`/`Infinity` | `json.loads` aceita; vira a chave `"nan"`. | `serde_json` recusa: sem chave. |
 | `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
 | JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
 | `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
@@ -378,3 +382,27 @@ mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
   leitura sem repetir a regra.
 - Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
   status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.
+
+## D17 — Rate limit por rota é `tower::Layer`, não extractor (2026-12-05)
+
+**Decisão:** `make_rate_limit_dependency` devolve `RateLimitDependency`, um
+`tower::Layer` pendurado com `.route_layer(...)`. As funções de chave são
+`RateLimitKeyFn` (`Fn(&Parts) -> String`, a dos `key_by_*` e do middleware) e
+`RateLimitKeyFunc` (`Head` ou `Body`, várias chaves). Os backends plugáveis
+(`RateLimitStore`, `ThrottleBackend`) devolvem `BoxFuture`, para viverem em
+`Arc<dyn ...>`, e o tempo vem de um `Clock` injetável.
+
+**Por quê:** a dependência do Python escreve `RateLimit-Limit` /
+`RateLimit-Remaining` na resposta aceita pelo `Response` que o FastAPI injeta.
+Um extractor (D3) roda antes do handler e não toca a resposta. O layer vê os
+dois lados, lê o template da rota no `MatchedPath` (o `path_format` do
+Python) e só bufferiza o corpo quando uma chave `Body` pede.
+
+**Consequências:**
+
+- A requisição é contada antes do handler; o FastAPI resolve o corpo antes
+  da dependência. Os dois desvios estão na D11.
+- Função de chave `async` não existe: a fábrica `store` por requisição
+  também não, porque o router é montado com o store já pronto.
+- `policy=`/`quota_store=` e o `RedisRateLimitStore` ficam para a fatia de
+  `quota.py` e para quando houver Redis no gate.

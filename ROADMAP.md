@@ -68,7 +68,9 @@ shutdown, cookies e URL assinada.
 
 **Adiantado em 05/12/2026:** hash bcrypt, política e geração de senha,
 `JwtUtils` (HS256/384/512, tokens byte a byte do `PyJWT`), `token_types`,
-os extractors `BearerToken`/`MfaToken` (D15) e o `BodySizeLimitMiddleware`.
+os extractors `BearerToken`/`MfaToken` (D15), o `BodySizeLimitMiddleware`,
+o rate limit em memória (middleware e por rota, D17) e o `AttemptThrottle`.
+O store Redis do rate limit e as cotas (`quota.py`) ficam pendentes.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
