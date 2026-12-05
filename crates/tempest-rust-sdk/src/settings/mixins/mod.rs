@@ -5,8 +5,8 @@
 //! as a base class. Names, defaults, constraints, validators and the
 //! production rules are the Python ones.
 
-mod auth;
 mod alerts;
+mod auth;
 mod cors;
 mod database;
 mod email;
@@ -24,8 +24,8 @@ mod token;
 mod upload;
 mod websocket;
 
-pub use auth::{AuthLocale, AuthSettings, CookieSameSite, TokenDelivery, WebAuthnRequirement};
 pub use alerts::{AlertKwargs, AlertSettings, EmailAlertKwargs};
+pub use auth::{AuthLocale, AuthSettings, CookieSameSite, TokenDelivery, WebAuthnRequirement};
 pub use cors::CorsSettings;
 pub use database::DatabaseSettings;
 pub use email::EmailSettings;

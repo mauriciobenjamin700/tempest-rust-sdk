@@ -540,9 +540,15 @@ impl crate::alerts::AdminMailer for EmailUtils {
         body: &'a str,
     ) -> crate::core::BoxFuture<'a, Result<(), crate::core::BoxError>> {
         Box::pin(async move {
-            Self::send(self, to.iter().cloned(), subject, body, SendOptions::default())
-                .await
-                .map_err(|error: AppError| -> crate::core::BoxError { Box::new(error) })
+            Self::send(
+                self,
+                to.iter().cloned(),
+                subject,
+                body,
+                SendOptions::default(),
+            )
+            .await
+            .map_err(|error: AppError| -> crate::core::BoxError { Box::new(error) })
         })
     }
 }
