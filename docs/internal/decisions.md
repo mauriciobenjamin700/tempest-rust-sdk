@@ -190,6 +190,10 @@ Rust e mostra o do Python.
 | cursor inválido em `cursor_paginate` | `ValueError`, sem handler: **500** ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)). | `422 VALIDATION_ERROR`, mensagem `"Invalid cursor"`, `field` `cursor`. |
 | `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum serve o `HEAD` (RFC 9110); o `405` de outro método traz `Allow: GET,HEAD`. O teste de contrato fixa a troca. |
 | locale de erro | O resolver lê `request.state` depois do handler, inclusive `state.user.locale`. | O resolver roda antes do handler: só vê o que um layer de fora pôs na requisição (`RequestLocale`). O usuário logado entra com o `auth` (0.2). |
+| `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
+| `CORS_ORIGIN_REGEX` com look-around ou backreference | O `re` compila; `(?=https)https://.*` com credenciais recusa produção. | O crate `regex` não compila o padrão; regex que não compila fica para o middleware, como o Python faz com regex inválido. O build passa. |
+| JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
+| `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -259,3 +263,55 @@ direto, e o repository de domínio embute o base e acrescenta métodos.
   acrescentar. `R: From<E::Model>` é o `map_to_response`. O controller é
   repasse puro, como no Python: é a fronteira que o router recebe por
   injeção, a exceção que a regra "sem wrapper pass-through" já prevê.
+
+## D14 — Settings: fragmentos compostos por `#[settings(flatten)]` (2026-12-05)
+
+**Decisão:** cada mixin do Python (`EnvironmentSettings`, `ServerSettings`,
+`DatabaseSettings`, `CORSSettings`, `LogSettings`) é um struct que deriva
+`Settings`. O serviço declara **um** struct próprio com os fragmentos em
+campos `#[settings(flatten)]` e os seus campos. O derive gera o trait
+`BaseAppSettings` inteiro; não há `#[serde(flatten)]`, porque quem lê o
+ambiente é o derive (D5), não o serde.
+
+**Por quê:** a herança múltipla do Python vira composição, como a D3 já
+prevê. O derive recebe do fragmento a lista de variáveis, as renomeadas e as
+regras de produção, então o build monta as fontes uma vez para o struct
+inteiro, como o `pydantic-settings` faz para a classe composta.
+
+**Consequências:**
+
+- O nome da variável é o nome do campo em maiúsculas (`server_port` →
+  `SERVER_PORT`), o mesmo nome que o Python usa como campo. Sem prefixo e
+  com caixa, porque o `BaseAppSettings` fixa `case_sensitive=True`.
+  `env_prefix`, `env_nested_delimiter`, `case_sensitive=False` e o diretório
+  de secrets não são portados: nenhum mixin do SDK usa.
+- A ordem dos campos é a de declaração. O Python coleta na ordem inversa das
+  bases; o teste de contrato declara os fragmentos assim para comparar a
+  ordem dos erros.
+- O `production_violations` cooperativo (`super()` e depois `append`) é uma
+  função `fn(&Self, Vec<String>) -> Vec<String>` declarada no atributo:
+  recebe a lista dos fragmentos e pode acrescentar ou filtrar.
+- O guard de `EnvironmentSettings` roda no fim do build, no struct de cima,
+  porque um fragmento não enxerga os irmãos (no Python, `self` é a classe
+  composta). O campo marcado `#[settings(environment)]` liga o guard e a
+  regra de `ENV=test` sem `.env`.
+- As fontes são injetáveis (`SettingsSources`): no Rust 2024
+  `std::env::set_var` é `unsafe` e o crate proíbe `unsafe`, então teste
+  nenhum mexe no ambiente do processo. `load()` lê o processo e `./.env`.
+- O `DeprecationWarning` do Python vira `tracing::warn!` e o texto volta em
+  `load_with_warnings`, mesmo quando a validação falha depois.
+- O conversor de variável renomeada é `fn(&DeprecatedEnv) -> Option<String>`.
+  Não há o caminho `Failed to convert ...` do Python: a função não levanta
+  exceção.
+- `int` do Python vira `i64` (`SERVER_PORT` não é `u16`), para que um valor
+  fora da faixa responda o `less_than_equal` do Python e não
+  `int_parsing_size`. `Literal` vira enum (`AppEnvironment`, `PublicScheme`,
+  `DocsLocale`); o `""` de `SERVER_PUBLIC_SCHEME` é
+  `PublicScheme::Connection`.
+- Feature `settings`, embora no Python o módulo seja base: ela traz o
+  `tracing` e o `regex`. O `regex` (rust-lang) compila o `CORS_ORIGIN_REGEX`
+  da regra de produção; um motor de regex é engenharia real, não wrapper,
+  e passou na D9 (`make audit-crates`).
+- Os `*_kwargs()` do Python viram conversões para as opções do Rust quando o
+  alvo existe: `DatabaseSettings::database_options()` (feature `db`). O
+  `logging_kwargs()` chega com o `core` de logging.

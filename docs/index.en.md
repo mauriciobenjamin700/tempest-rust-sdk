@@ -33,3 +33,6 @@ identical. Every page proves it with a contract test against Python.
   `BaseController`, with the response mapped by `From<Model>`.
 - [API](api.md): the error envelope for every failure, translated messages,
   request id, health routes and `run_server`.
+- [Settings](settings.md): `#[derive(Settings)]` reading the environment and
+  `.env` as `pydantic-settings` does, the server, database, CORS and log
+  fragments, the production guard and renamed variables.

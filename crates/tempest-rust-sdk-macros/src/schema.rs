@@ -17,18 +17,25 @@ enum FieldDefault {
     Expr(Expr),
 }
 
-/// The per-field arguments of `#[schema(...)]`.
+/// The per-field arguments of `#[schema(...)]`, shared with `#[settings(...)]`.
 #[derive(Default)]
-struct FieldArgs {
+pub struct FieldArgs {
     bounds: Vec<(&'static str, Expr)>,
     min_length: Option<LitInt>,
     max_length: Option<LitInt>,
     default: FieldDefault,
+    /// `#[settings(validate = path)]`: a `fn(T) -> Result<T, String>` run
+    /// after the field parsed, as a Pydantic `field_validator`.
+    pub validate: Option<Expr>,
 }
 
 impl FieldArgs {
     /// Read one `key` or `key = value` argument.
-    fn parse(&mut self, meta: &ParseNestedMeta<'_>) -> syn::Result<()> {
+    ///
+    /// # Errors
+    ///
+    /// A spanned error on an unknown key or a malformed value.
+    pub fn parse(&mut self, meta: &ParseNestedMeta<'_>) -> syn::Result<()> {
         for name in ["gt", "ge", "lt", "le"] {
             if meta.path.is_ident(name) {
                 self.bounds.push((name, meta.value()?.parse()?));
@@ -59,20 +66,16 @@ fn bound_text(bound: &Expr) -> String {
     quote!(#bound).to_string().replace(' ', "")
 }
 
-/// The statement that parses one field into `let <ident>: Option<T>`.
-fn field_parse(
+/// The statement that parses one field into `let <ident>: Option<T>`,
+/// reading the key `name` of `object` and reporting errors at `name`.
+pub fn field_parse(
     field: &syn::Field,
     ident: &syn::Ident,
     name: &str,
     root: &TokenStream2,
-) -> syn::Result<TokenStream2> {
+    args: &FieldArgs,
+) -> TokenStream2 {
     let ty: &syn::Type = &field.ty;
-    let mut args: FieldArgs = FieldArgs::default();
-    for attribute in &field.attrs {
-        if attribute.path().is_ident("schema") {
-            attribute.parse_nested_meta(|meta| args.parse(&meta))?;
-        }
-    }
     let mut checks: Vec<TokenStream2> = Vec::new();
     for (kind, bound) in &args.bounds {
         let function: syn::Ident = syn::Ident::new(kind, proc_macro2::Span::call_site());
@@ -116,7 +119,22 @@ fn field_parse(
             })
         }
     };
-    Ok(quote! {
+    let validated: TokenStream2 = match &args.validate {
+        None => quote!(constrained),
+        Some(validator) => quote! {
+            match constrained {
+                ::core::option::Option::Some(value) => match (#validator)(value) {
+                    ::core::result::Result::Ok(value) => ::core::option::Option::Some(value),
+                    ::core::result::Result::Err(message) => {
+                        #root::value_error(&field_loc, raw, &message, errors);
+                        ::core::option::Option::None
+                    }
+                },
+                ::core::option::Option::None => ::core::option::Option::None,
+            }
+        },
+    };
+    quote! {
         let #ident: ::core::option::Option<#ty> = {
             let field_loc = #root::field_loc(loc, #name);
             match object.get(#name) {
@@ -124,11 +142,12 @@ fn field_parse(
                 ::core::option::Option::Some(raw) => {
                     let parsed: ::core::option::Option<#ty> =
                         <#ty as #root::FromInput>::from_input(raw, &field_loc, errors);
-                    #constrain
+                    let constrained: ::core::option::Option<#ty> = #constrain;
+                    #validated
                 }
             }
         };
-    })
+    }
 }
 
 /// Whether the struct carries `#[schema(validate)]`.
@@ -166,7 +185,13 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     for field in &fields.named {
         let ident: syn::Ident = field.ident.clone().expect("named field");
         let name: String = ident.to_string().trim_start_matches("r#").to_owned();
-        parses.push(field_parse(field, &ident, &name, &root)?);
+        let mut args: FieldArgs = FieldArgs::default();
+        for attribute in &field.attrs {
+            if attribute.path().is_ident("schema") {
+                attribute.parse_nested_meta(|meta| args.parse(&meta))?;
+            }
+        }
+        parses.push(field_parse(field, &ident, &name, &root, &args));
         idents.push(ident);
         names.push(name);
         types.push(field.ty.clone());

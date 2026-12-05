@@ -69,6 +69,25 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`RequestValidationError`); `envelope_validation_errors` o põe no envelope,
   com as mensagens traduzidas pelo catálogo. O teste de contrato HTTP passa
   a 59 requisições.
+- `settings` (feature `settings`): `#[derive(Settings)]` e o trait
+  `BaseAppSettings` (`load`, `load_from`, `load_with_warnings`,
+  `production_violations`, `disabled_integrations`, `model_dump`), com
+  `SettingsSources` para montar ambiente, `.env` e valores de construtor sem
+  tocar no processo. Lê como o `pydantic-settings` do `BaseAppSettings`: nome
+  do campo em maiúsculas, ambiente acima do `.env`, lista e mapa em JSON,
+  conversão lax e erros do Pydantic, `ENV=test` sem `.env`. Parser `.env`
+  próprio com a semântica do `python-dotenv` (`parse_dotenv`,
+  `dotenv_values`). Fragmentos `EnvironmentSettings` (guard de produção),
+  `ServerSettings`, `DatabaseSettings` (`database_options()` com `db`),
+  `CorsSettings` e `LogSettings`, com os validadores e as mensagens do Python;
+  `AppEnvironment`, `PublicScheme`, `DocsLocale` e `normalize_docs_locale`.
+  Variáveis renomeadas (`deprecated_env_aliases`,
+  `deprecated_env_converters`, `ENV_ALIASES_STRICT`) com conflito e aviso.
+  Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
+  violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
+  `python-dotenv` 1.2.3). Dependência nova: `regex` (D14).
+- `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
+  campo com o `value_error` do Pydantic.
 
 ### Diferente do Python
 
@@ -91,6 +110,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `Option<T>` sem default é opcional.
 - Rota `GET` responde `HEAD` (axum); o `405` traz `Allow: GET,HEAD`. No
   Python, `HEAD` é 405.
+- `settings`: o `Display` do erro de validação não traz o link de
+  documentação do Pydantic; `CORS_ORIGIN_REGEX` com look-around ou
+  backreference não compila no crate `regex` e fica para o middleware; JSON
+  com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
+  `SettingsError::Source` em vez de `UnicodeDecodeError`.
 
 ### Adicionado (continuação)
 

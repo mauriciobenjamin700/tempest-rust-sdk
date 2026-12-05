@@ -22,6 +22,7 @@ sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "
 tracing = { version = "0.1.44", default-features = false, features = ["std"], optional = true }
 tokio = { version = "1.54.1", default-features = false, features = ["net", "rt", "signal", "time"], optional = true }
 tower = { version = "0.5.3", default-features = false, optional = true }
+regex = { version = "1.13.2", optional = true }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
@@ -32,6 +33,7 @@ api = ["dep:tokio", "dep:tower", "dep:tracing", "axum/http1", "axum/json", "axum
 db = ["dep:sea-orm", "dep:tracing"]
 sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
+settings = ["dep:regex", "dep:tracing"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

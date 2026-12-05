@@ -22,7 +22,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "core": ("0.1", "(base)", "tracing, tracing-subscriber (JSON)", "logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz"),
     "exceptions": ("0.1", "(base)", "thiserror, axum", "base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono"),
     "schemas": ("0.1", "(base)", "serde, chrono, uuid, utoipa", "BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor"),
-    "settings": ("0.1", "(base)", "serde (parser `.env` próprio, D5)", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
+    "settings": ("0.1", "settings", "serde, regex (parser `.env` próprio, D5; D14)", "BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1; fragmento de cada integração chega com ela"),
     "db": ("0.1", "sqlite / postgres", "sea-orm, sea-orm-migration", "DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5"),
     "services": ("0.1", "(base)", "—", "BaseService"),
     "controllers": ("0.1", "(base)", "—", "BaseController"),

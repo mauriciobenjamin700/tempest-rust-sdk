@@ -17,6 +17,7 @@ features:
 	cargo check -p tempest-rust-sdk --features postgres
 	cargo check -p tempest-rust-sdk --features api
 	cargo check -p tempest-rust-sdk --features api,sqlite
+	cargo check -p tempest-rust-sdk --features settings
 
 test:
 	cargo test --workspace --all-features

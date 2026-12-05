@@ -7,7 +7,8 @@
 //! stays under `tempest_rust_sdk::db`, `tempest_rust_sdk::services` and
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
 //! features, and the HTTP layer under `tempest_rust_sdk::api`, behind the
-//! `api` feature.
+//! `api` feature, and the settings layer under `tempest_rust_sdk::settings`,
+//! behind the `settings` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -22,6 +23,8 @@ mod python;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "settings")]
+pub mod settings;
 
 pub use exceptions::*;
 pub use schemas::*;
@@ -76,6 +79,14 @@ mod docs_examples {
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/api.en.md")]
     struct ApiEnUs;
+
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.md")]
+    struct SettingsPtBr;
+
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.en.md")]
+    struct SettingsEnUs;
 }
 
 #[cfg(test)]
