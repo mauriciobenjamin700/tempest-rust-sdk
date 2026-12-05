@@ -17,7 +17,10 @@ use tracing::Level;
 use super::client_ip::{get_client_ip_from_scope, latin1};
 use super::exempt::PathExemption;
 use super::handlers::CatchUnwind;
-use crate::core::{RedactCapabilityUrlOptions, get_request_id, redact_capability_url};
+use crate::core::timing::round_to;
+use crate::core::{
+    RedactCapabilityUrlOptions, get_request_id, redact_capability_url, with_layer_timings,
+};
 use crate::schemas::link_headers::unquote;
 
 /// The logger name the lines carry by default.
@@ -63,6 +66,12 @@ pub struct AccessLogOptions {
     /// [`redact_capability_url`]. Default `true`: a reset token in the
     /// access log is a takeover for anyone who can read the log.
     pub redact_capability_urls: bool,
+    /// Bind a per-request layer accumulator around the app and add
+    /// `layers: {"<layer>_ms": <ms>, ...}` to the line, summing every
+    /// [`Timed`](crate::core::Timed) /
+    /// [`record_layer_timing`](crate::core::record_layer_timing) of the
+    /// request. Omitted when nothing was recorded. Default `false`.
+    pub include_layer_timings: bool,
 }
 
 impl Default for AccessLogOptions {
@@ -76,6 +85,7 @@ impl Default for AccessLogOptions {
             trusted_ip_header: None,
             request_id_header: "X-Request-ID".to_owned(),
             redact_capability_urls: true,
+            include_layer_timings: false,
         }
     }
 }
@@ -92,6 +102,7 @@ impl fmt::Debug for AccessLogOptions {
             .field("trusted_ip_header", &self.trusted_ip_header)
             .field("request_id_header", &self.request_id_header)
             .field("redact_capability_urls", &self.redact_capability_urls)
+            .field("include_layer_timings", &self.include_layer_timings)
             .finish()
     }
 }
@@ -203,6 +214,7 @@ struct Outcome {
     elapsed_ms: f64,
     error: Option<String>,
     header_request_id: Option<String>,
+    layers: Option<String>,
 }
 
 impl Config {
@@ -253,6 +265,7 @@ impl Config {
                     client_ip = line.client_ip.as_str(),
                     error = outcome.error.as_deref(),
                     request_id = request_id.as_deref(),
+                    layers_json = outcome.layers.as_deref(),
                     "{message}"
                 )
             };
@@ -266,6 +279,8 @@ impl Config {
         }
     }
 }
+
+type Caught<E> = Result<Result<Response, E>, Box<dyn Any + Send>>;
 
 type BoxFuture<T, E> = Pin<Box<dyn Future<Output = Result<T, E>> + Send>>;
 
@@ -306,7 +321,13 @@ where
         let started: Instant = Instant::now();
         let future: CatchUnwind<S::Future> = CatchUnwind(Box::pin(self.inner.call(request)));
         Box::pin(async move {
-            let result: Result<Result<Response, S::Error>, Box<dyn Any + Send>> = future.await;
+            let (result, timings): (Caught<S::Error>, Vec<(String, f64)>) =
+                if config.options.include_layer_timings {
+                    with_layer_timings(future).await
+                } else {
+                    (future.await, Vec::new())
+                };
+            let layers: Option<String> = layers_json(&timings);
             let elapsed_ms: f64 = started.elapsed().as_secs_f64() * 1000.0;
             let outcome: Outcome = match &result {
                 Ok(Ok(response)) => Outcome {
@@ -314,18 +335,21 @@ where
                     elapsed_ms,
                     error: None,
                     header_request_id: config.header_request_id(response),
+                    layers: layers.clone(),
                 },
                 Ok(Err(_)) => Outcome {
                     status: 500,
                     elapsed_ms,
                     error: Some(short_type_name::<S::Error>().to_owned()),
                     header_request_id: None,
+                    layers: layers.clone(),
                 },
                 Err(_) => Outcome {
                     status: 500,
                     elapsed_ms,
                     error: Some("panic".to_owned()),
                     header_request_id: None,
+                    layers: layers.clone(),
                 },
             };
             config.emit(&line, outcome);
@@ -335,6 +359,22 @@ where
             }
         })
     }
+}
+
+fn layers_json(timings: &[(String, f64)]) -> Option<String> {
+    if timings.is_empty() {
+        return None;
+    }
+    let summary: serde_json::Map<String, serde_json::Value> = timings
+        .iter()
+        .map(|(layer, duration_ms)| {
+            (
+                format!("{layer}_ms"),
+                serde_json::Value::from(round_to(*duration_ms, 3)),
+            )
+        })
+        .collect();
+    Some(serde_json::Value::Object(summary).to_string())
 }
 
 fn short_type_name<T>() -> &'static str {

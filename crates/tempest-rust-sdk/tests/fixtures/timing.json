@@ -1,0 +1,161 @@
+{
+  "cases": [
+    {
+      "name": "ok",
+      "layer": "service",
+      "op": "create",
+      "elapsed_ms": 12.3456,
+      "error": null,
+      "options": {},
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.timing\", \"message\": \"service.create ok 12.3ms\", \"layer\": \"service\", \"op\": \"create\", \"duration_ms\": 12.346, \"outcome\": \"ok\"}"
+      ],
+      "timings": [
+        [
+          "service",
+          12.3456
+        ]
+      ]
+    },
+    {
+      "name": "tie rounds to even",
+      "layer": "service",
+      "op": "get",
+      "elapsed_ms": 0.0625,
+      "error": null,
+      "options": {},
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.timing\", \"message\": \"service.get ok 0.1ms\", \"layer\": \"service\", \"op\": \"get\", \"duration_ms\": 0.062, \"outcome\": \"ok\"}"
+      ],
+      "timings": [
+        [
+          "service",
+          0.0625
+        ]
+      ]
+    },
+    {
+      "name": "below threshold",
+      "layer": "repository",
+      "op": "list",
+      "elapsed_ms": 2.0,
+      "error": null,
+      "options": {
+        "threshold_ms": 5.0
+      },
+      "lines": [],
+      "timings": [
+        [
+          "repository",
+          2.0
+        ]
+      ]
+    },
+    {
+      "name": "at threshold",
+      "layer": "repository",
+      "op": "list",
+      "elapsed_ms": 5.0,
+      "error": null,
+      "options": {
+        "threshold_ms": 5.0
+      },
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.timing\", \"message\": \"repository.list ok 5.0ms\", \"layer\": \"repository\", \"op\": \"list\", \"duration_ms\": 5.0, \"outcome\": \"ok\"}"
+      ],
+      "timings": [
+        [
+          "repository",
+          5.0
+        ]
+      ]
+    },
+    {
+      "name": "error below threshold",
+      "layer": "repository",
+      "op": "add",
+      "elapsed_ms": 1.0,
+      "error": "ValueError",
+      "options": {
+        "threshold_ms": 5.0
+      },
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"ERROR\", \"logger\": \"tempest.timing\", \"message\": \"repository.add error 1.0ms\", \"layer\": \"repository\", \"op\": \"add\", \"duration_ms\": 1.0, \"outcome\": \"error\", \"error\": \"ValueError\"}"
+      ],
+      "timings": [
+        [
+          "repository",
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "custom levels and logger",
+      "layer": "controller",
+      "op": "update",
+      "elapsed_ms": 7.25,
+      "error": "ValueError",
+      "options": {
+        "level": 10,
+        "error_level": 30,
+        "logger_name": "svc.timing"
+      },
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"svc.timing\", \"message\": \"controller.update error 7.2ms\", \"layer\": \"controller\", \"op\": \"update\", \"duration_ms\": 7.25, \"outcome\": \"error\", \"error\": \"ValueError\"}"
+      ],
+      "timings": [
+        [
+          "controller",
+          7.25
+        ]
+      ]
+    },
+    {
+      "name": "trimmed layer",
+      "layer": "  external  ",
+      "op": "call",
+      "elapsed_ms": 100.0,
+      "error": null,
+      "options": {
+        "level": 30
+      },
+      "lines": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"WARNING\", \"logger\": \"tempest.timing\", \"message\": \"external.call ok 100.0ms\", \"layer\": \"external\", \"op\": \"call\", \"duration_ms\": 100.0, \"outcome\": \"ok\"}"
+      ],
+      "timings": [
+        [
+          "external",
+          100.0
+        ]
+      ]
+    }
+  ],
+  "access": {
+    "calls": [
+      [
+        "service",
+        1.5
+      ],
+      [
+        "repository",
+        0.25
+      ],
+      [
+        "service",
+        1.0
+      ],
+      [
+        "repository",
+        0.125
+      ]
+    ],
+    "lines": {
+      "with": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /work 200 <duration>ms\", \"http_method\": \"GET\", \"http_path\": \"/work\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"10.0.0.1\", \"layers\": {\"service_ms\": 2.5, \"repository_ms\": 0.375}}"
+      ],
+      "without": [
+        "{\"timestamp\": \"<timestamp>\", \"level\": \"INFO\", \"logger\": \"tempest.access\", \"message\": \"GET /work 200 <duration>ms\", \"http_method\": \"GET\", \"http_path\": \"/work\", \"http_query\": \"\", \"http_status\": 200, \"duration_ms\": \"<duration>\", \"client_ip\": \"10.0.0.1\"}"
+      ]
+    }
+  }
+}

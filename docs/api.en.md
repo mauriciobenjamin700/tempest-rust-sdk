@@ -430,7 +430,6 @@ connections and finishes the requests already running.
 
 - `on_server_error`, `envelope_builder`, `redact_exception` and
   `include_traceback`.
-- `AccessLogMiddleware`'s `include_layer_timings` (comes with `core/timing`).
 
 ## Recap
 

@@ -5,7 +5,7 @@
 
 **Status: building 0.1, not published yet.** Done so far: `core` (JSON
 logging on `tracing` with the Python line byte for byte, per-level files and
-size rotation, secret redaction, the request id in context), `exceptions` (the
+size rotation, secret redaction, the request id in context, per-layer timing), `exceptions` (the
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
 PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
 pagination, search, response fields, Pydantic-shaped validation errors) and
