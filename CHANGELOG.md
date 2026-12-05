@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `core`: rotação de log por tempo (`LoggingOptions.rotate_when` /
+  `rotate_interval`, `validate_rotate_when`, `LOG_ROTATE_WHEN_CHOICES`), o
+  `TimedRotatingFileHandler` do Python com `utc=True`; contrato contra os
+  arquivos que o Python deixa no disco. `LoggingConfigError` deixou de ser
+  `Copy` e ganhou `InvalidRotateWhen`.
 - `exceptions`: o trait `AppException`, o tipo apagado `AppError` (com
   `IntoResponse`), as exceções genéricas (`UnauthorizedException`,
   `ForbiddenException`, `MfaRequiredException`, `NotFoundException`,

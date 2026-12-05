@@ -62,6 +62,7 @@ The stdout output:
 | `log_dir` | `Some("logs")` | Where the files go. |
 | `stdout` / `file_output` | `true` / `true` | Both off is an error: the service would be blind. |
 | `max_bytes` / `backup_count` | `10_000_000` / `5` | Size rotation; `max_bytes: 0` turns it off. |
+| `rotate_when` / `rotate_interval` | `None` / `1` | Time rotation, instead of size. |
 | `redact` | `None` | A `RedactionPolicy` applied to every event. |
 
 Calling it again for the same `logger_name` **replaces** the previous setup
@@ -246,6 +247,31 @@ sides.
     document is written nested under `<key>`: that is how `layers` reaches
     the JSON. Use the same suffix for a structured `extra=` of your own.
 
+## Time-based rotation
+
+`rotate_when` swaps size rotation for time rotation, like Python's
+`TimedRotatingFileHandler` with `utc=True`: `S`, `M`, `H`, `D`,
+`midnight` or `W0`–`W6` (`W0` is Monday), in any case, every
+`rotate_interval` units. The rotated file carries the start of the interval
+in its name (`info.log.2026-12-05`) and only the `backup_count` newest stay.
+
+```rust
+use tempest_rust_sdk::core::{LoggingOptions, validate_rotate_when};
+
+let options: LoggingOptions = LoggingOptions {
+    rotate_when: Some("midnight".to_owned()),
+    rotate_interval: 1,
+    ..LoggingOptions::default()
+};
+assert_eq!(options.max_bytes, 10_000_000);
+assert!(validate_rotate_when("w7").is_err());
+```
+
+A value outside the list makes `configure_logging` return
+`LoggingConfigError::InvalidRotateWhen` before any file is opened. A
+contract test rotates the files with a fixed clock and compares names and
+content with what Python leaves on disk, across ten scenarios.
+
 ## Different from Python
 
 | Where | Python | Rust |
@@ -260,8 +286,6 @@ sides.
 
 ## Not here yet
 
-- Time-based rotation (`rotate_when`, `rotate_interval`,
-  `validate_rotate_when`).
 - OpenTelemetry `trace_id` / `span_id` and the `exception` key with the
   traceback: they come with the operations layer (0.5).
 - `alerting`, `sentry`, `enums`, `docs_locale` and `typed`.
