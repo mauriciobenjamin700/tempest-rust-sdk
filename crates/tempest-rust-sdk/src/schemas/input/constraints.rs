@@ -100,6 +100,26 @@ bound_check!(
     le, "less_than_equal", "less than or equal to", "le", |value, bound| value <= bound
 );
 
+/// `allow_inf_nan=False`: the value must be finite, else `finite_number`.
+pub fn finite<N: Copy + Into<f64>>(
+    value: N,
+    loc: &[Loc],
+    input: &Value,
+    errors: &mut InputErrors,
+) -> bool {
+    if value.into().is_finite() {
+        return true;
+    }
+    errors.push(
+        loc,
+        "finite_number",
+        "Input should be a finite number",
+        input,
+        None,
+    );
+    false
+}
+
 /// Whether a length counts characters or items.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LengthKind {

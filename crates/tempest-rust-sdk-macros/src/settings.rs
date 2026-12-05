@@ -32,11 +32,13 @@ fn parse_field(field: &syn::Field) -> syn::Result<SettingsFieldArgs> {
                 args.environment = true;
             } else if meta.path.is_ident("validate") {
                 args.schema.validate = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("before") {
+                args.schema.before = Some(meta.value()?.parse()?);
             } else {
                 args.schema.parse(&meta).map_err(|_| {
                     meta.error(
-                        "expected `env`, `flatten`, `environment`, `validate`, `gt`, `ge`, `lt`, \
-                         `le`, `min_length`, `max_length` or `default`",
+                        "expected `env`, `flatten`, `environment`, `validate`, `before`, `gt`, \
+                         `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length` or `default`",
                     )
                 })?;
             }
@@ -50,9 +52,11 @@ fn parse_field(field: &syn::Field) -> syn::Result<SettingsFieldArgs> {
 #[derive(Default)]
 struct ContainerArgs {
     production_violations: Option<Expr>,
+    production_violations_with_disabled: Option<Expr>,
     disabled_integrations: Option<Expr>,
     deprecated_env_aliases: Option<Expr>,
     deprecated_env_converters: Option<Expr>,
+    model_validator: Option<Expr>,
 }
 
 /// Read the struct-level `#[settings(...)]` attributes.
@@ -65,16 +69,21 @@ fn parse_container(input: &DeriveInput) -> syn::Result<ContainerArgs> {
         attribute.parse_nested_meta(|meta| {
             let slot: &mut Option<Expr> = if meta.path.is_ident("production_violations") {
                 &mut args.production_violations
+            } else if meta.path.is_ident("production_violations_with_disabled") {
+                &mut args.production_violations_with_disabled
             } else if meta.path.is_ident("disabled_integrations") {
                 &mut args.disabled_integrations
             } else if meta.path.is_ident("deprecated_env_aliases") {
                 &mut args.deprecated_env_aliases
             } else if meta.path.is_ident("deprecated_env_converters") {
                 &mut args.deprecated_env_converters
+            } else if meta.path.is_ident("model_validator") {
+                &mut args.model_validator
             } else {
                 return Err(meta.error(
-                    "expected `production_violations`, `disabled_integrations`, \
-                     `deprecated_env_aliases` or `deprecated_env_converters`",
+                    "expected `production_violations`, `production_violations_with_disabled`, \
+                     `disabled_integrations`, `deprecated_env_aliases`, \
+                     `deprecated_env_converters` or `model_validator`",
                 ));
             };
             *slot = Some(meta.value()?.parse()?);
@@ -96,6 +105,7 @@ struct Pieces {
     converters: Vec<TokenStream2>,
     violations: Vec<TokenStream2>,
     integrations: Vec<TokenStream2>,
+    validators: Vec<TokenStream2>,
     dumps: Vec<TokenStream2>,
 }
 
@@ -123,11 +133,16 @@ impl Pieces {
         self.converters
             .push(quote!(#settings::deprecated_env_converters(converters);));
         self.violations.push(quote! {
-            violations.extend(#root::BaseAppSettings::production_violations(&self.#ident));
+            violations.extend(#root::BaseAppSettings::production_violations_within(
+                &self.#ident,
+                disabled,
+            ));
         });
         self.integrations.push(quote! {
             integrations.extend(#root::BaseAppSettings::disabled_integrations(&self.#ident));
         });
+        self.validators
+            .push(quote!(#settings::model_validators(&self.#ident, guard)?;));
         self.dumps.push(quote! {
             dump.extend(#root::BaseAppSettings::model_dump(&self.#ident));
         });
@@ -172,6 +187,7 @@ impl Pieces {
                     found = ::core::option::Option::Some(environment);
                 }
             });
+            self.validators.push(quote!(guard()?;));
         }
         self.dumps.push(quote! {
             dump.insert(
@@ -200,9 +216,16 @@ impl Pieces {
             self.violations
                 .push(quote!(violations = (#hook)(self, violations);));
         }
+        if let Some(hook) = &container.production_violations_with_disabled {
+            self.violations
+                .push(quote!(violations = (#hook)(self, violations, disabled);));
+        }
         if let Some(hook) = &container.disabled_integrations {
             self.integrations
                 .push(quote!(integrations = (#hook)(self, integrations);));
+        }
+        if let Some(hook) = &container.model_validator {
+            self.validators.push(quote!((#hook)(self)?;));
         }
     }
 }
@@ -253,6 +276,7 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
         converters,
         violations,
         integrations,
+        validators,
         dumps,
     } = pieces;
     let map: TokenStream2 = quote! {
@@ -308,7 +332,10 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
                 found
             }
 
-            fn production_violations(&self) -> ::std::vec::Vec<::std::string::String> {
+            fn production_violations_within(
+                &self,
+                disabled: &[::std::string::String],
+            ) -> ::std::vec::Vec<::std::string::String> {
                 let mut violations: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
                 #(#violations)*
                 violations
@@ -318,6 +345,14 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
                 let mut integrations: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
                 #(#integrations)*
                 integrations
+            }
+
+            fn model_validators(
+                &self,
+                guard: &dyn ::core::ops::Fn() -> ::core::result::Result<(), ::std::string::String>,
+            ) -> ::core::result::Result<(), ::std::string::String> {
+                #(#validators)*
+                ::core::result::Result::Ok(())
             }
 
             fn model_dump(&self) -> #map {

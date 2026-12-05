@@ -1,13 +1,14 @@
 # Core: logging, redaction and request id
 
 The `core` module is always compiled, with no feature, just as the Python
-`core` package is always installed. It brings three things:
+`core` package is always installed. It brings four things:
 
 - **JSON logging** on `tracing`, with the same line as the Python
   `JSONFormatter`: same keys, same order, same timestamp, same separators;
 - **redaction** of e-mails, tokens, JWTs and URL credentials before they
   reach the log;
-- the **request id** of the running request, which every log line carries.
+- the **request id** of the running request, which every log line carries;
+- the **Sentry** `before_send`, which hides credentials by value.
 
 A contract test compares each line with the one Python writes, byte for
 byte.
@@ -236,6 +237,10 @@ assert_eq!(timings[0].0, "service");
 # });
 ```
 
+With the `otel` feature, each `run` also opens an OpenTelemetry span
+`"<layer>.<op>"`, and the log line carries its `trace_id` and `span_id`: see
+[Tracing](otel.md).
+
 With `AccessLogOptions { include_layer_timings: true, .. }`, the access log
 binds the accumulator per request and adds
 `"layers": {"service_ms": 2.5, "repository_ms": 0.375}` to the line. A
@@ -272,6 +277,53 @@ A value outside the list makes `configure_logging` return
 contract test rotates the files with a fixed clock and compares names and
 content with what Python leaves on disk, across ten scenarios.
 
+## Sentry
+
+Sentry's scrubber hides a value by the **name of its key**. A credential
+with no key of its own passes: with frame variables on, a request's headers
+show up in `vars` as a list of pairs, and the token reaches Sentry in clear
+text. `make_sentry_before_send` builds a `before_send` that runs a
+`RedactionPolicy` over **every string** of the event, at any depth, without
+changing the event's shape:
+
+```rust
+use serde_json::{Value, json};
+use tempest_rust_sdk::core::{SENTRY_FILTERED, make_sentry_before_send};
+
+let before_send = make_sentry_before_send(None);
+let event: Value = before_send.call(json!({
+    "message": "Authorization: Bearer abc123",
+    "exception": {"values": [{"stacktrace": {"frames": [{"vars": {
+        "headers": [["b'authorization'", "b'Bearer eyJ0eXAi.eyJzdWIi.c2ln'"]],
+        "token": "abc",
+    }}]}}]},
+    "_meta": {"token": {"": {"rem": [["!limit", "x"]]}}},
+}));
+assert_eq!(event["message"], "Authorization: [Filtered]");
+let vars: &Value = &event["exception"]["values"][0]["stacktrace"]["frames"][0]["vars"];
+assert_eq!(vars["headers"][0][1], "b'Bearer [Filtered]'");
+assert_eq!(vars["token"], SENTRY_FILTERED);
+assert_eq!(event["_meta"]["token"][""]["rem"][0][0], "!limit");
+```
+
+- The default is the default policy (e-mail, `Bearer`, JWT, capability
+  URLs) plus `SECRET_KEY_PATTERN` (`sk_live_...`), written as `[Filtered]`,
+  the text Sentry's scrubber writes. Pass `Some(policy)` to replace it.
+- The top-level `_meta` (the Sentry SDK's annotations) is left alone and
+  goes back last, as in Python.
+- `call` takes and returns the event as JSON. For a `serde` type, such as
+  the `sentry` crate's `Event`, use `redact`, which serializes, redacts and
+  reads it back; in `before_send`, drop the event when it fails rather than
+  send it unredacted: `before_send.redact(event).ok()`.
+
+The crate does not depend on `sentry`, as Python does not import
+`sentry_sdk`: the callback only needs the event's shape. A contract test
+compares eleven events, key order included, with Python's output.
+
+`AppErrorSeverityEnum` (`info` < `warning` < `error` < `fatal`) and the
+`DEFAULT_ALERT_*` defaults also live in `core`; the [Alerts](alerts.md) page
+uses them.
+
 ## Different from Python
 
 | Where | Python | Rust |
@@ -281,14 +333,16 @@ content with what Python leaves on disk, across ten scenarios.
 | `set_request_id` / `clear_request_id` | Set and reset a `ContextVar`. | `with_request_id(id, future)`: a task-local only exists in a scope. |
 | `\w`, `\s` and `\b` in patterns | Python's `re` ones. | The SDK's patterns spell Python's classes out (letter, number or `_`; Unicode space plus `\x1c`–`\x1f`). In a pattern of yours, `fancy-regex`'s classes apply. |
 | A pattern that blows the backtracking budget | Hangs the thread. | `fancy-regex` gives up, and the whole text becomes `[REDACTED]`. |
-| `@timed` / `instrument_layer` | Function and class decorator (wraps every public method, inherited ones too). | `Timed::run` around each future; Rust has no class decorator. No OpenTelemetry span (comes in 0.5). |
+| `@timed` / `instrument_layer` | Function and class decorator (wraps every public method, inherited ones too). | `Timed::run` around each future; Rust has no class decorator. The OpenTelemetry span comes with the `otel` feature ([Tracing](otel.md)); the error needs `Display`. |
 | `error` of `@timed` | The exception class name. | The `Err` type's name. |
+| `make_sentry_before_send` | Generic over any `Mapping`; `tuple`, `set` and `bytes` keep their type. | Takes a `serde_json::Value`; `redact` covers any `serde` type through JSON. |
 
 ## Not here yet
 
-- OpenTelemetry `trace_id` / `span_id` and the `exception` key with the
-  traceback: they come with the operations layer (0.5).
-- `alerting`, `sentry`, `enums`, `docs_locale` and `typed`.
+- The `exception` key with the traceback: it comes with the operations
+  layer (0.5). The OpenTelemetry `trace_id` / `span_id` already come with the
+  `otel` feature ([Tracing](otel.md)).
+- `enums`, `docs_locale` and `typed`.
 
 ## Recap
 

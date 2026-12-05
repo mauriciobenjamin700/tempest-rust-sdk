@@ -1,6 +1,6 @@
-.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve
+.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve size-check fixtures-check
 
-check: fmt-check lint features test doc docs
+check: fmt-check size-check lint features test doc docs fixtures-check
 
 fmt:
 	cargo fmt --all
@@ -25,6 +25,8 @@ features:
 	cargo check -p tempest-rust-sdk --features mfa
 	cargo check -p tempest-rust-sdk --features email
 	cargo check -p tempest-rust-sdk --features settings,email
+	cargo check -p tempest-rust-sdk --features settings,api
+	cargo check -p tempest-rust-sdk --features otel
 	cargo check -p tempest-rust-sdk --features cache
 	cargo check -p tempest-rust-sdk --features api,cache
 
@@ -36,6 +38,12 @@ fixtures:
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
+
+size-check:
+	python3 scripts/check_sizes.py
+
+fixtures-check:
+	python3 scripts/check_fixtures.py
 
 audit-crates:
 	python3 scripts/audit_crates.py

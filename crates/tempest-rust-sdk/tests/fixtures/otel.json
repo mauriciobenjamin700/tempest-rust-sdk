@@ -1,0 +1,1163 @@
+{
+  "otlp_targets": [
+    {
+      "endpoint": "http://otel-collector:4317",
+      "insecure": true,
+      "target": "otel-collector:4317",
+      "tls": false
+    },
+    {
+      "endpoint": "http://otel-collector:4317",
+      "insecure": false,
+      "target": "otel-collector:4317",
+      "tls": true
+    },
+    {
+      "endpoint": "https://otel-collector:4317",
+      "insecure": true,
+      "target": "otel-collector:4317",
+      "tls": true
+    },
+    {
+      "endpoint": "https://otel-collector:4317/v1/traces",
+      "insecure": false,
+      "target": "otel-collector:4317",
+      "tls": true
+    },
+    {
+      "endpoint": "otel-collector:4317",
+      "insecure": true,
+      "target": "otel-collector:4317",
+      "tls": false
+    },
+    {
+      "endpoint": "otel-collector:4317",
+      "insecure": false,
+      "target": "otel-collector:4317",
+      "tls": true
+    },
+    {
+      "endpoint": "grpc://collector",
+      "insecure": true,
+      "target": "collector",
+      "tls": false
+    },
+    {
+      "endpoint": "localhost",
+      "insecure": false,
+      "target": "localhost",
+      "tls": true
+    }
+  ],
+  "sampling": [
+    {
+      "ratio": 0.0,
+      "trace_id": "00000000000000000000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "ffffffffffffffff0000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "00000000000000003fffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "00000000000000004000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "00000000000000007fffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "00000000000000008000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "0000000000000000fffffffffffffffe",
+      "sampled": false
+    },
+    {
+      "ratio": 0.0,
+      "trace_id": "0000000000000000ffffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "00000000000000000000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "ffffffffffffffff0000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "00000000000000003fffffffffffffff",
+      "sampled": true
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "00000000000000004000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "00000000000000007fffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "00000000000000008000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "0000000000000000fffffffffffffffe",
+      "sampled": false
+    },
+    {
+      "ratio": 0.25,
+      "trace_id": "0000000000000000ffffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "00000000000000000000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "ffffffffffffffff0000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "00000000000000003fffffffffffffff",
+      "sampled": true
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "00000000000000004000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "00000000000000007fffffffffffffff",
+      "sampled": true
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "00000000000000008000000000000000",
+      "sampled": false
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "0000000000000000fffffffffffffffe",
+      "sampled": false
+    },
+    {
+      "ratio": 0.5,
+      "trace_id": "0000000000000000ffffffffffffffff",
+      "sampled": false
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "00000000000000000000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "ffffffffffffffff0000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "00000000000000003fffffffffffffff",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "00000000000000004000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "00000000000000007fffffffffffffff",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "00000000000000008000000000000000",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "0000000000000000fffffffffffffffe",
+      "sampled": true
+    },
+    {
+      "ratio": 1.0,
+      "trace_id": "0000000000000000ffffffffffffffff",
+      "sampled": true
+    }
+  ],
+  "traceparents": [
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": false,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-03",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": " \t00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01 \t",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01-extra",
+      "context": null
+    },
+    {
+      "traceparent": "01-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01-extra",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "cc-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "ff-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-0AF7651916CD43DD8448EB211C80319C-b7ad6b7169203331-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-B7AD6B7169203331-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-00000000000000000000000000000000-b7ad6b7169203331-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-0000000000000000-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-abc-b7ad6b7169203331-01",
+      "context": null
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-1",
+      "context": null
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331",
+      "context": null
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\n",
+      "context": {
+        "trace_id": "0af7651916cd43dd8448eb211c80319c",
+        "span_id": "b7ad6b7169203331",
+        "sampled": true,
+        "remote": true
+      }
+    },
+    {
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "context": null
+    },
+    {
+      "traceparent": "garbage",
+      "context": null
+    },
+    {
+      "traceparent": "",
+      "context": null
+    }
+  ],
+  "resources": [
+    {
+      "service_name": "svc",
+      "resource_attributes": null,
+      "attributes": {
+        "service.instance.id": "<uuid4>",
+        "service.name": "svc"
+      }
+    },
+    {
+      "service_name": "svc",
+      "resource_attributes": {
+        "deployment.environment": "prod",
+        "team": "core"
+      },
+      "attributes": {
+        "service.instance.id": "<uuid4>",
+        "service.name": "svc",
+        "deployment.environment": "prod",
+        "team": "core"
+      }
+    },
+    {
+      "service_name": "svc",
+      "resource_attributes": {
+        "service.name": "override"
+      },
+      "attributes": {
+        "service.instance.id": "<uuid4>",
+        "service.name": "override"
+      }
+    },
+    {
+      "service_name": "svc",
+      "resource_attributes": {
+        "service.instance.id": "pod-1"
+      },
+      "attributes": {
+        "service.instance.id": "pod-1",
+        "service.name": "svc"
+      }
+    }
+  ],
+  "invalid_ratios": [
+    {
+      "ratio": "-0.1",
+      "error": "sample_ratio must be between 0.0 and 1.0"
+    },
+    {
+      "ratio": "1.5",
+      "error": "sample_ratio must be between 0.0 and 1.0"
+    },
+    {
+      "ratio": "nan",
+      "error": "sample_ratio must be between 0.0 and 1.0"
+    },
+    {
+      "ratio": "inf",
+      "error": "sample_ratio must be between 0.0 and 1.0"
+    }
+  ],
+  "console": {
+    "span": {
+      "name": "service.work",
+      "trace_id": "0af7651916cd43dd8448eb211c80319c",
+      "span_id": "00f067aa0ba902b7",
+      "parent_id": "b7ad6b7169203331",
+      "kind": "INTERNAL",
+      "start_time_ns": 1700000000123456000,
+      "end_time_ns": 1700000000250000000,
+      "attributes": {
+        "tempest.layer": "service",
+        "tempest.op": "work",
+        "count": 3,
+        "ratio": 0.5,
+        "ok": true
+      },
+      "events": [
+        {
+          "name": "exception",
+          "timestamp_ns": 1700000000200000000,
+          "attributes": {
+            "exception.type": "ValueError",
+            "exception.message": "boom"
+          }
+        }
+      ],
+      "status_description": "boom",
+      "resource": {
+        "deployment.environment": "test",
+        "service.name": "svc"
+      }
+    },
+    "output": "{\n    \"name\": \"service.work\",\n    \"context\": {\n        \"trace_id\": \"0x0af7651916cd43dd8448eb211c80319c\",\n        \"span_id\": \"0x00f067aa0ba902b7\",\n        \"trace_state\": \"[]\"\n    },\n    \"kind\": \"SpanKind.INTERNAL\",\n    \"parent_id\": \"0xb7ad6b7169203331\",\n    \"start_time\": \"2023-11-14T22:13:20.123456Z\",\n    \"end_time\": \"2023-11-14T22:13:20.250000Z\",\n    \"status\": {\n        \"status_code\": \"ERROR\",\n        \"description\": \"boom\"\n    },\n    \"attributes\": {\n        \"tempest.layer\": \"service\",\n        \"tempest.op\": \"work\",\n        \"count\": 3,\n        \"ratio\": 0.5,\n        \"ok\": true\n    },\n    \"events\": [\n        {\n            \"name\": \"exception\",\n            \"timestamp\": \"2023-11-14T22:13:20.200000Z\",\n            \"attributes\": {\n                \"exception.type\": \"ValueError\",\n                \"exception.message\": \"boom\"\n            }\n        }\n    ],\n    \"links\": [],\n    \"resource\": {\n        \"attributes\": {\n            \"deployment.environment\": \"test\",\n            \"service.name\": \"svc\"\n        },\n        \"schema_url\": \"\"\n    }\n}\n"
+  },
+  "first_resource": {
+    "service.name": "svc",
+    "deployment.environment": "test"
+  },
+  "requests": [
+    {
+      "name": "sampled parent, timed child and logs",
+      "method": "GET",
+      "path": "/items/7?x=1",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "ua",
+        "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "service.work",
+          "kind": "INTERNAL",
+          "scope": "tempest.timing",
+          "trace_id": "0af7651916cd43dd8448eb211c80319c",
+          "span_id": "s0",
+          "parent_id": "s1",
+          "attributes": {
+            "tempest.layer": "service",
+            "tempest.op": "work"
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        },
+        {
+          "name": "GET /items/{item_id}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "0af7651916cd43dd8448eb211c80319c",
+          "span_id": "s1",
+          "parent_id": "b7ad6b7169203331",
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/items/7",
+            "http.url": "http://testserver/items/7?x=1",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "ua",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/items/{item_id}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "handler",
+          "trace_id": "0af7651916cd43dd8448eb211c80319c",
+          "span_id": "s1"
+        },
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "inside",
+          "trace_id": "0af7651916cd43dd8448eb211c80319c",
+          "span_id": "s0"
+        }
+      ],
+      "timing_logs": [
+        {
+          "level": "INFO",
+          "logger": "tempest.timing",
+          "message": "service.work ok <ms>",
+          "trace_id": "0af7651916cd43dd8448eb211c80319c",
+          "span_id": "s0",
+          "layer": "service",
+          "op": "work",
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "name": "unsampled parent records nothing",
+      "method": "GET",
+      "path": "/items/7",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "ua",
+        "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00"
+      },
+      "status": 200,
+      "spans": [],
+      "asgi_event_spans": 0,
+      "logs": [
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "handler"
+        },
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "inside"
+        }
+      ],
+      "timing_logs": [
+        {
+          "level": "INFO",
+          "logger": "tempest.timing",
+          "message": "service.work ok <ms>",
+          "layer": "service",
+          "op": "work",
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "name": "root span without traceparent",
+      "method": "GET",
+      "path": "/items/8",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "service.work",
+          "kind": "INTERNAL",
+          "scope": "tempest.timing",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": "s1",
+          "attributes": {
+            "tempest.layer": "service",
+            "tempest.op": "work"
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        },
+        {
+          "name": "GET /items/{item_id}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s1",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/items/8",
+            "http.url": "http://testserver/items/8",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/items/{item_id}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "handler",
+          "trace_id": "generated",
+          "span_id": "s1"
+        },
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "inside",
+          "trace_id": "generated",
+          "span_id": "s0"
+        }
+      ],
+      "timing_logs": [
+        {
+          "level": "INFO",
+          "logger": "tempest.timing",
+          "message": "service.work ok <ms>",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "layer": "service",
+          "op": "work",
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "name": "malformed traceparent starts a new trace",
+      "method": "GET",
+      "path": "/items/9",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient",
+        "traceparent": "00-0AF7651916CD43DD8448EB211C80319C-b7ad6b7169203331-01"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "service.work",
+          "kind": "INTERNAL",
+          "scope": "tempest.timing",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": "s1",
+          "attributes": {
+            "tempest.layer": "service",
+            "tempest.op": "work"
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        },
+        {
+          "name": "GET /items/{item_id}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s1",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/items/9",
+            "http.url": "http://testserver/items/9",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/items/{item_id}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "handler",
+          "trace_id": "generated",
+          "span_id": "s1"
+        },
+        {
+          "level": "INFO",
+          "logger": "svc",
+          "message": "inside",
+          "trace_id": "generated",
+          "span_id": "s0"
+        }
+      ],
+      "timing_logs": [
+        {
+          "level": "INFO",
+          "logger": "tempest.timing",
+          "message": "service.work ok <ms>",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "layer": "service",
+          "op": "work",
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "name": "handled AppException is not an error span",
+      "method": "GET",
+      "path": "/missing",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 404,
+      "spans": [
+        {
+          "name": "GET /missing",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/missing",
+            "http.url": "http://testserver/missing",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/missing",
+            "http.status_code": 404
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "unhandled exception",
+      "method": "POST",
+      "path": "/fail",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 500,
+      "spans": [
+        {
+          "name": "POST /fail",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/fail",
+            "http.url": "http://testserver/fail",
+            "http.method": "POST",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/fail",
+            "http.status_code": 500
+          },
+          "status": "ERROR",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "timed error",
+      "method": "GET",
+      "path": "/timed-error",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "service.explode",
+          "kind": "INTERNAL",
+          "scope": "tempest.timing",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": "s1",
+          "attributes": {
+            "tempest.layer": "service",
+            "tempest.op": "explode"
+          },
+          "status": "ERROR",
+          "status_description": "ValueError: kaboom",
+          "events": [
+            {
+              "name": "exception",
+              "attributes": {
+                "exception.type": "ValueError",
+                "exception.message": "kaboom",
+                "exception.escaped": "False"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /timed-error",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s1",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/timed-error",
+            "http.url": "http://testserver/timed-error",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/timed-error",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": [
+        {
+          "level": "ERROR",
+          "logger": "tempest.timing",
+          "message": "service.explode error <ms>",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "layer": "service",
+          "op": "explode",
+          "outcome": "error",
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "name": "unmatched route",
+      "method": "GET",
+      "path": "/nope",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 404,
+      "spans": [
+        {
+          "name": "GET",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/nope",
+            "http.url": "http://testserver/nope",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.status_code": 404
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "unknown method",
+      "method": "PURGE",
+      "path": "/nope",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 404,
+      "spans": [
+        {
+          "name": "HTTP",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/nope",
+            "http.url": "http://testserver/nope",
+            "http.method": "_OTHER",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.status_code": 404
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "decoded path and query, redacted signature",
+      "method": "GET",
+      "path": "/echo/a%20b?q=a%20b&sig=secret&empty=&x=1&x=2",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "testclient"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "GET /echo/{name}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/echo/a b",
+            "http.url": "http://testserver/echo/a b?q=a+b&sig=REDACTED&x=1&x=2",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/echo/{name}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "host header with port and credentials",
+      "method": "GET",
+      "path": "/echo/z",
+      "headers": {
+        "host": "user:pw@api.example.com:8443",
+        "user-agent": "testclient"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "GET /echo/{name}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/echo/z",
+            "http.url": "http://REDACTED:REDACTED@api.example.com:8443/echo/z",
+            "http.method": "GET",
+            "http.server_name": "user:pw@api.example.com:8443",
+            "http.user_agent": "testclient",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/echo/{name}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "bot user agent",
+      "method": "GET",
+      "path": "/echo/z",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "GET /echo/{name}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/echo/z",
+            "http.url": "http://testserver/echo/z",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
+            "user_agent.synthetic.type": "bot",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/echo/{name}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    },
+    {
+      "name": "synthetic test user agent",
+      "method": "GET",
+      "path": "/echo/z",
+      "headers": {
+        "host": "testserver",
+        "user-agent": "AlwaysOn-Probe"
+      },
+      "status": 200,
+      "spans": [
+        {
+          "name": "GET /echo/{name}",
+          "kind": "SERVER",
+          "scope": "opentelemetry.instrumentation.fastapi",
+          "trace_id": "generated",
+          "span_id": "s0",
+          "parent_id": null,
+          "attributes": {
+            "http.scheme": "http",
+            "http.host": "testserver",
+            "net.host.port": 80,
+            "http.flavor": "1.1",
+            "http.target": "/echo/z",
+            "http.url": "http://testserver/echo/z",
+            "http.method": "GET",
+            "http.server_name": "testserver",
+            "http.user_agent": "AlwaysOn-Probe",
+            "user_agent.synthetic.type": "test",
+            "net.peer.ip": "10.0.0.1",
+            "net.peer.port": 5000,
+            "http.route": "/echo/{name}",
+            "http.status_code": 200
+          },
+          "status": "UNSET",
+          "status_description": null,
+          "events": []
+        }
+      ],
+      "asgi_event_spans": 2,
+      "logs": [],
+      "timing_logs": []
+    }
+  ],
+  "timed_outside_request": {
+    "spans": [
+      {
+        "name": "repository.list",
+        "kind": "INTERNAL",
+        "scope": "tempest.timing",
+        "trace_id": "generated",
+        "span_id": "s0",
+        "parent_id": null,
+        "attributes": {
+          "tempest.layer": "repository",
+          "tempest.op": "list"
+        },
+        "status": "UNSET",
+        "status_description": null,
+        "events": []
+      }
+    ],
+    "logs": [
+      {
+        "level": "INFO",
+        "logger": "svc",
+        "message": "standalone",
+        "trace_id": "generated",
+        "span_id": "s0"
+      }
+    ],
+    "timing_logs": [
+      {
+        "level": "INFO",
+        "logger": "tempest.timing",
+        "message": "repository.list ok <ms>",
+        "trace_id": "generated",
+        "span_id": "s0",
+        "layer": "repository",
+        "op": "list",
+        "outcome": "ok"
+      }
+    ]
+  },
+  "second_call": {
+    "same_provider": true,
+    "span_names": [
+      "GET /ping"
+    ],
+    "service_name": "svc"
+  }
+}

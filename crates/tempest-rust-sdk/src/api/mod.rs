@@ -32,6 +32,8 @@ mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
 mod locale;
+#[cfg(feature = "otel")]
+mod otel;
 mod rate_limit;
 #[cfg(feature = "cache")]
 mod redis_stores;
@@ -64,7 +66,7 @@ pub use graceful::{
 };
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
-    client_error_code, register_exception_handlers,
+    ServerError, ServerErrorCallback, client_error_code, register_exception_handlers,
 };
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
@@ -82,6 +84,15 @@ pub use idempotency::{
 #[cfg(feature = "db")]
 pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
+#[cfg(feature = "otel")]
+pub use opentelemetry;
+#[cfg(feature = "otel")]
+pub use opentelemetry_sdk;
+#[cfg(feature = "otel")]
+pub use otel::{
+    ConsoleSpanExporter, OpenTelemetryMiddleware, OpenTelemetryService, ProviderHook,
+    REQUEST_TRACER, TracingConfigError, TracingOptions, extract_traceparent, setup_tracing,
+};
 pub use rate_limit::{
     BodyKeysFn, FailOpenRateLimitStore, HeadKeysFn, JwtDecoder, KeyByBodyFieldOptions,
     KeyByHeaderOptions, KeyByJwtClaimOptions, KeyByJwtSubjectOptions, MemoryRateLimitStore,
@@ -99,7 +110,7 @@ pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
     get_request_id, is_valid_request_id,
 };
-pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};
+pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerAddress, ServerOptions, run_server};
 pub use signed_url::{
     SIGNED_URL_EXPIRES_PARAM, SIGNED_URL_SIGNATURE_PARAM, SignedPath, SignedPathAuth,
     SignedUrlError, VerifyPathError, sign_path, sign_path_at, verify_path, verify_path_at,

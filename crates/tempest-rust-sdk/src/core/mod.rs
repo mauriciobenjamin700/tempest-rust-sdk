@@ -1,5 +1,6 @@
 //! Cross-cutting primitives: the request id in context, JSON logging,
-//! redaction, per-layer timing and the shapes of pluggable async backends.
+//! redaction, per-layer timing, the shapes of pluggable async backends, the
+//! alert vocabulary and the Sentry `before_send`.
 //!
 //! Always compiled, as the Python `core` package is always installed.
 //!
@@ -14,12 +15,20 @@
 //! );
 //! ```
 
+mod alerting;
 mod backend;
 mod context;
 mod logging;
+#[cfg(feature = "otel")]
+mod otel;
 mod redaction;
+mod sentry;
 pub(crate) mod timing;
 
+pub use alerting::{
+    AppErrorSeverityEnum, DEFAULT_ALERT_MAX_PER_WINDOW, DEFAULT_ALERT_SUBJECT_PREFIX,
+    DEFAULT_ALERT_WINDOW_SECONDS,
+};
 pub(crate) use backend::monotonic_clock;
 pub use backend::{BoxError, BoxFuture, Clock, monotonic};
 pub use context::{get_request_id, with_request_id};
@@ -35,6 +44,7 @@ pub use redaction::{
     RedactCapabilityUrlOptions, RedactionPolicy, RedactionPolicyOptions, SECRET_KEY_PATTERN,
     redact_capability_url,
 };
+pub use sentry::{SENTRY_FILTERED, SENTRY_META_KEY, SentryBeforeSend, make_sentry_before_send};
 
 pub use timing::{
     DEFAULT_TIMING_LOGGER, Timed, TimingConfigError, get_layer_timings, record_layer_timing,

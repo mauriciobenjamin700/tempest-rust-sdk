@@ -143,8 +143,51 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
   violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
   `python-dotenv` 1.2.3).
+- `settings`: a configuração das integrações, só ela (o cliente de cada uma
+  chega depois): `WebPushSettings`, `FirebaseSettings`, `PushSettings`,
+  `StorageSettings` (com `StorageBackend`, `StorageBucketCredential`, as
+  variáveis `MINIO_*` como alias depreciado e `MinioSettings`
+  `#[deprecated]`), `GenAiSettings`, `HostedGenAiSettings` (com
+  `HostedProvider`, `HostedGenAiError`, `GOOGLE_EFFORT_VALUES`),
+  `OpenPixSettings` (`OpenPixEnvironmentEnum`), `MercadoPagoSettings`,
+  `RevenueCatSettings`, `HostBridgeSettings`, `ApifySettings`,
+  `LinkedInSettings`, `ZapSettings`, `GoogleDriveSettings`,
+  `GooglePlacesSettings` e `GmapsScraperSettings`, com os validadores, o
+  guard de produção, o kill-switch (`disabled_integrations()`) e os
+  `*_kwargs()` de cada uma, que devolvem os `*Kwargs` do `settings/kwargs.py`
+  (`StorageKwargs`, `HttpClientKwargs`, `OpenAiKwargs`...).
+  `check_vapid_subject` / `is_valid_vapid_subject` portam a regra do
+  `py_vapid`. `SecretStr` mascara `HOST_BRIDGE_TOKEN` e o segredo de cada
+  bucket no `Debug`, no `Display` e no `model_dump()`. Teste de contrato com
+  80 builds (dump, erros, violações, integrações desligadas e todos os
+  `*_kwargs()`), 25 assuntos VAPID e 26 endpoints de storage contra o
+  `tempest-fastapi-sdk` 0.385.0; 12 mutações nas regras centrais, todas
+  reprovadas.
+- `#[derive(Settings)]`, por campo: `before = path`
+  (`field_validator(mode="before")`) e `allow_inf_nan = false`
+  (`finite_number`, também no `#[derive(Schema)]`). `FromInput` e
+  `SettingsField` para `IndexMap<String, T>` (o `dict[str, T]`) e
+  `From<&str>` / `From<String>` para `SecretStr` (D26, emenda à D24). Os
+  `model_validator` das integrações usam o mecanismo da D24, e o contrato
+  delas mede de novo a ordem dele.
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `settings`: fragmentos `AuthSettings` (os 73 campos `AUTH_*` dos fluxos de
+  signup, ativação, reset, troca de e-mail, páginas, MFA, WebAuthn, OAuth e
+  cookies, com os validadores e as mensagens do Python) e `OAuthSettings`
+  (`oauth_redirect_uri`, `google_kwargs`, `github_kwargs` com
+  `OAuthRedirectOptions`, `GoogleOAuthKwargs`, `GitHubOAuthKwargs`). Valores
+  fechados `AuthLocale`, `TokenDelivery`, `WebAuthnRequirement` e
+  `CookieSameSite` (com `api`, `api::SameSite::from`). O guard de produção
+  recusa `AUTH_AUTO_ACTIVATE`, `AUTH_RETURN_TOKEN_IN_RESPONSE` e link de
+  e-mail sem `https` ou com host local/reservado, e pula os links quando a
+  struct desligou a integração `email`. Teste de contrato compara 94 builds,
+  10 listas de violação, 89 links e 7 callbacks com o Python.
+- `#[settings(production_violations_with_disabled = ...)]` e
+  `BaseAppSettings::production_violations_within` (D25): a regra de produção
+  de um fragmento recebe as integrações que a struct de fora desligou, como o
+  mixin do Python lê o atributo do irmão. `production_violations()` virou
+  método provido do trait.
 - `core::Timed`, `with_layer_timings`, `record_layer_timing` e
   `get_layer_timings`: o `core.timing` do Python, e `include_layer_timings`
   no `AccessLogMiddleware` (chave `layers`). Contrato com 7 chamadas e as
@@ -246,6 +289,53 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `settings::EmailSettings`: `SMTP_*` e `EMAIL_ENABLED`, guard de produção,
   `disabled_integrations()` e `email_utils()`.
 - Páginas "MFA e tokens opacos" e "E-mail".
+- `settings`: fragmentos de infraestrutura `RedisSettings`,
+  `RabbitMqSettings`, `JwtSettings` (`jwt_options()` com `auth`),
+  `UploadSettings`, `TokenSettings`, `KafkaSettings` (com
+  `KafkaSecurityProtocolEnum` e `KafkaSaslMechanismEnum`), `TaskIqSettings`,
+  `SessionSettings` (`session_cookie_kwargs()` /
+  `session_cookie_delete_kwargs()`, com `SessionCookieKwargs`,
+  `SessionCookieDeleteKwargs` e `SessionCookieSameSite`; com `api`, viram
+  `SetCookieOptions` / `ClearCookieOptions`) e `WebSocketSettings`, com os
+  defaults, as restrições, os validadores e as regras de produção do Python.
+  `SecretStr` (mascarado no `Debug` e no dump), `set[str]` como
+  `BTreeSet<String>` e `#[settings(model_validator = ...)]`, o
+  `@model_validator(mode="after")` do Python, rodando na ordem do Pydantic
+  junto com o guard de produção (D24). Contrato com 57 builds, 9 listas de
+  violação e 3 conjuntos de mapeamentos contra o `tempest-fastapi-sdk`
+  0.385.0.
+
+- `alerts` (D23): `AlertNotifier` (`AlertNotifierOptions`, `AlertConfigError`,
+  `notify`, `dispatch`, `drain`), `AlertSchema`, `AlertSourceEnum`, os traits
+  `AdminMailer` e `AlertChannel`, `AlertRecipientsProvider`,
+  `EmailAlertChannel` (`EmailAlertChannelOptions`), `static_recipients`,
+  `fingerprint_of`, `ALERT_SUMMARY_MAX_LENGTH`, `UNMATCHED_ROUTE`,
+  `SUPPRESSED_COUNT_TTL_SECONDS` e, com `api`, `server_error_alert` /
+  `make_server_error_alert`. `api`: `ExceptionHandlerOptions::on_server_error`
+  com `ServerError` / `ServerErrorCallback`. `core`: `AppErrorSeverityEnum`,
+  `DEFAULT_ALERT_*`, `make_sentry_before_send` / `SentryBeforeSend`,
+  `SENTRY_FILTERED`, `SENTRY_META_KEY`. `settings`: `AlertSettings`,
+  `AlertKwargs`, `EmailAlertKwargs`. Contrato com 11 eventos de Sentry, 15
+  e-mails, 10 alertas de `5xx`, 6 filtros de status, 7 cenários do notifier
+  (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
+  `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
+- `otel` (feature nova, liga `api`; D22): `setup_tracing` com
+  `TracingOptions` (resource com `service.name` e `service.instance.id`,
+  sampler `ParentBased(TraceIdRatioBased)`, exportador OTLP/gRPC ou
+  `ConsoleSpanExporter`), `OpenTelemetryMiddleware` (o span `SERVER` do
+  `FastAPIInstrumentor`, com os mesmos nome, escopo e atributos),
+  `extract_traceparent`, `ProviderHook` e `TracingConfigError`;
+  `opentelemetry` e `opentelemetry_sdk` reexportados em `api`.
+  `Timed::run` abre o span `"<camada>.<op>"` e o `JsonFormatter` grava
+  `trace_id`/`span_id` do span ativo. `run_server` põe `ServerAddress` em
+  cada requisição. Contrato com 13 requisições (spans e linhas de log), 1
+  chamada de `Timed` fora de requisição, 19 `traceparent`, 32 decisões de
+  sampler, 4 resources, 4 ratios inválidos, 8 endpoints OTLP e a saída do
+  exportador de console, gravados de um app FastAPI com `InMemorySpanExporter`.
+  Dependências novas: `opentelemetry`, `opentelemetry_sdk` e
+  `opentelemetry-otlp` (D9).
+- `Timed::run` passa a exigir `E: Display` (é o `exception.message` do
+  span).
 - `cache` (feature `cache`, sobre o crate `redis` 1.8): `AsyncRedisManager`
   (`connect`, `disconnect`, `client`, `client_proxy`, `health_check`,
   `with_config`), `RedisClient`, `CacheError`, `DEFAULT_CONNECTION_RETRIES`;
@@ -307,7 +397,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
 - `Timed` substitui `@timed` e `instrument_layer` (sem decorator de classe
-  em Rust) e ainda não abre span do OpenTelemetry.
+  em Rust); o span do OpenTelemetry vem com a feature `otel`.
+- OpenTelemetry: `setup_tracing` recebe e devolve o `Router` (processor
+  extra por `configure_provider`); sem os spans `http send` do ASGI; o span
+  da requisição termina quando a resposta volta, não no fim do corpo; só o
+  `traceparent` W3C é lido; o evento `exception` não tem stacktrace; o
+  `ConsoleSpanExporter` ordena os atributos do resource por chave.
 - `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
   de erro; no Python o `ClientDisconnect` sai como exceção não tratada
   (tempest-fastapi-sdk#973).
@@ -332,6 +427,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- `settings`: `set[str]` (`UPLOAD_ALLOWED_*`) sai do dump em ordem
+  alfabética, não na ordem de hash do Python; `JwtSettings::jwt_options()`
+  recusa `JWT_ALGORITHM` que não seja HMAC. Sem `redis_kwargs()`,
+  `upload_kwargs()`, `kafka_kwargs()` nem `kafka_ssl_context()` até o
+  cliente de cada um chegar.
+- `AuthSettings`: template de link que o `urlsplit` não lê (`https://[::1`)
+  entra na lista do guard como host inalcançável; no Python o `ValueError`
+  aborta o guard com só essa mensagem. Sem a checagem NFKC do `urlsplit` para
+  netloc não ASCII. Sair de produção pela integração `email` depende de
+  `"email"` em `disabled_integrations()`, não do atributo `EMAIL_ENABLED`.
 - Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
   `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
   `422` antes da dependência); função de chave é síncrona; o `store` não
@@ -354,6 +459,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
   `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
   é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
+
+- `alerts`: o `kind` de um `5xx` é `"panic"`, o `code` do `AppError` ou
+  `"HTTPException"` (no Python, o nome da classe da exceção), então o
+  *fingerprint* do mesmo defeito difere; sem `traceback`, `frames_of` e
+  `redact_exception`; `on_server_error` recebe um `ServerError` em vez de
+  `(request, exc)`. `make_sentry_before_send` trabalha sobre
+  `serde_json::Value`, sem o crate `sentry`. Ainda não: `app_error_alert` e
+  `admin_recipients`. O `EmailUtils` (feature `email`) implementa `AdminMailer`.
+- `settings` das integrações: `LINKEDIN_API_VERSION` só aceita dígitos ASCII
+  (o Python aceita `２０２５０５`, que não cabe no header); `MinioSettings` é um
+  alias `#[deprecated]`, sem aviso no boot e sem os atributos `MINIO_*` de
+  leitura; os `*_kwargs()` devolvem structs, e o `ValueError` dos de IA é
+  `HostedGenAiError`.
 
 ### Adicionado (continuação)
 

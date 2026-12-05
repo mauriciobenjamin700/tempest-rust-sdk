@@ -62,6 +62,15 @@ Toda falha sai no mesmo formato:
 Uma resposta de erro que o próprio handler escreveu, com corpo, passa
 intacta.
 
+### Avisando no 5xx
+
+`ExceptionHandlerOptions::on_server_error` recebe um `ServerError` (método,
+path, template da rota, status, tipo, mensagem e request id) depois de
+qualquer resposta `5xx`, numa task à parte: não atrasa nem altera a
+resposta, e um `Err` dele vai só para o log. Dispara nos três caminhos de
+`5xx` e nunca num `4xx`. O uso comum é o
+[`make_server_error_alert`](alerts.md), que manda o e-mail aos admins.
+
 ### Envelope também nos 4xx do framework
 
 Por padrão, um 404 de rota inexistente responde só `{"detail": "Not Found"}`,
@@ -594,8 +603,7 @@ confiável.
 
 ## O que ainda não veio
 
-- `on_server_error`, `envelope_builder`, `redact_exception` e
-  `include_traceback`.
+- `envelope_builder`, `redact_exception` e `include_traceback`.
 
 ## Recapitulando
 
