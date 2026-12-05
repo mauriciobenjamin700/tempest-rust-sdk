@@ -1,0 +1,620 @@
+{
+  "sign": [
+    {
+      "path": "/files/report.pdf",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        300,
+        0
+      ],
+      "now": "2026-01-02T03:04:05.678901+00:00",
+      "url": "/files/report.pdf?expires=1767323345&signature=tXBcETu48febnECS1hhcVR8bUntiz8N8lMnTm1sdjx0"
+    },
+    {
+      "path": "/api/files/relatório 2026.pdf",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        3600,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/api/files/relat%C3%B3rio%202026.pdf?expires=1767326645&signature=VWLX6Fk6-Aq_9CKperEYeHoSKxYhF9VHDQlrH5jGbhg"
+    },
+    {
+      "path": "/files/100%.txt",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/100%25.txt?expires=1767323105&signature=RGChJWF4fCMWv0ZC8FFQCTKoaU-9l1f9G9J9HA7ToHo"
+    },
+    {
+      "path": "/files/a?b#c&d=e+f",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/a%3Fb%23c%26d%3De%2Bf?expires=1767323105&signature=gY4oubVu4nhpkkTRFxid3_HqjHJA7LF_1DF-7P-FenQ"
+    },
+    {
+      "path": "/files/~user/a!b*(c)'$,;:@=",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/~user/a%21b%2A%28c%29%27%24%2C%3B%3A%40%3D?expires=1767323105&signature=p_VFNtmi32tAsHJCdusGUymJ0SgJ8BmFBt-S3ESgUUc"
+    },
+    {
+      "path": "/",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/?expires=1767323105&signature=LtpElrPviM5wNb6wSikSrmxrOsVp3-1COewnyH7iRoI"
+    },
+    {
+      "path": "/files/a//b/../c",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/a//b/../c?expires=1767323105&signature=kdxtWC-7chef_fpFJqjh1RDmseXvJVLn22KHqGhb89c"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "email-link",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/x?expires=1767323105&signature=fHbXFTuV8HTGt5yDCiH_WtT5h1A7dPltSFsjK7E2-js"
+    },
+    {
+      "path": "/files/x",
+      "secret": "sénha €",
+      "purpose": "pÜrpose",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "url": "/files/x?expires=1767323105&signature=1ixWNixu8rI5XLXcw60_aQmldwowKpsH-pERSXS4lJk"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T06:04:05+03:00",
+      "url": "/files/x?expires=1767323105&signature=lHhc63lqRvZfxj07XX0SC9I8iXSyScyLR5Z2pzAXjL4"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        0,
+        500000
+      ],
+      "now": "2026-01-02T03:04:05.600000+00:00",
+      "url": "/files/x?expires=1767323046&signature=oPUL5zJ3G3XE3uCYatY-IGo3mwpD59ptZziUdTyhOfA"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        0,
+        1
+      ],
+      "now": "2026-01-02T03:04:05.999999+00:00",
+      "url": "/files/x?expires=1767323046&signature=oPUL5zJ3G3XE3uCYatY-IGo3mwpD59ptZziUdTyhOfA"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        1,
+        0
+      ],
+      "now": "1969-12-31T23:59:58.500000+00:00",
+      "url": "/files/x?expires=0&signature=amLLS2HPNHmX_TI1sw-Na6NtN25rTwLIb2EWa4IKNUc"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        1,
+        0
+      ],
+      "now": "1969-12-31T23:59:57.500000+00:00",
+      "url": "/files/x?expires=-1&signature=Hzt7rcqso_S2wDpdcC7__EjVXb1aBdvx7MBsq84uT1Q"
+    },
+    {
+      "path": "files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "path must start with '/', got 'files/x'"
+    },
+    {
+      "path": "",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "path must start with '/', got ''"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        0,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "expires_in must be positive"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        -1,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "expires_in must be positive"
+    },
+    {
+      "path": "/files/x",
+      "secret": "",
+      "purpose": "files",
+      "expires_in": [
+        60,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "secret must be a non-empty string"
+    },
+    {
+      "path": "files/x",
+      "secret": "s3cret",
+      "purpose": "",
+      "expires_in": [
+        0,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "purpose must be a non-empty string"
+    },
+    {
+      "path": "files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        0,
+        0
+      ],
+      "now": "2026-01-02T03:04:05+00:00",
+      "error": "ValueError",
+      "message": "path must start with '/', got 'files/x'"
+    },
+    {
+      "path": "/files/x",
+      "secret": "s3cret",
+      "purpose": "files",
+      "expires_in": [
+        86400,
+        0
+      ],
+      "now": "9999-12-31T12:00:00+00:00",
+      "error": "OverflowError",
+      "message": "date value out of range"
+    }
+  ],
+  "verify": [
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "ok"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:09:04.999999+00:00",
+      "result": "ok"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:09:05+00:00",
+      "result": "SIGNED_URL_EXPIRED"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2030-01-01T00:00:00+00:00",
+      "result": "SIGNED_URL_EXPIRED"
+    },
+    {
+      "path": "/files/x%20y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323346,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767319745,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2030-01-01T00:00:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "email-link",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "other",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8=",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-YISVu9gBWR-mpobmOmJxK6iHrYKHLZ93Ur6kfVAXp8",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "ééééééééééééééééééééééééééééééééééééééééééé",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "SIGNED_URL_INVALID"
+    },
+    {
+      "path": "/files/x",
+      "expires": -1,
+      "signature": "Hzt7rcqso_S2wDpdcC7__EjVXb1aBdvx7MBsq84uT1Q",
+      "secret": "s3cret",
+      "purpose": "files",
+      "now": "1969-12-31T23:59:57+00:00",
+      "result": "ok"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "",
+      "purpose": "files",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "ValueError",
+      "message": "secret must be a non-empty string"
+    },
+    {
+      "path": "/files/x y",
+      "expires": 1767323345,
+      "signature": "-yisvU9Gbwr-MPOBMoMjXk6IhRykhlz93uR6KFvaxP8",
+      "secret": "s3cret",
+      "purpose": "",
+      "now": "2026-01-02T03:05:00+00:00",
+      "result": "ValueError",
+      "message": "purpose must be a non-empty string"
+    }
+  ],
+  "http": [
+    {
+      "url": "/files/report.pdf?expires=4920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/api/docs/report.pdf?expires=4920825600&signature=WWdUxmuNBmUxN6EWnz9bpmSHjs9Kt4WGQTdWrV4aZiI",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/files/relat%C3%B3rio%202026.pdf?expires=4920825600&signature=ZpjIZc7_9d-7zwY0JlciyFdw9KKWJXZl67KgpzHmM0g",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"relatório 2026.pdf\"}"
+    },
+    {
+      "url": "/files/100%25.txt?expires=4920825600&signature=3Dzae6XxELzxQ0oWhqFzENi_MP3gTxrP35_vkz5_XV4",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"100%.txt\"}"
+    },
+    {
+      "url": "/files/a/b?expires=4920825600&signature=np2ZsVK-ofRPC4QktZ48ByjcoYBygMs7ygT5iKM_pVo",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"a/b\"}"
+    },
+    {
+      "url": "/files/a%2Fb?expires=4920825600&signature=np2ZsVK-ofRPC4QktZ48ByjcoYBygMs7ygT5iKM_pVo",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"a/b\"}"
+    },
+    {
+      "url": "/links/welcome?expires=4920825600&signature=kbXchvO02ZnIQTZaAui_F8pT25T3BwB_AGHUeQV7d9E",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"welcome\"}"
+    },
+    {
+      "url": "/links/welcome?expires=4920825600&signature=oZfong2VHh6Cu6F9T9EA_K0e6Ia0D66bbQnz7D6fiGQ",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/other.pdf?expires=4920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=4920825601&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=4920825600",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=12a&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=%2B4920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=%204920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=%D9%A1%D9%A2&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=0004920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/files/report.pdf?expires=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/files/report.pdf?expires=00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=99999999999999999999999&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=4920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk%3D",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=4920825600&signature=",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=1&expires=4920825600&signature=x&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/files/report.pdf?expires=4920825600&expires=1&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk&expires=4920825600&extra=1",
+      "headers": {},
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"key\":\"report.pdf\"}"
+    },
+    {
+      "url": "/files/report.pdf?expires=946688400&signature=FSsfmVymeQl6t6aNSPDQ58E7HZpJajnwb2rT7R1zIWs",
+      "headers": {},
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Signed URL has expired\",\"code\":\"SIGNED_URL_EXPIRED\",\"details\":{}}"
+    },
+    {
+      "url": "/files/report.pdf?expires=946688400&signature=FSsfmVymeQl6t6aNSPDQ58E7HZpJajnwb2rT7R1zIWs",
+      "headers": {
+        "Accept-Language": "pt-BR"
+      },
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Signed URL has expired\",\"code\":\"SIGNED_URL_EXPIRED\",\"details\":{}}"
+    },
+    {
+      "url": "/files/other.pdf?expires=4920825600&signature=NVaMDg5unEKELScJtgQWYu0FPM4WmYVL_EN0xKntXUk",
+      "headers": {
+        "Accept-Language": "pt-BR"
+      },
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Invalid signed URL\",\"code\":\"SIGNED_URL_INVALID\",\"details\":{}}"
+    }
+  ]
+}

@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `core`: rotação de log por tempo (`LoggingOptions.rotate_when` /
+  `rotate_interval`, `validate_rotate_when`, `LOG_ROTATE_WHEN_CHOICES`), o
+  `TimedRotatingFileHandler` do Python com `utc=True`; contrato contra os
+  arquivos que o Python deixa no disco. `LoggingConfigError` deixou de ser
+  `Copy` e ganhou `InvalidRotateWhen`.
 - `exceptions`: o trait `AppException`, o tipo apagado `AppError` (com
   `IntoResponse`), as exceções genéricas (`UnauthorizedException`,
   `ForbiddenException`, `MfaRequiredException`, `NotFoundException`,
@@ -140,6 +145,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `core::Timed`, `with_layer_timings`, `record_layer_timing` e
+  `get_layer_timings`: o `core.timing` do Python, e `include_layer_timings`
+  no `AccessLogMiddleware` (chave `layers`). Contrato com 7 chamadas e as
+  linhas do access log gravadas do Python com relógio fixo. Campo
+  `<chave>_json` do `tracing` sai aninhado no JSON (`JSON_FIELD_SUFFIX`).
 - `api::Db`, `api::Inject<T>` e `api::FromConnection` (D16): a conexão e o
   controller por requisição, o `session_dependency` e o `Depends` do Python.
   `BaseRepository::owned` / `owned_with_options` guardam a conexão própria.
@@ -156,6 +166,70 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CorsOptions::from(&CorsSettings)`. O guard de produção do `CorsSettings`
   passa a compilar a regex no `fancy-regex`, o motor do layer: padrão com
   look-around que aceita qualquer origem é recusado, como no Python.
+- `api::CsrfMiddleware`, `CsrfToken`, `CsrfTokenOptions`, `SameSite` e
+  `generate_csrf_token`: o `CSRFMiddleware` (double-submit cookie, comparação
+  em tempo constante, cookie lido como o Starlette) e o
+  `make_csrf_token_dependency` do Python. Teste de contrato com 105
+  requisições (35 × 3 configurações) e 20 pedidos de token.
+- `api::HoneypotBanMiddleware`, `BanStore`, `MemoryBanStore`,
+  `DEFAULT_HONEYPOT_PATTERNS` e `DEFAULT_HONEYPOT_QUERY_PATTERNS`: bane o IP na
+  primeira sonda de scanner, falhando aberto. Teste de contrato com as fontes
+  dos padrões, 112 alvos de `matches`, 60 requisições com os bans gravados,
+  store que falha e expiração com relógio parado.
+- `api::GracefulShutdownMiddleware` e `GracefulShutdownOptions`: `503` com
+  `Retry-After` durante a drenagem, contagem das requisições em andamento,
+  `wait_drained` e `install_signal_handlers` (Unix). Contrato com o cenário de
+  drenagem do Python e teste em socket real.
+- `run_server` entrega `ConnectInfo<SocketAddr>` ao app e para também no
+  `SIGTERM`, como o uvicorn (D17).
+- `api::IdempotencyMiddleware`, `IdempotencyOptions`, o trait
+  `IdempotencyStore` e `MemoryIdempotencyStore`: o `Idempotency-Key` do
+  Python (escopo por credencial, `422 IDEMPOTENCY_KEY_REUSED` para chave
+  reusada com outro pedido, `Set-Cookie` fora da repetição, `5xx` não
+  guardado, stream não lido, concorrência serializada). Teste de contrato com
+  28 cenários / 78 requisições, 2 casos de concorrência e relógio controlável.
+- `api::sign_path`, `verify_path` (e `*_at`), o extractor `SignedPath` com
+  `SignedPathAuth`, e as exceções `InvalidSignedUrlException` /
+  `ExpiredSignedUrlException` (`403`): URLs iguais às do Python byte a byte.
+  Contrato com 22 assinaturas, 17 verificações e 29 requisições HTTP.
+- `api::set_cookie` / `clear_cookie` (`SetCookieOptions`,
+  `ClearCookieOptions`, `SameSite`, `CookieError`): o `Set-Cookie` do
+  Starlette com os padrões endurecidos do SDK. Contrato com 30 casos.
+- A feature `api` passa a ligar `hmac` e `sha2` (já usadas pelo `auth`) e
+  `axum/original-uri`.
+- Rate limit (feature `api`): `RateLimitMiddleware` (janela deslizante,
+  `RateLimit-*`, `Retry-After`, `429 TOO_MANY_REQUESTS`, `exempt_paths` /
+  `exempt_prefixes`), `make_rate_limit_dependency` (limite por rota como
+  `tower::Layer` para `route_layer`, D19), `MemoryRateLimitStore`,
+  `FailOpenRateLimitStore`, o trait `RateLimitStore`, `key_by_ip`,
+  `key_by_header`, `key_by_jwt_claim`, `key_by_jwt_subject`,
+  `key_by_body_field` e o trait `JwtDecoder` (implementado pelo `JwtUtils`).
+  Página nova "Limite de requisições". Teste de contrato com relógio falso nos
+  dois lados: 56 requisições em 14 cenários do middleware, 31 nas rotas
+  limitadas, 220 + 80 chaves.
+- `throttle` (sempre compilado): `AttemptThrottle` (`status`, `hit`,
+  `reserve`, `release`, `reset`, `raise_if_blocked`), `ThrottleBackend`,
+  `InMemoryThrottleBackend`, `ThrottleStatus` e `login_throttle_key`. Teste de
+  contrato com 50 operações, 21 verbos do backend e 5 chaves de login.
+- `core`: `Clock`, `monotonic`, `BoxFuture` e `BoxError`, as formas dos
+  backends plugáveis. `sha2` passa a ser dependência da base (era só do
+  `auth`); a feature `api` liga `axum/matched-path`.
+- `authz` (sempre compilado): `PermissionRegistry<U>` com `register`,
+  `register_async`, `clear`, `has_perm`, `check_permission`,
+  `from_predicates`, `with_superuser` e `with_permission_resolver`; o trait
+  `AuthUser`; com `api`, `PermissionChecker` + o extractor `Permitted<U>`
+  (`make_permission_checker`) e `user_getter` / `object_getter`.
+- `auth`: os guards `require_authenticated`, `require_active`,
+  `require_admin`, `make_flag_guard` e `make_value_guard` (`GuardOptions`,
+  `GuardException`, `FlagGuard`). Com `api` + `auth`: `JwtUser<U>` e
+  `Option<JwtUser<U>>` (`make_jwt_user_dependency`, configurado por
+  `JwtUserAuth` com um loader genérico, D20), `JwtUser::getter` /
+  `soft_getter`, `RoleToken` / `RoleAuth` (`make_role_dependency`) e
+  `PermissionToken` / `PermissionAuth` (`make_permission_dependency`).
+- `api`: `TokenAuth` (`make_token_dependency`, um `Layer` com
+  `Cache-Control: no-store`) e `require_x_token`. Contrato com 72 casos de
+  padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
+  e 265 requisições contra um app FastAPI real.
 - `auth::TotpHelper` (feature `mfa`, que liga `auth`): `generate_secret`,
   `provisioning_uri`, `verify` e `matching_step` com relógio injetável. Código
   e URI iguais aos do `pyotp`, provados por 386 verificações gravadas do
@@ -205,19 +279,44 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
+- `Timed` substitui `@timed` e `instrument_layer` (sem decorator de classe
+  em Rust) e ainda não abre span do OpenTelemetry.
 - `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
   de erro; no Python o `ClientDisconnect` sai como exceção não tratada
   (tempest-fastapi-sdk#973).
 - `CorsLayer`: regex inválida falha no `CorsLayer::new` (no Python, quando o
   Starlette monta a pilha); handshake WebSocket passa sem header de CORS.
+- `IdempotencyMiddleware` mantém headers repetidos (dois `Set-Cookie`, dois
+  `Link`); o Python remonta a resposta a partir de um `dict` e só o último
+  valor sobra, já na primeira resposta. Sem `RedisIdempotencyStore` por ora.
+- `set_cookie` recusa caractere de controle em `path`/`domain`
+  (`CookieError::InvalidHeaderValue`); o Python escreve o header quebrado.
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
   `CRITICAL` só num `LogRecord` montado à mão.
 - `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
   chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
+- `CsrfMiddleware`: token não ASCII é comparado (403 ou passa); no Python a
+  `compare_digest` levanta `TypeError` e responde 500. O `Set-Cookie` do
+  `CsrfToken` só sai se o handler devolver o extractor.
+- `HoneypotBanMiddleware`: path e query são comparados separados (no Python,
+  `%3F` no path desloca o corte e `/a%3F/.env` escapa do ban); IP
+  desconhecido não é banido; `İ` não casa com `i` nos padrões sem caixa.
 - `settings`: o `Display` do erro de validação não traz o link de
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- Rate limit por rota: os `RateLimit-*` saem também quando o handler devolve
+  `Response` próprio; JSON malformado conta para o limite (o FastAPI responde
+  `422` antes da dependência); função de chave é síncrona; o `store` não
+  aceita fábrica por requisição; `window_seconds` `NaN` é recusado;
+  `key_by_body_field` não aceita `NaN`/`Infinity` no corpo. Relógio injetável
+  com `with_clock`. Sem `RedisRateLimitStore` nem `policy=` por enquanto.
+- `authz`: sem `default_registry`, `@permission`, `PermissionMixin` nem
+  `@requires` (D20); `make_flag_guard` / `make_value_guard` recebem uma função
+  em vez do nome do atributo; `make_jwt_user_dependency` sem
+  `session_dependency`.
+- `TokenAuth`: header não-ASCII responde `401` (no Python, `500`); `no-store`
+  entra também quando o handler devolve um `Response` montado à mão.
 - TOTP: código com dígito que não é ASCII (`"١٢٣٤٥٦"`) é `Ok(None)`; no
   Python o `hmac.compare_digest` levanta `TypeError` (500). O QR code
   (`segno`) ficou de fora: o crate `qrcode` não gera a mesma matriz.

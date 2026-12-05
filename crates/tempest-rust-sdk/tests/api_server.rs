@@ -7,10 +7,11 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::StatusCode;
+use axum::routing;
 use serde_json::Value;
 use tempest_rust_sdk::api::{
-    DEFAULT_HOST, DEFAULT_PORT, HealthRouterOptions, ServerOptions, health_check,
-    make_health_router, run_server,
+    DEFAULT_HOST, DEFAULT_PORT, HealthRouterOptions, ServerOptions, get_client_ip_from_scope,
+    health_check, make_health_router, run_server,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -53,8 +54,14 @@ async fn run_server_answers_on_the_bound_port() {
         .expect("address")
         .port();
     let server = tokio::spawn(async move {
+        let app: Router = health(HealthRouterOptions::default()).route(
+            "/ip",
+            routing::get(|request: Request| async move {
+                get_client_ip_from_scope(request.headers(), request.extensions(), None)
+            }),
+        );
         run_server(
-            health(HealthRouterOptions::default()),
+            app,
             &ServerOptions {
                 host: None,
                 port: Some(port),
@@ -77,9 +84,22 @@ async fn run_server_answers_on_the_bound_port() {
         .expect("write");
     let mut answer: String = String::new();
     stream.read_to_string(&mut answer).await.expect("read");
+    let mut stream: TcpStream = TcpStream::connect(("127.0.0.1", port))
+        .await
+        .expect("connects");
+    stream
+        .write_all(b"GET /ip HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        .await
+        .expect("write");
+    let mut peer: String = String::new();
+    stream.read_to_string(&mut peer).await.expect("read");
     server.abort();
     assert!(answer.starts_with("HTTP/1.1 200 OK"), "{answer}");
     assert!(answer.ends_with(r#"{"status":"ok"}"#), "{answer}");
+    assert!(
+        peer.ends_with("\r\n\r\n127.0.0.1"),
+        "the peer reaches the app: {peer}"
+    );
 }
 
 #[tokio::test]

@@ -209,11 +209,30 @@ Rust e mostra o do Python.
 | WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 | `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
 | `BodySizeLimitMiddleware` com corpo em streaming acima do limite | O `receive` devolve `http.disconnect`; o handler que lê o corpo levanta `ClientDisconnect`, logado como exceção não tratada a cada requisição ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | O corpo termina em erro, a resposta do app é trocada pelo `413` e nada é logado como erro. O cliente vê o mesmo `413` (contrato). |
+| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; sem span até a camada de OTel (0.5). `error` é o nome do tipo do `Err`. |
 | `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
+| `make_rate_limit_dependency` e `Response` próprio | O handler que devolve `Response` descarta os `RateLimit-*` da dependência. | O layer escreve os headers em toda resposta que não é envelope de erro (`AppError` ou `422`). O teste de contrato fixa a troca (`/own-response`). |
+| JSON malformado em rota com `make_rate_limit_dependency` | O FastAPI responde `422` antes de resolver a dependência: a requisição não conta. | O layer roda antes do handler: conta, e o `422` sai sem `RateLimit-*`. O teste de contrato fixa a troca. |
+| `window_seconds` `NaN` no rate limit | Aceito (`NaN <= 0` é falso); a janela nunca expira. | `RateLimitConfigError("window_seconds must be > 0")`. |
+| `key_by_body_field` com `NaN`/`Infinity` | `json.loads` aceita; vira a chave `"nan"`. | `serde_json` recusa: sem chave. |
 | `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
+| `CSRFMiddleware` com token não ASCII | `hmac.compare_digest(str, str)` levanta `TypeError` quando cookie ou header (Latin-1) tem caractere fora do ASCII: `500 Internal Server Error`. | Compara os bytes em tempo constante: `403 CSRF token mismatch.`, ou passa quando iguais. |
+| `HoneypotBanMiddleware` com `%3F` no path | Monta `f"{path}?{query}"` com o path **decodificado** e separa no primeiro `?`: `/a%3F/.env` escapa do ban (servido por rota catch-all) e `/foo%3F-d+x` é banido por "query" `-d+x`. | Compara path decodificado e query crua separados. |
+| `HoneypotBanMiddleware` sem IP | `get_client_ip_from_scope` devolve `"unknown"` e o ban cai nele: uma sonda bane todo cliente sem IP por 24 h. | Recusa a sonda, não consulta nem grava ban, e loga `WARN`. O `run_server` passa a entregar `ConnectInfo` (D17), então isso só acontece com `axum::serve` sem connect info. |
+| `IGNORECASE` dos padrões do honeypot | `re` usa o minúsculo simples: `İ` (U+0130) casa com `i`. | `fancy-regex`/`regex` usam a dobra simples do Unicode, sem entrada para U+0130. O resto da fixture (112 alvos, com `ſ`, marca combinante e `\n` final) é igual. |
+| `HoneypotBanMiddleware`: WebSocket | O escopo `websocket` não passa por ele. | Requisição com `Upgrade: websocket` passa intocada. |
 | JSON de env com `NaN` / `Infinity` | `json.loads` aceita (`{"a": NaN}` vira `null` no dump). | `serde_json` segue a RFC 8259 e recusa: `SettingsError::Source` com a mensagem do `pydantic-settings`. |
+| `IdempotencyMiddleware` e header repetido | A resposta (a primeira e a repetida) é remontada de um `dict`: só o último valor de cada nome fica. Login com dois `Set-Cookie` entrega um. | Headers repetidos ficam, em ordem; `Set-Cookie` segue fora da repetição. `tests/idempotency_contract.rs` fixa os dois. |
+| `IdempotencyMiddleware`: corpo sem fim | Sem `Content-Length` ou mídia de stream. | Sem `Content-Length` **e** sem `size_hint` exato (o axum não põe `Content-Length` na resposta), ou mídia de stream. |
+| `set_cookie` com controle em `path`/`domain` | Escreve o header; o servidor recusa depois. | `CookieError::InvalidHeaderValue`, nada escrito. |
 | `.env` que não é UTF-8 | `UnicodeDecodeError`, fora do `SettingsError`. | `SettingsError::Source("error reading <path>: ...")`. |
+| `default_registry`, `@permission`, `PermissionMixin` | Registry global do processo, preenchido por decorador na importação; `clear()` existe para o teste não vazar regra. | Não existem: `PermissionRegistry<U>` é um valor montado no startup e compartilhado com `Arc` (D20). |
+| `@requires` | Decorador que introspecta a assinatura, acha o parâmetro do usuário e avisa (`GuardContractWarning`) quando o guard devolve `False` ou levanta fora de `AppException`. | Não portado: guard é `fn(Option<U>) -> Result<U, AppError>` encadeado com `?`; os erros que o decorador pega não compilam (D20). |
+| `make_flag_guard` / `make_value_guard` | Nome do atributo (`getattr`), enum comparado por `.value`. | Função que lê o campo (`Fn(&U) -> bool` / `Fn(&U) -> Option<V>`); o tipo fecha a comparação. |
+| `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
+| `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
+| `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
 | código TOTP com dígito não ASCII | `"١٢٣٤٥٦"` passa no `str.isdigit` e o `hmac.compare_digest` levanta `TypeError`: 500. | `matching_step` devolve `Ok(None)`: só seis dígitos ASCII são código. |
 | `verify_opaque_token` com hash não ASCII | `TypeError` do `hmac.compare_digest`. | `false`. |
 | nome de exibição não ASCII no e-mail | Contra servidor sem `SMTPUTF8`, o `aiosmtplib` recusa (`utf8_required`) e o `send` responde `503`. | O `lettre` codifica o nome (RFC 2047) e envia. Cenário `non_ascii_display_name` do contrato. |
@@ -415,7 +434,117 @@ consulta pega uma conexão do pool e devolve. Nada é commitado
 automaticamente, como no Python; escrita atômica usa
 `BaseRepository::transaction`.
 
-## D17 — MFA e e-mail: features com o nome do extra, SMTP à mão sobre o `lettre` (2026-12-05)
+## D17 — Guardas HTTP: token CSRF como parte da resposta; `run_server` entrega o peer e para no `SIGTERM` (2026-12-05)
+
+**Decisão:** `make_csrf_token_dependency` vira o extractor `CsrfToken`, que
+implementa também `IntoResponseParts`: o handler o devolve na tupla da
+resposta e é isso que escreve o `Set-Cookie` quando o token foi gerado. As
+opções (`CsrfTokenOptions`) vêm de uma `Extension`, como na D15, mas **sem a
+extensão valem os padrões** em vez de `500`: diferente do `BearerTokenAuth`,
+não falta nada para montar o padrão.
+
+**Por quê:** o FastAPI injeta um `Response` que a dependência altera; o axum
+não tem esse objeto compartilhado. As alternativas eram um layer que
+inspeciona a resposta (acopla dois tipos e esconde o efeito) ou devolver só o
+`Set-Cookie` para o handler montar. Devolver o próprio extractor deixa o
+efeito visível no tipo de retorno.
+
+**`run_server`:** passa a servir com `into_make_service_with_connect_info` e a
+parar também no `SIGTERM` (Unix), como o uvicorn. Sem o peer,
+`get_client_ip_from_scope` devolvia `"unknown"` para todo mundo, e o honeypot
+baniria todos os clientes de uma vez; sem o `SIGTERM`, o processo morria no
+meio das requisições, o problema que o `GracefulShutdownMiddleware` existe
+para evitar.
+
+**Consequências:**
+
+- O padrão do honeypot é texto na sintaxe do `re` (`DEFAULT_HONEYPOT_PATTERNS`
+  é a fonte do Python com `(?i)`), traduzido para o `fancy-regex` (`\b`,
+  `\B`, `\w`, `\W`, `\s`, `$`, `\Z` com o significado do Python). A API
+  pública não expõe tipo do `fancy-regex`.
+- `BanStore` é trait com `async fn` (RPITIT + `Send`); o middleware é
+  genérico sobre o store. `RedisBanStore` fica para o `cache`.
+- `MemoryBanStore` usa o relógio do tokio (`tokio::time::Instant`), então o
+  teste congela o tempo com `start_paused` em vez de uma API de relógio.
+- O `api` ganha `getrandom` (já aprovado, era do `auth`) e `tokio/sync`.
+
+## D18 — Idempotência: store como trait de objeto, layer com a configuração (2026-12-05)
+
+**Decisão:** `IdempotencyStore` é um trait *dyn-compatible* (`get`/`set`
+devolvem `StoreFuture`, um `Pin<Box<dyn Future>>`), e o
+`IdempotencyMiddleware::new(Arc<dyn IdempotencyStore>, IdempotencyOptions)`
+segue o `store=` do Python. O `MemoryIdempotencyStore` mede o TTL no relógio
+do tokio (`tokio::time::Instant`), então o teste pausa e avança o tempo sem
+API de relógio. Os erros do store são `AppError`. `SignedPath` segue a D15:
+extractor + `Extension(SignedPathAuth)`.
+
+**Por quê:** genérico sobre o store (`IdempotencyMiddleware<S>`) vazaria o
+tipo para cada `Router`; o custo do `Box` é uma alocação por requisição com
+chave, ao lado de um hash SHA-256 do corpo. A feature `api` passa a ligar
+`hmac` e `sha2`, já no lockfile pelo `auth`, porque URL assinada e
+idempotência são base no Python (stdlib).
+
+## D19 — Rate limit por rota é `tower::Layer`, não extractor (2026-12-05)
+
+**Decisão:** `make_rate_limit_dependency` devolve `RateLimitDependency`, um
+`tower::Layer` pendurado com `.route_layer(...)`. As funções de chave são
+`RateLimitKeyFn` (`Fn(&Parts) -> String`, a dos `key_by_*` e do middleware) e
+`RateLimitKeyFunc` (`Head` ou `Body`, várias chaves). Os backends plugáveis
+(`RateLimitStore`, `ThrottleBackend`) devolvem `BoxFuture`, para viverem em
+`Arc<dyn ...>`, e o tempo vem de um `Clock` injetável.
+
+**Por quê:** a dependência do Python escreve `RateLimit-Limit` /
+`RateLimit-Remaining` na resposta aceita pelo `Response` que o FastAPI injeta.
+Um extractor (D3) roda antes do handler e não toca a resposta. O layer vê os
+dois lados, lê o template da rota no `MatchedPath` (o `path_format` do
+Python) e só bufferiza o corpo quando uma chave `Body` pede.
+
+**Consequências:**
+
+- A requisição é contada antes do handler; o FastAPI resolve o corpo antes
+  da dependência. Os dois desvios estão na D11.
+- Função de chave `async` não existe: a fábrica `store` por requisição
+  também não, porque o router é montado com o store já pronto.
+- `policy=`/`quota_store=` e o `RedisRateLimitStore` ficam para a fatia de
+  `quota.py` e para quando houver Redis no gate.
+
+## D20 — Autorização: loader genérico, registry por valor, sem `@requires` (2026-12-05)
+
+**Decisão:** `make_jwt_user_dependency` vira o extractor `JwtUser<U>`, com a
+configuração `JwtUserAuth<U>` numa `Extension` (D15) e um **loader genérico**
+`Fn(serde_json::Value) -> Future<Output = Result<Option<U>, AppError>>` no
+lugar de um model de usuário. `make_role_dependency` /
+`make_permission_dependency` viram `RoleToken` / `PermissionToken`;
+`make_permission_checker` vira `PermissionChecker<U>` + o extractor
+`Permitted<U>`, com `get_user` / `get_object` como closures sobre `&mut Parts`
+(`UserGetter`, `ObjectGetter`). `make_token_dependency` vira `TokenAuth`, um
+`Layer`. O que a autorização lê do usuário (`is_active`, `is_admin`,
+`permissions`) é o trait `AuthUser`.
+
+**Por quê:**
+
+- O crate ainda não tem `BaseUserModel`, e prender o extractor a um model
+  obrigaria todo serviço a usar o nosso. O loader é o mesmo ponto de extensão
+  do Python (`user_loader`), e `Ok(None)` recusa como lá.
+- O registry global do Python é estado mutável do processo preenchido por
+  decorador na importação. Em Rust, um `static` genérico sobre `U` não existe,
+  e um mapa por `TypeId` atrás de `Mutex` traria o vazamento de regra entre
+  testes que o `clear()` do Python remenda. Um valor em `Arc` é explícito.
+- O `@requires` existe para pegar, por introspecção, guard com aridade
+  errada, guard `async` em função síncrona, guard que devolve `False` e erro
+  fora de `AppException`. Com guard tipado `Fn(Option<U>) -> Result<U,
+  AppError>`, nenhum desses compila; o que sobra é encadear com `?`.
+- O objeto de `has_perm` é `&(dyn Any + Send + Sync)`: cada regra conhece o
+  seu tipo e faz `downcast_ref`, como a regra Python lê o objeto que espera.
+- `make_token_dependency` escreve `Cache-Control` na resposta; no axum só um
+  middleware alcança a resposta, por isso `Layer` e não extractor.
+
+**Consequências:** sessão, Redis, WebAuthn e Firebase (o resto de `auth`)
+ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
+com o mesmo `U` disputam a mesma `Extension`; para isso, chame
+`PermissionChecker::check` no handler.
+
+## D21 — MFA e e-mail: features com o nome do extra, SMTP à mão sobre o `lettre` (2026-12-05)
 
 **Decisão:**
 

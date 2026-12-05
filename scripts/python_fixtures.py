@@ -28,6 +28,9 @@ Writes these files:
   error responses ``@raises`` documents and the docs pages FastAPI serves.
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
+  registry and every request to the user, role, permission, ``X-Token``
+  and guard dependencies (see ``python_authz_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/bearer.json``: the ``typ``/``amr``
   helpers and every request to the bearer and MFA dependencies (see
   ``python_bearer_fixtures.py``).
@@ -37,6 +40,20 @@ Writes these files:
   ``BodySizeLimitMiddleware`` answers to declared and streamed bodies.
 - ``crates/tempest-rust-sdk/tests/fixtures/cors.json``: what ``apply_cors``
   answers, per configuration, to simple and preflight requests.
+- ``crates/tempest-rust-sdk/tests/fixtures/timing.json``: ``@timed`` lines with
+  a fixed clock and the access-log ``layers`` summary.
+- ``crates/tempest-rust-sdk/tests/fixtures/rotation_time.json``: the files
+  ``TimedRotatingFileHandler`` leaves per scenario, under a scripted clock.
+- ``crates/tempest-rust-sdk/tests/fixtures/guards.json``: CSRF, honeypot and
+  graceful-shutdown answers of ``scripts/python_guards_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/idempotency.json``,
+  ``signed_url.json`` and ``cookies.json``: ``IdempotencyMiddleware``
+  scenarios, ``sign_path``/``verify_path`` and the signed-URL dependency, and
+  ``set_cookie``/``clear_cookie`` (see ``python_idempotency_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/rate_limit.json``: the rate limit
+  key functions, ``RateLimitMiddleware`` and ``make_rate_limit_dependency``
+  scenarios on a fake clock, and ``AttemptThrottle`` operations (see
+  ``python_rate_limit_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
@@ -88,14 +105,20 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_cors_fixtures import record_cors
+from python_guards_fixtures import record_guards
+from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
+from python_rotation_fixtures import record_rotation_time
+from python_rate_limit_fixtures import record_rate_limit
 from python_settings_fixtures import record_settings
+from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
@@ -938,9 +961,17 @@ def main() -> None:
     (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "timing.json").write_text(json.dumps(record_timing(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "rotation_time.json").write_text(json.dumps(record_rotation_time(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "guards.json").write_text(json.dumps(record_guards(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "idempotency.json").write_text(json.dumps(record_idempotency(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "signed_url.json").write_text(json.dumps(record_signed_url(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "cookies.json").write_text(json.dumps(record_cookies(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "rate_limit.json").write_text(json.dumps(record_rate_limit(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")

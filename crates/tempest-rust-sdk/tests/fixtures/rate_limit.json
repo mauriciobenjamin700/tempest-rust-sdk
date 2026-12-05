@@ -1,0 +1,6033 @@
+{
+  "start": 1000.0,
+  "secret": "s3cret-key-with-at-least-32-bytes!!",
+  "tokens": {
+    "user-1": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.nF3VSeAbZMp37FprMa7POAUKJ1-Br_kQ_eLPKIkfPbk",
+    "user-2": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0",
+    "int-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwidGVuYW50X2lkIjo3LCJleHAiOjEwMDAwMDAwMDAwfQ.lrYuh8EDjkega_4odKSITbXjnIxyPOvp_nPnDMNLwuQ",
+    "bool-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwidGVuYW50X2lkIjp0cnVlLCJleHAiOjEwMDAwMDAwMDAwfQ.3bmalSnVJkj0K-K3lkLOdFicgITDKgx3xWvNlJYHfgg",
+    "float-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1IiwidGVuYW50X2lkIjoxLjUsImV4cCI6MTAwMDAwMDAwMDB9.ZbeSdDoYjPF607O-v-bn2t4H5KFSs2X9P_5sINZdLi0",
+    "list-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwidGVuYW50X2lkIjpbImEiLDFdLCJleHAiOjEwMDAwMDAwMDAwfQ.yTPAKPNWCuVSlgTUgcVMMdEVQGkmUDUPyLuc1eqTbYQ",
+    "dict-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwidGVuYW50X2lkIjp7IngiOm51bGx9LCJleHAiOjEwMDAwMDAwMDAwfQ.3LzZtKPh6_E7yoKNi40JdigdpN37-DBVjwm1fQwtzO4",
+    "null-tenant": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4IiwidGVuYW50X2lkIjpudWxsLCJleHAiOjEwMDAwMDAwMDAwfQ.kYy2bP59PSLovaoRlJryuwgq82PBLYoWAn9X_U1ja3Q",
+    "no-sub": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5hbnRfaWQiOiJhY21lIiwiZXhwIjoxMDAwMDAwMDAwMH0.NCdN1D7djMfl0Vre1ZQOBiKr_SE7h1VSFJ2QOnz9E2M",
+    "bad-signature": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwiZXhwIjoxMDAwMDAwMDAwMH0.r-_HRCNNp8kz7WZeb5fz-UJS55PqKk1iOT-thVHEuJk"
+  },
+  "known_api_keys": [
+    "key-a",
+    "key-b"
+  ],
+  "keys": [
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:203.0.113.9"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:2001:db8::1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:198.51.100.7"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "ip",
+        "trusted_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "apikey:key-a"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "apikey:key-b"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "scope": "apikey"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "key:key-a"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "key:key-b"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "X-API-Key",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "key:anonymous"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:203.0.113.9"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:2001:db8::1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "key:key-a"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "key:key-b"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:198.51.100.7"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "trusted_ip_header": "X-Real-IP"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "user:1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "user:3"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "user:4"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "user:5"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "user:6"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "user:7"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "user:8"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "user:2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "user:1"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "user:3"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "user:4"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "user:5"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "user:6"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "user:7"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "user:8"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "user:2"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_subject",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "user:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "tenant_id:7"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "tenant_id:True"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "tenant_id:1.5"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "tenant_id:['a', 1]"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "tenant_id:{'x': None}"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "ip:203.0.113.9"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "ip:2001:db8::1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "ip:10.0.0.1"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "ip:198.51.100.7"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "tenant:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "tenant:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "tenant:7"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "tenant:True"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "tenant:1.5"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "tenant:['a', 1]"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "tenant:{'x': None}"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "tenant:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "scope": "tenant",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "ip:10.0.0.2"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {}
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "203.0.113.9"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": "not-an-ip"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-Real-IP": " 2001:0db8::1 "
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "key-a"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "  key-b\t"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": ""
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.1",
+        "headers": {
+          "X-API-Key": "made-up",
+          "X-Real-IP": "198.51.100.7"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "user-1"
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "no-sub"
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bad-signature"
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "int-tenant"
+      },
+      "expected": "tenant_id:7"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "bool-tenant"
+      },
+      "expected": "tenant_id:True"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "float-tenant"
+      },
+      "expected": "tenant_id:1.5"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "list-tenant"
+      },
+      "expected": "tenant_id:['a', 1]"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "dict-tenant"
+      },
+      "expected": "tenant_id:{'x': None}"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "bearer": "null-tenant"
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "bearer   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0  "
+        }
+      },
+      "expected": "tenant_id:acme"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Basic eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidGVuYW50X2lkIjoiYWNtZSIsImV4cCI6MTAwMDAwMDAwMDB9.pegexhuEaIUQXywn1CIKwFHfWoGBm07zARbjz18zux0"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    },
+    {
+      "key": {
+        "kind": "jwt_claim",
+        "claim": "tenant_id",
+        "fallback_to_ip": false
+      },
+      "request": {
+        "peer": "10.0.0.2",
+        "headers": {
+          "Authorization": "Bearer garbage"
+        }
+      },
+      "expected": "tenant_id:anonymous"
+    }
+  ],
+  "body_keys": [
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"Ana@Example.com\"}",
+      "expected": [
+        "email:8e43ca37701228e74983efdbd0cff5c16b3b1e5d4e29a7c05626d4d25a018e11"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"  ana@example.COM\\t\"}",
+      "expected": [
+        "email:8e43ca37701228e74983efdbd0cff5c16b3b1e5d4e29a7c05626d4d25a018e11"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"   \"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": null}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": true}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": 42}",
+      "expected": [
+        "email:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": -7}",
+      "expected": [
+        "email:a770d3270c9dcdedf12ed9fd70444f7c8a95c26cae3cae9bd867499090a2f14b"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": 1.5}",
+      "expected": [
+        "email:9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": 1.0}",
+      "expected": [
+        "email:d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": 1e20}",
+      "expected": [
+        "email:7c18c9fbdcc8281573e9db9e04f04c3790b10696f3706f0f03fa87427d33e28b"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": [\"a\"]}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": {\"a\": 1}}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"other\": \"x\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "[\"ana@example.com\"]",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "\"ana@example.com\"",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "not json",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"first\", \"email\": \"Second\"}",
+      "expected": [
+        "email:16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email"
+      },
+      "body": "{\"email\": \"ÁNA@EXAMPLE.COM\"}",
+      "expected": [
+        "email:03fe86dac9f9d628fa867cead5e2f80bc5e83052b96bd6d28e58e2649a8502fb"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"Ana@Example.com\"}",
+      "expected": [
+        "invite:ana@example.com"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"  ana@example.COM\\t\"}",
+      "expected": [
+        "invite:ana@example.com"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"   \"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": null}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": true}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": 42}",
+      "expected": [
+        "invite:42"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": -7}",
+      "expected": [
+        "invite:-7"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": 1.5}",
+      "expected": [
+        "invite:1.5"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": 1.0}",
+      "expected": [
+        "invite:1.0"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": 1e20}",
+      "expected": [
+        "invite:1e+20"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": [\"a\"]}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": {\"a\": 1}}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"other\": \"x\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "[\"ana@example.com\"]",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "\"ana@example.com\"",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "not json",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"first\", \"email\": \"Second\"}",
+      "expected": [
+        "invite:second"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "scope": "invite",
+        "hash_value": false
+      },
+      "body": "{\"email\": \"ÁNA@EXAMPLE.COM\"}",
+      "expected": [
+        "invite:ána@example.com"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"Ana@Example.com\"}",
+      "expected": [
+        "email:Ana@Example.com"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"  ana@example.COM\\t\"}",
+      "expected": [
+        "email:  ana@example.COM\t"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"   \"}",
+      "expected": [
+        "email:   "
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": null}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": true}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": 42}",
+      "expected": [
+        "email:42"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": -7}",
+      "expected": [
+        "email:-7"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": 1.5}",
+      "expected": [
+        "email:1.5"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": 1.0}",
+      "expected": [
+        "email:1.0"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": 1e20}",
+      "expected": [
+        "email:1e+20"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": [\"a\"]}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": {\"a\": 1}}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"other\": \"x\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "[\"ana@example.com\"]",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "\"ana@example.com\"",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "not json",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"first\", \"email\": \"Second\"}",
+      "expected": [
+        "email:Second"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false,
+        "hash_value": false
+      },
+      "body": "{\"email\": \"ÁNA@EXAMPLE.COM\"}",
+      "expected": [
+        "email:ÁNA@EXAMPLE.COM"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"Ana@Example.com\"}",
+      "expected": [
+        "email:08417bf0faaa19c3e4dd1d06aa493369143dd5bfbd517980520df88a8d6b05d7"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"  ana@example.COM\\t\"}",
+      "expected": [
+        "email:d006ade5014c4bf5ca92b1d9a10e9ae8d8e758bf7287925b08dcde77f2fa9531"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"   \"}",
+      "expected": [
+        "email:0aad7da77d2ed59c396c99a74e49f3a4524dcdbcb5163251b1433d640247aeb4"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": null}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": true}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": 42}",
+      "expected": [
+        "email:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": -7}",
+      "expected": [
+        "email:a770d3270c9dcdedf12ed9fd70444f7c8a95c26cae3cae9bd867499090a2f14b"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": 1.5}",
+      "expected": [
+        "email:9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": 1.0}",
+      "expected": [
+        "email:d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": 1e20}",
+      "expected": [
+        "email:7c18c9fbdcc8281573e9db9e04f04c3790b10696f3706f0f03fa87427d33e28b"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": [\"a\"]}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": {\"a\": 1}}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"other\": \"x\"}",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "[\"ana@example.com\"]",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "\"ana@example.com\"",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "not json",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "",
+      "expected": []
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"first\", \"email\": \"Second\"}",
+      "expected": [
+        "email:8b88a85089561b7978c4e52c3150112912125f3d34ec59b6ff1450fc1079979c"
+      ]
+    },
+    {
+      "key": {
+        "kind": "body_field",
+        "field": "email",
+        "normalize": false
+      },
+      "body": "{\"email\": \"ÁNA@EXAMPLE.COM\"}",
+      "expected": [
+        "email:8117c26befe5d4bc00c967fd5b67d0b6ecad69fd904bdcd0606f637338d3aad9"
+      ]
+    }
+  ],
+  "middleware": [
+    {
+      "name": "sliding window",
+      "options": {
+        "max_requests": 3,
+        "window_seconds": 10
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 1.0
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 1.0
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 5.0
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 2.5
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 0.5
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 0.25
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 0.75
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "2"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "1"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":8,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "8",
+            "retry-after": "8"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":3,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "3",
+            "retry-after": "3"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":1,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "1",
+            "retry-after": "1"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":1,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "1",
+            "retry-after": "1"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":1,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "1",
+            "retry-after": "1"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":1,\"limit\":3}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "3",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "1",
+            "retry-after": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fractional window",
+      "options": {
+        "max_requests": 1,
+        "window_seconds": 0.5
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "advance": 0.75
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":1,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "1",
+            "retry-after": "1"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keys by transport peer",
+      "options": {
+        "max_requests": 1
+      },
+      "steps": [
+        {
+          "path": "/items",
+          "peer": "10.0.0.1"
+        },
+        {
+          "path": "/items",
+          "peer": "10.0.0.2"
+        },
+        {
+          "path": "/items",
+          "peer": "10.0.0.1",
+          "headers": {
+            "X-Real-IP": "1.1.1.1"
+          }
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "trusted ip header",
+      "options": {
+        "max_requests": 1,
+        "trusted_ip_header": "x-real-ip"
+      },
+      "steps": [
+        {
+          "path": "/items",
+          "headers": {
+            "X-Real-IP": "1.1.1.1"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-Real-IP": "2.2.2.2"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-Real-IP": "1.1.1.1"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-Real-IP": "garbage"
+          }
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "exempt paths and prefixes",
+      "options": {
+        "max_requests": 1,
+        "exempt_paths": [
+          "/health"
+        ],
+        "exempt_prefixes": [
+          "/api/sse"
+        ]
+      },
+      "steps": [
+        {
+          "path": "/health"
+        },
+        {
+          "path": "/health"
+        },
+        {
+          "path": "/api/sse/stream"
+        },
+        {
+          "path": "/api/sse-legacy"
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/health/deep"
+        },
+        {
+          "path": "/health"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no headers",
+      "options": {
+        "max_requests": 1,
+        "retry_after_header": false,
+        "limit_headers": false
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no retry-after",
+      "options": {
+        "max_requests": 1,
+        "retry_after_header": false
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom envelope",
+      "options": {
+        "max_requests": 1,
+        "error_message": "Calma aí",
+        "error_code": "SLOW_DOWN"
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Calma aí\",\"code\":\"SLOW_DOWN\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api key",
+      "options": {
+        "max_requests": 1,
+        "key": {
+          "kind": "header",
+          "header_name": "x-api-key",
+          "scope": "apikey"
+        }
+      },
+      "steps": [
+        {
+          "path": "/items",
+          "headers": {
+            "X-API-Key": "key-a"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-API-Key": "key-b"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-API-Key": "key-a"
+          }
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-API-Key": "made-up"
+          }
+        },
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items",
+          "headers": {
+            "X-API-Key": " key-b "
+          }
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "jwt subject",
+      "options": {
+        "max_requests": 1,
+        "key": {
+          "kind": "jwt_subject"
+        }
+      },
+      "steps": [
+        {
+          "path": "/items",
+          "bearer": "user-1"
+        },
+        {
+          "path": "/items",
+          "bearer": "user-2"
+        },
+        {
+          "path": "/items",
+          "bearer": "user-1"
+        },
+        {
+          "path": "/items",
+          "bearer": "bad-signature"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "jwt claim without fallback",
+      "options": {
+        "max_requests": 2,
+        "key": {
+          "kind": "jwt_claim",
+          "claim": "tenant_id",
+          "fallback_to_ip": false
+        }
+      },
+      "steps": [
+        {
+          "path": "/items",
+          "bearer": "user-1"
+        },
+        {
+          "path": "/items",
+          "bearer": "user-2"
+        },
+        {
+          "path": "/items",
+          "bearer": "user-1"
+        },
+        {
+          "path": "/items",
+          "peer": "10.0.0.3"
+        },
+        {
+          "path": "/items",
+          "peer": "10.0.0.4"
+        },
+        {
+          "path": "/items",
+          "peer": "10.0.0.5"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "1"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":2}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "1"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":2}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "2",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    },
+    {
+      "name": "store down",
+      "options": {
+        "max_requests": 1,
+        "store": "failing"
+      },
+      "steps": [
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 500,
+          "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "store down, fail open",
+      "options": {
+        "max_requests": 5,
+        "store": "fail_open"
+      },
+      "steps": [
+        {
+          "path": "/items"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "5",
+            "ratelimit-remaining": "5"
+          }
+        },
+        {
+          "status": 200,
+          "body": "ok",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "5",
+            "ratelimit-remaining": "5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown route still counts",
+      "options": {
+        "max_requests": 1
+      },
+      "steps": [
+        {
+          "path": "/missing"
+        },
+        {
+          "path": "/items"
+        }
+      ],
+      "answers": [
+        {
+          "status": 404,
+          "body": "missing",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0"
+          }
+        },
+        {
+          "status": 429,
+          "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+          "headers": {
+            "content-type": "application/json",
+            "ratelimit-limit": "1",
+            "ratelimit-remaining": "0",
+            "ratelimit-reset": "60",
+            "retry-after": "60"
+          }
+        }
+      ]
+    }
+  ],
+  "dependency": {
+    "dependencies": {
+      "invites": {
+        "max_requests": 2,
+        "window_seconds": 60,
+        "key": [
+          {
+            "kind": "ip",
+            "trusted_header": "x-real-ip"
+          },
+          {
+            "kind": "body_field",
+            "field": "email"
+          }
+        ]
+      },
+      "per-ip": {
+        "max_requests": 1,
+        "window_seconds": 60
+      },
+      "trusted": {
+        "max_requests": 1,
+        "window_seconds": 60,
+        "trusted_ip_header": "x-real-ip"
+      },
+      "shared": {
+        "max_requests": 1,
+        "window_seconds": 60,
+        "scope": "shared"
+      },
+      "custom": {
+        "max_requests": 1,
+        "window_seconds": 30,
+        "limit_headers": false,
+        "error_message": "Slow down",
+        "error_code": "INVITE_LIMIT"
+      },
+      "no retry-after": {
+        "max_requests": 1,
+        "window_seconds": 30,
+        "retry_after_header": false
+      },
+      "body only": {
+        "max_requests": 1,
+        "window_seconds": 60,
+        "key": {
+          "kind": "body_field",
+          "field": "email"
+        }
+      }
+    },
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "dependency": "invites",
+        "handler": "invite"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reinvites",
+        "dependency": "invites",
+        "handler": "invite"
+      },
+      {
+        "method": "GET",
+        "path": "/users/{user_id}",
+        "dependency": "per-ip",
+        "handler": "plain"
+      },
+      {
+        "method": "GET",
+        "path": "/trusted",
+        "dependency": "trusted",
+        "handler": "plain"
+      },
+      {
+        "method": "GET",
+        "path": "/shared-a",
+        "dependency": "shared",
+        "handler": "plain"
+      },
+      {
+        "method": "GET",
+        "path": "/shared-b",
+        "dependency": "shared",
+        "handler": "plain"
+      },
+      {
+        "method": "GET",
+        "path": "/custom",
+        "dependency": "custom",
+        "handler": "plain"
+      },
+      {
+        "method": "GET",
+        "path": "/no-retry-after",
+        "dependency": "no retry-after",
+        "handler": "plain"
+      },
+      {
+        "method": "POST",
+        "path": "/body-only",
+        "dependency": "body only",
+        "handler": "raw"
+      },
+      {
+        "method": "GET",
+        "path": "/own-response",
+        "dependency": "per-ip",
+        "handler": "own"
+      },
+      {
+        "method": "GET",
+        "path": "/fails",
+        "dependency": "per-ip",
+        "handler": "fails"
+      }
+    ],
+    "steps": [
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "1.1.1.1"
+        },
+        "body": "{\"email\": \"Ana@X.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "2.2.2.2"
+        },
+        "body": "{\"email\": \" ana@x.com \"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "3.3.3.3"
+        },
+        "body": "{\"email\": \"ana@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "1.1.1.1"
+        },
+        "body": "{\"email\": \"bob@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "1.1.1.1"
+        },
+        "body": "{\"email\": \"carl@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "4.4.4.4"
+        },
+        "body": "{\"email\": \"carl@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "5.5.5.5"
+        },
+        "body": "{\"name\": \"no email\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "5.5.5.5"
+        },
+        "body": "{\"email\": \"dan@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reinvites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "1.1.1.1"
+        },
+        "body": "{\"email\": \"ana@x.com\"}"
+      },
+      {
+        "advance": 30.0
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "6.6.6.6"
+        },
+        "body": "{\"email\": \"ana@x.com\"}"
+      },
+      {
+        "advance": 30.5
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "6.6.6.6"
+        },
+        "body": "{\"email\": \"ana@x.com\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/users/1"
+      },
+      {
+        "method": "GET",
+        "path": "/users/2"
+      },
+      {
+        "method": "GET",
+        "path": "/users/1",
+        "peer": "10.0.0.9"
+      },
+      {
+        "method": "GET",
+        "path": "/trusted",
+        "headers": {
+          "X-Real-IP": "7.7.7.7"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/trusted",
+        "headers": {
+          "X-Real-IP": "8.8.8.8"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/trusted",
+        "headers": {
+          "X-Real-IP": "7.7.7.7"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/shared-a"
+      },
+      {
+        "method": "GET",
+        "path": "/shared-b"
+      },
+      {
+        "method": "GET",
+        "path": "/custom"
+      },
+      {
+        "method": "GET",
+        "path": "/custom"
+      },
+      {
+        "method": "GET",
+        "path": "/no-retry-after"
+      },
+      {
+        "method": "GET",
+        "path": "/no-retry-after"
+      },
+      {
+        "method": "POST",
+        "path": "/body-only",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/body-only",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/body-only",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"email\": \"eve@x.com\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/body-only",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"email\": \"EVE@x.com\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/own-response",
+        "peer": "10.0.0.20"
+      },
+      {
+        "method": "GET",
+        "path": "/fails",
+        "peer": "10.0.0.21"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "9.9.9.9"
+        },
+        "body": "{not json"
+      },
+      {
+        "method": "POST",
+        "path": "/api/invites",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Real-IP": "9.9.9.9"
+        },
+        "body": "{\"email\": \"zed@x.com\"}"
+      }
+    ],
+    "answers": [
+      {
+        "status": 200,
+        "body": "{\"email\":\"Ana@X.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "1"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"ana@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":2}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"bob@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":2}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"carl@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "1"
+        }
+      },
+      {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{\"name\":\"no email\"}}]}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"dan@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"ana@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "1"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":30,\"limit\":2}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "30",
+          "retry-after": "30"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"ana@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Slow down\",\"code\":\"INVITE_LIMIT\",\"details\":{\"retry_after_seconds\":30,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "retry-after": "30"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"ok\":true}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":30,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "30"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"length\":2}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"length\":2}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"length\":22}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"Too many requests\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":60,\"limit\":1}}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "1",
+          "ratelimit-remaining": "0",
+          "ratelimit-reset": "60",
+          "retry-after": "60"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"own\":true}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 429,
+        "body": "{\"detail\":\"handler refused\",\"code\":\"TOO_MANY_REQUESTS\",\"details\":{\"retry_after_seconds\":9}}",
+        "headers": {
+          "content-type": "application/json",
+          "retry-after": "9"
+        }
+      },
+      {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      {
+        "status": 200,
+        "body": "{\"email\":\"zed@x.com\"}",
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-limit": "2",
+          "ratelimit-remaining": "1"
+        }
+      }
+    ]
+  },
+  "config_errors": [
+    {
+      "target": "middleware",
+      "arguments": {
+        "max_requests": 0
+      },
+      "message": "max_requests must be >= 1"
+    },
+    {
+      "target": "middleware",
+      "arguments": {
+        "window_seconds": 0
+      },
+      "message": "window_seconds must be > 0"
+    },
+    {
+      "target": "middleware",
+      "arguments": {
+        "window_seconds": -1.5
+      },
+      "message": "window_seconds must be > 0"
+    },
+    {
+      "target": "dependency",
+      "arguments": {
+        "max_requests": 0,
+        "window_seconds": 1
+      },
+      "message": "max_requests must be >= 1"
+    },
+    {
+      "target": "dependency",
+      "arguments": {
+        "max_requests": 1,
+        "window_seconds": 0
+      },
+      "message": "window_seconds must be > 0"
+    },
+    {
+      "target": "dependency",
+      "arguments": {
+        "max_requests": 1,
+        "window_seconds": 1,
+        "key": "ip",
+        "trusted_ip_header": "x-real-ip"
+      },
+      "message": "trusted_ip_header only shapes the default key; with key= pass it to key_by_ip(trusted_header=...) inside key instead"
+    },
+    {
+      "target": "throttle",
+      "arguments": {
+        "max_attempts": 0,
+        "window_seconds": 1
+      },
+      "message": "max_attempts must be >= 1"
+    },
+    {
+      "target": "throttle",
+      "arguments": {
+        "max_attempts": 1,
+        "window_seconds": 0
+      },
+      "message": "window_seconds must be > 0"
+    }
+  ],
+  "throttle": {
+    "throttles": {
+      "login": {
+        "backend": "memory",
+        "max_attempts": 3,
+        "window_seconds": 60
+      },
+      "otp": {
+        "backend": "memory",
+        "max_attempts": 1,
+        "window_seconds": 5,
+        "namespace": "otp"
+      },
+      "no decr": {
+        "backend": "no_decr",
+        "max_attempts": 2,
+        "window_seconds": 60
+      },
+      "down": {
+        "backend": "failing",
+        "max_attempts": 1,
+        "window_seconds": 60
+      },
+      "down, fail closed": {
+        "backend": "failing",
+        "max_attempts": 1,
+        "window_seconds": 60,
+        "fail_open": false
+      }
+    },
+    "steps": [
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "raise_if_blocked",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "k"
+      },
+      {
+        "advance": 10.0
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "raise_if_blocked",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "raise_if_blocked",
+        "key": "k",
+        "message": "Tente mais tarde"
+      },
+      {
+        "throttle": "login",
+        "op": "reserve",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "reserve",
+        "key": "k",
+        "exception": "slow_down"
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "k"
+      },
+      {
+        "advance": 0.5
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "reset",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "k"
+      },
+      {
+        "throttle": "login",
+        "op": "reserve",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "reserve",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "reserve",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "release",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "peek",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "release",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "release",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "peek",
+        "key": "j"
+      },
+      {
+        "throttle": "otp",
+        "op": "peek",
+        "key": "j"
+      },
+      {
+        "throttle": "login",
+        "op": "release",
+        "key": "absent"
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "absent"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "w"
+      },
+      {
+        "advance": 59.75
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "w"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "w"
+      },
+      {
+        "advance": 0.25
+      },
+      {
+        "throttle": "login",
+        "op": "status",
+        "key": "w"
+      },
+      {
+        "throttle": "login",
+        "op": "hit",
+        "key": "w"
+      },
+      {
+        "throttle": "otp",
+        "op": "reserve",
+        "key": "u"
+      },
+      {
+        "throttle": "otp",
+        "op": "reserve",
+        "key": "u"
+      },
+      {
+        "throttle": "otp",
+        "op": "reserve",
+        "key": "u"
+      },
+      {
+        "advance": 5.0
+      },
+      {
+        "throttle": "otp",
+        "op": "reserve",
+        "key": "u"
+      },
+      {
+        "throttle": "no decr",
+        "op": "reserve",
+        "key": "n"
+      },
+      {
+        "throttle": "no decr",
+        "op": "release",
+        "key": "n"
+      },
+      {
+        "throttle": "no decr",
+        "op": "status",
+        "key": "n"
+      },
+      {
+        "throttle": "down",
+        "op": "status",
+        "key": "d"
+      },
+      {
+        "throttle": "down",
+        "op": "hit",
+        "key": "d"
+      },
+      {
+        "throttle": "down",
+        "op": "reserve",
+        "key": "d"
+      },
+      {
+        "throttle": "down",
+        "op": "raise_if_blocked",
+        "key": "d"
+      },
+      {
+        "throttle": "down",
+        "op": "reset",
+        "key": "d"
+      },
+      {
+        "throttle": "down",
+        "op": "release",
+        "key": "d"
+      },
+      {
+        "throttle": "down, fail closed",
+        "op": "status",
+        "key": "d"
+      },
+      {
+        "throttle": "down, fail closed",
+        "op": "hit",
+        "key": "d"
+      },
+      {
+        "throttle": "down, fail closed",
+        "op": "reserve",
+        "key": "d"
+      },
+      {
+        "throttle": "down, fail closed",
+        "op": "reset",
+        "key": "d"
+      },
+      {
+        "throttle": "down, fail closed",
+        "op": "release",
+        "key": "d"
+      }
+    ],
+    "outcomes": [
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 2,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 2,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 3,
+          "blocked": true,
+          "retry_after_seconds": 60
+        }
+      },
+      {
+        "status": {
+          "attempts": 3,
+          "blocked": true,
+          "retry_after_seconds": 50
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "message": "Too many requests",
+          "details": {
+            "retry_after_seconds": 50
+          },
+          "headers": {
+            "Retry-After": "50"
+          }
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "message": "Tente mais tarde",
+          "details": {
+            "retry_after_seconds": 50
+          },
+          "headers": {
+            "Retry-After": "50"
+          }
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "message": "Too many requests",
+          "details": {
+            "retry_after_seconds": 50
+          },
+          "headers": {
+            "Retry-After": "50"
+          }
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "SLOW_DOWN",
+          "message": "slow down",
+          "details": {
+            "retry_after_seconds": 50
+          },
+          "headers": {
+            "Retry-After": "50"
+          }
+        }
+      },
+      {
+        "status": {
+          "attempts": 5,
+          "blocked": true,
+          "retry_after_seconds": 50
+        }
+      },
+      {
+        "status": {
+          "attempts": 5,
+          "blocked": true,
+          "retry_after_seconds": 50
+        }
+      },
+      {
+        "none": true
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 2,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 3,
+          "blocked": true,
+          "retry_after_seconds": 60
+        }
+      },
+      {
+        "none": true
+      },
+      {
+        "status": {
+          "attempts": 2,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "raw": "2",
+        "ttl": 60
+      },
+      {
+        "none": true
+      },
+      {
+        "none": true
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "raw": null,
+        "ttl": -2
+      },
+      {
+        "raw": null,
+        "ttl": -2
+      },
+      {
+        "none": true
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 2,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": true,
+          "retry_after_seconds": 5
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "message": "Too many requests",
+          "details": {
+            "retry_after_seconds": 5
+          },
+          "headers": {
+            "Retry-After": "5"
+          }
+        }
+      },
+      {
+        "refused": {
+          "status_code": 429,
+          "code": "TOO_MANY_REQUESTS",
+          "message": "Too many requests",
+          "details": {
+            "retry_after_seconds": 5
+          },
+          "headers": {
+            "Retry-After": "5"
+          }
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": true,
+          "retry_after_seconds": 5
+        }
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "none": true
+      },
+      {
+        "status": {
+          "attempts": 1,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "status": {
+          "attempts": 0,
+          "blocked": false,
+          "retry_after_seconds": 0
+        }
+      },
+      {
+        "none": true
+      },
+      {
+        "none": true
+      },
+      {
+        "backend_error": true
+      },
+      {
+        "backend_error": true
+      },
+      {
+        "backend_error": true
+      },
+      {
+        "backend_error": true
+      },
+      {
+        "backend_error": true
+      }
+    ],
+    "backend_steps": [
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "get",
+        "name": "a"
+      },
+      {
+        "op": "incr",
+        "name": "a"
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "expire",
+        "name": "a",
+        "seconds": 2
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "get",
+        "name": "a"
+      },
+      {
+        "advance": 1.5
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "incr",
+        "name": "a"
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "advance": 0.5
+      },
+      {
+        "op": "get",
+        "name": "a"
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "expire",
+        "name": "a",
+        "seconds": 9
+      },
+      {
+        "op": "ttl",
+        "name": "a"
+      },
+      {
+        "op": "decr",
+        "name": "b"
+      },
+      {
+        "op": "get",
+        "name": "b"
+      },
+      {
+        "op": "ttl",
+        "name": "b"
+      },
+      {
+        "op": "decr",
+        "name": "b"
+      },
+      {
+        "op": "delete",
+        "name": "b"
+      },
+      {
+        "op": "get",
+        "name": "b"
+      },
+      {
+        "op": "delete",
+        "name": "never"
+      }
+    ],
+    "backend_answers": [
+      {
+        "result": -2
+      },
+      {
+        "result": null
+      },
+      {
+        "result": 1
+      },
+      {
+        "result": -1
+      },
+      {
+        "result": null
+      },
+      {
+        "result": 2
+      },
+      {
+        "result": "1"
+      },
+      {
+        "result": 1
+      },
+      {
+        "result": 2
+      },
+      {
+        "result": 1
+      },
+      {
+        "result": null
+      },
+      {
+        "result": -2
+      },
+      {
+        "result": null
+      },
+      {
+        "result": -2
+      },
+      {
+        "result": -1
+      },
+      {
+        "result": "-1"
+      },
+      {
+        "result": -1
+      },
+      {
+        "result": -2
+      },
+      {
+        "result": null
+      },
+      {
+        "result": null
+      },
+      {
+        "result": null
+      }
+    ],
+    "login_keys": [
+      {
+        "identifier": "root@example.com",
+        "expected": "login:7988c5c046ac0d336fdf350285ee0a954e77e94d5754c5f2f5745930ea400dbc"
+      },
+      {
+        "identifier": "  Root@Example.COM\n",
+        "expected": "login:7988c5c046ac0d336fdf350285ee0a954e77e94d5754c5f2f5745930ea400dbc"
+      },
+      {
+        "identifier": "",
+        "expected": "login:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "identifier": "ÁNA@EXAMPLE.COM",
+        "expected": "login:03fe86dac9f9d628fa867cead5e2f80bc5e83052b96bd6d28e58e2649a8502fb"
+      },
+      {
+        "identifier": "user\u001c",
+        "expected": "login:04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb"
+      }
+    ]
+  }
+}

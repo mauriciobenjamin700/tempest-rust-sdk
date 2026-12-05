@@ -43,9 +43,12 @@ mod http;
 mod i18n;
 mod integration;
 mod jwt;
+mod signed_url;
 mod too_many_requests;
 mod validation;
 
+#[cfg(feature = "api")]
+pub(crate) use base::missing_extension;
 pub use base::{AppError, AppException, Details, MessageParams};
 pub use http::{
     ConflictException, ForbiddenException, MISSING_TOKEN_MESSAGE, MfaRequiredException,
@@ -57,6 +60,7 @@ pub use i18n::{
 };
 pub use integration::{EmailDeliveryException, IntegrationDisabledException};
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
+pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;
 pub use validation::{
