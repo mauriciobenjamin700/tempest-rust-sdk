@@ -140,6 +140,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `api::Db`, `api::Inject<T>` e `api::FromConnection` (D16): a conexão e o
+  controller por requisição, o `session_dependency` e o `Depends` do Python.
+  `BaseRepository::owned` / `owned_with_options` guardam a conexão própria.
+- Página "Primeiro serviço": tutorial do model ao teste que sobe o app
+  inteiro; os blocos rodam como doctest.
 - `api::BodySizeLimitMiddleware`: `413 REQUEST_BODY_TOO_LARGE` pelo
   `Content-Length` declarado ou contando o corpo em streaming, com
   `exclude_prefixes`. Teste de contrato com 10 corpos gravados do Python.

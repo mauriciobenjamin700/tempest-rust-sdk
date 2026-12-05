@@ -378,3 +378,31 @@ mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
   leitura sem repetir a regra.
 - Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
   status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.
+
+## D16 — Controller por requisição: `FromConnection` + `Inject<T>` (2026-12-05)
+
+**Decisão:** o repository guarda a conexão emprestada (`BaseRepository::new`)
+**ou** própria (`BaseRepository::owned`). `FromConnection` diz como montar um
+tipo a partir da `DatabaseConnection`; `Inject<T>` é o extractor que o faz
+por requisição, lendo a conexão do estado do router por `FromRef`. `Db` é o
+extractor da conexão crua (o `session_dependency` do Python).
+
+**Por quê:** a regra de camadas diz que a rota recebe o controller por
+injeção e nunca o constrói. Com a conexão só emprestada (`&'c C`), um
+extractor não consegue devolver o controller: ele empresta de algo que morre
+no extractor. A `DatabaseConnection` do SeaORM é um handle do pool (clone
+barato), então possuir é o caminho direto. Alternativas medidas:
+
+- Handler recebe `Db` e monta o controller: funciona, mas é a rota
+  construindo a cadeia, o que a regra proíbe.
+- `State` com o controller pronto: um controller por app, sem estado por
+  requisição (usuário, locale) quando ele chegar.
+- Trait própria por controller com `FromRequestParts`: a regra de órfão
+  impede um `impl` genérico do crate para o tipo do consumidor; o `Inject<T>`
+  é o embrulho que contorna isso com um `impl` só.
+
+**Consequências:** `BaseRepository::connection()` devolve `&C` preso a
+`&self`, não mais `&'c C`. Não há sessão por requisição para fechar: cada
+consulta pega uma conexão do pool e devolve. Nada é commitado
+automaticamente, como no Python; escrita atômica usa
+`BaseRepository::transaction`.

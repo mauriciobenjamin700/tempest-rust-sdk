@@ -6,6 +6,7 @@
 pub mod connection;
 pub mod errors;
 pub mod filters;
+mod handle;
 pub mod model;
 pub mod q;
 pub mod repository;

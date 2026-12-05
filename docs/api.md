@@ -173,6 +173,32 @@ Uma tag que o catálogo não tem é ignorada e a próxima fonte responde.
     `RequestLocale` precisa vir de um layer **por fora** do
     `register_exception_handlers`, não do handler.
 
+## Banco por requisição
+
+`Db` é o `Depends(db.session_dependency)` do Python: a `DatabaseConnection`
+do estado do router. `Inject<T>` é o `Depends(get_controller)`: monta um `T`
+que implementa `FromConnection` a partir dela. `BaseRepository`,
+`BaseService` e `BaseController` já implementam, com a conexão própria
+(`BaseRepository::owned`). O estado pode ser a própria `DatabaseConnection`
+ou qualquer estado com `FromRef<Estado> for DatabaseConnection`.
+
+```rust
+use axum::{Router, routing::get};
+use sea_orm::DatabaseConnection;
+use tempest_rust_sdk::api::Db;
+
+async fn ping(Db(db): Db) -> &'static str {
+    if db.ping().await.is_ok() { "up" } else { "down" }
+}
+
+fn app(db: DatabaseConnection) -> Router {
+    Router::new().route("/ping", get(ping)).with_state(db)
+}
+```
+
+O controller do seu domínio, com `Inject`, está no
+[Primeiro serviço](tutorial.md).
+
 ## Request id
 
 `RequestIdMiddleware` lê o `X-Request-ID` da requisição e devolve o mesmo
