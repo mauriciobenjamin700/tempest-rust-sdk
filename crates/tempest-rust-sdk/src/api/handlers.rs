@@ -247,7 +247,7 @@ where
 }
 
 /// Polls a future and turns a panic into an `Err` carrying its payload.
-struct CatchUnwind<F>(Pin<Box<F>>);
+pub(super) struct CatchUnwind<F>(pub(super) Pin<Box<F>>);
 
 impl<F: Future> Future for CatchUnwind<F> {
     type Output = Result<F::Output, Box<dyn Any + Send>>;
@@ -293,6 +293,7 @@ fn unhandled(facts: &RequestFacts, panic: &(dyn Any + Send)) -> Response {
         request_id = facts.request_id(),
         path = facts.path,
         panic = panic_message(panic),
+        http_500 = true,
         "Unhandled exception during {} {}",
         facts.method,
         facts.path,
@@ -336,6 +337,7 @@ fn app_error(facts: &RequestFacts, response: Response, error: &AppError) -> Resp
             path = facts.path,
             status_code = error.status_code,
             code = error.code,
+            http_500 = true,
             "AppException {} ({}) during {} {}: {}",
             error.status_code,
             error.code,
@@ -443,6 +445,7 @@ fn bare_status(facts: &RequestFacts, response: Response) -> Response {
             request_id = facts.request_id(),
             path = facts.path,
             status_code = status.as_u16(),
+            http_500 = true,
             "HTTPException {} during {} {}: {}",
             status.as_u16(),
             facts.method,

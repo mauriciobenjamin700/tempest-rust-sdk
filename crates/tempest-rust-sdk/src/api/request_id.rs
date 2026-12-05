@@ -9,24 +9,15 @@ use axum::http::{HeaderName, HeaderValue};
 use axum::response::Response;
 use tower::{Layer, Service};
 
+use crate::core::with_request_id;
+
 /// The header read and echoed by default.
 pub const REQUEST_ID_HEADER: &str = "X-Request-ID";
 
 /// Longest inbound request id kept, in bytes.
 pub const MAX_REQUEST_ID_LENGTH: usize = 128;
 
-tokio::task_local! {
-    static REQUEST_ID: String;
-}
-
-/// The request id bound to the running request, if any.
-///
-/// Set by [`RequestIdMiddleware`] for the whole handling of a request, so
-/// logs and error envelopes written anywhere below it can carry the id.
-#[must_use]
-pub fn get_request_id() -> Option<String> {
-    REQUEST_ID.try_with(Clone::clone).ok()
-}
+pub use crate::core::get_request_id;
 
 /// Whether an inbound id is safe to keep and echo.
 ///
@@ -131,7 +122,7 @@ where
         request.extensions_mut().insert(RequestId(id.clone()));
         let header_name: HeaderName = self.header_name.clone();
         let future: S::Future = self.inner.call(request);
-        Box::pin(REQUEST_ID.scope(id.clone(), async move {
+        Box::pin(with_request_id(id.clone(), async move {
             let mut response: Response = future.await?;
             if let Ok(value) = HeaderValue::try_from(id) {
                 response.headers_mut().insert(header_name, value);

@@ -190,6 +190,14 @@ Rust e mostra o do Python.
 | cursor inválido em `cursor_paginate` | `ValueError`, sem handler: **500** ([tempest-fastapi-sdk#946](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/946)). | `422 VALIDATION_ERROR`, mensagem `"Invalid cursor"`, `field` `cursor`. |
 | `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum serve o `HEAD` (RFC 9110); o `405` de outro método traz `Allow: GET,HEAD`. O teste de contrato fixa a troca. |
 | locale de erro | O resolver lê `request.state` depois do handler, inclusive `state.user.locale`. | O resolver roda antes do handler: só vê o que um layer de fora pôs na requisição (`RequestLocale`). O usuário logado entra com o `auth` (0.2). |
+| `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor`. | Literal (`NoExpand`). |
+| níveis de log | `CRITICAL`; não existe `TRACE`. | `WARN` do `tracing` sai `"WARNING"`; `TRACE` sai `"TRACE"`; `LogLevel::Critical` só num `LogRecord` montado à mão. |
+| `set_request_id` / `clear_request_id` | `ContextVar` com token. | `with_request_id(id, futuro)`: task-local do tokio só existe em escopo, e `tokio::spawn` não herda. |
+| `error` do `AccessLogMiddleware` | Nome da classe da exceção (`RuntimeError`). | `"panic"` num pânico; o nome do tipo de `S::Error` num `Err`. O teste fixa o pânico. |
+| `logger_name` do `AccessLogMiddleware` | Nome do logger, que o `logging` roteia e filtra. | Valor da chave `logger`; o target do `tracing` é estático (`tempest.access`), e o `configure_logging` filtra por ele. |
+| `\w`, `\s`, `\b` nos padrões de redação | Os do `re`. | Os padrões do SDK escrevem as classes do Python por extenso (`[\p{L}\p{N}_]`, `\s` + `\x1c-\x1f`, `\b` como *lookbehind*). Padrão do usuário compila no `fancy-regex`. |
+| padrão que estoura o *backtracking* | Trava a thread. | O `fancy-regex` desiste e o texto inteiro vira o `replacement` (falha fechada). |
+| WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`

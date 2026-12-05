@@ -23,6 +23,8 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 
 ## O que já existe
 
+- [Core](core.md): logging JSON igual ao do Python, redação de segredos e o
+  request id em toda linha.
 - [Exceções](exceptions.md): o envelope de erro, as exceções prontas, o
   derive para as suas e o catálogo de mensagens PT-BR/EN-US.
 - [Schemas](schemas.md): paginação por página, cursor e sincronização, busca,
@@ -32,4 +34,4 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 - [Services e controllers](services.md): `BaseService` e `BaseController`,
   com a resposta mapeada por `From<Model>`.
 - [API](api.md): o envelope de erro para toda falha, mensagens traduzidas,
-  request id, rotas de health e `run_server`.
+  request id, access log, IP do cliente, rotas de health e `run_server`.

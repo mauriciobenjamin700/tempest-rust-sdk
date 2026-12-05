@@ -24,6 +24,9 @@ Writes these files:
   coerces or rejects every input of ``scripts/python_input_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
   and raw body of every request in ``scripts/python_api_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
+  lines, size rotation, client IP and access-log lines of
+  ``scripts/python_core_fixtures.py``.
 """
 
 import asyncio
@@ -68,6 +71,7 @@ from tempest_fastapi_sdk import (
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_api_fixtures import record_api
+from python_core_fixtures import record_core
 from python_input_fixtures import record_input
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
@@ -907,6 +911,7 @@ def main() -> None:
     tests_dir.mkdir(parents=True, exist_ok=True)
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
