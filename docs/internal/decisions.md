@@ -259,6 +259,9 @@ Rust e mostra o do Python.
 | propagador da requisição | O global (`OTEL_PROPAGATORS`, padrão `tracecontext,baggage`). | Sempre o `traceparent` W3C com a regex e as recusas do propagador Python (`extract_traceparent`); `baggage` não é lido. O `TraceContextPropagator` do SDK Rust aceitaria id curto (`00-abc-...`), por isso a extração é nossa. |
 | evento `exception` | `exception.stacktrace`; `exception.type` com o módulo fora dos builtins. | Sem stacktrace; o tipo é o nome curto do tipo Rust. Pânico que atravessa o `OpenTelemetryMiddleware` vira `exception.type = "panic"` e continua desenrolando. |
 | `ConsoleSpanExporter` | Atributos do resource na ordem de inserção; `telemetry.sdk.language` `python`. | Em ordem de chave (o `Resource` do SDK Rust é mapa de hash); `rust`. A fixture dá o resource já em ordem de chave para comparar byte a byte. |
+| `LINKEDIN_API_VERSION` com dígito não ASCII | `\d` e `int()` aceitam qualquer dígito Unicode: `２０２５０５` carrega e vai no header `LinkedIn-Version`, que só leva ASCII. | Só dígitos ASCII; o resto é `must be in YYYYMM format`. `tests/settings_integ_contract.rs` fixa os dois. |
+| `MinIOSettings` | Classe filha de `StorageSettings` que emite `DeprecationWarning` ao ser composta ou instanciada, com os atributos `MINIO_*` de leitura. | `MinioSettings` é um `type` com `#[deprecated]`: aviso de compilação, sem atributos `MINIO_*` (leia `storage_*`). As variáveis `MINIO_*` continuam valendo nos dois. |
+| `*_kwargs()` das integrações | `TypedDict` para espalhar no construtor; `ValueError` quando falta o modelo. | Struct com os mesmos nomes de chave (`NotRequired` é `Option` omitido no JSON); o erro é `HostedGenAiError` com a mesma mensagem. `StorageKwargs` e afins existem antes do cliente. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -356,10 +359,11 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
 - O `production_violations` cooperativo (`super()` e depois `append`) é uma
   função `fn(&Self, Vec<String>) -> Vec<String>` declarada no atributo:
   recebe a lista dos fragmentos e pode acrescentar ou filtrar.
-- O guard de `EnvironmentSettings` roda no fim do build, no struct de cima,
-  porque um fragmento não enxerga os irmãos (no Python, `self` é a classe
-  composta). O campo marcado `#[settings(environment)]` liga o guard e a
-  regra de `ENV=test` sem `.env`.
+- O guard de `EnvironmentSettings` olha o struct de cima, porque um
+  fragmento não enxerga os irmãos (no Python, `self` é a classe composta). O
+  campo marcado `#[settings(environment)]` liga o guard e a regra de
+  `ENV=test` sem `.env`. **Revisto na D24:** o guard roda na posição do
+  `EnvironmentSettings` na cadeia de validadores de modelo, não no fim.
 - As fontes são injetáveis (`SettingsSources`): no Rust 2024
   `std::env::set_var` é `unsafe` e o crate proíbe `unsafe`, então teste
   nenhum mexe no ambiente do processo. `load()` lê o processo e `./.env`.
@@ -761,3 +765,25 @@ fatias escrevem em paralelo.
   `disabled_integrations` também desliga a regra; no Python só o atributo
   `EMAIL_ENABLED` desliga (linha na tabela D11).
 - A lista é calculada uma vez por chamada, na struct de fora.
+
+## D26 — Settings: emenda à D24 para as integrações (2026-12-05)
+
+**Decisão:** as integrações usam o validador de modelo da D24 sem mudança. A
+emenda é por campo: `before = path` (o `field_validator(mode="before")`,
+`fn(&Value) -> Value`, no `GENAI_PROVIDER` em branco virando ausente) e
+`allow_inf_nan = false` (o `finite_number` de `Field(allow_inf_nan=False)`,
+nos timeouts de zap, Places e Maps), os dois também no `#[derive(Schema)]`.
+`SecretStr` é o da `values.rs` (D24), com `From<&str>` e `From<String>`.
+
+**Por quê:** a ordem da D24 foi medida de novo com os validadores das
+integrações (WebPush, HostBridge, Storage, RevenueCat no guard), em duas
+ordens de base e com validador próprio na struct de cima: o Pydantic sai
+pelo primeiro validador do MRO ao contrário, o guard na posição do
+`EnvironmentSettings`, o da struct por último. O contrato
+(`tests/settings_integ_contract.rs`, casos `ChainA`, `ChainB`, `OwnCheck`)
+fixa os três casos. O `before` e o `allow_inf_nan` não têm outra forma de
+dar o mesmo erro: sem o `before`, `GENAI_PROVIDER=""` seria `literal_error`;
+sem o `allow_inf_nan`, `inf` passaria no `gt = 0`.
+
+**Consequências:** nenhuma mudança na D24. O `mode="before"` de modelo
+continua sem par.

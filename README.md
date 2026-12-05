@@ -40,9 +40,11 @@ critical-failure alerts (`AlertNotifier`, the e-mail channel over an
 redacts by value,
 `#[derive(Settings)]` with the server, database, CORS, log, environment,
 alert, auth and OAuth fragments plus the infrastructure ones (Redis,
-RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket), with
-production guard, model validators and deprecated aliases, behind the
-`settings` feature,
+RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket) and the
+configuration of the integrations (push, storage, hosted AI, OpenPix,
+Mercado Pago, RevenueCat, host bridge, Apify, LinkedIn, zap-api, Google
+Drive/Places, Maps scraper), with production guard, model validators and
+deprecated aliases, behind the `settings` feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
 report, attachments) behind the `email` feature with `EmailSettings` in

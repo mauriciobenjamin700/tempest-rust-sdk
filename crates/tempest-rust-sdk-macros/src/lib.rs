@@ -70,6 +70,9 @@ pub fn derive_schema(input: TokenStream) -> TokenStream {
 ///   `None`.
 /// - `validate = path`: a `fn(T) -> Result<T, String>` run after parsing; an
 ///   `Err` becomes a Pydantic `value_error`.
+/// - `before = path`: a `fn(&Value) -> Value` run on the raw value before
+///   parsing, a `field_validator(mode="before")`.
+/// - `allow_inf_nan = false`: a float must be finite (`finite_number`).
 /// - `environment`: the field is the deployment environment
 ///   (`AppEnvironment`), which turns on the production guard.
 ///
@@ -79,9 +82,11 @@ pub fn derive_schema(input: TokenStream) -> TokenStream {
 /// the Python override), `production_violations_with_disabled = path` (a
 /// `fn(&Self, Vec<String>, &[String]) -> Vec<String>` that also receives
 /// the integrations the **whole** settings struct switched off, for a rule
-/// that depends on a sibling fragment), `deprecated_env_aliases =
-/// &[("OLD", "NEW")]` and `deprecated_env_converters =
-/// &[DeprecatedEnvConverter { .. }]`.
+/// that depends on a sibling fragment), `model_validator = path` (a
+/// `fn(&Self) -> Result<(), String>`, Pydantic's
+/// `model_validator(mode="after")`, run after the fragments' own),
+/// `deprecated_env_aliases = &[("OLD", "NEW")]` and
+/// `deprecated_env_converters = &[DeprecatedEnvConverter { .. }]`.
 #[proc_macro_derive(Settings, attributes(settings))]
 pub fn derive_settings(input: TokenStream) -> TokenStream {
     let input: DeriveInput = parse_macro_input!(input as DeriveInput);

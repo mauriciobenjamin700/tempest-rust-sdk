@@ -38,7 +38,12 @@ repository igual ao do Python:
   sync); `BaseSearchSchema`; os mixins de resposta; `build_pagination_link_header`.
 - **settings**: `BaseAppSettings`, `EnvironmentSettings` com
   `production_violations()`, `ServerSettings`, `DatabaseSettings`,
-  `CorsSettings`, `LogSettings`, `AuthSettings`, `OAuthSettings`.
+  `CorsSettings`, `LogSettings`, `AuthSettings`, `OAuthSettings`; a
+  configuração das integrações (só configuração, sem cliente):
+  `WebPushSettings`, `FirebaseSettings`, `PushSettings`, `StorageSettings`,
+  `GenAiSettings`, `HostedGenAiSettings`, `OpenPixSettings`,
+  `MercadoPagoSettings`, `RevenueCatSettings`, `HostBridgeSettings`, Apify,
+  LinkedIn, Zap, Google Drive/Places e GmapsScraper, com os `*_kwargs()`.
 - **db** (`sqlite`, `postgres`): `AsyncDatabaseManager`; mixins de model;
   `BaseRepository` com `get`, `get_or_none`, `get_by_id`, `exists`, `first`,
   `list`, `search`, `paginate`, `cursor_paginate`, `add`, `add_all`,

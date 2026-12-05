@@ -32,11 +32,13 @@ fn parse_field(field: &syn::Field) -> syn::Result<SettingsFieldArgs> {
                 args.environment = true;
             } else if meta.path.is_ident("validate") {
                 args.schema.validate = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("before") {
+                args.schema.before = Some(meta.value()?.parse()?);
             } else {
                 args.schema.parse(&meta).map_err(|_| {
                     meta.error(
-                        "expected `env`, `flatten`, `environment`, `validate`, `gt`, `ge`, `lt`, \
-                         `le`, `min_length`, `max_length` or `default`",
+                        "expected `env`, `flatten`, `environment`, `validate`, `before`, `gt`, \
+                         `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length` or `default`",
                     )
                 })?;
             }

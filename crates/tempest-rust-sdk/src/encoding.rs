@@ -87,6 +87,25 @@ pub(crate) fn decode_base64_lenient(text: &[u8]) -> Option<Vec<u8>> {
     (quad_position == 0).then_some(decoded)
 }
 
+/// Decode standard base64 as `base64.b64decode(text, validate=True)`
+/// does: only the alphabet, then at most the padding the length needs and
+/// nothing after it. `None` for anything Python refuses.
+#[cfg(feature = "settings")]
+pub(crate) fn decode_base64_validated(text: &str) -> Option<Vec<u8>> {
+    let data: &str = text.trim_end_matches('=');
+    let padding: usize = text.len() - data.len();
+    if !data
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'+' || byte == b'/')
+    {
+        return None;
+    }
+    if data.len() % 4 == 1 || padding != (4 - data.len() % 4) % 4 {
+        return None;
+    }
+    decode_base64_lenient(text.as_bytes())
+}
+
 /// Decode one JWS segment as `PyJWT` does: URL-safe alphabet only, at most
 /// two `=` (and then a length multiple of four), and the canonical
 /// encoding of what it decodes to.

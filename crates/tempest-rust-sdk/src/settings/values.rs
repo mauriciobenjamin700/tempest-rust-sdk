@@ -34,6 +34,10 @@ impl SettingsField for Map<String, Value> {
     const ENV_DECODE: EnvDecode = EnvDecode::Json;
 }
 
+impl<T: FromInput> SettingsField for indexmap::IndexMap<String, T> {
+    const ENV_DECODE: EnvDecode = EnvDecode::Json;
+}
+
 impl<T: SettingsField> SettingsField for Option<T> {
     const ENV_DECODE: EnvDecode = match T::ENV_DECODE {
         EnvDecode::Raw => EnvDecode::Raw,
@@ -153,6 +157,18 @@ impl Serialize for SecretStr {
     /// The mask, as Pydantic's `model_dump(mode="json")`.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.display())
+    }
+}
+
+impl From<&str> for SecretStr {
+    fn from(secret: &str) -> Self {
+        Self::new(secret)
+    }
+}
+
+impl From<String> for SecretStr {
+    fn from(secret: String) -> Self {
+        Self(secret)
     }
 }
 
