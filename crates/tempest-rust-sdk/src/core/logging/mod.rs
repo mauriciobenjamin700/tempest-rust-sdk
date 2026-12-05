@@ -9,6 +9,7 @@
 
 mod files;
 mod setup;
+mod timed;
 
 use std::fmt::{self, Debug};
 use std::io::Write;
@@ -25,6 +26,7 @@ pub use setup::{
     LoggingConfigError, LoggingOptions, configure_logging, configure_root_once,
     reinitialize_logging,
 };
+pub use timed::{LOG_ROTATE_WHEN_CHOICES, validate_rotate_when};
 
 use super::context::get_request_id;
 use super::redaction::RedactionPolicy;

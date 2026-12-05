@@ -1,0 +1,202 @@
+{
+  "scenarios": [
+    {
+      "name": "seconds",
+      "when": "S",
+      "interval": 1,
+      "backup_count": 2,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700000000,
+        1700000001,
+        1700000001,
+        1700000003,
+        1700000004,
+        1700000010
+      ],
+      "result": {
+        "app.log": "line 5 at 1700000010\n",
+        "app.log.2023-11-14_22-13-23": "line 3 at 1700000003\n",
+        "app.log.2023-11-14_22-13-24": "line 4 at 1700000004\n"
+      }
+    },
+    {
+      "name": "minutes every 2",
+      "when": "m",
+      "interval": 2,
+      "backup_count": 0,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700000030,
+        1700000119,
+        1700000120,
+        1700000400
+      ],
+      "result": {
+        "app.log": "line 3 at 1700000400\n",
+        "app.log.2023-11-14_22-13": "app.log\nline 0 at 1700000030\nline 1 at 1700000119\n",
+        "app.log.2023-11-14_22-15": "line 2 at 1700000120\n"
+      }
+    },
+    {
+      "name": "hours",
+      "when": "H",
+      "interval": 1,
+      "backup_count": 1,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700003599,
+        1700003600,
+        1700007300,
+        1700020000
+      ],
+      "result": {
+        "app.log": "line 3 at 1700020000\n",
+        "app.log.2023-11-15_00": "line 2 at 1700007300\n"
+      }
+    },
+    {
+      "name": "days",
+      "when": "D",
+      "interval": 1,
+      "backup_count": 3,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700086400,
+        1700172805
+      ],
+      "result": {
+        "app.log": "line 1 at 1700172805\n",
+        "app.log.2023-11-14": "app.log\n",
+        "app.log.2023-11-15": "line 0 at 1700086400\n"
+      }
+    },
+    {
+      "name": "midnight",
+      "when": "midnight",
+      "interval": 1,
+      "backup_count": 2,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700006399,
+        1700006400,
+        1700092800,
+        1700265600
+      ],
+      "result": {
+        "app.log": "line 3 at 1700265600\n",
+        "app.log.2023-11-15": "line 1 at 1700006400\n",
+        "app.log.2023-11-16": "line 2 at 1700092800\n"
+      }
+    },
+    {
+      "name": "midnight every 2",
+      "when": "MIDNIGHT",
+      "interval": 2,
+      "backup_count": 5,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700006400,
+        1700092800,
+        1700179200
+      ],
+      "result": {
+        "app.log": "line 1 at 1700092800\nline 2 at 1700179200\n",
+        "app.log.2023-11-14": "app.log\nline 0 at 1700006400\n"
+      }
+    },
+    {
+      "name": "weekly on wednesday",
+      "when": "W2",
+      "interval": 1,
+      "backup_count": 2,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700006399,
+        1700006400,
+        1700092800,
+        1700611200
+      ],
+      "result": {
+        "app.log": "line 2 at 1700092800\nline 3 at 1700611200\n",
+        "app.log.2023-11-09": "app.log\nline 0 at 1700006399\nline 1 at 1700006400\n"
+      }
+    },
+    {
+      "name": "weekly on monday",
+      "when": "W0",
+      "interval": 2,
+      "backup_count": 2,
+      "files": {
+        "app.log": 1700000000
+      },
+      "steps": [
+        1700518400,
+        1701728000
+      ],
+      "result": {
+        "app.log": "line 1 at 1701728000\n",
+        "app.log.2023-11-14": "app.log\nline 0 at 1700518400\n"
+      }
+    },
+    {
+      "name": "destination exists",
+      "when": "S",
+      "interval": 1,
+      "backup_count": 0,
+      "files": {
+        "app.log": 1700000000,
+        "app.log.2023-11-14_22-13-20": 1700000000
+      },
+      "steps": [
+        1700000001,
+        1700000002,
+        1700000003
+      ],
+      "result": {
+        "app.log": "app.log\nline 0 at 1700000001\nline 1 at 1700000002\nline 2 at 1700000003\n",
+        "app.log.2023-11-14_22-13-20": "app.log.2023-11-14_22-13-20\n"
+      }
+    },
+    {
+      "name": "backups and unrelated files",
+      "when": "S",
+      "interval": 1,
+      "backup_count": 2,
+      "files": {
+        "app.log": 1700000000,
+        "app.log.2023-01-01_00-00-00": 1700000000,
+        "app.log.bak": 1700000000,
+        "app.log.2023-01-01_00-00-001": 1700000000,
+        "other.log.2023-01-01_00-00-00": 1700000000
+      },
+      "steps": [
+        1700000001,
+        1700000002,
+        1700000003
+      ],
+      "result": {
+        "app.log": "line 2 at 1700000003\n",
+        "app.log.2023-01-01_00-00-001": "app.log.2023-01-01_00-00-001\n",
+        "app.log.2023-11-14_22-13-21": "line 0 at 1700000001\n",
+        "app.log.2023-11-14_22-13-22": "line 1 at 1700000002\n",
+        "app.log.bak": "app.log.bak\n",
+        "other.log.2023-01-01_00-00-00": "other.log.2023-01-01_00-00-00\n"
+      }
+    }
+  ]
+}

@@ -22,9 +22,9 @@ pub(crate) mod timing;
 pub use context::{get_request_id, with_request_id};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
-    JSON_FIELD_SUFFIX, JsonFormatter, JsonFormatterLayer, LogLevel, LogRecord, LoggingConfigError,
-    LoggingOptions, RedactionFilter, configure_logging, configure_root_once, format_timestamp,
-    reinitialize_logging,
+    JSON_FIELD_SUFFIX, JsonFormatter, JsonFormatterLayer, LOG_ROTATE_WHEN_CHOICES, LogLevel,
+    LogRecord, LoggingConfigError, LoggingOptions, RedactionFilter, configure_logging,
+    configure_root_once, format_timestamp, reinitialize_logging, validate_rotate_when,
 };
 pub use redaction::{
     BEARER_PATTERN, CAPABILITY_PATH_PATTERN, CAPABILITY_PATH_SEGMENTS, CAPABILITY_QUERY_PATTERN,
