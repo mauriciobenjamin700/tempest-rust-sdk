@@ -53,7 +53,7 @@ inteiro.
 | `AppException` com `code` e `status_code` no corpo da classe | trait `AppException` com `const CODE` e `const STATUS_CODE`, mais `#[derive(AppException)]`; o tipo apagado `AppError` carrega qualquer um via `?` | `#[app_exception(code = "CATEGORY_IN_USE", status = 409)] struct CategoryInUseException { category_id: Uuid }` |
 | `raise X(...)` | `return Err(X { .. }.into())` | — |
 | envelope `{"detail", "code"}` | **idêntico byte a byte**: um cliente React não distingue o backend | — |
-| `BaseSchema` (Pydantic, `extra="ignore"`, `str_strip_whitespace`, `from_attributes`) | atributo `#[tempest::schema]` que deriva `Serialize`, `Deserialize`, `garde::Validate` e `utoipa::ToSchema` a partir de **uma** declaração, e aplica o trim de string | — |
+| `BaseSchema` (Pydantic, `extra="ignore"`, `str_strip_whitespace`, `from_attributes`) | atributo `#[tempest::schema]` que deriva `Serialize`, `Deserialize`, `Validate` (D10) e `utoipa::ToSchema` a partir de **uma** declaração, e aplica o trim de string | — |
 | mixin de schema (`TimestampSchemaMixin`) | struct embutido com `#[serde(flatten)]`, ou flag do atributo: `#[tempest::schema(timestamps)]` | — |
 | `map_to_response` / `from_attributes` | `impl From<user::Model> for UserResponseSchema` | — |
 | mixin de model (`UUIDPrimaryKeyMixin`, `TimestampMixin`, `ActiveFlagMixin`, `SoftDeleteMixin`) | atributo `#[tempest::model(uuid_pk, timestamps, active_flag, soft_delete)]`, que injeta as colunas e o `ActiveModelBehavior` que mantém o `updated_at` | — |
@@ -72,7 +72,7 @@ renomes em `parity-map.md`.
 **Coleção vazia é sucesso**, como no Python: `list`, `search` e `paginate`
 devolvem `Vec` vazio, nunca `NotFoundException`.
 
-## D4 — Validação: garde (2026-12-03)
+## D4 — Validação: garde (2026-12-03) — **substituída pela D10**
 
 **Decisão:** `garde` para validar schemas.
 
@@ -158,3 +158,28 @@ inferência local do `genai` (HuggingFace, Coqui, diarização) e `hostbridge`
 
 Removido não é proibido para sempre. Para reabrir, a crate tem que passar na
 regra, e a decisão nova entra aqui.
+
+## D10 — Validação própria, no formato do Pydantic (2026-12-05)
+
+**Substitui a D4.** O 422 do `tempest-fastapi-sdk` lista erros com `type`,
+`loc`, `msg`, `input` e `ctx` exatos do Pydantic
+(`{"type":"greater_than_equal","msg":"Input should be greater than or equal to 1","ctx":{"ge":1}}`),
+e o React SDK decide pelo `type`. O `garde` devolve só uma mensagem por erro,
+sem `type` nem `ctx`, então teríamos de traduzir mensagem de volta para tipo.
+
+**Decisão:** trait `Validate` próprio, que devolve `ValidationErrorItem` no
+formato do Pydantic. As restrições (`ge`, `le`, `min_length`, `max_length`)
+geram as mesmas mensagens, comparadas com fixtures gravadas do Pydantic.
+Validador que levanta `AppException` interrompe a validação e descarta os
+erros já coletados, como o Pydantic faz. O `garde` sai do plano.
+
+## D11 — Desvios conscientes do Python (2026-12-05)
+
+Paridade não inclui bug. Cada desvio tem teste que fixa o comportamento do
+Rust e mostra o do Python.
+
+| Onde | Python | Rust |
+| --- | --- | --- |
+| `build_pagination_link_header` | Codifica de novo o query que já vinha na URL: `q=a%20b` vira `q=a%2520b`, e o link `next` manda o literal `a%20b`. | Decodifica o query existente antes de recodificar: `q=a+b`. |
+| `input` de erro de string | O valor cru: `q="   "` reporta `"   "`, embora o tamanho seja medido depois do strip. | O valor já sem espaço (`""`): o strip acontece na desserialização. `type`, `msg` e `ctx` são iguais. |
+| `to_dict` | `exclude_unset`: campo com default que o cliente não mandou fica de fora. | Rust não sabe o que foi "mandado". Fica só o `exclude_none`. Campo de filtro deve ser `Option`, porque um default vira filtro. |

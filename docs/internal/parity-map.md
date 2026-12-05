@@ -37,7 +37,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
 | 0.1 | `exceptions` | 3863 | 87 | (base) | thiserror, axum | base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono |
 | 0.1 | `core` | 2833 | 50 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings. `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
-| 0.1 | `schemas` | 1479 | 23 | (base) | serde, garde, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
+| 0.1 | `schemas` | 1479 | 23 | (base) | serde, chrono, uuid, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
 | 0.1 | `services` | 658 | 4 | (base) | — | BaseService |
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
 | 0.2 | `auth` | 14293 | 96 | auth / mfa | jsonwebtoken, argon2/bcrypt, totp-rs | JWT, hash, signup/activation/reset, MFA |

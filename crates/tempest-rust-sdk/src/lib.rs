@@ -2,13 +2,17 @@
 //! [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 //!
 //! Every public item is re-exported at the crate root, as the Python
-//! package does, and also lives in its module (`tempest_rust_sdk::exceptions`).
+//! package does, and also lives in its module (`tempest_rust_sdk::exceptions`,
+//! `tempest_rust_sdk::schemas`).
 
 extern crate self as tempest_rust_sdk;
 
 pub mod exceptions;
+mod python;
+pub mod schemas;
 
 pub use exceptions::*;
+pub use schemas::*;
 
 /// The version of this crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -28,6 +32,12 @@ mod docs_examples {
 
     #[doc = include_str!("../../../docs/exceptions.en.md")]
     struct ExceptionsEnUs;
+
+    #[doc = include_str!("../../../docs/schemas.md")]
+    struct SchemasPtBr;
+
+    #[doc = include_str!("../../../docs/schemas.en.md")]
+    struct SchemasEnUs;
 }
 
 #[cfg(test)]

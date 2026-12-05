@@ -5,7 +5,8 @@
 
 **Status: building 0.1, not published yet.** Done so far: `exceptions` (the
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
-PT-BR/EN-US message catalog). The release order is in
+PT-BR/EN-US message catalog) and `schemas` (page, cursor and sync
+pagination, search, response fields, Pydantic-shaped validation errors). The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
 

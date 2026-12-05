@@ -13,9 +13,11 @@ repository.workspace = true
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false }
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
+uuid = { version = "1.29.3", features = ["serde"] }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 
 [dev-dependencies]

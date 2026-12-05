@@ -25,3 +25,5 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 
 - [Exceções](exceptions.md): o envelope de erro, as exceções prontas, o
   derive para as suas e o catálogo de mensagens PT-BR/EN-US.
+- [Schemas](schemas.md): paginação por página, cursor e sincronização, busca,
+  campos de resposta, datas UTC no formato do Pydantic e o Link header.

@@ -1,0 +1,803 @@
+{
+  "python_sdk_version": "0.385.0",
+  "datetimes": [
+    {
+      "input": "2024-01-01T12:00:00Z",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00Z\",\"updated_at\":\"2024-01-01T12:00:00Z\"}"
+    },
+    {
+      "input": "2024-01-01T12:00:00.123Z",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00.123000Z\",\"updated_at\":\"2024-01-01T12:00:00.123000Z\"}"
+    },
+    {
+      "input": "2024-01-01T12:00:00.000001+00:00",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00.000001Z\",\"updated_at\":\"2024-01-01T12:00:00.000001Z\"}"
+    },
+    {
+      "input": "2024-01-01T09:00:00-03:00",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00Z\",\"updated_at\":\"2024-01-01T12:00:00Z\"}"
+    },
+    {
+      "input": "2024-01-01T12:00:00",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00Z\",\"updated_at\":\"2024-01-01T12:00:00Z\"}"
+    },
+    {
+      "input": "2024-01-01T12:00:00.5",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00.500000Z\",\"updated_at\":\"2024-01-01T12:00:00.500000Z\"}"
+    },
+    {
+      "input": "2024-01-01 12:00:00",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T12:00:00Z\",\"updated_at\":\"2024-01-01T12:00:00Z\"}"
+    },
+    {
+      "input": "2024-01-01T23:30:00+05:30",
+      "json": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"2024-01-01T18:00:00Z\",\"updated_at\":\"2024-01-01T18:00:00Z\"}"
+    }
+  ],
+  "cursor_encode": [
+    {
+      "payload": {
+        "id": "123",
+        "value": 1737
+      },
+      "cursor": "eyJpZCI6IjEyMyIsInZhbHVlIjoxNzM3fQ"
+    },
+    {
+      "payload": {
+        "id": "ção",
+        "v": 1.5,
+        "n": null,
+        "ok": true,
+        "list": [
+          1,
+          "é"
+        ]
+      },
+      "cursor": "eyJpZCI6Ilx1MDBlN1x1MDBlM28iLCJ2IjoxLjUsIm4iOm51bGwsIm9rIjp0cnVlLCJsaXN0IjpbMSwiXHUwMGU5Il19"
+    },
+    {
+      "payload": {
+        "emoji": "😀",
+        "quote": "a\"b",
+        "slash": "a/b",
+        "tab": "a\tb"
+      },
+      "cursor": "eyJlbW9qaSI6Ilx1ZDgzZFx1ZGUwMCIsInF1b3RlIjoiYVwiYiIsInNsYXNoIjoiYS9iIiwidGFiIjoiYVx0YiJ9"
+    },
+    {
+      "payload": {},
+      "cursor": "e30"
+    }
+  ],
+  "cursor_decode": [
+    {
+      "cursor": "eyJpZCI6IjEyMyIsInZhbHVlIjoxNzM3fQ",
+      "payload": {
+        "id": "123",
+        "value": 1737
+      }
+    },
+    {
+      "cursor": "eyJpZCI6IjEyMyIsInZhbHVlIjoxNzM3fQ==",
+      "payload": {
+        "id": "123",
+        "value": 1737
+      }
+    },
+    {
+      "cursor": "e30",
+      "payload": {}
+    },
+    {
+      "cursor": "WzEsMl0",
+      "error": "Invalid cursor payload"
+    },
+    {
+      "cursor": "bm90IGpzb24",
+      "error": "Invalid cursor"
+    },
+    {
+      "cursor": "!!!",
+      "error": "Invalid cursor"
+    },
+    {
+      "cursor": "",
+      "error": "Invalid cursor"
+    }
+  ],
+  "links": [
+    {
+      "base_url": "https://x.io/api/items",
+      "page": 1,
+      "page_size": 20,
+      "pages": 1,
+      "expected": ""
+    },
+    {
+      "base_url": "https://x.io/api/items",
+      "page": 1,
+      "page_size": 20,
+      "pages": 3,
+      "expected": "<https://x.io/api/items?page=2&page_size=20>; rel=\"next\", <https://x.io/api/items?page=3&page_size=20>; rel=\"last\""
+    },
+    {
+      "base_url": "https://x.io/api/items",
+      "page": 2,
+      "page_size": 20,
+      "pages": 3,
+      "expected": "<https://x.io/api/items?page=1&page_size=20>; rel=\"first\", <https://x.io/api/items?page=1&page_size=20>; rel=\"prev\", <https://x.io/api/items?page=3&page_size=20>; rel=\"next\", <https://x.io/api/items?page=3&page_size=20>; rel=\"last\""
+    },
+    {
+      "base_url": "https://x.io/api/items",
+      "page": 3,
+      "page_size": 20,
+      "pages": 3,
+      "expected": "<https://x.io/api/items?page=1&page_size=20>; rel=\"first\", <https://x.io/api/items?page=2&page_size=20>; rel=\"prev\""
+    },
+    {
+      "base_url": "https://x.io/api/items",
+      "page": 1,
+      "page_size": 20,
+      "pages": 0,
+      "expected": ""
+    },
+    {
+      "base_url": "https://x.io/api/items?tag=x&flag#frag",
+      "page": 2,
+      "page_size": 10,
+      "pages": 3,
+      "extra_params": {
+        "tag": "y",
+        "s": "a b/c&d=é"
+      },
+      "expected": "<https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=1&page_size=10#frag>; rel=\"first\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=1&page_size=10#frag>; rel=\"prev\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=3&page_size=10#frag>; rel=\"next\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=3&page_size=10#frag>; rel=\"last\""
+    },
+    {
+      "base_url": "/relative?page=9",
+      "page": 2,
+      "page_size": 5,
+      "pages": 4,
+      "page_param": "p",
+      "size_param": "n",
+      "expected": "</relative?page=9&p=1&n=5>; rel=\"first\", </relative?page=9&p=1&n=5>; rel=\"prev\", </relative?page=9&p=3&n=5>; rel=\"next\", </relative?page=9&p=4&n=5>; rel=\"last\""
+    },
+    {
+      "base_url": "https://x.io/api/items?q=a%20b",
+      "page": 1,
+      "page_size": 10,
+      "pages": 2,
+      "python_bug": true,
+      "expected": "<https://x.io/api/items?q=a%2520b&page=2&page_size=10>; rel=\"next\", <https://x.io/api/items?q=a%2520b&page=2&page_size=10>; rel=\"last\""
+    }
+  ],
+  "validate": [
+    {
+      "schema": "pagination",
+      "input": {},
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 20,
+          "order_by": null,
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {}
+      }
+    },
+    {
+      "schema": "pagination",
+      "input": {
+        "page": 2,
+        "page_size": 100,
+        "order_by": "name",
+        "ascending": false,
+        "is_active": true
+      },
+      "result": {
+        "ok": {
+          "page": 2,
+          "page_size": 100,
+          "order_by": "name",
+          "ascending": false,
+          "is_active": true
+        },
+        "to_dict": {
+          "page": 2,
+          "page_size": 100,
+          "order_by": "name",
+          "ascending": false,
+          "is_active": true
+        }
+      }
+    },
+    {
+      "schema": "pagination",
+      "input": {
+        "page": 0,
+        "page_size": 101
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "page"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "page_size"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "pagination",
+      "input": {
+        "page": -1,
+        "page_size": 0
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "page"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": -1,
+            "ctx": {
+              "ge": 1
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "page_size"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "pagination",
+      "input": {
+        "order_by": "   "
+      },
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 20,
+          "order_by": null,
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {}
+      }
+    },
+    {
+      "schema": "pagination",
+      "input": {
+        "order_by": "  name  "
+      },
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 20,
+          "order_by": "name",
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {
+          "order_by": "name"
+        }
+      }
+    },
+    {
+      "schema": "pagination_ordered",
+      "input": {
+        "order_by": "hashed_password"
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "detail": "Cannot order by this field",
+          "details": {
+            "order_by": "hashed_password",
+            "allowed": [
+              "created_at",
+              "name"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "pagination_ordered",
+      "input": {
+        "page": 0,
+        "order_by": "hashed_password"
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "detail": "Cannot order by this field",
+          "details": {
+            "order_by": "hashed_password",
+            "allowed": [
+              "created_at",
+              "name"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "pagination_ordered",
+      "input": {
+        "page_size": 51,
+        "order_by": "name"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "page_size"
+            ],
+            "msg": "Input should be less than or equal to 50",
+            "input": 51,
+            "ctx": {
+              "le": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "pagination_unbounded",
+      "input": {
+        "page_size": 10000
+      },
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 10000,
+          "order_by": null,
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {
+          "page_size": 10000
+        }
+      }
+    },
+    {
+      "schema": "compact",
+      "input": {
+        "size": 30
+      },
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 30,
+          "order_by": null,
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {
+          "page_size": 30
+        }
+      }
+    },
+    {
+      "schema": "compact",
+      "input": {
+        "page_size": 31
+      },
+      "result": {
+        "ok": {
+          "page": 1,
+          "page_size": 31,
+          "order_by": null,
+          "ascending": true,
+          "is_active": null
+        },
+        "to_dict": {
+          "page_size": 31
+        }
+      }
+    },
+    {
+      "schema": "compact",
+      "input": {
+        "size": 101
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "size"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "cursor",
+      "input": {},
+      "result": {
+        "ok": {
+          "cursor": null,
+          "limit": 20,
+          "order_by": "created_at",
+          "ascending": false
+        },
+        "to_dict": {}
+      }
+    },
+    {
+      "schema": "cursor",
+      "input": {
+        "limit": 501,
+        "cursor": "  abc  "
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "limit"
+            ],
+            "msg": "Input should be less than or equal to 500",
+            "input": 501,
+            "ctx": {
+              "le": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "cursor",
+      "input": {
+        "limit": 0
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "limit"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "cursor_ordered",
+      "input": {
+        "order_by": "name"
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "detail": "Cannot order by this field",
+          "details": {
+            "order_by": "name",
+            "allowed": [
+              "created_at",
+              "id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "cursor_ordered",
+      "input": {
+        "limit": 101
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "limit"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "sync",
+      "input": {},
+      "result": {
+        "ok": {
+          "since": null,
+          "cursor": null,
+          "limit": 50,
+          "include_deleted": true
+        },
+        "to_dict": {}
+      }
+    },
+    {
+      "schema": "sync",
+      "input": {
+        "limit": 501,
+        "include_deleted": false
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "limit"
+            ],
+            "msg": "Input should be less than or equal to 500",
+            "input": 501,
+            "ctx": {
+              "le": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "sync",
+      "input": {
+        "since": "2026-06-12T18:30:00Z",
+        "limit": 0
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "limit"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "search",
+      "input": {
+        "q": "  notebook  "
+      },
+      "result": {
+        "ok": {
+          "q": "notebook",
+          "fields": []
+        },
+        "to_dict": {
+          "q": "notebook"
+        }
+      }
+    },
+    {
+      "schema": "search",
+      "input": {
+        "q": "   "
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "q"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "   ",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "search",
+      "input": {
+        "q": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "q"
+            ],
+            "msg": "String should have at most 256 characters",
+            "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "ctx": {
+              "max_length": 256
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "search",
+      "input": {
+        "q": "çãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoção"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "q"
+            ],
+            "msg": "String should have at most 256 characters",
+            "input": "çãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoçãoção",
+            "ctx": {
+              "max_length": 256
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "search",
+      "input": {
+        "q": "a",
+        "fields": [
+          "anything"
+        ]
+      },
+      "result": {
+        "ok": {
+          "q": "a",
+          "fields": [
+            "anything"
+          ]
+        },
+        "to_dict": {
+          "q": "a",
+          "fields": [
+            "anything"
+          ]
+        }
+      }
+    },
+    {
+      "schema": "search_columns",
+      "input": {
+        "q": "a",
+        "fields": [
+          "sku",
+          "name"
+        ]
+      },
+      "result": {
+        "ok": {
+          "q": "a",
+          "fields": [
+            "sku",
+            "name"
+          ]
+        },
+        "to_dict": {
+          "q": "a",
+          "fields": [
+            "sku",
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "schema": "search_columns",
+      "input": {
+        "q": "a",
+        "fields": [
+          "price"
+        ]
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "detail": "'price' is not a searchable column",
+          "details": {
+            "field": "price",
+            "allowed": [
+              "name",
+              "sku"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "search_columns",
+      "input": {
+        "q": "",
+        "fields": [
+          "price"
+        ]
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "detail": "'price' is not a searchable column",
+          "details": {
+            "field": "price",
+            "allowed": [
+              "name",
+              "sku"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "search_columns",
+      "input": {
+        "q": "a",
+        "fields": [
+          "it's"
+        ]
+      },
+      "result": {
+        "app": {
+          "status": 422,
+          "code": "VALIDATION_ERROR",
+          "detail": "\"it's\" is not a searchable column",
+          "details": {
+            "field": "it's",
+            "allowed": [
+              "name",
+              "sku"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
