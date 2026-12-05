@@ -233,6 +233,16 @@ Rust e mostra o do Python.
 | `make_jwt_user_dependency(session_dependency=...)` | Loader recebe a sessão do request para o usuário não ficar *detached*. | Sem o parâmetro: o loader captura a conexão; o SeaORM não prende instância a sessão. |
 | `make_token_dependency` com header não-ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. Segredo não-ASCII dá 500 em toda requisição. | Compara bytes: `401` (ou `200` se os bytes forem iguais). O contrato pula o caso e um teste fixa o `401`. |
 | `Cache-Control: no-store` do `make_token_dependency` | Só entra quando o handler devolve dados; handler que devolve um `Response` próprio sai **sem** `no-store`. | `TokenAuth` é `Layer`: marca toda resposta da rota que não é `AppError`. |
+| código TOTP com dígito não ASCII | `"١٢٣٤٥٦"` passa no `str.isdigit` e o `hmac.compare_digest` levanta `TypeError`: 500. | `matching_step` devolve `Ok(None)`: só seis dígitos ASCII são código. |
+| `verify_opaque_token` com hash não ASCII | `TypeError` do `hmac.compare_digest`. | `false`. |
+| nome de exibição não ASCII no e-mail | Contra servidor sem `SMTPUTF8`, o `aiosmtplib` recusa (`utf8_required`) e o `send` responde `503`. | O `lettre` codifica o nome (RFC 2047) e envia. Cenário `non_ascii_display_name` do contrato. |
+| endereço que não se lê | Vai ao servidor como veio; quem recusa é o servidor. | O `lettre` recusa antes: `send` responde `503 EMAIL_UNAVAILABLE`, `send_many` põe o endereço em `permanent` com `501 5.1.3 Bad recipient address syntax`. |
+| nível de log do `503` de e-mail | `WARNING`. | `ERROR`: o handler loga todo `5xx` assim. Código, status e envelope iguais. |
+| tipo de anexo adivinhado | `mimetypes` com a tabela embutida **e** o `/etc/mime.types` da máquina. | Só a tabela embutida do CPython 3.13 (`TYPES_MAP`): a resposta não depende da máquina. O contrato grava o Python com a tabela embutida. |
+| `batch_size` / `max_concurrency` zero | `ValueError`. | `NonZeroUsize`: não compila. |
+| anexo por caminho | `EmailAttachment(path=Path(...))`. | Sempre bytes; `EmailAttachment::from_path` lê o arquivo. |
+| `set[str]` de settings no `model_dump` | Ordem do `set`, que depende do hash de string (sal por processo): `UPLOAD_ALLOWED_EXTENSIONS` muda de ordem entre execuções. | `BTreeSet<String>`: ordem alfabética. A fixture grava o dump do Python ordenado, a única forma determinística. |
+| `JWTSettings.jwt_kwargs()` com `JWT_ALGORITHM` fora de HMAC | Monta o `JWTUtils` com qualquer algoritmo do `PyJWT`. | `jwt_options()` devolve `UnsupportedAlgorithmError`; o build aceita qualquer texto, como o Python. Segue a linha "algoritmos de JWT" acima. |
 | link de e-mail que o `urlsplit` não lê (`AuthSettings`) | `https://[::1`, `https://[zz]/`, `https://[1.2.3.4]/`: o `ValueError` sai de dentro do `production_violations` e o build de produção falha só com ele (`Value error, Invalid IPv6 URL`), escondendo as outras violações; fora do guard, `production_violations()` levanta. | O hook não levanta: o template entra na lista como `e-mailed link points at a local or reserved host`, junto com as outras. `tests/settings_auth_contract.rs` fixa os 11 templates. |
 | netloc não ASCII no link de e-mail | O `urlsplit` normaliza com NFKC e levanta quando surge `/?#@:` (`https://ac℀me.io/`). | Sem a checagem (seria depender de `unicode-normalization` para um caso de borda): o host é julgado como está escrito. |
 | `EMAIL_ENABLED` e os links do `AuthSettings` | `getattr(self, "EMAIL_ENABLED", True) is False`. | `"email"` em `disabled_integrations()` da struct de fora (D25), que é o que o `EmailSettings` declara quando desligado. |
@@ -538,6 +548,84 @@ lugar de um model de usuário. `make_role_dependency` /
 ficam fora desta fatia. Um `PermissionChecker<U>` por rota: dois na mesma rota
 com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `PermissionChecker::check` no handler.
+
+## D21 — MFA e e-mail: features com o nome do extra, SMTP à mão sobre o `lettre` (2026-12-05)
+
+**Decisão:**
+
+- Features `mfa` e `email`, com o nome dos extras `[mfa]` e `[email]` do
+  Python. `mfa` liga `auth` e traz só o `sha1`; o TOTP mora em
+  `auth::TotpHelper`. Os tokens opacos vêm com `auth`, como no Python vêm
+  sem extra.
+- TOTP implementado sobre `hmac` + `sha1`, sem o `totp-rs`: o valor é uma
+  função HOTP de vinte linhas, e o que precisa ser igual ao `pyotp` (o
+  `b32decode` com padding, a URI com o `quote` do Python, a janela, a ordem
+  da busca) é exatamente o que o `totp-rs` faz diferente.
+- QR code fora. O `qrcode` 0.15 só bate com o `segno` na versão 2; nas
+  versões 6 e 9, que uma URI real usa, difere em ~148 módulos mesmo com a
+  máscara forçada. Sem matriz igual não há contrato, e o cliente já tem
+  biblioteca de QR.
+- `EmailUtils` sobre o `lettre` só para montar o MIME e falar os comandos
+  (`AsyncSmtpConnection`): a transação (`MAIL`, `RCPT`, `DATA`, `RSET` depois
+  de recusa, destinatários parciais, uma conexão por lote, `QUIT` depois de
+  login falho no lote) é escrita à mão para seguir o `aiosmtplib`. O
+  `AsyncSmtpTransport` do `lettre` derruba a mensagem inteira na primeira
+  recusa e não diz qual destinatário falhou, o que o `BulkEmailReport`
+  precisa.
+- O contrato roda os dois lados contra o mesmo servidor SMTP falso em
+  processo (reescrito em Rust nos testes) e compara o resultado, a conversa
+  de cada conexão e cada mensagem recebida, decodificada pelo `mail-parser`
+  0.11 (dev-dependency; a 1.x pede rustc 1.98) e reduzida ao que um cliente
+  de e-mail mostra. Fica de fora, nos dois lados, o que não é determinístico
+  ou é escolha do transporte: `Date`, `Message-ID`, `MIME-Version`,
+  boundary, transfer encoding, CRLF × LF, nome do `EHLO` e parâmetros do
+  `MAIL FROM`. Nada de rede externa.
+- `EmailSettings::email_utils()` no lugar do `email_kwargs()`: o Rust não tem
+  `**kwargs`, e o mapeamento `SMTP_USE_SSL` → `use_tls`, `SMTP_USE_TLS` →
+  `use_starttls` fica num lugar só.
+- `auth/email_delivery.py` e `auth/token_delivery.py` ficam para quando o
+  router de auth existir: dependem dele e dos cookies.
+
+**Consequências:** dependências novas `sha1` e `lettre` (opcionais) e
+`mail-parser` (dev). `lettre` sem default features: `builder`,
+`smtp-transport`, `tokio1-rustls-tls`.
+
+## D24 — Settings: validador de modelo na ordem do Pydantic (2026-12-05)
+
+**Decisão:** `#[settings(model_validator = Self::f)]`, com
+`f: fn(&Self) -> Result<(), String>`, é o `@model_validator(mode="after")`
+do Python. O derive gera `BaseAppSettings::model_validators(&self, guard)`,
+que percorre os campos na ordem de declaração: cada fragmento roda os seus,
+o campo `#[settings(environment)]` roda o guard de produção, e o validador da
+própria struct roda por último. O primeiro `Err` vira um `value_error` na
+raiz, com o input inteiro, como o `ValueError` do Python.
+
+**Por quê:** o `KafkaSettings` recusa no boot combinação que o protocolo
+ignoraria (SASL sem usuário, arquivo TLS sem TLS, chave sem certificado), e
+isso cruza campos; o `validate` de campo não enxerga o vizinho. A ordem foi
+medida: o Pydantic roda primeiro o validador da classe mais base, e só um
+erro sai. Com `class S(EnvironmentSettings, KafkaSettings, ...)` um Kafka
+incoerente em produção responde o erro do Kafka; com
+`class S(KafkaSettings, EnvironmentSettings, ...)` responde o guard. O
+Rust declara os fragmentos na ordem inversa das bases (D14), então rodar na
+ordem de declaração dá a mesma resposta; o teste de contrato fixa os dois
+casos e o validador próprio de uma struct.
+
+**Consequências:**
+
+- O guard de produção deixou de ser um passo fixo depois do build: é o
+  validador do `EnvironmentSettings` e roda onde ele está declarado. Struct
+  sem `EnvironmentSettings` não tem guard, como antes.
+- Os validadores só rodam quando todo campo passou, como no Pydantic: erro
+  de campo em qualquer fragmento esconde o do Kafka.
+- `mode="before"` de modelo não tem par: nenhum mixin do SDK usa. O
+  `field_validator(mode="before")` do `SESSION_COOKIE_SAMESITE` (strip antes
+  do literal) mora no `FromInput` do `SessionCookieSameSite`.
+- Os `*_kwargs()` seguem a D14: viram conversão quando o tipo Rust existe
+  (`JwtSettings::jwt_options()` com `auth`, `SessionCookieKwargs` →
+  `SetCookieOptions` com `api`). `redis_kwargs()`, `upload_kwargs()`,
+  `kafka_kwargs()` e `kafka_ssl_context()` esperam o cliente Redis, o upload
+  e o broker Kafka; os campos já estão no fragmento.
 
 ## D25 — Regra de produção que depende de fragmento irmão (2026-12-05)
 

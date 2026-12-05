@@ -246,6 +246,37 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `Cache-Control: no-store`) e `require_x_token`. Contrato com 72 casos de
   padrão, 280 de `has_perm`, 4 de `check_permission`, 12 de `require_x_token`
   e 265 requisições contra um app FastAPI real.
+- `auth::TotpHelper` (feature `mfa`, que liga `auth`): `generate_secret`,
+  `provisioning_uri`, `verify` e `matching_step` com relógio injetável. Código
+  e URI iguais aos do `pyotp`, provados por 386 verificações gravadas do
+  Python. Dependência nova: `sha1` (RustCrypto, mesma família do `sha2`).
+- `auth::generate_opaque_token`, `hash_opaque_token`, `verify_opaque_token`:
+  o token opaco de uso único do Python, com o mesmo hash.
+- `email::EmailUtils` (feature `email`, sobre o `lettre`): `send` e
+  `send_many` com `BulkEmailReport` (`5xx` em `permanent`, `4xx` em
+  `transient`), `EmailAttachment` com a validação e o `mimetypes` do Python.
+  Teste de contrato contra um servidor SMTP falso em processo: a conversa
+  SMTP e o MIME normalizado de 30 cenários gravados do Python.
+- `IntegrationDisabledException` (`503 INTEGRATION_DISABLED`) e
+  `EmailDeliveryException` (`503 EMAIL_UNAVAILABLE`).
+- `settings::EmailSettings`: `SMTP_*` e `EMAIL_ENABLED`, guard de produção,
+  `disabled_integrations()` e `email_utils()`.
+- Páginas "MFA e tokens opacos" e "E-mail".
+- `settings`: fragmentos de infraestrutura `RedisSettings`,
+  `RabbitMqSettings`, `JwtSettings` (`jwt_options()` com `auth`),
+  `UploadSettings`, `TokenSettings`, `KafkaSettings` (com
+  `KafkaSecurityProtocolEnum` e `KafkaSaslMechanismEnum`), `TaskIqSettings`,
+  `SessionSettings` (`session_cookie_kwargs()` /
+  `session_cookie_delete_kwargs()`, com `SessionCookieKwargs`,
+  `SessionCookieDeleteKwargs` e `SessionCookieSameSite`; com `api`, viram
+  `SetCookieOptions` / `ClearCookieOptions`) e `WebSocketSettings`, com os
+  defaults, as restrições, os validadores e as regras de produção do Python.
+  `SecretStr` (mascarado no `Debug` e no dump), `set[str]` como
+  `BTreeSet<String>` e `#[settings(model_validator = ...)]`, o
+  `@model_validator(mode="after")` do Python, rodando na ordem do Pydantic
+  junto com o guard de produção (D24). Contrato com 57 builds, 9 listas de
+  violação e 3 conjuntos de mapeamentos contra o `tempest-fastapi-sdk`
+  0.385.0.
 
 ### Diferente do Python
 
@@ -305,6 +336,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- `settings`: `set[str]` (`UPLOAD_ALLOWED_*`) sai do dump em ordem
+  alfabética, não na ordem de hash do Python; `JwtSettings::jwt_options()`
+  recusa `JWT_ALGORITHM` que não seja HMAC. Sem `redis_kwargs()`,
+  `upload_kwargs()`, `kafka_kwargs()` nem `kafka_ssl_context()` até o
+  cliente de cada um chegar.
 - `AuthSettings`: template de link que o `urlsplit` não lê (`https://[::1`)
   entra na lista do guard como host inalcançável; no Python o `ValueError`
   aborta o guard com só essa mensagem. Sem a checagem NFKC do `urlsplit` para
@@ -322,6 +358,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `session_dependency`.
 - `TokenAuth`: header não-ASCII responde `401` (no Python, `500`); `no-store`
   entra também quando o handler devolve um `Response` montado à mão.
+- TOTP: código com dígito que não é ASCII (`"١٢٣٤٥٦"`) é `Ok(None)`; no
+  Python o `hmac.compare_digest` levanta `TypeError` (500). O QR code
+  (`segno`) ficou de fora: o crate `qrcode` não gera a mesma matriz.
+- `verify_opaque_token` com hash não ASCII é `false`; no Python, `TypeError`.
+- E-mail: nome de exibição com acento é enviado (no Python, `503` sem
+  `SMTPUTF8`); endereço que o `lettre` não lê não chega ao servidor (`503` no
+  `send`, `501 5.1.3` em `permanent` no `send_many`); o `503` loga em
+  `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
+  `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
+  é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
 
 ### Adicionado (continuação)
 

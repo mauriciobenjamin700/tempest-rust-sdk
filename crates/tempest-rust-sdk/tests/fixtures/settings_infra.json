@@ -1,0 +1,2456 @@
+{
+  "cases": [
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- TOKEN_SECRET: empty, which disables the X-Token check",
+          "input": {
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- TOKEN_SECRET: empty, which disables the X-Token check"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- TOKEN_SECRET: empty, which disables the X-Token check [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "TOKEN_SECRET": "internal"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "internal",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "production"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "TOKEN_SECRET": " ",
+        "TASKIQ_BROKER_URL": "  "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- TASKIQ_BROKER_URL: empty, which selects the in-memory broker\n- TOKEN_SECRET: empty, which disables the X-Token check",
+          "input": {
+            "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+            "TOKEN_SECRET": " ",
+            "TASKIQ_BROKER_URL": "  ",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- TASKIQ_BROKER_URL: empty, which selects the in-memory broker\n- TOKEN_SECRET: empty, which disables the X-Token check"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, ENV=production refuses development values:\n- TASKIQ_BROKER_URL: empty, which selects the in-memory broker\n- TOKEN_SECRET: empty, which disables the X-Token check [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "TOKEN_SECRET": "internal"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings",
+          "input": {
+            "JWT_SECRET": "change-me-change-me-change-me-32",
+            "TOKEN_SECRET": "internal",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": " change-me-change-me-change-me-32 ",
+        "TOKEN_SECRET": "internal"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings",
+          "input": {
+            "JWT_SECRET": " change-me-change-me-change-me-32 ",
+            "TOKEN_SECRET": "internal",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "REDIS_URL": " rediss://r:6380/1 ",
+        "REDIS_DECODE_RESPONSES": "no"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "rediss://r:6380/1",
+        "REDIS_DECODE_RESPONSES": false,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "RABBITMQ_PREFETCH_COUNT": "0",
+        "REDIS_DECODE_RESPONSES": "maybe"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "REDIS_DECODE_RESPONSES"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": "maybe"
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "RABBITMQ_PREFETCH_COUNT"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "2 validation errors for InfraSettings\nREDIS_DECODE_RESPONSES\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing\nRABBITMQ_PREFETCH_COUNT\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "RABBITMQ_PREFETCH_COUNT": " 50 ",
+        "RABBITMQ_URL": "amqps://x"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqps://x",
+        "RABBITMQ_PREFETCH_COUNT": 50,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "JWT_SECRET": "short",
+        "JWT_ACCESS_TTL_SECONDS": "0",
+        "JWT_REFRESH_TTL_SECONDS": "x"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "JWT_SECRET"
+          ],
+          "msg": "String should have at least 32 characters",
+          "input": "short",
+          "ctx": {
+            "min_length": 32
+          }
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "JWT_ACCESS_TTL_SECONDS"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "JWT_REFRESH_TTL_SECONDS"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ],
+      "str": "3 validation errors for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short\nJWT_ACCESS_TTL_SECONDS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nJWT_REFRESH_TTL_SECONDS\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "JWT_SECRET": "éééééééééééééééééééééééééééééééé",
+        "JWT_ISSUER": " tempest ",
+        "JWT_ALGORITHM": "HS512"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "éééééééééééééééééééééééééééééééé",
+        "JWT_ALGORITHM": "HS512",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": "tempest",
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "JWT_SECRET": "ééééééééééééééééééééééééééééééé",
+        "JWT_ISSUER": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "JWT_SECRET"
+          ],
+          "msg": "String should have at least 32 characters",
+          "input": "ééééééééééééééééééééééééééééééé",
+          "ctx": {
+            "min_length": 32
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "JWT_SECRET": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "JWT_SECRET"
+          ],
+          "msg": "String should have at least 32 characters",
+          "input": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+          "ctx": {
+            "min_length": 32
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_ALLOWED_EXTENSIONS": "[\"png\", \" jpg \", \"png\", \"jpg\"]",
+        "UPLOAD_DIR": "/data"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "/data",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [
+          "jpg",
+          "png"
+        ],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_ALLOWED_EXTENSIONS": "\"png\"",
+        "UPLOAD_ALLOWED_MIMETYPES": "{}"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "set_type",
+          "loc": [
+            "UPLOAD_ALLOWED_EXTENSIONS"
+          ],
+          "msg": "Input should be a valid set",
+          "input": "png"
+        },
+        {
+          "type": "set_type",
+          "loc": [
+            "UPLOAD_ALLOWED_MIMETYPES"
+          ],
+          "msg": "Input should be a valid set",
+          "input": {}
+        }
+      ],
+      "str": "2 validation errors for InfraSettings\nUPLOAD_ALLOWED_EXTENSIONS\n  Input should be a valid set [type=set_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/set_type\nUPLOAD_ALLOWED_MIMETYPES\n  Input should be a valid set [type=set_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/set_type",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_ALLOWED_EXTENSIONS": "[\"a\", 1, null]",
+        "UPLOAD_MAX_SIZE_BYTES": "-1"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "UPLOAD_MAX_SIZE_BYTES"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0
+          }
+        },
+        {
+          "type": "string_type",
+          "loc": [
+            "UPLOAD_ALLOWED_EXTENSIONS",
+            1
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        },
+        {
+          "type": "string_type",
+          "loc": [
+            "UPLOAD_ALLOWED_EXTENSIONS",
+            2
+          ],
+          "msg": "Input should be a valid string",
+          "input": null
+        }
+      ],
+      "str": "3 validation errors for InfraSettings\nUPLOAD_MAX_SIZE_BYTES\n  Input should be greater than or equal to 0 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nUPLOAD_ALLOWED_EXTENSIONS.1\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nUPLOAD_ALLOWED_EXTENSIONS.2\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_ALLOWED_MIMETYPES": "image/png"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"UPLOAD_ALLOWED_MIMETYPES\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_ALLOWED_MIMETYPES": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"UPLOAD_ALLOWED_MIMETYPES\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "UPLOAD_MAX_SIZE_BYTES": "0"
+      },
+      "dotenv": "UPLOAD_ALLOWED_EXTENSIONS=[\"b\", \"a\"]",
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 0,
+        "UPLOAD_ALLOWED_EXTENSIONS": [
+          "a",
+          "b"
+        ],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": null,
+      "init": {
+        "UPLOAD_ALLOWED_EXTENSIONS": [
+          "z",
+          "a",
+          "z"
+        ],
+        "UPLOAD_ALLOWED_MIMETYPES": "x"
+      },
+      "errors": [
+        {
+          "type": "set_type",
+          "loc": [
+            "UPLOAD_ALLOWED_MIMETYPES"
+          ],
+          "msg": "Input should be a valid set",
+          "input": "x"
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nUPLOAD_ALLOWED_MIMETYPES\n  Input should be a valid set [type=set_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/set_type",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "TOKEN_SECRET": " s3cret "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "s3cret",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD).",
+          "input": {
+            "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD)."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "  "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD).",
+          "input": {
+            "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+            "KAFKA_SASL_USERNAME": "  ",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD)."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SSL_CAFILE": "/ca.pem"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": "/ca.pem",
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SSL_CAFILE": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": "",
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SSL_CAFILE": "/ca.pem",
+        "KAFKA_SSL_KEYFILE": "/k.pem"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SSL_CAFILE, KAFKA_SSL_KEYFILE set, but KAFKA_SECURITY_PROTOCOL=PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file.",
+          "input": {
+            "KAFKA_SSL_CAFILE": "/ca.pem",
+            "KAFKA_SSL_KEYFILE": "/k.pem",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SSL_CAFILE, KAFKA_SSL_KEYFILE set, but KAFKA_SECURITY_PROTOCOL=PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SSL_CAFILE, KAFKA_SSL_KEYFILE set, but KAFKA_SECURITY_PROTOCOL=PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file. [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SSL_KEYFILE": "/k.pem"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SSL_KEYFILE set without KAFKA_SSL_CERTFILE: the key belongs to a client certificate.",
+          "input": {
+            "KAFKA_SECURITY_PROTOCOL": "SSL",
+            "KAFKA_SSL_KEYFILE": "/k.pem",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SSL_KEYFILE set without KAFKA_SSL_CERTFILE: the key belongs to a client certificate."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SSL_KEYFILE set without KAFKA_SSL_CERTFILE: the key belongs to a client certificate. [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SSL_KEYFILE": "/k.pem",
+        "KAFKA_SSL_CERTFILE": "/c.pem",
+        "KAFKA_SSL_KEY_PASSWORD": " pw "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": "/c.pem",
+        "KAFKA_SSL_KEYFILE": "/k.pem",
+        "KAFKA_SSL_KEY_PASSWORD": "**********",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "u",
+        "KAFKA_SSL_CERTFILE": "/c.pem"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SSL_CERTFILE set, but KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file.",
+          "input": {
+            "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+            "KAFKA_SASL_USERNAME": "u",
+            "KAFKA_SSL_CERTFILE": "/c.pem",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SSL_CERTFILE set, but KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SSL_CERTFILE set, but KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT has no TLS; use SSL or SASL_SSL, or drop the file. [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": " SSL ",
+        "KAFKA_SASL_MECHANISM": "scram-sha-256"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "KAFKA_SECURITY_PROTOCOL"
+          ],
+          "msg": "Input should be 'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL'",
+          "input": " SSL ",
+          "ctx": {
+            "expected": "'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL'"
+          }
+        },
+        {
+          "type": "enum",
+          "loc": [
+            "KAFKA_SASL_MECHANISM"
+          ],
+          "msg": "Input should be 'PLAIN', 'SCRAM-SHA-256' or 'SCRAM-SHA-512'",
+          "input": "scram-sha-256",
+          "ctx": {
+            "expected": "'PLAIN', 'SCRAM-SHA-256' or 'SCRAM-SHA-512'"
+          }
+        }
+      ],
+      "str": "2 validation errors for InfraSettings\nKAFKA_SECURITY_PROTOCOL\n  Input should be 'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum\nKAFKA_SASL_MECHANISM\n  Input should be 'PLAIN', 'SCRAM-SHA-256' or 'SCRAM-SHA-512' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_MECHANISM": "SCRAM-SHA-512",
+        "KAFKA_SASL_PASSWORD": " pw "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_MECHANISM": "SCRAM-SHA-512",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "**********",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_BOOTSTRAP_SERVERS": "[]",
+        "KAFKA_CLIENT_ID": " billing "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "too_short",
+          "loc": [
+            "KAFKA_BOOTSTRAP_SERVERS"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "input": [],
+          "ctx": {
+            "field_type": "List",
+            "min_length": 1,
+            "actual_length": 0
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nKAFKA_BOOTSTRAP_SERVERS\n  List should have at least 1 item after validation, not 0 [type=too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_BOOTSTRAP_SERVERS": "\"k:9092\""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "KAFKA_BOOTSTRAP_SERVERS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "k:9092"
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nKAFKA_BOOTSTRAP_SERVERS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_BOOTSTRAP_SERVERS": "k1:9092,k2:9092"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"KAFKA_BOOTSTRAP_SERVERS\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_BOOTSTRAP_SERVERS": "[\" k1:9092 \", \"k2:9092\"]",
+        "KAFKA_CLIENT_ID": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "k1:9092",
+          "k2:9092"
+        ],
+        "KAFKA_CLIENT_ID": "",
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "RABBITMQ_PREFETCH_COUNT": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "RABBITMQ_PREFETCH_COUNT"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nRABBITMQ_PREFETCH_COUNT\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "TOKEN_SECRET": "internal",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD).",
+          "input": {
+            "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+            "TOKEN_SECRET": "internal",
+            "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD)."
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "u"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL\n- TOKEN_SECRET: empty, which disables the X-Token check",
+          "input": {
+            "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+            "KAFKA_SASL_USERNAME": "u",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL\n- TOKEN_SECRET: empty, which disables the X-Token check"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\n  Value error, ENV=production refuses development values:\n- JWT_SECRET: still the public placeholder declared by JWTSettings\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL\n- TOKEN_SECRET: empty, which disables the X-Token check [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "production",
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "TOKEN_SECRET": "internal",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "pw"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "internal",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "**********",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "production"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": null,
+      "init": {
+        "KAFKA_SASL_PASSWORD": 5,
+        "KAFKA_SECURITY_PROTOCOL": 1,
+        "SESSION_COOKIE_SAMESITE": 5
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "KAFKA_SECURITY_PROTOCOL"
+          ],
+          "msg": "Input should be 'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL'",
+          "input": 1,
+          "ctx": {
+            "expected": "'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL'"
+          }
+        },
+        {
+          "type": "string_type",
+          "loc": [
+            "KAFKA_SASL_PASSWORD"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 5
+        },
+        {
+          "type": "literal_error",
+          "loc": [
+            "SESSION_COOKIE_SAMESITE"
+          ],
+          "msg": "Input should be 'lax', 'strict' or 'none'",
+          "input": 5,
+          "ctx": {
+            "expected": "'lax', 'strict' or 'none'"
+          }
+        }
+      ],
+      "str": "3 validation errors for InfraSettings\nKAFKA_SECURITY_PROTOCOL\n  Input should be 'PLAINTEXT', 'SSL', 'SASL_PLAINTEXT' or 'SASL_SSL' [type=enum]\n    For further information visit https://errors.pydantic.dev/2.13/v/enum\nKAFKA_SASL_PASSWORD\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nSESSION_COOKIE_SAMESITE\n  Input should be 'lax', 'strict' or 'none' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SAMESITE": " none ",
+        "SESSION_COOKIE_DOMAIN": ".example.com"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": ".example.com",
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "none",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_TTL_SECONDS": "59"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "SESSION_TTL_SECONDS"
+          ],
+          "msg": "Input should be greater than or equal to 60",
+          "input": "59",
+          "ctx": {
+            "ge": 60
+          }
+        },
+        {
+          "type": "literal_error",
+          "loc": [
+            "SESSION_COOKIE_SAMESITE"
+          ],
+          "msg": "Input should be 'lax', 'strict' or 'none'",
+          "input": "Lax",
+          "ctx": {
+            "expected": "'lax', 'strict' or 'none'"
+          }
+        }
+      ],
+      "str": "2 validation errors for InfraSettings\nSESSION_TTL_SECONDS\n  Input should be greater than or equal to 60 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nSESSION_COOKIE_SAMESITE\n  Input should be 'lax', 'strict' or 'none' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SAMESITE": "",
+        "SESSION_COOKIE_DOMAIN": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "SESSION_COOKIE_SAMESITE"
+          ],
+          "msg": "Input should be 'lax', 'strict' or 'none'",
+          "input": "",
+          "ctx": {
+            "expected": "'lax', 'strict' or 'none'"
+          }
+        }
+      ],
+      "str": "1 validation error for InfraSettings\nSESSION_COOKIE_SAMESITE\n  Input should be 'lax', 'strict' or 'none' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SAMESITE": "\tstrict\n",
+        "SESSION_TTL_SECONDS": "60"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 60,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "strict",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SECURE": "false",
+        "SESSION_SLIDING": "0",
+        "SESSION_COOKIE_PATH": " /app "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": false,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/app",
+        "SESSION_COOKIE_SECURE": false,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "WS_HEARTBEAT_SECONDS": "0",
+        "WS_MAX_MESSAGE_BYTES": "0",
+        "WS_MAX_CONNECTIONS_PER_USER": "x"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "WS_HEARTBEAT_SECONDS"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "WS_MAX_CONNECTIONS_PER_USER"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "WS_MAX_MESSAGE_BYTES"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "3 validation errors for InfraSettings\nWS_HEARTBEAT_SECONDS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nWS_MAX_CONNECTIONS_PER_USER\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing\nWS_MAX_MESSAGE_BYTES\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": "120",
+        "WS_MAX_MESSAGE_BYTES": "1_024"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": null,
+        "TASKIQ_STORE_RESULTS": true,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 120,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 1024,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "TASKIQ_RESULT_TTL_SECONDS": "-1",
+        "TASKIQ_HEARTBEAT_SECONDS": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "TASKIQ_RESULT_TTL_SECONDS"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0
+          }
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "TASKIQ_HEARTBEAT_SECONDS"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "2 validation errors for InfraSettings\nTASKIQ_RESULT_TTL_SECONDS\n  Input should be greater than or equal to 0 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nTASKIQ_HEARTBEAT_SECONDS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "InfraSettings",
+      "env": {
+        "ENV": "development",
+        "TASKIQ_RESULT_BACKEND_URL": "redis://r/3",
+        "TASKIQ_STORE_RESULTS": "off",
+        "TASKIQ_WORKER_HEARTBEAT_FILE": " /tmp/w "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "REDIS_URL": "redis://localhost:6379/0",
+        "REDIS_DECODE_RESPONSES": true,
+        "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
+        "RABBITMQ_PREFETCH_COUNT": 10,
+        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_ALGORITHM": "HS256",
+        "JWT_ACCESS_TTL_SECONDS": 3600,
+        "JWT_REFRESH_TTL_SECONDS": 604800,
+        "JWT_ISSUER": null,
+        "UPLOAD_DIR": "./var/uploads",
+        "UPLOAD_MAX_SIZE_BYTES": 10485760,
+        "UPLOAD_ALLOWED_EXTENSIONS": [],
+        "UPLOAD_ALLOWED_MIMETYPES": [],
+        "TOKEN_SECRET": "",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "PLAINTEXT",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "",
+        "KAFKA_SASL_PASSWORD": "",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": "",
+        "TASKIQ_BROKER_URL": "amqp://guest:guest@localhost:5672/",
+        "TASKIQ_RESULT_BACKEND_URL": "redis://r/3",
+        "TASKIQ_STORE_RESULTS": false,
+        "TASKIQ_RESULT_TTL_SECONDS": 86400,
+        "TASKIQ_WORKER_HEARTBEAT_FILE": "/tmp/w",
+        "TASKIQ_SCHEDULER_HEARTBEAT_FILE": "",
+        "TASKIQ_HEARTBEAT_SECONDS": 30,
+        "SESSION_TTL_SECONDS": 86400,
+        "SESSION_SLIDING": true,
+        "SESSION_COOKIE_NAME": "tempest_session",
+        "SESSION_COOKIE_DOMAIN": null,
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_SECURE": true,
+        "SESSION_COOKIE_HTTPONLY": true,
+        "SESSION_COOKIE_SAMESITE": "lax",
+        "SESSION_ROTATE_ON_LOGIN": true,
+        "WS_HEARTBEAT_SECONDS": 30,
+        "WS_HEARTBEAT_TIMEOUT_SECONDS": 60,
+        "WS_MAX_CONNECTIONS_PER_USER": 5,
+        "WS_MAX_MESSAGE_BYTES": 65536,
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "GuardFirstSettings",
+      "env": {
+        "ENV": "production",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol",
+          "input": {
+            "ENV": "production",
+            "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol"
+          }
+        }
+      ],
+      "str": "1 validation error for GuardFirstSettings\n  Value error, ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "GuardFirstSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD).",
+          "input": {
+            "ENV": "development",
+            "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+          },
+          "ctx": {
+            "error": "KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD)."
+          }
+        }
+      ],
+      "str": "1 validation error for GuardFirstSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "GuardFirstSettings",
+      "env": {
+        "ENV": "production",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "pw"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "ENV": "production",
+        "KAFKA_BOOTSTRAP_SERVERS": [
+          "localhost:9092"
+        ],
+        "KAFKA_CLIENT_ID": null,
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "**********",
+        "KAFKA_SSL_CAFILE": null,
+        "KAFKA_SSL_CERTFILE": null,
+        "KAFKA_SSL_KEYFILE": null,
+        "KAFKA_SSL_KEY_PASSWORD": ""
+      },
+      "warnings": []
+    },
+    {
+      "settings": "OwnValidatorSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_CLIENT_ID": "reserved"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_CLIENT_ID: reserved",
+          "input": {
+            "KAFKA_CLIENT_ID": "reserved",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_CLIENT_ID: reserved"
+          }
+        }
+      ],
+      "str": "1 validation error for OwnValidatorSettings\n  Value error, KAFKA_CLIENT_ID: reserved [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "OwnValidatorSettings",
+      "env": {
+        "ENV": "development",
+        "KAFKA_CLIENT_ID": "reserved",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD).",
+          "input": {
+            "KAFKA_CLIENT_ID": "reserved",
+            "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+            "ENV": "development"
+          },
+          "ctx": {
+            "error": "KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD)."
+          }
+        }
+      ],
+      "str": "1 validation error for OwnValidatorSettings\n  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "OwnValidatorSettings",
+      "env": {
+        "ENV": "production",
+        "KAFKA_CLIENT_ID": "reserved",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "u"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL",
+          "input": {
+            "KAFKA_CLIENT_ID": "reserved",
+            "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+            "KAFKA_SASL_USERNAME": "u",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL"
+          }
+        }
+      ],
+      "str": "1 validation error for OwnValidatorSettings\n  Value error, ENV=production refuses development values:\n- KAFKA_SASL_PASSWORD: empty under a SASL security protocol\n- KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "OwnValidatorSettings",
+      "env": {
+        "ENV": "production",
+        "KAFKA_CLIENT_ID": "reserved"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, KAFKA_CLIENT_ID: reserved",
+          "input": {
+            "KAFKA_CLIENT_ID": "reserved",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "KAFKA_CLIENT_ID: reserved"
+          }
+        }
+      ],
+      "str": "1 validation error for OwnValidatorSettings\n  Value error, KAFKA_CLIENT_ID: reserved [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    }
+  ],
+  "violations": [
+    {
+      "env": {
+        "ENV": "development"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "TOKEN_SECRET": "x",
+        "JWT_SECRET": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      },
+      "expected": []
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "TASKIQ_BROKER_URL": "",
+        "TOKEN_SECRET": "　"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "TASKIQ_BROKER_URL: empty, which selects the in-memory broker",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "TASKIQ_BROKER_URL": "\u001c",
+        "TOKEN_SECRET": "\u001f",
+        "JWT_SECRET": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": [
+        "TASKIQ_BROKER_URL: empty, which selects the in-memory broker",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "u"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "KAFKA_SASL_PASSWORD: empty under a SASL security protocol",
+        "KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT with the PLAIN mechanism sends the password unencrypted; use SASL_SSL",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT",
+        "KAFKA_SASL_USERNAME": "u",
+        "KAFKA_SASL_MECHANISM": "SCRAM-SHA-256",
+        "KAFKA_SASL_PASSWORD": "p"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "KAFKA_SASL_PASSWORD: empty under a SASL security protocol",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_USERNAME": "svc",
+        "KAFKA_SASL_PASSWORD": "p"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "KAFKA_SECURITY_PROTOCOL": "SSL",
+        "KAFKA_SASL_MECHANISM": "PLAIN"
+      },
+      "expected": [
+        "JWT_SECRET: still the public placeholder declared by JWTSettings",
+        "TOKEN_SECRET: empty, which disables the X-Token check"
+      ]
+    }
+  ],
+  "kwargs": [
+    {
+      "env": {
+        "ENV": "development"
+      },
+      "session_cookie_kwargs": {
+        "key": "tempest_session",
+        "max_age": 86400,
+        "path": "/",
+        "domain": null,
+        "secure": true,
+        "httponly": true,
+        "samesite": "lax"
+      },
+      "session_cookie_delete_kwargs": {
+        "key": "tempest_session",
+        "path": "/",
+        "domain": null,
+        "secure": true,
+        "httponly": true,
+        "samesite": "lax"
+      },
+      "jwt_kwargs": {
+        "secret": "change-me-change-me-change-me-32",
+        "algorithm": "HS256",
+        "default_ttl": 3600,
+        "issuer": null
+      }
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_NAME": "sid",
+        "SESSION_TTL_SECONDS": "3600",
+        "SESSION_COOKIE_DOMAIN": ".example.com",
+        "SESSION_COOKIE_PATH": "/app",
+        "SESSION_COOKIE_SECURE": "0",
+        "SESSION_COOKIE_HTTPONLY": "false",
+        "SESSION_COOKIE_SAMESITE": "strict",
+        "JWT_SECRET": "ssssssssssssssssssssssssssssssssssssssss",
+        "JWT_ALGORITHM": "HS384",
+        "JWT_ACCESS_TTL_SECONDS": "900",
+        "JWT_ISSUER": "https://auth.example.com"
+      },
+      "session_cookie_kwargs": {
+        "key": "sid",
+        "max_age": 3600,
+        "path": "/app",
+        "domain": ".example.com",
+        "secure": false,
+        "httponly": false,
+        "samesite": "strict"
+      },
+      "session_cookie_delete_kwargs": {
+        "key": "sid",
+        "path": "/app",
+        "domain": ".example.com",
+        "secure": false,
+        "httponly": false,
+        "samesite": "strict"
+      },
+      "jwt_kwargs": {
+        "secret": "ssssssssssssssssssssssssssssssssssssssss",
+        "algorithm": "HS384",
+        "default_ttl": 900,
+        "issuer": "https://auth.example.com"
+      }
+    },
+    {
+      "env": {
+        "ENV": "development",
+        "SESSION_COOKIE_SAMESITE": "none",
+        "JWT_ISSUER": ""
+      },
+      "session_cookie_kwargs": {
+        "key": "tempest_session",
+        "max_age": 86400,
+        "path": "/",
+        "domain": null,
+        "secure": true,
+        "httponly": true,
+        "samesite": "none"
+      },
+      "session_cookie_delete_kwargs": {
+        "key": "tempest_session",
+        "path": "/",
+        "domain": null,
+        "secure": true,
+        "httponly": true,
+        "samesite": "none"
+      },
+      "jwt_kwargs": {
+        "secret": "change-me-change-me-change-me-32",
+        "algorithm": "HS256",
+        "default_ttl": 3600,
+        "issuer": ""
+      }
+    }
+  ]
+}

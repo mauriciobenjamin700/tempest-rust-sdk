@@ -33,8 +33,13 @@ the `TokenAuth` shared-secret gate,
 `RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
 the `AttemptThrottle` login/OTP throttle,
 `#[derive(Settings)]` with the server, database, CORS, log, environment,
-auth and OAuth fragments (production guard, deprecated aliases) behind the
-`settings` feature,
+auth and OAuth fragments plus the infrastructure ones (Redis, RabbitMQ, JWT,
+upload, X-Token, Kafka, TaskIQ, session, WebSocket), with production guard,
+model validators and deprecated aliases, behind the `settings` feature,
+TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
+opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
+report, attachments) behind the `email` feature with `EmailSettings` in
+`settings`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

@@ -2,10 +2,13 @@
 //!
 //! Port of `tempest_fastapi_sdk.settings`: `BaseAppSettings` and the
 //! mixins `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`,
-//! `CORSSettings` (here [`CorsSettings`]), `LogSettings`, `AuthSettings`
-//! and `OAuthSettings`. A service composes the fragments it needs into one
-//! struct with `#[derive(Settings)]`, and [`BaseAppSettings::load`] builds
-//! it the way `pydantic-settings` builds the Python class:
+//! `CORSSettings` (here [`CorsSettings`]), `LogSettings`, `EmailSettings`,
+//! `AuthSettings`, `OAuthSettings` and the infrastructure ones:
+//! `RedisSettings`, `RabbitMQSettings`, `JWTSettings`, `UploadSettings`,
+//! `TokenSettings`, `KafkaSettings`, `TaskIQSettings`, `SessionSettings` and
+//! `WebSocketSettings`. A service composes the fragments it needs into one
+//! struct with `#[derive(Settings)]`, and [`BaseAppSettings::load`] builds it
+//! the way `pydantic-settings` builds the Python class:
 //!
 //! - each field reads the environment variable of the same name in upper
 //!   case, matched case-sensitively, with no prefix;
@@ -39,15 +42,18 @@ pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
 pub use mixins::{
     AuthLocale, AuthSettings, CookieSameSite, CorsSettings, DEFAULT_OAUTH_PREFIX, DatabaseSettings,
-    EnvironmentSettings, GitHubOAuthKwargs, GoogleOAuthKwargs, LOG_ROTATE_WHEN_CHOICES,
-    LogSettings, OAuthRedirectOptions, OAuthSettings, SPOOFABLE_IP_HEADERS, ServerSettings,
-    TokenDelivery, WebAuthnRequirement, validate_rotate_when,
+    EmailSettings, EnvironmentSettings, GitHubOAuthKwargs, GoogleOAuthKwargs, JwtSettings,
+    KafkaSaslMechanismEnum, KafkaSecurityProtocolEnum, KafkaSettings, LOG_ROTATE_WHEN_CHOICES,
+    LogSettings, OAuthRedirectOptions, OAuthSettings, RabbitMqSettings, RedisSettings,
+    SPOOFABLE_IP_HEADERS, ServerSettings, SessionCookieDeleteKwargs, SessionCookieKwargs,
+    SessionCookieSameSite, SessionSettings, TaskIqSettings, TokenDelivery, TokenSettings,
+    UploadSettings, WebAuthnRequirement, WebSocketSettings, validate_rotate_when,
 };
 pub use sources::SettingsSources;
 pub use tempest_rust_sdk_macros::Settings;
 pub use values::{
     AppEnvironment, DEFAULT_DOCS_LOCALE, DocsLocale, PublicScheme, SUPPORTED_DOCS_LOCALES,
-    normalize_docs_locale,
+    SecretStr, normalize_docs_locale,
 };
 
 /// How a raw environment string becomes the value a field parses.
@@ -201,6 +207,21 @@ pub trait BaseAppSettings: Sized {
     /// The integrations a `<NAME>_ENABLED` flag switched off, collected the
     /// same way as [`production_violations`](Self::production_violations).
     fn disabled_integrations(&self) -> Vec<String>;
+
+    /// Run the `mode="after"` model validators, in Pydantic's order: each
+    /// fragment's in declaration order, the production guard where the
+    /// [`AppEnvironment`] field sits, and the struct's own
+    /// `#[settings(model_validator = ...)]` last. The first error stops the
+    /// run, as the first `ValueError` stops Pydantic.
+    ///
+    /// Called only when every field parsed. `guard` is the production
+    /// guard of the struct being built, which sees every fragment.
+    ///
+    /// # Errors
+    ///
+    /// The message of the first validator that refused, reported as one
+    /// `value_error` at the root.
+    fn model_validators(&self, guard: &dyn Fn() -> Result<(), String>) -> Result<(), String>;
 
     /// Every field by variable name, fragments included: Pydantic's
     /// `model_dump(mode="json")`.
