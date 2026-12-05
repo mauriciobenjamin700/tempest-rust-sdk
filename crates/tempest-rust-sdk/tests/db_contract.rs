@@ -151,3 +151,33 @@ async fn q_trees_select_the_python_rows() {
         assert_eq!(actual, case["result"], "q {}", case["q"]);
     }
 }
+
+#[tokio::test]
+async fn ilike_folds_the_pattern_but_not_the_sqlite_column() {
+    let fixture: Value = fixtures();
+    let mut rows: Vec<Value> = fixture["rows"].as_array().expect("rows").clone();
+    let mut shouted: Value = rows[4].clone();
+    shouted["id"] = Value::from("00000000-0000-4000-8000-000000000006");
+    shouted["sku"] = Value::from("C2");
+    shouted["name"] = Value::from("CAFÉ");
+    rows.push(shouted);
+    let (_manager, connection) = seeded(&rows).await;
+    let search = |term: &str| -> Filters {
+        serde_json::json!({ "name__icontains": term })
+            .as_object()
+            .expect("object")
+            .clone()
+    };
+    let upper = filters_condition::<product::Entity>(&search("CAFÉ")).expect("condition");
+    assert_eq!(
+        skus(&connection, upper).await,
+        serde_json::json!({"skus": ["C1"]}),
+        "D11: Python finds nothing here (tempest-fastapi-sdk#945)",
+    );
+    let lower = filters_condition::<product::Entity>(&search("café")).expect("condition");
+    assert_eq!(
+        skus(&connection, lower).await,
+        serde_json::json!({"skus": ["C1"]}),
+        "SQLite lower() is ASCII-only: the row CAFÉ stays out, as in Python (#945)",
+    );
+}
