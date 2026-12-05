@@ -159,8 +159,9 @@ impl ProductService<'_> {
 ```
 
 `BaseController` is the boundary the router receives by injection: a route
-never builds a service or a repository. The `api` layer brings the extractor
-that assembles this chain per request.
+never builds a service or a repository. `FromConnection` + `Inject<T>` (`api`
+feature) assemble this chain per request; [First service](tutorial.md) shows
+the whole path.
 
 ## Recap
 

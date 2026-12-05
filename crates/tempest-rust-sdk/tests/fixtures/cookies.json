@@ -1,0 +1,296 @@
+[
+  {
+    "function": "set",
+    "name": "access_token",
+    "value": "abc",
+    "options": {},
+    "headers": [
+      "access_token=abc; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "access_token",
+    "value": "abc",
+    "options": {
+      "max_age": 900
+    },
+    "headers": [
+      "access_token=abc; HttpOnly; Max-Age=900; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "refresh_token",
+    "value": "r.t-1",
+    "options": {
+      "max_age": 1209600,
+      "path": "/api/auth"
+    },
+    "headers": [
+      "refresh_token=r.t-1; HttpOnly; Max-Age=1209600; Path=/api/auth; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "max_age": 0
+    },
+    "headers": [
+      "n=v; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "max_age": -5
+    },
+    "headers": [
+      "n=v; HttpOnly; Max-Age=-5; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "domain": "example.com",
+      "path": "/api",
+      "samesite": "none",
+      "secure": true
+    },
+    "headers": [
+      "n=v; Domain=example.com; HttpOnly; Path=/api; SameSite=none; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "http_only": false,
+      "secure": false,
+      "samesite": "strict"
+    },
+    "headers": [
+      "n=v; Path=/; SameSite=strict"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "a b",
+    "options": {},
+    "headers": [
+      "n=\"a b\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "a\"b\\c",
+    "options": {},
+    "headers": [
+      "n=\"a\\\"b\\\\c\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "a,b;c",
+    "options": {},
+    "headers": [
+      "n=\"a\\054b\\073c\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "é\u0001",
+    "options": {},
+    "headers": [
+      "n=\"\\351\\177\\001\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "(){}[]<>@?/=",
+    "options": {},
+    "headers": [
+      "n=\"(){}[]<>@?/=\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "!#$%&'*+-.^_`|~:",
+    "options": {},
+    "headers": [
+      "n=!#$%&'*+-.^_`|~:; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "",
+    "options": {},
+    "headers": [
+      "n=\"\"; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "€",
+    "options": {},
+    "error": "UnicodeEncodeError",
+    "message": "'latin-1' codec can't encode character '\\u20ac' in position 3: ordinal not in range(256)"
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "path": "/a b;c"
+    },
+    "headers": [
+      "n=v; HttpOnly; Path=/a b;c; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "path": "/é"
+    },
+    "headers": [
+      "n=v; HttpOnly; Path=/é; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "path": "/€"
+    },
+    "error": "UnicodeEncodeError",
+    "message": "'latin-1' codec can't encode character '\\u20ac' in position 21: ordinal not in range(256)"
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "domain": ""
+    },
+    "headers": [
+      "n=v; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "n",
+    "value": "v",
+    "options": {
+      "path": ""
+    },
+    "headers": [
+      "n=v; HttpOnly; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "Name!#$",
+    "value": "v",
+    "options": {},
+    "headers": [
+      "Name!#$=v; HttpOnly; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "set",
+    "name": "a b",
+    "value": "v",
+    "options": {},
+    "error": "CookieError",
+    "message": "Illegal key 'a b'"
+  },
+  {
+    "function": "set",
+    "name": "",
+    "value": "v",
+    "options": {},
+    "error": "CookieError",
+    "message": "Illegal key ''"
+  },
+  {
+    "function": "set",
+    "name": "é",
+    "value": "v",
+    "options": {},
+    "error": "CookieError",
+    "message": "Illegal key 'é'"
+  },
+  {
+    "function": "set",
+    "name": "Path",
+    "value": "v",
+    "options": {},
+    "error": "CookieError",
+    "message": "Attempt to set a reserved key 'Path'"
+  },
+  {
+    "function": "set",
+    "name": "max-age",
+    "value": "v",
+    "options": {},
+    "error": "CookieError",
+    "message": "Attempt to set a reserved key 'max-age'"
+  },
+  {
+    "function": "clear",
+    "name": "access_token",
+    "options": {},
+    "headers": [
+      "access_token=\"\"; expires=Fri, 02 Jan 2026 03:04:05 GMT; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+    ]
+  },
+  {
+    "function": "clear",
+    "name": "refresh_token",
+    "options": {
+      "path": "/api/auth",
+      "domain": "example.com",
+      "samesite": "none"
+    },
+    "headers": [
+      "refresh_token=\"\"; Domain=example.com; expires=Fri, 02 Jan 2026 03:04:05 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=none; Secure"
+    ]
+  },
+  {
+    "function": "clear",
+    "name": "n",
+    "options": {
+      "http_only": false,
+      "secure": false,
+      "samesite": "strict"
+    },
+    "headers": [
+      "n=\"\"; expires=Fri, 02 Jan 2026 03:04:05 GMT; Max-Age=0; Path=/; SameSite=strict"
+    ]
+  },
+  {
+    "function": "clear",
+    "name": "a b",
+    "options": {},
+    "error": "CookieError",
+    "message": "Illegal key 'a b'"
+  }
+]

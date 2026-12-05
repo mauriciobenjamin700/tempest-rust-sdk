@@ -1,5 +1,5 @@
 //! Cross-cutting primitives: the request id in context, JSON logging,
-//! redaction and the shapes of pluggable async backends.
+//! redaction, per-layer timing and the shapes of pluggable async backends.
 //!
 //! Always compiled, as the Python `core` package is always installed.
 //!
@@ -18,21 +18,27 @@ mod backend;
 mod context;
 mod logging;
 mod redaction;
+pub(crate) mod timing;
 
 pub(crate) use backend::monotonic_clock;
 pub use backend::{BoxError, BoxFuture, Clock, monotonic};
 pub use context::{get_request_id, with_request_id};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
-    JsonFormatter, JsonFormatterLayer, LogLevel, LogRecord, LoggingConfigError, LoggingOptions,
-    RedactionFilter, configure_logging, configure_root_once, format_timestamp,
-    reinitialize_logging,
+    JSON_FIELD_SUFFIX, JsonFormatter, JsonFormatterLayer, LOG_ROTATE_WHEN_CHOICES, LogLevel,
+    LogRecord, LoggingConfigError, LoggingOptions, RedactionFilter, configure_logging,
+    configure_root_once, format_timestamp, reinitialize_logging, validate_rotate_when,
 };
 pub use redaction::{
     BEARER_PATTERN, CAPABILITY_PATH_PATTERN, CAPABILITY_PATH_SEGMENTS, CAPABILITY_QUERY_PATTERN,
     DEFAULT_REDACT_KEYS, DEFAULT_REDACT_PATTERNS, EMAIL_PATTERN, JWT_PATTERN, REDACTED,
     RedactCapabilityUrlOptions, RedactionPolicy, RedactionPolicyOptions, SECRET_KEY_PATTERN,
     redact_capability_url,
+};
+
+pub use timing::{
+    DEFAULT_TIMING_LOGGER, Timed, TimingConfigError, get_layer_timings, record_layer_timing,
+    with_layer_timings,
 };
 
 pub use fancy_regex;

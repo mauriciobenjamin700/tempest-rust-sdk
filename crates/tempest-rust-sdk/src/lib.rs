@@ -87,6 +87,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
 
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.md")]
+    struct TutorialPtBr;
+
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.en.md")]
+    struct TutorialEnUs;
+
     #[doc = include_str!("../../../docs/core.md")]
     struct CorePtBr;
 
@@ -132,6 +140,14 @@ mod docs_examples {
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.en.md")]
     struct AuthEnUs;
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.md")]
+    struct IdempotencyPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.en.md")]
+    struct IdempotencyEnUs;
+
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]
     struct SettingsPtBr;
