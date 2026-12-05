@@ -237,6 +237,10 @@ assert_eq!(timings[0].0, "service");
 # });
 ```
 
+With the `otel` feature, each `run` also opens an OpenTelemetry span
+`"<layer>.<op>"`, and the log line carries its `trace_id` and `span_id`: see
+[Tracing](otel.md).
+
 With `AccessLogOptions { include_layer_timings: true, .. }`, the access log
 binds the accumulator per request and adds
 `"layers": {"service_ms": 2.5, "repository_ms": 0.375}` to the line. A
@@ -329,14 +333,15 @@ uses them.
 | `set_request_id` / `clear_request_id` | Set and reset a `ContextVar`. | `with_request_id(id, future)`: a task-local only exists in a scope. |
 | `\w`, `\s` and `\b` in patterns | Python's `re` ones. | The SDK's patterns spell Python's classes out (letter, number or `_`; Unicode space plus `\x1c`–`\x1f`). In a pattern of yours, `fancy-regex`'s classes apply. |
 | A pattern that blows the backtracking budget | Hangs the thread. | `fancy-regex` gives up, and the whole text becomes `[REDACTED]`. |
-| `@timed` / `instrument_layer` | Function and class decorator (wraps every public method, inherited ones too). | `Timed::run` around each future; Rust has no class decorator. No OpenTelemetry span (comes in 0.5). |
+| `@timed` / `instrument_layer` | Function and class decorator (wraps every public method, inherited ones too). | `Timed::run` around each future; Rust has no class decorator. The OpenTelemetry span comes with the `otel` feature ([Tracing](otel.md)); the error needs `Display`. |
 | `error` of `@timed` | The exception class name. | The `Err` type's name. |
 | `make_sentry_before_send` | Generic over any `Mapping`; `tuple`, `set` and `bytes` keep their type. | Takes a `serde_json::Value`; `redact` covers any `serde` type through JSON. |
 
 ## Not here yet
 
-- OpenTelemetry `trace_id` / `span_id` and the `exception` key with the
-  traceback: they come with the operations layer (0.5).
+- The `exception` key with the traceback: it comes with the operations
+  layer (0.5). The OpenTelemetry `trace_id` / `span_id` already come with the
+  `otel` feature ([Tracing](otel.md)).
 - `enums`, `docs_locale` and `typed`.
 
 ## Recap

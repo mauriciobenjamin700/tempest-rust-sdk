@@ -7,6 +7,11 @@ use std::time::Instant;
 
 use tracing::Level;
 
+#[cfg(feature = "otel")]
+use super::otel::TimedSpan;
+#[cfg(not(feature = "otel"))]
+use noop::TimedSpan;
+
 /// The `logger` of every timing line by default.
 pub const DEFAULT_TIMING_LOGGER: &str = "tempest.timing";
 
@@ -85,6 +90,13 @@ impl std::error::Error for TimingConfigError {}
 /// `duration_ms` (rounded to 3 places), `outcome` (`"ok"` or `"error"`)
 /// and, on `Err`, `error` with the error type's name. A success faster
 /// than the threshold is recorded but not logged; an error always is.
+///
+/// With the `otel` feature, [`run`](Self::run) also opens an OpenTelemetry
+/// span `"<layer>.<op>"` (scope `tempest.timing`, attributes
+/// `tempest.layer` and `tempest.op`) as a child of the current one. The log
+/// line is written inside it, so it carries the span's `trace_id` and
+/// `span_id`; an `Err` adds an `exception` event and the `ERROR` status
+/// `"<type>: <message>"`.
 ///
 /// ```
 /// use tempest_rust_sdk::core::Timed;
@@ -165,24 +177,34 @@ impl Timed {
 
     /// Run `future` as the operation `op` and record it.
     ///
+    /// The error's [`Display`](fmt::Display) is the `exception.message` of
+    /// the span (feature `otel`), Python's `str(exc)`.
+    ///
     /// # Errors
     ///
     /// The future's own error, unchanged.
     pub async fn run<T, E, F>(&self, op: &str, future: F) -> Result<T, E>
     where
         F: Future<Output = Result<T, E>>,
+        E: fmt::Display,
     {
+        let span: TimedSpan = TimedSpan::start(&self.layer, op);
         let started: Instant = Instant::now();
-        let result: Result<T, E> = future.await;
+        let result: Result<T, E> = span.instrument(future).await;
         let elapsed_ms: f64 = started.elapsed().as_secs_f64() * 1000.0;
         let error: Option<&str> = result.as_ref().err().map(|_| short_type_name::<E>());
-        self.record(op, elapsed_ms, error);
+        if let Err(failure) = &result {
+            span.fail(short_type_name::<E>(), &failure.to_string());
+        }
+        span.in_scope(|| self.record(op, elapsed_ms, error));
+        span.end();
         result
     }
 
     /// Record an operation measured elsewhere: add `elapsed_ms` to the
     /// accumulator and log it, as [`run`](Self::run) does. `error` is the
-    /// error name of a failed call.
+    /// error name of a failed call. No span is opened: the operation
+    /// already happened.
     pub fn record(&self, op: &str, elapsed_ms: f64, error: Option<&str>) {
         record_layer_timing(&self.layer, elapsed_ms);
         if error.is_none() && elapsed_ms < self.threshold_ms {
@@ -218,6 +240,32 @@ impl Timed {
             Level::WARN => timing_event!(Level::WARN),
             Level::ERROR => timing_event!(Level::ERROR),
         }
+    }
+}
+
+#[cfg(not(feature = "otel"))]
+mod noop {
+    use std::future::Future;
+
+    /// Without the `otel` feature a timed call opens no span.
+    pub(crate) struct TimedSpan;
+
+    impl TimedSpan {
+        pub(crate) const fn start(_layer: &str, _op: &str) -> Self {
+            Self
+        }
+
+        pub(crate) const fn instrument<F: Future>(&self, future: F) -> F {
+            future
+        }
+
+        pub(crate) const fn fail(&self, _type_name: &str, _message: &str) {}
+
+        pub(crate) fn in_scope<R>(&self, body: impl FnOnce() -> R) -> R {
+            body()
+        }
+
+        pub(crate) const fn end(self) {}
     }
 }
 

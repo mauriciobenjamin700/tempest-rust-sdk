@@ -20,56 +20,13 @@ Writes these files:
   every filter dictionary and ``Q`` tree, the rows a repository on SQLite
   returns or the error it raises; then every ``BaseRepository`` operation of
   :data:`REPOSITORY_CASES` and the write scenario, with results and errors.
-- ``crates/tempest-rust-sdk/tests/fixtures/input.json``: how Pydantic
-  coerces or rejects every input of ``scripts/python_input_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/openapi.json`` and
   ``crates/tempest-rust-sdk/src/openapi/error_response_schema.json`` (plus
   ``swagger_oauth2_redirect.html``): the
   error responses ``@raises`` documents and the docs pages FastAPI serves.
-- ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
-  bcrypt and JWT cases (see ``python_auth_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
-  registry and every request to the user, role, permission, ``X-Token``
-  and guard dependencies (see ``python_authz_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/bearer.json``: the ``typ``/``amr``
-  helpers and every request to the bearer and MFA dependencies (see
-  ``python_bearer_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
-  and raw body of every request in ``scripts/python_api_fixtures.py``.
-- ``crates/tempest-rust-sdk/tests/fixtures/body_size.json``: what
-  ``BodySizeLimitMiddleware`` answers to declared and streamed bodies.
-- ``crates/tempest-rust-sdk/tests/fixtures/cors.json``: what ``apply_cors``
-  answers, per configuration, to simple and preflight requests.
-- ``crates/tempest-rust-sdk/tests/fixtures/timing.json``: ``@timed`` lines with
-  a fixed clock and the access-log ``layers`` summary.
-- ``crates/tempest-rust-sdk/tests/fixtures/rotation_time.json``: the files
-  ``TimedRotatingFileHandler`` leaves per scenario, under a scripted clock.
-- ``crates/tempest-rust-sdk/tests/fixtures/guards.json``: CSRF, honeypot and
-  graceful-shutdown answers of ``scripts/python_guards_fixtures.py``.
-- ``crates/tempest-rust-sdk/tests/fixtures/idempotency.json``,
-  ``signed_url.json`` and ``cookies.json``: ``IdempotencyMiddleware``
-  scenarios, ``sign_path``/``verify_path`` and the signed-URL dependency, and
-  ``set_cookie``/``clear_cookie`` (see ``python_idempotency_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/rate_limit.json``: the rate limit
-  key functions, ``RateLimitMiddleware`` and ``make_rate_limit_dependency``
-  scenarios on a fake clock, and ``AttemptThrottle`` operations (see
-  ``python_rate_limit_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
-  lines, size rotation, client IP and access-log lines of
-  ``scripts/python_core_fixtures.py``.
-- ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
-  settings builds and production violations of
-  ``scripts/python_settings_fixtures.py``.
-- ``crates/tempest-rust-sdk/tests/fixtures/settings_infra.json``: builds,
-  production violations and mappings of the infrastructure mixins
-  (``scripts/python_settings_infra_fixtures.py``).
-- ``crates/tempest-rust-sdk/tests/fixtures/settings_auth.json``: builds,
-  production violations, e-mail link judgments and OAuth callbacks of
-  ``AuthSettings`` / ``OAuthSettings``, from
-  ``scripts/python_settings_auth_fixtures.py``.
-- ``crates/tempest-rust-sdk/tests/fixtures/alerts.json``: alert builders, the
-  e-mail channel, ``AlertNotifier`` scenarios, the Sentry ``before_send`` and
-  ``AlertSettings`` (see ``python_alerts_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/<name>.json`` for every entry of
+  :data:`RECORDERS`: each recorder lives in ``scripts/python_<name>_fixtures.py``
+  (or a sibling it names) and documents what it records.
 """
 
 import asyncio
@@ -78,6 +35,7 @@ import json
 import pathlib
 import uuid
 from importlib.metadata import version
+from collections.abc import Callable
 from typing import Any, ClassVar
 
 from fastapi import FastAPI
@@ -126,6 +84,7 @@ from python_idempotency_fixtures import record_cookies, record_idempotency, reco
 from python_email_fixtures import record_email
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
+from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
@@ -950,6 +909,35 @@ def record_db() -> dict[str, Any]:
     return asyncio.run(_record_db_async())
 
 
+RECORDERS: dict[str, Callable[[], Any]] = {
+    "schemas": record_schemas,
+    "input": record_input,
+    "email": record_email,
+    "totp": record_totp,
+    "auth": record_auth,
+    "authz": record_authz,
+    "bearer": record_bearer,
+    "body_size": record_body_size,
+    "cors": record_cors,
+    "timing": record_timing,
+    "rotation_time": record_rotation_time,
+    "guards": record_guards,
+    "idempotency": record_idempotency,
+    "signed_url": record_signed_url,
+    "cookies": record_cookies,
+    "rate_limit": record_rate_limit,
+    "core": record_core,
+    "api": record_api,
+    "settings": record_settings,
+    "settings_infra": record_settings_infra,
+    "settings_auth": record_settings_auth,
+    "alerts": record_alerts,
+    "otel": record_otel,
+    "db": record_db,
+}
+"""Fixture file name (without ``.json``) to the function that records it."""
+
+
 def main() -> None:
     """Write every fixture file."""
     catalog = default_message_catalog()
@@ -969,32 +957,8 @@ def main() -> None:
     }
     tests_dir: pathlib.Path = CRATE / "tests" / "fixtures"
     tests_dir.mkdir(parents=True, exist_ok=True)
-    (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "cors.json").write_text(json.dumps(record_cors(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "timing.json").write_text(json.dumps(record_timing(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "rotation_time.json").write_text(json.dumps(record_rotation_time(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "guards.json").write_text(json.dumps(record_guards(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "idempotency.json").write_text(json.dumps(record_idempotency(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "signed_url.json").write_text(json.dumps(record_signed_url(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "cookies.json").write_text(json.dumps(record_cookies(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "rate_limit.json").write_text(json.dumps(record_rate_limit(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "settings_infra.json").write_text(
-        json.dumps(record_settings_infra(), ensure_ascii=False, indent=2) + "\n"
-    (tests_dir / "settings_auth.json").write_text(
-        json.dumps(record_settings_auth(), ensure_ascii=False, indent=2) + "\n"
-    )
-    (tests_dir / "alerts.json").write_text(json.dumps(record_alerts(), ensure_ascii=False, indent=2) + "\n")
-    (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
+    for name, record in RECORDERS.items():
+        (tests_dir / f"{name}.json").write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
     openapi, error_component = record_openapi()
     (tests_dir / "openapi.json").write_text(json.dumps(openapi, ensure_ascii=False, indent=2) + "\n")

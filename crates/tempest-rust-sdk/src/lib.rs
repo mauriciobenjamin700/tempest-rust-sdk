@@ -8,7 +8,9 @@
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
 //! features, the HTTP layer under `tempest_rust_sdk::api`, behind the
 //! `api` feature, and the OpenAPI documentation under
-//! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
+//! `tempest_rust_sdk::openapi`, behind the `openapi` feature, and the
+//! OpenTelemetry tracing in `tempest_rust_sdk::api` too, behind the `otel`
+//! feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
 //! Python `core` package, and so are the attempt throttle
 //! (`tempest_rust_sdk::throttle`), `tempest_rust_sdk::authz` (the
@@ -162,6 +164,14 @@ mod docs_examples {
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/authz.en.md")]
     struct AuthzEnUs;
+
+    #[cfg(feature = "otel")]
+    #[doc = include_str!("../../../docs/otel.md")]
+    struct OtelPtBr;
+
+    #[cfg(feature = "otel")]
+    #[doc = include_str!("../../../docs/otel.en.md")]
+    struct OtelEnUs;
 
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]

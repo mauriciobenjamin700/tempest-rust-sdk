@@ -292,6 +292,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   e-mails, 10 alertas de `5xx`, 6 filtros de status, 7 cenários do notifier
   (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
   `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
+- `otel` (feature nova, liga `api`; D22): `setup_tracing` com
+  `TracingOptions` (resource com `service.name` e `service.instance.id`,
+  sampler `ParentBased(TraceIdRatioBased)`, exportador OTLP/gRPC ou
+  `ConsoleSpanExporter`), `OpenTelemetryMiddleware` (o span `SERVER` do
+  `FastAPIInstrumentor`, com os mesmos nome, escopo e atributos),
+  `extract_traceparent`, `ProviderHook` e `TracingConfigError`;
+  `opentelemetry` e `opentelemetry_sdk` reexportados em `api`.
+  `Timed::run` abre o span `"<camada>.<op>"` e o `JsonFormatter` grava
+  `trace_id`/`span_id` do span ativo. `run_server` põe `ServerAddress` em
+  cada requisição. Contrato com 13 requisições (spans e linhas de log), 1
+  chamada de `Timed` fora de requisição, 19 `traceparent`, 32 decisões de
+  sampler, 4 resources, 4 ratios inválidos, 8 endpoints OTLP e a saída do
+  exportador de console, gravados de um app FastAPI com `InMemorySpanExporter`.
+  Dependências novas: `opentelemetry`, `opentelemetry_sdk` e
+  `opentelemetry-otlp` (D9).
+- `Timed::run` passa a exigir `E: Display` (é o `exception.message` do
+  span).
 
 ### Diferente do Python
 
@@ -326,7 +343,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
 - `Timed` substitui `@timed` e `instrument_layer` (sem decorator de classe
-  em Rust) e ainda não abre span do OpenTelemetry.
+  em Rust); o span do OpenTelemetry vem com a feature `otel`.
+- OpenTelemetry: `setup_tracing` recebe e devolve o `Router` (processor
+  extra por `configure_provider`); sem os spans `http send` do ASGI; o span
+  da requisição termina quando a resposta volta, não no fim do corpo; só o
+  `traceparent` W3C é lido; o evento `exception` não tem stacktrace; o
+  `ConsoleSpanExporter` ordena os atributos do resource por chave.
 - `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
   de erro; no Python o `ClientDisconnect` sai como exceção não tratada
   (tempest-fastapi-sdk#973).
