@@ -203,9 +203,11 @@ the repository takes a `Q`: `Where` accepts both.
 - A value that does not fit the column type (`{"price__between": ["x", 1]}`
   on an integer column) answers `422 INVALID_FILTER_VALUE`. Python sends it
   to the database, which returns no rows on SQLite and a 500 on PostgreSQL.
-- `ilike` lowercases the pattern in Rust, with Unicode. SQLAlchemy uses
-  SQLite's `lower()`, which only knows ASCII, so `"CAFÉ"` does not find
-  `"café"` there and does here.
+- `ilike` and friends lowercase the **pattern** in Rust, with Unicode, so
+  the search `"CAFÉ"` finds `"café"` on SQLite too. The **column** still
+  goes through SQLite's `lower()`, which only knows ASCII: a row stored as
+  `"CAFÉ"` is not found by `"café"` on SQLite, here or in Python. On
+  PostgreSQL both find it.
 
 !!! note "The repository comes next"
     `BaseRepository`, with `paginate`, `cursor_paginate` and the writes, is

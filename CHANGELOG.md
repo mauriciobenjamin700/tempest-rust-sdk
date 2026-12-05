@@ -48,9 +48,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro
   opcional é `Option`.
 - Valor de filtro que não cabe no tipo da coluna responde
-  `422 INVALID_FILTER_VALUE` em vez de ir para o banco.
+  `422 INVALID_FILTER_VALUE` em vez de ir para o banco
+  (tempest-fastapi-sdk#944).
 - `ilike`, `contains` e afins passam o padrão para minúsculas com Unicode
-  (`"CAFÉ"` acha `"café"` também no SQLite).
+  (a busca `"CAFÉ"` acha `"café"` também no SQLite). A coluna segue no
+  `lower()` ASCII do SQLite (tempest-fastapi-sdk#945).
 - `input` de erro de string mostra o valor já sem espaço nas bordas.
 
 ### Adicionado (continuação)

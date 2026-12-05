@@ -204,9 +204,11 @@ onde o repository aceita `Q`: o `Where` recebe os dois.
   numa coluna inteira) responde `422 INVALID_FILTER_VALUE`. O Python manda
   para o banco, que devolve nenhuma linha no SQLite e erro 500 no
   PostgreSQL.
-- O `ilike` passa o padrão para minúsculas no Rust, com Unicode. O SQLAlchemy
-  usa o `lower()` do SQLite, que só conhece ASCII, então `"CAFÉ"` não acha
-  `"café"` lá e acha aqui.
+- O `ilike` e afins passam o **padrão** para minúsculas no Rust, com
+  Unicode, então a busca `"CAFÉ"` acha `"café"` também no SQLite. A
+  **coluna** continua no `lower()` do SQLite, que só conhece ASCII: uma
+  linha gravada como `"CAFÉ"` não é achada por `"café"` no SQLite, aqui nem
+  no Python. No PostgreSQL os dois acham.
 
 !!! note "O repository vem a seguir"
     `BaseRepository`, com `paginate`, `cursor_paginate` e as escritas, é a
