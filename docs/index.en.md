@@ -29,3 +29,5 @@ identical. Every page proves it with a contract test against Python.
   fields, UTC dates in the Pydantic format and the Link header.
 - [Database](db.md): the connection, `#[model]` with the `BaseModel`
   columns, filters with the Python conventions, `Q` and `BaseRepository`.
+- [Services and controllers](services.md): `BaseService` and
+  `BaseController`, with the response mapped by `From<Model>`.

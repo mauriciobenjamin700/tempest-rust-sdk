@@ -44,7 +44,7 @@ inteiro.
 
 | Python | Rust | Exemplo |
 | --- | --- | --- |
-| classe base genérica + herança (`BaseRepository[M, R, PK]`) | **revisto na D13** para o repository: struct genérico sobre a entidade e a conexão; o repository do domínio o embute e acrescenta métodos. Trait com tipos associados continua a regra para service e controller | `struct ProductRepository<'c> { base: BaseRepository<'c, product::Entity> }` |
+| classe base genérica + herança (`BaseRepository[M, R, PK]`) | **revisto na D13** para o repository: struct genérico sobre a entidade e a conexão; o repository do domínio o embute e acrescenta métodos. Vale também para `BaseService` e `BaseController` | `struct ProductRepository<'c> { base: BaseRepository<'c, product::Entity> }` |
 | `filters: dict[str, Any]` com `coluna__op` | **revisto na D12**: `Filters`, o mesmo dicionário em JSON (`serde_json::Map`), validado contra as colunas de `E` | `json!({"is_active": true, "price__gte": 10})` |
 | `Q` / `WhereClause` | **revisto na D12**: `Q` com `&`, `\|` e `!`; `Where` aceita `Q` ou um `sea_query::Condition` tipado | `Q::new(json!({"status": "open"})) \| Q::new(json!({"status": "pending"}))` |
 | kwargs opcionais com default | struct `<Método>Options` com `Default` e os **mesmos nomes de campo** dos kwargs | `repo.list(filters, ListOptions { ascending: false, ..Default::default() })` |
@@ -222,7 +222,7 @@ teste de contrato roda **os mesmos dicionários** nos dois lados
 - `#[model]` exige `name`: o nome da classe Python vai nas mensagens
   (`"ProductModel not found"`) e não se deduz do `Model` do SeaORM.
 
-## D13 — `BaseRepository` é struct genérico, não trait (2026-12-05)
+## D13 — `BaseRepository`, `BaseService` e `BaseController` são structs genéricos, não traits (2026-12-05)
 
 **Decisão:** `BaseRepository<'c, E, C = DatabaseConnection>` é um struct
 genérico sobre a entidade (`E: TempestModel`) e a conexão (pool ou
@@ -250,3 +250,8 @@ direto, e o repository de domínio embute o base e acrescenta métodos.
 - Erro do banco que não é violação de restrição vira `AppError` 500 via
   `From<DbErr>`, com a causa no log e fora da resposta.
 - `with_` (relacionamentos) fica para quando as relações forem portadas.
+- `BaseService<'c, E, R, C>` e `BaseController<'c, E, R, C>` seguem o mesmo
+  desenho: o Python também os instancia direto e só subclassifica para
+  acrescentar. `R: From<E::Model>` é o `map_to_response`. O controller é
+  repasse puro, como no Python: é a fronteira que o router recebe por
+  injeção, a exceção que a regra "sem wrapper pass-through" já prevê.

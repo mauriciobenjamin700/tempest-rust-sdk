@@ -29,3 +29,5 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
   campos de resposta, datas UTC no formato do Pydantic e o Link header.
 - [Banco de dados](db.md): a conexão, o `#[model]` com as colunas do
   `BaseModel`, os filtros com as convenções do Python, o `Q` e o `BaseRepository`.
+- [Services e controllers](services.md): `BaseService` e `BaseController`,
+  com a resposta mapeada por `From<Model>`.

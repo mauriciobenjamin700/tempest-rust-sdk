@@ -48,6 +48,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   ao do Python byte a byte; um teste de contrato compara 40 leituras e 14
   passos de escrita com o repository Python no SQLite.
 - `#[model(secret_columns = [...])]`, o `__secret_columns__` do Python.
+- `services::BaseService` e `controllers::BaseController` (D13): os métodos do
+  Python, com a resposta mapeada por `From<Model>`; `update` aplica só os
+  campos não nulos do schema. Teste de contrato compara o JSON de 10 passos
+  com o `BaseController(BaseService(...))` Python, byte a byte.
 
 ### Diferente do Python
 
