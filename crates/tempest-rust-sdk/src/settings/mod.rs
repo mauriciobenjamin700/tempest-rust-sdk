@@ -2,7 +2,8 @@
 //!
 //! Port of `tempest_fastapi_sdk.settings`: `BaseAppSettings` and the
 //! mixins `EnvironmentSettings`, `ServerSettings`, `DatabaseSettings`,
-//! `CORSSettings` (here [`CorsSettings`]) and `LogSettings`. A service
+//! `CORSSettings` (here [`CorsSettings`]), `LogSettings` and
+//! `EmailSettings`. A service
 //! composes the fragments it needs into one struct with
 //! `#[derive(Settings)]`, and [`BaseAppSettings::load`] builds it the way
 //! `pydantic-settings` builds the Python class:
@@ -38,8 +39,8 @@ use crate::schemas::input::InputErrors;
 pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
 pub use mixins::{
-    CorsSettings, DatabaseSettings, EnvironmentSettings, LOG_ROTATE_WHEN_CHOICES, LogSettings,
-    SPOOFABLE_IP_HEADERS, ServerSettings, validate_rotate_when,
+    CorsSettings, DatabaseSettings, EmailSettings, EnvironmentSettings, LOG_ROTATE_WHEN_CHOICES,
+    LogSettings, SPOOFABLE_IP_HEADERS, ServerSettings, validate_rotate_when,
 };
 pub use sources::SettingsSources;
 pub use tempest_rust_sdk_macros::Settings;

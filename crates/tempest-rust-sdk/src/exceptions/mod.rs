@@ -41,6 +41,7 @@
 mod base;
 mod http;
 mod i18n;
+mod integration;
 mod jwt;
 mod too_many_requests;
 mod validation;
@@ -54,6 +55,7 @@ pub use i18n::{
     DEFAULT_LOCALE, MessageCatalog, NegotiateOptions, VALIDATION_KEY_PREFIX,
     default_message_catalog, parse_accept_language,
 };
+pub use integration::{EmailDeliveryException, IntegrationDisabledException};
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;

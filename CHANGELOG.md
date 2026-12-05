@@ -156,6 +156,22 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CorsOptions::from(&CorsSettings)`. O guard de produção do `CorsSettings`
   passa a compilar a regex no `fancy-regex`, o motor do layer: padrão com
   look-around que aceita qualquer origem é recusado, como no Python.
+- `auth::TotpHelper` (feature `mfa`, que liga `auth`): `generate_secret`,
+  `provisioning_uri`, `verify` e `matching_step` com relógio injetável. Código
+  e URI iguais aos do `pyotp`, provados por 386 verificações gravadas do
+  Python. Dependência nova: `sha1` (RustCrypto, mesma família do `sha2`).
+- `auth::generate_opaque_token`, `hash_opaque_token`, `verify_opaque_token`:
+  o token opaco de uso único do Python, com o mesmo hash.
+- `email::EmailUtils` (feature `email`, sobre o `lettre`): `send` e
+  `send_many` com `BulkEmailReport` (`5xx` em `permanent`, `4xx` em
+  `transient`), `EmailAttachment` com a validação e o `mimetypes` do Python.
+  Teste de contrato contra um servidor SMTP falso em processo: a conversa
+  SMTP e o MIME normalizado de 30 cenários gravados do Python.
+- `IntegrationDisabledException` (`503 INTEGRATION_DISABLED`) e
+  `EmailDeliveryException` (`503 EMAIL_UNAVAILABLE`).
+- `settings::EmailSettings`: `SMTP_*` e `EMAIL_ENABLED`, guard de produção,
+  `disabled_integrations()` e `email_utils()`.
+- Páginas "MFA e tokens opacos" e "E-mail".
 
 ### Diferente do Python
 
@@ -202,6 +218,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   documentação do Pydantic; JSON
   com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
   `SettingsError::Source` em vez de `UnicodeDecodeError`.
+- TOTP: código com dígito que não é ASCII (`"١٢٣٤٥٦"`) é `Ok(None)`; no
+  Python o `hmac.compare_digest` levanta `TypeError` (500). O QR code
+  (`segno`) ficou de fora: o crate `qrcode` não gera a mesma matriz.
+- `verify_opaque_token` com hash não ASCII é `false`; no Python, `TypeError`.
+- E-mail: nome de exibição com acento é enviado (no Python, `503` sem
+  `SMTPUTF8`); endereço que o `lettre` não lê não chega ao servidor (`503` no
+  `send`, `501 5.1.3` em `permanent` no `send_many`); o `503` loga em
+  `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
+  `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
+  é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
 
 ### Adicionado (continuação)
 
