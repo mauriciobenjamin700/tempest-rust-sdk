@@ -95,6 +95,13 @@ macro_rules! generic_exception {
     };
 }
 
+/// Default `detail` of the `401` the bearer-token extractors answer.
+///
+/// `auth::BearerTokenOptions::error_message` and
+/// `auth::MfaRequiredOptions::unauthorized_message` override it, so a service answering in another language passes its own
+/// phrase.
+pub const MISSING_TOKEN_MESSAGE: &str = "Authorization token is missing or invalid";
+
 generic_exception!(
     /// 401: the request carries no valid credentials.
     UnauthorizedException,

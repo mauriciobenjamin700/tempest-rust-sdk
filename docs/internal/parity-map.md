@@ -112,3 +112,13 @@ módulo for portado:
 | `MFARequiredException` | `MfaRequiredException` |
 | `OIDCProvider` | `OidcProvider` |
 | `CSRFMiddleware` | `CsrfMiddleware` |
+| `JWTUtils` | `JwtUtils` |
+
+## Fábrica de dependência → extractor (D3, D15)
+
+| Python | Rust |
+| --- | --- |
+| `Depends(make_bearer_token_dependency(jwt, **kw))` | `BearerToken` + `Extension(BearerTokenAuth::new(jwt, BearerTokenOptions { .. }))` |
+| `make_bearer_token_dependency(..., soft=True)` | `Option<BearerToken>` |
+| `Depends(make_mfa_required_dependency(jwt, **kw))` | `MfaToken` + `Extension(MfaRequiredAuth::new(jwt, MfaRequiredOptions { .. }))` |
+| `token_type_allowed(p, a, strict=, legacy_claims=)` | `token_type_allowed(p, a, TokenTypeOptions { strict, legacy_claims })` |

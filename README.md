@@ -21,8 +21,9 @@ redaction, request id), the
 error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 `/docs` and `/redoc` as FastAPI serves them) behind the `openapi` feature,
 `make_test_database` and `ModelFactory` behind the `testing` feature,
-bcrypt hashing, the password policy and `PyJWT`-compatible JWTs behind
-the `auth` feature,
+bcrypt hashing, the password policy, `PyJWT`-compatible JWTs and the
+`typ`/`amr` token vocabulary behind the `auth` feature, plus the
+`BearerToken`/`MfaToken` extractors with `api` + `auth`,
 `#[derive(Settings)]` with the server, database, CORS, log and environment
 fragments (production guard, deprecated aliases) behind the `settings`
 feature,

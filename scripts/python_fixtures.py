@@ -28,6 +28,9 @@ Writes these files:
   error responses ``@raises`` documents and the docs pages FastAPI serves.
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/bearer.json``: the ``typ``/``amr``
+  helpers and every request to the bearer and MFA dependencies (see
+  ``python_bearer_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
   and raw body of every request in ``scripts/python_api_fixtures.py``.
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
@@ -81,6 +84,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_bearer_fixtures import record_bearer
 from python_core_fixtures import record_core
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
@@ -924,6 +928,7 @@ def main() -> None:
     (tests_dir / "schemas.json").write_text(json.dumps(record_schemas(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "input.json").write_text(json.dumps(record_input(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "core.json").write_text(json.dumps(record_core(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")

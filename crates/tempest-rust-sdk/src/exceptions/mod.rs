@@ -47,8 +47,8 @@ mod validation;
 
 pub use base::{AppError, AppException, Details, MessageParams};
 pub use http::{
-    ConflictException, ForbiddenException, MfaRequiredException, NotFoundException,
-    UnauthorizedException, ValidationException,
+    ConflictException, ForbiddenException, MISSING_TOKEN_MESSAGE, MfaRequiredException,
+    NotFoundException, UnauthorizedException, ValidationException,
 };
 pub use i18n::{
     DEFAULT_LOCALE, MessageCatalog, NegotiateOptions, VALIDATION_KEY_PREFIX,
