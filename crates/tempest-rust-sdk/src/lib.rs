@@ -6,8 +6,9 @@
 //! `tempest_rust_sdk::schemas`). The database layer is the exception: it
 //! stays under `tempest_rust_sdk::db`, `tempest_rust_sdk::services` and
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
-//! features, and the HTTP layer under `tempest_rust_sdk::api`, behind the
-//! `api` feature.
+//! features, the HTTP layer under `tempest_rust_sdk::api`, behind the
+//! `api` feature, and the OpenAPI documentation under
+//! `tempest_rust_sdk::openapi`, behind the `openapi` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -18,6 +19,8 @@ pub mod controllers;
 #[cfg(feature = "db")]
 pub mod db;
 pub mod exceptions;
+#[cfg(feature = "openapi")]
+pub mod openapi;
 mod python;
 pub mod schemas;
 #[cfg(feature = "db")]
@@ -76,6 +79,14 @@ mod docs_examples {
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/api.en.md")]
     struct ApiEnUs;
+
+    #[cfg(feature = "openapi")]
+    #[doc = include_str!("../../../docs/openapi.md")]
+    struct OpenapiPtBr;
+
+    #[cfg(feature = "openapi")]
+    #[doc = include_str!("../../../docs/openapi.en.md")]
+    struct OpenapiEnUs;
 }
 
 #[cfg(test)]

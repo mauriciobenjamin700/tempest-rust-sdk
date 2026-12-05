@@ -22,6 +22,10 @@ Writes these files:
   :data:`REPOSITORY_CASES` and the write scenario, with results and errors.
 - ``crates/tempest-rust-sdk/tests/fixtures/input.json``: how Pydantic
   coerces or rejects every input of ``scripts/python_input_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/openapi.json`` and
+  ``crates/tempest-rust-sdk/src/openapi/error_response_schema.json`` (plus
+  ``swagger_oauth2_redirect.html``): the
+  error responses ``@raises`` documents and the docs pages FastAPI serves.
 - ``crates/tempest-rust-sdk/tests/fixtures/api.json``: status, SDK headers
   and raw body of every request in ``scripts/python_api_fixtures.py``.
 """
@@ -69,6 +73,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_api_fixtures import record_api
 from python_input_fixtures import record_input
+from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -910,6 +915,12 @@ def main() -> None:
     (tests_dir / "api.json").write_text(json.dumps(record_api(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "db.json").write_text(json.dumps(record_db(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "exceptions.json").write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n")
+    openapi, error_component = record_openapi()
+    (tests_dir / "openapi.json").write_text(json.dumps(openapi, ensure_ascii=False, indent=2) + "\n")
+    (CRATE / "src" / "openapi" / "error_response_schema.json").write_text(
+        json.dumps(error_component, ensure_ascii=False, indent=2) + "\n"
+    )
+    (CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html").write_text(oauth2_redirect_page())
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

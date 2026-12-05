@@ -25,6 +25,7 @@ tower = { version = "0.5.3", default-features = false, optional = true }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
+utoipa = { version = "6.0.0", features = ["preserve_order"], optional = true }
 
 [features]
 default = []
@@ -32,12 +33,14 @@ api = ["dep:tokio", "dep:tower", "dep:tracing", "axum/http1", "axum/json", "axum
 db = ["dep:sea-orm", "dep:tracing"]
 sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
+openapi = ["api", "dep:utoipa"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
 tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "io-util", "net", "time"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid", "sqlx-sqlite", "runtime-tokio"] }
+utoipa = { version = "6.0.0", features = ["macros", "preserve_order"] }
 
 [lints]
 workspace = true

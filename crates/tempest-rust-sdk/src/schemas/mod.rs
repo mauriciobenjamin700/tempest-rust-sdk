@@ -8,6 +8,7 @@
 mod base;
 mod cursor;
 mod datetime;
+mod errors;
 pub mod input;
 pub(crate) mod link_headers;
 mod pagination;
@@ -18,6 +19,7 @@ mod validation;
 pub use base::{BaseSchema, ToDictOptions, strip_whitespace};
 pub use cursor::{InvalidCursorError, decode_cursor, encode_cursor};
 pub use datetime::{format_utc, parse_utc, utc_datetime};
+pub use errors::ErrorResponseSchema;
 pub use input::{FromInput, Schema, parse_input, parse_query};
 pub use link_headers::{LinkHeaderOptions, build_pagination_link_header};
 pub use pagination::{

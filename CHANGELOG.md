@@ -69,6 +69,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`RequestValidationError`); `envelope_validation_errors` o põe no envelope,
   com as mensagens traduzidas pelo catálogo. O teste de contrato HTTP passa
   a 59 requisições.
+- `openapi` (feature `openapi`, sobre `utoipa` 6): `Raises<(...)>` para o
+  `responses(...)` do `#[utoipa::path]` (o `@raises` do Python),
+  `error_responses` com `ErrorResponsesOptions` (catálogo, locale,
+  `descriptions`), `ErrorDoc`, o component `ErrorResponseSchema` gravado do
+  Python e `docs_router`, que serve `/openapi.json`, `/docs`,
+  `/docs/oauth2-redirect` e `/redoc` com o HTML do FastAPI byte a byte.
+  `AppException` ganha `SUMMARY` e `details_example()`; o derive lê o summary
+  do doc comment e aceita `summary` e `details_example` (JSON conferido na
+  compilação). `ErrorResponseSchema` também existe sem a feature, para ler o
+  envelope.
 
 ### Diferente do Python
 
@@ -91,6 +101,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `Option<T>` sem default é opcional.
 - Rota `GET` responde `HEAD` (axum); o `405` traz `Allow: GET,HEAD`. No
   Python, `HEAD` é 405.
+- No OpenAPI, os exemplos de erro de um status saem em ordem alfabética do
+  código (o `utoipa` usa `BTreeMap`), o `field` do `ErrorResponseSchema` não
+  tem `title`, e o `Raises` não recebe catálogo (use `error_responses`).
 
 ### Adicionado (continuação)
 

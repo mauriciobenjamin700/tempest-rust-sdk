@@ -30,7 +30,7 @@ use crate::exceptions::{AppException, Details, MessageParams};
 /// arguments plus its `AppException`, `Display`, `Error` and
 /// `IntoResponse` implementations.
 macro_rules! generic_exception {
-    ($(#[$meta:meta])* $name:ident, $status:expr, $code:expr, $message:expr) => {
+    ($(#[$meta:meta])* $name:ident, $status:expr, $code:expr, $message:expr, $summary:expr) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Default, PartialEq)]
         pub struct $name {
@@ -52,6 +52,7 @@ macro_rules! generic_exception {
             const STATUS_CODE: u16 = $status;
             const CODE: &'static str = $code;
             const MESSAGE: &'static str = $message;
+            const SUMMARY: &'static str = $summary;
 
             fn message(&self) -> String {
                 self.message.clone().unwrap_or_else(|| Self::MESSAGE.to_owned())
@@ -99,7 +100,8 @@ generic_exception!(
     UnauthorizedException,
     401,
     "UNAUTHORIZED",
-    "Unauthorized"
+    "Unauthorized",
+    "Raised when the caller is not authenticated."
 );
 
 generic_exception!(
@@ -107,7 +109,8 @@ generic_exception!(
     ForbiddenException,
     403,
     "FORBIDDEN",
-    "Forbidden"
+    "Forbidden",
+    "Raised when the caller is authenticated but lacks permission."
 );
 
 generic_exception!(
@@ -115,7 +118,8 @@ generic_exception!(
     MfaRequiredException,
     403,
     "MFA_REQUIRED",
-    "This operation requires a session that passed MFA"
+    "This operation requires a session that passed MFA",
+    "Raised when a route needs a second factor the session never proved."
 );
 
 generic_exception!(
@@ -123,7 +127,8 @@ generic_exception!(
     NotFoundException,
     404,
     "NOT_FOUND",
-    "Resource not found"
+    "Resource not found",
+    "Raised when a single resource cannot be located."
 );
 
 generic_exception!(
@@ -131,7 +136,8 @@ generic_exception!(
     ConflictException,
     409,
     "CONFLICT",
-    "Resource conflict"
+    "Resource conflict",
+    "Raised when a write would violate a uniqueness/integrity rule."
 );
 
 generic_exception!(
@@ -139,5 +145,6 @@ generic_exception!(
     ValidationException,
     422,
     "VALIDATION_ERROR",
-    "Validation error"
+    "Validation error",
+    "Raised when input fails a business rule beyond Pydantic."
 );

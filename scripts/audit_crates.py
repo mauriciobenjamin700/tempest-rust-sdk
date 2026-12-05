@@ -17,7 +17,7 @@ MAX_AGE_DAYS: int = 365
 
 PLANNED_CRATES: list[str] = [
     "axum", "tokio", "tower", "tower-http", "sea-orm", "sea-orm-migration",
-    "serde", "serde_json", "utoipa", "utoipa-axum", "utoipa-scalar",
+    "serde", "serde_json", "utoipa", "utoipa-axum",
     "tracing", "tracing-subscriber", "thiserror", "clap", "jsonwebtoken",
     "argon2", "bcrypt", "totp-rs", "lettre", "minijinja", "askama", "redis",
     "lapin", "rdkafka", "async-nats", "apalis", "reqwest", "reqwest-middleware",
@@ -25,7 +25,7 @@ PLANNED_CRATES: list[str] = [
     "opentelemetry", "tracing-opentelemetry", "prometheus-client",
     "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
     "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",
-    "speedate", "strum",
+    "speedate", "strum", "utoipa-gen",
 ]
 
 
