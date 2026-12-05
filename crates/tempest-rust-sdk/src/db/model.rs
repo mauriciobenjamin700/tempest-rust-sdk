@@ -1,0 +1,79 @@
+//! The columns every model shares: the port of `BaseModel` and its mixins.
+
+use chrono::{DateTime, Timelike, Utc};
+use sea_orm::{ActiveModelTrait, ActiveValue, EntityTrait, Value};
+use uuid::Uuid;
+
+/// The type of a model's `id` column.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrimaryKeyKind {
+    /// A UUID generated on insert, as `UUIDPrimaryKeyMixin`.
+    Uuid,
+    /// An auto-incremented integer, as `IntegerPrimaryKeyMixin`.
+    Integer,
+}
+
+/// An entity with the columns of the Python `BaseModel`.
+///
+/// Implemented by `#[tempest_rust_sdk::model]`; the repository reads the
+/// shared columns through it.
+pub trait TempestModel: EntityTrait {
+    /// The Python class name, carried by messages such as
+    /// `"ProductModel not found"`.
+    const MODEL_NAME: &'static str;
+    /// The type of the `id` column.
+    const PRIMARY_KEY: PrimaryKeyKind;
+
+    /// The `id` column.
+    fn id_column() -> Self::Column;
+    /// The `is_active` column.
+    fn is_active_column() -> Self::Column;
+    /// The `created_at` column.
+    fn created_at_column() -> Self::Column;
+    /// The `updated_at` column.
+    fn updated_at_column() -> Self::Column;
+    /// The `deleted_at` column, when the model is declared `soft_delete`.
+    fn deleted_at_column() -> Option<Self::Column>;
+}
+
+/// The current UTC time at microsecond precision, the precision Python's
+/// `datetime` and Pydantic's serialization keep.
+#[must_use]
+pub fn utc_now() -> DateTime<Utc> {
+    let now: DateTime<Utc> = Utc::now();
+    now.with_nanosecond(now.nanosecond() / 1_000 * 1_000)
+        .unwrap_or(now)
+}
+
+/// Fill the column defaults the Python mixins fill.
+///
+/// On insert, every one of `id` (UUID models), `is_active` (`true`),
+/// `created_at` and `updated_at` left unset gets its default; the two
+/// timestamps share one instant. On update, `updated_at` becomes now
+/// unless the caller set it, as SQLAlchemy's `onupdate`. The generated
+/// `ActiveModelBehavior::before_save` calls this; with
+/// `#[model(custom_behavior)]`, call it from your own `before_save`.
+#[must_use]
+pub fn stamp<E, A>(mut active: A, insert: bool) -> A
+where
+    E: TempestModel,
+    A: ActiveModelTrait<Entity = E>,
+{
+    let now: DateTime<Utc> = utc_now();
+    let set_if_unset = |active: &mut A, column: E::Column, value: Value| {
+        if active.get(column).is_not_set() {
+            active.set(column, value);
+        }
+    };
+    if insert {
+        if E::PRIMARY_KEY == PrimaryKeyKind::Uuid {
+            set_if_unset(&mut active, E::id_column(), Uuid::new_v4().into());
+        }
+        set_if_unset(&mut active, E::is_active_column(), true.into());
+        set_if_unset(&mut active, E::created_at_column(), now.into());
+        set_if_unset(&mut active, E::updated_at_column(), now.into());
+    } else if !matches!(active.get(E::updated_at_column()), ActiveValue::Set(_)) {
+        active.set(E::updated_at_column(), now.into());
+    }
+    active
+}

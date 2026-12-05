@@ -56,5 +56,6 @@ pub use i18n::{
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;
 pub use validation::{
-    OrderByNotAllowedException, PageSizeTooLargeException, UnknownFilterKeyException,
+    InvalidFilterValueException, OrderByNotAllowedException, PageSizeTooLargeException,
+    UnknownFilterKeyException, VALUE_RENDER_CAP,
 };

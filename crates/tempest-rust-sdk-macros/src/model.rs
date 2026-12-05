@@ -1,0 +1,148 @@
+//! The `#[model]` attribute: the port of the Python `BaseModel` mixins.
+
+use proc_macro2::TokenStream as TokenStream2;
+use quote::quote;
+use syn::meta::ParseNestedMeta;
+use syn::parse::Parser;
+use syn::{Field, Fields, ItemStruct, LitStr};
+
+/// The arguments of `#[model(...)]`.
+#[derive(Default)]
+struct ModelArgs {
+    name: Option<LitStr>,
+    integer_pk: bool,
+    soft_delete: bool,
+    custom_behavior: bool,
+}
+
+impl ModelArgs {
+    /// Read one `key` or `key = value` argument.
+    fn parse(&mut self, meta: &ParseNestedMeta<'_>) -> syn::Result<()> {
+        if meta.path.is_ident("name") {
+            self.name = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("integer_pk") {
+            self.integer_pk = true;
+        } else if meta.path.is_ident("soft_delete") {
+            self.soft_delete = true;
+        } else if meta.path.is_ident("custom_behavior") {
+            self.custom_behavior = true;
+        } else {
+            return Err(meta.error(
+                "unknown #[model] argument: expected name, integer_pk, soft_delete or custom_behavior",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Parse one field declaration written with `quote!`.
+fn field(tokens: TokenStream2) -> syn::Result<Field> {
+    Field::parse_named.parse2(tokens)
+}
+
+/// Expand `#[model(...)]` on a `SeaORM` `Model` struct.
+pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream2> {
+    let mut parsed: ModelArgs = ModelArgs::default();
+    syn::meta::parser(|meta| parsed.parse(&meta)).parse2(args)?;
+    let mut model: ItemStruct = syn::parse2(item)?;
+    let Some(name) = parsed.name else {
+        return Err(syn::Error::new_spanned(
+            &model.ident,
+            "#[model] needs name = \"...\": the Python class name, used in \"<name> not found\"",
+        ));
+    };
+    let Fields::Named(named) = &mut model.fields else {
+        return Err(syn::Error::new_spanned(
+            &model.ident,
+            "#[model] goes on a struct with named fields",
+        ));
+    };
+    let sea_orm = quote!(::tempest_rust_sdk::__private::sea_orm);
+    let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
+    let id: Field = if parsed.integer_pk {
+        field(quote! { #[sea_orm(primary_key)] pub id: i64 })?
+    } else {
+        field(
+            quote! { #[sea_orm(primary_key, auto_increment = false)] pub id: #sea_orm::prelude::Uuid },
+        )?
+    };
+    let mut injected: Vec<Field> = vec![
+        id,
+        field(quote! { pub is_active: bool })?,
+        field(quote! { pub created_at: #datetime })?,
+        field(quote! { pub updated_at: #datetime })?,
+    ];
+    if parsed.soft_delete {
+        injected.push(field(quote! { pub deleted_at: Option<#datetime> })?);
+    }
+    for existing in &named.named {
+        if let Some(ident) = &existing.ident
+            && injected
+                .iter()
+                .any(|added| added.ident.as_ref() == Some(ident))
+        {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model] already declares this column",
+            ));
+        }
+    }
+    let own: Vec<Field> = std::mem::take(&mut named.named).into_iter().collect();
+    named.named.extend(injected);
+    named.named.extend(own);
+    let deleted_at = if parsed.soft_delete {
+        quote!(Some(Column::DeletedAt))
+    } else {
+        quote!(None)
+    };
+    let behavior = if parsed.custom_behavior {
+        quote!()
+    } else {
+        quote! {
+            #[#sea_orm::prelude::async_trait::async_trait]
+            impl #sea_orm::ActiveModelBehavior for ActiveModel {
+                async fn before_save<C>(self, _db: &C, insert: bool) -> Result<Self, #sea_orm::DbErr>
+                where
+                    C: #sea_orm::ConnectionTrait,
+                {
+                    Ok(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
+                }
+            }
+        }
+    };
+    let id_kind = if parsed.integer_pk {
+        quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Integer)
+    } else {
+        quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Uuid)
+    };
+    Ok(quote! {
+        #model
+
+        impl ::tempest_rust_sdk::db::TempestModel for Entity {
+            const MODEL_NAME: &'static str = #name;
+            const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
+
+            fn id_column() -> Column {
+                Column::Id
+            }
+
+            fn is_active_column() -> Column {
+                Column::IsActive
+            }
+
+            fn created_at_column() -> Column {
+                Column::CreatedAt
+            }
+
+            fn updated_at_column() -> Column {
+                Column::UpdatedAt
+            }
+
+            fn deleted_at_column() -> Option<Column> {
+                #deleted_at
+            }
+        }
+
+        #behavior
+    })
+}

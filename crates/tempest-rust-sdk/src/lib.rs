@@ -3,10 +3,14 @@
 //!
 //! Every public item is re-exported at the crate root, as the Python
 //! package does, and also lives in its module (`tempest_rust_sdk::exceptions`,
-//! `tempest_rust_sdk::schemas`).
+//! `tempest_rust_sdk::schemas`). The database layer is the exception: it
+//! stays under `tempest_rust_sdk::db`, behind the `sqlite` / `postgres`
+//! features.
 
 extern crate self as tempest_rust_sdk;
 
+#[cfg(feature = "db")]
+pub mod db;
 pub mod exceptions;
 mod python;
 pub mod schemas;
@@ -20,6 +24,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[doc(hidden)]
 pub mod __private {
     pub use axum;
+    #[cfg(feature = "db")]
+    pub use sea_orm;
     pub use serde_json;
 }
 
@@ -38,6 +44,14 @@ mod docs_examples {
 
     #[doc = include_str!("../../../docs/schemas.en.md")]
     struct SchemasEnUs;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/db.md")]
+    struct DbPtBr;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/db.en.md")]
+    struct DbEnUs;
 }
 
 #[cfg(test)]

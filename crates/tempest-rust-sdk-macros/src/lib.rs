@@ -4,6 +4,8 @@
 //! code names paths under `::tempest_rust_sdk`, so this crate is not usable
 //! on its own.
 
+mod model;
+
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
@@ -11,6 +13,25 @@ use syn::{
     Data, DeriveInput, Fields, GenericArgument, LitInt, LitStr, Path, PathArguments, Type,
     parse_macro_input,
 };
+
+/// Turn a `SeaORM` `Model` into the port of a Python `BaseModel`.
+///
+/// Goes **above** `#[derive(DeriveEntityModel)]`. Adds the columns the
+/// Python mixins add, before the struct's own: `id` (UUID, or `i64` with
+/// `integer_pk`), `is_active`, `created_at`, `updated_at`, and `deleted_at`
+/// with `soft_delete`. Implements `tempest_rust_sdk::db::TempestModel` for
+/// `Entity` and, unless `custom_behavior` is given, `ActiveModelBehavior`
+/// for `ActiveModel`, filling the defaults through
+/// `tempest_rust_sdk::db::stamp`.
+///
+/// `name = "..."` is **required**: the Python class name, which the
+/// repository messages carry (`"ProductModel not found"`).
+#[proc_macro_attribute]
+pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
+    model::expand(args.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
 
 /// Derive `tempest_rust_sdk::AppException` for a struct.
 ///

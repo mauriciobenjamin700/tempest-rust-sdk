@@ -1,6 +1,6 @@
-.PHONY: check fmt fmt-check lint test doc audit-crates docs docs-serve
+.PHONY: check fmt fmt-check lint features test doc audit-crates docs docs-serve
 
-check: fmt-check lint test doc docs
+check: fmt-check lint features test doc docs
 
 fmt:
 	cargo fmt --all
@@ -10,6 +10,11 @@ fmt-check:
 
 lint:
 	cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+features:
+	cargo check -p tempest-rust-sdk --no-default-features
+	cargo check -p tempest-rust-sdk --features sqlite
+	cargo check -p tempest-rust-sdk --features postgres
 
 test:
 	cargo test --workspace --all-features

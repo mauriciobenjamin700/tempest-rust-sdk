@@ -9,10 +9,11 @@ use std::collections::BTreeMap;
 use axum::response::{IntoResponse, Response};
 use serde_json::Value;
 use tempest_rust_sdk::{
-    AppError, AppException, ConflictException, Details, ForbiddenException, MessageParams,
-    MfaRequiredException, NegotiateOptions, NotFoundException, OrderByNotAllowedException,
-    PageSizeTooLargeException, TooManyRequestsException, UnauthorizedException,
-    UnknownFilterKeyException, ValidationException, default_message_catalog, parse_accept_language,
+    AppError, AppException, ConflictException, Details, ForbiddenException,
+    InvalidFilterValueException, MessageParams, MfaRequiredException, NegotiateOptions,
+    NotFoundException, OrderByNotAllowedException, PageSizeTooLargeException,
+    TooManyRequestsException, UnauthorizedException, UnknownFilterKeyException,
+    ValidationException, default_message_catalog, parse_accept_language,
 };
 
 const FIXTURES: &str = include_str!("fixtures/exceptions.json");
@@ -99,6 +100,15 @@ fn rust_cases() -> BTreeMap<&'static str, AppError> {
                 filter_key: "usr_id".to_owned(),
             }
             .into(),
+        ),
+        (
+            "invalid_filter_value",
+            InvalidFilterValueException::new("created_at__between", &serde_json::json!([1])).into(),
+        ),
+        (
+            "invalid_filter_value_long",
+            InvalidFilterValueException::new("id__between", &serde_json::json!(["x".repeat(80)]))
+                .into(),
         ),
         (
             "non_ascii",

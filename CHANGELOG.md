@@ -31,6 +31,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   restrições em `schemas::constraints`. Substitui o `garde` (D10).
 - Datas UTC no formato do Pydantic (`utc_datetime`, `format_utc`, `parse_utc`):
   seis casas de fração ou nenhuma.
+- `db` (features `sqlite` e `postgres`, sobre SeaORM 2.0): `AsyncDatabaseManager`
+  com as opções do Python, aceitando a URL do SQLAlchemy e mascarando a senha;
+  o atributo `#[model(name = "...")]`, que acrescenta `id`, `is_active`,
+  `created_at`, `updated_at` (e `deleted_at` com `soft_delete`) e preenche os
+  padrões; `Filters`, `filters_condition` e `build_filter_condition` com as
+  convenções de chave do Python (`__gte`, `__in`, `__between`, `__contains`,
+  `start_in`…); `Q` com `&`, `|`, `!` e `Where`. Um teste de contrato roda os
+  mesmos 47 filtros e 6 árvores `Q` contra um repository Python no SQLite.
+- `InvalidFilterValueException` (`422 INVALID_FILTER_VALUE`).
 
 ### Diferente do Python
 
@@ -38,6 +47,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro
   opcional é `Option`.
+- Valor de filtro que não cabe no tipo da coluna responde
+  `422 INVALID_FILTER_VALUE` em vez de ir para o banco.
+- `ilike`, `contains` e afins passam o padrão para minúsculas com Unicode
+  (`"CAFÉ"` acha `"café"` também no SQLite).
 - `input` de erro de string mostra o valor já sem espaço nas bordas.
 
 ### Adicionado (continuação)

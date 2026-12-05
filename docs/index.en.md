@@ -17,7 +17,7 @@ identical. Every page proves it with a contract test against Python.
 | In Python | In Rust |
 | --- | --- |
 | generic base class | trait with associated types |
-| `filters: dict` | typed `Filters<E>` over the columns |
+| `filters: dict` | the same dictionary in JSON, checked against the columns |
 | optional kwargs | struct with `Default` and the same field names |
 | extra (`[auth]`) | Cargo feature with the same name |
 
@@ -27,3 +27,5 @@ identical. Every page proves it with a contract test against Python.
   exceptions, the derive for your own and the PT-BR/EN-US message catalog.
 - [Schemas](schemas.md): page, cursor and sync pagination, search, response
   fields, UTC dates in the Pydantic format and the Link header.
+- [Database](db.md): the connection, `#[model]` with the `BaseModel`
+  columns, filters with the Python conventions and `Q`.

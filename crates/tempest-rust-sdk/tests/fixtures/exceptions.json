@@ -76,6 +76,16 @@
       "retry_after": null,
       "body": "{\"detail\":\"Unknown filter field\",\"code\":\"UNKNOWN_FILTER_KEY\",\"details\":{\"filter\":\"usr_id\"},\"field\":\"filters\"}"
     },
+    "invalid_filter_value": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Invalid filter value\",\"code\":\"INVALID_FILTER_VALUE\",\"details\":{\"filter\":\"created_at__between\",\"value\":\"[1]\"},\"field\":\"filters\"}"
+    },
+    "invalid_filter_value_long": {
+      "status": 422,
+      "retry_after": null,
+      "body": "{\"detail\":\"Invalid filter value\",\"code\":\"INVALID_FILTER_VALUE\",\"details\":{\"filter\":\"id__between\",\"value\":\"['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\"},\"field\":\"filters\"}"
+    },
     "non_ascii": {
       "status": 404,
       "retry_after": null,
