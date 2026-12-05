@@ -10,7 +10,8 @@
 //! `api` feature, and the OpenAPI documentation under
 //! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
-//! Python `core` package.
+//! Python `core` package. The settings layer lives under
+//! `tempest_rust_sdk::settings`, behind the `settings` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -28,6 +29,8 @@ mod python;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "settings")]
+pub mod settings;
 #[cfg(feature = "testing")]
 pub mod testing;
 
@@ -107,6 +110,13 @@ mod docs_examples {
     #[cfg(feature = "testing")]
     #[doc = include_str!("../../../docs/testing.en.md")]
     struct TestingEnUs;
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.md")]
+    struct SettingsPtBr;
+
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.en.md")]
+    struct SettingsEnUs;
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@
 
 mod model;
 mod schema;
+mod settings;
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
@@ -49,6 +50,38 @@ pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
 pub fn derive_schema(input: TokenStream) -> TokenStream {
     let input: DeriveInput = parse_macro_input!(input as DeriveInput);
     schema::expand(&input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Derive `tempest_rust_sdk::settings::BaseAppSettings` for a struct: read
+/// it from the environment and a `.env` file the way `pydantic-settings`
+/// builds a Python `BaseAppSettings`.
+///
+/// Each field is read from the environment variable named after it in
+/// upper case (`server_port` reads `SERVER_PORT`), parsed with Pydantic's
+/// lax rules. Per field, `#[settings(...)]` takes:
+///
+/// - `env = "NAME"`: another variable name.
+/// - `flatten`: the field is a settings fragment (a mixin) deriving
+///   `Settings` itself; its variables are read at the top level.
+/// - `default` / `default = expr`, `gt`, `ge`, `lt`, `le`, `min_length`,
+///   `max_length`: as in `#[schema(...)]`. An `Option` field defaults to
+///   `None`.
+/// - `validate = path`: a `fn(T) -> Result<T, String>` run after parsing; an
+///   `Err` becomes a Pydantic `value_error`.
+/// - `environment`: the field is the deployment environment
+///   (`AppEnvironment`), which turns on the production guard.
+///
+/// On the struct, `#[settings(...)]` takes `production_violations = path`
+/// and `disabled_integrations = path` (a `fn(&Self, Vec<String>) ->
+/// Vec<String>` receiving the fragments' entries, the `super()` call of
+/// the Python override), `deprecated_env_aliases = &[("OLD", "NEW")]` and
+/// `deprecated_env_converters = &[DeprecatedEnvConverter { .. }]`.
+#[proc_macro_derive(Settings, attributes(settings))]
+pub fn derive_settings(input: TokenStream) -> TokenStream {
+    let input: DeriveInput = parse_macro_input!(input as DeriveInput);
+    settings::expand(&input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

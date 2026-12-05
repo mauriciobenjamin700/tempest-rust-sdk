@@ -35,3 +35,6 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
   com a resposta mapeada por `From<Model>`.
 - [API](api.md): o envelope de erro para toda falha, mensagens traduzidas,
   request id, access log, IP do cliente, rotas de health e `run_server`.
+- [Configuração](settings.md): `#[derive(Settings)]` lendo ambiente e
+  `.env` como o `pydantic-settings`, os fragmentos de servidor, banco, CORS e
+  log, o guard de produção e as variáveis renomeadas.

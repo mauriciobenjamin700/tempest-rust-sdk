@@ -223,3 +223,16 @@ pub fn not_an_object(loc: &[Loc], input: &Value, errors: &mut InputErrors) {
         None,
     );
 }
+
+/// Record the error of a validator that refused the value: Pydantic's
+/// `value_error`, with the message prefixed by `Value error, ` and kept
+/// whole in `ctx.error`.
+pub fn value_error(loc: &[Loc], input: &Value, message: &str, errors: &mut InputErrors) {
+    errors.push(
+        loc,
+        "value_error",
+        format!("Value error, {message}"),
+        input,
+        Some(Map::from_iter([("error".to_owned(), Value::from(message))])),
+    );
+}

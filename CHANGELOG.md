@@ -104,6 +104,25 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - Dependências novas: `tracing-subscriber` e `fancy-regex` (D9); `tracing` e
   `tokio` (`rt`) passam a ser obrigatórias, porque o `core` não tem feature.
   `api::get_request_id` continua exportado, agora vindo de `core`.
+- `settings` (feature `settings`): `#[derive(Settings)]` e o trait
+  `BaseAppSettings` (`load`, `load_from`, `load_with_warnings`,
+  `production_violations`, `disabled_integrations`, `model_dump`), com
+  `SettingsSources` para montar ambiente, `.env` e valores de construtor sem
+  tocar no processo. Lê como o `pydantic-settings` do `BaseAppSettings`: nome
+  do campo em maiúsculas, ambiente acima do `.env`, lista e mapa em JSON,
+  conversão lax e erros do Pydantic, `ENV=test` sem `.env`. Parser `.env`
+  próprio com a semântica do `python-dotenv` (`parse_dotenv`,
+  `dotenv_values`). Fragmentos `EnvironmentSettings` (guard de produção),
+  `ServerSettings`, `DatabaseSettings` (`database_options()` com `db`),
+  `CorsSettings` e `LogSettings`, com os validadores e as mensagens do Python;
+  `AppEnvironment`, `PublicScheme`, `DocsLocale` e `normalize_docs_locale`.
+  Variáveis renomeadas (`deprecated_env_aliases`,
+  `deprecated_env_converters`, `ENV_ALIASES_STRICT`) com conflito e aviso.
+  Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
+  violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
+  `python-dotenv` 1.2.3). Dependência nova: `regex` (D14).
+- `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
+  campo com o `value_error` do Pydantic.
 
 ### Diferente do Python
 
@@ -136,6 +155,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `CRITICAL` só num `LogRecord` montado à mão.
 - `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
   chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
+- `settings`: o `Display` do erro de validação não traz o link de
+  documentação do Pydantic; `CORS_ORIGIN_REGEX` com look-around ou
+  backreference não compila no crate `regex` e fica para o middleware; JSON
+  com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
+  `SettingsError::Source` em vez de `UnicodeDecodeError`.
 
 ### Adicionado (continuação)
 
