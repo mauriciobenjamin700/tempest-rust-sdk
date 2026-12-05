@@ -62,6 +62,7 @@ The stdout output:
 | `log_dir` | `Some("logs")` | Where the files go. |
 | `stdout` / `file_output` | `true` / `true` | Both off is an error: the service would be blind. |
 | `max_bytes` / `backup_count` | `10_000_000` / `5` | Size rotation; `max_bytes: 0` turns it off. |
+| `rotate_when` / `rotate_interval` | `None` / `1` | Time rotation, instead of size. |
 | `redact` | `None` | A `RedactionPolicy` applied to every event. |
 
 Calling it again for the same `logger_name` **replaces** the previous setup
@@ -212,6 +213,65 @@ tracing::subscriber::with_default(subscriber, || {
 });
 ```
 
+## Per-layer timing
+
+`Timed` is Python's `@timed`: it measures one operation of a layer, adds the
+duration to the request's accumulator and logs
+`"<layer>.<op> <outcome> <ms>ms"` with the fields `layer`, `op`,
+`duration_ms` (3 places), `outcome` (`"ok"` or `"error"`) and, on error,
+`error` with the error type's name. A success below `threshold_ms` is added
+but not logged; an error always is.
+
+```rust
+use tempest_rust_sdk::core::{Timed, with_layer_timings};
+
+# tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(async {
+let service: Timed = Timed::new("service").unwrap().threshold_ms(5.0).unwrap();
+let ((), timings) = with_layer_timings(async {
+    let total: Result<u64, std::io::Error> = service.run("count", async { Ok(3) }).await;
+    assert_eq!(total.unwrap(), 3);
+})
+.await;
+assert_eq!(timings[0].0, "service");
+# });
+```
+
+With `AccessLogOptions { include_layer_timings: true, .. }`, the access log
+binds the accumulator per request and adds
+`"layers": {"service_ms": 2.5, "repository_ms": 0.375}` to the line. A
+contract test compares the lines with Python's, with the clock fixed on both
+sides.
+
+!!! tip "Nested JSON field"
+    A `tracing` field is a scalar. A `<key>_json` field holding a valid JSON
+    document is written nested under `<key>`: that is how `layers` reaches
+    the JSON. Use the same suffix for a structured `extra=` of your own.
+
+## Time-based rotation
+
+`rotate_when` swaps size rotation for time rotation, like Python's
+`TimedRotatingFileHandler` with `utc=True`: `S`, `M`, `H`, `D`,
+`midnight` or `W0`–`W6` (`W0` is Monday), in any case, every
+`rotate_interval` units. The rotated file carries the start of the interval
+in its name (`info.log.2026-12-05`) and only the `backup_count` newest stay.
+
+```rust
+use tempest_rust_sdk::core::{LoggingOptions, validate_rotate_when};
+
+let options: LoggingOptions = LoggingOptions {
+    rotate_when: Some("midnight".to_owned()),
+    rotate_interval: 1,
+    ..LoggingOptions::default()
+};
+assert_eq!(options.max_bytes, 10_000_000);
+assert!(validate_rotate_when("w7").is_err());
+```
+
+A value outside the list makes `configure_logging` return
+`LoggingConfigError::InvalidRotateWhen` before any file is opened. A
+contract test rotates the files with a fixed clock and compares names and
+content with what Python leaves on disk, across ten scenarios.
+
 ## Different from Python
 
 | Where | Python | Rust |
@@ -221,14 +281,13 @@ tracing::subscriber::with_default(subscriber, || {
 | `set_request_id` / `clear_request_id` | Set and reset a `ContextVar`. | `with_request_id(id, future)`: a task-local only exists in a scope. |
 | `\w`, `\s` and `\b` in patterns | Python's `re` ones. | The SDK's patterns spell Python's classes out (letter, number or `_`; Unicode space plus `\x1c`–`\x1f`). In a pattern of yours, `fancy-regex`'s classes apply. |
 | A pattern that blows the backtracking budget | Hangs the thread. | `fancy-regex` gives up, and the whole text becomes `[REDACTED]`. |
+| `@timed` / `instrument_layer` | Function and class decorator (wraps every public method, inherited ones too). | `Timed::run` around each future; Rust has no class decorator. No OpenTelemetry span (comes in 0.5). |
+| `error` of `@timed` | The exception class name. | The `Err` type's name. |
 
 ## Not here yet
 
-- Time-based rotation (`rotate_when`, `rotate_interval`,
-  `validate_rotate_when`).
 - OpenTelemetry `trace_id` / `span_id` and the `exception` key with the
   traceback: they come with the operations layer (0.5).
-- `core/timing.py` (`timed`, `instrument_layer`, `layers` in the access log).
 - `alerting`, `sentry`, `enums`, `docs_locale` and `typed`.
 
 ## Recap
@@ -237,6 +296,8 @@ tracing::subscriber::with_default(subscriber, || {
   JSON on stdout, one file per level, `500.log` and rotation.
 - An event field becomes a JSON key; `request_id` comes in by itself inside
   a request.
+- `Timed` measures a layer; `include_layer_timings` puts the summary in the
+  access log.
 - `redact: Some(RedactionPolicy::default())` hides e-mails, tokens, JWTs and
   sensitive keys from every line.
 - `RedactionPolicy` also redacts a `serde_json::Value` outside the log.

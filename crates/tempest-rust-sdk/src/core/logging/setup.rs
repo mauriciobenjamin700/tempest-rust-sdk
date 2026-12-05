@@ -58,10 +58,19 @@ pub struct LoggingOptions {
     pub stdout: bool,
     /// Write the per-level files under `log_dir`. Defaults to `true`.
     pub file_output: bool,
-    /// Size at which each file rotates; `0` turns rotation off.
+    /// Size at which each file rotates; `0` turns rotation off. Ignored
+    /// when [`rotate_when`](Self::rotate_when) is set.
     pub max_bytes: u64,
     /// Rotated files kept per level.
     pub backup_count: u32,
+    /// Rotate by time instead of size: one of
+    /// [`LOG_ROTATE_WHEN_CHOICES`](super::LOG_ROTATE_WHEN_CHOICES), in any
+    /// case (`S`, `M`, `H`, `D`, `MIDNIGHT`, `W0`–`W6`), always in UTC as
+    /// in Python. Rotated files are named after the start of the interval
+    /// (`info.log.2026-12-05`). `None` (default) rotates by size.
+    pub rotate_when: Option<String>,
+    /// Units of `rotate_when` between rotations. Default `1`.
+    pub rotate_interval: u32,
     /// Redact every event with this policy before any output sees it.
     /// `None` (default) leaves events untouched; Python's `redact=True` is
     /// `Some(RedactionPolicy::default())`.
@@ -79,13 +88,15 @@ impl Default for LoggingOptions {
             file_output: true,
             max_bytes: DEFAULT_LOG_MAX_BYTES,
             backup_count: DEFAULT_LOG_BACKUP_COUNT,
+            rotate_when: None,
+            rotate_interval: 1,
             redact: None,
         }
     }
 }
 
 /// Why [`configure_logging`] or [`configure_root_once`] refused.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoggingConfigError {
     /// `stdout` and `file_output` were both off, which would silence every
     /// output. Python's `ValueError`.
@@ -95,10 +106,16 @@ pub enum LoggingConfigError {
     /// Another global `tracing` subscriber was installed before the first
     /// call, so this setup cannot receive events.
     SubscriberAlreadySet,
+    /// `rotate_when` is not a rotation unit; the Python `ValueError` of
+    /// [`validate_rotate_when`](super::validate_rotate_when).
+    InvalidRotateWhen(String),
 }
 
 impl fmt::Display for LoggingConfigError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Self::InvalidRotateWhen(message) = self {
+            return formatter.write_str(message);
+        }
         formatter.write_str(match self {
             Self::Silenced => {
                 "configure_logging: stdout=false and file_output=false would silence every handler. Pick at least one."
@@ -106,7 +123,7 @@ impl fmt::Display for LoggingConfigError {
             Self::NamedLogger => {
                 "configure_root_once() configures the root logger; pass logger_name to configure_logging() instead"
             }
-            Self::SubscriberAlreadySet => {
+            Self::SubscriberAlreadySet | Self::InvalidRotateWhen(_) => {
                 "configure_logging: another global tracing subscriber is already installed"
             }
         })
@@ -242,6 +259,13 @@ pub fn configure_logging(options: LoggingOptions) -> Result<(), LoggingConfigErr
     if !options.stdout && !options.file_output {
         return Err(LoggingConfigError::Silenced);
     }
+    if let Some(when) = options
+        .rotate_when
+        .as_deref()
+        .filter(|when| !when.is_empty())
+    {
+        super::validate_rotate_when(when).map_err(LoggingConfigError::InvalidRotateWhen)?;
+    }
     let installed: bool = *INSTALLED.get_or_init(|| {
         tracing::subscriber::set_global_default(Registry::default().with(DispatchLayer)).is_ok()
     });
@@ -256,7 +280,12 @@ pub fn configure_logging(options: LoggingOptions) -> Result<(), LoggingConfigErr
             .as_ref()
             .filter(|dir| !dir.as_os_str().is_empty())
     {
-        match LevelFiles::open(log_dir, options.max_bytes, options.backup_count) {
+        let rotate: Option<(&str, u32)> = options
+            .rotate_when
+            .as_deref()
+            .filter(|when| !when.is_empty())
+            .map(|when| (when, options.rotate_interval));
+        match LevelFiles::open(log_dir, options.max_bytes, options.backup_count, rotate) {
             Ok(opened) => files = Some(Mutex::new(opened)),
             Err(error) => {
                 failure = Some(format!(

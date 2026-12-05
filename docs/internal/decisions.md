@@ -209,6 +209,7 @@ Rust e mostra o do Python.
 | WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 | `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
 | `BodySizeLimitMiddleware` com corpo em streaming acima do limite | O `receive` devolve `http.disconnect`; o handler que lê o corpo levanta `ClientDisconnect`, logado como exceção não tratada a cada requisição ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | O corpo termina em erro, a resposta do app é trocada pelo `413` e nada é logado como erro. O cliente vê o mesmo `413` (contrato). |
+| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; sem span até a camada de OTel (0.5). `error` é o nome do tipo do `Err`. |
 | `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
 | `CorsLayer` e WebSocket | O `CORSMiddleware` ignora o escopo `websocket`. | O handshake com `Upgrade: websocket` passa sem header de CORS. |
@@ -383,6 +384,34 @@ mesma app tem rotas de access, de refresh, de ticket de SSE (`stream` +
   leitura sem repetir a regra.
 - Sem desvio de contrato HTTP: as 72 requisições da fixture dão o mesmo
   status, `content-type`, `www-authenticate` (ausente nos dois) e corpo.
+
+## D16 — Controller por requisição: `FromConnection` + `Inject<T>` (2026-12-05)
+
+**Decisão:** o repository guarda a conexão emprestada (`BaseRepository::new`)
+**ou** própria (`BaseRepository::owned`). `FromConnection` diz como montar um
+tipo a partir da `DatabaseConnection`; `Inject<T>` é o extractor que o faz
+por requisição, lendo a conexão do estado do router por `FromRef`. `Db` é o
+extractor da conexão crua (o `session_dependency` do Python).
+
+**Por quê:** a regra de camadas diz que a rota recebe o controller por
+injeção e nunca o constrói. Com a conexão só emprestada (`&'c C`), um
+extractor não consegue devolver o controller: ele empresta de algo que morre
+no extractor. A `DatabaseConnection` do SeaORM é um handle do pool (clone
+barato), então possuir é o caminho direto. Alternativas medidas:
+
+- Handler recebe `Db` e monta o controller: funciona, mas é a rota
+  construindo a cadeia, o que a regra proíbe.
+- `State` com o controller pronto: um controller por app, sem estado por
+  requisição (usuário, locale) quando ele chegar.
+- Trait própria por controller com `FromRequestParts`: a regra de órfão
+  impede um `impl` genérico do crate para o tipo do consumidor; o `Inject<T>`
+  é o embrulho que contorna isso com um `impl` só.
+
+**Consequências:** `BaseRepository::connection()` devolve `&C` preso a
+`&self`, não mais `&'c C`. Não há sessão por requisição para fechar: cada
+consulta pega uma conexão do pool e devolve. Nada é commitado
+automaticamente, como no Python; escrita atômica usa
+`BaseRepository::transaction`.
 
 ## D17 — Guardas HTTP: token CSRF como parte da resposta; `run_server` entrega o peer e para no `SIGTERM` (2026-12-05)
 

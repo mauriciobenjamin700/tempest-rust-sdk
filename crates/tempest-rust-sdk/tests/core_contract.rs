@@ -549,6 +549,7 @@ mod access_log {
                 .as_str()
                 .map_or(defaults.request_id_header, ToOwned::to_owned),
             redact_capability_urls: options["redact_capability_urls"].as_bool().unwrap_or(true),
+            include_layer_timings: options["include_layer_timings"].as_bool().unwrap_or(false),
         }
     }
 

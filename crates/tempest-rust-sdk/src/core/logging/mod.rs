@@ -9,6 +9,7 @@
 
 mod files;
 mod setup;
+mod timed;
 
 use std::fmt::{self, Debug};
 use std::io::Write;
@@ -25,6 +26,7 @@ pub use setup::{
     LoggingConfigError, LoggingOptions, configure_logging, configure_root_once,
     reinitialize_logging,
 };
+pub use timed::{LOG_ROTATE_WHEN_CHOICES, validate_rotate_when};
 
 use super::context::get_request_id;
 use super::redaction::RedactionPolicy;
@@ -300,6 +302,15 @@ pub(crate) fn record_from_event(event: &Event<'_>) -> LogRecord {
     }
 }
 
+/// Suffix of a `tracing` field that carries a JSON document.
+///
+/// `tracing` fields are scalars, while Python's `extra=` takes any object.
+/// A string field named `<key>_json` holding valid JSON is written as the
+/// nested value under `<key>`: `layers_json = r#"{"service_ms": 1.5}"#`
+/// renders as `"layers": {"service_ms": 1.5}`. Invalid JSON is kept as the
+/// string, under the full field name.
+pub const JSON_FIELD_SUFFIX: &str = "_json";
+
 struct FieldCollector {
     message: String,
     fields: Map<String, Value>,
@@ -312,6 +323,11 @@ impl FieldCollector {
                 Value::String(text) => text,
                 other => python::str_value(&other),
             };
+        } else if let Some(key) = field.name().strip_suffix(JSON_FIELD_SUFFIX)
+            && let Value::String(document) = &value
+            && let Ok(parsed) = serde_json::from_str::<Value>(document)
+        {
+            self.fields.insert(key.to_owned(), parsed);
         } else {
             self.fields.insert(field.name().to_owned(), value);
         }
