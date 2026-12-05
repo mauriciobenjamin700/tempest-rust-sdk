@@ -3,7 +3,9 @@
 > Shared **axum + SeaORM** building blocks: a Rust port of the conventions in
 > [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 
-**Status: building 0.1, not published yet.** Done so far: `exceptions` (the
+**Status: building 0.1, not published yet.** Done so far: `core` (JSON
+logging on `tracing` with the Python line byte for byte, per-level files and
+size rotation, secret redaction, the request id in context), `exceptions` (the
 error envelope, ready-made exceptions, `#[derive(AppException)]` and the
 PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
 pagination, search, response fields, Pydantic-shaped validation errors) and
@@ -13,10 +15,17 @@ pagination, search, writes and transactions) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the
 first part of `api` (error envelopes for every failure, localized
 `detail`, `ValidJson`/`ValidQuery` with FastAPI's 422, `RequestIdMiddleware`,
-`make_health_router` and `run_server`) behind the `api` feature, the
+`AccessLogMiddleware`, `get_client_ip_from_scope`, `make_health_router` and
+`run_server`) behind the `api` feature, the `core` layer (JSON logging,
+redaction, request id), the
 error contract in the OpenAPI document (`Raises<(...)>`, `error_responses`,
 `/docs` and `/redoc` as FastAPI serves them) behind the `openapi` feature,
 `make_test_database` and `ModelFactory` behind the `testing` feature,
+bcrypt hashing, the password policy and `PyJWT`-compatible JWTs behind
+the `auth` feature,
+`#[derive(Settings)]` with the server, database, CORS, log and environment
+fragments (production guard, deprecated aliases) behind the `settings`
+feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

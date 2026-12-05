@@ -1,0 +1,3332 @@
+{
+  "pydantic_settings_version": "2.15.0",
+  "python_dotenv_version": "1.2.3",
+  "dotenv": [
+    {
+      "text": "A=1\nB=2",
+      "env": {},
+      "expected": {
+        "A": "1",
+        "B": "2"
+      }
+    },
+    {
+      "text": "export A=1\nexport  B=2\nexport=3\nexportC=4",
+      "env": {},
+      "expected": {
+        "A": "1",
+        "B": "2",
+        "export": "3",
+        "exportC": "4"
+      }
+    },
+    {
+      "text": "A = 1 \nB= 2",
+      "env": {},
+      "expected": {
+        "A": "1",
+        "B": "2"
+      }
+    },
+    {
+      "text": "A=\"x y\"\nB='x y'",
+      "env": {},
+      "expected": {
+        "A": "x y",
+        "B": "x y"
+      }
+    },
+    {
+      "text": "A=\"a\\nb\"\nB='a\\nb'\nC=a\\nb",
+      "env": {},
+      "expected": {
+        "A": "a\nb",
+        "B": "a\\nb",
+        "C": "a\\nb"
+      }
+    },
+    {
+      "text": "A=\"a\\\\b\"\nB=\"q\\\"q\"\nC='q\\'q'\nD=\"t\\tx\\ay\\u00e9\"",
+      "env": {},
+      "expected": {
+        "A": "a\\b",
+        "B": "q\"q",
+        "C": "q'q",
+        "D": "t\tx\u0007y\\u00e9"
+      }
+    },
+    {
+      "text": "A=x # comment\nB=x#nocomment\nC=x\t#tab",
+      "env": {},
+      "expected": {
+        "A": "x",
+        "B": "x#nocomment",
+        "C": "x"
+      }
+    },
+    {
+      "text": "# comment\n  # indented\nA=\"x\" # c\nB=\"x\" junk\nC=1",
+      "env": {},
+      "expected": {
+        "A": "x",
+        "C": "1"
+      }
+    },
+    {
+      "text": "A\nB=\nC=''\nD=\"\"",
+      "env": {},
+      "expected": {
+        "A": null,
+        "B": "",
+        "C": "",
+        "D": ""
+      }
+    },
+    {
+      "text": "A=\"line1\nline2\"\nB=2",
+      "env": {},
+      "expected": {
+        "A": "line1\nline2",
+        "B": "2"
+      }
+    },
+    {
+      "text": "A=\"abc\nB=2",
+      "env": {},
+      "expected": {
+        "B": "2"
+      }
+    },
+    {
+      "text": "'Q K'=1\n=x\nB=1",
+      "env": {},
+      "expected": {
+        "Q K": "1",
+        "B": "1"
+      }
+    },
+    {
+      "text": "A=${B}\nB=2\nC=${B}",
+      "env": {},
+      "expected": {
+        "A": "",
+        "B": "2",
+        "C": "2"
+      }
+    },
+    {
+      "text": "A=${MISSING:-def}\nB=${MISSING}\nC=$B\nD=${ENVVAR}\nE='${ENVVAR}'",
+      "env": {
+        "ENVVAR": "from-env"
+      },
+      "expected": {
+        "A": "def",
+        "B": "",
+        "C": "$B",
+        "D": "from-env",
+        "E": "from-env"
+      }
+    },
+    {
+      "text": "ENVVAR=from-file\nA=${ENVVAR}",
+      "env": {
+        "ENVVAR": "from-env"
+      },
+      "expected": {
+        "ENVVAR": "from-file",
+        "A": "from-file"
+      }
+    },
+    {
+      "text": "﻿A=1",
+      "env": {},
+      "expected": {
+        "A": "1"
+      }
+    },
+    {
+      "text": "A=1\r\nB=2\r\n",
+      "env": {},
+      "expected": {
+        "A": "1",
+        "B": "2"
+      }
+    },
+    {
+      "text": "A=1\rB=2",
+      "env": {},
+      "expected": {
+        "A": "1",
+        "B": "2"
+      }
+    },
+    {
+      "text": "A=1\nB=0\nA=2",
+      "env": {},
+      "expected": {
+        "A": "2",
+        "B": "0"
+      }
+    },
+    {
+      "text": "\n\n  A=1\n\n",
+      "env": {},
+      "expected": {
+        "A": "1"
+      }
+    },
+    {
+      "text": "A=\t x \t\nB=a\\tb\nC=é",
+      "env": {},
+      "expected": {
+        "A": "x",
+        "B": "a\\tb",
+        "C": "é"
+      }
+    },
+    {
+      "text": "A=\"x\"y\nB=2",
+      "env": {},
+      "expected": {
+        "B": "2"
+      }
+    },
+    {
+      "text": "A=\"a\" \nB=1",
+      "env": {},
+      "expected": {
+        "A": "a",
+        "B": "1"
+      }
+    },
+    {
+      "text": "A=x  #  c  # d\nB='x' #c",
+      "env": {},
+      "expected": {
+        "A": "x",
+        "B": "x"
+      }
+    },
+    {
+      "text": "A=1 2 3\nB=a=b",
+      "env": {},
+      "expected": {
+        "A": "1 2 3",
+        "B": "a=b"
+      }
+    },
+    {
+      "text": "A=\"{\\\"k\\\": [1, 2]}\"\nB='[\"x\", \"y\"]'",
+      "env": {},
+      "expected": {
+        "A": "{\"k\": [1, 2]}",
+        "B": "[\"x\", \"y\"]"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": "ENV=development\nSERVER_PORT=9000\nFOO=bar\nEMPTY=",
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 9000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "SERVER_PORT": "1"
+      },
+      "dotenv": "ENV=development\nSERVER_PORT=2",
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 1,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "test"
+      },
+      "dotenv": "SERVER_PORT=abc\nDATABASE_URL=postgresql://real",
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "test"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": "ENV=test\nSERVER_PORT=abc",
+      "init": {},
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "abc"
+        }
+      ],
+      "str": "1 validation error for FullSettings\nSERVER_PORT\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": "SERVER_PORT=abc",
+      "init": {
+        "ENV": "test"
+      },
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "test"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": " test "
+      },
+      "dotenv": "SERVER_PORT=abc",
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Input should be 'development', 'test' or 'production'",
+          "input": " test ",
+          "ctx": {
+            "expected": "'development', 'test' or 'production'"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Input should be 'development', 'test' or 'production' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": "SERVER_PORT=abc",
+      "init": {
+        "ENV": "test"
+      },
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "test"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": "FOO=bar\nSERVER_HOST=0.0.0.0\nZED=1",
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Field required",
+          "input": {
+            "SERVER_HOST": "0.0.0.0",
+            "FOO": "bar",
+            "ZED": "1"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "SERVER_DEBUG": "1"
+      },
+      "dotenv": "FOO=bar\nSERVER_HOST=0.0.0.0",
+      "init": {
+        "LOG_DIR": "x",
+        "UNKNOWN": 1
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Field required",
+          "input": {
+            "SERVER_HOST": "0.0.0.0",
+            "FOO": "bar",
+            "SERVER_DEBUG": "1",
+            "UNKNOWN": 1,
+            "LOG_DIR": "x"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production"
+      },
+      "dotenv": "SERVER_DEBUG=true\nFOO=bar",
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)",
+          "input": {
+            "SERVER_DEBUG": "true",
+            "FOO": "bar",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"CORS_ORIGINS\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": "CORS_ORIGINS=a,b",
+      "init": {},
+      "settings_error": "error parsing value for field \"CORS_ORIGINS\" from source \"DotEnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "a,b",
+        "SERVER_PORT": "x"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"CORS_ORIGINS\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\" a \", \"b\"]",
+        "CORS_ALLOW_METHODS": "\"GET\""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "CORS_ALLOW_METHODS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "GET"
+        }
+      ],
+      "str": "1 validation error for FullSettings\nCORS_ALLOW_METHODS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\" a \", 1, null]",
+        "CORS_EXPOSE_HEADERS": "{}"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "CORS_ORIGINS",
+            1
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        },
+        {
+          "type": "string_type",
+          "loc": [
+            "CORS_ORIGINS",
+            2
+          ],
+          "msg": "Input should be a valid string",
+          "input": null
+        },
+        {
+          "type": "list_type",
+          "loc": [
+            "CORS_EXPOSE_HEADERS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": {}
+        }
+      ],
+      "str": "3 validation errors for FullSettings\nCORS_ORIGINS.1\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nCORS_ORIGINS.2\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nCORS_EXPOSE_HEADERS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[]",
+        "CORS_ALLOW_HEADERS": " [\"X\"] "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "X"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\" a \", \"\\u00e9\"]",
+        "SERVER_HOST": " h "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "a",
+          "é"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "h",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_DEBUG": "TRUE",
+        "SERVER_RELOAD": " yes ",
+        "LOG_JSON": "2",
+        "LOG_REDACT": "off"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "LOG_JSON"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": "2"
+        },
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "SERVER_RELOAD"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": " yes "
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nLOG_JSON\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing\nSERVER_RELOAD\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "DATABASE_SQLITE_BUSY_TIMEOUT": "inf",
+        "DATABASE_ECHO": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "DATABASE_ECHO"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": ""
+        }
+      ],
+      "str": "1 validation error for FullSettings\nDATABASE_ECHO\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "DATABASE_SQLITE_BUSY_TIMEOUT": "-1"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "DATABASE_SQLITE_BUSY_TIMEOUT"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0.0
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nDATABASE_SQLITE_BUSY_TIMEOUT\n  Input should be greater than or equal to 0 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "DATABASE_SQLITE_BUSY_TIMEOUT": " 1e3 "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 1000.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PORT": "0",
+        "DATABASE_POOL_SIZE": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "DATABASE_POOL_SIZE"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nDATABASE_POOL_SIZE\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nSERVER_PORT\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PORT": "65536",
+        "DATABASE_MAX_OVERFLOW": "-1"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "DATABASE_MAX_OVERFLOW"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0
+          }
+        },
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be less than or equal to 65535",
+          "input": "65536",
+          "ctx": {
+            "le": 65535
+          }
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nDATABASE_MAX_OVERFLOW\n  Input should be greater than or equal to 0 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nSERVER_PORT\n  Input should be less than or equal to 65535 [type=less_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PORT": "8_000",
+        "CORS_MAX_AGE": "60.0"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 60,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PORT": "1e3",
+        "LOG_MAX_BYTES": "-1"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "LOG_MAX_BYTES"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0
+          }
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "1e3"
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nLOG_MAX_BYTES\n  Input should be greater than or equal to 0 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nSERVER_PORT\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PORT": "",
+        "LOG_ROTATE_INTERVAL": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "LOG_ROTATE_INTERVAL"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": ""
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nLOG_ROTATE_INTERVAL\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nSERVER_PORT\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": " production "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Input should be 'development', 'test' or 'production'",
+          "input": " production ",
+          "ctx": {
+            "expected": "'development', 'test' or 'production'"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Input should be 'development', 'test' or 'production' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "Production"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Input should be 'development', 'test' or 'production'",
+          "input": "Production",
+          "ctx": {
+            "expected": "'development', 'test' or 'production'"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Input should be 'development', 'test' or 'production' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "staging",
+        "SERVER_PUBLIC_SCHEME": "ftp"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "SERVER_PUBLIC_SCHEME"
+          ],
+          "msg": "Input should be 'http', 'https' or ''",
+          "input": "ftp",
+          "ctx": {
+            "expected": "'http', 'https' or ''"
+          }
+        },
+        {
+          "type": "literal_error",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Input should be 'development', 'test' or 'production'",
+          "input": "staging",
+          "ctx": {
+            "expected": "'development', 'test' or 'production'"
+          }
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nSERVER_PUBLIC_SCHEME\n  Input should be 'http', 'https' or '' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nENV\n  Input should be 'development', 'test' or 'production' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_PUBLIC_SCHEME": " https "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "SERVER_PUBLIC_SCHEME"
+          ],
+          "msg": "Input should be 'http', 'https' or ''",
+          "input": " https ",
+          "ctx": {
+            "expected": "'http', 'https' or ''"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nSERVER_PUBLIC_SCHEME\n  Input should be 'http', 'https' or '' [type=literal_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "TRUSTED_IP_HEADER": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "TRUSTED_IP_HEADER": "  "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "TRUSTED_IP_HEADER": " CF-Connecting-IP "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": "cf-connecting-ip",
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "TRUSTED_IP_HEADER": "Forwarded"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "TRUSTED_IP_HEADER"
+          ],
+          "msg": "Value error, TRUSTED_IP_HEADER='forwarded' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip).",
+          "input": "Forwarded",
+          "ctx": {
+            "error": "TRUSTED_IP_HEADER='forwarded' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip)."
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nTRUSTED_IP_HEADER\n  Value error, TRUSTED_IP_HEADER='forwarded' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "TRUSTED_IP_HEADER": " X-Forwarded-For "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "TRUSTED_IP_HEADER"
+          ],
+          "msg": "Value error, TRUSTED_IP_HEADER='x-forwarded-for' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip).",
+          "input": " X-Forwarded-For ",
+          "ctx": {
+            "error": "TRUSTED_IP_HEADER='x-forwarded-for' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip)."
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nTRUSTED_IP_HEADER\n  Value error, TRUSTED_IP_HEADER='x-forwarded-for' is refused: proxies append to this header instead of overwriting it, so its content is whatever the client sent. Configure the edge to overwrite a single-hop header (e.g. nginx `proxy_set_header X-Real-IP $remote_addr`) and name that one, or use the CDN's verified header (cf-connecting-ip, true-client-ip). [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "PT"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "pt-BR",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": " pt_br "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "pt-BR",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "pt-PT"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "API_DOCS_LOCALE"
+          ],
+          "msg": "Value error, unsupported API docs locale 'pt-PT'; supported: en-US, pt-BR",
+          "input": "pt-PT",
+          "ctx": {
+            "error": "unsupported API docs locale 'pt-PT'; supported: en-US, pt-BR"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nAPI_DOCS_LOCALE\n  Value error, unsupported API docs locale 'pt-PT'; supported: en-US, pt-BR [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "en_gb"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "API_DOCS_LOCALE"
+          ],
+          "msg": "Value error, unsupported API docs locale 'en_gb'; supported: en-US, pt-BR",
+          "input": "en_gb",
+          "ctx": {
+            "error": "unsupported API docs locale 'en_gb'; supported: en-US, pt-BR"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nAPI_DOCS_LOCALE\n  Value error, unsupported API docs locale 'en_gb'; supported: en-US, pt-BR [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "xx"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "API_DOCS_LOCALE"
+          ],
+          "msg": "Value error, invalid API docs locale 'xx'; supported: en-US, pt-BR",
+          "input": "xx",
+          "ctx": {
+            "error": "invalid API docs locale 'xx'; supported: en-US, pt-BR"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nAPI_DOCS_LOCALE\n  Value error, invalid API docs locale 'xx'; supported: en-US, pt-BR [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": ""
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "API_DOCS_LOCALE"
+          ],
+          "msg": "Value error, invalid API docs locale ''; supported: en-US, pt-BR",
+          "input": "",
+          "ctx": {
+            "error": "invalid API docs locale ''; supported: en-US, pt-BR"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nAPI_DOCS_LOCALE\n  Value error, invalid API docs locale ''; supported: en-US, pt-BR [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "es-MX"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "API_DOCS_LOCALE"
+          ],
+          "msg": "Value error, unsupported API docs locale 'es-MX'; supported: en-US, pt-BR",
+          "input": "es-MX",
+          "ctx": {
+            "error": "unsupported API docs locale 'es-MX'; supported: en-US, pt-BR"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nAPI_DOCS_LOCALE\n  Value error, unsupported API docs locale 'es-MX'; supported: en-US, pt-BR [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "API_DOCS_LOCALE": "EN"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "LOG_ROTATE_WHEN": "w0",
+        "LOG_LEVEL": " debug "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "debug",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "w0",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "LOG_ROTATE_WHEN": "W7"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "LOG_ROTATE_WHEN"
+          ],
+          "msg": "Value error, invalid log rotation when='W7'; expected one of D, H, M, MIDNIGHT, S, W0, W1, W2, W3, W4, W5, W6 (case-insensitive, W0 is Monday)",
+          "input": "W7",
+          "ctx": {
+            "error": "invalid log rotation when='W7'; expected one of D, H, M, MIDNIGHT, S, W0, W1, W2, W3, W4, W5, W6 (case-insensitive, W0 is Monday)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nLOG_ROTATE_WHEN\n  Value error, invalid log rotation when='W7'; expected one of D, H, M, MIDNIGHT, S, W0, W1, W2, W3, W4, W5, W6 (case-insensitive, W0 is Monday) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "LOG_ROTATE_WHEN": "  "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "LOG_ROTATE_WHEN": " Midnight "
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "Midnight",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "env": "development",
+        "server_port": "1"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": "env=development",
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "ENV"
+          ],
+          "msg": "Field required",
+          "input": {
+            "env": "development"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\nENV\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": "SERVER_PORT\nLOG_DIR",
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)",
+          "input": {
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": "postgresql+asyncpg://db/app",
+        "CORS_ORIGINS": "[\"https://a.com\"]"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "https://a.com"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql+asyncpg://db/app",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "production"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": " SQLite:///x "
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)",
+          "input": {
+            "DATABASE_URL": " SQLite:///x ",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "CORS_ORIGINS": "[\"*\", \"null\"]",
+        "CORS_ALLOW_CREDENTIALS": "true",
+        "CORS_ORIGIN_REGEX": "https://.*",
+        "SERVER_DEBUG": "1",
+        "SERVER_RELOAD": "yes"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature",
+          "input": {
+            "CORS_ORIGINS": [
+              "*",
+              "null"
+            ],
+            "CORS_ORIGIN_REGEX": "https://.*",
+            "CORS_ALLOW_CREDENTIALS": "true",
+            "SERVER_RELOAD": "yes",
+            "SERVER_DEBUG": "1",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": "postgresql://db",
+        "CORS_ORIGINS": "[\"https://a.com\", \"null\"]",
+        "CORS_ALLOW_CREDENTIALS": "true",
+        "CORS_ORIGIN_REGEX": "https://.*\\.example\\.com"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)",
+          "input": {
+            "CORS_ORIGINS": [
+              "https://a.com",
+              "null"
+            ],
+            "CORS_ORIGIN_REGEX": "https://.*\\.example\\.com",
+            "CORS_ALLOW_CREDENTIALS": "true",
+            "DATABASE_URL": "postgresql://db",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": "postgresql://db",
+        "CORS_ORIGINS": "[\"https://a.com\"]",
+        "CORS_ALLOW_CREDENTIALS": "true",
+        "CORS_ORIGIN_REGEX": "("
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "https://a.com"
+        ],
+        "CORS_ORIGIN_REGEX": "(",
+        "CORS_ALLOW_CREDENTIALS": true,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "production"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": "postgresql://db",
+        "CORS_ORIGINS": "[\"https://a.com\"]",
+        "CORS_ALLOW_CREDENTIALS": "true",
+        "CORS_ORIGIN_REGEX": "http.*"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+          "input": {
+            "CORS_ORIGINS": [
+              "https://a.com"
+            ],
+            "CORS_ORIGIN_REGEX": "http.*",
+            "CORS_ALLOW_CREDENTIALS": "true",
+            "DATABASE_URL": "postgresql://db",
+            "ENV": "production"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)"
+          }
+        }
+      ],
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "production",
+        "DATABASE_URL": "postgresql://db",
+        "CORS_ORIGINS": "[\"https://a.com\", \"null\"]",
+        "CORS_ORIGIN_REGEX": ".*"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "https://a.com",
+          "null"
+        ],
+        "CORS_ORIGIN_REGEX": ".*",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "production"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": null,
+      "init": {
+        "ENV": "development",
+        "SERVER_PORT": 9000,
+        "CORS_ORIGINS": [
+          "a"
+        ],
+        "SERVER_DEBUG": true
+      },
+      "ok": {
+        "LOG_LEVEL": "INFO",
+        "LOG_JSON": true,
+        "LOG_DIR": "logs",
+        "LOG_MAX_BYTES": 10000000,
+        "LOG_BACKUP_COUNT": 5,
+        "LOG_ROTATE_WHEN": "",
+        "LOG_ROTATE_INTERVAL": 1,
+        "LOG_REDACT": false,
+        "CORS_ORIGINS": [
+          "a"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 9000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": true,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US",
+        "ENV": "development"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {},
+      "dotenv": null,
+      "init": {
+        "ENV": "development",
+        "SERVER_PORT": "x",
+        "CORS_ORIGINS": "a"
+      },
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "CORS_ORIGINS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "a"
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ],
+      "str": "2 validation errors for FullSettings\nCORS_ORIGINS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nSERVER_PORT\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://old",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Environment variable 'DB_URL' is deprecated; migrate to 'DATABASE_URL'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://same",
+        "DATABASE_URL": "postgresql://same"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://same",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old",
+        "DATABASE_URL": "postgresql://new"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Conflicting environment variables: DATABASE_URL and DB_URL. Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DATABASE_URL": "postgresql://new"
+      },
+      "dotenv": "DB_URL=postgresql://old",
+      "init": {},
+      "settings_error": "Conflicting environment variables: DATABASE_URL and DB_URL. Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://a",
+        "SQL_URL": "postgresql://b"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Conflicting environment variables: DB_URL and SQL_URL (both map to DATABASE_URL). Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://a",
+        "SQL_URL": "postgresql://a"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://a",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Environment variable 'DB_URL' is deprecated; migrate to 'DATABASE_URL'.",
+        "Environment variable 'SQL_URL' is deprecated; migrate to 'DATABASE_URL'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {},
+      "dotenv": "DB_URL=postgresql://from-file",
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://from-file",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Environment variable 'DB_URL' is deprecated; migrate to 'DATABASE_URL'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {},
+      "dotenv": "DB_URL=postgresql://from-file",
+      "init": {
+        "DATABASE_URL": "postgresql://init"
+      },
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://init",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old",
+        "ENV_ALIASES_STRICT": "1"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Deprecated environment variables are disallowed (ENV_ALIASES_STRICT is enabled):\n  - DB_URL -> DATABASE_URL\nMigrate each variable to its canonical name and remove the deprecated one.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old",
+        "ENV_ALIASES_STRICT": " Yes "
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Deprecated environment variables are disallowed (ENV_ALIASES_STRICT is enabled):\n  - DB_URL -> DATABASE_URL\nMigrate each variable to its canonical name and remove the deprecated one.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old",
+        "ENV_ALIASES_STRICT": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "postgresql://old",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Environment variable 'DB_URL' is deprecated; migrate to 'DATABASE_URL'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "postgresql://old"
+      },
+      "dotenv": "ENV_ALIASES_STRICT=on",
+      "init": {},
+      "settings_error": "Deprecated environment variables are disallowed (ENV_ALIASES_STRICT is enabled):\n  - DB_URL -> DATABASE_URL\nMigrate each variable to its canonical name and remove the deprecated one.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "ORIGINS": "[\"https://a\"]"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "https://a"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 8000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Environment variable 'ORIGINS' is deprecated; migrate to 'CORS_ORIGINS'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "ORIGINS": "bad"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"CORS_ORIGINS\" from source \"DeprecatedEnvAliasesSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "LEGACY_HOSTPORT": "host:9000"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 9000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": [
+        "Deprecated environment variable(s) 'LEGACY_HOSTPORT' converted to 'SERVER_PORT'; migrate to 'SERVER_PORT'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "LEGACY_HOSTPORT": "host:9000",
+        "SERVER_PORT": "9000"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "CORS_ORIGINS": [
+          "*"
+        ],
+        "CORS_ORIGIN_REGEX": "",
+        "CORS_ALLOW_CREDENTIALS": false,
+        "CORS_ALLOW_METHODS": [
+          "*"
+        ],
+        "CORS_ALLOW_HEADERS": [
+          "*"
+        ],
+        "CORS_EXPOSE_HEADERS": [
+          "X-Request-ID"
+        ],
+        "CORS_MAX_AGE": 600,
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "SERVER_HOST": "127.0.0.1",
+        "SERVER_PORT": 9000,
+        "SERVER_RELOAD": false,
+        "SERVER_DEBUG": false,
+        "TRUSTED_IP_HEADER": null,
+        "SERVER_PUBLIC_SCHEME": "",
+        "API_DOCS_LOCALE": "en-US"
+      },
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "LEGACY_HOSTPORT": "host:9000",
+        "SERVER_PORT": "8000"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Conflicting environment variables: SERVER_PORT and LEGACY_HOSTPORT. Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "LEGACY_HOSTPORT": "host:abc"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "SERVER_PORT"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "abc"
+        }
+      ],
+      "str": "1 validation error for AliasSettings\nSERVER_PORT\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "warnings": [
+        "Deprecated environment variable(s) 'LEGACY_HOSTPORT' converted to 'SERVER_PORT'; migrate to 'SERVER_PORT'."
+      ]
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "LEGACY_HOSTPORT": "host:9000",
+        "DB_URL": "x",
+        "ORIGINS": "[]",
+        "ENV_ALIASES_STRICT": "true"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Deprecated environment variables are disallowed (ENV_ALIASES_STRICT is enabled):\n  - DB_URL -> DATABASE_URL\n  - LEGACY_HOSTPORT -> SERVER_PORT\n  - ORIGINS -> CORS_ORIGINS\nMigrate each variable to its canonical name and remove the deprecated one.",
+      "warnings": []
+    },
+    {
+      "settings": "AliasSettings",
+      "env": {
+        "DB_URL": "a",
+        "SQL_URL": "b",
+        "DATABASE_URL": "c"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "Conflicting environment variables: DATABASE_URL and DB_URL; DATABASE_URL and SQL_URL; DB_URL and SQL_URL (both map to DATABASE_URL). Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "APP_NAME"
+          ],
+          "msg": "Field required",
+          "input": {
+            "ENV": "development"
+          }
+        }
+      ],
+      "str": "1 validation error for AppSettings\nAPP_NAME\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": " shop ",
+        "FEATURES": "{\"a\": 1}",
+        "TAGS": "[\"x\"]"
+      },
+      "dotenv": null,
+      "init": {},
+      "ok": {
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "API_KEY": "",
+        "FEATURES": {
+          "a": 1
+        },
+        "TAGS": [
+          "x"
+        ],
+        "WORKERS": 1
+      },
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "FEATURES": "nope"
+      },
+      "dotenv": null,
+      "init": {},
+      "settings_error": "error parsing value for field \"FEATURES\" from source \"EnvSettingsSource\"",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "TAGS": "a,b"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "TAGS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "a,b"
+        }
+      ],
+      "str": "1 validation error for AppSettings\nTAGS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "TAGS": "",
+        "WORKERS": "0"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "TAGS"
+          ],
+          "msg": "Input should be a valid list",
+          "input": ""
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "WORKERS"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ],
+      "str": "2 validation errors for AppSettings\nTAGS\n  Input should be a valid list [type=list_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nWORKERS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "FEATURES": "[1]",
+        "WORKERS": "65"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "dict_type",
+          "loc": [
+            "FEATURES"
+          ],
+          "msg": "Input should be a valid dictionary",
+          "input": [
+            1
+          ]
+        },
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "WORKERS"
+          ],
+          "msg": "Input should be less than or equal to 64",
+          "input": "65",
+          "ctx": {
+            "le": 64
+          }
+        }
+      ],
+      "str": "2 validation errors for AppSettings\nFEATURES\n  Input should be a valid dictionary [type=dict_type]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nWORKERS\n  Input should be less than or equal to 64 [type=less_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "FEATURES": "{\"b\": {\"y\": 2}, \"c\": 3}"
+      },
+      "dotenv": "FEATURES={\"a\": 1, \"b\": {\"x\": 1}}",
+      "init": {},
+      "ok": {
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db",
+        "DATABASE_ECHO": false,
+        "DATABASE_POOL_SIZE": 10,
+        "DATABASE_MAX_OVERFLOW": 20,
+        "DATABASE_POOL_RECYCLE": 3600,
+        "DATABASE_SQLITE_WAL": true,
+        "DATABASE_SQLITE_BUSY_TIMEOUT": 30.0,
+        "DATABASE_SQLITE_FOREIGN_KEYS": true,
+        "ENV": "development",
+        "APP_NAME": "shop",
+        "API_KEY": "",
+        "FEATURES": {
+          "a": 1,
+          "b": {
+            "x": 1,
+            "y": 2
+          },
+          "c": 3
+        },
+        "TAGS": null,
+        "WORKERS": 1
+      },
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "production",
+        "APP_NAME": "shop",
+        "DATABASE_URL": "postgresql://db"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- API_KEY: empty",
+          "input": {
+            "DATABASE_URL": "postgresql://db",
+            "ENV": "production",
+            "APP_NAME": "shop"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- API_KEY: empty"
+          }
+        }
+      ],
+      "str": "1 validation error for AppSettings\n  Value error, ENV=production refuses development values:\n- API_KEY: empty [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "production",
+        "APP_NAME": "shop",
+        "API_KEY": "k"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, ENV=production refuses development values:\n- DATABASE_URL: points at SQLite (the development default)",
+          "input": {
+            "ENV": "production",
+            "APP_NAME": "shop",
+            "API_KEY": "k"
+          },
+          "ctx": {
+            "error": "ENV=production refuses development values:\n- DATABASE_URL: points at SQLite (the development default)"
+          }
+        }
+      ],
+      "str": "1 validation error for AppSettings\n  Value error, ENV=production refuses development values:\n- DATABASE_URL: points at SQLite (the development default) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "warnings": []
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "production"
+      },
+      "dotenv": null,
+      "init": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "APP_NAME"
+          ],
+          "msg": "Field required",
+          "input": {
+            "ENV": "production"
+          }
+        }
+      ],
+      "str": "1 validation error for AppSettings\nAPP_NAME\n  Field required [type=missing]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "warnings": []
+    }
+  ],
+  "violations": [
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development"
+      },
+      "expected": [
+        "CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "SERVER_DEBUG": "1",
+        "SERVER_RELOAD": "1",
+        "CORS_ALLOW_CREDENTIALS": "1"
+      },
+      "expected": [
+        "CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)",
+        "CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)",
+        "DATABASE_URL: points at SQLite (the development default)",
+        "SERVER_DEBUG: debug mode is on (verbose errors leak internals)",
+        "SERVER_RELOAD: uvicorn auto-reload is a development feature"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a.com\", \"null\"]",
+        "CORS_ALLOW_CREDENTIALS": "1"
+      },
+      "expected": [
+        "CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "DATABASE_URL": "postgresql://db",
+        "CORS_ORIGINS": "[\"https://a\"]"
+      },
+      "expected": []
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a\"]",
+        "CORS_ALLOW_CREDENTIALS": "1",
+        "CORS_ORIGIN_REGEX": "https?://.*"
+      },
+      "expected": [
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a\"]",
+        "CORS_ALLOW_CREDENTIALS": "1",
+        "CORS_ORIGIN_REGEX": "https://tempest"
+      },
+      "expected": [
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a\"]",
+        "CORS_ALLOW_CREDENTIALS": "1",
+        "CORS_ORIGIN_REGEX": "[a-z]+://.+"
+      },
+      "expected": [
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a\"]",
+        "CORS_ALLOW_CREDENTIALS": "1",
+        "CORS_ORIGIN_REGEX": "[z-a]"
+      },
+      "expected": [
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "FullSettings",
+      "env": {
+        "ENV": "development",
+        "CORS_ORIGINS": "[\"https://a\"]",
+        "CORS_ALLOW_CREDENTIALS": "1",
+        "CORS_ORIGIN_REGEX": "https://\\w+-cors-probe\\.invalid"
+      },
+      "expected": [
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    },
+    {
+      "settings": "AppSettings",
+      "env": {
+        "ENV": "development",
+        "APP_NAME": "x"
+      },
+      "expected": [
+        "API_KEY: empty",
+        "DATABASE_URL: points at SQLite (the development default)"
+      ]
+    }
+  ]
+}

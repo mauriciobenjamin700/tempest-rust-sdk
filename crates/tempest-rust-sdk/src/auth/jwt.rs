@@ -214,6 +214,16 @@ fn python_int(value: &Value) -> Option<f64> {
     }
 }
 
+/// The instant as Python's `datetime.timestamp()`: seconds with the
+/// microseconds as fraction.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "Unix microseconds stay below 2^53 until the year 2255"
+)]
+fn unix_seconds(now: DateTime<Utc>) -> f64 {
+    now.timestamp_micros() as f64 / 1_000_000.0
+}
+
 /// `crit` and `kid` as `PyJWT` checks them: `kid` a string, `crit` a
 /// non-empty list naming only `b64`, which must be present.
 fn headers_valid(header: &Map<String, Value>) -> bool {
@@ -318,7 +328,7 @@ impl JwtUtils {
         now: DateTime<Utc>,
     ) -> Result<Map<String, Value>, TokenError> {
         let claims: Map<String, Value> = self.verified_claims(token).ok_or(TokenError::Invalid)?;
-        let now: f64 = now.timestamp_micros() as f64 / 1_000_000.0;
+        let now: f64 = unix_seconds(now);
         for name in ["iat", "nbf"] {
             if let Some(value) = claims.get(name) {
                 let instant: f64 = python_int(value).ok_or(TokenError::Invalid)?;
@@ -333,10 +343,10 @@ impl JwtUtils {
                 return Err(TokenError::Expired);
             }
         }
-        if let Some(issuer) = &self.options.issuer {
-            if claims.get("iss").and_then(Value::as_str) != Some(issuer.as_str()) {
-                return Err(TokenError::Invalid);
-            }
+        if let Some(issuer) = &self.options.issuer
+            && claims.get("iss").and_then(Value::as_str) != Some(issuer.as_str())
+        {
+            return Err(TokenError::Invalid);
         }
         if claims.get("aud").is_some_and(crate::python::is_truthy) {
             return Err(TokenError::Invalid);

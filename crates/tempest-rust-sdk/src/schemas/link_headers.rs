@@ -54,12 +54,23 @@ fn hex_value(digit: u8) -> Option<u8> {
 /// Python's `urllib.parse.unquote_plus`: `+` is a space, a valid `%XX` is
 /// its byte, anything else stays as is, and invalid UTF-8 is replaced.
 pub(crate) fn unquote_plus(value: &str) -> String {
+    percent_decode(value, true)
+}
+
+/// Python's `urllib.parse.unquote`: [`unquote_plus`] without turning `+`
+/// into a space. The ASGI `path` is the raw path through it.
+#[cfg(feature = "api")]
+pub(crate) fn unquote(value: &str) -> String {
+    percent_decode(value, false)
+}
+
+fn percent_decode(value: &str, plus_is_space: bool) -> String {
     let bytes: &[u8] = value.as_bytes();
     let mut decoded: Vec<u8> = Vec::with_capacity(bytes.len());
     let mut index: usize = 0;
     while index < bytes.len() {
         match bytes[index] {
-            b'+' => decoded.push(b' '),
+            b'+' if plus_is_space => decoded.push(b' '),
             b'%' if index + 2 < bytes.len() => {
                 if let (Some(high), Some(low)) =
                     (hex_value(bytes[index + 1]), hex_value(bytes[index + 2]))

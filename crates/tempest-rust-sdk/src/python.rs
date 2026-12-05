@@ -102,9 +102,57 @@ pub(crate) fn repr_value(value: &Value) -> String {
     }
 }
 
+/// Python's `json.dumps(value, ensure_ascii=False)` with the default
+/// separators: `", "` between items and `": "` after a key.
+///
+/// Strings are escaped as `serde_json` escapes them, which is the set
+/// Python's encoder escapes when `ensure_ascii` is off. Floats use
+/// [`repr_float`], Python's `float.__repr__`.
+pub(crate) fn dumps(value: &Value) -> String {
+    let mut rendered: String = String::new();
+    write_json(&mut rendered, value);
+    rendered
+}
+
+fn write_json(rendered: &mut String, value: &Value) {
+    match value {
+        Value::Null => rendered.push_str("null"),
+        Value::Bool(flag) => rendered.push_str(if *flag { "true" } else { "false" }),
+        Value::Number(number) => {
+            if number.is_f64() {
+                rendered.push_str(&repr_float(number.as_f64().unwrap_or(f64::NAN)));
+            } else {
+                rendered.push_str(&number.to_string());
+            }
+        }
+        Value::String(text) => rendered.push_str(&Value::String(text.clone()).to_string()),
+        Value::Array(items) => {
+            rendered.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(", ");
+                }
+                write_json(rendered, item);
+            }
+            rendered.push(']');
+        }
+        Value::Object(entries) => {
+            rendered.push('{');
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(", ");
+                }
+                rendered.push_str(&Value::String(key.clone()).to_string());
+                rendered.push_str(": ");
+                write_json(rendered, item);
+            }
+            rendered.push('}');
+        }
+    }
+}
+
 /// Python's `str()` of a JSON-decoded value: the text itself for a
 /// string, `repr()` for everything else.
-#[cfg(any(feature = "db", feature = "api", feature = "auth"))]
 pub(crate) fn str_value(value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
@@ -113,7 +161,6 @@ pub(crate) fn str_value(value: &Value) -> String {
 }
 
 /// Python's truthiness of a JSON-decoded value.
-#[cfg(any(feature = "db", feature = "auth"))]
 pub(crate) fn is_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -129,9 +176,7 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
 mod tests {
     use serde_json::json;
 
-    #[cfg(feature = "db")]
-    use super::{is_truthy, str_value};
-    use super::{repr_float, repr_str, repr_value, strip};
+    use super::{dumps, is_truthy, repr_float, repr_str, repr_value, str_value, strip};
 
     #[test]
     fn value_repr_matches_python() {
@@ -147,7 +192,6 @@ mod tests {
         assert_eq!(repr_float(-2.5e16), "-2.5e+16");
     }
 
-    #[cfg(feature = "db")]
     #[test]
     fn str_and_truthiness_match_python() {
         assert_eq!(str_value(&json!("a_b")), "a_b");
@@ -182,6 +226,14 @@ mod tests {
         assert_eq!(repr_str("tab\there\\"), "'tab\\there\\\\'");
         assert_eq!(repr_str("\u{1}"), "'\\x01'");
         assert_eq!(repr_str("ção"), "'ção'");
+    }
+
+    #[test]
+    fn dumps_uses_the_python_separators() {
+        assert_eq!(
+            dumps(&json!({"a": [1, 1e-05, null, true], "b": "ç\n"})),
+            r#"{"a": [1, 1e-05, null, true], "b": "ç\n"}"#
+        );
     }
 
     #[test]

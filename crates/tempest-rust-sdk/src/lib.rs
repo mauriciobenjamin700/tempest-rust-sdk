@@ -8,7 +8,10 @@
 //! `tempest_rust_sdk::controllers`, behind the `sqlite` / `postgres`
 //! features, the HTTP layer under `tempest_rust_sdk::api`, behind the
 //! `api` feature, and the OpenAPI documentation under
-//! `tempest_rust_sdk::openapi`, behind the `openapi` feature.
+//! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
+//! layer (logging, redaction, request id) is always compiled, like the
+//! Python `core` package. The settings layer lives under
+//! `tempest_rust_sdk::settings`, behind the `settings` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -18,6 +21,7 @@ pub mod api;
 pub mod auth;
 #[cfg(feature = "db")]
 pub mod controllers;
+pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
 mod encoding;
@@ -28,9 +32,12 @@ mod python;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "settings")]
+pub mod settings;
 #[cfg(feature = "testing")]
 pub mod testing;
 
+pub use crate::core::*;
 pub use exceptions::*;
 pub use schemas::*;
 
@@ -77,6 +84,12 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
 
+    #[doc = include_str!("../../../docs/core.md")]
+    struct CorePtBr;
+
+    #[doc = include_str!("../../../docs/core.en.md")]
+    struct CoreEnUs;
+
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/api.md")]
     struct ApiPtBr;
@@ -100,6 +113,21 @@ mod docs_examples {
     #[cfg(feature = "testing")]
     #[doc = include_str!("../../../docs/testing.en.md")]
     struct TestingEnUs;
+
+    #[cfg(feature = "auth")]
+    #[doc = include_str!("../../../docs/auth.md")]
+    struct AuthPtBr;
+
+    #[cfg(feature = "auth")]
+    #[doc = include_str!("../../../docs/auth.en.md")]
+    struct AuthEnUs;
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.md")]
+    struct SettingsPtBr;
+
+    #[cfg(feature = "settings")]
+    #[doc = include_str!("../../../docs/settings.en.md")]
+    struct SettingsEnUs;
 }
 
 #[cfg(test)]

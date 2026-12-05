@@ -23,6 +23,8 @@ identical. Every page proves it with a contract test against Python.
 
 ## What exists
 
+- [Core](core.md): JSON logging identical to Python's, secret redaction and
+  the request id on every line.
 - [Exceptions](exceptions.md): the error envelope, the ready-made
   exceptions, the derive for your own and the PT-BR/EN-US message catalog.
 - [Schemas](schemas.md): page, cursor and sync pagination, search, response
@@ -32,4 +34,7 @@ identical. Every page proves it with a contract test against Python.
 - [Services and controllers](services.md): `BaseService` and
   `BaseController`, with the response mapped by `From<Model>`.
 - [API](api.md): the error envelope for every failure, translated messages,
-  request id, health routes and `run_server`.
+  request id, access log, client IP, health routes and `run_server`.
+- [Settings](settings.md): `#[derive(Settings)]` reading the environment and
+  `.env` as `pydantic-settings` does, the server, database, CORS and log
+  fragments, the production guard and renamed variables.

@@ -71,14 +71,18 @@ plugins:
           site_name: tempest-rust-sdk
           nav_translations:
             Início: Home
+            "Core: logging e redação": "Core: logging and redaction"
             Exceções: Exceptions
             Schemas: Schemas
             Banco de dados: Database
             Services e controllers: Services and controllers
             Testes: Testing
+            Senhas e tokens: Passwords and tokens
+            Configuração: Settings
 
 nav:
   - Início: index.md
+  - "Core: logging e redação": core.md
   - Exceções: exceptions.md
   - Schemas: schemas.md
   - Banco de dados: db.md
@@ -86,3 +90,5 @@ nav:
   - API: api.md
   - OpenAPI: openapi.md
   - Testes: testing.md
+  - Senhas e tokens: auth.md
+  - Configuração: settings.md

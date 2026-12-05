@@ -10,8 +10,7 @@ Imported by ``scripts/python_fixtures.py``, which writes the result to
   ``NOW``, compared byte for byte.
 * ``decode``: tokens crafted around every PyJWT rule, and whether
   ``JWTUtils.decode`` returns the payload, raises ``TOKEN_EXPIRED`` or
-  ``INVALID_TOKEN``. Times are relative to the real clock, far enough from
-  the edges to stay valid for decades.
+  ``INVALID_TOKEN``. Times are fixed (2001 and 2286), far from the real clock.
 """
 
 import base64
@@ -19,7 +18,6 @@ import datetime
 import hashlib
 import hmac
 import json
-import time
 from typing import Any
 from unittest import mock
 
@@ -27,6 +25,7 @@ import jwt as pyjwt
 
 from tempest_fastapi_sdk.exceptions.jwt import ExpiredTokenException, InvalidTokenException
 from tempest_fastapi_sdk.utils import jwt as jwt_module
+from tempest_fastapi_sdk.utils import password as password_module
 from tempest_fastapi_sdk.utils.jwt import JWTUtils
 from tempest_fastapi_sdk.utils.password import PasswordPolicy, PasswordUtils, check_password_policy
 
@@ -38,6 +37,12 @@ NOW: int = 1_900_000_000
 
 FAR: int = 10 ** 10
 """An ``exp`` far in the future (2286)."""
+
+FIXED_SALT: bytes = b"$2b$04$" + b"tempestrustsdkfixturee"
+"""A fixed bcrypt salt, so the recorded hashes are stable."""
+
+PAST: int = 1_000_000_000
+"""An instant long gone (2001), so the fixture does not depend on the clock."""
 
 POLICY_CASES: list[tuple[str, dict[str, Any]]] = [
     ("short", {}),
@@ -91,7 +96,8 @@ def record_bcrypt() -> dict[str, Any]:
     """
     utils = PasswordUtils(rounds=4)
     plains: list[str] = ["correct horse", "sénha-çom-acento", "a" * 72]
-    hashes: dict[str, str] = {plain: utils.hash(plain) for plain in plains}
+    with mock.patch.object(password_module._bcrypt, "gensalt", return_value=FIXED_SALT):
+        hashes: dict[str, str] = {plain: utils.hash(plain) for plain in plains}
     candidates: list[tuple[str, str]] = [
         ("correct horse", "correct horse"),
         ("correct horse", "correct horsE"),
@@ -173,8 +179,7 @@ def decode_cases() -> list[dict[str, Any]]:
     Returns:
         list[dict[str, Any]]: Token, issuer and algorithm of each case.
     """
-    now: int = int(time.time())
-    past: int = now - 10_000
+    past: int = PAST
     valid: str = pyjwt.encode({"sub": "42", "exp": FAR}, SECRET, algorithm="HS256")
     head, body, signature = valid.split(".")
     tampered: str = f"{head}.{body}.{signature[:-2]}{'AA' if signature[-2:] != 'AA' else 'BB'}"

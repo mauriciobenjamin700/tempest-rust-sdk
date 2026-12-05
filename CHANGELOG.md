@@ -83,6 +83,52 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `TestDatabaseOptions` (SQLite em memória privado por chamada, tabelas pelo
   `SchemaBuilder` do SeaORM em ordem de FK), `ModelFactory` (`build`,
   `create`, `create_many`, padrões por índice da linha) e `seq`.
+- `auth` (feature `auth`): `PasswordUtils` (bcrypt `$2b$`, `verify` com
+  truncamento legado, `dummy_verify`), `PasswordPolicy`,
+  `check_password_policy`, `generate_password`, `JwtUtils` (HS256/384/512,
+  tokens byte a byte iguais aos do `PyJWT`, validação na ordem do `PyJWT`) e
+  as exceções `InvalidTokenException` / `ExpiredTokenException`. Contrato com
+  46 casos de decode, 6 de encode, 17 de política e 16 de bcrypt.
+
+- `core` (sempre compilado, como o `core` do Python): `configure_logging` com
+  `LoggingOptions` (stdout JSON ou texto, um arquivo por nível, `500.log` pelo
+  campo `http_500`, rotação por tamanho do `RotatingFileHandler`),
+  `configure_root_once`, `reinitialize_logging`; `JsonFormatter` (também como
+  layer do `tracing_subscriber`) com a linha do `JSONFormatter` Python byte a
+  byte; `LogRecord`, `LogLevel`, `format_timestamp`; `get_request_id` e
+  `with_request_id`; redação inteira (`RedactionPolicy`,
+  `RedactionPolicyOptions`, `RedactionFilter`, `redact_capability_url`, os
+  padrões `EMAIL_PATTERN`, `BEARER_PATTERN`, `JWT_PATTERN`,
+  `SECRET_KEY_PATTERN`, `CAPABILITY_PATH_PATTERN`, `CAPABILITY_QUERY_PATTERN`
+  e `DEFAULT_REDACT_KEYS`). Os handlers de erro marcam os 500 com `http_500`.
+- `api::AccessLogMiddleware` com `AccessLogOptions` (os kwargs do Python, sem
+  `include_layer_timings`) e `api::get_client_ip_from_scope` /
+  `parse_client_ip` sobre `ConnectInfo`. Teste de contrato
+  (`tests/core_contract.rs`) compara 238 textos redigidos, 64 chaves, 42
+  valores, 10 linhas JSON byte a byte, 4 cenários de rotação, 31 IPs e a
+  linha de log de 18 requisições com o Python.
+- Dependências novas: `tracing-subscriber` e `fancy-regex` (D9); `tracing` e
+  `tokio` (`rt`) passam a ser obrigatórias, porque o `core` não tem feature.
+  `api::get_request_id` continua exportado, agora vindo de `core`.
+- `settings` (feature `settings`): `#[derive(Settings)]` e o trait
+  `BaseAppSettings` (`load`, `load_from`, `load_with_warnings`,
+  `production_violations`, `disabled_integrations`, `model_dump`), com
+  `SettingsSources` para montar ambiente, `.env` e valores de construtor sem
+  tocar no processo. Lê como o `pydantic-settings` do `BaseAppSettings`: nome
+  do campo em maiúsculas, ambiente acima do `.env`, lista e mapa em JSON,
+  conversão lax e erros do Pydantic, `ENV=test` sem `.env`. Parser `.env`
+  próprio com a semântica do `python-dotenv` (`parse_dotenv`,
+  `dotenv_values`). Fragmentos `EnvironmentSettings` (guard de produção),
+  `ServerSettings`, `DatabaseSettings` (`database_options()` com `db`),
+  `CorsSettings` e `LogSettings`, com os validadores e as mensagens do Python;
+  `AppEnvironment`, `PublicScheme`, `DocsLocale` e `normalize_docs_locale`.
+  Variáveis renomeadas (`deprecated_env_aliases`,
+  `deprecated_env_converters`, `ENV_ALIASES_STRICT`) com conflito e aviso.
+  Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
+  violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
+  `python-dotenv` 1.2.3). Dependência nova: `regex` (D14).
+- `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
+  campo com o `value_error` do Pydantic.
 
 ### Diferente do Python
 
@@ -109,6 +155,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   código (o `utoipa` usa `BTreeMap`), o `field` do `ErrorResponseSchema` não
   tem `title`, e o `Raises` não recebe catálogo (use `error_responses`).
 - `seq` troca só `{n}`; o do Python passa pelo `str.format`.
+- `PasswordUtils::hash` acima de 72 bytes responde `422 PASSWORD_TOO_LONG`;
+  no Python é `ValueError` (tempest-fastapi-sdk#967).
+- `JwtUtils::encode` com TTL zero gera token já expirado; no Python cai no TTL
+  padrão (tempest-fastapi-sdk#968). Só algoritmos HMAC.
+- `replacement` da redação é literal; no Python passa pelo `re.sub` como
+  modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto).
+- O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e
+  `CRITICAL` só num `LogRecord` montado à mão.
+- `AccessLogMiddleware`: `error` é `"panic"` num pânico; `logger_name` muda a
+  chave `logger`, mas o target do `tracing` é sempre `tempest.access`.
+- `settings`: o `Display` do erro de validação não traz o link de
+  documentação do Pydantic; `CORS_ORIGIN_REGEX` com look-around ou
+  backreference não compila no crate `regex` e fica para o middleware; JSON
+  com `NaN`/`Infinity` é recusado; `.env` que não é UTF-8 vira
+  `SettingsError::Source` em vez de `UnicodeDecodeError`.
 
 ### Adicionado (continuação)
 

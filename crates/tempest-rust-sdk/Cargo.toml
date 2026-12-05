@@ -19,9 +19,12 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"], optional = true }
-tracing = { version = "0.1.44", default-features = false, features = ["std"], optional = true }
-tokio = { version = "1.54.1", default-features = false, features = ["net", "rt", "signal", "time"], optional = true }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "registry", "std"] }
+fancy-regex = { version = "0.21.0", default-features = false, features = ["std", "unicode", "perf"] }
+tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
 tower = { version = "0.5.3", default-features = false, optional = true }
+regex = { version = "1.13.2", optional = true }
 tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
@@ -33,13 +36,14 @@ getrandom = { version = "0.4.3", features = ["std"], optional = true }
 
 [features]
 default = []
-api = ["dep:tokio", "dep:tower", "dep:tracing", "axum/http1", "axum/json", "axum/tokio"]
-db = ["dep:sea-orm", "dep:tracing"]
+api = ["dep:tower", "tokio/net", "tokio/signal", "tokio/time", "axum/http1", "axum/json", "axum/tokio"]
+db = ["dep:sea-orm"]
 sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 openapi = ["api", "dep:utoipa"]
 testing = ["sqlite"]
 auth = ["dep:bcrypt", "dep:hmac", "dep:sha2", "dep:getrandom"]
+settings = ["dep:regex"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

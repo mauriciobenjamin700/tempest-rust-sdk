@@ -1,5 +1,6 @@
 //! Password hashing (bcrypt), the password policy and generated passwords.
 
+use std::fmt::Write;
 use std::sync::OnceLock;
 
 use serde_json::Value;
@@ -115,6 +116,9 @@ impl From<PasswordPolicyViolation> for crate::AppError {
     }
 }
 
+/// A character class and how to recognize one of its characters.
+type ClassCheck = (&'static str, fn(char) -> bool);
+
 fn details(entries: impl IntoIterator<Item = (&'static str, Value)>) -> Details {
     entries
         .into_iter()
@@ -167,7 +171,7 @@ pub fn check_password_policy(
     if !policy.require_complexity {
         return None;
     }
-    let checks: [(&str, fn(char) -> bool); 4] = [
+    let checks: [ClassCheck; 4] = [
         ("lowercase", char::is_lowercase),
         ("uppercase", char::is_uppercase),
         ("digit", char::is_numeric),
@@ -279,7 +283,10 @@ impl PasswordUtils {
         let hashed: &String = self.dummy_hash.get_or_init(|| {
             let mut seed: [u8; 16] = [0; 16];
             let _ = getrandom::fill(&mut seed);
-            let secret: String = seed.iter().map(|byte| format!("{byte:02x}")).collect();
+            let secret: String = seed.iter().fold(String::new(), |mut text, byte| {
+                let _ = write!(text, "{byte:02x}");
+                text
+            });
             self.hash(&secret).unwrap_or_default()
         });
         let _ = self.verify(plain, hashed);

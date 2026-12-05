@@ -94,7 +94,7 @@ pub(crate) fn decode_base64_lenient(text: &[u8]) -> Option<Vec<u8>> {
 pub(crate) fn decode_base64url_strict(segment: &str) -> Option<Vec<u8>> {
     let stripped: &str = segment.trim_end_matches('=');
     let padding: usize = segment.len() - stripped.len();
-    if padding > 2 || (padding > 0 && segment.len() % 4 != 0) || stripped.len() % 4 == 1 {
+    if padding > 2 || (padding > 0 && !segment.len().is_multiple_of(4)) || stripped.len() % 4 == 1 {
         return None;
     }
     if !stripped
