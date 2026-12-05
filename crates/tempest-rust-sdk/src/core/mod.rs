@@ -30,7 +30,9 @@ pub use alerting::{
     DEFAULT_ALERT_WINDOW_SECONDS,
 };
 pub(crate) use backend::monotonic_clock;
-pub use backend::{BoxError, BoxFuture, Clock, monotonic};
+#[cfg(any(feature = "api", feature = "http"))]
+pub(crate) use backend::unix_clock;
+pub use backend::{BoxError, BoxFuture, Clock, monotonic, unix_time};
 pub use context::{get_request_id, with_request_id};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,

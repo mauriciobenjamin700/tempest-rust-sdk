@@ -269,6 +269,22 @@ Rust e mostra o do Python.
 | `rediss://` | Suportado. | Recusado no `connect` (D28). |
 | `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
 | `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
+| `HTTPClient(max_attempts=0)` / `RetryPolicy(max_attempts=0)` | `AssertionError` no cliente, `ValueError` no `async_retry`. | `NonZeroU32`: não compila. |
+| `ConnectTimeout` no `HTTPClient` | Não é repetido nem conta no breaker: só `ConnectError` entra no `except`. Host que engole o SYN nunca abre o circuito. | `HttpClientError::Connect`: repetido e contado, como a conexão recusada. |
+| conexão derrubada sem resposta (`RemoteProtocolError`, `ReadError`, `WriteError`) | Não repetida, não conta no breaker. | Não repetida (o pedido pode ter chegado), mas conta no breaker como falha do host. Cenário `a_dropped_connection_is_not_retried_nor_counted`. |
+| chave do breaker | `httpx.URL(base_url + url).host`: `"health"` com base que tem porta levanta `InvalidURL`; sem porta a chave vira `api.x.comhealth`. | O host da URL já montada pelo merge do `httpx`. Cenário `relative_path_without_slash_and_a_port`. |
+| `stream` com `4xx` | Conta no breaker (o `request` não conta). | Não conta: só status de `retry_statuses` depois da última tentativa. Cenário `a_stream_client_error_trips_the_breaker`. |
+| corpo do `HTTPClient` | `json=`, `data=`, `files=`, `content=`; o `httpx` usa o primeiro. | `RequestBody`, um tipo por vez; `data=` com `files=` é `Multipart`. |
+| texto do `stream` | `charset` do `Content-Type`. | Sempre UTF-8 com substituição. |
+| classe do erro de transporte | As do `httpx`. | `Connect`, `ReadTimeout`, `Transport` (o resto do `TransportError`), `Status`, `InvalidUrl`. O contrato compara a classe, não o texto. |
+| `transport=` do `HTTPClient` | Parâmetro para injetar o transporte (teste). | Não existe: o contrato usa servidor HTTP falso em processo. |
+| host IDN no `CircuitOpenError` | `repr` do host do `httpx` (Unicode). | O host em punycode (`xn--caf-dma.test`), como o `Url` o guarda. |
+| algoritmo do `WebhookSignatureVerifier` | Qualquer nome do `hashlib`. | `WebhookAlgorithm`: SHA-1 e SHA-2. MD5, SHA-3 e BLAKE2 não fazem parse (`unsupported hashlib algorithm: ...`). |
+| assinatura de webhook não ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. | Compara bytes: `401`. O contrato pula o caso e afirma o `401`. |
+| header extra do `WebhookSender` em outra caixa | `{**extra, **own}` é `dict` sensível à caixa: `x-webhook-event: spoofed` vai **junto** e antes do verdadeiro, e o mesmo vale para `content-type` e a assinatura. | O extra com nome de header do sender, em qualquer caixa, é descartado. Cenário `extra_headers_in_another_case_are_sent_too`. |
+| header extra inválido no `WebhookSender` | O `h11` recusa no envio com `LocalProtocolError`, que é `TransportError`: a entrega é repetida `max_attempts` vezes e termina com esse erro. | Falha antes de qualquer tentativa: `attempts == 0`, `error` `InvalidHeader: ...`. |
+| egress do `WebhookSender` | Nenhum: posta em qualquer endereço, e o cliente injetado pode seguir redirect. | Guard ligado por padrão (`allow_private_networks: false`), como resolvedor de DNS do cliente próprio; redirect nunca seguido. IP literal privado: `attempts == 0`. |
+| texto do erro de transporte do `WebhookSender` | `f"{type(exc).__name__}: {exc}"` do `httpx`. | `ConnectError: ...` / `ReadTimeout: ...` / `TransportError: ...` com o texto do `reqwest`. O contrato compara a classe. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -853,4 +869,51 @@ em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
 - O crate `redis` sai re-exportado em `tempest_rust_sdk::cache::redis`, para
   o consumidor usar o `ConnectionManager` de `client()` na versão certa.
 - `DEFAULT_CONNECTION_RETRIES = 2` (D11).
+
+## D30 — Cliente HTTP sobre `reqwest`; sleep e relógio injetados; guard de egress como resolvedor de DNS (2026-12-05)
+
+**Decisão:**
+
+- Feature `http`, com o nome do extra `[http]` do Python, sobre o `reqwest`
+  0.13 (`rustls`, `stream`, sem default features). Pela regra depender ×
+  implementar (D9) o `reqwest` entra: pool de conexão, HTTP/1.1 com corpo em
+  chunks, TLS e resolução de nome são engenharia real, e o `hyper` direto
+  pediria reescrever o pool e o `connect`. O que o `httpx` faz com a
+  requisição (merge do `base_url`, `params=` que troca a query, JSON compacto,
+  form, multipart com o `mimetypes` do CPython, o `LineDecoder`) é escrito à
+  mão em `http_client/encode.rs`, porque é ali que o byte precisa bater.
+- `retry` é módulo sempre compilado, como o `utils/retry.py`. O sleep do
+  backoff é um tipo (`retry::Sleep`) injetável no `HttpClientOptions`, no
+  `AsyncRetryOptions` e no `WebhookSenderOptions`, e o relógio do breaker é
+  o `Clock` do `core`: o contrato roda os dois lados com sleep que só anota e
+  relógio falso, sem esperar backoff.
+- Contrato com servidor HTTP/1.1 falso em processo nos dois lados
+  (`scripts/python_http_fixtures.py` `FakeHttp` ↔ `tests/http/fake_http.rs`):
+  sequência de tentativas, sleeps, abertura/meia-abertura/fechamento do
+  breaker, cada requisição recebida (método, alvo, headers do SDK, corpo),
+  `Retry-After` ignorado, timeouts reais curtos. Sem rede externa.
+- `is_public_address` usa as tabelas do `ipaddress` do Python 3.13
+  **com as lacunas** (NAT64 `64:ff9b::/96`, IPv4-compatível, `fec0::/10`
+  passam como públicos), para a tabela de egress ser igual nos dois. A
+  correção é do Python e sai nos dois juntos.
+- `EgressGuard` é superfície nova: no Python a checagem
+  (`_pin_destination`) é privada e repetida em cada consumidor. Aqui ela é
+  pública e, como `reqwest::dns::Resolve`, vira o resolvedor do cliente:
+  a conexão usa o mesmo endereço validado (sem janela de DNS rebinding) e o
+  TLS continua validando o nome. IP literal, que o `reqwest` não resolve, é
+  checado antes. Com guard o cliente ignora proxy de ambiente.
+- `webhooks` na raiz do crate (`tempest_rust_sdk::webhooks`), compilado com
+  `api` ou `http`: o verificador serve aos dois lados; o extractor
+  (`VerifiedWebhook`, configuração em `Extension`, D15) pede `api`, o sender
+  pede `http`. O sender é dono do seu `reqwest::Client`, porque é nele que o
+  guard mora; o egress é ligado por padrão.
+- Fora desta fatia: `RSAWebhookSignatureVerifier` (o `rsa` tem a
+  RUSTSEC-2023-0071 sem correção, a mesma razão do JWT só HMAC), a caixa de
+  entrada (`db/webhook_inbox.py`, fase de banco) e o `transport=` do
+  `HTTPClient`.
+
+**Consequências:** dependência nova `reqwest` (opcional, já em
+`PLANNED_CRATES`); a `http` liga também `hmac` e `sha1`. O `mimetypes`
+saiu de `email/` para a raiz do crate, compartilhado pelo e-mail e pelo
+multipart. Os desvios estão na tabela da D11.
 

@@ -52,6 +52,11 @@ report, attachments) behind the `email` feature with `EmailSettings` in
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,
+the retry policy (`RetryPolicy`, `async_retry`), the
+`HttpClient` (retries, per-host circuit breaker, request id propagation,
+streaming) and the `EgressGuard` against SSRF behind the `http` feature,
+webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
+extractor with `api`, the signed `WebhookSender` with `http`),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
