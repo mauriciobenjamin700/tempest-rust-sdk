@@ -9,7 +9,7 @@
 //! Python's `requires` decorator and its introspection helpers are not
 //! ported: in Rust a guard is a function returning `Result`, composed with
 //! `?`, and the contract violations `requires` catches at import time do
-//! not compile. See D17 in `docs/internal/decisions.md`.
+//! not compile. See D20 in `docs/internal/decisions.md`.
 
 #[cfg(feature = "api")]
 mod dependencies;

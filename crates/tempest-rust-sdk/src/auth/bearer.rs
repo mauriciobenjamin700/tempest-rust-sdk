@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use axum::extract::{FromRequestParts, OptionalFromRequestParts};
 use axum::http::HeaderValue;
-use axum::http::header::{AUTHORIZATION, COOKIE};
+use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 use serde_json::{Map, Value};
 
@@ -24,7 +24,7 @@ use crate::exceptions::{
     AppError, AppException, MISSING_TOKEN_MESSAGE, MfaRequiredException, UnauthorizedException,
     missing_extension,
 };
-use crate::python::strip;
+use crate::python::{request_cookie, strip};
 use crate::schemas::input::query_pairs;
 
 /// The keyword arguments of Python's `make_bearer_token_dependency`.
@@ -123,7 +123,7 @@ impl BearerTokenAuth {
                 options
                     .cookie_name
                     .as_deref()
-                    .and_then(|name| cookie(parts, name))
+                    .and_then(|name| request_cookie(&parts.headers, name))
             })
             .or_else(|| {
                 let name: &str = options.query_param.as_deref()?;
@@ -200,66 +200,6 @@ fn bearer_credentials(parts: &Parts) -> Option<String> {
         return None;
     }
     Some(credentials.to_owned())
-}
-
-/// The cookie `name`, as Starlette's `request.cookies`: every `Cookie`
-/// header split on `;`, the last pair with the name wins, and a quoted
-/// value is unquoted as `http.cookies._unquote` does.
-fn cookie(parts: &Parts, name: &str) -> Option<String> {
-    let mut found: Option<String> = None;
-    for header in parts.headers.get_all(COOKIE) {
-        for chunk in latin1(header).split(';') {
-            let (key, value): (&str, &str) = chunk.split_once('=').unwrap_or(("", chunk));
-            let (key, value): (&str, &str) = (strip(key), strip(value));
-            if (!key.is_empty() || !value.is_empty()) && key == name {
-                found = Some(unquote_cookie(value));
-            }
-        }
-    }
-    found
-}
-
-/// Python's `http.cookies._unquote`: a value in double quotes loses them,
-/// `\ooo` (octal, first digit 0-3) becomes that character and `\c` becomes
-/// `c`.
-fn unquote_cookie(value: &str) -> String {
-    let Some(inner) = value
-        .strip_prefix('"')
-        .and_then(|rest| rest.strip_suffix('"'))
-    else {
-        return value.to_owned();
-    };
-    let characters: Vec<char> = inner.chars().collect();
-    let mut unquoted: String = String::with_capacity(inner.len());
-    let mut index: usize = 0;
-    while index < characters.len() {
-        let current: char = characters[index];
-        if current != '\\' {
-            unquoted.push(current);
-            index += 1;
-            continue;
-        }
-        let octal: Option<char> = characters
-            .get(index + 1..index + 4)
-            .filter(|digits| {
-                ('0'..='3').contains(&digits[0])
-                    && ('0'..='7').contains(&digits[1])
-                    && ('0'..='7').contains(&digits[2])
-            })
-            .and_then(|digits| u32::from_str_radix(&digits.iter().collect::<String>(), 8).ok())
-            .and_then(char::from_u32);
-        if let Some(decoded) = octal {
-            unquoted.push(decoded);
-            index += 4;
-        } else if let Some(&escaped) = characters.get(index + 1).filter(|next| **next != '\n') {
-            unquoted.push(escaped);
-            index += 2;
-        } else {
-            unquoted.push(current);
-            index += 1;
-        }
-    }
-    unquoted
 }
 
 /// The decoded claims of the request's bearer token: Python's

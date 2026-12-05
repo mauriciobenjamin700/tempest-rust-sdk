@@ -115,3 +115,15 @@ pub(crate) fn decode_base64url_strict(segment: &str) -> Option<Vec<u8>> {
     let decoded: Vec<u8> = decode_base64_lenient(&standard)?;
     (encode_base64(&decoded) == stripped).then_some(decoded)
 }
+
+/// The lowercase hex SHA-256 of `text`'s UTF-8 bytes, Python's
+/// `hashlib.sha256(text.encode("utf-8")).hexdigest()`.
+pub(crate) fn sha256_hex(text: &str) -> String {
+    use sha2::Digest;
+    let digest = sha2::Sha256::digest(text.as_bytes());
+    let mut hex: String = String::with_capacity(64);
+    for byte in digest {
+        let _ = write!(hex, "{byte:02x}");
+    }
+    hex
+}

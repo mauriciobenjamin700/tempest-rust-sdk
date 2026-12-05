@@ -319,11 +319,11 @@ locally without it, `allow_unauthenticated: true`.
 
 - There is no global registry (`default_registry`), no `@permission`
   decorator and no `PermissionMixin`: the registry is a value built at
-  startup and shared with `Arc` (D17).
+  startup and shared with `Arc` (D20).
 - `@requires` and its machinery (`Guard`, `GuardContractWarning`,
   `TempestPermissionError`, `declared_guards`) do not exist: a guard is a
   function returning `Result`, chained with `?`, and the contract errors
-  `@requires` catches at import time do not compile here (D17).
+  `@requires` catches at import time do not compile here (D20).
 - `make_flag_guard` and `make_value_guard` take a function reading the
   field, not the attribute name: a typo is a compile error.
 - `make_jwt_user_dependency` has no `session_dependency` and no

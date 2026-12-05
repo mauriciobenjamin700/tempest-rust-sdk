@@ -10,7 +10,8 @@
 //! `api` feature, and the OpenAPI documentation under
 //! `tempest_rust_sdk::openapi`, behind the `openapi` feature. The `core`
 //! layer (logging, redaction, request id) is always compiled, like the
-//! Python `core` package, and so is `tempest_rust_sdk::authz` (the
+//! Python `core` package, and so are the attempt throttle
+//! (`tempest_rust_sdk::throttle`) and `tempest_rust_sdk::authz` (the
 //! permission registry), like Python's `authz`. The settings layer lives under
 //! `tempest_rust_sdk::settings`, behind the `settings` feature.
 
@@ -38,10 +39,12 @@ pub mod services;
 pub mod settings;
 #[cfg(feature = "testing")]
 pub mod testing;
+pub mod throttle;
 
 pub use crate::core::*;
 pub use exceptions::*;
 pub use schemas::*;
+pub use throttle::*;
 
 /// The version of this crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -86,6 +89,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
 
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.md")]
+    struct TutorialPtBr;
+
+    #[cfg(all(feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/tutorial.en.md")]
+    struct TutorialEnUs;
+
     #[doc = include_str!("../../../docs/core.md")]
     struct CorePtBr;
 
@@ -99,6 +110,14 @@ mod docs_examples {
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/api.en.md")]
     struct ApiEnUs;
+
+    #[cfg(all(feature = "api", feature = "auth"))]
+    #[doc = include_str!("../../../docs/rate-limit.md")]
+    struct RateLimitPtBr;
+
+    #[cfg(all(feature = "api", feature = "auth"))]
+    #[doc = include_str!("../../../docs/rate-limit.en.md")]
+    struct RateLimitEnUs;
 
     #[cfg(feature = "openapi")]
     #[doc = include_str!("../../../docs/openapi.md")]
@@ -124,6 +143,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/auth.en.md")]
     struct AuthEnUs;
 
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.md")]
+    struct IdempotencyPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/idempotency.en.md")]
+    struct IdempotencyEnUs;
+
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/authz.md")]
     struct AuthzPtBr;
@@ -131,6 +158,7 @@ mod docs_examples {
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/authz.en.md")]
     struct AuthzEnUs;
+
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]
     struct SettingsPtBr;

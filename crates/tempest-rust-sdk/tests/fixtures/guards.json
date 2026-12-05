@@ -1,0 +1,3332 @@
+{
+  "csrf": {
+    "minted_token": "minted-token",
+    "token_lengths": {
+      "0": 0,
+      "1": 2,
+      "2": 3,
+      "3": 4,
+      "16": 22,
+      "32": 43,
+      "64": 86
+    },
+    "default_token_length": 43,
+    "middleware": [
+      {
+        "configuration": "defaults",
+        "method": "GET",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "HEAD",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": ""
+      },
+      {
+        "configuration": "defaults",
+        "method": "OPTIONS",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "X-CSRF-TOKEN",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abcd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"abc\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"a\\142c\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            " abc "
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            " csrf_token = abc ; other=1"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=old; csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "cookie",
+            "csrf_token=new"
+          ],
+          [
+            "x-csrf-token",
+            "new"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-xsrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "PATCH",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "xyz"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/api/items",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/api",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/webhooks/stripe",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/webhooks-legacy",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/%61pi/items",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=b"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 500,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "21",
+        "body": "Internal Server Error"
+      },
+      {
+        "configuration": "defaults",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=é"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 500,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "21",
+        "body": "Internal Server Error"
+      },
+      {
+        "configuration": "custom names",
+        "method": "GET",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "custom names",
+        "method": "HEAD",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": ""
+      },
+      {
+        "configuration": "custom names",
+        "method": "OPTIONS",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "X-CSRF-TOKEN",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abcd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"abc\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"a\\142c\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            " abc "
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            " csrf_token = abc ; other=1"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=old; csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "cookie",
+            "csrf_token=new"
+          ],
+          [
+            "x-csrf-token",
+            "new"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-xsrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "PATCH",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "xyz"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/api/items",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/api",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/webhooks/stripe",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/webhooks-legacy",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/%61pi/items",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=b"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom names",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=é"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "GET",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "HEAD",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": ""
+      },
+      {
+        "configuration": "excluded",
+        "method": "OPTIONS",
+        "path": "/form",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "X-CSRF-TOKEN",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abcd"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token="
+          ],
+          [
+            "x-csrf-token",
+            ""
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"abc\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=\"a\\142c\""
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            " abc "
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            " csrf_token = abc ; other=1"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=old; csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "cookie",
+            "csrf_token=new"
+          ],
+          [
+            "x-csrf-token",
+            "new"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "zzz"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-xsrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "xsrf=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "PUT",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "PATCH",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "xyz"
+          ]
+        ],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "DELETE",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=abc"
+          ],
+          [
+            "x-csrf-token",
+            "abc"
+          ]
+        ],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/api/items",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/api",
+        "headers": [],
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "77",
+        "body": "{\"detail\":\"CSRF token missing.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/webhooks/stripe",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/webhooks-legacy",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/%61pi/items",
+        "headers": [],
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "6",
+        "body": "passed"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=b"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 500,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "21",
+        "body": "Internal Server Error"
+      },
+      {
+        "configuration": "excluded",
+        "method": "POST",
+        "path": "/form",
+        "headers": [
+          [
+            "cookie",
+            "csrf_token=é"
+          ],
+          [
+            "x-csrf-token",
+            "é"
+          ]
+        ],
+        "status": 500,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "21",
+        "body": "Internal Server Error"
+      }
+    ],
+    "dependency": [
+      {
+        "configuration": "defaults",
+        "options": {},
+        "cookie": null,
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "defaults",
+        "options": {},
+        "cookie": "csrf_token=existing",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "existing"
+        }
+      },
+      {
+        "configuration": "defaults",
+        "options": {},
+        "cookie": "csrf_token=\"quo\\164ed\"",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "quoted"
+        }
+      },
+      {
+        "configuration": "defaults",
+        "options": {},
+        "cookie": "csrf_token=",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": ""
+        }
+      },
+      {
+        "configuration": "defaults",
+        "options": {},
+        "cookie": "xsrf=other",
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "dev cookie",
+        "options": {
+          "secure": false,
+          "samesite": "strict",
+          "max_age": 3600
+        },
+        "cookie": null,
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=3600; Path=/; SameSite=strict"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "dev cookie",
+        "options": {
+          "secure": false,
+          "samesite": "strict",
+          "max_age": 3600
+        },
+        "cookie": "csrf_token=existing",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "existing"
+        }
+      },
+      {
+        "configuration": "dev cookie",
+        "options": {
+          "secure": false,
+          "samesite": "strict",
+          "max_age": 3600
+        },
+        "cookie": "csrf_token=\"quo\\164ed\"",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "quoted"
+        }
+      },
+      {
+        "configuration": "dev cookie",
+        "options": {
+          "secure": false,
+          "samesite": "strict",
+          "max_age": 3600
+        },
+        "cookie": "csrf_token=",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": ""
+        }
+      },
+      {
+        "configuration": "dev cookie",
+        "options": {
+          "secure": false,
+          "samesite": "strict",
+          "max_age": 3600
+        },
+        "cookie": "xsrf=other",
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=3600; Path=/; SameSite=strict"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "cross site",
+        "options": {
+          "samesite": "none",
+          "max_age": 0
+        },
+        "cookie": null,
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=0; Path=/; SameSite=none; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "cross site",
+        "options": {
+          "samesite": "none",
+          "max_age": 0
+        },
+        "cookie": "csrf_token=existing",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "existing"
+        }
+      },
+      {
+        "configuration": "cross site",
+        "options": {
+          "samesite": "none",
+          "max_age": 0
+        },
+        "cookie": "csrf_token=\"quo\\164ed\"",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "quoted"
+        }
+      },
+      {
+        "configuration": "cross site",
+        "options": {
+          "samesite": "none",
+          "max_age": 0
+        },
+        "cookie": "csrf_token=",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": ""
+        }
+      },
+      {
+        "configuration": "cross site",
+        "options": {
+          "samesite": "none",
+          "max_age": 0
+        },
+        "cookie": "xsrf=other",
+        "status": 200,
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=0; Path=/; SameSite=none; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "custom name",
+        "options": {
+          "cookie_name": "xsrf"
+        },
+        "cookie": null,
+        "status": 200,
+        "set_cookie": [
+          "xsrf=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "custom name",
+        "options": {
+          "cookie_name": "xsrf"
+        },
+        "cookie": "csrf_token=existing",
+        "status": 200,
+        "set_cookie": [
+          "xsrf=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "custom name",
+        "options": {
+          "cookie_name": "xsrf"
+        },
+        "cookie": "csrf_token=\"quo\\164ed\"",
+        "status": 200,
+        "set_cookie": [
+          "xsrf=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "custom name",
+        "options": {
+          "cookie_name": "xsrf"
+        },
+        "cookie": "csrf_token=",
+        "status": 200,
+        "set_cookie": [
+          "xsrf=minted-token; Path=/; SameSite=lax; Secure"
+        ],
+        "body": {
+          "token": "minted-token"
+        }
+      },
+      {
+        "configuration": "custom name",
+        "options": {
+          "cookie_name": "xsrf"
+        },
+        "cookie": "xsrf=other",
+        "status": 200,
+        "set_cookie": [],
+        "body": {
+          "token": "other"
+        }
+      }
+    ]
+  },
+  "honeypot": {
+    "path_sources": [
+      "(?:^|/)\\.env(\\b|[./~])",
+      "(?:^|/)\\.git(?:/|$)",
+      "(?:^|/)\\.svn(?:/|$)",
+      "(?:^|/)\\.hg(?:/|$)",
+      "(?:^|/)\\.aws(?:/|$)",
+      "(?:^|/)\\.ssh(?:/|$)",
+      "(?:^|/)\\.htaccess\\b",
+      "(?:^|/)\\.htpasswd\\b",
+      "(?:^|/)\\.DS_Store\\b",
+      "/\\.(env|git|svn|aws|ssh|config)\\b",
+      "(?:^|/)php[-_]?info(?:\\.php)?(?:/|$)",
+      "(?:^|/)phpversion(?:\\.php)?(?:/|$)",
+      "(?:^|/)server-(?:status|info)(?:/|$)",
+      "(?:^|/)info\\.php\\b",
+      "(?:^|/)wp-(?:admin|login|content|includes)(?:[/.]|$)",
+      "(?:^|/)xmlrpc\\.php\\b",
+      "(?:^|/)wlwmanifest\\.xml\\b",
+      "(?:^|/)phpmyadmin(?:/|$)",
+      "(?:^|/)pma(?:/|$)",
+      "(?:^|/)mysql(?:-?admin)?(?:/|$)",
+      "(?:^|/)administrator(?:/|$)",
+      "(?:^|/)joomla(?:/|$)",
+      "(?:^|/)drupal(?:/|$)",
+      "(?:^|/)magento(?:/|$)",
+      "(?:^|/)prestashop(?:/|$)",
+      "(?:^|/)cgi-bin(?:/|$)",
+      "^/(?:backups?/)?[^/]+\\.(?:bak|backup|old|orig|swp|swo|save|dist|sample|sql|sql\\.gz|tar(?:\\.gz)?|zip|rar|7z)$",
+      "^/[^/]+~$",
+      "(?:^|/)config(?:\\.json|\\.yaml|\\.yml|\\.ini|\\.php|\\.bak)",
+      "^/credentials\\b",
+      "^/secrets?(?:\\.|/)",
+      "(?:^|/)enhancecp\\b",
+      "(?:^|/)psnlink\\b",
+      "(?:^|/)exapi\\b"
+    ],
+    "query_sources": [
+      "^(?:-|%2d|%ad)d(?:\\+|%20)"
+    ],
+    "matches": [
+      {
+        "target": "/.env",
+        "matches": true
+      },
+      {
+        "target": "/.env.local",
+        "matches": true
+      },
+      {
+        "target": "/.env~",
+        "matches": true
+      },
+      {
+        "target": "/.env-prod",
+        "matches": true
+      },
+      {
+        "target": "/.env_prod",
+        "matches": false
+      },
+      {
+        "target": "/.envrc",
+        "matches": false
+      },
+      {
+        "target": "/.env1",
+        "matches": false
+      },
+      {
+        "target": "/.envé",
+        "matches": false
+      },
+      {
+        "target": "/.env́",
+        "matches": true
+      },
+      {
+        "target": "/.env²",
+        "matches": false
+      },
+      {
+        "target": "/.envⅠ",
+        "matches": false
+      },
+      {
+        "target": "/.ENV",
+        "matches": true
+      },
+      {
+        "target": "/static/.env",
+        "matches": true
+      },
+      {
+        "target": "/.git",
+        "matches": true
+      },
+      {
+        "target": "/.git/config",
+        "matches": true
+      },
+      {
+        "target": "/.git\n",
+        "matches": true
+      },
+      {
+        "target": "/.github/workflows",
+        "matches": false
+      },
+      {
+        "target": "/.svn/entries",
+        "matches": true
+      },
+      {
+        "target": "/.hg/store",
+        "matches": true
+      },
+      {
+        "target": "/.aws/credentials",
+        "matches": true
+      },
+      {
+        "target": "/.ssh/id_rsa",
+        "matches": true
+      },
+      {
+        "target": "/.htaccess",
+        "matches": true
+      },
+      {
+        "target": "/.htpasswd",
+        "matches": true
+      },
+      {
+        "target": "/.DS_Store",
+        "matches": true
+      },
+      {
+        "target": "/.config/app",
+        "matches": true
+      },
+      {
+        "target": "/.configuration",
+        "matches": false
+      },
+      {
+        "target": "/wp-admin/",
+        "matches": true
+      },
+      {
+        "target": "/wp-admin",
+        "matches": true
+      },
+      {
+        "target": "/WP-ADMIN/",
+        "matches": true
+      },
+      {
+        "target": "/wp-login.php",
+        "matches": true
+      },
+      {
+        "target": "/wp-content/plugins",
+        "matches": true
+      },
+      {
+        "target": "/wp-includes/x.js",
+        "matches": true
+      },
+      {
+        "target": "/wp-adminx",
+        "matches": false
+      },
+      {
+        "target": "/xmlrpc.php",
+        "matches": true
+      },
+      {
+        "target": "/wlwmanifest.xml",
+        "matches": true
+      },
+      {
+        "target": "/blog/wlwmanifest.xml",
+        "matches": true
+      },
+      {
+        "target": "/phpmyadmin/",
+        "matches": true
+      },
+      {
+        "target": "/phpMyAdmin/index.php",
+        "matches": true
+      },
+      {
+        "target": "/pma",
+        "matches": true
+      },
+      {
+        "target": "/mysql",
+        "matches": true
+      },
+      {
+        "target": "/mysqladmin/",
+        "matches": true
+      },
+      {
+        "target": "/mysql-admin",
+        "matches": true
+      },
+      {
+        "target": "/mysqlx",
+        "matches": false
+      },
+      {
+        "target": "/administrator/",
+        "matches": true
+      },
+      {
+        "target": "/joomla",
+        "matches": true
+      },
+      {
+        "target": "/drupal/",
+        "matches": true
+      },
+      {
+        "target": "/magento",
+        "matches": true
+      },
+      {
+        "target": "/prestashop/",
+        "matches": true
+      },
+      {
+        "target": "/cgi-bin/",
+        "matches": true
+      },
+      {
+        "target": "/cgi-bin/php?-d+allow_url_include%3d1",
+        "matches": true
+      },
+      {
+        "target": "/index.php?%ADd+allow_url_include%3d1",
+        "matches": true
+      },
+      {
+        "target": "/index.php?%2dd%20x",
+        "matches": true
+      },
+      {
+        "target": "/index.php?-dx",
+        "matches": false
+      },
+      {
+        "target": "/index.php?a=1&-d+x",
+        "matches": false
+      },
+      {
+        "target": "/info.php",
+        "matches": true
+      },
+      {
+        "target": "/phpinfo",
+        "matches": true
+      },
+      {
+        "target": "/phpinfo.php",
+        "matches": true
+      },
+      {
+        "target": "/php-info",
+        "matches": true
+      },
+      {
+        "target": "/php_info.php/",
+        "matches": true
+      },
+      {
+        "target": "/_profiler/phpinfo",
+        "matches": true
+      },
+      {
+        "target": "/phpversion.php",
+        "matches": true
+      },
+      {
+        "target": "/server-status",
+        "matches": true
+      },
+      {
+        "target": "/server-info/",
+        "matches": true
+      },
+      {
+        "target": "/ſerver-status",
+        "matches": true
+      },
+      {
+        "target": "/İnfo.php",
+        "matches": true
+      },
+      {
+        "target": "/backup/db.sql",
+        "matches": true
+      },
+      {
+        "target": "/backups/site.zip",
+        "matches": true
+      },
+      {
+        "target": "/db.sql",
+        "matches": true
+      },
+      {
+        "target": "/db.sql.gz",
+        "matches": true
+      },
+      {
+        "target": "/dump.tar.gz",
+        "matches": true
+      },
+      {
+        "target": "/dump.tar",
+        "matches": true
+      },
+      {
+        "target": "/site.7z",
+        "matches": true
+      },
+      {
+        "target": "/index.php.bak",
+        "matches": true
+      },
+      {
+        "target": "/x.sql\n",
+        "matches": true
+      },
+      {
+        "target": "/app.py~",
+        "matches": true
+      },
+      {
+        "target": "/nested/app.py~",
+        "matches": false
+      },
+      {
+        "target": "/config.json",
+        "matches": true
+      },
+      {
+        "target": "/config.yaml",
+        "matches": true
+      },
+      {
+        "target": "/app/config.php",
+        "matches": true
+      },
+      {
+        "target": "/configuration",
+        "matches": false
+      },
+      {
+        "target": "/credentials",
+        "matches": true
+      },
+      {
+        "target": "/credentials.json",
+        "matches": true
+      },
+      {
+        "target": "/secrets.yml",
+        "matches": true
+      },
+      {
+        "target": "/secret/",
+        "matches": true
+      },
+      {
+        "target": "/secrets",
+        "matches": false
+      },
+      {
+        "target": "/enhancecp",
+        "matches": true
+      },
+      {
+        "target": "/psnlink",
+        "matches": true
+      },
+      {
+        "target": "/exapi",
+        "matches": true
+      },
+      {
+        "target": "/",
+        "matches": false
+      },
+      {
+        "target": "/api/users",
+        "matches": false
+      },
+      {
+        "target": "/api/users?page=2",
+        "matches": false
+      },
+      {
+        "target": "/health/liveness",
+        "matches": false
+      },
+      {
+        "target": "/.well-known/security.txt",
+        "matches": false
+      },
+      {
+        "target": "/.well-known/acme-challenge/tokenvalue",
+        "matches": false
+      },
+      {
+        "target": "/docs",
+        "matches": false
+      },
+      {
+        "target": "/openapi.json",
+        "matches": false
+      },
+      {
+        "target": "/static/app.css",
+        "matches": false
+      },
+      {
+        "target": "/api/events/2026-08-30",
+        "matches": false
+      },
+      {
+        "target": "/storage/uploads/report.zip?expires=1&signature=abc",
+        "matches": false
+      },
+      {
+        "target": "/storage/uploads/export.sql?expires=1&signature=abc",
+        "matches": false
+      },
+      {
+        "target": "/api/search?q=phpinfo",
+        "matches": false
+      },
+      {
+        "target": "/api/search?q=server-status",
+        "matches": false
+      },
+      {
+        "target": "/api/search?q=photos.zip",
+        "matches": false
+      },
+      {
+        "target": "/api/search?q=abc~",
+        "matches": false
+      },
+      {
+        "target": "/api/search?q=-d+flag",
+        "matches": false
+      },
+      {
+        "target": "/api/search?-d+flag",
+        "matches": true
+      },
+      {
+        "target": "/auth/webauthn/credentials",
+        "matches": false
+      },
+      {
+        "target": "/api/files/notes.txt~",
+        "matches": false
+      },
+      {
+        "target": "/api/env",
+        "matches": false
+      },
+      {
+        "target": "/environment",
+        "matches": false
+      },
+      {
+        "target": "/a?/.env",
+        "matches": false
+      },
+      {
+        "target": "/a?b?-d+x",
+        "matches": false
+      }
+    ],
+    "scenarios": [
+      {
+        "configuration": "defaults",
+        "options": {
+          "trusted_ip_header": "x-real-ip"
+        },
+        "requests": [
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/.env",
+            "ip": "203.0.113.1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.2",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/api/users",
+            "ip": " 0:0:0:0:0:ffff:cb00:7101 ",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/api/users",
+            "ip": "not-an-ip",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/.%65nv",
+            "ip": "203.0.113.3",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.3",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/WP-ADMIN/",
+            "ip": "203.0.113.4",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/wp-admin/",
+            "ip": "203.0.113.5",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/legacy/.git/config",
+            "ip": "203.0.113.6",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/legacyx/.git/config",
+            "ip": "203.0.113.7",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/cgi-bin/php?-d+allow_url_include%3d1",
+            "ip": "203.0.113.8",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/search?q=-d+flag",
+            "ip": "203.0.113.9",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "18",
+            "body": "served /api/search"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/xmlrpc.php",
+            "ip": "2001:0db8:0::1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/storage/uploads/report.zip?expires=1",
+            "ip": "203.0.113.10",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "34",
+            "body": "served /storage/uploads/report.zip"
+          },
+          {
+            "path": "/.well-known/security.txt",
+            "ip": "203.0.113.10",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "32",
+            "body": "served /.well-known/security.txt"
+          },
+          {
+            "path": "/api/users",
+            "ip": null,
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          }
+        ],
+        "bans": [
+          {
+            "ip": "203.0.113.1",
+            "ttl_seconds": 86400,
+            "reason": "/.env"
+          },
+          {
+            "ip": "203.0.113.3",
+            "ttl_seconds": 86400,
+            "reason": "/.env"
+          },
+          {
+            "ip": "203.0.113.4",
+            "ttl_seconds": 86400,
+            "reason": "/WP-ADMIN/"
+          },
+          {
+            "ip": "203.0.113.5",
+            "ttl_seconds": 86400,
+            "reason": "/wp-admin/"
+          },
+          {
+            "ip": "203.0.113.6",
+            "ttl_seconds": 86400,
+            "reason": "/legacy/.git/config"
+          },
+          {
+            "ip": "203.0.113.7",
+            "ttl_seconds": 86400,
+            "reason": "/legacyx/.git/config"
+          },
+          {
+            "ip": "203.0.113.8",
+            "ttl_seconds": 86400,
+            "reason": "/cgi-bin/php?-d+allow_url_include%3d1"
+          },
+          {
+            "ip": "2001:db8::1",
+            "ttl_seconds": 86400,
+            "reason": "/xmlrpc.php"
+          }
+        ]
+      },
+      {
+        "configuration": "options",
+        "options": {
+          "trusted_ip_header": "x-real-ip",
+          "ban_seconds": 600,
+          "status_code": 404,
+          "exempt_paths": [
+            "/wp-admin/"
+          ],
+          "exempt_prefixes": [
+            "/legacy"
+          ]
+        },
+        "requests": [
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/.env",
+            "ip": "203.0.113.1",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.2",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/api/users",
+            "ip": " 0:0:0:0:0:ffff:cb00:7101 ",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/api/users",
+            "ip": "not-an-ip",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/.%65nv",
+            "ip": "203.0.113.3",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.3",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/WP-ADMIN/",
+            "ip": "203.0.113.4",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/wp-admin/",
+            "ip": "203.0.113.5",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /wp-admin/"
+          },
+          {
+            "path": "/legacy/.git/config",
+            "ip": "203.0.113.6",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "26",
+            "body": "served /legacy/.git/config"
+          },
+          {
+            "path": "/legacyx/.git/config",
+            "ip": "203.0.113.7",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "27",
+            "body": "served /legacyx/.git/config"
+          },
+          {
+            "path": "/cgi-bin/php?-d+allow_url_include%3d1",
+            "ip": "203.0.113.8",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/search?q=-d+flag",
+            "ip": "203.0.113.9",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "18",
+            "body": "served /api/search"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/xmlrpc.php",
+            "ip": "2001:0db8:0::1",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 404,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/storage/uploads/report.zip?expires=1",
+            "ip": "203.0.113.10",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "34",
+            "body": "served /storage/uploads/report.zip"
+          },
+          {
+            "path": "/.well-known/security.txt",
+            "ip": "203.0.113.10",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "32",
+            "body": "served /.well-known/security.txt"
+          },
+          {
+            "path": "/api/users",
+            "ip": null,
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          }
+        ],
+        "bans": [
+          {
+            "ip": "203.0.113.1",
+            "ttl_seconds": 600,
+            "reason": "/.env"
+          },
+          {
+            "ip": "203.0.113.3",
+            "ttl_seconds": 600,
+            "reason": "/.env"
+          },
+          {
+            "ip": "203.0.113.4",
+            "ttl_seconds": 600,
+            "reason": "/WP-ADMIN/"
+          },
+          {
+            "ip": "203.0.113.8",
+            "ttl_seconds": 600,
+            "reason": "/cgi-bin/php?-d+allow_url_include%3d1"
+          },
+          {
+            "ip": "2001:db8::1",
+            "ttl_seconds": 600,
+            "reason": "/xmlrpc.php"
+          }
+        ]
+      },
+      {
+        "configuration": "peer only",
+        "options": {},
+        "requests": [
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "content_length": "17",
+            "body": "served /api/users"
+          },
+          {
+            "path": "/.env",
+            "ip": "203.0.113.1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.2",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": " 0:0:0:0:0:ffff:cb00:7101 ",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "not-an-ip",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/.%65nv",
+            "ip": "203.0.113.3",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "203.0.113.3",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/WP-ADMIN/",
+            "ip": "203.0.113.4",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/wp-admin/",
+            "ip": "203.0.113.5",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/legacy/.git/config",
+            "ip": "203.0.113.6",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/legacyx/.git/config",
+            "ip": "203.0.113.7",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/cgi-bin/php?-d+allow_url_include%3d1",
+            "ip": "203.0.113.8",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/search?q=-d+flag",
+            "ip": "203.0.113.9",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/xmlrpc.php",
+            "ip": "2001:0db8:0::1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": "2001:db8::1",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/storage/uploads/report.zip?expires=1",
+            "ip": "203.0.113.10",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/.well-known/security.txt",
+            "ip": "203.0.113.10",
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          },
+          {
+            "path": "/api/users",
+            "ip": null,
+            "status": 403,
+            "content_type": "application/json",
+            "content_length": "23",
+            "body": "{\"detail\": \"Forbidden\"}"
+          }
+        ],
+        "bans": [
+          {
+            "ip": "testclient",
+            "ttl_seconds": 86400,
+            "reason": "/.env"
+          }
+        ]
+      }
+    ],
+    "divergent": {
+      "requests": [
+        {
+          "path": "/a%3F/.env",
+          "ip": "203.0.113.20",
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "17",
+          "body": "served /a%3F/.env"
+        },
+        {
+          "path": "/foo%3F-d+x",
+          "ip": "203.0.113.21",
+          "status": 403,
+          "content_type": "application/json",
+          "content_length": "23",
+          "body": "{\"detail\": \"Forbidden\"}"
+        }
+      ],
+      "bans": [
+        {
+          "ip": "203.0.113.21",
+          "ttl_seconds": 86400,
+          "reason": "/foo?-d+x"
+        }
+      ]
+    },
+    "failing_store": [
+      {
+        "path": "/api/users",
+        "ip": "203.0.113.1",
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "17",
+        "body": "served /api/users"
+      },
+      {
+        "path": "/.env",
+        "ip": "203.0.113.1",
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "23",
+        "body": "{\"detail\": \"Forbidden\"}"
+      },
+      {
+        "path": "/api/users",
+        "ip": "203.0.113.1",
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "17",
+        "body": "served /api/users"
+      }
+    ],
+    "memory_store": [
+      {
+        "at": 1000.0,
+        "action": "ban",
+        "ip": "1.1.1.1",
+        "ttl_seconds": 10
+      },
+      {
+        "at": 1000.0,
+        "action": "is_banned",
+        "ip": "1.1.1.1",
+        "banned": true
+      },
+      {
+        "at": 1000.0,
+        "action": "is_banned",
+        "ip": "2.2.2.2",
+        "banned": false
+      },
+      {
+        "at": 1009.5,
+        "action": "is_banned",
+        "ip": "1.1.1.1",
+        "banned": true
+      },
+      {
+        "at": 1010.0,
+        "action": "is_banned",
+        "ip": "1.1.1.1",
+        "banned": false
+      },
+      {
+        "at": 1010.0,
+        "action": "ban",
+        "ip": "1.1.1.1",
+        "ttl_seconds": 0
+      },
+      {
+        "at": 1010.0,
+        "action": "is_banned",
+        "ip": "1.1.1.1",
+        "banned": false
+      },
+      {
+        "at": 1010.0,
+        "action": "ban",
+        "ip": "1.1.1.1",
+        "ttl_seconds": 5
+      },
+      {
+        "at": 1012.0,
+        "action": "ban",
+        "ip": "1.1.1.1",
+        "ttl_seconds": 1
+      },
+      {
+        "at": 1013.5,
+        "action": "is_banned",
+        "ip": "1.1.1.1",
+        "banned": false
+      }
+    ]
+  },
+  "graceful": {
+    "defaults": {
+      "drain_timeout": 30.0,
+      "retry_after": 5
+    },
+    "steps": [
+      {
+        "step": "start",
+        "in_flight": 0,
+        "is_draining": false
+      },
+      {
+        "step": "request",
+        "in_flight": 0,
+        "is_draining": false,
+        "path": "/work",
+        "response": {
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "4",
+          "body": "done",
+          "retry_after": null,
+          "connection": null
+        }
+      },
+      {
+        "step": "wait idle",
+        "in_flight": 0,
+        "is_draining": false,
+        "drained": true
+      },
+      {
+        "step": "held /slow",
+        "in_flight": 1,
+        "is_draining": false
+      },
+      {
+        "step": "begin_drain",
+        "in_flight": 1,
+        "is_draining": true
+      },
+      {
+        "step": "begin_drain again",
+        "in_flight": 1,
+        "is_draining": true
+      },
+      {
+        "step": "request",
+        "in_flight": 1,
+        "is_draining": true,
+        "path": "/work",
+        "response": {
+          "status": 503,
+          "content_type": "application/json",
+          "content_length": "37",
+          "body": "{\"detail\":\"Server is shutting down.\"}",
+          "retry_after": "7",
+          "connection": "close"
+        }
+      },
+      {
+        "step": "request",
+        "in_flight": 1,
+        "is_draining": true,
+        "path": "/health",
+        "response": {
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "4",
+          "body": "done",
+          "retry_after": null,
+          "connection": null
+        }
+      },
+      {
+        "step": "request",
+        "in_flight": 1,
+        "is_draining": true,
+        "path": "/health/deep",
+        "response": {
+          "status": 503,
+          "content_type": "application/json",
+          "content_length": "37",
+          "body": "{\"detail\":\"Server is shutting down.\"}",
+          "retry_after": "7",
+          "connection": "close"
+        }
+      },
+      {
+        "step": "request",
+        "in_flight": 1,
+        "is_draining": true,
+        "path": "/api/sse/stream",
+        "response": {
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "4",
+          "body": "done",
+          "retry_after": null,
+          "connection": null
+        }
+      },
+      {
+        "step": "request",
+        "in_flight": 1,
+        "is_draining": true,
+        "path": "/missing",
+        "response": {
+          "status": 503,
+          "content_type": "application/json",
+          "content_length": "37",
+          "body": "{\"detail\":\"Server is shutting down.\"}",
+          "retry_after": "7",
+          "connection": "close"
+        }
+      },
+      {
+        "step": "wait with /slow held",
+        "in_flight": 1,
+        "is_draining": true,
+        "drained": false
+      },
+      {
+        "step": "released /slow",
+        "in_flight": 0,
+        "is_draining": true,
+        "path": "/slow",
+        "response": {
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "9",
+          "body": "slow done",
+          "retry_after": null,
+          "connection": null
+        }
+      },
+      {
+        "step": "wait after release",
+        "in_flight": 0,
+        "is_draining": true,
+        "drained": true
+      }
+    ]
+  }
+}

@@ -316,11 +316,11 @@ segredo, `allow_unauthenticated: true`.
 
 - Não existe registry global (`default_registry`), nem o decorador
   `@permission`, nem o `PermissionMixin`: o registry é um valor montado no
-  startup e compartilhado com `Arc` (D17).
+  startup e compartilhado com `Arc` (D20).
 - O `@requires` e o seu aparato (`Guard`, `GuardContractWarning`,
   `TempestPermissionError`, `declared_guards`) não existem: guard é função que
   devolve `Result`, encadeada com `?`, e os erros de contrato que o `@requires`
-  pega na importação aqui não compilam (D17).
+  pega na importação aqui não compilam (D20).
 - `make_flag_guard` e `make_value_guard` recebem uma função que lê o campo, não
   o nome do atributo: erro de digitação é erro de compilação.
 - `make_jwt_user_dependency` não tem `session_dependency` nem

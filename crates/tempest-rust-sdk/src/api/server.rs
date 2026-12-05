@@ -1,6 +1,9 @@
 //! Serve an app.
 
+use std::future::Future;
 use std::io;
+use std::net::SocketAddr;
+use std::task::Poll;
 
 use axum::Router;
 use tokio::net::TcpListener;
@@ -40,10 +43,14 @@ impl ServerOptions {
     }
 }
 
-/// Bind [`ServerOptions::address`] and serve `app` until Ctrl+C.
+/// Bind [`ServerOptions::address`] and serve `app` until Ctrl+C or
+/// `SIGTERM`.
 ///
-/// On Ctrl+C the server stops accepting connections and finishes the
-/// requests already running before it returns.
+/// On either signal the server stops accepting connections and finishes the
+/// requests already running before it returns, as uvicorn does. The peer
+/// address reaches the app as [`ConnectInfo<SocketAddr>`](axum::extract::ConnectInfo),
+/// which [`get_client_ip_from_scope`](super::get_client_ip_from_scope) falls
+/// back to, like the ASGI `client`.
 ///
 /// # Errors
 ///
@@ -51,11 +58,43 @@ impl ServerOptions {
 pub async fn run_server(app: Router, options: &ServerOptions) -> io::Result<()> {
     let listener: TcpListener = TcpListener::bind(options.address()).await?;
     tracing::info!("Serving on http://{}", listener.local_addr()?);
-    axum::serve(listener, app)
-        .with_graceful_shutdown(async {
-            if tokio::signal::ctrl_c().await.is_err() {
-                std::future::pending::<()>().await;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+}
+
+/// Resolves on Ctrl+C or, on Unix, `SIGTERM`. A signal that cannot be
+/// registered never fires.
+async fn shutdown_signal() {
+    let interrupt = async {
+        if tokio::signal::ctrl_c().await.is_err() {
+            std::future::pending::<()>().await;
+        }
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut stream) => {
+                stream.recv().await;
             }
-        })
-        .await
+            Err(_) => std::future::pending::<()>().await,
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+    let mut interrupt = std::pin::pin!(interrupt);
+    let mut terminate = std::pin::pin!(terminate);
+    std::future::poll_fn(|context| {
+        if interrupt.as_mut().poll(context).is_ready()
+            || terminate.as_mut().poll(context).is_ready()
+        {
+            Poll::Ready(())
+        } else {
+            Poll::Pending
+        }
+    })
+    .await;
 }

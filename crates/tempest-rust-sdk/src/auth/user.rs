@@ -3,7 +3,7 @@
 //! [`JwtUserAuth`] (the bearer configuration plus a user loader) travels as
 //! a request extension, as in D15; [`JwtUser`] and `Option<JwtUser<U>>`
 //! read it. The loader is the single seam where a service maps the subject
-//! claim to its user, so the crate never names a user model (D17).
+//! claim to its user, so the crate never names a user model (D20).
 
 use std::fmt;
 use std::future::Future;
