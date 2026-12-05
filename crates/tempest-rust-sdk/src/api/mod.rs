@@ -26,9 +26,9 @@ mod extract;
 mod graceful;
 mod handlers;
 mod health;
+mod honeypot;
 #[cfg(feature = "db")]
 mod inject;
-mod honeypot;
 mod locale;
 mod request_id;
 mod server;
@@ -59,13 +59,13 @@ pub use handlers::{
 pub use health::{
     HealthCheck, HealthConfigError, HealthRouterOptions, health_check, make_health_router,
 };
-#[cfg(feature = "db")]
-pub use inject::{Db, FromConnection, Inject};
 pub use honeypot::{
     BanStore, BanStoreError, DEFAULT_BAN_SECONDS, DEFAULT_HONEYPOT_PATTERNS,
     DEFAULT_HONEYPOT_QUERY_PATTERNS, HoneypotBanMiddleware, HoneypotBanService,
     InvalidHoneypotPattern, MemoryBanStore,
 };
+#[cfg(feature = "db")]
+pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
