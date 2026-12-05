@@ -428,7 +428,6 @@ conexões e termina as requisições em andamento.
 
 - `on_server_error`, `envelope_builder`, `redact_exception` e
   `include_traceback`.
-- `include_layer_timings` do `AccessLogMiddleware` (vem com `core/timing`).
 
 ## Recapitulando
 

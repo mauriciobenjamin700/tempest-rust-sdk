@@ -1,5 +1,5 @@
-//! Cross-cutting primitives: the request id in context, JSON logging and
-//! redaction.
+//! Cross-cutting primitives: the request id in context, JSON logging,
+//! redaction and per-layer timing.
 //!
 //! Always compiled, as the Python `core` package is always installed.
 //!
@@ -17,12 +17,13 @@
 mod context;
 mod logging;
 mod redaction;
+pub(crate) mod timing;
 
 pub use context::{get_request_id, with_request_id};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
-    JsonFormatter, JsonFormatterLayer, LogLevel, LogRecord, LoggingConfigError, LoggingOptions,
-    RedactionFilter, configure_logging, configure_root_once, format_timestamp,
+    JSON_FIELD_SUFFIX, JsonFormatter, JsonFormatterLayer, LogLevel, LogRecord, LoggingConfigError,
+    LoggingOptions, RedactionFilter, configure_logging, configure_root_once, format_timestamp,
     reinitialize_logging,
 };
 pub use redaction::{
@@ -30,6 +31,11 @@ pub use redaction::{
     DEFAULT_REDACT_KEYS, DEFAULT_REDACT_PATTERNS, EMAIL_PATTERN, JWT_PATTERN, REDACTED,
     RedactCapabilityUrlOptions, RedactionPolicy, RedactionPolicyOptions, SECRET_KEY_PATTERN,
     redact_capability_url,
+};
+
+pub use timing::{
+    DEFAULT_TIMING_LOGGER, Timed, TimingConfigError, get_layer_timings, record_layer_timing,
+    with_layer_timings,
 };
 
 pub use fancy_regex;

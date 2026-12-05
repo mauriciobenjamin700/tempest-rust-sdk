@@ -140,6 +140,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `python-dotenv` 1.2.3).
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
+- `core::Timed`, `with_layer_timings`, `record_layer_timing` e
+  `get_layer_timings`: o `core.timing` do Python, e `include_layer_timings`
+  no `AccessLogMiddleware` (chave `layers`). Contrato com 7 chamadas e as
+  linhas do access log gravadas do Python com relógio fixo. Campo
+  `<chave>_json` do `tracing` sai aninhado no JSON (`JSON_FIELD_SUFFIX`).
 - `api::Db`, `api::Inject<T>` e `api::FromConnection` (D16): a conexão e o
   controller por requisição, o `session_dependency` e o `Depends` do Python.
   `BaseRepository::owned` / `owned_with_options` guardam a conexão própria.
@@ -189,6 +194,8 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
+- `Timed` substitui `@timed` e `instrument_layer` (sem decorator de classe
+  em Rust) e ainda não abre span do OpenTelemetry.
 - `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
   de erro; no Python o `ClientDisconnect` sai como exceção não tratada
   (tempest-fastapi-sdk#973).
