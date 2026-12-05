@@ -83,6 +83,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `TestDatabaseOptions` (SQLite em memória privado por chamada, tabelas pelo
   `SchemaBuilder` do SeaORM em ordem de FK), `ModelFactory` (`build`,
   `create`, `create_many`, padrões por índice da linha) e `seq`.
+- `auth` (feature `auth`): `PasswordUtils` (bcrypt `$2b$`, `verify` com
+  truncamento legado, `dummy_verify`), `PasswordPolicy`,
+  `check_password_policy`, `generate_password`, `JwtUtils` (HS256/384/512,
+  tokens byte a byte iguais aos do `PyJWT`, validação na ordem do `PyJWT`) e
+  as exceções `InvalidTokenException` / `ExpiredTokenException`. Contrato com
+  46 casos de decode, 6 de encode, 17 de política e 16 de bcrypt.
 
 - `core` (sempre compilado, como o `core` do Python): `configure_logging` com
   `LoggingOptions` (stdout JSON ou texto, um arquivo por nível, `500.log` pelo
@@ -149,6 +155,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   código (o `utoipa` usa `BTreeMap`), o `field` do `ErrorResponseSchema` não
   tem `title`, e o `Raises` não recebe catálogo (use `error_responses`).
 - `seq` troca só `{n}`; o do Python passa pelo `str.format`.
+- `PasswordUtils::hash` acima de 72 bytes responde `422 PASSWORD_TOO_LONG`;
+  no Python é `ValueError` (tempest-fastapi-sdk#967).
+- `JwtUtils::encode` com TTL zero gera token já expirado; no Python cai no TTL
+  padrão (tempest-fastapi-sdk#968). Só algoritmos HMAC.
 - `replacement` da redação é literal; no Python passa pelo `re.sub` como
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto).
 - O nível `WARN` do `tracing` sai como `"WARNING"`; `TRACE` existe e

@@ -195,6 +195,10 @@ Rust e mostra o do Python.
 | catálogo no `@raises` | `raises(..., catalog=, locale=)`. | `Raises<...>` é um tipo e não leva valor: exemplo traduzido sai de `error_responses` com `ErrorResponsesOptions`. |
 | `/docs` | Swagger UI do FastAPI. | O mesmo HTML, byte a byte (`docs_router`). Sem `utoipa-scalar`: ele era só um template de HTML, e a paridade pede o Swagger. |
 | `seq` | `template.format(n=...)`: `{{` vira `{`, outro campo levanta `KeyError`. | Troca só `{n}`; o resto do texto fica como está. |
+| `PasswordUtils.hash` acima de 72 bytes | `ValueError`, 500 se o chamador não checou ([tempest-fastapi-sdk#967](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/967)). | `Err(PASSWORD_TOO_LONG)`, que vira 422. |
+| `JWTUtils.encode(ttl=timedelta(0))` | `ttl or default`: zero vira o TTL padrão ([tempest-fastapi-sdk#968](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/968)). | `Some(TimeDelta::zero())` gera `exp == iat`, já expirado. |
+| algoritmos de JWT | Qualquer um do `PyJWT`. | Só HMAC (`HS256/384/512`), sobre `hmac` + `sha2`. O `jsonwebtoken` com `rust_crypto` traz o `rsa` (RUSTSEC-2023-0071, sem correção); RSA/ECDSA ficam para quando houver necessidade. |
+| classes de caractere da política | `str.islower/isupper/isdigit/isalnum`. | `char::is_lowercase/is_uppercase/is_numeric/is_alphanumeric`: `½` é dígito no Rust e não no Python. |
 | `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor`. | Literal (`NoExpand`). |
 | níveis de log | `CRITICAL`; não existe `TRACE`. | `WARN` do `tracing` sai `"WARNING"`; `TRACE` sai `"TRACE"`; `LogLevel::Critical` só num `LogRecord` montado à mão. |
 | `set_request_id` / `clear_request_id` | `ContextVar` com token. | `with_request_id(id, futuro)`: task-local do tokio só existe em escopo, e `tokio::spawn` não herda. |

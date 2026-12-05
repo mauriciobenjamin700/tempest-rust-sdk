@@ -17,11 +17,14 @@ extern crate self as tempest_rust_sdk;
 
 #[cfg(feature = "api")]
 pub mod api;
+#[cfg(feature = "auth")]
+pub mod auth;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
+mod encoding;
 pub mod exceptions;
 #[cfg(feature = "openapi")]
 pub mod openapi;
@@ -110,6 +113,14 @@ mod docs_examples {
     #[cfg(feature = "testing")]
     #[doc = include_str!("../../../docs/testing.en.md")]
     struct TestingEnUs;
+
+    #[cfg(feature = "auth")]
+    #[doc = include_str!("../../../docs/auth.md")]
+    struct AuthPtBr;
+
+    #[cfg(feature = "auth")]
+    #[doc = include_str!("../../../docs/auth.en.md")]
+    struct AuthEnUs;
     #[cfg(feature = "settings")]
     #[doc = include_str!("../../../docs/settings.md")]
     struct SettingsPtBr;
