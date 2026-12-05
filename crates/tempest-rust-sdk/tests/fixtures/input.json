@@ -1,0 +1,3021 @@
+{
+  "cases": [
+    {
+      "schema": "scalars",
+      "input": {
+        "s": "x"
+      },
+      "ok": {
+        "s": "x",
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": " x "
+      },
+      "ok": {
+        "s": "x",
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": ""
+      },
+      "ok": {
+        "s": "",
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": 1
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "s"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": 1.5
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "s"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1.5
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": true
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "s"
+          ],
+          "msg": "Input should be a valid string",
+          "input": true
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": []
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "s"
+          ],
+          "msg": "Input should be a valid string",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "s": {}
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "s"
+          ],
+          "msg": "Input should be a valid string",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": 1
+      },
+      "ok": {
+        "s": null,
+        "i": 1,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": -1
+      },
+      "ok": {
+        "s": null,
+        "i": -1,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": 3.0
+      },
+      "ok": {
+        "s": null,
+        "i": 3,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": 3.5
+      },
+      "errors": [
+        {
+          "type": "int_from_float",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, got a number with a fractional part",
+          "input": 3.5
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "12"
+      },
+      "ok": {
+        "s": null,
+        "i": 12,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": " 12 "
+      },
+      "ok": {
+        "s": null,
+        "i": 12,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "1_000"
+      },
+      "ok": {
+        "s": null,
+        "i": 1000,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "3.0"
+      },
+      "ok": {
+        "s": null,
+        "i": 3,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "3.00"
+      },
+      "ok": {
+        "s": null,
+        "i": 3,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "3.5"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "3.5"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "1e3"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "1e3"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "abc"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "abc"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": ""
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": true
+      },
+      "ok": {
+        "s": null,
+        "i": 1,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": false
+      },
+      "ok": {
+        "s": null,
+        "i": 0,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": []
+      },
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": {}
+      },
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "+5"
+      },
+      "ok": {
+        "s": null,
+        "i": 5,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "-0"
+      },
+      "ok": {
+        "s": null,
+        "i": 0,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "0x10"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "0x10"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "1."
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "1."
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "  "
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "  "
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "_1"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "_1"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "1__0"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "1__0"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "1_"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "1_"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "00012"
+      },
+      "ok": {
+        "s": null,
+        "i": 12,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "i": "٣"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "i"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "٣"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": 1
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 1.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": 1.5
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 1.5,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "1.5"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 1.5,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": " 2 "
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 2.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "abc"
+      },
+      "errors": [
+        {
+          "type": "float_parsing",
+          "loc": [
+            "f"
+          ],
+          "msg": "Input should be a valid number, unable to parse string as a number",
+          "input": "abc"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "1e3"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 1000.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "1_0"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 10.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": ".5"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 0.5,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "5."
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 5.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": "0x1p3"
+      },
+      "errors": [
+        {
+          "type": "float_parsing",
+          "loc": [
+            "f"
+          ],
+          "msg": "Input should be a valid number, unable to parse string as a number",
+          "input": "0x1p3"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": true
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": 1.0,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": []
+      },
+      "errors": [
+        {
+          "type": "float_type",
+          "loc": [
+            "f"
+          ],
+          "msg": "Input should be a valid number",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": ""
+      },
+      "errors": [
+        {
+          "type": "float_parsing",
+          "loc": [
+            "f"
+          ],
+          "msg": "Input should be a valid number, unable to parse string as a number",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "f": " -1.5e-3 "
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": -0.0015,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": true
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": false
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 0
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 1
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 2
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": 2
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "true"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "False"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "yes"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "no"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "on"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "off"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "1"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "0"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "t"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "f"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "y"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "n"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": " true "
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": " true "
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "maybe"
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": "maybe"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 1.0
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 0.0
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": false,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": 0.5
+      },
+      "errors": [
+        {
+          "type": "bool_type",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean",
+          "input": 0.5
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": []
+      },
+      "errors": [
+        {
+          "type": "bool_type",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": ""
+      },
+      "errors": [
+        {
+          "type": "bool_parsing",
+          "loc": [
+            "b"
+          ],
+          "msg": "Input should be a valid boolean, unable to interpret input",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "TRUE"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "b": "Yes"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": true,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-567812345678"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": "12345678-1234-5678-1234-567812345678",
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678123456781234567812345678"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": "12345678-1234-5678-1234-567812345678",
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "{12345678-1234-5678-1234-567812345678}"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": "12345678-1234-5678-1234-567812345678",
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "urn:uuid:12345678-1234-5678-1234-567812345678"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": "12345678-1234-5678-1234-567812345678",
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "bad"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+          "input": "bad",
+          "ctx": {
+            "error": "invalid length: expected length 32 for simple format, found 3"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": 1
+      },
+      "errors": [
+        {
+          "type": "uuid_type",
+          "loc": [
+            "u"
+          ],
+          "msg": "UUID input should be a string, bytes or UUID object",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": " 12345678-1234-5678-1234-567812345678 "
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found ` ` at 1",
+          "input": " 12345678-1234-5678-1234-567812345678 ",
+          "ctx": {
+            "error": "invalid character: found ` ` at 1"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-56781234567Z"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `Z` at 36",
+          "input": "12345678-1234-5678-1234-56781234567Z",
+          "ctx": {
+            "error": "invalid character: found `Z` at 36"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-567812345678"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": "12345678-1234-5678-1234-567812345678",
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": ""
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 0",
+          "input": "",
+          "ctx": {
+            "error": "invalid length: expected length 32 for simple format, found 0"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `x` at 1",
+          "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "ctx": {
+            "error": "invalid character: found `x` at 1"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-5678123456"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group length in group 4: expected 12, found 10",
+          "input": "12345678-1234-5678-1234-5678123456",
+          "ctx": {
+            "error": "invalid group length in group 4: expected 12, found 10"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-5678123456780"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group length in group 4: expected 12, found 13",
+          "input": "12345678-1234-5678-1234-5678123456780",
+          "ctx": {
+            "error": "invalid group length in group 4: expected 12, found 13"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-5678-12345678"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group count: expected 5, found 6",
+          "input": "12345678-1234-5678-1234-5678-12345678",
+          "ctx": {
+            "error": "invalid group count: expected 5, found 6"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "1234567-81234-5678-1234-567812345678"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group length in group 0: expected 8, found 7",
+          "input": "1234567-81234-5678-1234-567812345678",
+          "ctx": {
+            "error": "invalid group length in group 0: expected 8, found 7"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "{12345678-1234-5678-1234-56781234567g}"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `g` at 36",
+          "input": "{12345678-1234-5678-1234-56781234567g}",
+          "ctx": {
+            "error": "invalid character: found `g` at 36"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "urn:uuid:12345678-1234-5678-1234-56781234567g"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `g` at 36",
+          "input": "urn:uuid:12345678-1234-5678-1234-56781234567g",
+          "ctx": {
+            "error": "invalid character: found `g` at 36"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "{12345678-1234-5678-1234-567812345678"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `{` at 1",
+          "input": "{12345678-1234-5678-1234-567812345678",
+          "ctx": {
+            "error": "invalid character: found `{` at 1"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "é2345678-1234-5678-1234-567812345678"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `é` at 1",
+          "input": "é2345678-1234-5678-1234-567812345678",
+          "ctx": {
+            "error": "invalid character: found `é` at 1"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678_1234_5678_1234_567812345678"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `_` at 9",
+          "input": "12345678_1234_5678_1234_567812345678",
+          "ctx": {
+            "error": "invalid character: found `_` at 9"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "urn:uuid:bad"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group count: expected 5, found 1",
+          "input": "urn:uuid:bad",
+          "ctx": {
+            "error": "invalid group count: expected 5, found 1"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "12345678-1234-5678-1234-56781234567é"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `é` at 36",
+          "input": "12345678-1234-5678-1234-56781234567é",
+          "ctx": {
+            "error": "invalid character: found `é` at 36"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "u": "0000000000000000000000000000000-"
+      },
+      "errors": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "u"
+          ],
+          "msg": "Input should be a valid UUID, invalid group count: expected 5, found 2",
+          "input": "0000000000000000000000000000000-",
+          "ctx": {
+            "error": "invalid group count: expected 5, found 2"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T12:00:00Z"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T12:00:00Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T12:00:00"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T12:00:00Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01 12:00:00+03:00"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T09:00:00Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T00:00:00Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T12:00"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T12:00:00Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-13-01T00:00:00"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, month value is outside expected range of 1-12",
+          "input": "2024-13-01T00:00:00",
+          "ctx": {
+            "error": "month value is outside expected range of 1-12"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-02-30"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, day value is outside expected range",
+          "input": "2024-02-30",
+          "ctx": {
+            "error": "day value is outside expected range"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "bad"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, input is too short",
+          "input": "bad",
+          "ctx": {
+            "error": "input is too short"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": ""
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, input is too short",
+          "input": "",
+          "ctx": {
+            "error": "input is too short"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": 1700000000
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2023-11-14T22:13:20Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": 1700000000.5
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2023-11-14T22:13:20.500000Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "1700000000"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2023-11-14T22:13:20Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": 1700000000000
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2023-11-14T22:13:20Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": true
+      },
+      "errors": [
+        {
+          "type": "datetime_type",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime",
+          "input": true
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T12:00:00.1234567Z"
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": "2024-01-01T12:00:00.123456Z",
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": " 2024-01-01T12:00:00Z "
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, invalid character in year",
+          "input": " 2024-01-01T12:00:00Z ",
+          "ctx": {
+            "error": "invalid character in year"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T25:00:00"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+          "input": "2024-01-01T25:00:00",
+          "ctx": {
+            "error": "unexpected extra characters at the end of the input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01X12:00:00"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+          "input": "2024-01-01X12:00:00",
+          "ctx": {
+            "error": "unexpected extra characters at the end of the input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "d": "2024-01-01T12:00:00+25:00"
+      },
+      "errors": [
+        {
+          "type": "datetime_from_date_parsing",
+          "loc": [
+            "d"
+          ],
+          "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+          "input": "2024-01-01T12:00:00+25:00",
+          "ctx": {
+            "error": "unexpected extra characters at the end of the input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          1,
+          2
+        ]
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": [
+          1,
+          2
+        ],
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          1,
+          "x"
+        ]
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "l",
+            1
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": "1"
+      },
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "l"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "1"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": 1
+      },
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "l"
+          ],
+          "msg": "Input should be a valid list",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": {}
+      },
+      "errors": [
+        {
+          "type": "list_type",
+          "loc": [
+            "l"
+          ],
+          "msg": "Input should be a valid list",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          null
+        ]
+      },
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [
+            "l",
+            0
+          ],
+          "msg": "Input should be a valid integer",
+          "input": null
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          "2",
+          3.0
+        ]
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": [
+          2,
+          3
+        ],
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          [
+            1
+          ]
+        ]
+      },
+      "errors": [
+        {
+          "type": "int_type",
+          "loc": [
+            "l",
+            0
+          ],
+          "msg": "Input should be a valid integer",
+          "input": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "l": [
+          1,
+          "x",
+          "y"
+        ]
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "l",
+            1
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        },
+        {
+          "type": "int_parsing",
+          "loc": [
+            "l",
+            2
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "y"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": {
+          "n": 1
+        }
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": {
+          "n": 1
+        },
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": {
+          "n": "x"
+        }
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "m",
+            "n"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": {}
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "m",
+            "n"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": []
+      },
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "m"
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": "x"
+      },
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "m"
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": "x"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": 1
+      },
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "m"
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "m": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "o": {}
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": {}
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "o": {
+          "a": 1
+        }
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "o": []
+      },
+      "errors": [
+        {
+          "type": "dict_type",
+          "loc": [
+            "o"
+          ],
+          "msg": "Input should be a valid dictionary",
+          "input": []
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "o": "x"
+      },
+      "errors": [
+        {
+          "type": "dict_type",
+          "loc": [
+            "o"
+          ],
+          "msg": "Input should be a valid dictionary",
+          "input": "x"
+        }
+      ]
+    },
+    {
+      "schema": "scalars",
+      "input": {
+        "o": null
+      },
+      "ok": {
+        "s": null,
+        "i": null,
+        "f": null,
+        "b": null,
+        "u": null,
+        "d": null,
+        "l": null,
+        "m": null,
+        "o": null
+      }
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": "Pen",
+        "price": 3,
+        "tags": [
+          "a"
+        ]
+      },
+      "ok": {
+        "name": "Pen",
+        "price": 3,
+        "ratio": 0.5,
+        "tags": [
+          "a"
+        ],
+        "code": null,
+        "count": 3
+      }
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": " Pen ",
+        "price": "3",
+        "tags": [
+          "a",
+          "b"
+        ],
+        "ratio": "0.25",
+        "code": "XY"
+      },
+      "ok": {
+        "name": "Pen",
+        "price": 3,
+        "ratio": 0.25,
+        "tags": [
+          "a",
+          "b"
+        ],
+        "code": "XY",
+        "count": 3
+      }
+    },
+    {
+      "schema": "constrained",
+      "input": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "name"
+          ],
+          "msg": "Field required",
+          "input": {}
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "price"
+          ],
+          "msg": "Field required",
+          "input": {}
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "tags"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": " ",
+        "price": -1,
+        "tags": [],
+        "ratio": 0,
+        "code": "X"
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "name"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": " ",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "price"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": -1,
+          "ctx": {
+            "ge": 0
+          }
+        },
+        {
+          "type": "greater_than",
+          "loc": [
+            "ratio"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": 0,
+          "ctx": {
+            "gt": 0.0
+          }
+        },
+        {
+          "type": "too_short",
+          "loc": [
+            "tags"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "input": [],
+          "ctx": {
+            "field_type": "List",
+            "min_length": 1,
+            "actual_length": 0
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "code"
+          ],
+          "msg": "String should have at least 2 characters",
+          "input": "X",
+          "ctx": {
+            "min_length": 2
+          }
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": "Fountain",
+        "price": 101,
+        "tags": [
+          "a",
+          "b",
+          "c"
+        ],
+        "ratio": 1,
+        "code": null
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "name"
+          ],
+          "msg": "String should have at most 5 characters",
+          "input": "Fountain",
+          "ctx": {
+            "max_length": 5
+          }
+        },
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "price"
+          ],
+          "msg": "Input should be less than or equal to 100",
+          "input": 101,
+          "ctx": {
+            "le": 100
+          }
+        },
+        {
+          "type": "less_than",
+          "loc": [
+            "ratio"
+          ],
+          "msg": "Input should be less than 1",
+          "input": 1,
+          "ctx": {
+            "lt": 1.0
+          }
+        },
+        {
+          "type": "too_long",
+          "loc": [
+            "tags"
+          ],
+          "msg": "List should have at most 2 items after validation, not 3",
+          "input": [
+            "a",
+            "b",
+            "c"
+          ],
+          "ctx": {
+            "field_type": "List",
+            "max_length": 2,
+            "actual_length": 3
+          }
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": "Pen",
+        "price": "x",
+        "tags": "a",
+        "ratio": "y",
+        "count": null
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "price"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        },
+        {
+          "type": "float_parsing",
+          "loc": [
+            "ratio"
+          ],
+          "msg": "Input should be a valid number, unable to parse string as a number",
+          "input": "y"
+        },
+        {
+          "type": "list_type",
+          "loc": [
+            "tags"
+          ],
+          "msg": "Input should be a valid list",
+          "input": "a"
+        },
+        {
+          "type": "int_type",
+          "loc": [
+            "count"
+          ],
+          "msg": "Input should be a valid integer",
+          "input": null
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": "Pen",
+        "price": 3.5,
+        "tags": [
+          1
+        ],
+        "count": "4"
+      },
+      "errors": [
+        {
+          "type": "int_from_float",
+          "loc": [
+            "price"
+          ],
+          "msg": "Input should be a valid integer, got a number with a fractional part",
+          "input": 3.5
+        },
+        {
+          "type": "string_type",
+          "loc": [
+            "tags",
+            0
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": 1,
+        "price": null,
+        "tags": null
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "name"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        },
+        {
+          "type": "int_type",
+          "loc": [
+            "price"
+          ],
+          "msg": "Input should be a valid integer",
+          "input": null
+        },
+        {
+          "type": "list_type",
+          "loc": [
+            "tags"
+          ],
+          "msg": "Input should be a valid list",
+          "input": null
+        }
+      ]
+    },
+    {
+      "schema": "constrained",
+      "input": {
+        "name": "Pen",
+        "price": 0,
+        "tags": [
+          "a"
+        ],
+        "ratio": 0.999,
+        "extra": true
+      },
+      "ok": {
+        "name": "Pen",
+        "price": 0,
+        "ratio": 0.999,
+        "tags": [
+          "a"
+        ],
+        "code": null,
+        "count": 3
+      }
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": {
+          "n": 1
+        }
+      },
+      "ok": {
+        "inner": {
+          "n": 1
+        },
+        "items": []
+      }
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": {
+          "n": 1
+        },
+        "items": [
+          {
+            "n": 2
+          },
+          {
+            "n": "3"
+          }
+        ]
+      },
+      "ok": {
+        "inner": {
+          "n": 1
+        },
+        "items": [
+          {
+            "n": 2
+          },
+          {
+            "n": 3
+          }
+        ]
+      }
+    },
+    {
+      "schema": "nested",
+      "input": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "inner"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": {}
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "inner",
+            "n"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": null
+      },
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "inner"
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": null
+        }
+      ]
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": {
+          "n": 1
+        },
+        "items": [
+          {
+            "n": "x"
+          },
+          {},
+          5
+        ]
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "items",
+            0,
+            "n"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "items",
+            1,
+            "n"
+          ],
+          "msg": "Field required",
+          "input": {}
+        },
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "items",
+            2
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": 5
+        }
+      ]
+    },
+    {
+      "schema": "nested",
+      "input": {
+        "inner": [
+          1
+        ]
+      },
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [
+            "inner"
+          ],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

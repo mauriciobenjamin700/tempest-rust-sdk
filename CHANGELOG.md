@@ -60,6 +60,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `make_health_router` com `HealthRouterOptions` e `health_check`;
   `run_server` em `127.0.0.1:8000`. Teste de contrato compara status,
   headers e corpo de 25 requisições com um app FastAPI real.
+- `#[derive(Schema)]` com `#[schema(gt, ge, lt, le, min_length, max_length,
+  default, validate)]`: converte e rejeita como o Pydantic (todos os erros,
+  `input` cru, `ctx` no tipo do campo). `Schema::model_validate`,
+  `parse_input` e `parse_query`. Datas pelo `speedate`, o parser do
+  pydantic-core. Teste de contrato compara 161 entradas com o Pydantic.
+- `api::ValidJson` e `api::ValidQuery`: o `422` do FastAPI
+  (`RequestValidationError`); `envelope_validation_errors` o põe no envelope,
+  com as mensagens traduzidas pelo catálogo. O teste de contrato HTTP passa
+  a 59 requisições.
 
 ### Diferente do Python
 
@@ -76,6 +85,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - Cursor inválido em `cursor_paginate` responde `422 VALIDATION_ERROR`; no
   Python é 500 (tempest-fastapi-sdk#946).
 - `input` de erro de string mostra o valor já sem espaço nas bordas.
+- JSON malformado no corpo: `ctx.error` vem do `serde_json`, não do `json`
+  do Python. Posição e tipo iguais.
+- Inteiro de schema tem o limite do tipo Rust (`int_parsing_size`), e
+  `Option<T>` sem default é opcional.
 - Rota `GET` responde `HEAD` (axum); o `405` traz `Allow: GET,HEAD`. No
   Python, `HEAD` é 405.
 

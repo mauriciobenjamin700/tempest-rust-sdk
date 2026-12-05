@@ -16,9 +16,14 @@ use axum::response::Response;
 use serde_json::{Map, Value, json};
 use tower::{Layer, Service};
 
+use super::extract::RequestValidationError;
 use super::locale::{LocaleResolver, resolve_request_locale};
 use super::request_id::get_request_id;
-use crate::exceptions::{AppError, DEFAULT_LOCALE, MessageCatalog};
+use crate::exceptions::{
+    AppError, DEFAULT_LOCALE, MessageCatalog, MessageParams, VALIDATION_KEY_PREFIX,
+};
+use crate::python;
+use crate::schemas::ValidationErrorItem;
 
 /// The envelope `code` of a bare error status, per status.
 ///
@@ -57,6 +62,11 @@ pub struct ExceptionHandlerOptions {
     /// route does not take) with the full envelope instead of only
     /// `{"detail": ...}`.
     pub envelope_client_errors: bool,
+    /// Answer a request validation failure with the full envelope
+    /// (`VALIDATION_ERROR`, items under `details.errors`) instead of
+    /// FastAPI's `{"detail": [...]}`. `envelope_client_errors` turns it on
+    /// too, as in Python.
+    pub envelope_validation_errors: bool,
 }
 
 impl Default for ExceptionHandlerOptions {
@@ -66,6 +76,7 @@ impl Default for ExceptionHandlerOptions {
             default_locale: DEFAULT_LOCALE.to_owned(),
             locale_resolver: None,
             envelope_client_errors: false,
+            envelope_validation_errors: false,
         }
     }
 }
@@ -78,6 +89,10 @@ impl std::fmt::Debug for ExceptionHandlerOptions {
             .field("default_locale", &self.default_locale)
             .field("locale_resolver", &self.locale_resolver.is_some())
             .field("envelope_client_errors", &self.envelope_client_errors)
+            .field(
+                "envelope_validation_errors",
+                &self.envelope_validation_errors,
+            )
             .finish()
     }
 }
@@ -296,6 +311,13 @@ fn handle_response(facts: &RequestFacts, response: Response) -> Response {
     if let Some(error) = response.extensions().get::<AppError>().cloned() {
         return app_error(facts, response, &error);
     }
+    if let Some(error) = response
+        .extensions()
+        .get::<RequestValidationError>()
+        .cloned()
+    {
+        return validation_error(facts, response, &error);
+    }
     let status: StatusCode = response.status();
     let bare: bool = status.as_u16() >= 400
         && !response.headers().contains_key(CONTENT_TYPE)
@@ -340,6 +362,77 @@ fn app_error(facts: &RequestFacts, response: Response, error: &AppError) -> Resp
         Some(detail) => replace_body(response, error.envelope_with_detail(&detail)),
         None => response,
     }
+}
+
+/// pydantic `ctx` values as Python's `str()` writes them, for the catalog.
+fn ctx_params(ctx: Option<&Map<String, Value>>) -> MessageParams {
+    ctx.map(|ctx| {
+        ctx.iter()
+            .map(|(key, value)| (key.clone(), python::str_value(value)))
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
+/// The localized message of one error item: `VALIDATION.<type>`, or
+/// `VALIDATION.INVALID_VALUE` when the template exists but its params do
+/// not fit, or `None` to keep Pydantic's message.
+fn localize_item(facts: &RequestFacts, item: &ValidationErrorItem) -> Option<String> {
+    let catalog: &MessageCatalog = facts.options.catalog.as_deref()?;
+    let locale: &str = facts.locale.as_deref()?;
+    let key: String = format!("{VALIDATION_KEY_PREFIX}{}", item.error_type);
+    let params: MessageParams = ctx_params(item.ctx.as_ref());
+    catalog.resolve(&key, locale, Some(&params)).or_else(|| {
+        catalog.template(&key, locale)?;
+        catalog.resolve(
+            &format!("{VALIDATION_KEY_PREFIX}INVALID_VALUE"),
+            locale,
+            None,
+        )
+    })
+}
+
+fn validation_error(
+    facts: &RequestFacts,
+    response: Response,
+    error: &RequestValidationError,
+) -> Response {
+    tracing::info!(
+        request_id = facts.request_id(),
+        path = facts.path,
+        status_code = 422,
+        code = "VALIDATION_ERROR",
+        "Request validation failed during {} {}: {} error(s)",
+        facts.method,
+        facts.path,
+        error.errors.len(),
+    );
+    let options: &ExceptionHandlerOptions = &facts.options;
+    if !(options.envelope_validation_errors || options.envelope_client_errors) {
+        return response;
+    }
+    let errors: Vec<Value> = error
+        .errors
+        .iter()
+        .map(|item| {
+            json!({
+                "loc": item.loc,
+                "type": item.error_type,
+                "msg": localize_item(facts, item).unwrap_or_else(|| item.msg.clone()),
+            })
+        })
+        .collect();
+    let mut details: Map<String, Value> =
+        Map::from_iter([("errors".to_owned(), Value::Array(errors))]);
+    details.extend(facts.id_details());
+    let body: Value = json!({
+        "detail": facts
+            .translate("VALIDATION_ERROR", None)
+            .unwrap_or_else(|| "Validation error".to_owned()),
+        "code": "VALIDATION_ERROR",
+        "details": details,
+    });
+    replace_body(response, body.to_string())
 }
 
 fn bare_status(facts: &RequestFacts, response: Response) -> Response {

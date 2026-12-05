@@ -74,6 +74,69 @@ como o FastAPI. Com `envelope_client_errors`, ele ganha `code` e `details`:
 O `code` vem de `STATUS_ERROR_CODES`. Status fora da tabela (400, 405)
 respondem `HTTP_<status>`.
 
+## Validação de entrada
+
+`ValidJson<T>` lê o corpo e `ValidQuery<T>` lê a query string, os dois com
+um `T` que deriva `Schema` ([Schemas](schemas.md)). Falhou, a resposta é o
+`422` do FastAPI, com todos os erros:
+
+```rust
+use axum::{Json, Router, routing::post};
+use serde::Serialize;
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::api::{ValidJson, ValidQuery};
+
+#[derive(Serialize, Schema)]
+struct ProductCreateSchema {
+    #[schema(min_length = 1)]
+    name: String,
+    #[schema(ge = 0)]
+    price: i64,
+}
+
+#[derive(Schema)]
+struct ProductQuerySchema {
+    #[schema(default = 1, ge = 1)]
+    page: i64,
+    #[schema(default)]
+    ids: Vec<i64>,
+}
+
+async fn create(
+    ValidQuery(query): ValidQuery<ProductQuerySchema>,
+    ValidJson(body): ValidJson<ProductCreateSchema>,
+) -> Json<ProductCreateSchema> {
+    let _ = (query.page, query.ids);
+    Json(body)
+}
+
+let app: Router = Router::new().route("/api/products", post(create));
+```
+
+Um `POST` com `{"price": -1}` responde:
+
+```json
+{"detail": [
+  {"type": "missing", "loc": ["body", "name"], "msg": "Field required", "input": {"price": -1}},
+  {"type": "greater_than_equal", "loc": ["body", "price"], "msg": "Input should be greater than or equal to 0", "input": -1, "ctx": {"ge": 0}}
+]}
+```
+
+As regras do corpo são as do FastAPI: corpo vazio é `missing` em `["body"]`,
+e um `Content-Type` que não é JSON (`application/json` ou
+`application/*+json`) faz o corpo ser validado como texto. Na query, um
+`Vec` recebe todos os valores de `?ids=1&ids=2`; os outros campos ficam com o
+último.
+
+Com `envelope_validation_errors` (ou `envelope_client_errors`), o `422` vem
+no envelope do SDK, com a mensagem de cada erro traduzida pelo catálogo:
+
+```json
+{"detail": "Erro de validação", "code": "VALIDATION_ERROR",
+ "details": {"errors": [{"loc": ["body", "name"], "type": "missing", "msg": "Campo obrigatório"}],
+             "request_id": "req-42"}}
+```
+
 ## Mensagens traduzidas
 
 Com um catálogo, o `detail` sai no idioma da requisição:
@@ -192,12 +255,11 @@ conexões e termina as requisições em andamento.
 | `HEAD` numa rota `GET` | `405`, `Allow: GET`. | O axum responde o `HEAD`, como pede a RFC 9110; o `405` de outro método traz `Allow: GET,HEAD`. |
 | Falha não tratada | Exceção Python. | Pânico. O envelope é o mesmo. |
 | Idioma pelo usuário logado | `make_locale_resolver` lê `request.state.user.locale`. | Ainda não: vem com a camada `auth` (0.2). Use `RequestLocale`. |
+| JSON malformado | `ctx.error` (e a mensagem traduzida) vem do módulo `json` do Python: `Expecting property name enclosed in double quotes`. | Vem do `serde_json`: `key must be a string`. Posição, tipo e formato são os mesmos. |
 | `run_server` | Recebe `settings` e `reload`. | Só `host` e `port`; `settings` chega com a camada de configuração, e `reload` não existe em binário compilado. |
 
 ## O que ainda não veio
 
-- O `422` de validação de entrada (`envelope_validation_errors`): chega com
-  o extractor de validação e o atributo `#[schema]`.
 - `on_server_error`, `envelope_builder`, `redact_exception` e
   `include_traceback`.
 - `AccessLogMiddleware`, CORS e o OpenAPI com os erros declarados.
@@ -206,6 +268,7 @@ conexões e termina as requisições em andamento.
 
 - `register_exception_handlers` por dentro, `RequestIdMiddleware` por fora.
 - Handler devolve `Result<_, AppError>`; pânico vira 500 sem vazar detalhe.
+- `ValidJson` e `ValidQuery` dão o `422` do FastAPI, com todos os erros.
 - Com catálogo, o `detail` sai traduzido por `?lang=`, `RequestLocale` ou
   `Accept-Language`.
 - `make_health_router` dá liveness e readiness; `run_server` sobe em

@@ -8,6 +8,7 @@
 mod base;
 mod cursor;
 mod datetime;
+pub mod input;
 pub(crate) mod link_headers;
 mod pagination;
 mod response;
@@ -17,6 +18,7 @@ mod validation;
 pub use base::{BaseSchema, ToDictOptions, strip_whitespace};
 pub use cursor::{InvalidCursorError, decode_cursor, encode_cursor};
 pub use datetime::{format_utc, parse_utc, utc_datetime};
+pub use input::{FromInput, Schema, parse_input, parse_query};
 pub use link_headers::{LinkHeaderOptions, build_pagination_link_header};
 pub use pagination::{
     BasePaginationFilterSchema, BasePaginationSchema, CompactPaginationFilterSchema,
@@ -30,6 +32,7 @@ pub use response::{
     ActiveFlagSchemaMixin, BaseResponseSchema, PrimaryKeySchemaMixin, TimestampSchemaMixin,
 };
 pub use search::{BaseSearchSchema, DEFAULT_MAX_SEARCH_TERM, DefaultSearchConfig, SearchConfig};
+pub use tempest_rust_sdk_macros::Schema;
 pub use validation::{Loc, Validate, ValidateError, ValidationErrorItem};
 
 /// Pydantic constraints for hand-written [`Validate`] implementations.
