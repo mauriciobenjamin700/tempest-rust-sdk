@@ -36,6 +36,14 @@ pub use backend::{
     BoxError, BoxFuture, Clock, UtcClock, UuidFactory, monotonic, unix_time, utc_clock,
 };
 pub use context::{get_request_id, with_request_id};
+#[cfg(feature = "api")]
+pub(crate) use logging::require_log_dir;
+pub use logging::{
+    ClearLogFilesError, DEFAULT_MAX_RECORDS_PER_FILE, LogDirUnsetError, LogReadResult, LogSource,
+    ReadLogEntriesOptions, RenderMarkdownOptions, clear_log_files, is_log_dir_unset,
+    read_log_entries, render_entries_json, render_entries_markdown, resolve_log_files,
+    rotated_log_files,
+};
 pub use logging::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
     JSON_FIELD_SUFFIX, JsonFormatter, JsonFormatterLayer, LOG_ROTATE_WHEN_CHOICES, LogLevel,

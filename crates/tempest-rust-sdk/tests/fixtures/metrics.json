@@ -1,0 +1,211 @@
+{
+  "clocks": {
+    "created_start": 1765065600.0,
+    "created_step": 0.25,
+    "perf_start": 10.0,
+    "perf_step": 0.0375
+  },
+  "go_values": [
+    "0.30000000000000004",
+    "1e-07",
+    "-0.0",
+    "123456.0",
+    "1234567.0",
+    "1e+16",
+    "nan",
+    "-inf",
+    "1765065600.123",
+    "10000000.0"
+  ],
+  "http": {
+    "open": [
+      {
+        "method": "GET",
+        "path": "/items",
+        "status": 200,
+        "content_type": "application/json",
+        "content_length": "11",
+        "cache_control": null,
+        "body": "{\"ok\":true}"
+      },
+      {
+        "method": "GET",
+        "path": "/items/1",
+        "status": 200,
+        "content_type": "application/json",
+        "content_length": "8",
+        "cache_control": null,
+        "body": "{\"id\":1}"
+      },
+      {
+        "method": "GET",
+        "path": "/items/2",
+        "status": 200,
+        "content_type": "application/json",
+        "content_length": "8",
+        "cache_control": null,
+        "body": "{\"id\":2}"
+      },
+      {
+        "method": "POST",
+        "path": "/items",
+        "status": 405,
+        "content_type": "application/json",
+        "content_length": "31",
+        "cache_control": null,
+        "body": "{\"detail\":\"Method Not Allowed\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/missing",
+        "status": 404,
+        "content_type": "application/json",
+        "content_length": "22",
+        "cache_control": null,
+        "body": "{\"detail\":\"Not Found\"}"
+      },
+      {
+        "method": "PROPFIND",
+        "path": "/items",
+        "status": 405,
+        "content_type": "application/json",
+        "content_length": "31",
+        "cache_control": null,
+        "body": "{\"detail\":\"Method Not Allowed\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/fail",
+        "status": 503,
+        "content_type": null,
+        "content_length": "0",
+        "cache_control": null,
+        "body": ""
+      },
+      {
+        "method": "GET",
+        "path": "/boom",
+        "status": 500,
+        "content_type": "text/plain; charset=utf-8",
+        "content_length": "21",
+        "cache_control": null,
+        "body": "Internal Server Error"
+      },
+      {
+        "method": "GET",
+        "path": "/metrics",
+        "status": 200,
+        "content_type": "text/plain; version=1.0.0; charset=utf-8",
+        "content_length": "10337",
+        "cache_control": null,
+        "body": "# HELP http_requests_total HTTP requests by method, route template, and response status.\n# TYPE http_requests_total counter\nhttp_requests_total{method=\"GET\",path=\"/items\",status=\"200\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/items/{item_id}\",status=\"200\"} 2.0\nhttp_requests_total{method=\"POST\",path=\"/items\",status=\"405\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"<unmatched>\",status=\"404\"} 1.0\nhttp_requests_total{method=\"OTHER\",path=\"/items\",status=\"405\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/fail\",status=\"503\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/boom\",status=\"500\"} 1.0\n# HELP http_requests_created HTTP requests by method, route template, and response status.\n# TYPE http_requests_created gauge\nhttp_requests_created{method=\"GET\",path=\"/items\",status=\"200\"} 1.7650656e+09\nhttp_requests_created{method=\"GET\",path=\"/items/{item_id}\",status=\"200\"} 1.7650656005e+09\nhttp_requests_created{method=\"POST\",path=\"/items\",status=\"405\"} 1.765065601e+09\nhttp_requests_created{method=\"GET\",path=\"<unmatched>\",status=\"404\"} 1.7650656015e+09\nhttp_requests_created{method=\"OTHER\",path=\"/items\",status=\"405\"} 1.765065602e+09\nhttp_requests_created{method=\"GET\",path=\"/fail\",status=\"503\"} 1.7650656025e+09\nhttp_requests_created{method=\"GET\",path=\"/boom\",status=\"500\"} 1.765065603e+09\n# HELP http_request_duration_seconds HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds histogram\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/items/{item_id}\"} 0.07500000000000107\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"POST\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"<unmatched>\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"OTHER\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/fail\"} 0.03750000000000142\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/boom\"} 0.037499999999999645\n# HELP http_request_duration_seconds_created HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds_created gauge\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/items\"} 1.76506560025e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/items/{item_id}\"} 1.76506560075e+09\nhttp_request_duration_seconds_created{method=\"POST\",path=\"/items\"} 1.76506560125e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"<unmatched>\"} 1.76506560175e+09\nhttp_request_duration_seconds_created{method=\"OTHER\",path=\"/items\"} 1.76506560225e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/fail\"} 1.76506560275e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/boom\"} 1.76506560325e+09\n# HELP http_requests_in_progress HTTP requests currently being handled.\n# TYPE http_requests_in_progress gauge\nhttp_requests_in_progress{method=\"GET\"} 1.0\nhttp_requests_in_progress{method=\"POST\"} 0.0\nhttp_requests_in_progress{method=\"OTHER\"} 0.0\n"
+      },
+      {
+        "method": "GET",
+        "path": "/metrics",
+        "status": 200,
+        "content_type": "text/plain; version=1.0.0; charset=utf-8",
+        "content_length": "11696",
+        "cache_control": null,
+        "body": "# HELP http_requests_total HTTP requests by method, route template, and response status.\n# TYPE http_requests_total counter\nhttp_requests_total{method=\"GET\",path=\"/items\",status=\"200\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/items/{item_id}\",status=\"200\"} 2.0\nhttp_requests_total{method=\"POST\",path=\"/items\",status=\"405\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"<unmatched>\",status=\"404\"} 1.0\nhttp_requests_total{method=\"OTHER\",path=\"/items\",status=\"405\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/fail\",status=\"503\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/boom\",status=\"500\"} 1.0\nhttp_requests_total{method=\"GET\",path=\"/metrics\",status=\"200\"} 1.0\n# HELP http_requests_created HTTP requests by method, route template, and response status.\n# TYPE http_requests_created gauge\nhttp_requests_created{method=\"GET\",path=\"/items\",status=\"200\"} 1.7650656e+09\nhttp_requests_created{method=\"GET\",path=\"/items/{item_id}\",status=\"200\"} 1.7650656005e+09\nhttp_requests_created{method=\"POST\",path=\"/items\",status=\"405\"} 1.765065601e+09\nhttp_requests_created{method=\"GET\",path=\"<unmatched>\",status=\"404\"} 1.7650656015e+09\nhttp_requests_created{method=\"OTHER\",path=\"/items\",status=\"405\"} 1.765065602e+09\nhttp_requests_created{method=\"GET\",path=\"/fail\",status=\"503\"} 1.7650656025e+09\nhttp_requests_created{method=\"GET\",path=\"/boom\",status=\"500\"} 1.765065603e+09\nhttp_requests_created{method=\"GET\",path=\"/metrics\",status=\"200\"} 1.7650656035e+09\n# HELP http_request_duration_seconds HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds histogram\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/items/{item_id}\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/items/{item_id}\"} 2.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/items/{item_id}\"} 0.07500000000000107\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"POST\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"POST\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"POST\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"<unmatched>\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"<unmatched>\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"<unmatched>\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"OTHER\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"OTHER\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"OTHER\",path=\"/items\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/fail\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/fail\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/fail\"} 0.03750000000000142\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/boom\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/boom\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/boom\"} 0.037499999999999645\nhttp_request_duration_seconds_bucket{le=\"0.005\",method=\"GET\",path=\"/metrics\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/metrics\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.025\",method=\"GET\",path=\"/metrics\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.05\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.25\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"0.5\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"1.0\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"2.5\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"5.0\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"10.0\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/metrics\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/metrics\"} 0.037499999999999645\n# HELP http_request_duration_seconds_created HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds_created gauge\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/items\"} 1.76506560025e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/items/{item_id}\"} 1.76506560075e+09\nhttp_request_duration_seconds_created{method=\"POST\",path=\"/items\"} 1.76506560125e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"<unmatched>\"} 1.76506560175e+09\nhttp_request_duration_seconds_created{method=\"OTHER\",path=\"/items\"} 1.76506560225e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/fail\"} 1.76506560275e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/boom\"} 1.76506560325e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/metrics\"} 1.76506560375e+09\n# HELP http_requests_in_progress HTTP requests currently being handled.\n# TYPE http_requests_in_progress gauge\nhttp_requests_in_progress{method=\"GET\"} 1.0\nhttp_requests_in_progress{method=\"POST\"} 0.0\nhttp_requests_in_progress{method=\"OTHER\"} 0.0\n"
+      }
+    ],
+    "gated": [
+      {
+        "method": "GET",
+        "path": "/internal/metrics",
+        "headers": {},
+        "status": 401,
+        "content_type": "application/json",
+        "content_length": "72",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "path": "/internal/metrics",
+        "headers": {
+          "X-Token": "wrong"
+        },
+        "status": 401,
+        "content_type": "application/json",
+        "content_length": "72",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "path": "/items",
+        "headers": {},
+        "status": 200,
+        "content_type": "application/json",
+        "content_length": "11",
+        "cache_control": null,
+        "body": "{\"ok\":true}"
+      },
+      {
+        "method": "GET",
+        "path": "/internal/metrics",
+        "headers": {
+          "X-Token": "scrape"
+        },
+        "status": 200,
+        "content_type": "text/plain; version=1.0.0; charset=utf-8",
+        "content_length": "2023",
+        "cache_control": null,
+        "body": "# HELP http_requests_total HTTP requests by method, route template, and response status.\n# TYPE http_requests_total counter\nhttp_requests_total{method=\"GET\",path=\"/internal/metrics\",status=\"401\"} 2.0\nhttp_requests_total{method=\"GET\",path=\"/items\",status=\"200\"} 1.0\n# HELP http_requests_created HTTP requests by method, route template, and response status.\n# TYPE http_requests_created gauge\nhttp_requests_created{method=\"GET\",path=\"/internal/metrics\",status=\"401\"} 1.7650656e+09\nhttp_requests_created{method=\"GET\",path=\"/items\",status=\"200\"} 1.7650656005e+09\n# HELP http_request_duration_seconds HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds histogram\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/internal/metrics\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/internal/metrics\"} 2.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/internal/metrics\"} 2.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/internal/metrics\"} 2.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/internal/metrics\"} 0.07500000000000107\nhttp_request_duration_seconds_bucket{le=\"0.01\",method=\"GET\",path=\"/items\"} 0.0\nhttp_request_duration_seconds_bucket{le=\"0.1\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_bucket{le=\"+Inf\",method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_count{method=\"GET\",path=\"/items\"} 1.0\nhttp_request_duration_seconds_sum{method=\"GET\",path=\"/items\"} 0.037499999999999645\n# HELP http_request_duration_seconds_created HTTP request latency by method and route template (seconds).\n# TYPE http_request_duration_seconds_created gauge\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/internal/metrics\"} 1.76506560025e+09\nhttp_request_duration_seconds_created{method=\"GET\",path=\"/items\"} 1.76506560075e+09\n# HELP http_requests_in_progress HTTP requests currently being handled.\n# TYPE http_requests_in_progress gauge\nhttp_requests_in_progress{method=\"GET\"} 1.0\n"
+      }
+    ]
+  },
+  "business": "# HELP shop_orders_total Orders placed\n# TYPE shop_orders_total counter\nshop_orders_total{status=\"paid\"} 3.0\nshop_orders_total{status=\"refunded\"} 2.5\n# HELP shop_orders_created Orders placed\n# TYPE shop_orders_created gauge\nshop_orders_created{status=\"paid\"} 1.7650656e+09\nshop_orders_created{status=\"refunded\"} 1.76506560025e+09\n# HELP shop_queue_depth Queue depth\n# TYPE shop_queue_depth gauge\nshop_queue_depth 8.5\n# HELP shop_job_seconds Job duration\n# TYPE shop_job_seconds histogram\nshop_job_seconds_bucket{le=\"0.1\",queue=\"default\"} 1.0\nshop_job_seconds_bucket{le=\"1.0\",queue=\"default\"} 2.0\nshop_job_seconds_bucket{le=\"10.0\",queue=\"default\"} 2.0\nshop_job_seconds_bucket{le=\"+Inf\",queue=\"default\"} 2.0\nshop_job_seconds_count{queue=\"default\"} 2.0\nshop_job_seconds_sum{queue=\"default\"} 0.55\nshop_job_seconds_bucket{le=\"0.1\",queue=\"bulk\"} 0.0\nshop_job_seconds_bucket{le=\"1.0\",queue=\"bulk\"} 0.0\nshop_job_seconds_bucket{le=\"10.0\",queue=\"bulk\"} 0.0\nshop_job_seconds_bucket{le=\"+Inf\",queue=\"bulk\"} 1.0\nshop_job_seconds_count{queue=\"bulk\"} 1.0\nshop_job_seconds_sum{queue=\"bulk\"} 20.0\n# HELP shop_job_seconds_created Job duration\n# TYPE shop_job_seconds_created gauge\nshop_job_seconds_created{queue=\"default\"} 1.7650656005e+09\nshop_job_seconds_created{queue=\"bulk\"} 1.76506560075e+09\n# HELP plain_total Plain \\\\ counter\\nsecond line\n# TYPE plain_total counter\nplain_total 1.0\n# HELP plain_created Plain \\\\ counter\\nsecond line\n# TYPE plain_created gauge\nplain_created 1.765065601e+09\n# HELP shop_empty_total Never used\n# TYPE shop_empty_total counter\n# HELP shop_escaped Escaped labels\n# TYPE shop_escaped gauge\nshop_escaped{value=\"a\\\"b\\\\c\\nd\"} 1e+20\nshop_escaped{value=\"çã\"} -2.0\n# HELP shop_negative Negative first bucket\n# TYPE shop_negative histogram\nshop_negative_bucket{le=\"-1.0\"} 0.0\nshop_negative_bucket{le=\"1.0\"} 1.0\nshop_negative_bucket{le=\"+Inf\"} 1.0\nshop_negative_count 1.0\n# HELP shop_negative_created Negative first bucket\n# TYPE shop_negative_created gauge\nshop_negative_created 1.76506560125e+09\n# HELP shop_defaults Default buckets\n# TYPE shop_defaults histogram\nshop_defaults_bucket{le=\"0.005\"} 0.0\nshop_defaults_bucket{le=\"0.01\"} 0.0\nshop_defaults_bucket{le=\"0.025\"} 0.0\nshop_defaults_bucket{le=\"0.05\"} 0.0\nshop_defaults_bucket{le=\"0.075\"} 0.0\nshop_defaults_bucket{le=\"0.1\"} 0.0\nshop_defaults_bucket{le=\"0.25\"} 0.0\nshop_defaults_bucket{le=\"0.5\"} 1.0\nshop_defaults_bucket{le=\"0.75\"} 1.0\nshop_defaults_bucket{le=\"1.0\"} 1.0\nshop_defaults_bucket{le=\"2.5\"} 1.0\nshop_defaults_bucket{le=\"5.0\"} 1.0\nshop_defaults_bucket{le=\"7.5\"} 1.0\nshop_defaults_bucket{le=\"10.0\"} 1.0\nshop_defaults_bucket{le=\"+Inf\"} 1.0\nshop_defaults_count 1.0\nshop_defaults_sum 0.3\n# HELP shop_defaults_created Default buckets\n# TYPE shop_defaults_created gauge\nshop_defaults_created 1.7650656015e+09\n# HELP shop__nits_x Odd name\n# TYPE shop__nits_x gauge\nshop__nits_x 1.0\n# HELP shop_labelled Odd label\n# TYPE shop_labelled gauge\nshop_labelled{_lives=\"w\",my_label=\"v\"} 3.0\n# HELP shop_values Go floats\n# TYPE shop_values gauge\nshop_values{index=\"0\"} 0.30000000000000004\nshop_values{index=\"1\"} 1e-07\nshop_values{index=\"2\"} -0.0\nshop_values{index=\"3\"} 123456.0\nshop_values{index=\"4\"} 1.234567e+06\nshop_values{index=\"5\"} 1e+16\nshop_values{index=\"6\"} NaN\nshop_values{index=\"7\"} -Inf\nshop_values{index=\"8\"} 1.765065600123e+09\nshop_values{index=\"9\"} 1e+07\n",
+  "errors": [
+    {
+      "case": "negative_increment",
+      "error": "Counters can only be incremented by non-negative amounts."
+    },
+    {
+      "case": "unsorted_buckets",
+      "error": "Buckets not in sorted order"
+    },
+    {
+      "case": "one_bucket",
+      "error": "Must have at least two buckets"
+    },
+    {
+      "case": "reserved_le",
+      "error": "Reserved label methe fric name: le"
+    },
+    {
+      "case": "reserved_dunder",
+      "error": "Reserved label metric name: __x"
+    },
+    {
+      "case": "missing_label_values",
+      "error": "counter metric is missing label values"
+    },
+    {
+      "case": "labels_on_unlabelled",
+      "error": "No label names were set when constructing counter:plain"
+    },
+    {
+      "case": "label_count",
+      "error": "Incorrect label count"
+    },
+    {
+      "case": "chained_labels",
+      "error": "counter:orders already has labels set ({'status': 'paid'}); can not chain calls to .labels()"
+    },
+    {
+      "case": "duplicate",
+      "error": "Duplicated timeseries in CollectorRegistry: {'dup'}"
+    },
+    {
+      "case": "empty_name",
+      "error": "Metric name should not be empty"
+    },
+    {
+      "case": "total_only",
+      "error": "metric name cannot be empty"
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 //! installs: stdout, one file per level, `500.log` and size rotation.
 
 mod files;
+mod reader;
 mod setup;
 mod timed;
 
@@ -21,6 +22,14 @@ use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::fmt::MakeWriter;
 use tracing_subscriber::layer::{Context, Layer};
 
+#[cfg(feature = "api")]
+pub(crate) use reader::require_log_dir;
+pub use reader::{
+    ClearLogFilesError, DEFAULT_MAX_RECORDS_PER_FILE, LogDirUnsetError, LogReadResult, LogSource,
+    ReadLogEntriesOptions, RenderMarkdownOptions, clear_log_files, is_log_dir_unset,
+    read_log_entries, render_entries_json, render_entries_markdown, resolve_log_files,
+    rotated_log_files,
+};
 pub use setup::{
     DEFAULT_LOG_BACKUP_COUNT, DEFAULT_LOG_MAX_BYTES, HTTP_500_LOG_FILE, HTTP_500_MARKER,
     LoggingConfigError, LoggingOptions, configure_logging, configure_root_once,

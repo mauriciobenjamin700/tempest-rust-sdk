@@ -22,7 +22,7 @@ PLANNED_CRATES: list[str] = [
     "argon2", "bcrypt", "totp-rs", "lettre", "minijinja", "askama", "redis",
     "lapin", "rdkafka", "async-nats", "apalis", "reqwest", "reqwest-middleware",
     "openidconnect", "p256", "ed25519-dalek", "rsa", "rmcp", "rust_xlsxwriter", "calamine",
-    "opentelemetry", "tracing-opentelemetry", "prometheus-client",
+    "opentelemetry", "tracing-opentelemetry",
     "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
     "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",
     "speedate", "strum", "utoipa-gen", "fancy-regex", "regex", "hmac", "getrandom",

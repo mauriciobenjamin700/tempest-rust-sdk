@@ -633,6 +633,28 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (RabbitMQ)". Os transportes Redis, Kafka e NATS e o `QueueMetrics` ficaram
   de fora (D42).
 
+- Operação (D43). `checks` (sem feature): `CheckLevelEnum`, `CheckMessage`
+  com `debug`/`info`/`warning`/`error`/`critical`, `CheckRegistry`,
+  `default_registry`, `register_check`, `run_checks`, `run_system_checks`
+  com `SystemCheckError`, o trait `CheckContext` (para todo
+  `BaseAppSettings` e para `serde_json::Map`) e os cinco checks embutidos
+  (`check_secrets`, `check_debug`, `check_cors`, `check_database`,
+  `check_bind_host`). Feature `prometheus`: `CollectorRegistry`, `Counter`,
+  `Gauge`, `Histogram`, `PrometheusMiddleware`, `make_prometheus_router`,
+  `BusinessMetrics` e o texto do `generate_latest` do `prometheus_client`
+  escrito à mão (`float_to_go_string`, `CONTENT_TYPE_LATEST`), sem o crate
+  `prometheus-client`, que só escreve OpenMetrics. Logs: `LogSource`,
+  `read_log_entries`, `clear_log_files`, `resolve_log_files`,
+  `rotated_log_files`, `render_entries_markdown`, `render_entries_json` no
+  `core`; `LogEntrySchema` e `LogFilesClearedSchema` nos `schemas`;
+  `make_logs_router` com `LogsRouterOptions` e `RouteDependency` no `api`.
+  `python::dumps_indent` é o `json.dumps(indent=2)`. Contrato contra o SDK
+  Python com relógios roteirizados: mensagens e tags dos checks
+  (`tests/checks_contract.rs`), exposição byte a byte, middleware e erros
+  (`tests/metrics_contract.rs`), e status, cabeçalho, corpo e diretório depois
+  de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
+  "Operação: checks, métricas e logs".
+
 ### Diferente do Python
 
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
@@ -840,6 +862,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   a tabela de auditoria é parâmetro de tipo (sem o `RuntimeError` de
   repositório sem `audit_model`); registrar dois tipos no mesmo nome cita o
   caminho do tipo Rust.
+
+- Operação: o `/logs` pula o registro sem `logger` ou com `level` que não é
+  texto, lê timestamp sem fuso como UTC e pula linha que não é UTF-8 (no
+  Python, os quatro casos dão `500`); `make_logs_router` recebe
+  `RouteDependency` em vez de `Depends`, e nenhum dos dois routers entra no
+  OpenAPI; o `/metrics` atrás do `TokenAuth` mantém o `Cache-Control:
+  no-store` (no Python, ele se perde); `BusinessMetrics` recusa nome já usado
+  por outro tipo com `MetricError` (no Python, devolve a métrica errada);
+  `DuplicateTimeseries` lista os nomes em ordem alfabética; o check é
+  registrado por `register_check(fn, &[tags])` em vez do decorator. O
+  `TokenAuth` não põe `no-store` num `422` de query.
 
 ### Corrigido
 

@@ -122,6 +122,11 @@ Writes these files:
   replays on the disposable RabbitMQ, one vhost per scenario
   (``scripts/python_queue_rabbitmq_fixtures.py``). Needs
   ``TEMPEST_TEST_AMQP_URL``: run through ``make fixtures``.
+- ``crates/tempest-rust-sdk/tests/fixtures/checks.json``,
+  ``metrics.json`` and ``logs.json``: the system checks, the Prometheus
+  exposition on scripted clocks and ``make_logs_router`` over a fixed log
+  directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
+  ``python_logs_fixtures.py``).
 """
 
 import json
@@ -174,6 +179,7 @@ from python_auth_webauthn_fixtures import record_auth_webauthn, write_public_suf
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
+from python_checks_fixtures import record_checks
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
@@ -186,6 +192,8 @@ from python_events_fixtures import record_events
 from python_eventsourcing_fixtures import record_eventsourcing
 from python_flags_fixtures import record_flags
 from python_input_fixtures import record_input
+from python_logs_fixtures import record_logs
+from python_metrics_fixtures import record_metrics
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
@@ -531,6 +539,9 @@ def main() -> None:
         ("storage_tus.json", record_storage_tus),
         ("queue.json", record_queue),
         ("queue_rabbitmq.json", record_queue_rabbitmq),
+        ("checks.json", record_checks),
+        ("metrics.json", record_metrics),
+        ("logs.json", record_logs),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

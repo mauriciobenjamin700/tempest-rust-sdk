@@ -1,0 +1,1240 @@
+{
+  "files": {
+    "info.log": {
+      "mtime": 1780000000,
+      "text": "{\"timestamp\":\"2026-05-31T10:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"  Started  \",\"request_id\":\"r-1\",\"path\":\"/a\"}\n\nnot json\n[1, 2]\n{\"timestamp\":\"2026-05-31T10:05:00.000Z\",\"level\":\"INFO\",\"logger\":\"app.orders\",\"message\":\"Order placed\",\"order_id\":42,\"amount\":10.5,\"tags\":[\"x\"],\"nested\":{\"k\":null}}\n{\"timestamp\":\"2026-05-31T10:06:00+00:00\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"Café com açúcar\"}\r\n{\"timestamp\":\"2026-05-31T10:07:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage one\"}\r{\"timestamp\":\"2026-05-31T10:08:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage two\",\"request_id\":null}\n"
+    },
+    "info.log.1": {
+      "mtime": 1770000000,
+      "text": "{\"timestamp\":\"2026-05-30T09:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"numbered backup\"}\n"
+    },
+    "info.log.2026-05-30": {
+      "mtime": 1770000000,
+      "text": "{\"timestamp\":\"2026-05-30T08:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"daily backup\"}\n{\"timestamp\":\"2026-05-30T08:30:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"daily backup two\"}\n"
+    },
+    "info.log.2026-05-29": {
+      "mtime": 1770000000,
+      "text": "{\"timestamp\":\"2026-05-29T08:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"older daily backup\"}\n"
+    },
+    "info.log.2026-05-30_13": {
+      "mtime": 1760000000,
+      "text": "{\"timestamp\":\"2026-05-29T13:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"hourly backup\"}\n"
+    },
+    "info.log.2026-05-30_13-05": {
+      "mtime": 1760000000,
+      "text": "{\"timestamp\":\"2026-05-29T13:05:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"minute backup\"}\n"
+    },
+    "info.log.gz": {
+      "mtime": 1790000000,
+      "text": "ignored\n"
+    },
+    "info.log.swp": {
+      "mtime": 1790000000,
+      "text": "ignored\n"
+    },
+    "error.log": {
+      "mtime": 1780000000,
+      "text": "{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":\"b1dd\",\"path\":\"/api/items\",\"method\":\"GET\",\"status_code\":500,\"http_500\":true,\"exception\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\\n\\n\"}\n{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"provider\":\"pix\",\"attempt\":2}\n"
+    },
+    "500.log": {
+      "mtime": 1780000000,
+      "text": "{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"http_500\":true}\n"
+    },
+    "warning.log": {
+      "mtime": 1780000000,
+      "text": "{\"timestamp\":\"2026-05-31T09:00:00.000Z\",\"level\":\"  WARNING \",\"logger\":\" app \",\"message\":\"Disk at 91%\",\"exception\":\"\"}\n"
+    },
+    "critical.log.1": {
+      "mtime": 1750000000,
+      "text": "{\"timestamp\":\"2026-05-28T00:00:00.000Z\",\"level\":\"CRITICAL\",\"logger\":\"app\",\"message\":\"Only a backup\"}\n"
+    }
+  },
+  "functions": {
+    "rotated": {
+      "info.log": [
+        "info.log.2026-05-30",
+        "info.log.2026-05-29",
+        "info.log.1",
+        "info.log.2026-05-30_13",
+        "info.log.2026-05-30_13-05"
+      ],
+      "critical.log": [
+        "critical.log.1"
+      ],
+      "debug.log": [],
+      "error.log": []
+    },
+    "rotated_missing_directory": [],
+    "resolve": {
+      "all": {
+        "read": [
+          "debug.log",
+          "info.log",
+          "warning.log",
+          "error.log",
+          "critical.log"
+        ],
+        "clear": [
+          "debug.log",
+          "info.log",
+          "warning.log",
+          "error.log",
+          "critical.log",
+          "500.log"
+        ]
+      },
+      "debug": {
+        "read": [
+          "debug.log"
+        ],
+        "clear": [
+          "debug.log"
+        ]
+      },
+      "info": {
+        "read": [
+          "info.log"
+        ],
+        "clear": [
+          "info.log"
+        ]
+      },
+      "warning": {
+        "read": [
+          "warning.log"
+        ],
+        "clear": [
+          "warning.log"
+        ]
+      },
+      "error": {
+        "read": [
+          "error.log"
+        ],
+        "clear": [
+          "error.log"
+        ]
+      },
+      "critical": {
+        "read": [
+          "critical.log"
+        ],
+        "clear": [
+          "critical.log"
+        ]
+      },
+      "500": {
+        "read": [
+          "500.log"
+        ],
+        "clear": [
+          "500.log"
+        ]
+      }
+    },
+    "reads": [
+      {
+        "source": "all",
+        "options": {},
+        "entries": [
+          {
+            "timestamp": "2026-05-31T11:30:00.000Z",
+            "level": "ERROR",
+            "logger": "app",
+            "message": "Payment failed: BOOM",
+            "provider": "pix",
+            "attempt": 2
+          },
+          {
+            "timestamp": "2026-05-31T11:00:00.000Z",
+            "level": "ERROR",
+            "logger": "tempest_fastapi_sdk.api.handlers",
+            "message": "Unhandled exception during GET /api/items",
+            "request_id": "b1dd",
+            "path": "/api/items",
+            "method": "GET",
+            "status_code": 500,
+            "http_500": true,
+            "exception": "Traceback (most recent call last):\n  File \"app.py\", line 3, in run\nValueError: boom\n\n"
+          },
+          {
+            "timestamp": "2026-05-31T10:08:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage two",
+            "request_id": null
+          },
+          {
+            "timestamp": "2026-05-31T10:07:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage one"
+          },
+          {
+            "timestamp": "2026-05-31T10:06:00+00:00",
+            "level": "INFO",
+            "logger": "app",
+            "message": "Café com açúcar"
+          },
+          {
+            "timestamp": "2026-05-31T10:05:00.000Z",
+            "level": "INFO",
+            "logger": "app.orders",
+            "message": "Order placed",
+            "order_id": 42,
+            "amount": 10.5,
+            "tags": [
+              "x"
+            ],
+            "nested": {
+              "k": null
+            }
+          },
+          {
+            "timestamp": "2026-05-31T10:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "  Started  ",
+            "request_id": "r-1",
+            "path": "/a"
+          },
+          {
+            "timestamp": "2026-05-31T09:00:00.000Z",
+            "level": "  WARNING ",
+            "logger": " app ",
+            "message": "Disk at 91%",
+            "exception": ""
+          },
+          {
+            "timestamp": "2026-05-30T09:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "numbered backup"
+          },
+          {
+            "timestamp": "2026-05-30T08:30:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup two"
+          },
+          {
+            "timestamp": "2026-05-30T08:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup"
+          },
+          {
+            "timestamp": "2026-05-29T13:05:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "minute backup"
+          },
+          {
+            "timestamp": "2026-05-29T13:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "hourly backup"
+          },
+          {
+            "timestamp": "2026-05-29T08:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "older daily backup"
+          },
+          {
+            "timestamp": "2026-05-28T00:00:00.000Z",
+            "level": "CRITICAL",
+            "logger": "app",
+            "message": "Only a backup"
+          }
+        ],
+        "truncated": false
+      },
+      {
+        "source": "info",
+        "options": {
+          "max_records_per_file": 3
+        },
+        "entries": [
+          {
+            "timestamp": "2026-05-31T10:08:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage two",
+            "request_id": null
+          },
+          {
+            "timestamp": "2026-05-31T10:07:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage one"
+          },
+          {
+            "timestamp": "2026-05-31T10:06:00+00:00",
+            "level": "INFO",
+            "logger": "app",
+            "message": "Café com açúcar"
+          }
+        ],
+        "truncated": true
+      },
+      {
+        "source": "info",
+        "options": {
+          "max_records_per_file": 6
+        },
+        "entries": [
+          {
+            "timestamp": "2026-05-31T10:08:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage two",
+            "request_id": null
+          },
+          {
+            "timestamp": "2026-05-31T10:07:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage one"
+          },
+          {
+            "timestamp": "2026-05-31T10:06:00+00:00",
+            "level": "INFO",
+            "logger": "app",
+            "message": "Café com açúcar"
+          },
+          {
+            "timestamp": "2026-05-31T10:05:00.000Z",
+            "level": "INFO",
+            "logger": "app.orders",
+            "message": "Order placed",
+            "order_id": 42,
+            "amount": 10.5,
+            "tags": [
+              "x"
+            ],
+            "nested": {
+              "k": null
+            }
+          },
+          {
+            "timestamp": "2026-05-31T10:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "  Started  ",
+            "request_id": "r-1",
+            "path": "/a"
+          },
+          {
+            "timestamp": "2026-05-30T08:30:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup two"
+          }
+        ],
+        "truncated": true
+      },
+      {
+        "source": "info",
+        "options": {
+          "max_records_per_file": 7
+        },
+        "entries": [
+          {
+            "timestamp": "2026-05-31T10:08:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage two",
+            "request_id": null
+          },
+          {
+            "timestamp": "2026-05-31T10:07:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "carriage one"
+          },
+          {
+            "timestamp": "2026-05-31T10:06:00+00:00",
+            "level": "INFO",
+            "logger": "app",
+            "message": "Café com açúcar"
+          },
+          {
+            "timestamp": "2026-05-31T10:05:00.000Z",
+            "level": "INFO",
+            "logger": "app.orders",
+            "message": "Order placed",
+            "order_id": 42,
+            "amount": 10.5,
+            "tags": [
+              "x"
+            ],
+            "nested": {
+              "k": null
+            }
+          },
+          {
+            "timestamp": "2026-05-31T10:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "  Started  ",
+            "request_id": "r-1",
+            "path": "/a"
+          },
+          {
+            "timestamp": "2026-05-30T08:30:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup two"
+          },
+          {
+            "timestamp": "2026-05-30T08:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup"
+          }
+        ],
+        "truncated": true
+      },
+      {
+        "source": "info",
+        "options": {
+          "max_records_per_file": 0
+        },
+        "entries": [],
+        "truncated": true
+      },
+      {
+        "source": "all",
+        "options": {
+          "q": "BACKUP"
+        },
+        "entries": [
+          {
+            "timestamp": "2026-05-30T09:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "numbered backup"
+          },
+          {
+            "timestamp": "2026-05-30T08:30:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup two"
+          },
+          {
+            "timestamp": "2026-05-30T08:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "daily backup"
+          },
+          {
+            "timestamp": "2026-05-29T13:05:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "minute backup"
+          },
+          {
+            "timestamp": "2026-05-29T13:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "hourly backup"
+          },
+          {
+            "timestamp": "2026-05-29T08:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "older daily backup"
+          },
+          {
+            "timestamp": "2026-05-28T00:00:00.000Z",
+            "level": "CRITICAL",
+            "logger": "app",
+            "message": "Only a backup"
+          }
+        ],
+        "truncated": false
+      },
+      {
+        "source": "all",
+        "options": {
+          "start": "2026-05-31T09:00:00+00:00",
+          "end": "2026-05-31T10:06:00+00:00"
+        },
+        "entries": [
+          {
+            "timestamp": "2026-05-31T10:06:00+00:00",
+            "level": "INFO",
+            "logger": "app",
+            "message": "Café com açúcar"
+          },
+          {
+            "timestamp": "2026-05-31T10:05:00.000Z",
+            "level": "INFO",
+            "logger": "app.orders",
+            "message": "Order placed",
+            "order_id": 42,
+            "amount": 10.5,
+            "tags": [
+              "x"
+            ],
+            "nested": {
+              "k": null
+            }
+          },
+          {
+            "timestamp": "2026-05-31T10:00:00.000Z",
+            "level": "INFO",
+            "logger": "app",
+            "message": "  Started  ",
+            "request_id": "r-1",
+            "path": "/a"
+          },
+          {
+            "timestamp": "2026-05-31T09:00:00.000Z",
+            "level": "  WARNING ",
+            "logger": " app ",
+            "message": "Disk at 91%",
+            "exception": ""
+          }
+        ],
+        "truncated": false
+      }
+    ],
+    "unset_read": [],
+    "markdown": "# Application logs\n\n- **Source:** `error`\n- **Records:** 2\n- **Message filter:** `boom`\n- **Truncated:** showing the 2 most recent of 10 matching records\n\n### 1. `ERROR` · 2026-05-31T11:30:00.000Z\n\n- **Logger:** `app`\n- **Message:** Payment failed: BOOM\n- **Other fields:** `attempt=2`, `provider=pix`\n\n### 2. `ERROR` · 2026-05-31T11:00:00.000Z\n\n- **Logger:** `tempest_fastapi_sdk.api.handlers`\n- **Message:** Unhandled exception during GET /api/items\n- **path:** `/api/items`\n- **method:** `GET`\n- **status_code:** `500`\n- **request_id:** `b1dd`\n- **http_500:** `True`\n\n```pytb\nTraceback (most recent call last):\n  File \"app.py\", line 3, in run\nValueError: boom\n```\n",
+    "markdown_plain": "# Application logs\n\n- **Source:** `all`\n- **Records:** 1\n\n### 1. `  WARNING ` · 2026-05-31T09:00:00.000Z\n\n- **Logger:** ` app `\n- **Message:** Disk at 91%\n",
+    "markdown_empty": "# Application logs\n\n- **Source:** `all`\n- **Records:** 0\n\n_No records matched the current filter._\n",
+    "json": "[\n  {\n    \"timestamp\": \"2026-05-31T11:30:00.000Z\",\n    \"level\": \"ERROR\",\n    \"logger\": \"app\",\n    \"message\": \"Payment failed: BOOM\",\n    \"provider\": \"pix\",\n    \"attempt\": 2\n  },\n  {\n    \"timestamp\": \"2026-05-31T11:00:00.000Z\",\n    \"level\": \"ERROR\",\n    \"logger\": \"tempest_fastapi_sdk.api.handlers\",\n    \"message\": \"Unhandled exception during GET /api/items\",\n    \"request_id\": \"b1dd\",\n    \"path\": \"/api/items\",\n    \"method\": \"GET\",\n    \"status_code\": 500,\n    \"http_500\": true,\n    \"exception\": \"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\\n\\n\"\n  }\n]",
+    "json_empty": "[]"
+  },
+  "construction": [
+    {
+      "kwargs": {},
+      "error": "make_logs_router() needs a non-empty token_secret or dependencies: GET /logs exposes tracebacks and DELETE /logs truncates the log files. Pass the secret clients send in X-Token (set TOKEN_SECRET, e.g. with `tempest secrets init`), pass dependencies=[...] with the service's own auth, or pass allow_unauthenticated=True for a local run nothing else reaches."
+    },
+    {
+      "kwargs": {
+        "token_secret": "   "
+      },
+      "error": "make_logs_router() needs a non-empty token_secret or dependencies: GET /logs exposes tracebacks and DELETE /logs truncates the log files. Pass the secret clients send in X-Token (set TOKEN_SECRET, e.g. with `tempest secrets init`), pass dependencies=[...] with the service's own auth, or pass allow_unauthenticated=True for a local run nothing else reaches."
+    },
+    {
+      "kwargs": {
+        "token_secret": "",
+        "prefix": "/ops/logs",
+        "header_name": "X-Ops"
+      },
+      "error": "make_logs_router() needs a non-empty token_secret or dependencies: GET /ops/logs exposes tracebacks and DELETE /ops/logs truncates the log files. Pass the secret clients send in X-Ops (set TOKEN_SECRET, e.g. with `tempest secrets init`), pass dependencies=[...] with the service's own auth, or pass allow_unauthenticated=True for a local run nothing else reaches."
+    },
+    {
+      "kwargs": {
+        "log_dir": "",
+        "allow_unauthenticated": true
+      },
+      "error": "make_logs_router: log_dir is empty, which means file logging is off; refusing to use the current working directory instead"
+    },
+    {
+      "kwargs": {
+        "log_dir": "  ",
+        "token_secret": "s3cret"
+      },
+      "error": "make_logs_router: log_dir is empty, which means file logging is off; refusing to use the current working directory instead"
+    }
+  ],
+  "routers": {
+    "token": [
+      {
+        "method": "GET",
+        "url": "/logs",
+        "headers": {},
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs",
+        "headers": {
+          "X-Token": "wrong"
+        },
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2},{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":\"b1dd\",\"exception\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\",\"path\":\"/api/items\",\"method\":\"GET\",\"status_code\":500,\"http_500\":true}],\"total\":15,\"page\":1,\"page_size\":2,\"pages\":8}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?page=2",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T10:08:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage two\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-31T10:07:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage one\",\"request_id\":null,\"exception\":null}],\"total\":15,\"page\":2,\"page_size\":2,\"pages\":8}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?page=3&page_size=10",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T10:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"Started\",\"request_id\":\"r-1\",\"exception\":null,\"path\":\"/a\"},{\"timestamp\":\"2026-05-31T09:00:00.000Z\",\"level\":\"WARNING\",\"logger\":\"app\",\"message\":\"Disk at 91%\",\"request_id\":null,\"exception\":\"\"},{\"timestamp\":\"2026-05-30T09:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"numbered backup\",\"request_id\":null,\"exception\":null}],\"total\":15,\"page\":3,\"page_size\":3,\"pages\":5}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?page=99",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[],\"total\":15,\"page\":99,\"page_size\":2,\"pages\":8}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=error&page_size=3",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2},{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":\"b1dd\",\"exception\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\",\"path\":\"/api/items\",\"method\":\"GET\",\"status_code\":500,\"http_500\":true}],\"total\":2,\"page\":1,\"page_size\":3,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=500",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":null,\"exception\":null,\"http_500\":true}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=critical",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-28T00:00:00.000Z\",\"level\":\"CRITICAL\",\"logger\":\"app\",\"message\":\"Only a backup\",\"request_id\":null,\"exception\":null}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=debug",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[],\"total\":0,\"page\":1,\"page_size\":2,\"pages\":0}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=warning",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T09:00:00.000Z\",\"level\":\"WARNING\",\"logger\":\"app\",\"message\":\"Disk at 91%\",\"request_id\":null,\"exception\":\"\"}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=bogus&page=0&page_size=abc",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 422,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"source\"],\"msg\":\"Input should be 'all', 'debug', 'info', 'warning', 'error', 'critical' or '500'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'all', 'debug', 'info', 'warning', 'error', 'critical' or '500'\"}},{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?q=CAF%C3%89",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T10:06:00+00:00\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"Café com açúcar\",\"request_id\":null,\"exception\":null}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?q=boom&source=error",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?q=&source=500",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":null,\"exception\":null,\"http_500\":true}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=error&start=2026-05-31T11:10:00Z&end=2026-05-31T12:00:00%2B00:00",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=info&start=2026-05-31T10:05:00&page_size=3",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T10:08:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage two\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-31T10:07:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage one\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-31T10:06:00+00:00\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"Café com açúcar\",\"request_id\":null,\"exception\":null}],\"total\":4,\"page\":1,\"page_size\":3,\"pages\":2}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=info&end=2026-05-30&page_size=3",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-29T13:05:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"minute backup\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-29T13:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"hourly backup\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-29T08:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"older daily backup\",\"request_id\":null,\"exception\":null}],\"total\":3,\"page\":1,\"page_size\":3,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=info&start=garbage",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 422,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"start\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"garbage\",\"ctx\":{\"error\":\"input is too short\"}}]}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?page=2&page=1",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2},{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":\"b1dd\",\"exception\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\",\"path\":\"/api/items\",\"method\":\"GET\",\"status_code\":500,\"http_500\":true}],\"total\":15,\"page\":1,\"page_size\":2,\"pages\":8}"
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs?source=bogus",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 422,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"source\"],\"msg\":\"Input should be 'all', 'debug', 'info', 'warning', 'error', 'critical' or '500'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'all', 'debug', 'info', 'warning', 'error', 'critical' or '500'\"}}]}",
+        "listing": [
+          [
+            "500.log",
+            171
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "error.log",
+            484
+          ],
+          [
+            "info.log",
+            621
+          ],
+          [
+            "info.log.1",
+            99
+          ],
+          [
+            "info.log.2026-05-29",
+            102
+          ],
+          [
+            "info.log.2026-05-30",
+            196
+          ],
+          [
+            "info.log.2026-05-30_13",
+            97
+          ],
+          [
+            "info.log.2026-05-30_13-05",
+            97
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            118
+          ]
+        ]
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs?source=info",
+        "headers": {},
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+        "listing": [
+          [
+            "500.log",
+            171
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "error.log",
+            484
+          ],
+          [
+            "info.log",
+            621
+          ],
+          [
+            "info.log.1",
+            99
+          ],
+          [
+            "info.log.2026-05-29",
+            102
+          ],
+          [
+            "info.log.2026-05-30",
+            196
+          ],
+          [
+            "info.log.2026-05-30_13",
+            97
+          ],
+          [
+            "info.log.2026-05-30_13-05",
+            97
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            118
+          ]
+        ]
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs?source=info",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"cleared\":[\"info.log\"]}",
+        "listing": [
+          [
+            "500.log",
+            171
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "error.log",
+            484
+          ],
+          [
+            "info.log",
+            0
+          ],
+          [
+            "info.log.1",
+            99
+          ],
+          [
+            "info.log.2026-05-29",
+            102
+          ],
+          [
+            "info.log.2026-05-30",
+            196
+          ],
+          [
+            "info.log.2026-05-30_13",
+            97
+          ],
+          [
+            "info.log.2026-05-30_13-05",
+            97
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            118
+          ]
+        ]
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=info&page_size=3",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-30T09:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"numbered backup\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-30T08:30:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"daily backup two\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-30T08:00:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"daily backup\",\"request_id\":null,\"exception\":null}],\"total\":6,\"page\":1,\"page_size\":3,\"pages\":2}"
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs?source=info&delete_backups=true",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"cleared\":[\"info.log\",\"info.log.2026-05-30\",\"info.log.2026-05-29\",\"info.log.1\",\"info.log.2026-05-30_13\",\"info.log.2026-05-30_13-05\"]}",
+        "listing": [
+          [
+            "500.log",
+            171
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "error.log",
+            484
+          ],
+          [
+            "info.log",
+            0
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            118
+          ]
+        ]
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"cleared\":[\"debug.log\",\"info.log\",\"warning.log\",\"error.log\",\"critical.log\",\"500.log\"]}",
+        "listing": [
+          [
+            "500.log",
+            0
+          ],
+          [
+            "critical.log",
+            0
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "debug.log",
+            0
+          ],
+          [
+            "error.log",
+            0
+          ],
+          [
+            "info.log",
+            0
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            0
+          ]
+        ]
+      },
+      {
+        "method": "GET",
+        "url": "/logs",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-28T00:00:00.000Z\",\"level\":\"CRITICAL\",\"logger\":\"app\",\"message\":\"Only a backup\",\"request_id\":null,\"exception\":null}],\"total\":1,\"page\":1,\"page_size\":2,\"pages\":1}"
+      }
+    ],
+    "dependency": [
+      {
+        "method": "GET",
+        "url": "/logs?source=500",
+        "headers": {},
+        "status": 403,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=500",
+        "headers": {
+          "X-Token": "s3cret"
+        },
+        "status": 403,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=500",
+        "headers": {
+          "X-Role": "admin"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":null,\"exception\":null,\"http_500\":true}],\"total\":1,\"page\":1,\"page_size\":20,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=nope",
+        "headers": {},
+        "status": 403,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+      },
+      {
+        "method": "DELETE",
+        "url": "/logs?source=error&delete_backups=1",
+        "headers": {
+          "X-Role": "admin"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"cleared\":[\"error.log\"]}",
+        "listing": [
+          [
+            "500.log",
+            171
+          ],
+          [
+            "critical.log.1",
+            101
+          ],
+          [
+            "error.log",
+            0
+          ],
+          [
+            "info.log",
+            621
+          ],
+          [
+            "info.log.1",
+            99
+          ],
+          [
+            "info.log.2026-05-29",
+            102
+          ],
+          [
+            "info.log.2026-05-30",
+            196
+          ],
+          [
+            "info.log.2026-05-30_13",
+            97
+          ],
+          [
+            "info.log.2026-05-30_13-05",
+            97
+          ],
+          [
+            "info.log.gz",
+            8
+          ],
+          [
+            "info.log.swp",
+            8
+          ],
+          [
+            "warning.log",
+            118
+          ]
+        ]
+      }
+    ],
+    "both": [
+      {
+        "method": "GET",
+        "url": "/ops/logs?source=500",
+        "headers": {
+          "X-Role": "admin"
+        },
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Invalid or missing token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/ops/logs?source=500",
+        "headers": {
+          "X-Ops": "s3cret"
+        },
+        "status": 403,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "url": "/ops/logs?source=500",
+        "headers": {
+          "X-Ops": "s3cret",
+          "X-Role": "admin"
+        },
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": "no-store",
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":null,\"exception\":null,\"http_500\":true}],\"total\":1,\"page\":1,\"page_size\":20,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs",
+        "headers": {
+          "X-Ops": "s3cret",
+          "X-Role": "admin"
+        },
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"detail\":\"Not Found\"}"
+      }
+    ],
+    "open": [
+      {
+        "method": "GET",
+        "url": "/logs?source=info",
+        "headers": {},
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T10:08:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage two\",\"request_id\":null,\"exception\":null},{\"timestamp\":\"2026-05-31T10:07:00.000Z\",\"level\":\"INFO\",\"logger\":\"app\",\"message\":\"carriage one\",\"request_id\":null,\"exception\":null}],\"total\":2,\"page\":1,\"page_size\":20,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=error",
+        "headers": {},
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-31T11:30:00.000Z\",\"level\":\"ERROR\",\"logger\":\"app\",\"message\":\"Payment failed: BOOM\",\"request_id\":null,\"exception\":null,\"provider\":\"pix\",\"attempt\":2},{\"timestamp\":\"2026-05-31T11:00:00.000Z\",\"level\":\"ERROR\",\"logger\":\"tempest_fastapi_sdk.api.handlers\",\"message\":\"Unhandled exception during GET /api/items\",\"request_id\":\"b1dd\",\"exception\":\"Traceback (most recent call last):\\n  File \\\"app.py\\\", line 3, in run\\nValueError: boom\",\"path\":\"/api/items\",\"method\":\"GET\",\"status_code\":500,\"http_500\":true}],\"total\":2,\"page\":1,\"page_size\":20,\"pages\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "/logs?source=critical",
+        "headers": {},
+        "status": 200,
+        "content_type": "application/json",
+        "cache_control": null,
+        "body": "{\"items\":[{\"timestamp\":\"2026-05-28T00:00:00.000Z\",\"level\":\"CRITICAL\",\"logger\":\"app\",\"message\":\"Only a backup\",\"request_id\":null,\"exception\":null}],\"total\":1,\"page\":1,\"page_size\":20,\"pages\":1}"
+      }
+    ]
+  }
+}

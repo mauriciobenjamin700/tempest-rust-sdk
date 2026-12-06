@@ -31,7 +31,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit e outbox entregues (D39), inbox na 0.4; explain/backup/enum sync na 0.5 |
-| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
+| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; Prometheus (`prometheus`, texto do `prometheus_client` escrito à mão) e router de logs entregues (D43); clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
 | 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
@@ -52,7 +52,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin (sem TLS, D42), futures-core | RabbitMQ entregue: publish, topologia, retry com atraso, dead-letter, dedup (memória e Redis), trace e replay, contrato contra RabbitMQ descartável (D42); transportes Redis, Kafka e NATS e `QueueMetrics` fora (D42) |
 | 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
-| 0.5 | `checks` | 718 | 16 | (base) | — | checks de boot |
+| 0.5 | `checks` | 718 | 16 | (base) | — | entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` vem com a CLI |
 | 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
 | 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
 | 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |

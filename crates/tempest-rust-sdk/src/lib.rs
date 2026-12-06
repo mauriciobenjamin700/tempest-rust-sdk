@@ -27,7 +27,9 @@
 //! `cache` and their route guard `api`. Server-side sessions live under
 //! `tempest_rust_sdk::sessions`, behind the `sessions` feature, and the
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
-//! `queue` feature.
+//! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
+//! compiled, like Python's `checks`; the Prometheus metrics live in
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -39,6 +41,7 @@ pub mod auth;
 pub mod authz;
 #[cfg(feature = "cache")]
 pub mod cache;
+pub mod checks;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -365,6 +368,15 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "http"))]
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
+
+    #[cfg(all(feature = "prometheus", feature = "settings"))]
+    #[doc = include_str!("../../../docs/observability.md")]
+    struct ObservabilityPtBr;
+
+    #[cfg(all(feature = "prometheus", feature = "settings"))]
+    #[doc = include_str!("../../../docs/observability.en.md")]
+    struct ObservabilityEnUs;
+
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/flags.md")]
     struct FlagsPtBr;

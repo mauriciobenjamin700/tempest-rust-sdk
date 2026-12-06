@@ -350,6 +350,16 @@ Rust e mostra o do Python.
 | `schema=` do `Publisher` / `publisher_for` | Conferido a cada `publish` (`TypeError`). | `Publisher<M>`: outro tipo não compila. |
 | `health_check(timeout=)` | Espera até `timeout`. | Sem timeout: lê o estado da conexão do `lapin`. `health_follows_the_connection`. |
 | `headers` que não é mapeamento em `message_key` | Ignorado. | Impossível: headers AMQP são tabela (`QueueMessage::headers` é `Map`). `the_message_key_ignores_headers_that_are_not_a_mapping_by_construction`. |
+| registro do `/logs` que não cabe no `LogEntrySchema` | Sem `logger`, ou `level` que não é texto: `ValidationError` no meio do handler, **500** para a página inteira. | Pulado, como linha malformada; `total` não o conta. `tests/logs_contract.rs::lines_python_answers_500_for_are_skipped`. |
+| timestamp sem fuso no `/logs` com `start`/`end` | Comparar `datetime` ingênuo com consciente levanta `TypeError`: **500**. | Lido como UTC, como o `_as_aware` já faz com o `start`/`end`. Mesmo teste. |
+| linha que não é UTF-8 num arquivo de log | `UnicodeDecodeError` ao ler o arquivo: **500**. | A linha é pulada; as outras do arquivo continuam. Mesmo teste. |
+| `make_logs_router(dependencies=...)` | Dependências do FastAPI (`Depends`, `Security`). | `Vec<RouteDependency>`: `Fn(&Parts)` que devolve futuro de `Result<(), AppError>`, rodadas em ordem depois do token. `tag` e `docs_locale` não portados: o router não entra no OpenAPI. |
+| `make_prometheus_router(dependencies=...)` | Lista de dependências; recusa `require_x_token` com `TypeError`. | Sem o parâmetro: o gate é um `route_layer` no router devolvido (`TokenAuth` ou outro). Não existe o erro de tipo a recusar. |
+| `/metrics` atrás do token | O `Cache-Control: no-store` do `make_token_dependency` se perde: o endpoint devolve o próprio `Response`. | O `TokenAuth` põe `no-store` na resposta. `tests/metrics_contract.rs::the_gated_router_answers_as_python_plus_no_store`. |
+| `BusinessMetrics` com nome de outro tipo | `metrics.gauge("x")` depois de `counter("x")` devolve o `Counter` do cache (o `cast` mente), e o `.set()` levanta `AttributeError`. | `MetricError` `x is already registered as a counter, not a gauge`. `a_name_of_another_kind_is_refused_where_python_hands_back_the_wrong_metric`. |
+| `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
+| check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
+| `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1720,4 +1730,69 @@ orçamento de retentativa.
 - Defeito do Python achado no porte: o orçamento de retentativa nunca
   termina (D11). O Rust move a mensagem para `<canal>.dead`.
 - `app_id` difere (D11), então um consumidor que filtre por ele vê a origem.
+
+## D43 — Operação: checks por `CheckContext`, formato Prometheus à mão, router de logs sobre funções públicas (2026-12-06)
+
+**Decisão:** a fatia de operação da 0.5 é porte de `checks/` (`builtins`,
+`messages`, `registry`), de `api/routers/metrics.py` e de
+`api/routers/logs.py` da 0.385.0.
+
+- **`checks`** (sem feature, como no Python) em `src/checks/`. O contexto é o
+  trait `CheckContext` (`attribute`, `declared_default`), implementado para
+  todo `BaseAppSettings` (feature `settings`) e para `serde_json::Map`. O
+  `declared_default` de um struct de settings refaz o parse a partir do
+  próprio `model_dump` sem a variável: é o default que o derive aplicaria.
+  `default_registry()` registra os cinco checks embutidos na primeira vez.
+- **Prometheus à mão, sem o crate `prometheus-client`.** O 0.26 (o mais
+  novo) só escreve OpenMetrics: `# EOF` no fim, contador inteiro como `1`,
+  float pelo `dtoa`, `_created` só quando pedido. O `prometheus` (tikv)
+  escreve o texto 0.0.4, mas ordena as famílias por nome e formata `1` sem
+  `.0`. O contrato é o `generate_latest` do `prometheus_client` byte a byte
+  (`repr` do Python, `floatToGoString`, séries `_created` em gauge à parte,
+  escape de label e de HELP, nome fora do conjunto clássico trocado por
+  `_`). Pelas perguntas da regra de dependência: o que o crate faria (três
+  tipos de métrica e o texto) é menor que o pós-processamento para desfazer
+  o formato dele. São três tipos (`Counter`, `Gauge`, `Histogram`), o
+  registry e o texto, em `src/api/metrics/`, feature `prometheus` (o nome do
+  extra) sobre `api`. `prometheus-client` saiu do `PLANNED_CRATES`.
+- **Relógios injetáveis.** O `_created` lê o relógio do registry
+  (`CollectorRegistry::with_clock`), o `time.time()` do Python; a latência
+  lê `PrometheusMiddlewareOptions::clock`, o `time.perf_counter`. Os dois
+  são lidos nos mesmos pontos e na mesma ordem do Python, e o contrato
+  repete os relógios roteirizados da fixture.
+- **`path` pelo `MatchedPath`.** O middleware vai em `Router::layer`, depois
+  das rotas: vê o template e também o fallback (`<unmatched>`). Resposta
+  abandonada conta como `500`, como o `finally` do Python.
+- **Logs.** As funções de arquivo (`read_log_entries`, `clear_log_files`,
+  `resolve_log_files`, `rotated_log_files`, os dois exportadores) ficam no
+  `core` (sem feature); o router (`make_logs_router`) e o
+  `RouteDependency` no `api`; `LogEntrySchema` e `LogFilesClearedSchema` no
+  `schemas`. A leitura repete o modo texto do Python (`\n`, `\r\n` e `\r`
+  terminam linha), o teto por arquivo com os backups e a ordem dos backups
+  (mtime, número, data invertida).
+- **Ajustes no que já existia.** `literal` / `enum_member` saíram de
+  `settings::values` para `schemas::input` (o `LogSource` precisa deles sem
+  a feature `settings`); `dumps_compact` vale também com `api`; o
+  `python::dumps_indent` é o `json.dumps(indent=2)`; o `TokenAuth` não põe
+  mais `no-store` num `422` de validação de query, que no Python é erro
+  levantado.
+
+**Por quê:** a métrica e o log são lidos por ferramentas (Prometheus,
+Grafana, scripts) que já leem o serviço Python. O formato tem de ser o
+mesmo para o painel e o alerta não mudarem na troca de backend.
+
+**Consequências:**
+
+- Contrato: `scripts/python_checks_fixtures.py`,
+  `scripts/python_metrics_fixtures.py` e `scripts/python_logs_fixtures.py`
+  gravam `tests/fixtures/checks.json`, `metrics.json` e `logs.json`;
+  `tests/checks_contract.rs`, `tests/metrics_contract.rs` e
+  `tests/logs_contract.rs` comparam mensagem, exposição, status, cabeçalho,
+  corpo e o diretório depois de cada `DELETE`.
+- Os quatro casos em que o `/logs` do Python responde `500` e o Rust pula a
+  linha entram na D11.
+- Fora: a CLI (`tempest check-config`, `doctor`), que é outra fatia; as
+  métricas de `genai`, `modelops` e `tasks`, que chegam com os módulos; os
+  tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
+  que o SDK não expõe; o modo multiprocesso.
 

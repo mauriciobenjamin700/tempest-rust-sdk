@@ -32,6 +32,9 @@ mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
 pub(crate) mod locale;
+mod logs;
+#[cfg(feature = "prometheus")]
+mod metrics;
 #[cfg(feature = "http")]
 pub mod oauth;
 #[cfg(feature = "otel")]
@@ -88,6 +91,16 @@ pub use idempotency::{
 #[cfg(feature = "db")]
 pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
+pub use logs::{
+    LogsRouterError, LogsRouterOptions, RouteDependency, make_logs_router, route_dependency,
+};
+#[cfg(feature = "prometheus")]
+pub use metrics::{
+    BusinessMetrics, BusinessMetricsOptions, CONTENT_TYPE_LATEST, CollectorRegistry, Counter,
+    DEFAULT_BUCKETS, DEFAULT_LATENCY_BUCKETS, Gauge, Histogram, MetricError, OTHER_METHOD_LABEL,
+    PrometheusMiddleware, PrometheusMiddlewareOptions, PrometheusRouterOptions, PrometheusService,
+    UNMATCHED_ROUTE_LABEL, make_prometheus_registry, make_prometheus_router,
+};
 #[cfg(feature = "otel")]
 pub use opentelemetry;
 #[cfg(feature = "otel")]
