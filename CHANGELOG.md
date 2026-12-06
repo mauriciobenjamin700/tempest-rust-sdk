@@ -655,6 +655,46 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
 
+- `tasks` (features `tasks` e `tasks-redis`, D44): a fila de tarefas do
+  `tempest_fastapi_sdk.tasks`, compatível com o TaskIQ 0.12.6 byte a byte.
+  `TaskQueue` (`memory`, `rabbitmq`, `redis`, `from_settings`, `task`,
+  `cron`, `interval`, `enqueue_by_name`, `message_by_name`, `kick`,
+  `process`, `run_worker`, `enable_retries`, `dead_letter`,
+  `enable_heartbeat`, `scheduled_tasks`, `send_scheduled`, `run_scheduler`,
+  `scheduler_lock`, `run_scheduler_with_lease`), `Task`, `TaskOptions`,
+  `TaskCall`, `TaskHandle` (`wait_result`), `TaskiqMessage`, labels
+  (`LabelValue`, `LabelType`, `prepare_label`, `parse_label`),
+  `TaskiqResult`, `ExceptionRepr`, `TaskError`, `ResultBackend`
+  (`MemoryResultBackend`, `RedisResultBackend`), `RetryPolicy`,
+  `DeadLetter`/`DeadLetterSink`, `is_terminal_failure`, o cron
+  (`CronEnum`, `CronOffsetEnum`, `WeekdayEnum`, os construtores
+  `every_minute`…`monthly`, `normalize_cron_offset`, `is_now`,
+  `is_cron_task_now`, `next_runs`; porte do `pycron` 3.2.0),
+  `ScheduleEntry`, `ScheduledTask`, `ScheduleTracker`, `SchedulerLock` e
+  `RedisSchedulerLock` (os comandos do lock do `redis-py`),
+  `run_cancellable`, `PhasePlan`/`Phase`/`ProgressTracker`/`ProgressSink`
+  e os arquivos de heartbeat (`write_heartbeat`, `read_heartbeat`,
+  `is_heartbeat_fresh`, `HeartbeatWriter`, `HeartbeatLoop`). Contrato
+  contra o Python 0.385.0: 14 labels preparadas e 14 lidas, 24 mensagens
+  (registradas e por nome), 11 corpos decodificados, 24 construtores de
+  cron, 13 offsets, 391 casamentos do `pycron`, 4 expressões quebradas, 6
+  decisões de cron com último disparo, 8 sequências de próximos disparos,
+  200 ticks do `SchedulerLoop`, 9 resultados guardados, 14 casos de
+  retentativa, progresso e heartbeat (`tests/tasks_contract.rs`); no
+  RabbitMQ e no Redis descartáveis, a topologia, as 7 publicações com
+  headers e propriedades, o worker com resultados no Redis, retentativa,
+  dead-letter e a mensagem desconhecida que volta à fila, a retentativa
+  enfileirada com `_retries`, o Redis Streams depois de conectar, publicar e
+  trabalhar, os 14 passos do lease e os 6 casos de cancelamento
+  (`tests/tasks_broker_contract.rs`). O `serde_json` do crate passou a ler
+  número com arredondamento correto (`float_roundtrip`), como o
+  `json.loads`: sem isso, um `float` de um `kwargs` vindo do Python chegava
+  um ULP diferente. Página nova "Tarefas em segundo plano (TaskIQ)".
+  Ficaram de fora o `JobStore` e os estágios, o modelo e o admin de
+  dead-letter, o `TaskDef`, o `TaskMetrics`, os hooks `on_startup`/
+  `on_shutdown`/`use` e as fachadas `AsyncTaskBrokerManager`/
+  `AsyncTaskScheduler` (D44).
+
 ### Diferente do Python
 
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
@@ -873,6 +913,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `DuplicateTimeseries` lista os nomes em ordem alfabética; o check é
   registrado por `register_check(fn, &[tags])` em vez do decorator. O
   `TokenAuth` não põe `no-store` num `422` de query.
+
+- Tarefas: `cron_offset` só aceita `±HH:MM` (a chave IANA, que o Python
+  resolve com `tzdata`, é recusada com a mensagem dele); `*/0` e passo zero
+  viram `CronValueError` e a expressão é pulada (no Python o
+  `ZeroDivisionError` derruba o loop do agendador inteiro); o `TimeoutError`
+  guardado não traz o `exc_context` do anyio; o nome da tarefa é
+  obrigatório e repetir é erro (no Python, `module:function` e sobrescreve);
+  `args`/`kwargs` chegam como JSON, sem a conversão pela assinatura; sem o
+  serializador `pickle`; o `XAUTOCLAIM` roda sem o lock
+  `autoclaim:<grupo>:<stream>`; o token do lease é `uuid4` (no Python,
+  `uuid1`).
 
 ### Corrigido
 

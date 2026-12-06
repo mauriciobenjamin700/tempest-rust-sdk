@@ -1,0 +1,657 @@
+{
+  "amqp": {
+    "topology": {
+      "queues": [
+        {
+          "name": "taskiq",
+          "durable": true,
+          "auto_delete": false,
+          "exclusive": false,
+          "arguments": {
+            "x-dead-letter-exchange": "",
+            "x-dead-letter-routing-key": "taskiq.dead_letter",
+            "x-queue-type": "quorum"
+          }
+        },
+        {
+          "name": "taskiq.dead_letter",
+          "durable": true,
+          "auto_delete": false,
+          "exclusive": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        }
+      ],
+      "exchanges": [
+        {
+          "name": "taskiq",
+          "type": "topic",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        }
+      ],
+      "bindings": [
+        {
+          "source": "taskiq",
+          "destination": "taskiq",
+          "destination_type": "queue",
+          "routing_key": "taskiq",
+          "arguments": {}
+        }
+      ]
+    },
+    "publish": [
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000001\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 2, \"b\": 3}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000001",
+            "task_name": "math:add"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000002\", \"task_name\": \"echo\", \"labels\": {}, \"labels_types\": {}, \"args\": [\"x\", 1.5], \"kwargs\": {\"k\": \"caf\\u00e9\"}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000002",
+            "task_name": "echo"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000003\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2}, \"args\": [7], \"kwargs\": {}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "max_retries": "3",
+            "retry_on_error": "True",
+            "task_id": "00000000000000000000000000000003",
+            "task_name": "fail:value"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000004\", \"task_name\": \"fail:noretry\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000004",
+            "task_name": "fail:noretry"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000005\", \"task_name\": \"slow:timeout\", \"labels\": {\"timeout\": \"0.2\"}, \"labels_types\": {\"timeout\": 4}, \"args\": [], \"kwargs\": {}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000005",
+            "task_name": "slow:timeout",
+            "timeout": "0.2"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000006\", \"task_name\": \"ghost:task\", \"labels\": {}, \"labels_types\": {}, \"args\": [1], \"kwargs\": {}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000006",
+            "task_name": "ghost:task"
+          }
+        }
+      },
+      {
+        "payload": "{\"task_id\": \"00000000000000000000000000000007\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 10, \"b\": -4}}",
+        "payload_encoding": "string",
+        "exchange": "taskiq",
+        "routing_key": "taskiq",
+        "redelivered": false,
+        "properties": {
+          "message_id": "<uuid4-hex>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "task_id": "00000000000000000000000000000007",
+            "task_name": "math:add"
+          }
+        }
+      }
+    ],
+    "worker": {
+      "results": [
+        {
+          "key": "tempest:results:00000000000000000000000000000001",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": false, \"log\": null, \"return_value\": 5, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+        },
+        {
+          "key": "tempest:results:00000000000000000000000000000002",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": false, \"log\": null, \"return_value\": {\"args\": [\"x\", 1.5], \"kwargs\": {\"k\": \"caf\\u00e9\"}}, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+        },
+        {
+          "key": "tempest:results:00000000000000000000000000000003",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {\"retry_on_error\": true, \"max_retries\": 3, \"_retries\": 2}, \"error\": {\"exc_type\": \"ValueError\", \"exc_message\": [\"boom\"], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}}"
+        },
+        {
+          "key": "tempest:results:00000000000000000000000000000004",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": {\"exc_type\": \"RuntimeError\", \"exc_message\": [\"nope\"], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}}"
+        },
+        {
+          "key": "tempest:results:00000000000000000000000000000005",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {\"timeout\": 0.2}, \"error\": {\"exc_type\": \"TimeoutError\", \"exc_message\": [], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": {\"exc_type\": \"CancelledError\", \"exc_message\": [\"Cancelled via cancel scope <scope>; reason: deadline exceeded\"], \"exc_module\": \"asyncio.exceptions\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}, \"exc_suppress_context\": false}}"
+        },
+        {
+          "key": "tempest:results:00000000000000000000000000000007",
+          "type": "string",
+          "ttl": 86400,
+          "value": "{\"is_err\": false, \"log\": null, \"return_value\": 6, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+        }
+      ],
+      "dead_letters": [
+        {
+          "task_name": "fail:noretry",
+          "task_id": "00000000000000000000000000000004",
+          "exception": [
+            "RuntimeError",
+            [
+              "nope"
+            ]
+          ],
+          "retries": 1,
+          "args": [],
+          "kwargs": {}
+        },
+        {
+          "task_name": "slow:timeout",
+          "task_id": "00000000000000000000000000000005",
+          "exception": [
+            "TimeoutError",
+            []
+          ],
+          "retries": 1,
+          "args": [],
+          "kwargs": {}
+        },
+        {
+          "task_name": "fail:value",
+          "task_id": "00000000000000000000000000000003",
+          "exception": [
+            "ValueError",
+            [
+              "boom"
+            ]
+          ],
+          "retries": 3,
+          "args": [
+            7
+          ],
+          "kwargs": {}
+        }
+      ],
+      "left": [
+        {
+          "payload": "{\"task_id\": \"00000000000000000000000000000006\", \"task_name\": \"ghost:task\", \"labels\": {}, \"labels_types\": {}, \"args\": [1], \"kwargs\": {}}",
+          "payload_encoding": "string",
+          "exchange": "taskiq",
+          "routing_key": "taskiq",
+          "redelivered": true,
+          "properties": {
+            "message_id": "<uuid4-hex>",
+            "priority": 0,
+            "delivery_mode": 2,
+            "headers": {
+              "task_id": "00000000000000000000000000000006",
+              "task_name": "ghost:task",
+              "x-acquired-count": 1,
+              "x-delivery-count": 1
+            }
+          }
+        }
+      ],
+      "dead_letter_queue": []
+    },
+    "retry_message": {
+      "queued": [
+        {
+          "payload": "{\"task_id\": \"00000000000000000000000000000001\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\", \"_retries\": \"1\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2, \"_retries\": 2}, \"args\": [7], \"kwargs\": {\"flag\": true}}",
+          "payload_encoding": "string",
+          "exchange": "taskiq",
+          "routing_key": "taskiq",
+          "redelivered": false,
+          "properties": {
+            "message_id": "<uuid4-hex>",
+            "priority": 0,
+            "delivery_mode": 2,
+            "headers": {
+              "_retries": "1",
+              "max_retries": "3",
+              "retry_on_error": "True",
+              "task_id": "00000000000000000000000000000001",
+              "task_name": "fail:value"
+            }
+          }
+        }
+      ],
+      "results": []
+    }
+  },
+  "stream": {
+    "after_connect": [
+      {
+        "key": "taskiq",
+        "type": "stream",
+        "ttl": -1,
+        "entries": [],
+        "groups": [
+          {
+            "name": "taskiq",
+            "pending": 0,
+            "last-delivered-id": "0-0"
+          }
+        ]
+      }
+    ],
+    "after_publish": [
+      {
+        "key": "taskiq",
+        "type": "stream",
+        "ttl": -1,
+        "entries": [
+          {
+            "id": "1767225600000-0",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000001\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 2, \"b\": 3}}"
+            }
+          },
+          {
+            "id": "1767225600000-1",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000002\", \"task_name\": \"echo\", \"labels\": {}, \"labels_types\": {}, \"args\": [\"x\", 1.5], \"kwargs\": {\"k\": \"caf\\u00e9\"}}"
+            }
+          },
+          {
+            "id": "1767225600000-2",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000003\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2}, \"args\": [7], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-3",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000004\", \"task_name\": \"fail:noretry\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-4",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000005\", \"task_name\": \"slow:timeout\", \"labels\": {\"timeout\": \"0.2\"}, \"labels_types\": {\"timeout\": 4}, \"args\": [], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-5",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000006\", \"task_name\": \"ghost:task\", \"labels\": {}, \"labels_types\": {}, \"args\": [1], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-6",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000007\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 10, \"b\": -4}}"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "name": "taskiq",
+            "pending": 0,
+            "last-delivered-id": "0-0"
+          }
+        ]
+      }
+    ],
+    "after_worker": [
+      {
+        "key": "taskiq",
+        "type": "stream",
+        "ttl": -1,
+        "entries": [
+          {
+            "id": "1767225600000-0",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000001\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 2, \"b\": 3}}"
+            }
+          },
+          {
+            "id": "1767225600000-1",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000002\", \"task_name\": \"echo\", \"labels\": {}, \"labels_types\": {}, \"args\": [\"x\", 1.5], \"kwargs\": {\"k\": \"caf\\u00e9\"}}"
+            }
+          },
+          {
+            "id": "1767225600000-2",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000003\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2}, \"args\": [7], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-3",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000004\", \"task_name\": \"fail:noretry\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-4",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000005\", \"task_name\": \"slow:timeout\", \"labels\": {\"timeout\": \"0.2\"}, \"labels_types\": {\"timeout\": 4}, \"args\": [], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-5",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000006\", \"task_name\": \"ghost:task\", \"labels\": {}, \"labels_types\": {}, \"args\": [1], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-6",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000007\", \"task_name\": \"math:add\", \"labels\": {}, \"labels_types\": {}, \"args\": [], \"kwargs\": {\"a\": 10, \"b\": -4}}"
+            }
+          },
+          {
+            "id": "1767225600000-7",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000003\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\", \"_retries\": \"1\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2, \"_retries\": 2}, \"args\": [7], \"kwargs\": {}}"
+            }
+          },
+          {
+            "id": "1767225600000-8",
+            "fields": {
+              "data": "{\"task_id\": \"00000000000000000000000000000003\", \"task_name\": \"fail:value\", \"labels\": {\"retry_on_error\": \"True\", \"max_retries\": \"3\", \"_retries\": \"2\"}, \"labels_types\": {\"retry_on_error\": 5, \"max_retries\": 2, \"_retries\": 2}, \"args\": [7], \"kwargs\": {}}"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "name": "taskiq",
+            "pending": 1,
+            "last-delivered-id": "1767225600000-8"
+          }
+        ]
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000001",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": false, \"log\": null, \"return_value\": 5, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000002",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": false, \"log\": null, \"return_value\": {\"args\": [\"x\", 1.5], \"kwargs\": {\"k\": \"caf\\u00e9\"}}, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000003",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {\"retry_on_error\": true, \"max_retries\": 3, \"_retries\": 2}, \"error\": {\"exc_type\": \"ValueError\", \"exc_message\": [\"boom\"], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}}"
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000004",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": {\"exc_type\": \"RuntimeError\", \"exc_message\": [\"nope\"], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}}"
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000005",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": true, \"log\": null, \"return_value\": null, \"execution_time\": \"<seconds>\", \"labels\": {\"timeout\": 0.2}, \"error\": {\"exc_type\": \"TimeoutError\", \"exc_message\": [], \"exc_module\": \"builtins\", \"exc_cause\": null, \"exc_context\": {\"exc_type\": \"CancelledError\", \"exc_message\": [\"Cancelled via cancel scope <scope>; reason: deadline exceeded\"], \"exc_module\": \"asyncio.exceptions\", \"exc_cause\": null, \"exc_context\": null, \"exc_suppress_context\": false}, \"exc_suppress_context\": false}}"
+      },
+      {
+        "key": "tempest:results:00000000000000000000000000000007",
+        "type": "string",
+        "ttl": 86400,
+        "value": "{\"is_err\": false, \"log\": null, \"return_value\": 6, \"execution_time\": \"<seconds>\", \"labels\": {}, \"error\": null}"
+      }
+    ],
+    "dead_letters": [
+      {
+        "task_name": "fail:noretry",
+        "task_id": "00000000000000000000000000000004",
+        "exception": [
+          "RuntimeError",
+          [
+            "nope"
+          ]
+        ],
+        "retries": 1,
+        "args": [],
+        "kwargs": {}
+      },
+      {
+        "task_name": "slow:timeout",
+        "task_id": "00000000000000000000000000000005",
+        "exception": [
+          "TimeoutError",
+          []
+        ],
+        "retries": 1,
+        "args": [],
+        "kwargs": {}
+      },
+      {
+        "task_name": "fail:value",
+        "task_id": "00000000000000000000000000000003",
+        "exception": [
+          "ValueError",
+          [
+            "boom"
+          ]
+        ],
+        "retries": 3,
+        "args": [
+          7
+        ],
+        "kwargs": {}
+      }
+    ]
+  },
+  "lock": {
+    "steps": [
+      {
+        "step": "first.renew before acquire",
+        "answer": false,
+        "value": null,
+        "pttl": -2
+      },
+      {
+        "step": "first.acquire",
+        "answer": true,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "second.acquire",
+        "answer": false,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "first.renew",
+        "answer": true,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "second.renew",
+        "answer": false,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "first.renew after takeover",
+        "answer": false,
+        "value": "taken-over",
+        "pttl": 10000
+      },
+      {
+        "step": "first.acquire after takeover",
+        "answer": false,
+        "value": "taken-over",
+        "pttl": 10000
+      },
+      {
+        "step": "second.acquire after expiry",
+        "answer": true,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "first.release (not held)",
+        "answer": null,
+        "value": "<token>",
+        "pttl": 30000
+      },
+      {
+        "step": "second.release",
+        "answer": null,
+        "value": null,
+        "pttl": -2
+      },
+      {
+        "step": "second.release again",
+        "answer": null,
+        "value": null,
+        "pttl": -2
+      },
+      {
+        "step": "custom.acquire",
+        "answer": true,
+        "value": "<token>",
+        "pttl": 2500
+      },
+      {
+        "step": "custom.renew",
+        "answer": true,
+        "value": "<token>",
+        "pttl": 2500
+      },
+      {
+        "step": "custom.release",
+        "answer": null,
+        "value": null,
+        "pttl": -2
+      }
+    ],
+    "refused": [
+      {
+        "ttl_seconds": 0.0,
+        "error": "ttl_seconds must be greater than 0."
+      },
+      {
+        "ttl_seconds": -1.0,
+        "error": "ttl_seconds must be greater than 0."
+      }
+    ]
+  },
+  "cancellation": [
+    {
+      "case": "finishes_first",
+      "value": "done",
+      "predicate_calls": 0,
+      "work_cancelled": false
+    },
+    {
+      "case": "stops_on_third_poll",
+      "interrupted": true,
+      "predicate_calls": 3,
+      "work_cancelled": true
+    },
+    {
+      "case": "predicate_errors_are_skipped",
+      "interrupted": true,
+      "predicate_calls": 3,
+      "work_cancelled": true
+    },
+    {
+      "case": "work_error_propagates",
+      "error": [
+        "KeyError",
+        "'missing'"
+      ],
+      "predicate_calls": 0,
+      "work_cancelled": false
+    },
+    {
+      "case": "zero_poll_refused",
+      "error": [
+        "ValueError",
+        "poll_seconds must be positive"
+      ],
+      "predicate_calls": 0,
+      "work_cancelled": false
+    },
+    {
+      "case": "negative_poll_refused",
+      "error": [
+        "ValueError",
+        "poll_seconds must be positive"
+      ],
+      "predicate_calls": 0,
+      "work_cancelled": false
+    }
+  ]
+}

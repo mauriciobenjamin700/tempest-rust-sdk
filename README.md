@@ -88,6 +88,11 @@ the RabbitMQ message broker (`MessageBroker` over `lapin`: typed publish and
 consume, `QueueSpec` topology with dead-letter queues, delayed retry,
 deduplication, tracing and dead-letter replay) behind the `queue` feature,
 publishing and declaring what the Python SDK publishes and declares,
+the TaskIQ-compatible task queue (`TaskQueue` over memory, RabbitMQ or
+Redis Streams: tasks, `enqueue_by_name`, the worker with retries and dead
+letters, cron and interval schedules with a Redis-held scheduler lease,
+cancellation, progress and heartbeat files) behind the `tasks` and
+`tasks-redis` features, writing the bytes a TaskIQ worker reads,
 the boot checks (`run_system_checks`, the five built-in checks over any
 settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `make_prometheus_router`, `BusinessMetrics`) whose text exposition equals

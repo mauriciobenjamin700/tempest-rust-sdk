@@ -73,6 +73,8 @@ pub mod sessions;
 pub mod settings;
 #[cfg(feature = "storage")]
 pub mod storage;
+#[cfg(feature = "tasks")]
+pub mod tasks;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
@@ -422,6 +424,14 @@ mod docs_examples {
     #[cfg(all(feature = "queue", feature = "cache"))]
     #[doc = include_str!("../../../docs/queue.en.md")]
     struct QueueEnUs;
+
+    #[cfg(all(feature = "tasks-redis", feature = "settings"))]
+    #[doc = include_str!("../../../docs/tasks.md")]
+    struct TasksPtBr;
+
+    #[cfg(all(feature = "tasks-redis", feature = "settings"))]
+    #[doc = include_str!("../../../docs/tasks.en.md")]
+    struct TasksEnUs;
 }
 
 #[cfg(test)]
