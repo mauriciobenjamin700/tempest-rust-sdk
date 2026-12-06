@@ -23,7 +23,7 @@ mod cookies;
 mod cors;
 mod csrf;
 mod exempt;
-mod extract;
+pub(crate) mod extract;
 mod graceful;
 mod handlers;
 mod health;

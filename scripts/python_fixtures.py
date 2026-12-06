@@ -134,6 +134,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_auth_flows_fixtures import record_auth_flows
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
@@ -453,6 +454,7 @@ def main() -> None:
         ("webhooks.json", record_webhooks),
         ("totp.json", record_totp),
         ("auth.json", record_auth),
+        ("auth_flows.json", record_auth_flows),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),

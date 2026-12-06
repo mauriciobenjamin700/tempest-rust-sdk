@@ -47,8 +47,11 @@ Drive/Places, Maps scraper), with production guard, model validators and
 deprecated aliases, behind the `settings` feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
-report, attachments) behind the `email` feature with `EmailSettings` in
-`settings`,
+report, attachments, Jinja templates rendered byte-identical) behind the
+`email` feature with `EmailSettings` in `settings`, the account flow
+(`UserAuthService` over a `#[model(user)]` table and `make_auth_router`:
+signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
+delivery) with `auth` + `api` + `db` + `settings`,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,

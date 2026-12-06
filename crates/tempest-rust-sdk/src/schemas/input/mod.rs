@@ -8,6 +8,7 @@
 
 mod constraints;
 mod datetime;
+mod email;
 mod scalars;
 
 use serde_json::{Map, Value};
@@ -19,6 +20,7 @@ use crate::schemas::validation::{Loc, ValidateError, ValidationErrorItem};
 pub use constraints::{
     Constrained, Length, LengthKind, finite, ge, gt, le, lt, max_length, min_length,
 };
+pub use email::EmailStr;
 
 /// What parsing found wrong so far.
 ///

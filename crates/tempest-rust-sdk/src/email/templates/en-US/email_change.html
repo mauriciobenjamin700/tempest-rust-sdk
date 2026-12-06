@@ -1,0 +1,11 @@
+{% extends "_email_layout.html" %}
+{% set action_url = confirm_url %}
+{% set action_label = "Confirm new email" %}
+{% set fallback_label = "If the button doesn't work, copy and paste this link into your browser:" %}
+{% block lang %}en{% endblock %}
+{% block title %}Confirm your new email{% endblock %}
+{% block preheader %}Confirm your account's new address.{% endblock %}
+{% block heading %}Confirm your new email{% endblock %}
+{% block content %}<p style="margin: 0 0 12px;">We received a request to change the account email from {{ user.email }} to <strong>{{ new_email }}</strong>.</p><p style="margin: 0;">Click the button below to confirm the new address.</p>{% endblock %}
+{% block note %}This link expires on <strong>{{ expires_at_str }}</strong>.{% endblock %}
+{% block footer %}If you didn't request this change, ignore this email — nothing changes.{% endblock %}

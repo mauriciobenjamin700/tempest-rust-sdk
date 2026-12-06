@@ -1,0 +1,310 @@
+//! The bundled auth routes: the account half of Python's
+//! `make_auth_router`.
+//!
+//! Mounted today: `POST /signup`, `POST /activate/{token}`,
+//! `POST /activation/request`, `POST /login`, `POST /refresh`,
+//! `POST /logout` (DB-backed refresh tokens only), `GET /me`, and the
+//! cookie routes of `AUTH_TOKEN_DELIVERY=cookie|both`. Password reset,
+//! e-mail change, MFA, `WebAuthn`, social login and the HTML pages are
+//! other routers that merge with this one.
+
+mod handlers;
+
+use std::fmt;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::routing::{get, post};
+use sea_orm::DatabaseConnection;
+use serde_json::Value;
+
+use super::login_flow::LoginThrottles;
+use super::schemas::{SignupPayload, SignupSchema};
+use super::service::{AuthSession, AuthUserModel, CurrentUserOptions, UserAuthService};
+use super::token_delivery::AuthCookieConfig;
+use super::user::JwtUserAuth;
+use crate::core::BoxFuture;
+use crate::exceptions::AppError;
+use crate::schemas::input::parse_input;
+use crate::schemas::{Loc, Schema, ValidateError};
+use crate::settings::TokenDelivery;
+use crate::throttle::{AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend};
+
+/// Wrong passwords one e-mail may submit per window: Python's
+/// `LOGIN_THROTTLE_MAX_ATTEMPTS`.
+pub const LOGIN_THROTTLE_MAX_ATTEMPTS: i64 = 5;
+
+/// Length of the default login failure window, in seconds: Python's
+/// `LOGIN_THROTTLE_WINDOW_SECONDS`.
+pub const LOGIN_THROTTLE_WINDOW_SECONDS: u64 = 900;
+
+/// Message of `POST /activation/request`, the same for every address.
+pub const ACTIVATION_REQUEST_MESSAGE: &str =
+    "If the email matches a pending account, a link was sent.";
+
+/// Parses a signup body into the payload the service reads: the port of
+/// Python's `signup_schema=`. Build one with [`signup_schema`].
+pub type SignupParser =
+    Arc<dyn Fn(&Value) -> Result<Box<dyn SignupPayload>, ValidateError> + Send + Sync>;
+
+/// Runs after the insert and before the commit, so what it writes lands in
+/// the same transaction: Python's `on_signup`.
+pub type SignupHook<M> = Arc<
+    dyn for<'a> Fn(
+            &'a mut AuthSession,
+            &'a M,
+            &'a dyn SignupPayload,
+        ) -> BoxFuture<'a, Result<(), AppError>>
+        + Send
+        + Sync,
+>;
+
+/// Decides whether a login-equivalent step stops at a second factor:
+/// `Some(mfa_token)` for an enrolled account. Receives the `amr` step one
+/// proved. The MFA flow plugs in here; without it no account is enrolled.
+pub type MfaChallenge<M> = Arc<dyn Fn(&M, &[String]) -> Option<String> + Send + Sync>;
+
+/// The parser of a signup body shaped as `S`.
+#[must_use]
+pub fn signup_schema<S: Schema + SignupPayload>() -> SignupParser {
+    Arc::new(|body: &Value| {
+        parse_input::<S>(body, &[Loc::from("body")])
+            .map(|payload: S| Box::new(payload) as Box<dyn SignupPayload>)
+    })
+}
+
+/// The login throttle of [`AuthRouterOptions`]: Python's
+/// `login_throttle: AttemptThrottle | Literal[False] | None`.
+#[derive(Debug, Clone, Default)]
+pub enum LoginThrottleOption {
+    /// 5 failures per 15 minutes per e-mail, in memory.
+    #[default]
+    Default,
+    /// No per-e-mail throttle.
+    Disabled,
+    /// This throttle.
+    Custom(Arc<AttemptThrottle>),
+}
+
+/// The keyword arguments of Python's `make_auth_router` this router reads.
+pub struct AuthRouterOptions<M> {
+    /// The full path the routes live under. Default: `/auth`.
+    pub prefix: String,
+    /// Mount `POST /signup`. `None`: `AUTH_SIGNUP_ENABLED`.
+    pub allow_signup: Option<bool>,
+    /// The signup body. Default: [`SignupSchema`].
+    pub signup_schema: SignupParser,
+    /// Runs inside the signup transaction.
+    pub on_signup: Option<SignupHook<M>>,
+    /// Overrides `AUTH_TOKEN_DELIVERY`.
+    pub token_delivery: Option<TokenDelivery>,
+    /// Overrides the cookie configuration built from the settings.
+    pub cookie_config: Option<AuthCookieConfig>,
+    /// Refuse a token without `typ` on the authenticated routes.
+    pub token_strict: bool,
+    /// Legacy boolean claims accepted in place of `typ`.
+    pub token_legacy_claims: Vec<String>,
+    /// The per-e-mail login throttle.
+    pub login_throttle: LoginThrottleOption,
+    /// The per-IP login throttle.
+    pub login_ip_throttle: Option<Arc<AttemptThrottle>>,
+    /// The per-IP signup throttle.
+    pub signup_throttle: Option<Arc<AttemptThrottle>>,
+    /// Header holding the client IP behind a trusted proxy.
+    pub trusted_ip_header: Option<String>,
+    /// The second-factor gate. `None`: no account is enrolled.
+    pub mfa_challenge: Option<MfaChallenge<M>>,
+}
+
+impl<M> Default for AuthRouterOptions<M> {
+    fn default() -> Self {
+        Self {
+            prefix: "/auth".to_owned(),
+            allow_signup: None,
+            signup_schema: signup_schema::<SignupSchema>(),
+            on_signup: None,
+            token_delivery: None,
+            cookie_config: None,
+            token_strict: false,
+            token_legacy_claims: Vec::new(),
+            login_throttle: LoginThrottleOption::Default,
+            login_ip_throttle: None,
+            signup_throttle: None,
+            trusted_ip_header: None,
+            mfa_challenge: None,
+        }
+    }
+}
+
+impl<M> fmt::Debug for AuthRouterOptions<M> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AuthRouterOptions")
+            .field("prefix", &self.prefix)
+            .field("allow_signup", &self.allow_signup)
+            .field("token_delivery", &self.token_delivery)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What every handler shares.
+struct RouterState<U: AuthUserModel> {
+    service: UserAuthService<U>,
+    db: DatabaseConnection,
+    signup_schema: SignupParser,
+    on_signup: Option<SignupHook<U::Model>>,
+    cookies: AuthCookieConfig,
+    throttles: LoginThrottles,
+    signup_throttle: Option<Arc<AttemptThrottle>>,
+    trusted_ip_header: Option<String>,
+    mfa_challenge: Option<MfaChallenge<U::Model>>,
+    current_user: JwtUserAuth<U::Model>,
+}
+
+/// The cookie configuration Python builds from the settings.
+fn default_cookies<U: AuthUserModel>(
+    service: &UserAuthService<U>,
+    cookie_base: &str,
+) -> AuthCookieConfig {
+    let settings = service.auth_settings();
+    AuthCookieConfig {
+        access_name: settings.auth_access_cookie_name.clone(),
+        refresh_name: settings.auth_refresh_cookie_name.clone(),
+        access_max_age: service.jwt_settings().jwt_access_ttl_seconds,
+        refresh_max_age: service.jwt_settings().jwt_refresh_ttl_seconds,
+        refresh_path: if cookie_base.is_empty() {
+            "/".to_owned()
+        } else {
+            cookie_base.to_owned()
+        },
+        secure: settings.auth_cookie_secure,
+        samesite: settings.auth_cookie_samesite.into(),
+        domain: settings.auth_cookie_domain.clone(),
+        http_only: true,
+    }
+}
+
+/// The per-e-mail login throttle an option resolves to.
+fn login_throttle(option: LoginThrottleOption) -> Option<Arc<AttemptThrottle>> {
+    match option {
+        LoginThrottleOption::Disabled => None,
+        LoginThrottleOption::Custom(throttle) => Some(throttle),
+        LoginThrottleOption::Default => AttemptThrottle::new(
+            Arc::new(InMemoryThrottleBackend::new()),
+            LOGIN_THROTTLE_MAX_ATTEMPTS,
+            LOGIN_THROTTLE_WINDOW_SECONDS,
+            AttemptThrottleOptions::default(),
+        )
+        .ok()
+        .map(Arc::new),
+    }
+}
+
+/// Build the auth router over `service`, opening each request's
+/// [`AuthSession`] on `db`: Python's `make_auth_router`.
+///
+/// The routes carry the full `prefix`, so the result merges into the app
+/// as is.
+///
+/// ```no_run
+/// # #[cfg(all(feature = "auth", feature = "api", feature = "sqlite", feature = "settings"))]
+/// # fn build<U: tempest_rust_sdk::auth::service::AuthUserModel>(
+/// #     service: tempest_rust_sdk::auth::service::UserAuthService<U>,
+/// #     db: sea_orm::DatabaseConnection,
+/// # ) -> axum::Router {
+/// use tempest_rust_sdk::auth::router::{AuthRouterOptions, make_auth_router};
+///
+/// axum::Router::new().merge(make_auth_router(service, db, AuthRouterOptions::default()))
+/// # }
+/// ```
+///
+/// # Panics
+///
+/// Never: the default throttle's numbers are valid.
+pub fn make_auth_router<U: AuthUserModel>(
+    service: UserAuthService<U>,
+    db: DatabaseConnection,
+    options: AuthRouterOptions<U::Model>,
+) -> Router {
+    let settings = service.auth_settings().clone();
+    let delivery: TokenDelivery = options
+        .token_delivery
+        .unwrap_or(settings.auth_token_delivery);
+    let mount_bearer: bool = matches!(delivery, TokenDelivery::Bearer | TokenDelivery::Both);
+    let cookie_enabled: bool = matches!(delivery, TokenDelivery::Cookie | TokenDelivery::Both);
+    let cookie_suffix: &str = if delivery == TokenDelivery::Both {
+        "/cookie"
+    } else {
+        ""
+    };
+    let prefix: String = options.prefix;
+    let cookie_base: String = format!("{prefix}{cookie_suffix}");
+    let cookies: AuthCookieConfig = options
+        .cookie_config
+        .unwrap_or_else(|| default_cookies(&service, &cookie_base));
+    let per_email: Option<Arc<AttemptThrottle>> = login_throttle(options.login_throttle);
+    let current_user: JwtUserAuth<U::Model> = service.current_user_auth(CurrentUserOptions {
+        cookie_name: cookie_enabled.then(|| cookies.access_name.clone()),
+        strict: options.token_strict,
+        legacy_claims: options.token_legacy_claims,
+        ..CurrentUserOptions::default()
+    });
+    let signup_enabled: bool = options.allow_signup.unwrap_or(settings.auth_signup_enabled);
+    let refresh_tokens: bool = service.refresh_tokens_enabled();
+    let state: Arc<RouterState<U>> = Arc::new(RouterState {
+        service,
+        db,
+        signup_schema: options.signup_schema,
+        on_signup: options.on_signup,
+        cookies,
+        throttles: LoginThrottles {
+            per_email,
+            per_ip: options.login_ip_throttle,
+        },
+        signup_throttle: options.signup_throttle,
+        trusted_ip_header: options.trusted_ip_header,
+        mfa_challenge: options.mfa_challenge,
+        current_user,
+    });
+    let mut router: Router = Router::new();
+    if signup_enabled {
+        router = router.route(&format!("{prefix}/signup"), post(handlers::signup(&state)));
+    }
+    router = router
+        .route(
+            &format!("{prefix}/activate/{{token}}"),
+            post(handlers::activate(&state)),
+        )
+        .route(
+            &format!("{prefix}/activation/request"),
+            post(handlers::activation_request(&state)),
+        )
+        .route(&format!("{prefix}/me"), get(handlers::me(&state)));
+    if mount_bearer {
+        router = router
+            .route(&format!("{prefix}/login"), post(handlers::login(&state)))
+            .route(
+                &format!("{prefix}/refresh"),
+                post(handlers::refresh(&state)),
+            );
+        if refresh_tokens {
+            router = router.route(&format!("{prefix}/logout"), post(handlers::logout(&state)));
+        }
+    }
+    if cookie_enabled {
+        router = router
+            .route(
+                &format!("{cookie_base}/login"),
+                post(handlers::login_cookie(&state)),
+            )
+            .route(
+                &format!("{cookie_base}/refresh"),
+                post(handlers::refresh_cookie(&state)),
+            )
+            .route(
+                &format!("{cookie_base}/logout"),
+                post(handlers::logout_cookie(&state)),
+            );
+    }
+    router
+}

@@ -175,6 +175,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/idempotency.en.md")]
     struct IdempotencyEnUs;
 
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "email"
+    ))]
+    #[doc = include_str!("../../../docs/auth-flows.md")]
+    struct AuthFlowsPtBr;
+
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "email"
+    ))]
+    #[doc = include_str!("../../../docs/auth-flows.en.md")]
+    struct AuthFlowsEnUs;
+
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/authz.md")]
     struct AuthzPtBr;

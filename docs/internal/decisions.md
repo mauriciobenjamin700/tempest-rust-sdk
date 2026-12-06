@@ -288,6 +288,10 @@ Rust e mostra o do Python.
 | `make_flag_dependency` e JSON malformado | O FastAPI lê e decodifica o corpo antes de resolver a dependência: `POST` com `{not json` numa rota com a flag desligada responde `422`, e a rota que devia parecer ausente se revela. Com JSON válido (mesmo fora do schema), `404`. | A guarda é `Layer` (D32) e roda antes do handler: `404 FEATURE_DISABLED` sempre. `tests/flags_contract.rs` fixa a troca. |
 | ordem de `FeatureFlags.all()` | A do `dict`: inserção na memória, a do `os.environ`, a do `HGETALL`. | `BTreeMap`, ordem alfabética. Mesmo conteúdo; o contrato compara como mapa. |
 | `EnvFeatureFlagBackend` com nome de variável que não é UTF-8 | Entra no `all()` com *surrogate escape*. | Fica de fora do `all()` (o Rust não representa o nome como `String`). Valor que não é UTF-8 é `false` nos dois. |
+| `GET /me` com `sub` que não é UUID | O loader do `make_auth_router` roda `UUID(sub)` sem `try`: token bem assinado com `sub` `"not-a-uuid"` responde **500** (`ValueError: badly formed hexadecimal UUID string`). | `401`, como o token sem usuário. `tests/auth_flows_contract.rs::a_subject_that_is_not_a_uuid_is_declined`. |
+| e-mail não ASCII no cadastro (`EmailStr`) | O `email-validator` normaliza com NFC e checa o domínio por IDNA: `jose` + acento combinante vira `josé`. | Só o caminho ASCII do `email-validator`: endereço não ASCII fica como veio, sem NFC nem IDNA. Normalizar pediria `unicode-normalization` + `idna`. `schemas::input::email::a_non_ascii_address_is_not_normalized`. |
+| `null` em `signup(fields)` / `admin_create_user` | `setattr(user, key, None)`: grava `NULL` explícito, mesmo com default no servidor. | A coluna fica fora do `INSERT` e vale o default do banco; sem default, as duas dão `NULL`. `tests/auth_flows_contract.rs::a_null_signup_field_is_accepted`. |
+| override de `issue_token_pair` / `require_*` no `UserAuthService` | Subclasse sobrescreve `issue_token_pair` para o MFA; `require_authenticated`/`require_active`/`require_admin` repassam para `auth`. | Sem herança: o MFA entra por `AuthRouterOptions::mfa_challenge`, o `amr` sempre segue. Os `require_*` não são repetidos no service (seriam wrapper pass-through); fica `require_active_user`, com o erro de conta inativa (D31). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -962,3 +966,54 @@ com `.route_layer(...)`. Os erros são `FeatureFlagError::ReadOnly(mensagem)`
   contrato compara o *dump* depois de cada operação (`tests/redis_support`
   passou a ler `hash`).
 
+## D31 — Fluxo de conta: `UserAuthService<U>` genérico, sessão explícita, relógio injetado (2026-12-05)
+
+**Decisão:** o `UserAuthService` do Python (cadastro, ativação, login,
+tokens de uso único, refresh com família, e-mail) e o `make_auth_router`
+saem em `auth::service` e `auth::router`, sobre as features
+`auth + api + db + settings` (`email` opcional).
+
+- **Usuário genérico.** `UserAuthService<U: AuthUserModel>`; a tabela é do
+  consumidor, declarada com `#[model(..., user)]`, que injeta as colunas do
+  `BaseUserModel`. As tabelas de link (`user_tokens`) e de refresh
+  (`user_refresh_tokens`) são fixas, com os nomes padrão do Python.
+- **Sessão explícita.** Cada operação recebe `&mut AuthSession` (transação
+  aberta no primeiro uso); o router abre uma por requisição e faz o commit no
+  fim. A revogação por reuso de refresh faz rollback, revoga a família e
+  commita **antes** do `401`, como o Python.
+- **Determinismo injetado.** `clock`, `uuid_factory` e `token_factory` em
+  `UserAuthServiceOptions`; o padrão é `Utc::now`, UUIDv4 e
+  `generate_opaque_token`. O teste de contrato fixa os três; o Python é
+  gravado com `utcnow`, `uuid4` e `generate_opaque_token` trocados pelo mesmo
+  contador.
+- **E-mail.** O trait `AuthMailer` (enviar + renderizar) é a costura;
+  `EmailUtils` o implementa. Os templates do Python são copiados para
+  `src/email/templates/` pelo gerador da fixture e renderizados no
+  `minijinja`, byte a byte iguais ao Jinja2. O envio em segundo plano é
+  `BackgroundEmails` (task-local): o router dispara os envios só se o
+  handler respondeu com sucesso, como `BackgroundTasks`.
+- **Pontos de extensão em vez de override.** `mfa_challenge`,
+  `add_session_revoker`, `add_passkey_revoker`, `refuses_email_link`,
+  `signup_schema::<S>()` e `on_signup` cobrem o que no Python é subclasse.
+- **Gasto do refresh** é `UPDATE ... WHERE token_hash = ? AND used_at IS NULL`
+  com `rows_affected == 1`, seguido de `SELECT` na mesma transação: o SeaORM
+  não tem `UPDATE ... RETURNING` no SQLite.
+
+**Por quê:** o Python resolve variação por herança e por `getattr` no
+modelo; em Rust isso vira parâmetro de tipo e closures registradas. Sessão
+explícita deixa a fronteira da transação visível no tipo, que é o que o
+`AsyncSession` faz implicitamente. O relógio e as fábricas injetados são o
+que torna o contrato byte a byte possível sem `mock` global.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_flows_fixtures.py` grava 7 cenários (76
+  requisições, 6 e-mails, 28 linhas de banco) em
+  `tests/fixtures/auth_flows.json`; `tests/auth_flows_contract.rs` reproduz e
+  compara status, headers, cookies, corpos, e-mails e linhas.
+- Fora desta fatia: reset/troca de senha, troca/verificação/recuperação de
+  e-mail, MFA, OAuth, WebAuthn, páginas, firebase, SSE. As peças públicas
+  (`issue_token`, `consume_token`, `peek_token`, `send_email`,
+  `render_email`) são as que essas fatias usam.
+- Desvios na tabela D11 (`sub` não UUID, e-mail não ASCII, `null` em
+  `fields`, override de `issue_token_pair`).
