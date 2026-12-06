@@ -43,13 +43,16 @@ pub const SIGNUP_PROTECTED_FIELDS: &[&str] = &[
 ];
 
 /// What `_insert_user` takes beyond the session.
-struct NewUser<'a> {
-    email: &'a str,
-    password: &'a str,
-    name: Option<&'a str>,
-    fields: &'a Map<String, Json>,
-    is_active: bool,
-    is_admin: bool,
+pub(super) struct NewUser<'a> {
+    pub(super) email: &'a str,
+    pub(super) password: &'a str,
+    pub(super) name: Option<&'a str>,
+    pub(super) fields: &'a Map<String, Json>,
+    pub(super) is_active: bool,
+    pub(super) is_admin: bool,
+    /// Stamp `email_verified_at` at insert: the provider of a social login
+    /// stated it verified the address.
+    pub(super) email_verified: bool,
 }
 
 /// A programming error Python raises as `ValueError`: logged, `500`.
@@ -152,7 +155,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
         args.apply(ConflictException::default().into())
     }
 
-    async fn insert_user(
+    pub(super) async fn insert_user(
         &self,
         session: &mut AuthSession,
         new: NewUser<'_>,
@@ -187,6 +190,9 @@ impl<U: AuthUserModel> UserAuthService<U> {
         active.set(U::hashed_password_column(), hashed.into());
         active.set(U::created_at_column(), now.into());
         active.set(U::updated_at_column(), now.into());
+        if new.email_verified {
+            active.set(U::email_verified_at_column(), now.into());
+        }
         if let (Some(name), Some(column)) = (new.name, column_named::<U>("name")) {
             active.set(column, name.into());
         }
@@ -244,6 +250,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
                     fields,
                     is_active: auto_activate,
                     is_admin: false,
+                    email_verified: false,
                 },
             )
             .await?;
@@ -303,6 +310,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
                 fields,
                 is_active: true,
                 is_admin,
+                email_verified: false,
             },
         )
         .await

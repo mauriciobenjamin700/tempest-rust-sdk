@@ -87,6 +87,19 @@ pub fn format_expires_at(value: DateTime<Utc>, locale: AuthLocale) -> String {
     format!("{} (UTC)", value.format(pattern))
 }
 
+/// The placeholder display name of an account nobody named: the Python
+/// `default_display_name` (`AUTH_DEFAULT_DISPLAY_NAME`).
+///
+/// Social login stores it when the provider sends no name, so the row is
+/// never blank and the user sees a word in their own language.
+#[must_use]
+pub const fn default_display_name(locale: AuthLocale) -> &'static str {
+    match locale {
+        AuthLocale::PtBr => "Você",
+        AuthLocale::EnUs => "You",
+    }
+}
+
 /// The localized subject or plain-text body of a transactional e-mail: the
 /// Python `AUTH_EMAIL_MESSAGES[locale][key]`.
 ///

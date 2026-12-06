@@ -31,7 +31,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5 |
-| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; OAuth na 0.7 |
+| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
 | 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
@@ -40,7 +40,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `schemas` | 1479 | 23 | (base) | serde, chrono, uuid, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
 | 0.1 | `services` | 658 | 4 | (base) | — | BaseService |
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
-| 0.2 | `auth` | 14293 | 96 | auth / mfa | jsonwebtoken, argon2/bcrypt, totp-rs | JWT, hash, signup/activation/reset, MFA |
+| 0.2 | `auth` | 14293 | 96 | auth / mfa | jsonwebtoken, argon2/bcrypt, totp-rs | JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37) |
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
 | 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38) | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus pendente |
 | 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |

@@ -43,6 +43,7 @@ mod http;
 mod i18n;
 mod integration;
 mod jwt;
+mod oauth;
 mod signed_url;
 mod storage;
 mod too_many_requests;
@@ -61,6 +62,13 @@ pub use i18n::{
 };
 pub use integration::{EmailDeliveryException, IntegrationDisabledException};
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
+pub use oauth::{
+    OAuthAccountInactiveException, OAuthAccountNotLinkedException,
+    OAuthAudienceUnverifiableException, OAuthCodeMissingException, OAuthEmailMissingException,
+    OAuthEmailTakenException, OAuthEmailUnverifiedException, OAuthProviderDeniedException,
+    OAuthProviderNotConfiguredException, OAuthRegistrationDisabledException,
+    OAuthStateMismatchException, OAuthTokenAudienceMismatchException, OAuthTokenRejectedException,
+};
 pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
 pub use storage::{FileTooLargeException, FileTooSmallException, StorageIntegrityException};
 pub use tempest_rust_sdk_macros::AppException;
