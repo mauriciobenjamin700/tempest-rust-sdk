@@ -73,6 +73,7 @@ webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 prometheus = ["api"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
+admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

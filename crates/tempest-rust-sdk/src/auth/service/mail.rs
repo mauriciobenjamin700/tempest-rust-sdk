@@ -13,14 +13,10 @@ use super::record::{user_email, user_text_column};
 use super::single_use::IssuedToken;
 use super::{AuthMailer, AuthUserModel, UserAuthService};
 use crate::auth::locale::{auth_email_message, format_expires_at, resolve_locale, stamp_locale};
+use crate::color::is_light;
 use crate::core::BoxFuture;
 use crate::exceptions::{AppError, IntegrationDisabledException};
 use crate::settings::AuthLocale;
-
-/// Relative luminance above which a brand color takes dark text.
-///
-/// Ported from tempest-fastapi-sdk's `LIGHT_BACKGROUND_THRESHOLD`.
-const LIGHT_BACKGROUND_THRESHOLD: f64 = 0.5;
 
 /// The environments whose links may surface in a response.
 const LINK_SURFACING_ENVIRONMENTS: [&str; 2] = ["development", "test"];
@@ -131,34 +127,6 @@ pub fn email_domain(address: &str) -> String {
     address
         .rsplit_once('@')
         .map_or_else(|| "@?".to_owned(), |(_, domain)| format!("@{domain}"))
-}
-
-/// Python's `relative_luminance`: `None` for a color that is not hex.
-fn relative_luminance(color: &str) -> Option<f64> {
-    let raw: &str = color.trim().strip_prefix('#')?;
-    if !(raw.len() == 3 || raw.len() == 6) || !raw.chars().all(|digit| digit.is_ascii_hexdigit()) {
-        return None;
-    }
-    let expanded: String = if raw.len() == 3 {
-        raw.chars().flat_map(|digit| [digit, digit]).collect()
-    } else {
-        raw.to_owned()
-    };
-    let channel = |index: usize| -> f64 {
-        let value: f64 =
-            f64::from(u8::from_str_radix(&expanded[index..index + 2], 16).unwrap_or(0)) / 255.0;
-        if value <= 0.039_28 {
-            value / 12.92
-        } else {
-            ((value + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    Some(0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4))
-}
-
-/// Whether a background needs dark text: Python's `is_light`.
-fn is_light(color: &str) -> bool {
-    relative_luminance(color).is_some_and(|luminance| luminance > LIGHT_BACKGROUND_THRESHOLD)
 }
 
 impl<U: AuthUserModel> UserAuthService<U> {

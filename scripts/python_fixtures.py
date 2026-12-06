@@ -168,6 +168,7 @@ from tempest_fastapi_sdk import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from python_admin_fixtures import record_admin
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
@@ -542,6 +543,7 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("admin.json", record_admin),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

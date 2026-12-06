@@ -33,6 +33,8 @@
 
 extern crate self as tempest_rust_sdk;
 
+#[cfg(feature = "admin")]
+pub mod admin;
 pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
@@ -42,6 +44,13 @@ pub mod authz;
 #[cfg(feature = "cache")]
 pub mod cache;
 pub mod checks;
+#[cfg(all(
+    feature = "auth",
+    feature = "api",
+    feature = "db",
+    feature = "settings"
+))]
+mod color;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -56,6 +65,8 @@ pub mod exceptions;
 pub mod flags;
 #[cfg(feature = "http")]
 pub mod http_client;
+#[cfg(any(feature = "email", feature = "admin"))]
+mod jinja;
 #[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 mod mimetypes;
 #[cfg(feature = "openapi")]
@@ -99,6 +110,14 @@ pub mod __private {
 /// doctests so a page never shows code that does not build.
 #[cfg(doctest)]
 mod docs_examples {
+    #[cfg(all(feature = "admin", feature = "sqlite"))]
+    #[doc = include_str!("../../../docs/admin.md")]
+    struct AdminPtBr;
+
+    #[cfg(all(feature = "admin", feature = "sqlite"))]
+    #[doc = include_str!("../../../docs/admin.en.md")]
+    struct AdminEnUs;
+
     #[doc = include_str!("../../../docs/exceptions.md")]
     struct ExceptionsPtBr;
 

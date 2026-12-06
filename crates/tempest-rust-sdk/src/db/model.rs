@@ -29,6 +29,12 @@ pub trait TempestModel: EntityTrait {
     /// Columns an audit entry records as changed but never by value: the
     /// port of `__audit_redact__`, set by `#[model(audit_redact = [...])]`.
     const AUDIT_REDACT: &'static [&'static str] = &[];
+    /// The column names in the order Python's mapper lists them
+    /// (`inspect(model).mapper.column_attrs`): the model's own columns,
+    /// then `BaseUserModel`'s, `BaseModel`'s and `MFAMixin`'s. The admin
+    /// lists and edits columns in this order. Empty means the `SeaORM`
+    /// declaration order.
+    const COLUMN_ORDER: &'static [&'static str] = &[];
 
     /// The `id` column.
     fn id_column() -> Self::Column;

@@ -53,7 +53,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
 | 0.5 | `checks` | 718 | 16 | (base) | — | entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` vem com a CLI |
-| 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
+| 0.6 | `admin` | 19286 | 116 | admin | minijinja, hmac, sha1, axum | núcleo entregue (D51): login com senha e TOTP, sessão em cookie assinado (`itsdangerous` byte a byte), dashboard, busca global, lista (busca, filtros, ordenação, paginação, ações em massa), detalhe, criação, edição com versão otimista e exclusão, com os templates Jinja do Python no minijinja; escopo, inlines, FK/M2M, upload, auditoria, impersonation, ações custom, export/import, filtro de data, métricas, SQL shell, storage, tasks e logs ficam para a próxima fatia (D51) |
 | 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
 | 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |
 | 0.7 | `app_errors` | 967 | 16 | (base) | — | — |

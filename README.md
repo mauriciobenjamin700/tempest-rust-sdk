@@ -94,6 +94,11 @@ settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+the core of the admin panel behind the `admin` feature (`make_admin_router`
+over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
+per model the list with search, filters, sorting, pagination and bulk
+actions, detail, create, edit and delete, rendering Python's Jinja templates
+byte for byte and sharing its signed session cookie),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

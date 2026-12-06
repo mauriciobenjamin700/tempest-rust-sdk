@@ -667,5 +667,5 @@ pub fn render_entries_markdown(
 #[must_use]
 pub fn render_entries_json(entries: &[Map<String, Value>]) -> String {
     let array: Value = Value::Array(entries.iter().cloned().map(Value::Object).collect());
-    python::dumps_indent(&array, 2)
+    python::dumps_indent(&array, 2, false)
 }

@@ -42,7 +42,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "eventsourcing": ("0.4", "db (SQL) / kurrentdb", "sea-orm", "store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39)"),
     "checks": ("0.5", "(base)", "—", "entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` vem com a CLI"),
     "cli": ("0.5", "cli", "clap", "`tempest new/db/user/check`"),
-    "admin": ("0.6", "admin", "askama, axum", "painel server-rendered; o maior bloco depois de integrations"),
+    "admin": ("0.6", "admin", "minijinja, hmac, sha1, axum", "núcleo entregue (D51): login com senha e TOTP, sessão em cookie assinado (`itsdangerous` byte a byte), dashboard, busca global, lista (busca, filtros, ordenação, paginação, ações em massa), detalhe, criação, edição com versão otimista e exclusão, com os templates Jinja do Python no minijinja; escopo, inlines, FK/M2M, upload, auditoria, impersonation, ações custom, export/import, filtro de data, métricas, SQL shell, storage, tasks e logs ficam para a próxima fatia (D51)"),
     "push": ("0.7", "firebase", "reqwest", "FCM"),
     "webpush": ("removido", "—", "—", "`web-push` sem release há mais de 12 meses (D9)"),
     "privacy": ("0.7", "(base)", "—", "LGPD/GDPR export + erasure"),

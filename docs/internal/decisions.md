@@ -360,6 +360,7 @@ Rust e mostra o do Python.
 | `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
 | check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `/admin/m/{slug}/{identity}` com identidade que não é UUID | `_identity_value` devolve a string, que vai para a coluna UUID: `StatementError`, **500**. | `404 record not found`: o lookup numa coluna UUID com valor que não é UUID não acha a linha. `tests/admin_contract.rs` (passo `detail_not_uuid` e `python_answers_500_for_an_identity_that_is_not_a_uuid`). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1796,3 +1797,106 @@ mesmo para o painel e o alerta não mudarem na troca de backend.
   tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
   que o SDK não expõe; o modo multiprocesso.
 
+## D51 — Painel admin: núcleo sobre os templates do Python, entidade como trait de objeto (2026-12-06)
+
+**Decisão:** o `admin` da 0.385.0 (19.286 linhas, 24 arquivos) entra em
+fatias. A primeira é o núcleo que dá valor sozinho: registro de models,
+login, as páginas de lista, detalhe, criação, edição e exclusão, a busca
+global e a política de acesso. Feature `admin` (sobre `api`, `auth`, `mfa`,
+`db` e `settings`), em `src/admin/`.
+
+Mapa do módulo Python (`wc -l target/python-sdk/v0.385.0/tempest_fastapi_sdk/admin/*.py`)
+e o que entrou:
+
+| Arquivo | Linhas | Nesta fatia |
+| --- | ---: | --- |
+| `router.py` | 8398 | Login, logout, MFA, dashboard (sem cartões, atividade e métricas), lista, busca global, detalhe, criação, edição, exclusão, ações em massa `activate`/`deactivate`/`delete`, `static` e `htmx.js`. Ficam: export/import, autocomplete, upload, inlines editáveis, duplicar, restaurar, impersonation, ações customizadas e edição em massa, métricas, mapas, logs, SQL, tasks, storage. |
+| `config.py` | 1459 | `AdminModel` com `list_display`, `list_filter`, `search_fields`, `readonly_fields`, `ordering`, `page_size`, `identity_field`, `verbose_name(_plural)`, `can_*`, `exclude_fields`, `count_strategy`. Ficam: `scope`, `inlines`, `fk_*`, `m2m`, `upload_fields`, `password_fields`, `choices`, `actions`, `lenses`, `audit_model`, `create_handler`, `validate_edit`, `display_timezone`, `bulk_edit_fields`, `can_duplicate`, `readonly_fields_for`. |
+| `storage.py` | 1063 | Fica (navegador de storage). |
+| `i18n.py` | 950 | Inteiro: o catálogo é copiado pelo gravador para `assets/messages.json`. |
+| `forms.py` | 908 | Widgets, valores do formulário e `parse_submission` das colunas escalares. Ficam: senha, upload, `choices`, FK, M2M, schema de ação. |
+| `sql_shell.py` | 902 | Fica (fora do escopo pedido). |
+| `session.py` | 679 | Inteiro: `TimestampSigner` do `itsdangerous` byte a byte, `AdminSession`, `SignedCookieSessionStore`, CSRF do login, revogação e digest da credencial. O nonce de submissão é emitido; o consumo chega com as ações customizadas. |
+| `auth.py` | 645 | `AdminAuthBackend` e `UserModelAuthBackend` (senha, `is_admin`, `is_active`, `require_mfa`, claim do passo TOTP). |
+| `spreadsheet_io.py` | 432 | Fica (XLSX). |
+| `manual_payout.py` | 408 | Fica (extra de pagamentos). |
+| `tasks.py` | 395 | Fica (página de tasks). |
+| `site.py` | 377 | `AdminSite` com título, marca, subtítulo, `site_url`, tema e locale. Ficam: mapas e áreas de métrica. |
+| `__init__.py` | 347 | Os re-exports da fatia. |
+| `metrics.py` | 306 | Fica. |
+| `csv_import.py` | 290 | Fica (importação). |
+| `actions.py` | 288 | Fica (ações customizadas). |
+| `theme.py` | 238 | Inteiro. |
+| `display.py` | 212 | Inteiro. |
+| `dashboard.py` | 211 | Fica (cartões e atividade). |
+| `mercado_pago_simulation.py` | 194 | Fica (extra de pagamentos). |
+| `location_map.py` | 161 | Fica. |
+| `impersonation.py` | 158 | Fica. |
+| `permissions.py` | 137 | `AdminPermission` e a política; `AdminSurfaceEnum` fica com as superfícies. |
+| `discovery.py` | 128 | Fica (registro automático). |
+
+Templates: entram os 9 que as rotas portadas renderizam (`_macros`,
+`base`, `dashboard`, `detail`, `form`, `list`, `login`, `mfa`, `search`),
+copiados do pacote Python pelo gravador para `src/admin/assets/`, com o
+`admin.css`, o `htmx.min.js` e o catálogo. Rust: 5.567 linhas em
+`src/admin/` (`wc -l crates/tempest-rust-sdk/src/admin/*.rs crates/tempest-rust-sdk/src/admin/router/*.rs`).
+
+- **Templates do Python no `minijinja`, não `askama`.** O contrato é o HTML
+  byte a byte; reescrever os templates num motor compilado criaria uma
+  segunda fonte. O `minijinja` já estava na árvore (e-mail) e roda os
+  mesmos arquivos. As diferenças de motor são resolvidas em
+  `admin::templates`: objeto com atributos e métodos (`admin.get_slug()`,
+  `pagination.query_for(n)`), `str.startswith` e `dict.get` pelo callback
+  de método desconhecido, `url_for` absoluto como o `request.url_for` do
+  Starlette, e nenhum `None`/`True` impresso (o `minijinja` escreve
+  `none`/`true`). O escape é o `markupsafe`, extraído do e-mail para
+  `src/jinja.rs`.
+- **Entidade como trait de objeto.** `AdminEntity` (implementado para todo
+  `#[model]` por `AdminModel::new::<E>`) lê e escreve linhas como
+  `AdminRow` (`IndexMap<String, AdminValue>`), com a ordem de colunas do
+  mapper do Python (`TempestModel::COLUMN_ORDER`, emitido pelo `#[model]`).
+  Assim o site guarda models de tipos diferentes e o router não é genérico
+  sobre eles; só é genérico sobre o backend de login. A escrita passa pelo
+  `BaseRepository`, com a mensagem de conflito do Python.
+- **JSON `None` é `null` JSON.** Como o `JSON` do SQLAlchemy
+  (`none_as_null=False`), `None` numa coluna JSON grava o texto `null`, e um
+  `null` gravado volta como `None`. A ordenação por coluna JSON depende disso.
+- **Edição sem mudança não grava.** Como o `setattr` do SQLAlchemy, que não
+  emite `UPDATE` quando o valor é o mesmo: `updated_at` só anda com mudança
+  real. A versão otimista é o `UPDATE ... WHERE updated_at = ?` do Python.
+- **Política síncrona.** `AdminAccessPolicy<P>` é um `Fn(&P, &AdminModel,
+  AdminPermission) -> bool`; o principal já vem carregado. O Python aceita
+  função `async`.
+- **Relógio, tokens e ids injetáveis** (`AdminRouterOptions::clock`,
+  `token_factory`, `uuid_factory`): é o que torna o contrato determinístico.
+- **Reuso.** `urlencode`/`quote_plus` estavam copiados em três módulos e
+  ficaram em `schemas::link_headers`; o hex em `encoding::hex`; a
+  luminância de cor em `src/color.rs` (e-mail e tema); o
+  `python::dumps_indent` ganhou `ensure_ascii`.
+
+**Por quê:** o painel é a parte mais visível do SDK para quem opera o
+serviço. Com o HTML e o cookie iguais, um serviço Rust e um Python atrás do
+mesmo domínio e da mesma chave mostram o mesmo painel e aceitam a mesma
+sessão.
+
+**Consequências:**
+
+- Contrato: `scripts/python_admin_fixtures.py` grava
+  `tests/fixtures/admin.json` (três cenários: 91 passos em inglês, 15 em
+  PT-BR com tema escuro e política de acesso, e 4 com limite por IP) e copia
+  os assets;
+  `tests/admin_contract.rs` compara status, cabeçalhos, `Set-Cookie`, corpo
+  byte a byte (static por SHA-256) e as linhas finais das três tabelas. A
+  tabela de usuários do gravador é `admin_users`, porque `users` já existe
+  no `MetaData` dos outros gravadores.
+- O gravador constrói o hash descartável do login de conta desconhecida
+  antes de fixar os tokens: o do Python sai de `secrets.token_urlsafe` e o
+  do Rust não usa a fábrica de tokens.
+- O desvio da identidade que não é UUID está na D11.
+- Os botões de exportação aparecem na lista, como no template do Python,
+  mas a rota chega na próxima fatia.
+- Próxima fatia, pela ordem de valor: export/import CSV e JSON, escopo de
+  linha, FK com autocomplete e inlines, filtro de data e
+  `display_timezone`, auditoria e restauração, ações customizadas e edição
+  em massa, upload, impersonation; depois métricas, mapas, logs, tasks,
+  storage e o SQL shell.

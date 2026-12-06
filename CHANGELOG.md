@@ -655,7 +655,32 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
 
+- Painel admin, núcleo (D51), feature `admin`: `AdminSite` com
+  `AdminSiteOptions`, `AdminModel` com `AdminModelOptions` e
+  `AdminCountStrategy`, `AdminTheme`, `AdminPermission` e
+  `AdminAccessPolicy`, o trait `AdminAuthBackend` com o
+  `UserModelAuthBackend`, `make_admin_router` com `AdminRouterOptions` e
+  `AdminThrottle`, a sessão em cookie assinado (`AdminSession`,
+  `SignedCookieSessionStore`, `admin_credential_digest`, `token_urlsafe`), o
+  catálogo (`admin_text`, `admin_plural`, `admin_messages`), a exibição
+  (`humanize_field`, `format_number`, `short_identity`, `cell_view`), os
+  formulários (`build_form_fields`, `parse_submission`) e o trait
+  `AdminEntity`, que dá a qualquer `#[model]` a leitura e a escrita do painel.
+  Rotas: login com senha e TOTP, logout, dashboard, busca global, lista com
+  busca, filtros, ordenação, paginação e ações em massa, detalhe, criação,
+  edição com versão otimista e exclusão. Os templates Jinja, o CSS e o catálogo
+  do Python são copiados pelo gravador e renderizados pelo `minijinja`. O
+  `#[model]` ganhou `TempestModel::COLUMN_ORDER` (a ordem do mapper do
+  Python). Contrato contra o painel Python com relógio, tokens e ids fixos:
+  status, cabeçalhos, `Set-Cookie` e corpo byte a byte de 91 + 15 + 4 passos e
+  as linhas finais das três tabelas (`tests/admin_contract.rs`). Página nova
+  "Painel admin".
+
 ### Diferente do Python
+
+- Painel admin (D51): identidade que não é UUID numa coluna UUID responde
+  `404 record not found` (no Python, `500`); o backend é um trait e a
+  política de acesso é síncrona; dashboard sem métricas, cartões e atividade.
 
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro

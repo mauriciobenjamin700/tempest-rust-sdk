@@ -59,9 +59,10 @@ pub use stream::{ByteStream, LineStream};
 use crate::core::{Clock, get_request_id, monotonic_clock};
 use crate::python::dumps_compact;
 use crate::retry::{RetryPolicy, Sleep, seconds, tokio_sleep};
+use crate::schemas::link_headers::urlencode;
 use breaker::Breakers;
 use egress::{Host, blocked_in, url_host};
-use encode::{apply_params, merge_url, multipart_body, urlencode};
+use encode::{apply_params, merge_url, multipart_body};
 
 /// Default outbound header carrying the inbound correlation id.
 pub const REQUEST_ID_HEADER: &str = "X-Request-ID";
