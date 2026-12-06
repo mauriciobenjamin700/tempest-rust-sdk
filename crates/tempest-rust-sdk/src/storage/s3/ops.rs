@@ -10,6 +10,7 @@ use super::multipart::{MAX_PART_SIZE, Upload, object_headers};
 use super::transport::{Route, S3Request};
 use super::url::{check_bucket_name, check_object_name, queryencode};
 use super::{AsyncMinioClient, xml};
+use crate::api::http_cache::parse_http_date;
 use crate::core::BoxFuture;
 use crate::python::quote;
 use crate::schemas::link_headers::unquote_plus;
@@ -17,7 +18,6 @@ use crate::storage::download::{
     DownloadOptions, DownloadableStore, ObjectStat, StreamOptions, object_download_response,
 };
 use crate::storage::error::StorageError;
-use crate::storage::http_cache::parse_http_date;
 use crate::storage::local::{ObjectDeleteError, PutObjectOptions};
 use crate::storage::stream::ObjectStream;
 

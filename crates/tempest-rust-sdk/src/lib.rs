@@ -29,7 +29,10 @@
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
 //! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
 //! compiled, like Python's `checks`; the Prometheus metrics live in
-//! `tempest_rust_sdk::api`, behind the `prometheus` feature.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Multiplayer
+//! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
+//! feature, and link previews under `tempest_rust_sdk::share`, behind the
+//! `share` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -64,6 +67,8 @@ mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
 pub mod retry;
+#[cfg(feature = "rooms")]
+pub mod rooms;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
@@ -71,6 +76,8 @@ pub mod services;
 pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
+#[cfg(feature = "share")]
+pub mod share;
 #[cfg(feature = "storage")]
 pub mod storage;
 #[cfg(feature = "testing")]
@@ -368,6 +375,22 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "http"))]
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
+
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.md")]
+    struct RoomsPtBr;
+
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.en.md")]
+    struct RoomsEnUs;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.md")]
+    struct SharePtBr;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.en.md")]
+    struct ShareEnUs;
 
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.md")]

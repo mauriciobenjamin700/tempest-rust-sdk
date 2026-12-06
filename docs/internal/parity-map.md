@@ -61,8 +61,8 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
-| 0.8 | `share` | 2066 | 19 | image | image | — |
-| 0.8 | `rooms` | 2061 | 43 | websocket | — | — |
+| 0.8 | `share` | 2066 | 19 | share | — | adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora |
+| 0.8 | `rooms` | 2061 | 43 | rooms | — | adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets` |
 | 0.8 | `asyncapi` | 1346 | 11 | (base) | — | — |
 | 0.8 | `reviews` | 774 | 11 | (base) | — | — |
 | 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
@@ -128,6 +128,7 @@ módulo for portado:
 | `LinkedInHTTPKwargs` | `LinkedInHttpKwargs` |
 | `GooglePlacesHTTPKwargs` | `GooglePlacesHttpKwargs` |
 | `GmapsScraperHTTPKwargs` | `GmapsScraperHttpKwargs` |
+| `TCPRoomPeer` | `TcpRoomPeer` |
 
 ## Fábrica de dependência → extractor (D3, D15)
 

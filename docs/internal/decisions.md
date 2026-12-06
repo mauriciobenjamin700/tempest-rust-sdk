@@ -360,6 +360,17 @@ Rust e mostra o do Python.
 | `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
 | check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `rooms`: `allowed_message_types` com `data.type` não-texto | `data.get("type") not in allowed`: uma lista ou um objeto levanta `TypeError: unhashable type`, que o `RoomSession` não pega; a conexão cai sem resposta e o lugar vai para a janela de reconexão. | `message_not_allowed`, a conexão continua. `a_non_string_type_is_not_allowed_where_python_drops_the_connection`. |
+| `rooms`: `NaN`/`Infinity` num frame | O `json.loads` aceita; o `echo` devolve `NaN`, que nenhum parser JSON lê. | `bad_request` (`invalid JSON`). `nan_in_a_frame_is_refused_where_python_echoes_it` e o passo de NaN do cenário de contrato. |
+| `rooms`: inteiro além de 64 bits no `data` | Repassado exato. | Repassado como float (`serde_json` sem `arbitrary_precision`). `an_integer_beyond_64_bits_is_relayed_as_a_float`. |
+| `rooms`: `reconnect_grace_seconds` / `grace_seconds` | Sai como veio na política: `0` se recebeu inteiro. | Sempre float (`0.0`): o campo é `f64`. `the_grace_window_is_always_a_float_on_the_wire`. |
+| `rooms`: erros de sala | Uma classe por erro (`RoomFullError`, …), todas com `code`. | Um `RoomError` com `RoomErrorKind`; `code()` é o mesmo texto. |
+| `rooms`: `FRAME_HEADER` | `struct.Struct(">IB")`. | `FRAME_HEADER_SIZE` (`5`) e `encode_frame` / `read_frame`. |
+| `rooms`: `serve_game_rooms_tcp` | Devolve o `asyncio.Server`. | Devolve `TcpRoomServer` (`local_addr`, `close`, aborta no `Drop`). |
+| `rooms`: aviso aos outros jogadores | `asyncio.gather` de `_send_quietly`. | Envio sequencial; o erro de um peer é ignorado, como no `_send_quietly` do Python, e a ordem das mensagens por peer é a mesma. |
+| `share`: id com `%2F` | `404`: o Starlette casa a rota antes de decodificar. | Servido como `a/b` (o axum decodifica o segmento). `%FF` é `400`, onde o Python lê `U+FFFD`. `an_id_with_an_encoded_slash_is_served_where_python_answers_404`. |
+| `share`: prévia montada sem validar | `SharePreviewSchema.model_construct` com URL ruim é escrita na página. | O fallback é recusado em `make_share_router` (`ShareRouterError::Fallback`); a prévia do resolvedor vira `500`. `a_fallback_built_as_a_literal_with_a_bad_url_is_refused` e `a_resolver_preview_with_a_bad_url_is_a_server_error`. |
+| `share`: `make_share_router(tags=, dependencies=, include_in_schema=)` | Parâmetros do `APIRouter`. | Sem os parâmetros: `route_layer` no `Router` devolvido. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1796,3 +1807,55 @@ mesmo para o painel e o alerta não mudarem na troca de backend.
   tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
   que o SDK não expõe; o modo multiprocesso.
 
+## D50 — Salas multiplayer e prévia de links: tempo real atrás de `RoomPeer`, desenho atrás de `ShareCardRenderer` (2026-12-06)
+
+**Decisão:** `rooms` e `share` da 0.385.0 são portados como núcleo de
+domínio, com o transporte e o desenho atrás de trait.
+
+- **`rooms`** (feature `rooms`) em `src/rooms/`: `RoomPolicy`,
+  `RoomRegistry` (salas em memória, `Arc<Mutex>`, a janela de reconexão
+  numa task tokio), `RoomSession` (o protocolo JSON + binário) e o servidor
+  TCP (`serve_game_rooms_tcp`, `TcpRoomPeer`, `encode_frame`/`read_frame`).
+  O transporte é o trait `RoomPeer` (`send_json`, `send_bytes`, `close`):
+  o TCP o implementa aqui.
+- **O endpoint WebSocket fica para o porte de `websockets`.**
+  `make_game_room_router`, `WebSocketRoomPeer`,
+  `make_jwt_room_identity_resolver`, `UNAUTHORIZED_CLOSE_CODE` e
+  `DEFAULT_GAME_ROOM_PATH` dependem do heartbeat e do resolvedor de bearer
+  do `websockets`, portado em paralelo por outro agente. Quando ele entrar,
+  o `WebSocketRoomPeer` é um `RoomPeer` e o laço do endpoint é o mesmo do
+  TCP; nada no registry muda.
+- **`share`** (feature `share`, sobre `api`) em `src/share/`: schemas
+  (`urlsplit` do Python reimplementado, NFKC pelo `unicode-normalization`),
+  `render_share_page` (o `html.escape` byte a byte) e `make_share_router`
+  (página, `HEAD`, `og.png` com `ETag` fraco e `304`). O desenho é o trait
+  `ShareCardRenderer` (`fingerprint`, `render`), chamado em
+  `spawn_blocking`.
+- **O desenho do Pillow não foi portado.** O `ShareCardRenderer` concreto,
+  `ShareFrameRenderer`, `render_qr`, `LAYOUTS`, `MAX_PHOTO_PIXELS` e as
+  constantes de QR pedem crates de imagem, fonte e QR, e pixel não se
+  compara byte a byte com o Pillow: o contrato seria outro. Entram como
+  fatia própria se um serviço pedir.
+- **Ajustes no que já existia.** `http_cache` saiu de `storage` para
+  `api` (o `share` lê o `If-None-Match` sem a feature `storage`);
+  `enum_member` vale também com `share`; `dumps_compact` e
+  `compare_digest` com `rooms`; `quote` com `share`. O
+  `#[derive(Schema)]` ganhou `#[schema(validate = path)]` e
+  `#[schema(before = path)]`, o `field_validator` do Pydantic.
+
+**Por quê:** o valor dos dois módulos está no protocolo (o que o cliente de
+jogo e o robô do mensageiro leem), e esse é comparável byte a byte. O
+transporte WebSocket é de outra fatia em andamento; o desenho é pixel.
+
+**Consequências:**
+
+- Contrato: `scripts/python_rooms_fixtures.py` grava
+  `tests/fixtures/rooms.json` com 10 cenários sobre TCP real (cada frame
+  dos clientes, com `$code0`, `$player0` e `$token0` no lugar dos valores
+  aleatórios), os frames, as mensagens de política e de servidor;
+  `scripts/python_share_fixtures.py` grava `tests/fixtures/share.json` com
+  URLs, schemas, páginas, ETags e as respostas dos routers, com um renderer
+  stub nos dois lados (`fingerprint` fixo, `PNG:<title>`).
+- `tests/rooms_contract.rs` e `tests/share_contract.rs` comparam.
+- Bug do Python achado: `allowed_message_types` com `data.type` não
+  hasheável derruba a conexão (`TypeError` não pego); a linha está na D11.

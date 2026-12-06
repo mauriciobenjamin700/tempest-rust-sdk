@@ -654,9 +654,44 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`tests/metrics_contract.rs`), e status, cabeçalho, corpo e diretório depois
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
+- `rooms` (feature `rooms`, D50): salas de jogo multijogador. `RoomPolicy`
+  (com `check` e as mensagens do Python), `RoomRegistry` (`create`, `join`,
+  `resume`, `leave`, `disconnect` com janela de reconexão, `set_state`,
+  `relay_json`, `relay_bytes`, `identify`), `RoomSession` (o protocolo
+  JSON + binário, `hello_message`, `ping_message`), o trait `RoomPeer` (a
+  costura do transporte), `RoomIdentity` / `IdentityResolver`, `RoomError` /
+  `RoomErrorKind`, e o servidor TCP: `serve_game_rooms_tcp`,
+  `TcpRoomServer`, `TcpRoomPeer`, `encode_frame`, `read_frame`,
+  `FRAME_JSON`, `FRAME_BINARY`, `FRAME_HEADER_SIZE`,
+  `DEFAULT_MAX_FRAME_BYTES`. Contrato contra 10 cenários gravados do Python
+  sobre TCP real, frame a frame (`tests/rooms_contract.rs`). Página nova
+  "Salas de jogo online".
+- `share` (feature `share`, D50): prévia de links. `SharePreviewSchema`,
+  `ShareCardSchema`, `ShareCardLineSchema`, `ShareFrameSchema`,
+  `ShareFrameLayoutEnum`, `require_absolute_http_url` (o `urlsplit` do
+  Python), `collapse_whitespace`, `render_share_page`, `card_etag`, o trait
+  `ShareCardRenderer`, `OG_IMAGE_WIDTH`/`OG_IMAGE_HEIGHT` e
+  `make_share_router` (página Open Graph, `HEAD`, `og.png` com `ETag` e
+  `304`). Página, cabeçalho e ETag iguais ao Python byte a byte
+  (`tests/share_contract.rs`). Página nova "Prévia de links (share)".
+- `#[derive(Schema)]`: `#[schema(validate = path)]` e
+  `#[schema(before = path)]`, o `field_validator` do Pydantic.
 
 ### Diferente do Python
 
+- `rooms` (D50): o endpoint WebSocket (`make_game_room_router`,
+  `WebSocketRoomPeer`, `make_jwt_room_identity_resolver`) chega com o porte
+  de `websockets`; um `data.type` não-texto numa sala com
+  `allowed_message_types` é `message_not_allowed` (no Python derruba a
+  conexão com `TypeError`); `NaN`/`Infinity` num frame é `bad_request` (o
+  Python ecoa `NaN`); inteiro além de 64 bits é repassado como float; a
+  janela de reconexão sai sempre como float; os erros são um `RoomError`
+  com `RoomErrorKind`; `serve_game_rooms_tcp` devolve `TcpRoomServer`.
+- `share` (D50): o desenho do Pillow (`ShareCardRenderer` concreto,
+  `ShareFrameRenderer`, `render_qr`, `LAYOUTS`) não foi portado, só o
+  trait; id com `%2F` é servido (no Python, `404`) e `%FF` é `400`; prévia
+  montada sem validar com URL ruim é recusada (fallback na construção,
+  resolvedor com `500`); sem `tags`/`dependencies`/`include_in_schema`.
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
   algoritmo é recusada no registro (o `fido2` a grava e falha no login);

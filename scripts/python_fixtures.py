@@ -127,6 +127,12 @@ Writes these files:
   exposition on scripted clocks and ``make_logs_router`` over a fixed log
   directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
   ``python_logs_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/rooms.json``: raw TCP clients
+  driving ``serve_game_rooms_tcp`` through scripted scenarios, every frame
+  each client got (``scripts/python_rooms_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/share.json``: the share page,
+  its schemas and ``make_share_router`` answers
+  (``scripts/python_share_fixtures.py``).
 """
 
 import json
@@ -196,6 +202,7 @@ from python_logs_fixtures import record_logs
 from python_metrics_fixtures import record_metrics
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
+from python_rooms_fixtures import record_rooms
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
@@ -205,6 +212,7 @@ from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
 from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
+from python_share_fixtures import record_share
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
@@ -542,6 +550,8 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("rooms.json", record_rooms),
+        ("share.json", record_share),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

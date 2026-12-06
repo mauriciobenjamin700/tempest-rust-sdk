@@ -141,6 +141,11 @@ model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 `chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts`,
 `spreadsheet` e `asyncapi`.
 
+**Adiantado em 06/12/2026:** `rooms` e `share` (D50). `rooms` com o
+registry, o protocolo e o servidor TCP; o endpoint WebSocket chega com o
+porte de `websockets`. `share` com schemas, página e router; o desenho do
+Pillow (cartão, moldura, QR) ficou de fora.
+
 ## 0.9.0 — Integrações
 
 Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment
