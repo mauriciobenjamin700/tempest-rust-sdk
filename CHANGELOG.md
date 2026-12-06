@@ -422,6 +422,45 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
   `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
   fixados. Página nova "Sessões no servidor".
+- `storage` (feature `storage`; `storage-encryption` é alias, D34):
+  `LocalObjectStorageClient` (`put_object`, `write_stream`, `stat_object`,
+  `stream_object`, `list_objects`, `list_buckets`, `remove_object(s)`,
+  `download_response`, `presigned_get_url`, `presigned_put_url`,
+  `presigned_post_policy`, `verify_link`, `encrypt_existing`, `reencrypt`,
+  `from_kwargs`, `with_clock`), a criptografia em repouso
+  (`LocalObjectCipher`, `EncryptedHeader`, `BlockEncryptor`,
+  `EncryptedObjectReader`, `block_layout`, `check_encryption_keys`) e
+  `make_local_storage_router` (download com `ETag`, `Range`, `304`/`206`/`416`,
+  `If-Range`; upload por `PUT` e por formulário com política). Também
+  `object_download_response` + `DownloadableStore`, as funções de cache HTTP
+  (`resolve_byte_range`, `is_not_modified`, `if_range_allows`,
+  `parse_http_date`...) e `StorageIntegrityException`,
+  `FileTooLargeException`, `FileTooSmallException`. Página nova
+  "Armazenamento local". Arquivo cifrado, `meta.json` e URL assinada iguais
+  aos do Python byte a byte: contrato com 9 arquivos cifrados, 11 faixas, 17
+  arquivos danificados, 10 layouts, 7 anéis inválidos, as chamadas do
+  cliente e 81 requisições HTTP gravadas de um app FastAPI. Dependências
+  novas: `aes-gcm`, `md-5` e a feature `multipart` do axum (`multer`).
+- `auth::service` e `auth::router`, senha e e-mail (D35):
+  `request_password_reset`, `confirm_password_reset`, `change_password`,
+  `request_email_change`, `confirm_email_change`, `request_email_verification`,
+  `confirm_email_verification`, `request_email_recovery`
+  (`EmailRecoveryOptions`), `verify_current_password` e os e-mails
+  `send_password_reset_email`, `send_email_change_email`,
+  `send_email_verification_email`, `send_email_changed_notice`; as rotas
+  `password-reset/request|confirm`, `password-change`,
+  `email-change/request|confirm`, `email-verify/request|confirm` e
+  `email-recovery/request` (com `AUTH_EMAIL_RECOVERY_ENABLED`), com as
+  constantes de mensagem; a revogação de sessões e passkeys que esses fluxos
+  disparam; o trait `SecondFactor` e `AuthRouterOptions::second_factor`, por
+  onde o MFA entra; os schemas `PasswordResetRequestSchema`,
+  `PasswordResetResponseSchema`, `PasswordResetConfirmSchema`,
+  `PasswordChangeSchema`, `EmailChangeRequestSchema`,
+  `EmailChangeConfirmSchema`, `EmailRecoveryRequestSchema`,
+  `EmailChangeResponseSchema`, `PasswordResetToken`, `EmailChangeToken` e
+  `EmailVerificationToken`. Contrato com 7 cenários, 106 requisições, 22
+  e-mails, 16 revogações e 48 linhas contra um app FastAPI real. Página nova
+  "Senha e e-mail".
 - MFA no fluxo de auth (feature `mfa` + `auth`/`api`/`db`, D36):
   `#[model(..., user, mfa)]` com as colunas do `MFAMixin` (`totp_secret`,
   `totp_enabled_at`, `totp_last_step`); no `UserAuthService`,
@@ -433,17 +472,26 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ChangePasswordWithMfaOptions` e `UserAuthServiceOptions::totp_secret_factory`
   (`TotpSecretFactory`); com `AUTH_MFA_ENABLED`, o `make_auth_router` monta
   `/auth/mfa/enroll`, `/confirm`, `/verify` e `/disable`, e o `mfa_challenge`
-  padrão passa a ser o do serviço. `AuthRouterOptions::mfa_throttle`
+  padrão passa a ser o do serviço; `MfaSecondFactor` implementa o
+  `SecondFactor` da D35 (TOTP ou código de recuperação sob o
+  `mfa_throttle`) e é o `second_factor` padrão, então `/password-change` e
+  `/email-recovery/request` pedem o código de conta inscrita.
+  `AuthRouterOptions::mfa_throttle`
   (`MFA_THROTTLE_MAX_ATTEMPTS`, `MFA_THROTTLE_WINDOW_SECONDS`), as exceções
   `MfaAlreadyEnrolledException`, `MfaNotEnrolledException` e
   `MfaThrottledException` e os schemas `MfaEnrollResponseSchema`,
   `MfaConfirmSchema`, `MfaVerifySchema` e `MfaDisableSchema`. Contrato
-  contra um app FastAPI real: 3 cenários, 79 passos (status, corpo,
+  contra um app FastAPI real: 4 cenários, 94 passos, `/password-change`
+  com MFA incluído (status, corpo,
   `Set-Cookie`, `Retry-After`, códigos TOTP com relógio fixado e linhas das
   quatro tabelas). Página nova "Segundo fator (MFA)".
 
 ### Diferente do Python
 
+- Senha e e-mail: o MFA de `/password-change` e `/email-recovery/request`
+  entra pelo trait `SecondFactor` (no Python, `is_mfa_enrolled`,
+  `recovery_code_model` e `mfa_throttle`); sem ele, nenhuma conta tem MFA, e
+  o `ValidationException` "recovery_code_model is required" não existe.
 - `@cached` vira `cached(...)` + `Cached::call(nome, &args, || futuro)`; os
   argumentos da chave são JSON. Tipo rico (UUID, data, `Decimal`) entra como
   texto: a chave é a da chamada Python com `str(valor)`.
@@ -475,6 +523,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `SessionAuth` tem construtores separados em vez do "exatamente um de
   `user_model=` e `authenticator=`"; o usuário vem por `SessionUserLoader`; o
   store precisa de `touch`; `SessionAuthFactory` não foi portado.
+- Storage local: `put_object` recebe bytes (stream vai por `write_stream`);
+  `offset`/`min_bytes` são `u64`; `expires` com mais de 4300 dígitos responde
+  `403` (no Python, 500); o tipo pela extensão não lê o `/etc/mime.types` da
+  máquina; `204`/`304`/`416` levam `content-length: 0`; o arquivo do `POST`
+  fica em memória até `max_bytes + 1`. S3/MinIO e tus ainda não.
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro

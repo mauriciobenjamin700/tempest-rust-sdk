@@ -90,10 +90,16 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/flags.json``: ``coerce_flag``,
   the flag backends and ``FeatureFlags`` (Redis included) and the
   ``make_flag_dependency`` route guard (``scripts/python_flags_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_account.json``: the
+  password and e-mail routes of ``make_auth_router`` replayed request by
+  request (``scripts/python_auth_account_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/sessions.json``: the session
   router, middleware and dependencies driven step by step on a scripted
   clock, with the Redis dump after every step
   (``scripts/python_sessions_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``.
+- ``crates/tempest-rust-sdk/tests/fixtures/storage.json``: the encrypted file
+  format, ``LocalObjectStorageClient`` calls and every request to
+  ``make_local_storage_router`` (``scripts/python_storage_fixtures.py``).
 """
 
 import json
@@ -138,6 +144,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_auth_account_fixtures import record_auth_account
 from python_auth_flows_fixtures import record_auth_flows
 from python_auth_mfa_fixtures import record_auth_mfa
 from python_authz_fixtures import record_authz
@@ -162,6 +169,7 @@ from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
 from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
+from python_storage_fixtures import record_storage
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -462,6 +470,7 @@ def main() -> None:
         ("totp.json", record_totp),
         ("auth.json", record_auth),
         ("auth_flows.json", record_auth_flows),
+        ("auth_account.json", record_auth_account),
         ("auth_mfa.json", record_auth_mfa),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
@@ -483,6 +492,7 @@ def main() -> None:
         ("alerts.json", record_alerts),
         ("otel.json", record_otel),
         ("db.json", record_db),
+        ("storage.json", record_storage),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

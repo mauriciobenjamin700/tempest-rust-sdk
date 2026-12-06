@@ -503,9 +503,43 @@ DISABLE_UNTHROTTLED: dict[str, Any] = {
 }
 
 
+def _password_change(token: str, current: str, new: str, code: str | None = None) -> dict[str, Any]:
+    """A ``/auth/password-change`` step, with the second factor when given."""
+    payload: dict[str, Any] = {"current_password": current, "new_password": new}
+    if code is not None:
+        payload["code"] = code
+    return _bearer("/auth/password-change", token, payload)
+
+
+PASSWORD_CHANGE: dict[str, Any] = {
+    "name": "mfa_password_change",
+    "refresh_tokens": True,
+    "settings": MFA_SETTINGS,
+    "steps": [
+        {"request": _signup("frank@example.com"), "save": {"f0": "access_token"}},
+        {"request": _bearer("/auth/mfa/enroll", "f0"), "save": {"secret": "secret"}},
+        {"request": _bearer("/auth/mfa/confirm", "f0", {"code": "{totp:secret}"}), "save": {"f1": "access_token"}},
+        {"request": _password_change("f1", PASSWORD, NEW_PASSWORD, WRONG_CODE)},
+        {"request": _password_change("f1", "wrong-password", NEW_PASSWORD, "{totp:secret}"), "advance": 30},
+        {"request": _password_change("f1", PASSWORD, "short", "{totp:secret}")},
+        {"request": _password_change("f1", PASSWORD, NEW_PASSWORD, "{totp:secret}"), "save": {"f2": "access_token"}},
+        {"request": _password_change("f2", NEW_PASSWORD, PASSWORD), "save": {"mfa": "mfa_token"}},
+        {"request": _password_change("f2", PASSWORD, NEW_PASSWORD, "token-3")},
+        {"request": _password_change("f2", NEW_PASSWORD, PASSWORD, "token-3")},
+        {"request": _password_change("f2", NEW_PASSWORD, PASSWORD, WRONG_CODE)},
+        {"request": _password_change("f2", NEW_PASSWORD, PASSWORD, WRONG_CODE)},
+        {"request": _password_change("f2", NEW_PASSWORD, PASSWORD, "{totp:secret}"), "advance": 30},
+        {"request": _verify("{mfa}", "{totp:secret}")},
+        {"request": _login("frank@example.com", NEW_PASSWORD)},
+    ],
+}
+"""Frank's ``/auth/password-change`` over an active factor: the code is checked
+by the same ``mfa:<id>`` budget as ``/auth/mfa/verify``."""
+
+
 async def _record_all() -> list[dict[str, Any]]:
     """Run every scenario."""
-    return [await _run_scenario(scenario) for scenario in (BEARER, COOKIE, DISABLE_UNTHROTTLED)]
+    return [await _run_scenario(scenario) for scenario in (BEARER, COOKIE, DISABLE_UNTHROTTLED, PASSWORD_CHANGE)]
 
 
 def record_auth_mfa() -> dict[str, Any]:

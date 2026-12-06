@@ -1471,6 +1471,355 @@
         "user_refresh_tokens": [],
         "user_recovery_codes": []
       }
+    },
+    {
+      "name": "mfa_password_change",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_MFA_ENABLED": true,
+        "AUTH_MFA_ISSUER": "Tempest Contract",
+        "AUTH_MFA_RECOVERY_CODES_COUNT": 3
+      },
+      "refresh_tokens": true,
+      "deviation": null,
+      "steps": [
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "frank@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.8fo486tXqEl7Cy984RkMuQtB1etDhXFtgG2xIJ72Ldc\",\"refresh_token\":\"token-1\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/mfa/enroll",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.8fo486tXqEl7Cy984RkMuQtB1etDhXFtgG2xIJ72Ldc"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"secret\":\"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP\",\"provisioning_uri\":\"otpauth://totp/Tempest%20Contract:frank%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Tempest%20Contract\",\"provisioning_qr\":\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNjUiIGhlaWdodD0iMjY1IiBjbGFzcz0ic2Vnbm8iPjxwYXRoIHRyYW5zZm9ybT0ic2NhbGUoNSkiIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzAwMCIgZD0iTTQgNC41aDdtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMiAwaDNtMSAwaDNtMyAwaDFtMSAwaDdtLTQ1IDFoMW01IDBoMW0zIDBoMm0zIDBoMW0yIDBoMW0xIDBoM20xIDBoMW0xIDBoMm0zIDBoM20xIDBoMW0yIDBoMW01IDBoMW0tNDUgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTggMGgybTIgMGgzbTIgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTIgMGgxbTEgMGgzbTEgMGgxbS00NSAxaDFtMSAwaDNtMSAwaDFtMSAwaDJtNiAwaDFtMiAwaDNtMSAwaDFtMSAwaDJtMSAwaDFtMiAwaDFtMyAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTQ1IDFoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMm0yIDBoM20xIDBoNW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0tNDUgMWgxbTUgMGgxbTEgMGgxbTEgMGgybTMgMGgzbTEgMGgybTMgMGgybTEgMGgybTMgMGgybTQgMGgxbTUgMGgxbS00NSAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTM3IDFoNG0xIDBoMW0zIDBoMm0xIDBoMW0zIDBoMm0xIDBoMW0xIDBoM200IDBoMW0tMzcgMWgxbTMgMGgxbTEgMGg0bTQgMGgybTEgMGgxbTIgMGg1bTEgMGgybTIgMGgxbTEgMGgzbTEgMGg2bTIgMGgxbS00NSAxaDJtMiAwaDJtMSAwaDJtMiAwaDFtMiAwaDJtMiAwaDFtMiAwaDFtNCAwaDFtMiAwaDRtMiAwaDJtMSAwaDJtMiAwaDFtLTQyIDFoMW0xIDBoMm0xIDBoMW0xIDBoMm0xIDBoMW0xIDBoMm0xIDBoMW01IDBoMW0yIDBoNG00IDBoMW0zIDBoMm0xIDBoMW0xIDBoMm0tNDQgMWg0bTUgMGg5bTQgMGgzbTIgMGgzbTIgMGgxbTEgMGgxbTggMGgybS00MSAxaDFtMSAwaDFtMSAwaDJtMiAwaDRtMSAwaDRtMyAwaDFtMiAwaDFtMSAwaDFtMiAwaDJtMyAwaDFtMSAwaDFtMSAwaDFtLTM5IDFoMW0zIDBoMW0yIDBoMW0xIDBoMW0yIDBoM20xIDBoMm0zIDBoMW0xIDBoMW0yIDBoNG0zIDBoMW0xIDBoM20xIDBoMm0tNDQgMWgxbTIgMGg0bTEgMGgxbTMgMGgybTIgMGgxbTIgMGgybTEgMGgxbTMgMGgzbTEgMGgxbTEgMGgxbTMgMGgxbTEgMGg1bS00MSAxaDJtMyAwaDRtMyAwaDFtMSAwaDJtNCAwaDJtMiAwaDFtMSAwaDFtMSAwaDRtMSAwaDJtLTM3IDFoMW0xIDBoMW0xIDBoNG0yIDBoMm0xIDBoMW0xIDBoMW0yIDBoMW0zIDBoMW0xIDBoMW0xIDBoMm0xIDBoMW0yIDBoMW04IDBoNG0tNDQgMWgxbTIgMGgybTMgMGgybTYgMGgxbTEgMGgxbTMgMGgxbTEgMGg5bTIgMGgxbTEgMGgybTEgMGg0bS00NSAxaDFtNCAwaDJtMiAwaDFtMiAwaDFtMSAwaDRtMiAwaDNtMiAwaDRtMiAwaDFtMiAwaDNtMiAwaDFtMSAwaDNtLTQzIDFoMW0yIDBoMW0zIDBoMW0xIDBoM20yIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoNG0yIDBoMW0xIDBoMW0xIDBoNG02IDBoMW0tNDQgMWgxM20xIDBoMW0xIDBoOG00IDBoMm0xIDBoMW0yIDBoNm0yIDBoMW0tNDAgMWgxbTMgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgybTEgMGg1bTEgMGgybTMgMGg0bS00MyAxaDJtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDRtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtLTQ0IDFoMW0xIDBoMW0xIDBoMW0zIDBoMm0xIDBoM20xIDBoMW00IDBoMW0zIDBoMW00IDBoMW0xIDBoMW0zIDBoMm0zIDBoMW0yIDBoMW0tNDAgMWg2bTIgMGgxbTUgMGg3bTIgMGgxbTIgMGgxbTEgMGgzbTEgMGg2bTEgMGgybS00NSAxaDFtNCAwaDFtMSAwaDFtMSAwaDRtMiAwaDFtMSAwaDJtNCAwaDFtMiAwaDJtMSAwaDJtMiAwaDFtMSAwaDJtMSAwaDJtMSAwaDNtLTQ0IDFoMW00IDBoNG0xIDBoMW0yIDBoMW0xIDBoMW00IDBoMW0xIDBoMW0xIDBoM20yIDBoMW01IDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0tNDQgMWgxbTEgMGgzbTIgMGgxbTEgMGgybTIgMGgxbTMgMGg0bTEgMGgybTEgMGgybTQgMGgybTEgMGgzbTEgMGgxbTEgMGgybTEgMGgybS00NCAxaDRtMSAwaDFtMyAwaDFtMSAwaDVtMyAwaDJtMSAwaDJtNSAwaDFtMSAwaDFtMyAwaDFtMSAwaDRtMiAwaDFtLTQ0IDFoMW0yIDBoMm0xIDBoMW0xIDBoNG0xIDBoMW0yIDBoNG0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0zIDBoNG0yIDBoMW0xIDBoMW0tNDUgMWgxbTMgMGgxbTEgMGgxbTEgMGg1bTIgMGgxbTUgMGgxbTIgMGgxbTEgMGg2bTMgMGgxbTEgMGgxbTIgMGgxbTEgMGgybS00NCAxaDFtMSAwaDFtMiAwaDFtMiAwaDFtMiAwaDFtMSAwaDFtMyAwaDJtMSAwaDNtNSAwaDFtMiAwaDRtMSAwaDFtMSAwaDNtLTQwIDFoM20xIDBoMm0xIDBoMm01IDBoMW0xIDBoMW0xIDBoM20yIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0zIDBoOG0tNDMgMWgybTEgMGgybTIgMGg0bTIgMGg0bTEgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTIgMGgxbTEgMGgxbTIgMGgybTMgMGgybS00MSAxaDFtMSAwaDJtMSAwaDNtMSAwaDJtMSAwaDFtMSAwaDFtMiAwaDJtNCAwaDhtMSAwaDJtNSAwaDFtLTQzIDFoNG0yIDBoMW00IDBoMm0yIDBoMW0xIDBoMW02IDBoM20xIDBoMW0xIDBoMm0xIDBoMW0zIDBoM20yIDBoMW0tNDQgMWgxbTIgMGgybTEgMGgzbTMgMGgxbTQgMGg5bTEgMGgxbTIgMGgxbTEgMGgybTIgMGg2bS0zNCAxaDNtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMyAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMiAwaDFtMyAwaDFtMSAwaDJtLTQ0IDFoN20xIDBoMW0xIDBoMm0yIDBoM20yIDBoMm0xIDBoMW0xIDBoM20yIDBoNW0xIDBoMm0xIDBoMW0xIDBoMm0xIDBoMW0tNDQgMWgxbTUgMGgxbTIgMGgxbTMgMGgxbTMgMGgxbTEgMGgybTMgMGgybTEgMGgxbTEgMGg0bTEgMGgzbTMgMGgxbTMgMGgxbS00NSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtNSAwaDJtMSAwaDltMyAwaDJtMiAwaDZtMiAwaDJtLTQ1IDFoMW0xIDBoM20xIDBoMW0zIDBoMm0xIDBoMW0xIDBoMW0xIDBoMm0yIDBoMW0yIDBoNG0xIDBoMm0yIDBoMW0xIDBoMW0yIDBoMm0tNDAgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTEgMGgxbTIgMGg1bTcgMGgxbTEgMGgybTIgMGgybTYgMGg0bS00NCAxaDFtNSAwaDFtMyAwaDFtNCAwaDNtMiAwaDNtMSAwaDNtNSAwaDNtMiAwaDFtLTM4IDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0yIDBoMm0xIDBoMW0yIDBoMm0xIDBoMm00IDBoMSIvPjwvc3ZnPgo=\",\"recovery_codes\":[\"token-2\",\"token-3\",\"token-4\"]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/mfa/confirm",
+            "json": {
+              "code": "452777"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.8fo486tXqEl7Cy984RkMuQtB1etDhXFtgG2xIJ72Ldc"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.oE7mnJBiPyhDBp1bd_kbOtgQAEcD_l5lAUwYn6DM7Tc\",\"refresh_token\":\"token-5\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "new_password": "N3w-Str0ng-pass!",
+              "code": "000000"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.oE7mnJBiPyhDBp1bd_kbOtgQAEcD_l5lAUwYn6DM7Tc"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 30,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "wrong-password",
+              "new_password": "N3w-Str0ng-pass!",
+              "code": "978927"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.oE7mnJBiPyhDBp1bd_kbOtgQAEcD_l5lAUwYn6DM7Tc"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"current password is incorrect\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "new_password": "short",
+              "code": "978927"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.oE7mnJBiPyhDBp1bd_kbOtgQAEcD_l5lAUwYn6DM7Tc"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"password must be at least 8 characters\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"min_length\":8}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "new_password": "N3w-Str0ng-pass!",
+              "code": "978927"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.oE7mnJBiPyhDBp1bd_kbOtgQAEcD_l5lAUwYn6DM7Tc"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "N3w-Str0ng-pass!",
+              "new_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":true,\"mfa_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJwdXJwb3NlIjoibWZhX3BlbmRpbmciLCJ0eXAiOiJtZmEiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYzMCwiZXhwIjoxNzY3MjI1OTMwfQ.l668NQPP7_Bp4yTX6T4lUC486dIWeLjpzPGtq15rPXo\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "new_password": "N3w-Str0ng-pass!",
+              "code": "token-3"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "N3w-Str0ng-pass!",
+              "new_password": "Str0ng-pass!",
+              "code": "token-3"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "N3w-Str0ng-pass!",
+              "new_password": "Str0ng-pass!",
+              "code": "000000"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "N3w-Str0ng-pass!",
+              "new_password": "Str0ng-pass!",
+              "code": "000000"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 30,
+          "request": {
+            "method": "POST",
+            "path": "/auth/password-change",
+            "json": {
+              "current_password": "N3w-Str0ng-pass!",
+              "new_password": "Str0ng-pass!",
+              "code": "681539"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.81-9G_8kyrFKZ_g94I7Y7Rw1LHVRDToU7Ypcm6kxB9w"
+          },
+          "status": 429,
+          "set_cookie": [],
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/mfa/verify",
+            "json": {
+              "mfa_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJwdXJwb3NlIjoibWZhX3BlbmRpbmciLCJ0eXAiOiJtZmEiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYzMCwiZXhwIjoxNzY3MjI1OTMwfQ.l668NQPP7_Bp4yTX6T4lUC486dIWeLjpzPGtq15rPXo",
+              "code": "681539"
+            }
+          },
+          "status": 429,
+          "set_cookie": [],
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "frank@example.com",
+              "password": "N3w-Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":true,\"mfa_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJwdXJwb3NlIjoibWZhX3BlbmRpbmciLCJ0eXAiOiJtZmEiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTY2MCwiZXhwIjoxNzY3MjI1OTYwfQ.ugY2rHIS9bKpYzEV2hsHIFFmr5zpm8AQ6nsg_9jLvo0\"}"
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "frank@example.com",
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:01:00",
+            "totp_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2026-01-01T00:00:00",
+            "totp_last_step": 58907521,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000002",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
+            "family_id": "00000000-0000-0000-0000-000000000007",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:30",
+            "amr": "pwd otp",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000a",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "47076dea039ec9db94fc55694f6864a1cfe47d4f93e41c010e4521e3378888e5",
+            "family_id": "00000000-0000-0000-0000-000000000009",
+            "expires_at": "2045-12-27T00:00:30",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:30",
+            "amr": "pwd otp",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000c",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "e7c9583f202a49ecd684b04f6435a3cfa6788f8f541e9c09965a857802757b17",
+            "family_id": "00000000-0000-0000-0000-00000000000b",
+            "expires_at": "2045-12-27T00:00:30",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd otp",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_recovery_codes": [
+          {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "used_at": null,
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000005",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "used_at": "2026-01-01T00:00:30",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000006",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "used_at": null,
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
     }
   ]
 }

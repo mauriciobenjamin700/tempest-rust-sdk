@@ -101,7 +101,7 @@ pub(super) fn json<T: Serialize>(status: StatusCode, headers: HeaderMap, body: &
     (status, headers, Json(body)).into_response()
 }
 
-fn client_ip<U: AuthUserModel>(state: &RouterState<U>, parts: &Parts) -> String {
+pub(super) fn client_ip<U: AuthUserModel>(state: &RouterState<U>, parts: &Parts) -> String {
     get_client_ip_from_scope(
         &parts.headers,
         &parts.extensions,
@@ -118,7 +118,7 @@ pub(super) fn service<U: AuthUserModel>(state: &RouterState<U>) -> &UserAuthServ
 }
 
 /// Step one of a login-equivalent route: the MFA challenge, or the pair.
-async fn login_step<U: AuthUserModel>(
+pub(super) async fn login_step<U: AuthUserModel>(
     state: &RouterState<U>,
     session: &mut AuthSession,
     user: &U::Model,

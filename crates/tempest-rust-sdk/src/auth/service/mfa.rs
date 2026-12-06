@@ -9,6 +9,7 @@
 //! as Python's `isinstance(user, MFAMixin)` does; the recovery codes live in
 //! [`user_recovery_code_model`](crate::db::user_recovery_code_model).
 
+use std::fmt;
 use std::sync::Arc;
 
 use chrono::TimeDelta;
@@ -23,12 +24,13 @@ use super::record::{
 };
 use super::session::AuthSession;
 use super::signup::misuse;
-use super::{AuthUserModel, UserAuthService};
+use super::{AuthUserModel, SecondFactor, UserAuthService};
 use crate::auth::exceptions::{
     MfaAlreadyEnrolledException, MfaNotEnrolledException, MfaThrottledException,
 };
 use crate::auth::opaque_token::hash_opaque_token;
 use crate::auth::token_types::{AMR_CLAIM, AMR_OTP, MFA_TOKEN_TYPE, token_amr};
+use crate::core::BoxFuture;
 use crate::db::user_recovery_code_model::{
     ActiveModel as RecoveryActive, Column as RecoveryColumn, Entity as RecoveryCode,
 };
@@ -565,8 +567,8 @@ impl<U: AuthUserModel> UserAuthService<U> {
         Ok(user)
     }
 
-    /// Check `code` under the `mfa:<user_id>` budget: reserve an attempt,
-    /// verify, reset on success.
+    /// Check `code` under the `mfa:<user_id>` budget and refuse a wrong
+    /// one with `401 "invalid MFA code"`.
     async fn second_factor(
         &self,
         session: &mut AuthSession,
@@ -575,6 +577,26 @@ impl<U: AuthUserModel> UserAuthService<U> {
         recovery_codes: bool,
         throttle: Option<&AttemptThrottle>,
     ) -> Result<(), AppError> {
+        if self
+            .spend_second_factor(session, user, code, recovery_codes, throttle)
+            .await?
+        {
+            Ok(())
+        } else {
+            Err(unauthorized("invalid MFA code"))
+        }
+    }
+
+    /// Spend `code` under the `mfa:<user_id>` budget: reserve an attempt,
+    /// verify, reset on success. `Ok(false)` for a wrong code.
+    async fn spend_second_factor(
+        &self,
+        session: &mut AuthSession,
+        user: &U::Model,
+        code: &str,
+        recovery_codes: bool,
+        throttle: Option<&AttemptThrottle>,
+    ) -> Result<bool, AppError> {
         let key: String = format!("mfa:{}", user_id::<U>(user));
         if let Some(throttle) = throttle {
             let attempt: ThrottleStatus = throttle.hit(&key).await?;
@@ -591,13 +613,10 @@ impl<U: AuthUserModel> UserAuthService<U> {
         } else {
             self.claim_totp_step(session, user, code).await?
         };
-        if !accepted {
-            return Err(unauthorized("invalid MFA code"));
-        }
-        if let Some(throttle) = throttle {
+        if accepted && let Some(throttle) = throttle {
             throttle.reset(&key).await?;
         }
-        Ok(())
+        Ok(accepted)
     }
 
     /// Accept `code` as a TOTP code at most once: Python's
@@ -689,5 +708,58 @@ impl<U: AuthUserModel> UserAuthService<U> {
             .await?
             .rows_affected;
         Ok(spent == 1)
+    }
+}
+
+/// The bundled flow's [`SecondFactor`]: what `POST /password-change` and
+/// `POST /email-recovery/request` check for an enrolled account.
+///
+/// `is_enrolled` is [`UserAuthService::is_mfa_enrolled`]; `verify` takes a
+/// TOTP code or an unused recovery code under the `mfa:<user_id>` budget,
+/// the same one `/mfa/verify` spends, as Python's `reauthenticate` with
+/// `recovery_code_model` and `mfa_throttle`. `make_auth_router` installs it
+/// when [`AuthRouterOptions::second_factor`](crate::auth::router::AuthRouterOptions::second_factor)
+/// is `None`.
+pub struct MfaSecondFactor<U: AuthUserModel> {
+    service: UserAuthService<U>,
+    throttle: Option<Arc<AttemptThrottle>>,
+}
+
+impl<U: AuthUserModel> MfaSecondFactor<U> {
+    /// The second factor of `service`, counted on `throttle` (`None`: no
+    /// budget).
+    #[must_use]
+    pub fn new(service: UserAuthService<U>, throttle: Option<Arc<AttemptThrottle>>) -> Self {
+        Self { service, throttle }
+    }
+}
+
+impl<U: AuthUserModel> fmt::Debug for MfaSecondFactor<U> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("MfaSecondFactor")
+            .field("throttle", &self.throttle.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+impl<U: AuthUserModel> SecondFactor<U::Model> for MfaSecondFactor<U> {
+    fn is_enrolled(&self, user: &U::Model) -> bool {
+        self.service.is_mfa_enrolled(user)
+    }
+
+    fn verify<'a>(
+        &'a self,
+        session: &'a mut AuthSession,
+        user: &'a U::Model,
+        code: &'a str,
+    ) -> BoxFuture<'a, Result<bool, AppError>> {
+        Box::pin(self.service.spend_second_factor(
+            session,
+            user,
+            code,
+            true,
+            self.throttle.as_deref(),
+        ))
     }
 }

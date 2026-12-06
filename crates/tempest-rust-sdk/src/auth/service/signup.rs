@@ -324,17 +324,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
     ) -> Result<U::Model, AppError> {
         self.enforce_password_policy(new_password)?;
         self.get_user(session, user_id).await?;
-        let hashed: String = self
-            .passwords()
-            .hash(new_password)
-            .map_err(|violation| misuse(&violation.message))?;
-        let user: U::Model = self
-            .update_user(
-                session,
-                user_id,
-                vec![(U::hashed_password_column(), hashed.into())],
-            )
-            .await?;
+        let user: U::Model = self.set_password(session, user_id, new_password).await?;
         if revoke_passkeys {
             self.revoke_user_passkeys(user_id).await?;
         }

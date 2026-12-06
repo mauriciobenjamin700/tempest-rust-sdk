@@ -81,6 +81,7 @@ plugins:
             Testes: Testing
             Senhas e tokens: Passwords and tokens
             Cadastro, ativação e login: Signup, activation and login
+            Senha e e-mail: Password and e-mail
             Autorização: Authorization
             Configuração: Settings
             Idempotência, URL assinada e cookies: Idempotency, signed URLs and cookies
@@ -94,6 +95,7 @@ plugins:
             Webhooks: Webhooks
             Feature flags: Feature flags
             Sessões no servidor: Server-side sessions
+            Armazenamento local: Local storage
 
 nav:
   - Início: index.md
@@ -109,6 +111,7 @@ nav:
   - Testes: testing.md
   - Senhas e tokens: auth.md
   - Cadastro, ativação e login: auth-flows.md
+  - Senha e e-mail: auth-account.md
   - Autorização: authz.md
   - Configuração: settings.md
   - Idempotência, URL assinada e cookies: idempotency.md
@@ -122,3 +125,4 @@ nav:
   - Webhooks: webhooks.md
   - Feature flags: flags.md
   - Sessões no servidor: sessions.md
+  - Armazenamento local: storage.md

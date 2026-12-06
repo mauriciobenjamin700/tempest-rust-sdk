@@ -295,6 +295,12 @@ Rust e mostra o do Python.
 | TTL do índice do usuário no `RedisSessionStore` | Todo `set`/`touch` dá `EXPIRE` com o TTL da sessão escrita, mesmo menor que o atual. Sem `SESSION_SLIDING`, renovar uma sessão antiga perto do fim deixa `tempest:user:<id>` com segundos (fixture: `1` com outra sessão a `2600` s); quando o índice some, `revoke_all` e `list_sessions` não veem mais a sessão viva: o logout global deixa sessão aberta. | `EXPIRE NX` + `EXPIRE GT` (Redis 7): o TTL do índice só cresce. Chave, valor e TTL das sessões iguais. `tests/sessions_contract.rs` compara o resto do dump e fixa a troca (`python_shrinks_the_user_index_below_a_live_session`). |
 | `EmailStr` do `SessionLoginSchema` | `email-validator` inteiro; o valor aceito sai com o domínio em minúsculas. | Só as quatro primeiras regras (sem `@`, nada antes, nada depois, domínio sem ponto), com o mesmo item de erro; o resto passa e o login responde `401`. O valor sai só sem espaços. Contrato `login_emails_match_the_ported_rules`. |
 | store de sessão sem `touch` | `resolve` cai no `set`, com `DeprecationWarning`, e pode recriar sessão revogada. | `touch` é método obrigatório do trait `SessionStore`: não compila. |
+| `expires` gigante no link do storage local | `verify_link` faz `int(expires)` sem guarda: acima de 4300 dígitos o `ValueError` do limite de conversão do CPython vira **500**. | Link inválido como qualquer outro: `403 SIGNED_URL_INVALID` (`tests/storage_deviations.rs`). |
+| `offset`, `min_bytes` negativos no storage | `ValueError` (`offset must be zero or positive`, `min_bytes must not be negative`). | `u64`: a chamada não compila. Os casos continuam na fixture e o teste afirma que existem. |
+| tipo de mídia do download | `mimetypes.guess_type`, que também lê o `/etc/mime.types` da máquina: `.deb` vira `application/vnd.debian.binary-package` no Linux e `None` sem o arquivo. | Só a tabela compilada (a do `mimetypes` sem arquivo do sistema, mais a do `media_types.py`): a resposta é a mesma em todo host. |
+| `put_object` do storage local | Aceita `bytes` ou arquivo (`BinaryIO`) com `length`. | Só bytes (`impl Into<Bytes>`); stream vai por `write_stream`, que aplica o teto antes de gravar. |
+| `204`/`304`/`416` vazios do storage | Sem `Content-Length`. | `content-length: 0`: o `Route` do axum põe o tamanho de todo corpo de tamanho exato. O contrato remove só esse cabeçalho, nesses três status. |
+| arquivo do `POST` com política | O Starlette faz *spool* do arquivo (memória até 1 MiB, depois disco). | Em memória, até `max_bytes + 1` (`max_bytes` ≤ `max_upload_bytes`, 25 MiB por padrão); acima disso o form é recusado com `413` sem ler o resto. |
 | `provisioning_qr` do `/auth/mfa/enroll` | Data URI SVG do `segno` quando o extra está instalado. | Sempre `null`: o QR fica com o cliente (D21). `tests/auth_mfa_contract.rs::the_qr_code_is_left_to_the_client`. |
 | `POST /auth/mfa/disable` e o throttle | Checa o código com `verify_mfa_code` sem `throttle=`: quem tem o access token e a senha chuta códigos sem limite (fixture: cinco `401` seguidos e o sexto acerta, `204`). | Gasta o orçamento do `mfa_throttle` (chave `mfa:<user_id>`), como o `/verify`: depois do limite, `429 MFA_THROTTLED`. `tests/auth_mfa_contract.rs::disable_draws_on_the_mfa_budget`. |
 | gasto do código de recuperação | `SELECT` da linha com `used_at IS NULL` e depois `used_at = now`: duas transações concorrentes com o mesmo código passam as duas. | `UPDATE ... WHERE id = ? AND used_at IS NULL` com `rows_affected == 1`. `tests/auth_mfa_contract.rs::a_recovery_code_is_spent_once_across_sessions`. |
@@ -1062,6 +1068,129 @@ Python. `tags`/`docs_locale` do router esperam o OpenAPI das rotas. O
 contrato (`tests/sessions_contract.rs`) roda 50 passos (46 requisições e 4
 chamadas de serviço) por cenário (Redis com e sem `SESSION_SLIDING`, memória) e compara
 status, `Set-Cookie`, cabeçalhos, corpo e o dump do Redis (bancos 9 e 10).
+## D34 — Storage local: feature `storage`, AES-GCM do RustCrypto, formato do Python byte a byte (2026-12-05)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.storage` começa pelo armazenamento
+local: `LocalObjectStorageClient` (bytes, *stream*, `stat`, listagem, remoção,
+links assinados de `GET`/`PUT`/`POST`), a criptografia em repouso
+(`local_crypto`: `LocalObjectCipher`, `encrypt_existing`, `reencrypt`) e o
+`make_local_storage_router` (download com `ETag`, `Range`, `If-None-Match`,
+`If-Modified-Since`, `If-Range`; upload por `PUT` e por formulário). Tudo atrás
+da feature `storage`; `storage-encryption` é um alias dela.
+
+- **Nome das features.** A regra é o nome do extra Python. O Python tem
+  `storage-encryption` (puxa o `cryptography`) e `minio`; não existe extra
+  `storage` nem `storage-s3`. O storage local não tem extra no Python (vem no
+  pacote base), mas no Rust ele traz `tokio/fs`, `axum/multipart` e a cripto,
+  então ganha a feature `storage`. `storage-encryption = ["storage"]` existe só
+  para quem traduz o `pyproject` ao pé da letra. O cliente S3, quando vier, se
+  chama `minio`, como o extra — não `storage-s3`.
+- **Criptografia sempre compilada.** Separar `aes-gcm` do resto custaria um
+  `cfg` em cada caminho de leitura e escrita para economizar uma crate pequena;
+  com a criptografia fora, `encryption_keys` teria de virar erro de execução,
+  como o `ImportError` do Python. Fica dentro.
+- **AEAD: depender.** `aes-gcm` 0.11.1 (RustCrypto, 2026-08) sem default
+  features, com `aes` e `alloc`. É cripto: a regra manda depender. O formato
+  (cabeçalho `TFSDKENC`, versão, id da chave, prefixo de nonce de 7 bytes,
+  blocos de 64 KiB, nonce = prefixo + contador big-endian + byte de último
+  bloco, AAD = cabeçalho + `<bucket>/<key>`) é escrito à mão e conferido byte
+  a byte contra 9 arquivos do Python com prefixo fixo.
+- **ETag: `md-5` 0.11.0.** O Python grava o MD5 dos bytes em disco; trocar de
+  hash quebraria o `If-None-Match` de quem migrou. Hash é cripto, então
+  depende.
+- **Formulário: `multer`, pela feature `multipart` do axum.** Parser de
+  `multipart/form-data` é protocolo; o axum já o embrulha.
+- **Um `mimetypes` só.** O `crate::mimetypes::guess_type` (o
+  `mimetypes.guess_type` inteiro, com `suffix_map` e `encodings_map`) serve o
+  cliente HTTP, o e-mail e o download. O e-mail cai em
+  `application/octet-stream` quando há compressão, como o Python; o download
+  fica com o tipo e descarta a compressão (`a.tar.gz` é `application/x-tar`),
+  como o `guess_media_type` do Python. Continua `pub(crate)`.
+- **Resposta vazia proposital.** O handler de exceções embrulha em envelope
+  JSON todo status de erro sem corpo (o `HTTPException` do Starlette). O `416`
+  do download não é exceção, é a resposta (com `Content-Range`): ele leva a
+  marca `pub(crate) DeliberateStatus` e o handler o deixa passar, como o
+  Starlette deixa passar um `Response` devolvido.
+- **Relógio injetável.** `with_clock(WallClock)` fixa o "agora" dos links
+  assinados; é o que o `mock.patch` de `utcnow` faz na fixture.
+
+**Por quê:** a paridade é de disco e de rede. Um arquivo cifrado pelo Python
+é lido pelo Rust e vice-versa, com a mesma chave; o `meta.json` é o
+`json.dump` do Python (`ensure_ascii`, `", "`/`": "`); uma URL assinada por um
+lado vale no outro.
+
+**Consequências:**
+
+- Contrato: `tests/storage_contract.rs` (9 arquivos cifrados, 11 faixas, 17
+  arquivos danificados, 10 layouts, 7 anéis de chave inválidos e as chamadas do cliente
+  numa árvore real), `tests/storage_http_contract.rs` (81 requisições contra
+  o FastAPI, com o disco recriado byte a byte) e `tests/storage_deviations.rs`
+  (os desvios da D11).
+- S3/MinIO (`minio_client`, `presign` SigV4, `bucket_router`) e tus ficam para
+  a próxima fatia; o contrato do S3 roda contra `minio/minio` descartável, no
+  padrão da D27.
+
+
+## D35 — Senha e e-mail: módulos próprios, `SecondFactor` como costura do MFA (2026-12-06)
+
+**Decisão:** a redefinição e a troca de senha, a troca, a nova verificação e
+a recuperação de e-mail do `UserAuthService` e do `make_auth_router`
+(Python 0.385.0) saem em módulos próprios, sobre as peças da D31:
+
+- Serviço em `auth/service/password.rs` (`request_password_reset`,
+  `confirm_password_reset`, `change_password`, `verify_current_password`),
+  `auth/service/email_account.rs` (`request_email_change`,
+  `confirm_email_change`, `request_email_verification`,
+  `confirm_email_verification` e os e-mails) e `auth/service/recovery.rs`
+  (`request_email_recovery`, `EmailRecoveryOptions`, `SecondFactor`). Rotas em
+  `auth/router/account.rs`; schemas em `auth/account_schemas.rs`,
+  reexportados por `auth::schemas`.
+- Os `_maybe_send_*_email` viram um corpo só, `send_link_email` (locale do
+  usuário, link carimbado, `<kind>_subject`/`<kind>_body`); o
+  `send_activation_email` passou a usá-lo. O hash + `UPDATE` da senha é
+  `set_password`, também usado pelo `admin_set_password`.
+- **`SecondFactor<M>`** (trait de objeto: `is_enrolled` e `verify`) é o que
+  estas rotas pedem do MFA, em `AuthRouterOptions::second_factor` e em
+  `EmailRecoveryOptions::second_factor`. Faz o papel de `is_mfa_enrolled`,
+  de `_verify_mfa_code` com `recovery_code_model` e do `mfa_throttle`:
+  `verify` gasta o código sob o limite por conta e responde
+  `429 MFA_THROTTLED` quando ele acabou. Sem ele, nenhuma conta tem MFA,
+  como sem o `mfa_challenge`.
+- `POST /password-change` com conta inscrita: sem `code`, troca a senha e
+  devolve o desafio do `mfa_challenge` com `["pwd"]` (o
+  `issue_mfa_token(user)` do Python); com `code`,
+  `verify_current_password`, `SecondFactor::verify` (`401`
+  `"invalid MFA code"`) e o par com `MFA_AMR` (o `reauthenticate` do Python).
+  Inscrito sem `mfa_challenge` configurado cai no par com o `amr` do token,
+  sem desafio: é configuração incompleta, não caso do Python.
+- `revoke_sessions` / `revoke_passkeys` ficam posicionais (`bool`), como no
+  `admin_set_password` da D31, e não `Options`.
+
+**Por quê:** o agente do MFA porta o `TotpHelper`, o `reauthenticate` e o
+`change_password_with_mfa` em paralelo; um trait de duas funções é o ponto
+mínimo que ele implementa sem tocar nestas rotas, e que um teste daqui
+simula. O `ValidationException` "recovery_code_model is required" do Python
+não existe: quem implementa `SecondFactor` traz a verificação junto.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_account_fixtures.py` grava 7 cenários (106
+  requisições, 22 e-mails, 16 revogações, 48 linhas) em
+  `tests/fixtures/auth_account.json`; `tests/auth_account_contract.rs` compara
+  status, `Set-Cookie`, corpo, e-mails (HTML byte a byte), as chamadas de
+  `add_session_revoker` / `add_passkey_revoker` (no Python, o revoker e o
+  `revoke_user_passkeys` embrulhado) e as linhas. Os tokens são
+  `account-token-<nnnn>` (os schemas de confirmação pedem 16 caracteres) e um
+  passo pode adiantar o relógio (`advance`).
+- O MFA destas rotas é provado só no Rust, com um `SecondFactor` falso
+  (`password_change_asks_an_enrolled_account_for_the_second_factor`,
+  `email_recovery_asks_an_enrolled_account_for_the_second_factor`): o
+  contrato com o Python entra com o MFA.
+- Os bancos Redis 11 e 12 ficaram reservados e sem uso: a revogação é
+  provada pelo revoker registrado; o `revoke_all` do `RedisSessionStore` já
+  tem contrato (D33).
+- Fora: as páginas HTML (`/password-reset/{token}`, `/email-change/{token}`,
+  `/email-verify/{token}`), o `change_password_with_mfa` e as rotas `/mfa/*`.
 
 ## D36 — MFA: colunas pelo nome, TOTP no relógio do serviço, rotas no `make_auth_router` (2026-12-06)
 
@@ -1095,6 +1224,15 @@ recuperação) é porte de `tempest_fastapi_sdk/auth/service.py` e `router.py`
 - **`mfa_challenge` padrão é o do serviço.** Sem `AuthRouterOptions::mfa_challenge`,
   o router usa `is_mfa_enrolled` + `issue_mfa_token`, que é o
   `issue_token_pair` sobrescrito do Python.
+- **`SecondFactor` da D35 é o `MfaSecondFactor`.** `is_enrolled` é
+  `is_mfa_enrolled`; `verify` aceita TOTP ou código de recuperação sob o
+  `mfa_throttle` do router (a mesma chave `mfa:<user_id>` do `/verify`).
+  Sem `AuthRouterOptions::second_factor`, o router o instala: o
+  `/password-change` e o `/email-recovery/request` que já existiam pedem o
+  código, sem rota paralela. O `change_password_with_mfa` continua método
+  do serviço, como no Python (a rota do Python chama `reauthenticate` +
+  `change_password`, que é o que o `/password-change` faz com o
+  `SecondFactor`).
 
 **Por quê:** o Python decide pelo tipo da instância e por argumento de
 classe; em Rust o modelo é genérico e as colunas são achadas em tempo de
@@ -1103,14 +1241,16 @@ substitui o `time.time()` global que a fixture precisa trocar.
 
 **Consequências:**
 
-- Contrato: `scripts/python_auth_mfa_fixtures.py` grava 3 cenários (79
-  passos: bearer com refresh no banco, cookie sem estado, e o `/disable`
-  sem throttle do Python) em `tests/fixtures/auth_mfa.json`;
+- Contrato: `scripts/python_auth_mfa_fixtures.py` grava 4 cenários (94
+  passos: bearer com refresh no banco, cookie sem estado, o `/disable`
+  sem throttle do Python e o `/password-change` com MFA, que fecha o
+  contrato que a D35 deixou só com `SecondFactor` falso) em
+  `tests/fixtures/auth_mfa.json`;
   `tests/auth_mfa_contract.rs` compara status, corpo, `Set-Cookie`,
   `Retry-After`, resultado das chamadas de serviço e as linhas de usuário,
   tokens, refresh e recuperação.
 - Os bancos Redis 13 e 14 reservados para esta fatia ficaram sem uso: o
   throttle do Rust é só em memória.
-- Fora: páginas HTML (`login_mfa.html`), QR code, o ramo MFA do
-  `/password-change` (fatia de senha, que usa `reauthenticate` e o
-  `mfa_throttle` daqui).
+- Fora: páginas HTML (`login_mfa.html`) e QR code. O `/email-recovery`
+  com MFA usa o mesmo `MfaSecondFactor`, mas não tem cenário próprio na
+  fixture (pede o mailer).

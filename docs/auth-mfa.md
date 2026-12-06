@@ -165,6 +165,13 @@ e `issue_mfa_token`. `AUTH_MFA_TOKEN_TTL_SECONDS` dá a vida do `mfa_token`;
     `secret`, `provisioning_uri` e os códigos de recuperação aparecem uma vez
     só. O QR code fica com o cliente (`provisioning_qr` é sempre `null`, D21).
 
+`POST /auth/password-change` e `POST /auth/email-recovery/request` (página
+[Senha e e-mail](auth-account.md)) pedem o código de uma conta inscrita pelo
+`MfaSecondFactor`, que o `make_auth_router` instala quando
+`AuthRouterOptions::second_factor` é `None`: TOTP ou código de recuperação,
+no mesmo orçamento do `/mfa/verify`. É o `reauthenticate` com
+`recovery_code_model` e `mfa_throttle` que a rota do Python chama.
+
 ## Throttle
 
 `mfa_throttle` (padrão: 5 erros a cada 15 minutos, em memória) conta por

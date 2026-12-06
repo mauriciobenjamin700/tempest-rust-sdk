@@ -77,7 +77,9 @@ os extractors `BearerToken`/`MfaToken` (D15), o `BodySizeLimitMiddleware`,
 CSRF, honeypot e graceful shutdown (D17),
 o `IdempotencyMiddleware`, URL assinada e cookies, o rate limit
 (middleware e por rota, D19) e o `AttemptThrottle`, com os stores em memória
-e, com a feature `cache`, no Redis. As cotas (`quota.py`) ficam pendentes.
+e, com a feature `cache`, no Redis. O fluxo de conta (D31) e a fatia de
+senha e e-mail (D35: redefinição, troca de senha, troca, verificação e
+recuperação de e-mail) também. As cotas (`quota.py`) ficam pendentes.
 O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
 `reauthenticate`) entrou em 06/12/2026 (D36).
 Falta o resto da lista acima.
@@ -88,7 +90,8 @@ Falta o resto da lista acima.
 `CacheInvalidator` e os stores Redis, D27/D28), `sessions` (adiantado em
 05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
 `FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
-S3/MinIO, tus, criptografia), email (`lettre` + `minijinja`), cliente HTTP
+criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; faltam
+S3/MinIO e tus), email (`lettre` + `minijinja`), cliente HTTP
 com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 
 ## 0.4.0 — Mensageria e consistência

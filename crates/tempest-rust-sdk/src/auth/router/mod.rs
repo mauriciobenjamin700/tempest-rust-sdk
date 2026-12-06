@@ -4,12 +4,15 @@
 //! Mounted today: `POST /signup`, `POST /activate/{token}`,
 //! `POST /activation/request`, `POST /login`, `POST /refresh`,
 //! `POST /logout` (DB-backed refresh tokens only), `GET /me`, the cookie
-//! routes of `AUTH_TOKEN_DELIVERY=cookie|both` and, with `AUTH_MFA_ENABLED`
-//! and the `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`,
-//! `/mfa/disable` and `/mfa/verify`. Password reset, e-mail change,
-//! `WebAuthn`, social login and the HTML pages are other routers that merge
-//! with this one.
+//! routes of `AUTH_TOKEN_DELIVERY=cookie|both`, the password and e-mail
+//! routes (`/password-reset/*`, `/password-change`, `/email-change/*`,
+//! `/email-verify/*`, `/email-recovery/request` with
+//! `AUTH_EMAIL_RECOVERY_ENABLED`) and, with `AUTH_MFA_ENABLED` and the
+//! `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`, `/mfa/disable` and
+//! `/mfa/verify`. `WebAuthn`, social login and the HTML pages are other
+//! routers that merge with this one.
 
+mod account;
 mod handlers;
 mod mfa;
 
@@ -25,7 +28,9 @@ use serde_json::Value;
 
 use super::login_flow::LoginThrottles;
 use super::schemas::{SignupPayload, SignupSchema};
-use super::service::{AuthSession, AuthUserModel, CurrentUserOptions, UserAuthService};
+use super::service::{
+    AuthSession, AuthUserModel, CurrentUserOptions, MfaSecondFactor, SecondFactor, UserAuthService,
+};
 use super::token_delivery::AuthCookieConfig;
 use super::user::JwtUserAuth;
 use crate::core::BoxFuture;
@@ -34,6 +39,11 @@ use crate::schemas::input::parse_input;
 use crate::schemas::{Loc, Schema, ValidateError};
 use crate::settings::TokenDelivery;
 use crate::throttle::{AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend};
+
+pub use account::{
+    EMAIL_CHANGE_CONFIRM_MESSAGE, EMAIL_CHANGE_REQUEST_MESSAGE, EMAIL_RECOVERY_REQUEST_MESSAGE,
+    EMAIL_VERIFY_CONFIRM_MESSAGE, EMAIL_VERIFY_REQUEST_MESSAGE, PASSWORD_RESET_REQUEST_MESSAGE,
+};
 
 /// Wrong passwords one e-mail may submit per window: Python's
 /// `LOGIN_THROTTLE_MAX_ATTEMPTS`.
@@ -122,9 +132,14 @@ pub struct AuthRouterOptions<M> {
     /// The second-factor gate. `None`: the service's own.
     pub mfa_challenge: Option<MfaChallenge<M>>,
     /// Failure budget of the second factor per account (`mfa:<user_id>`),
-    /// shared by `/mfa/verify` and `/mfa/disable`. `None`: 5 failures per
-    /// 15 minutes, in memory.
+    /// shared by `/mfa/verify`, `/mfa/disable` and the default
+    /// `second_factor`. `None`: 5 failures per 15 minutes, in memory.
     pub mfa_throttle: Option<Arc<AttemptThrottle>>,
+    /// The second factor `POST /password-change` (with `code`) and
+    /// `POST /email-recovery/request` check. `None`: the service's own
+    /// ([`MfaSecondFactor`]: TOTP or recovery code under `mfa_throttle`);
+    /// without the `mfa` feature no account is enrolled.
+    pub second_factor: Option<Arc<dyn SecondFactor<M>>>,
 }
 
 impl<M> Default for AuthRouterOptions<M> {
@@ -144,6 +159,7 @@ impl<M> Default for AuthRouterOptions<M> {
             trusted_ip_header: None,
             mfa_challenge: None,
             mfa_throttle: None,
+            second_factor: None,
         }
     }
 }
@@ -171,6 +187,7 @@ struct RouterState<U: AuthUserModel> {
     trusted_ip_header: Option<String>,
     mfa_challenge: Option<MfaChallenge<U::Model>>,
     mfa_throttle: Option<Arc<AttemptThrottle>>,
+    second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
     cookie_enabled: bool,
     current_user: JwtUserAuth<U::Model>,
 }
@@ -268,6 +285,10 @@ pub fn make_auth_router<U: AuthUserModel>(
     let mfa_challenge: MfaChallenge<U::Model> = options
         .mfa_challenge
         .unwrap_or_else(|| mfa::service_challenge(&service));
+    let mfa_throttle: Option<Arc<AttemptThrottle>> = mfa::mfa_throttle(options.mfa_throttle);
+    let second_factor: Arc<dyn SecondFactor<U::Model>> = options
+        .second_factor
+        .unwrap_or_else(|| Arc::new(MfaSecondFactor::new(service.clone(), mfa_throttle.clone())));
     let state: Arc<RouterState<U>> = Arc::new(RouterState {
         service,
         db,
@@ -281,7 +302,8 @@ pub fn make_auth_router<U: AuthUserModel>(
         signup_throttle: options.signup_throttle,
         trusted_ip_header: options.trusted_ip_header,
         mfa_challenge: Some(mfa_challenge),
-        mfa_throttle: mfa::mfa_throttle(options.mfa_throttle),
+        mfa_throttle,
+        second_factor: Some(second_factor),
         cookie_enabled,
         current_user,
     });
@@ -299,6 +321,7 @@ pub fn make_auth_router<U: AuthUserModel>(
             post(handlers::activation_request(&state)),
         )
         .route(&format!("{prefix}/me"), get(handlers::me(&state)));
+    router = account::mount(router, &state, &prefix);
     if mount_bearer {
         router = router
             .route(&format!("{prefix}/login"), post(handlers::login(&state)))

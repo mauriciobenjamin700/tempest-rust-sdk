@@ -109,6 +109,21 @@ impl BackgroundEmails {
     }
 }
 
+/// What differs between the link e-mails: Python's
+/// `_maybe_send_*_email` arguments.
+pub(super) struct LinkEmail<'a> {
+    /// The catalog prefix and log label (`password_reset`).
+    pub(super) kind: &'a str,
+    /// The template file.
+    pub(super) template: &'a str,
+    /// The context key the link goes under (`reset_url`).
+    pub(super) url_key: &'a str,
+    /// The recipient.
+    pub(super) to: &'a str,
+    /// More template context (`new_email`).
+    pub(super) context: Map<String, Value>,
+}
+
 /// The domain of an address, for logs that must not carry the mailbox:
 /// Python's `email_domain`. `"@?"` without an `@`.
 #[must_use]
@@ -320,6 +335,50 @@ impl<U: AuthUserModel> UserAuthService<U> {
         )
     }
 
+    /// Mail a link to `user`, unless links are returned instead: the
+    /// shared body of Python's `_maybe_send_*_email`.
+    ///
+    /// The locale is the user's; the link is stamped with it unless
+    /// `AUTH_STAMP_LOCALE_IN_LINK` is off. The template sees `user`, the
+    /// stamped link under `link.url_key`, `expires_at`, `expires_at_str`
+    /// and `link.context`; the subject and plain body are the catalog's
+    /// `<kind>_subject` and `<kind>_body`, `{url}` substituted.
+    pub(super) async fn send_link_email(
+        &self,
+        user: &U::Model,
+        issued: &IssuedToken,
+        link: LinkEmail<'_>,
+    ) -> Result<(), AppError> {
+        if self.email().is_none() || self.auth_settings().auth_return_token_in_response {
+            return Ok(());
+        }
+        let locale: AuthLocale = self.user_locale(user);
+        let url: String = if self.auth_settings().auth_stamp_locale_in_link {
+            stamp_locale(&issued.url, locale)
+        } else {
+            issued.url.clone()
+        };
+        let mut context: Map<String, Value> = link.context;
+        context.insert("user".to_owned(), self.user_context(user));
+        context.insert(link.url_key.to_owned(), Value::from(url.as_str()));
+        context.insert(
+            "expires_at".to_owned(),
+            Value::from(issued.expires_at.to_rfc3339()),
+        );
+        context.insert(
+            "expires_at_str".to_owned(),
+            Value::from(format_expires_at(issued.expires_at, locale)),
+        );
+        let html: String = self.render_email(link.template, context, locale)?;
+        let subject: &str =
+            auth_email_message(locale, &format!("{}_subject", link.kind)).unwrap_or_default();
+        let body: String = auth_email_message(locale, &format!("{}_body", link.kind))
+            .unwrap_or_default()
+            .replace("{url}", &url);
+        self.send_email(link.kind, link.to, subject, &body, &html)
+            .await
+    }
+
     /// Mail the activation link, unless it is returned instead: Python's
     /// `_maybe_send_activation_email`.
     ///
@@ -331,36 +390,18 @@ impl<U: AuthUserModel> UserAuthService<U> {
         user: &U::Model,
         issued: &IssuedToken,
     ) -> Result<(), AppError> {
-        if self.email().is_none() || self.auth_settings().auth_return_token_in_response {
-            return Ok(());
-        }
-        let locale: AuthLocale = self.user_locale(user);
-        let url: String = if self.auth_settings().auth_stamp_locale_in_link {
-            stamp_locale(&issued.url, locale)
-        } else {
-            issued.url.clone()
-        };
-        let mut context: Map<String, Value> = Map::new();
-        context.insert("user".to_owned(), self.user_context(user));
-        context.insert("activation_url".to_owned(), Value::from(url.as_str()));
-        context.insert(
-            "expires_at".to_owned(),
-            Value::from(issued.expires_at.to_rfc3339()),
-        );
-        context.insert(
-            "expires_at_str".to_owned(),
-            Value::from(format_expires_at(issued.expires_at, locale)),
-        );
-        let html: String = self.render_email(
-            &self.auth_settings().auth_activation_template,
-            context,
-            locale,
-        )?;
-        let subject: &str = auth_email_message(locale, "activation_subject").unwrap_or_default();
-        let body: String = auth_email_message(locale, "activation_body")
-            .unwrap_or_default()
-            .replace("{url}", &url);
-        self.send_email("activation", &user_email::<U>(user), subject, &body, &html)
-            .await
+        let to: String = user_email::<U>(user);
+        self.send_link_email(
+            user,
+            issued,
+            LinkEmail {
+                kind: "activation",
+                template: &self.auth_settings().auth_activation_template,
+                url_key: "activation_url",
+                to: &to,
+                context: Map::new(),
+            },
+        )
+        .await
     }
 }

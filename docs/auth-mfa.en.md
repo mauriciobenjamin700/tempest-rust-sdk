@@ -167,6 +167,13 @@ the `mfa_token` lifetime; `AUTH_MFA_VERIFY_WINDOW`, the clock tolerance in
     `secret`, `provisioning_uri` and the recovery codes show up once. The QR
     code is up to the client (`provisioning_qr` is always `null`, D21).
 
+`POST /auth/password-change` and `POST /auth/email-recovery/request` (page
+[Password and e-mail](auth-account.md)) ask an enrolled account for its code
+through `MfaSecondFactor`, which `make_auth_router` installs when
+`AuthRouterOptions::second_factor` is `None`: a TOTP or recovery code, on the
+same budget as `/mfa/verify`. It is the `reauthenticate` with
+`recovery_code_model` and `mfa_throttle` that Python's route calls.
+
 ## Throttle
 
 `mfa_throttle` (default: 5 failures per 15 minutes, in memory) counts per

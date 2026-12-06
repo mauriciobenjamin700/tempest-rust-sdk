@@ -51,8 +51,9 @@ report, attachments, Jinja templates rendered byte-identical) behind the
 `email` feature with `EmailSettings` in `settings`, the account flow
 (`UserAuthService` over a `#[model(user)]` table and `make_auth_router`:
 signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
-delivery; with `mfa`, TOTP enrollment, the login challenge, recovery
-codes and reauthentication) with `auth` + `api` + `db` + `settings`,
+delivery, password reset and change, e-mail change, verification and
+recovery; with `mfa`, TOTP enrollment, the login challenge, recovery codes
+and reauthentication) with `auth` + `api` + `db` + `settings`,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,
@@ -66,6 +67,9 @@ backends, and the `make_flag_dependency` route guard),
 server-side sessions (`SessionAuth`, `SessionMiddleware`, the session
 router, memory and Redis stores whose keys and values a Python service reads)
 behind the `sessions` feature,
+local object storage with encryption at rest (`LocalObjectStorageClient`,
+signed links and `make_local_storage_router` with `ETag`/`Range`) behind the
+`storage` feature, reading and writing the same files as the Python SDK,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

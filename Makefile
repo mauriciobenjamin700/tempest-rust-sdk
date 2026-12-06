@@ -35,6 +35,8 @@ features:
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,mfa
 	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
 	cargo check -p tempest-rust-sdk --features sessions
+	cargo check -p tempest-rust-sdk --features storage
+	cargo check -p tempest-rust-sdk --features storage,settings
 
 test:
 	scripts/with_redis.sh cargo test --workspace --all-features
