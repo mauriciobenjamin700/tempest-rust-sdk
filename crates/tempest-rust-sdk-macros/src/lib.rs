@@ -36,6 +36,10 @@ use syn::{
 /// `email_verified_at`, implements `tempest_rust_sdk::db::BaseUserModel`,
 /// and fills the defaults through `tempest_rust_sdk::db::stamp_user`, which
 /// clears `email_verified_at` when an update moves `email`.
+///
+/// `mfa`, next to `user`, is the port of `MFAMixin`: it adds `totp_secret`
+/// (a secret column), `totp_enabled_at` and `totp_last_step`, the columns
+/// the bundled MFA flow reads by name.
 #[proc_macro_attribute]
 pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
     model::expand(args.into(), item.into())

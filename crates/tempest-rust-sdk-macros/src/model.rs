@@ -18,6 +18,7 @@ struct ModelArgs {
     soft_delete: bool,
     custom_behavior: bool,
     user: bool,
+    mfa: bool,
     secret_columns: Vec<LitStr>,
 }
 
@@ -34,6 +35,8 @@ impl ModelArgs {
             self.custom_behavior = true;
         } else if meta.path.is_ident("user") {
             self.user = true;
+        } else if meta.path.is_ident("mfa") {
+            self.mfa = true;
         } else if meta.path.is_ident("secret_columns") {
             let array: ExprArray = meta.value()?.parse()?;
             for element in array.elems {
@@ -47,7 +50,7 @@ impl ModelArgs {
             }
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user or secret_columns",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa or secret_columns",
             ));
         }
         Ok(())
@@ -74,6 +77,21 @@ fn user_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
         )?,
         field(
             quote! { #[doc = "When ownership of the current e-mail was proven."] pub email_verified_at: Option<#datetime> },
+        )?,
+    ])
+}
+
+/// The columns `#[model(user, mfa)]` adds: Python's `MFAMixin`.
+fn mfa_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(
+            quote! { #[doc = "Base32 TOTP secret staged by enrollment; `None` until then."] pub totp_secret: Option<String> },
+        )?,
+        field(
+            quote! { #[doc = "When enrollment was confirmed; `None` while MFA is not active."] pub totp_enabled_at: Option<#datetime> },
+        )?,
+        field(
+            quote! { #[doc = "TOTP step of the last accepted code; a code at or below it is refused."] pub totp_last_step: Option<i32> },
         )?,
     ])
 }
@@ -138,6 +156,15 @@ fn injected_fields(
             ));
         }
         injected.extend(user_fields(&datetime)?);
+    }
+    if parsed.mfa {
+        if !parsed.user {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model(mfa)] adds the MFAMixin columns to a user table: write #[model(..., user, mfa)]",
+            ));
+        }
+        injected.extend(mfa_fields(&datetime)?);
     }
     Ok(injected)
 }
@@ -204,7 +231,10 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
             }
         }
     };
-    let secret_columns: &[LitStr] = &parsed.secret_columns;
+    let mut secret_columns: Vec<LitStr> = parsed.secret_columns.clone();
+    if parsed.mfa {
+        secret_columns.push(LitStr::new("totp_secret", proc_macro2::Span::call_site()));
+    }
     let id_kind = if parsed.integer_pk {
         quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Integer)
     } else {

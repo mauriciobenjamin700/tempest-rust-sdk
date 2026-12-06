@@ -165,8 +165,10 @@ O segundo fator entra pelo trait `SecondFactor`, em
 `POST /auth/password-change` usa: conta com MFA sem `code` troca a senha e
 recebe o desafio do `/login` (pelo `mfa_challenge`); com `code` errado,
 `401` e nada muda; com o certo, o par sai com `amr` `["pwd", "otp"]`. Sem
-`second_factor`, nenhuma conta tem MFA e os campos `code` e `mfa_code` são
-ignorados.
+`second_factor`, o router usa o `MfaSecondFactor` do serviço (TOTP ou código
+de recuperação sob o `mfa_throttle`, ver [Segundo fator (MFA)](auth-mfa.md));
+sem a feature `mfa`, nenhuma conta tem MFA e os campos `code` e `mfa_code`
+são ignorados. O trait serve para trocar o MFA por outro:
 
 ```rust
 use tempest_rust_sdk::auth::service::{AuthSession, SecondFactor};
@@ -228,5 +230,5 @@ O que o Python recebe como `recovery_code_model` e `mfa_throttle` vem no
 - Trocar senha ou endereço encerra as sessões; a redefinição também apaga as
   passkeys.
 - Os e-mails saem dos templates do Python, byte a byte.
-- O MFA entra por `SecondFactor` e `mfa_challenge`; sem eles, ninguém tem
-  segundo fator.
+- O MFA entra por `SecondFactor` e `mfa_challenge`; o padrão de ambos é o
+  do serviço, e sem a feature `mfa` ninguém tem segundo fator.

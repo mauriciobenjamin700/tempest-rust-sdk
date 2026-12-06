@@ -252,6 +252,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/mfa.en.md")]
     struct MfaEnUs;
 
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "mfa"
+    ))]
+    #[doc = include_str!("../../../docs/auth-mfa.md")]
+    struct AuthMfaPtBr;
+
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "mfa"
+    ))]
+    #[doc = include_str!("../../../docs/auth-mfa.en.md")]
+    struct AuthMfaEnUs;
+
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.md")]
     struct EmailPtBr;

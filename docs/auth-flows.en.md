@@ -238,8 +238,9 @@ turns the e-mail one off, as `login_throttle=False`.
   the insert.
 - `on_signup` runs after the insert and before the commit, in the same
   transaction.
-- `mfa_challenge` decides whether login stops at a second factor; without it
-  no account has MFA. It is where the MFA flow plugs in.
+- `mfa_challenge` decides whether login stops at a second factor. Without
+  it the service's own applies (`is_mfa_enrolled`, then `issue_mfa_token`):
+  see [Second factor (MFA)](auth-mfa.md).
 - `add_session_revoker` and `add_passkey_revoker` register where else a
   session or a passkey lives, so `revoke_user_sessions` and
   `admin_set_password` end them all.
@@ -257,8 +258,9 @@ turns the e-mail one off, as `login_throttle=False`.
   composes it into `josé`) and no IDNA check of the domain.
 - `fields` with `null` leaves the column at the database default instead of
   writing an explicit `NULL`.
-- Overriding `issue_token_pair` in a subclass does not exist: MFA comes in
-  through `mfa_challenge` and the `amr` is always forwarded.
+- Overriding `issue_token_pair` in a subclass does not exist: the MFA
+  challenge comes in through `mfa_challenge` (the service's, by default)
+  and the `amr` is always forwarded.
 - The service's `require_authenticated`, `require_active` and
   `require_admin` are the `auth` functions (`require_active(user, options)`);
   the service has `require_active_user`, with its inactive-account error.

@@ -80,6 +80,8 @@ o `IdempotencyMiddleware`, URL assinada e cookies, o rate limit
 e, com a feature `cache`, no Redis. O fluxo de conta (D31) e a fatia de
 senha e e-mail (D35: redefinição, troca de senha, troca, verificação e
 recuperação de e-mail) também. As cotas (`quota.py`) ficam pendentes.
+O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
+`reauthenticate`) entrou em 06/12/2026 (D36).
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request

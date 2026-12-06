@@ -237,8 +237,9 @@ desliga o de e-mail, como `login_throttle=False`.
   implemente `SignupPayload`; os campos extras que são colunas do usuário
   entram no insert.
 - `on_signup` roda depois do insert e antes do commit, na mesma transação.
-- `mfa_challenge` decide se o login para num segundo fator; sem ele, nenhuma
-  conta tem MFA. É onde o fluxo de MFA vai se ligar.
+- `mfa_challenge` decide se o login para num segundo fator. Sem ele vale o
+  do serviço (`is_mfa_enrolled`, depois `issue_mfa_token`): veja
+  [Segundo fator (MFA)](auth-mfa.md).
 - `add_session_revoker` e `add_passkey_revoker` registram onde mais uma
   sessão ou uma passkey vivem, para `revoke_user_sessions` e
   `admin_set_password` encerrarem tudo.
@@ -256,8 +257,9 @@ desliga o de e-mail, como `login_throttle=False`.
   o compõe em `josé`) e sem a checagem IDNA do domínio.
 - `fields` com `null` deixa a coluna no padrão do banco em vez de gravar
   `NULL` explícito.
-- Sobrescrever `issue_token_pair` numa subclasse não existe: o MFA entra por
-  `mfa_challenge` e o `amr` é sempre repassado.
+- Sobrescrever `issue_token_pair` numa subclasse não existe: o desafio de
+  MFA entra por `mfa_challenge` (o do serviço, por padrão) e o `amr` é
+  sempre repassado.
 - `require_authenticated`, `require_active` e `require_admin` do serviço são
   as funções de `auth` (`require_active(user, options)`); o serviço tem
   `require_active_user`, com o erro de conta inativa dele.

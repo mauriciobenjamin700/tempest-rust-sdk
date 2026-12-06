@@ -291,7 +291,7 @@ Rust e mostra o do Python.
 | `GET /me` com `sub` que não é UUID | O loader do `make_auth_router` roda `UUID(sub)` sem `try`: token bem assinado com `sub` `"not-a-uuid"` responde **500** (`ValueError: badly formed hexadecimal UUID string`). | `401`, como o token sem usuário. `tests/auth_flows_contract.rs::a_subject_that_is_not_a_uuid_is_declined`. |
 | e-mail não ASCII no cadastro (`EmailStr`) | O `email-validator` normaliza com NFC e checa o domínio por IDNA: `jose` + acento combinante vira `josé`. | Só o caminho ASCII do `email-validator`: endereço não ASCII fica como veio, sem NFC nem IDNA. Normalizar pediria `unicode-normalization` + `idna`. `schemas::input::email::a_non_ascii_address_is_not_normalized`. |
 | `null` em `signup(fields)` / `admin_create_user` | `setattr(user, key, None)`: grava `NULL` explícito, mesmo com default no servidor. | A coluna fica fora do `INSERT` e vale o default do banco; sem default, as duas dão `NULL`. `tests/auth_flows_contract.rs::a_null_signup_field_is_accepted`. |
-| override de `issue_token_pair` / `require_*` no `UserAuthService` | Subclasse sobrescreve `issue_token_pair` para o MFA; `require_authenticated`/`require_active`/`require_admin` repassam para `auth`. | Sem herança: o MFA entra por `AuthRouterOptions::mfa_challenge`, o `amr` sempre segue. Os `require_*` não são repetidos no service (seriam wrapper pass-through); fica `require_active_user`, com o erro de conta inativa (D31). |
+| override de `issue_token_pair` / `require_*` no `UserAuthService` | Subclasse sobrescreve `issue_token_pair` para o MFA; `require_authenticated`/`require_active`/`require_admin` repassam para `auth`. | Sem herança: o MFA entra por `AuthRouterOptions::mfa_challenge`, cujo padrão é o do próprio serviço (`is_mfa_enrolled` + `issue_mfa_token`, D36); o `amr` sempre segue. Os `require_*` não são repetidos no service (seriam wrapper pass-through); fica `require_active_user`, com o erro de conta inativa (D31). |
 | TTL do índice do usuário no `RedisSessionStore` | Todo `set`/`touch` dá `EXPIRE` com o TTL da sessão escrita, mesmo menor que o atual. Sem `SESSION_SLIDING`, renovar uma sessão antiga perto do fim deixa `tempest:user:<id>` com segundos (fixture: `1` com outra sessão a `2600` s); quando o índice some, `revoke_all` e `list_sessions` não veem mais a sessão viva: o logout global deixa sessão aberta. | `EXPIRE NX` + `EXPIRE GT` (Redis 7): o TTL do índice só cresce. Chave, valor e TTL das sessões iguais. `tests/sessions_contract.rs` compara o resto do dump e fixa a troca (`python_shrinks_the_user_index_below_a_live_session`). |
 | `EmailStr` do `SessionLoginSchema` | `email-validator` inteiro; o valor aceito sai com o domínio em minúsculas. | Só as quatro primeiras regras (sem `@`, nada antes, nada depois, domínio sem ponto), com o mesmo item de erro; o resto passa e o login responde `401`. O valor sai só sem espaços. Contrato `login_emails_match_the_ported_rules`. |
 | store de sessão sem `touch` | `resolve` cai no `set`, com `DeprecationWarning`, e pode recriar sessão revogada. | `touch` é método obrigatório do trait `SessionStore`: não compila. |
@@ -301,6 +301,10 @@ Rust e mostra o do Python.
 | `put_object` do storage local | Aceita `bytes` ou arquivo (`BinaryIO`) com `length`. | Só bytes (`impl Into<Bytes>`); stream vai por `write_stream`, que aplica o teto antes de gravar. |
 | `204`/`304`/`416` vazios do storage | Sem `Content-Length`. | `content-length: 0`: o `Route` do axum põe o tamanho de todo corpo de tamanho exato. O contrato remove só esse cabeçalho, nesses três status. |
 | arquivo do `POST` com política | O Starlette faz *spool* do arquivo (memória até 1 MiB, depois disco). | Em memória, até `max_bytes + 1` (`max_bytes` ≤ `max_upload_bytes`, 25 MiB por padrão); acima disso o form é recusado com `413` sem ler o resto. |
+| `provisioning_qr` do `/auth/mfa/enroll` | Data URI SVG do `segno` quando o extra está instalado. | Sempre `null`: o QR fica com o cliente (D21). `tests/auth_mfa_contract.rs::the_qr_code_is_left_to_the_client`. |
+| `POST /auth/mfa/disable` e o throttle | Checa o código com `verify_mfa_code` sem `throttle=`: quem tem o access token e a senha chuta códigos sem limite (fixture: cinco `401` seguidos e o sexto acerta, `204`). | Gasta o orçamento do `mfa_throttle` (chave `mfa:<user_id>`), como o `/verify`: depois do limite, `429 MFA_THROTTLED`. `tests/auth_mfa_contract.rs::disable_draws_on_the_mfa_budget`. |
+| gasto do código de recuperação | `SELECT` da linha com `used_at IS NULL` e depois `used_at = now`: duas transações concorrentes com o mesmo código passam as duas. | `UPDATE ... WHERE id = ? AND used_at IS NULL` com `rows_affected == 1`. `tests/auth_mfa_contract.rs::a_recovery_code_is_spent_once_across_sessions`. |
+| `recovery_code_model=` | Parâmetro com a classe da tabela de recuperação. | `recovery_codes: bool` nas opções: a tabela é a fixa `user_recovery_code_model` (D31). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1187,3 +1191,66 @@ não existe: quem implementa `SecondFactor` traz a verificação junto.
   tem contrato (D33).
 - Fora: as páginas HTML (`/password-reset/{token}`, `/email-change/{token}`,
   `/email-verify/{token}`), o `change_password_with_mfa` e as rotas `/mfa/*`.
+
+## D36 — MFA: colunas pelo nome, TOTP no relógio do serviço, rotas no `make_auth_router` (2026-12-06)
+
+**Decisão:** o MFA do `UserAuthService` (enroll, confirm, verify, disable,
+reset, `reauthenticate`, `change_password_with_mfa`, códigos de
+recuperação) é porte de `tempest_fastapi_sdk/auth/service.py` e `router.py`
+0.385.0, em módulos próprios (`auth/service/mfa.rs`, `auth/router/mfa.rs`,
+`auth/schemas/mfa.rs`, `auth/exceptions/mfa.rs`).
+
+- **Colunas pelo nome.** `#[model(..., user, mfa)]` injeta `totp_secret`
+  (secreta), `totp_enabled_at` e `totp_last_step`; o serviço as acha por
+  `column_named`, como o `isinstance(user, MFAMixin)` do Python. Tabela sem
+  elas nunca tem MFA; `mfa_enroll` nela é `500`, como o `TypeError`.
+  `mfa` sem `user` é erro de compilação.
+- **Sem a feature `mfa` ninguém está inscrito.** Não há como checar código,
+  então `is_mfa_enrolled` é `false` e o login segue em um passo; as rotas
+  só existem com a feature e com `AUTH_MFA_ENABLED`.
+- **TOTP no relógio do serviço.** `totp()` monta o `TotpHelper` da D21 com
+  o `clock` do `UserAuthService`; o segredo do enroll vem de
+  `totp_secret_factory` (padrão: `TotpHelper::generate_secret`). É o que
+  deixa o contrato comparar códigos com o relógio fixado.
+- **Passo do TOTP gasto por `UPDATE` condicional**
+  (`totp_last_step IS NULL OR totp_last_step < passo`), como o Python.
+- **Tabela de recuperação fixa** (`user_recovery_code_model`): o
+  `recovery_code_model=` vira `recovery_codes: bool`; o gasto é `UPDATE`
+  condicional (D11).
+- **Throttle** `mfa:<user_id>`: tentativa reservada antes do código,
+  `429 MFA_THROTTLED` com `Retry-After` depois do limite, acerto zera.
+  `AuthRouterOptions::mfa_throttle` (padrão 5 em 900 s, em memória) vale
+  para `/verify` e, desvio, para `/disable` (D11).
+- **`mfa_challenge` padrão é o do serviço.** Sem `AuthRouterOptions::mfa_challenge`,
+  o router usa `is_mfa_enrolled` + `issue_mfa_token`, que é o
+  `issue_token_pair` sobrescrito do Python.
+- **`SecondFactor` da D35 é o `MfaSecondFactor`.** `is_enrolled` é
+  `is_mfa_enrolled`; `verify` aceita TOTP ou código de recuperação sob o
+  `mfa_throttle` do router (a mesma chave `mfa:<user_id>` do `/verify`).
+  Sem `AuthRouterOptions::second_factor`, o router o instala: o
+  `/password-change` e o `/email-recovery/request` que já existiam pedem o
+  código, sem rota paralela. O `change_password_with_mfa` continua método
+  do serviço, como no Python (a rota do Python chama `reauthenticate` +
+  `change_password`, que é o que o `/password-change` faz com o
+  `SecondFactor`).
+
+**Por quê:** o Python decide pelo tipo da instância e por argumento de
+classe; em Rust o modelo é genérico e as colunas são achadas em tempo de
+execução, o que mantém um `UserAuthService<U>` só. O relógio injetado
+substitui o `time.time()` global que a fixture precisa trocar.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_mfa_fixtures.py` grava 4 cenários (94
+  passos: bearer com refresh no banco, cookie sem estado, o `/disable`
+  sem throttle do Python e o `/password-change` com MFA, que fecha o
+  contrato que a D35 deixou só com `SecondFactor` falso) em
+  `tests/fixtures/auth_mfa.json`;
+  `tests/auth_mfa_contract.rs` compara status, corpo, `Set-Cookie`,
+  `Retry-After`, resultado das chamadas de serviço e as linhas de usuário,
+  tokens, refresh e recuperação.
+- Os bancos Redis 13 e 14 reservados para esta fatia ficaram sem uso: o
+  throttle do Rust é só em memória.
+- Fora: páginas HTML (`login_mfa.html`) e QR code. O `/email-recovery`
+  com MFA usa o mesmo `MfaSecondFactor`, mas não tem cenário próprio na
+  fixture (pede o mailer).

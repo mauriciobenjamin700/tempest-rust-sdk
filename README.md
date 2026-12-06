@@ -52,7 +52,8 @@ report, attachments, Jinja templates rendered byte-identical) behind the
 (`UserAuthService` over a `#[model(user)]` table and `make_auth_router`:
 signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
 delivery, password reset and change, e-mail change, verification and
-recovery) with `auth` + `api` + `db` + `settings`,
+recovery; with `mfa`, TOTP enrollment, the login challenge, recovery codes
+and reauthentication) with `auth` + `api` + `db` + `settings`,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,

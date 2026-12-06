@@ -1,8 +1,12 @@
 //! Refusals of the bundled auth flow that carry their own `code`, and the
 //! table of factories [`AuthExceptions`] the service raises through.
 //!
-//! Port of `tempest_fastapi_sdk.auth.exceptions`. The MFA refusals arrive
-//! with the MFA flow.
+//! Port of `tempest_fastapi_sdk.auth.exceptions`; the MFA refusals live in
+//! the `mfa` submodule and are re-exported here.
+
+mod mfa;
+
+pub use mfa::{MfaAlreadyEnrolledException, MfaNotEnrolledException, MfaThrottledException};
 
 use crate::exceptions::{
     AppError, ConflictException, Details, ForbiddenException, InvalidTokenException, MessageParams,

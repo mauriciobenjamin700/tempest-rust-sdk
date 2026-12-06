@@ -461,6 +461,30 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `EmailVerificationToken`. Contrato com 7 cenários, 106 requisições, 22
   e-mails, 16 revogações e 48 linhas contra um app FastAPI real. Página nova
   "Senha e e-mail".
+- MFA no fluxo de auth (feature `mfa` + `auth`/`api`/`db`, D36):
+  `#[model(..., user, mfa)]` com as colunas do `MFAMixin` (`totp_secret`,
+  `totp_enabled_at`, `totp_last_step`); no `UserAuthService`,
+  `is_mfa_enrolled`, `issue_mfa_token`, `second_factor_amr`, `mfa_enroll`,
+  `mfa_confirm`, `mfa_verify`, `mfa_disable`, `mfa_reset`,
+  `reauthenticate`, `change_password_with_mfa`, `verify_mfa_code`,
+  `claim_totp_step` e `totp`, com as opções `MfaConfirmOptions`,
+  `MfaVerifyOptions`, `MfaResetOptions`, `ReauthenticateOptions`,
+  `ChangePasswordWithMfaOptions` e `UserAuthServiceOptions::totp_secret_factory`
+  (`TotpSecretFactory`); com `AUTH_MFA_ENABLED`, o `make_auth_router` monta
+  `/auth/mfa/enroll`, `/confirm`, `/verify` e `/disable`, e o `mfa_challenge`
+  padrão passa a ser o do serviço; `MfaSecondFactor` implementa o
+  `SecondFactor` da D35 (TOTP ou código de recuperação sob o
+  `mfa_throttle`) e é o `second_factor` padrão, então `/password-change` e
+  `/email-recovery/request` pedem o código de conta inscrita.
+  `AuthRouterOptions::mfa_throttle`
+  (`MFA_THROTTLE_MAX_ATTEMPTS`, `MFA_THROTTLE_WINDOW_SECONDS`), as exceções
+  `MfaAlreadyEnrolledException`, `MfaNotEnrolledException` e
+  `MfaThrottledException` e os schemas `MfaEnrollResponseSchema`,
+  `MfaConfirmSchema`, `MfaVerifySchema` e `MfaDisableSchema`. Contrato
+  contra um app FastAPI real: 4 cenários, 94 passos, `/password-change`
+  com MFA incluído (status, corpo,
+  `Set-Cookie`, `Retry-After`, códigos TOTP com relógio fixado e linhas das
+  quatro tabelas). Página nova "Segundo fator (MFA)".
 
 ### Diferente do Python
 
@@ -485,6 +509,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   router do Python responde `500` (`UUID(sub)` sem tratamento).
 - `EmailStr` aceita endereço não ASCII como veio, sem NFC nem IDNA; `signup(fields)` com `null` deixa a coluna no default do banco;
   o MFA entra por `mfa_challenge`, não por override de `issue_token_pair`.
+- MFA: `provisioning_qr` é sempre `null` (sem `segno`); `POST
+  /auth/mfa/disable` gasta o orçamento do `mfa_throttle` (no Python checa
+  o código fora dele, sem limite); o código de recuperação é gasto num
+  `UPDATE ... WHERE used_at IS NULL` (no Python, leitura e depois escrita:
+  dois pedidos com o mesmo código passam); `recovery_code_model=` vira
+  `recovery_codes: bool` sobre a tabela fixa.
 - `RedisSessionStore`: o TTL do índice do usuário só cresce. No Python, sem
   `SESSION_SLIDING`, renovar uma sessão antiga encolhe o índice para os
   segundos que ela tem, e o `revoke_all` deixa de ver sessões vivas.

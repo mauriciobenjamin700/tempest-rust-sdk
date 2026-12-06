@@ -4,14 +4,19 @@
 //! Mounted today: `POST /signup`, `POST /activate/{token}`,
 //! `POST /activation/request`, `POST /login`, `POST /refresh`,
 //! `POST /logout` (DB-backed refresh tokens only), `GET /me`, the cookie
-//! routes of `AUTH_TOKEN_DELIVERY=cookie|both`, and the password and
-//! e-mail routes (`/password-reset/*`, `/password-change`,
-//! `/email-change/*`, `/email-verify/*`, `/email-recovery/request` with
-//! `AUTH_EMAIL_RECOVERY_ENABLED`). MFA, `WebAuthn`, social login and the
-//! HTML pages are other routers that merge with this one.
+//! routes of `AUTH_TOKEN_DELIVERY=cookie|both`, the password and e-mail
+//! routes (`/password-reset/*`, `/password-change`, `/email-change/*`,
+//! `/email-verify/*`, `/email-recovery/request` with
+//! `AUTH_EMAIL_RECOVERY_ENABLED`) and, with `AUTH_MFA_ENABLED` and the
+//! `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`, `/mfa/disable` and
+//! `/mfa/verify`. `WebAuthn`, social login and the HTML pages are other
+//! routers that merge with this one.
 
 mod account;
 mod handlers;
+mod mfa;
+
+pub use mfa::{MFA_THROTTLE_MAX_ATTEMPTS, MFA_THROTTLE_WINDOW_SECONDS};
 
 use std::fmt;
 use std::sync::Arc;
@@ -24,7 +29,7 @@ use serde_json::Value;
 use super::login_flow::LoginThrottles;
 use super::schemas::{SignupPayload, SignupSchema};
 use super::service::{
-    AuthSession, AuthUserModel, CurrentUserOptions, SecondFactor, UserAuthService,
+    AuthSession, AuthUserModel, CurrentUserOptions, MfaSecondFactor, SecondFactor, UserAuthService,
 };
 use super::token_delivery::AuthCookieConfig;
 use super::user::JwtUserAuth;
@@ -71,7 +76,9 @@ pub type SignupHook<M> = Arc<
 
 /// Decides whether a login-equivalent step stops at a second factor:
 /// `Some(mfa_token)` for an enrolled account. Receives the `amr` step one
-/// proved. The MFA flow plugs in here; without it no account is enrolled.
+/// proved. The router's default asks the service
+/// ([`UserAuthService::is_mfa_enrolled`], then
+/// [`UserAuthService::issue_mfa_token`]), as Python's routes do.
 pub type MfaChallenge<M> = Arc<dyn Fn(&M, &[String]) -> Option<String> + Send + Sync>;
 
 /// The parser of a signup body shaped as `S`.
@@ -122,11 +129,16 @@ pub struct AuthRouterOptions<M> {
     pub signup_throttle: Option<Arc<AttemptThrottle>>,
     /// Header holding the client IP behind a trusted proxy.
     pub trusted_ip_header: Option<String>,
-    /// The second-factor gate. `None`: no account is enrolled.
+    /// The second-factor gate. `None`: the service's own.
     pub mfa_challenge: Option<MfaChallenge<M>>,
+    /// Failure budget of the second factor per account (`mfa:<user_id>`),
+    /// shared by `/mfa/verify`, `/mfa/disable` and the default
+    /// `second_factor`. `None`: 5 failures per 15 minutes, in memory.
+    pub mfa_throttle: Option<Arc<AttemptThrottle>>,
     /// The second factor `POST /password-change` (with `code`) and
-    /// `POST /email-recovery/request` check. `None`: no account is
-    /// enrolled, and `code` / `mfa_code` are ignored.
+    /// `POST /email-recovery/request` check. `None`: the service's own
+    /// ([`MfaSecondFactor`]: TOTP or recovery code under `mfa_throttle`);
+    /// without the `mfa` feature no account is enrolled.
     pub second_factor: Option<Arc<dyn SecondFactor<M>>>,
 }
 
@@ -146,6 +158,7 @@ impl<M> Default for AuthRouterOptions<M> {
             signup_throttle: None,
             trusted_ip_header: None,
             mfa_challenge: None,
+            mfa_throttle: None,
             second_factor: None,
         }
     }
@@ -173,6 +186,7 @@ struct RouterState<U: AuthUserModel> {
     signup_throttle: Option<Arc<AttemptThrottle>>,
     trusted_ip_header: Option<String>,
     mfa_challenge: Option<MfaChallenge<U::Model>>,
+    mfa_throttle: Option<Arc<AttemptThrottle>>,
     second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
     cookie_enabled: bool,
     current_user: JwtUserAuth<U::Model>,
@@ -268,6 +282,13 @@ pub fn make_auth_router<U: AuthUserModel>(
     });
     let signup_enabled: bool = options.allow_signup.unwrap_or(settings.auth_signup_enabled);
     let refresh_tokens: bool = service.refresh_tokens_enabled();
+    let mfa_challenge: MfaChallenge<U::Model> = options
+        .mfa_challenge
+        .unwrap_or_else(|| mfa::service_challenge(&service));
+    let mfa_throttle: Option<Arc<AttemptThrottle>> = mfa::mfa_throttle(options.mfa_throttle);
+    let second_factor: Arc<dyn SecondFactor<U::Model>> = options
+        .second_factor
+        .unwrap_or_else(|| Arc::new(MfaSecondFactor::new(service.clone(), mfa_throttle.clone())));
     let state: Arc<RouterState<U>> = Arc::new(RouterState {
         service,
         db,
@@ -280,8 +301,9 @@ pub fn make_auth_router<U: AuthUserModel>(
         },
         signup_throttle: options.signup_throttle,
         trusted_ip_header: options.trusted_ip_header,
-        mfa_challenge: options.mfa_challenge,
-        second_factor: options.second_factor,
+        mfa_challenge: Some(mfa_challenge),
+        mfa_throttle,
+        second_factor: Some(second_factor),
         cookie_enabled,
         current_user,
     });
@@ -325,6 +347,10 @@ pub fn make_auth_router<U: AuthUserModel>(
                 &format!("{cookie_base}/logout"),
                 post(handlers::logout_cookie(&state)),
             );
+    }
+    #[cfg(feature = "mfa")]
+    if settings.auth_mfa_enabled {
+        router = mfa::mount(router, &prefix, &state);
     }
     router
 }
