@@ -38,7 +38,7 @@ const FILENAME_EXTRA_CHARS: [char; 6] = ['-', '_', '.', ' ', '(', ')'];
 /// filesystem cap.
 const FILENAME_MAX_LENGTH: usize = 255;
 
-pub use crate::storage::http_cache::format_http_date as http_date;
+pub use crate::api::http_cache::format_http_date as http_date;
 
 /// Whether `upload_id` has the shape of an id the router generates
 /// ([`TUS_UPLOAD_ID_PATTERN`]).

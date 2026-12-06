@@ -50,7 +50,9 @@ use syn::{
 /// (`BaseAuditLogModel`, with `audit_request` for the `AuditRequestMixin`
 /// columns `event`, `ip` and `user_agent`), `outbox` (`BaseOutboxModel`),
 /// `event_log`, `event_stream`, `event_snapshot` and
-/// `projection_checkpoint` (the event store tables). The struct keeps its
+/// `projection_checkpoint` (the event store tables), `comment` and
+/// `rating` (`BaseCommentModel` and `BaseRatingModel` of the reviews
+/// module). The struct keeps its
 /// own columns: an `actor_id` or a domain column of an audit table is
 /// declared there.
 #[proc_macro_attribute]
@@ -65,7 +67,10 @@ pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// Per field, `#[schema(...)]` takes the constraints of Pydantic's `Field`:
 /// `gt`, `ge`, `lt`, `le` (numbers), `min_length`, `max_length` (strings
-/// and lists), and `default` / `default = expr`. An `Option` field is
+/// and lists), `default` / `default = expr`, and the Pydantic
+/// `field_validator`s: `validate = path` (`fn(T) -> Result<T, String>`,
+/// run after parsing; an `Err` becomes a `value_error`) and `before = path`
+/// (`fn(&Value) -> Value`, run on the raw input). An `Option` field is
 /// optional and defaults to `None`. On the struct, `#[schema(validate)]`
 /// runs its `Validate` implementation once every field parsed, as a
 /// Pydantic `model_validator(mode="after")`.

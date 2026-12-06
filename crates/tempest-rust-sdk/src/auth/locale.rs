@@ -1,5 +1,5 @@
-//! The language of the bundled auth e-mails: the port of the parts of
-//! `tempest_fastapi_sdk.auth.locale` the e-mail side of the flow uses.
+//! The language of the bundled auth e-mails and pages: the port of
+//! `tempest_fastapi_sdk.auth.locale`.
 //!
 //! The canonical tags are those of [`AuthLocale`]: `pt-BR` (the default)
 //! and `en-US`.
@@ -135,6 +135,46 @@ pub fn auth_email_message(locale: AuthLocale, key: &str) -> Option<&'static str>
         "email_changed_notice_body" => {
             "Your account email was changed to {new_email}. If this wasn't you, contact support immediately."
         }
+        _ => return None,
+    };
+    Some(text)
+}
+
+/// A localized message of the server-side auth pages: the Python
+/// `auth_page_message` (`AUTH_PAGE_MESSAGES[locale][key]`).
+///
+/// `key` is one of `passwords_do_not_match`, `form_expired`,
+/// `invalid_credentials`, `too_many_attempts`, `invalid_mfa_code`,
+/// `mfa_expired`, `email_unavailable`, `email_taken`, or `field_<name>` for
+/// the labels of the base signup fields (`email`, `password`, `name`). An
+/// unknown key is `None`.
+#[must_use]
+pub fn auth_page_message(locale: AuthLocale, key: &str) -> Option<&'static str> {
+    let pt: bool = locale == AuthLocale::PtBr;
+    let text: &'static str = match key {
+        "passwords_do_not_match" if pt => "As senhas não coincidem.",
+        "passwords_do_not_match" => "Passwords do not match.",
+        "field_email" => "E-mail",
+        "field_password" if pt => "Senha",
+        "field_password" => "Password",
+        "field_name" if pt => "Nome",
+        "field_name" => "Name",
+        "email_taken" if pt => "Já existe uma conta com esse e-mail.",
+        "email_taken" => "An account with this e-mail already exists.",
+        "form_expired" if pt => "O formulário expirou. Tente de novo.",
+        "form_expired" => "The form expired. Please try again.",
+        "invalid_credentials" if pt => "E-mail ou senha inválidos.",
+        "invalid_credentials" => "Invalid e-mail or password.",
+        "too_many_attempts" if pt => "Muitas tentativas. Aguarde um pouco e tente de novo.",
+        "too_many_attempts" => "Too many attempts. Wait a moment and try again.",
+        "invalid_mfa_code" if pt => "Código inválido.",
+        "invalid_mfa_code" => "Invalid code.",
+        "mfa_expired" if pt => "A etapa de verificação expirou. Entre de novo.",
+        "mfa_expired" => "The verification step expired. Please sign in again.",
+        "email_unavailable" if pt => {
+            "Não foi possível enviar o e-mail agora. Tente de novo em instantes."
+        }
+        "email_unavailable" => "The e-mail could not be sent right now. Try again shortly.",
         _ => return None,
     };
     Some(text)

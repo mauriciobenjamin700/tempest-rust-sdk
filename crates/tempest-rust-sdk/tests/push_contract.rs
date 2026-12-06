@@ -7,7 +7,7 @@
 //! `DeviceService` with both transports. RS256 is deterministic, so the
 //! token request is compared byte for byte; the two client-identification
 //! headers name the runtime and are compared by name only.
-#![cfg(all(feature = "firebase", feature = "sqlite"))]
+#![cfg(all(feature = "firebase", feature = "webpush", feature = "sqlite"))]
 
 mod push_support;
 

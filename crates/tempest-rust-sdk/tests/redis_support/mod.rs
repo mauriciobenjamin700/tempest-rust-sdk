@@ -7,6 +7,8 @@
 //! loaded machine too, and no key expires in the middle of a test.
 #![allow(dead_code)]
 
+use std::collections::HashMap;
+
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::cache::redis;
 
@@ -149,9 +151,62 @@ pub async fn dump(db: u8) -> Value {
                         .into(),
                 );
             }
+            "stream" => {
+                let (stream_entries, groups) = stream_state(&mut connection, &key).await;
+                entry.insert("entries".to_owned(), stream_entries);
+                entry.insert("groups".to_owned(), groups);
+            }
             _ => {}
         }
         entries.push(Value::Object(entry));
     }
     Value::Array(entries)
+}
+
+/// One `XRANGE` entry: its id and its field-value pairs.
+type StreamEntry = (String, Vec<(Vec<u8>, Vec<u8>)>);
+
+/// A stream's entries (`XRANGE`) and consumer groups (`XINFO GROUPS`), as
+/// `scripts/python_tasks_broker_fixtures.py` records them.
+async fn stream_state(
+    connection: &mut redis::aio::MultiplexedConnection,
+    key: &[u8],
+) -> (Value, Value) {
+    let range: Vec<StreamEntry> = redis::cmd("XRANGE")
+        .arg(key)
+        .arg("-")
+        .arg("+")
+        .query_async(connection)
+        .await
+        .expect("XRANGE");
+    let entries: Vec<Value> = range
+        .into_iter()
+        .map(|(id, fields)| {
+            let mut map: Map<String, Value> = Map::new();
+            for (field, value) in fields {
+                map.insert(text(&field), text(&value).into());
+            }
+            json!({"id": id, "fields": map})
+        })
+        .collect();
+    let infos: Vec<HashMap<String, redis::Value>> = redis::cmd("XINFO")
+        .arg("GROUPS")
+        .arg(key)
+        .query_async(connection)
+        .await
+        .expect("XINFO GROUPS");
+    let groups: Vec<Value> = infos
+        .into_iter()
+        .map(|info| {
+            let field = |name: &str| info.get(name).cloned().expect("a group field");
+            let name: String =
+                redis::FromRedisValue::from_redis_value(field("name")).expect("text");
+            let pending: i64 =
+                redis::FromRedisValue::from_redis_value(field("pending")).expect("a count");
+            let last: String =
+                redis::FromRedisValue::from_redis_value(field("last-delivered-id")).expect("an id");
+            json!({"name": name, "pending": pending, "last-delivered-id": last})
+        })
+        .collect();
+    (Value::Array(entries), Value::Array(groups))
 }

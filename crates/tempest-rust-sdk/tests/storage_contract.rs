@@ -246,6 +246,7 @@ fn outcome<T: Into<Value>>(result: Result<T, StorageError>) -> Value {
                 StorageError::Disabled(_) => "IntegrationDisabledException",
                 StorageError::Integrity(_) => "StorageIntegrityException",
                 StorageError::TooLarge(_) => "FileTooLargeException",
+                StorageError::SubjectErasure(_) => "SubjectErasureError",
                 StorageError::Io(_) => "OSError",
             };
             json!({"error": kind, "message": error.to_string()})

@@ -11,7 +11,7 @@ and FCM v1 send) are compared byte for byte with `firebase-admin` in
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["firebase"] }
+tempest-rust-sdk = { version = "0.0.0", features = ["webpush", "firebase"] }
 ```
 
 The `webpush` feature already brings `DeviceService`, the routes and the

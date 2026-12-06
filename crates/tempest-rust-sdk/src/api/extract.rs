@@ -100,6 +100,21 @@ fn char_position(text: &str, line: usize, column: usize) -> usize {
     before + column.saturating_sub(1)
 }
 
+/// Where a misspelled `null` / `true` / `false` starts.
+///
+/// `serde_json` reports the first character that breaks the literal
+/// (`"not"` at 1); Python's `json` reports `Expecting value` where the
+/// value starts (0). The literal began at the nearest `n`, `t` or `f`
+/// before the reported character.
+fn literal_start(text: &str, position: usize) -> usize {
+    let characters: Vec<char> = text.chars().take(position).collect();
+    characters
+        .iter()
+        .rposition(|character| matches!(character, 'n' | 't' | 'f'))
+        .filter(|start| position - start <= 4)
+        .unwrap_or(position)
+}
+
 pub(crate) fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, ValidateError> {
     if bytes.is_empty() {
         return Err(ValidateError::Fields(vec![ValidationErrorItem {
@@ -117,12 +132,13 @@ pub(crate) fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, Va
         let text: String = String::from_utf8_lossy(bytes).into_owned();
         let reason: String = error.to_string();
         let reason: &str = reason.split(" at line ").next().unwrap_or(reason.as_str());
+        let mut position: usize = char_position(&text, error.line(), error.column());
+        if reason == "expected ident" {
+            position = literal_start(&text, position);
+        }
         ValidateError::Fields(vec![ValidationErrorItem {
             error_type: "json_invalid".to_owned(),
-            loc: vec![
-                Loc::from("body"),
-                Loc::from(char_position(&text, error.line(), error.column())),
-            ],
+            loc: vec![Loc::from("body"), Loc::from(position)],
             msg: "JSON decode error".to_owned(),
             input: Value::Object(Map::new()),
             ctx: Some(Map::from_iter([("error".to_owned(), Value::from(reason))])),

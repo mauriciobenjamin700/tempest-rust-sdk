@@ -11,7 +11,7 @@ byte com o `firebase-admin` em `tests/push_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["firebase"] }
+tempest-rust-sdk = { version = "0.0.0", features = ["webpush", "firebase"] }
 ```
 
 A feature `webpush` já traz o `DeviceService`, as rotas e o transporte web;
