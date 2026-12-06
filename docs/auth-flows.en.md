@@ -244,8 +244,8 @@ turns the e-mail one off, as `login_throttle=False`.
   session or a passkey lives, so `revoke_user_sessions` and
   `admin_set_password` end them all.
 - `issue_token`, `consume_token`, `peek_token`, `send_email` and
-  `render_email` are public: password reset and e-mail change use the same
-  pieces.
+  `render_email` are public: password reset and e-mail change
+  ([Password and e-mail](auth-account.md)) use the same pieces.
 
 ## Differences from Python
 

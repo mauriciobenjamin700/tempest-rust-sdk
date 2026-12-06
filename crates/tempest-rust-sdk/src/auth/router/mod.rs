@@ -3,11 +3,14 @@
 //!
 //! Mounted today: `POST /signup`, `POST /activate/{token}`,
 //! `POST /activation/request`, `POST /login`, `POST /refresh`,
-//! `POST /logout` (DB-backed refresh tokens only), `GET /me`, and the
-//! cookie routes of `AUTH_TOKEN_DELIVERY=cookie|both`. Password reset,
-//! e-mail change, MFA, `WebAuthn`, social login and the HTML pages are
-//! other routers that merge with this one.
+//! `POST /logout` (DB-backed refresh tokens only), `GET /me`, the cookie
+//! routes of `AUTH_TOKEN_DELIVERY=cookie|both`, and the password and
+//! e-mail routes (`/password-reset/*`, `/password-change`,
+//! `/email-change/*`, `/email-verify/*`, `/email-recovery/request` with
+//! `AUTH_EMAIL_RECOVERY_ENABLED`). MFA, `WebAuthn`, social login and the
+//! HTML pages are other routers that merge with this one.
 
+mod account;
 mod handlers;
 
 use std::fmt;
@@ -20,7 +23,9 @@ use serde_json::Value;
 
 use super::login_flow::LoginThrottles;
 use super::schemas::{SignupPayload, SignupSchema};
-use super::service::{AuthSession, AuthUserModel, CurrentUserOptions, UserAuthService};
+use super::service::{
+    AuthSession, AuthUserModel, CurrentUserOptions, SecondFactor, UserAuthService,
+};
 use super::token_delivery::AuthCookieConfig;
 use super::user::JwtUserAuth;
 use crate::core::BoxFuture;
@@ -29,6 +34,11 @@ use crate::schemas::input::parse_input;
 use crate::schemas::{Loc, Schema, ValidateError};
 use crate::settings::TokenDelivery;
 use crate::throttle::{AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend};
+
+pub use account::{
+    EMAIL_CHANGE_CONFIRM_MESSAGE, EMAIL_CHANGE_REQUEST_MESSAGE, EMAIL_RECOVERY_REQUEST_MESSAGE,
+    EMAIL_VERIFY_CONFIRM_MESSAGE, EMAIL_VERIFY_REQUEST_MESSAGE, PASSWORD_RESET_REQUEST_MESSAGE,
+};
 
 /// Wrong passwords one e-mail may submit per window: Python's
 /// `LOGIN_THROTTLE_MAX_ATTEMPTS`.
@@ -114,6 +124,10 @@ pub struct AuthRouterOptions<M> {
     pub trusted_ip_header: Option<String>,
     /// The second-factor gate. `None`: no account is enrolled.
     pub mfa_challenge: Option<MfaChallenge<M>>,
+    /// The second factor `POST /password-change` (with `code`) and
+    /// `POST /email-recovery/request` check. `None`: no account is
+    /// enrolled, and `code` / `mfa_code` are ignored.
+    pub second_factor: Option<Arc<dyn SecondFactor<M>>>,
 }
 
 impl<M> Default for AuthRouterOptions<M> {
@@ -132,6 +146,7 @@ impl<M> Default for AuthRouterOptions<M> {
             signup_throttle: None,
             trusted_ip_header: None,
             mfa_challenge: None,
+            second_factor: None,
         }
     }
 }
@@ -158,6 +173,8 @@ struct RouterState<U: AuthUserModel> {
     signup_throttle: Option<Arc<AttemptThrottle>>,
     trusted_ip_header: Option<String>,
     mfa_challenge: Option<MfaChallenge<U::Model>>,
+    second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
+    cookie_enabled: bool,
     current_user: JwtUserAuth<U::Model>,
 }
 
@@ -264,6 +281,8 @@ pub fn make_auth_router<U: AuthUserModel>(
         signup_throttle: options.signup_throttle,
         trusted_ip_header: options.trusted_ip_header,
         mfa_challenge: options.mfa_challenge,
+        second_factor: options.second_factor,
+        cookie_enabled,
         current_user,
     });
     let mut router: Router = Router::new();
@@ -280,6 +299,7 @@ pub fn make_auth_router<U: AuthUserModel>(
             post(handlers::activation_request(&state)),
         )
         .route(&format!("{prefix}/me"), get(handlers::me(&state)));
+    router = account::mount(router, &state, &prefix);
     if mount_bearer {
         router = router
             .route(&format!("{prefix}/login"), post(handlers::login(&state)))

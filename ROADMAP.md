@@ -77,7 +77,9 @@ os extractors `BearerToken`/`MfaToken` (D15), o `BodySizeLimitMiddleware`,
 CSRF, honeypot e graceful shutdown (D17),
 o `IdempotencyMiddleware`, URL assinada e cookies, o rate limit
 (middleware e por rota, D19) e o `AttemptThrottle`, com os stores em memória
-e, com a feature `cache`, no Redis. As cotas (`quota.py`) ficam pendentes.
+e, com a feature `cache`, no Redis. O fluxo de conta (D31) e a fatia de
+senha e e-mail (D35: redefinição, troca de senha, troca, verificação e
+recuperação de e-mail) também. As cotas (`quota.py`) ficam pendentes.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request

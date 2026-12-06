@@ -10,6 +10,8 @@
 //! `tempest_fastapi_sdk.api.dependencies.auth`, behind the `auth` feature,
 //! as the Python `[auth]` extra.
 
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+mod account_schemas;
 #[cfg(feature = "api")]
 mod bearer;
 #[cfg(all(feature = "api", feature = "db", feature = "settings"))]
