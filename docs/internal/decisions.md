@@ -370,6 +370,10 @@ Rust e mostra o do Python.
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
 | `page_size` abaixo de 1 no `list_comments` do `make_reviews_router` (e no `paginate` por baixo) | `0`: `ZeroDivisionError` no cálculo de `pages`, **500**. Negativo: o SQLite lê `LIMIT -1` como "sem limite" e devolve todas as linhas com `pages` negativo; o PostgreSQL recusa o `LIMIT` (500). Repro no relatório da D49. | Página vazia, `pages` `0` (o `page_size` volta como veio). `tests/reviews_contract.rs::page_sizes_below_one_answer_an_empty_page_where_python_breaks`. |
 | `make_reviews_router(tags=, docs_locale=)` | Documentam as rotas no OpenAPI. | Não portados: as rotas ainda não entram no OpenAPI, como as do `make_session_router`. |
+| `SubjectGraph.export` de `DateTime(timezone=True)` no SQLite | O SQLite devolve a data sem fuso e o `isoformat()` sai sem offset (`"2026-01-02T03:04:05.123456"`); no PostgreSQL sai com `+00:00`. | Sempre `+00:00`, como os dois no PostgreSQL. O contrato acrescenta o offset ao valor do Python; `tests/privacy_contract.rs::a_zoned_timestamp_keeps_its_offset_where_python_on_sqlite_drops_it`. |
+| `value_matches` na tabela raiz | `violations()` aceita; `export`/`count` ignoram (a raiz casa só pela chave primária), mas `erase` apaga toda linha raiz cujo valor coincide, com a cascata: `erase(1, values={"email": <e-mail do usuário 2>})` apaga o usuário 2 e devolve prova zerada (reproduzido contra a 0.385.0). | `violations()` relata `<tabela.coluna>: listed in value_matches but '<raiz>' is the root, matched by its primary key only`, e `erase` pula a raiz. `a_value_match_on_the_root_never_erases_another_subject`. |
+| `SubjectGraph(metadata, root=...)` | `root` por nome ou `Table`; raiz ausente é `KeyError('nope')`. | `root` por nome; `SubjectGraphError::UnknownTable("table 'nope' is not in the metadata")`; tabela repetida na lista é `Invalid`. `construction_and_lookup_errors_match_python`. |
+| `SubjectObjectStorage.presign*` / `put` | `async`; `put` aceita bytes ou arquivo com `length`. | Síncronos (assinar não faz I/O); `put` só bytes (`impl Into<Bytes>`), como o `put_object` do storage local. `the_steps_on_a_local_store_match_python`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1964,3 +1968,69 @@ seria um gerador de código Python dentro de um crate Rust.
 - Bug do Python registrado no relatório: `page_size=0` no
   `list_comments` responde `500` (`ZeroDivisionError`), e negativo devolve
   todas as linhas no SQLite.
+
+## D46 — Privacidade: esquema como `TableMetadata`, consultas sobre `sea_query`, storage por trait de objeto (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.privacy` (0.385.0) vira o módulo
+`privacy`, sem feature própria (o Python não tem extra): o `SubjectGraph` e o
+esquema ficam atrás de `db`, o `SubjectObjectStorage` atrás de `storage`.
+
+- **`MetaData` vira `Vec<TableMetadata>`.** O `SeaORM` não guarda registro de
+  todas as entidades. `TableMetadata::of::<E>()` lê da entidade as colunas
+  (tipo, nulidade, chave primária) e toda relação que o próprio `SeaORM`
+  transforma em `FOREIGN KEY` no DDL (`!is_owner && !skip_fk`), com o
+  `on_delete`. As tabelas do SDK não declaram relação (a chave fica na
+  migration, D31), então `with_foreign_key` acrescenta a chave à mão. O
+  `info={"secret": True}` do Python vira `ColumnMetadata::secret`
+  (`with_secret`); `SECRET_INFO_KEY` não tem equivalente.
+- **`OnDeleteAction` próprio.** O `ForeignKeyAction` do `sea_query` não é
+  `PartialEq` e é `non_exhaustive`; o enum do crate fecha as cinco ações com
+  a grafia do `_ondelete` do Python.
+- **Consulta sobre `sea_query`, conversão por tipo de coluna.** A condição é
+  a do Python (`IN (SELECT ...)` aninhado, tupla para chave composta, ciclo
+  cortado pelo caminho, `value_matches` como `OR`), sobre qualquer
+  `ConnectionTrait` (pool ou transação). Cada coluna é lida pelo
+  `ColumnType` e escrita pelo `python_json` do `db` (o `_jsonable` do
+  Python); decimal sai com a escala da coluna (`"19.90"`), bytes em base64.
+  O `python_json` passou a escrever hora com seis casas de fração, como o
+  `str(time)` do Python (o `Display` do `chrono` escrevia `.250`).
+- **Sem *flush* nem *commit*.** `erase` executa os `DELETE` na conexão
+  recebida e devolve o `count`; quem quer desfazer passa uma transação.
+- **Storage por trait de objeto.** `SubjectStorageClient` repete as nove
+  chamadas do protocolo do Python com as assinaturas dos clientes Rust e é
+  implementado, por uma macro, para `LocalObjectStorageClient` e
+  `AsyncMinioClient`. O `TusObjectClient` (D40) é outro protocolo, com
+  outras chamadas, e continua separado. `SubjectErasureError` é uma
+  variante nova de `StorageError` (`SubjectErasure`), que já fecha os erros
+  do storage num enum.
+- **Opções por método (D3):** `SubjectGraphOptions`, `SubjectValues` (o
+  `values=`), `SubjectObjectStorageOptions`, `SubjectPutOptions`,
+  `SubjectPresignOptions`, `SubjectPresignPutOptions`,
+  `SubjectPresignPostOptions` e `SubjectReadOptions`.
+
+**Por quê:** exportação e exclusão do titular são obrigação legal, e a prova
+de que a exclusão alcançou tudo é a contagem por tabela. Ler o esquema das
+entidades mantém a regra do Python: tabela nova com cascata até a raiz entra
+na exportação sem configuração.
+
+**Consequências:**
+
+- Contrato: `scripts/python_privacy_fixtures.py` grava
+  `tests/fixtures/privacy.json`: o esquema de 11 tabelas (tipos de coluna
+  do `_jsonable`, chave composta, auto-referência, `SET NULL` retido,
+  convite por valor, chave `NO ACTION` dentro do fecho), a semente, 2 grafos × 13 cenários de `export`,
+  `count` e `erase` com as linhas inteiras de toda tabela depois de cada
+  `erase`, 2 casos de `violations` (6 e 10 problemas), 5 erros, e 30 passos
+  do `SubjectObjectStorage` sobre o storage local (links assinados no mesmo
+  instante, arquivos deixados no disco) mais o erro de exclusão recusada.
+  `tests/privacy_contract.rs` compara também `TableMetadata::of` com o que
+  o SQLAlchemy lê da tabela; `tests/privacy_storage_contract.rs` cobre o
+  storage.
+- Desvios na D11: offset de `DateTime(timezone=True)` no SQLite,
+  `value_matches` na raiz, `root` só por nome e `presign*` síncronos.
+- O `FakeObjectStorageClient` do `testing` do Python não foi portado: o
+  `LocalObjectStorageClient` num diretório temporário faz o papel.
+- `app_errors` (967 linhas: model, schemas, service, router e o
+  `app_error_alert` que a D23 deixou pendente) fica para uma fatia própria: a
+  prioridade desta foi a exportação e a exclusão do titular.
+

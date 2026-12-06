@@ -45,7 +45,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "admin": ("0.6", "admin", "askama, axum", "painel server-rendered; o maior bloco depois de integrations"),
     "push": ("0.7", "firebase", "reqwest", "FCM"),
     "webpush": ("removido", "—", "—", "`web-push` sem release há mais de 12 meses (D9)"),
-    "privacy": ("0.7", "(base)", "—", "LGPD/GDPR export + erasure"),
+    "privacy": ("0.7", "db / storage", "—", "adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient`"),
     "app_errors": ("0.7", "(base)", "—", "—"),
     "alerts": ("0.7", "(base)", "—", "adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário"),
     "chat": ("0.8", "(base)", "—", "—"),

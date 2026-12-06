@@ -654,6 +654,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`tests/metrics_contract.rs`), e status, cabeçalho, corpo e diretório depois
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
+- `privacy` (D46): exportação e exclusão do titular (LGPD art. 18, GDPR
+  art. 15/17). Com `db`: `SubjectGraph` (`tables`, `violations`,
+  `is_secret`, `exported_columns`, `condition`, `export`, `count`,
+  `erase`), `SubjectGraphOptions`, `SubjectValues`, `SubjectExport`,
+  `SubjectCounts`, `SubjectGraphError`, `DEFAULT_SECRET_MARKERS` e o esquema
+  como `TableMetadata` (`of::<E>()`, `with_foreign_key`, `with_secret`),
+  `ColumnMetadata`, `ForeignKeyMetadata` e `OnDeleteAction`. Com `storage`:
+  `SubjectObjectStorage` (`key`, `subject_prefix`, `put`, `presign`,
+  `presign_put`, `presign_post`, `stat`, `read`, `names`, `delete`,
+  `delete_all`) e suas opções, o trait `SubjectStorageClient` (implementado
+  para `LocalObjectStorageClient` e `AsyncMinioClient`),
+  `SubjectErasureError` e a variante `StorageError::SubjectErasure`.
+  Contrato contra o SDK Python no SQLite: 13 cenários de `export`/`count`/
+  `erase` com as linhas que o banco manteve, `violations` de esquemas
+  quebrados e 30 passos do storage sobre o disco local
+  (`tests/privacy_contract.rs`, `tests/privacy_storage_contract.rs`).
+  Página nova "Privacidade: exportar e apagar o titular".
 
 - `tasks` (features `tasks` e `tasks-redis`, D44): a fila de tarefas do
   `tempest_fastapi_sdk.tasks`, compatível com o TaskIQ 0.12.6 byte a byte.
@@ -724,6 +741,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ZeroDivisionError` e negativo devolve tudo no SQLite); sem
   `make_comment_model` / `make_rating_model` (a entidade é um tipo e a FK é
   `Relation`); sem `tags` e `docs_locale` no `make_reviews_router`.
+- `privacy`: no SQLite, `DateTime(timezone=True)` sai com `+00:00` na
+  exportação (o Python lê sem fuso e exporta sem offset); `value_matches` na
+  tabela raiz é relatado por `violations()` e ignorado pelo `erase` (no
+  Python, o `erase` apaga o outro titular cujo valor coincide); `root` só
+  por nome; `presign*` síncronos e `put` só com bytes.
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
   algoritmo é recusada no registro (o `fido2` a grava e falha no login);
@@ -957,6 +979,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `ValidJson` e os routers: o `loc` de `json_invalid` num literal mal
   escrito (`not json`, `trux`) é onde o valor começa (`0`), como no Python;
   antes era o caractere que quebrou o literal (`1`).
+- Hora (`TIME`) em JSON sai como o `str()` do Python: seis casas de fração
+  sempre que há fração. O formato do `chrono` escrevia `06:00:01.250` onde
+  o Python escreve `06:00:01.250000`. Vale para o cursor e o snapshot de
+  auditoria, que usam o mesmo conversor.
 - `email_contract`: o cenário `bulk` também ordena transcrições e mensagens nos
   dois lados; as conexões concorrentes do envio em lote chegavam em ordem
   variável e o teste falhava de vez em quando.

@@ -55,7 +55,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.5 | `checks` | 718 | 16 | (base) | — | entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` vem com a CLI |
 | 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
 | 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
-| 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |
+| 0.7 | `privacy` | 1325 | 6 | db / storage | — | adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient` |
 | 0.7 | `app_errors` | 967 | 16 | (base) | — | — |
 | 0.7 | `alerts` | 959 | 23 | (base) | — | adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |

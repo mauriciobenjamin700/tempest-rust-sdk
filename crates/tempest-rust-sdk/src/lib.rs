@@ -32,7 +32,9 @@
 //! `tempest_rust_sdk::api`, behind the `prometheus` feature. Text matching
 //! (`tempest_rust_sdk::text`) is always compiled, like Python's `text`;
 //! comments and ratings live under `tempest_rust_sdk::reviews`, behind
-//! `db` (their router behind `api` too).
+//! `db` (their router behind `api` too). Data-subject
+//! export and erasure live under `tempest_rust_sdk::privacy`: the graph
+//! behind `db`, the per-subject object storage behind `storage`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -63,6 +65,8 @@ pub mod http_client;
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
+#[cfg(any(feature = "db", feature = "storage"))]
+pub mod privacy;
 mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
@@ -422,6 +426,14 @@ mod docs_examples {
     #[cfg(feature = "minio")]
     #[doc = include_str!("../../../docs/storage-tus.en.md")]
     struct StorageTusEnUs;
+
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.md")]
+    struct PrivacyPtBr;
+
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.en.md")]
+    struct PrivacyEnUs;
 
     #[cfg(all(feature = "queue", feature = "cache"))]
     #[doc = include_str!("../../../docs/queue.md")]

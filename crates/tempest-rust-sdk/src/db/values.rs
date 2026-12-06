@@ -120,6 +120,21 @@ fn python_datetime(
     format!("{base}{fraction}{}", offset.unwrap_or(""))
 }
 
+/// A time as Python's `str()` and `isoformat()` write it: six fraction
+/// digits only when there is a fraction (`chrono` writes `.250`, Python
+/// `.250000`).
+fn python_time(time: NaiveTime) -> String {
+    use chrono::Timelike;
+
+    let micros: u32 = time.nanosecond() / 1_000;
+    let base: String = time.format("%H:%M:%S").to_string();
+    if micros == 0 {
+        base
+    } else {
+        format!("{base}.{micros:06}")
+    }
+}
+
 /// The JSON Python writes for a column value.
 ///
 /// A UUID, a date and a timestamp are text (`str()` for the cursor's
@@ -144,7 +159,7 @@ pub(crate) fn python_json(value: &sea_orm::Value, style: DatetimeText) -> Json {
         V::Char(Some(character)) => Json::from(character.to_string()),
         V::Uuid(Some(id)) => Json::from(id.hyphenated().to_string()),
         V::ChronoDate(Some(day)) => Json::from(day.format("%Y-%m-%d").to_string()),
-        V::ChronoTime(Some(time)) => Json::from(time.to_string()),
+        V::ChronoTime(Some(time)) => Json::from(python_time(*time)),
         V::ChronoDateTime(Some(naive)) => Json::from(python_datetime(*naive, None, style)),
         V::ChronoDateTimeUtc(Some(utc)) => {
             Json::from(python_datetime(utc.naive_utc(), Some("+00:00"), style))

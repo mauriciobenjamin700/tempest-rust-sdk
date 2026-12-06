@@ -47,7 +47,7 @@ pub(crate) fn encode_base64(bytes: &[u8]) -> String {
 }
 
 /// Standard base64 with `=` padding: Python's `base64.b64encode`.
-#[cfg(any(feature = "api", feature = "http", feature = "tasks"))]
+#[cfg(any(feature = "api", feature = "http", feature = "db", feature = "tasks"))]
 pub(crate) fn encode_base64_standard(bytes: &[u8]) -> String {
     let mut encoded: String = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {

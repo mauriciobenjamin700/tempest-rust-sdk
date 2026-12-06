@@ -142,6 +142,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/reviews.json``: every request to
   ``make_reviews_router`` on SQLite and the ``ReviewService`` calls the
   router does not reach (``scripts/python_reviews_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
+  export, count and erase on SQLite with the rows left after each erase,
+  ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
+  local store (``python_privacy_fixtures.py``).
 """
 
 import json
@@ -211,6 +215,7 @@ from python_logs_fixtures import record_logs
 from python_metrics_fixtures import record_metrics
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
+from python_privacy_fixtures import record_privacy
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
@@ -565,6 +570,7 @@ def main() -> None:
         ("tasks_broker.json", record_tasks_broker),
         ("text.json", record_text),
         ("reviews.json", record_reviews),
+        ("privacy.json", record_privacy),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

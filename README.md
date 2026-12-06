@@ -103,6 +103,11 @@ text matching (`normalize_text`, `levenshtein`, `FuzzyIndex`) that
 normalizes every code point as Python's `text` does, comments and star
 ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
 and `api`,
+data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
+entities' cascading foreign keys: export without secrets, erase with a
+per-table proof, `violations` as a CI guard, behind `db`; and
+`SubjectObjectStorage`, a per-subject prefix erased in batch, behind
+`storage`) exporting the rows and keys the Python SDK exports,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
