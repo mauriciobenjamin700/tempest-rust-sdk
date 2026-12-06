@@ -45,7 +45,7 @@ fn is_reserved_domain(domain: &str) -> bool {
 /// The scheme is lowercased; the host is the part of the netloc after the
 /// last `@`, without the port, unbracketed, and lowercased except for an
 /// IPv6 zone. Not ported: the NFKC check of a non-ASCII netloc.
-fn split_scheme_host(url: &str) -> Result<(String, Option<String>), String> {
+pub(crate) fn split_scheme_host(url: &str) -> Result<(String, Option<String>), String> {
     let cleaned: String = url
         .trim_start_matches(|character: char| character <= ' ')
         .chars()

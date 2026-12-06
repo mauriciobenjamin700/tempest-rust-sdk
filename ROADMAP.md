@@ -85,6 +85,10 @@ O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
 O login social OAuth2/OIDC (Google, GitHub, OIDC genérico; callback, token
 em mãos, vínculo por e-mail verificado) entrou em 06/12/2026 (D37),
 adiantado da 0.7; o `token_verifier` offline (JWKS) ficou de fora.
+As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
+remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
+entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
+como no Python.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
@@ -94,7 +98,8 @@ Falta o resto da lista acima.
 05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
 `FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
 criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; S3/MinIO
-com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; falta o tus), email (`lettre` + `minijinja`), cliente HTTP
+com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; tus com
+`LocalTusStore`, `S3TusStore` e `make_tus_router` adiantado em 06/12/2026, D40), email (`lettre` + `minijinja`), cliente HTTP
 com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 
 ## 0.4.0 — Mensageria e consistência
@@ -116,7 +121,7 @@ lote, export/import, RBAC e trilha de auditoria.
 
 ## 0.7.0 — Identidade e notificação
 
-OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn, `push` (FCM),
+OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` (FCM),
 `privacy` (LGPD/GDPR), `app_errors` e `alerts`.
 
 **Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação

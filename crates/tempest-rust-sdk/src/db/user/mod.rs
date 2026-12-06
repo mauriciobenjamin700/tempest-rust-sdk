@@ -1,7 +1,7 @@
 //! The account tables of the bundled auth flow: the port of
 //! `tempest_fastapi_sdk.db.user_model`, `user_token_model`,
-//! `user_refresh_token_model`, `user_recovery_code_model` and
-//! `user_oauth_account_model`.
+//! `user_refresh_token_model`, `user_recovery_code_model`,
+//! `user_oauth_account_model` and `user_webauthn_credential_model`.
 //!
 //! The user table belongs to the service: declare it with
 //! `#[model(name = "UserModel", user)]` and add your own columns. The token
@@ -12,6 +12,7 @@ pub mod user_oauth_account_model;
 pub mod user_recovery_code_model;
 pub mod user_refresh_token_model;
 pub mod user_token_model;
+pub mod user_webauthn_credential_model;
 
 use sea_orm::{ActiveModelTrait, ActiveValue, Value};
 

@@ -1,6 +1,7 @@
 //! Object storage on the local disk, with encryption at rest and signed
 //! links to the app's own routes, and (feature `minio`) on an
-//! S3-compatible store: Python's `tempest_fastapi_sdk.storage`.
+//! S3-compatible store, plus the tus resumable-upload server: Python's
+//! `tempest_fastapi_sdk.storage`.
 
 mod crypto;
 mod download;
@@ -11,6 +12,7 @@ mod router;
 #[cfg(feature = "minio")]
 mod s3;
 mod stream;
+mod tus;
 
 pub use crypto::{
     BlockEncryptor, EncryptedHeader, EncryptedObjectReader, LOCAL_ENCRYPTION_BLOCK_SIZE,
@@ -48,3 +50,13 @@ pub use s3::{
     download_overrides,
 };
 pub use stream::ObjectStream;
+pub use tus::{
+    DEFAULT_S3_TUS_MIN_CHUNK_SIZE, DEFAULT_TUS_BODY_READ_TIMEOUT, DEFAULT_TUS_EXPIRATION,
+    DEFAULT_TUS_MAX_CHUNK_SIZE, DEFAULT_TUS_MAX_SIZE, LocalTusStore, S3TusStore, S3TusStoreOptions,
+    TUS_ASSEMBLY_SPOOL_BYTES, TUS_CHUNK_CONTENT_TYPE, TUS_CHUNK_SPOOL_BYTES,
+    TUS_CORS_ALLOW_HEADERS, TUS_CORS_EXPOSE_HEADERS, TUS_MAX_INTEGER_HEADER_DIGITS,
+    TUS_STREAM_CHUNK_SIZE, TUS_UPLOAD_ID_PATTERN, TUS_VERSION, TusCompleteCallback,
+    TusCurrentUserId, TusObjectClient, TusRouterOptions, TusStore, TusUpload, TusUploadGuard,
+    TusUploadLocks, encode_upload_metadata, http_date, make_tus_router, parse_upload_metadata,
+    sanitize_upload_filename, valid_upload_id,
+};

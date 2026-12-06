@@ -197,7 +197,7 @@ Rust e mostra o do Python.
 | `seq` | `template.format(n=...)`: `{{` vira `{`, outro campo levanta `KeyError`. | Troca só `{n}`; o resto do texto fica como está. |
 | `PasswordUtils.hash` acima de 72 bytes | `ValueError`, 500 se o chamador não checou ([tempest-fastapi-sdk#967](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/967)). | `Err(PASSWORD_TOO_LONG)`, que vira 422. |
 | `JWTUtils.encode(ttl=timedelta(0))` | `ttl or default`: zero vira o TTL padrão ([tempest-fastapi-sdk#968](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/968)). | `Some(TimeDelta::zero())` gera `exp == iat`, já expirado. |
-| algoritmos de JWT | Qualquer um do `PyJWT`. | Só HMAC (`HS256/384/512`), sobre `hmac` + `sha2`. O `jsonwebtoken` com `rust_crypto` traz o `rsa` (RUSTSEC-2023-0071, sem correção); RSA/ECDSA ficam para quando houver necessidade. |
+| algoritmos de JWT | Qualquer um do `PyJWT`. | Só HMAC (`HS256/384/512`), sobre `hmac` + `sha2`. O `jsonwebtoken` com `rust_crypto` traz o `rsa` (RUSTSEC-2023-0071, sem correção); RSA/ECDSA ficam para quando houver necessidade. Desde a D41 o `rsa` 0.10 corrige a advisory e entra só na feature `webauthn`, para verificar assinatura; o JWT continua só HMAC. |
 | classes de caractere da política | `str.islower/isupper/isdigit/isalnum`. | `char::is_lowercase/is_uppercase/is_numeric/is_alphanumeric`: `½` é dígito no Rust e não no Python. |
 | `replacement` de `RedactionPolicy` e `redact_capability_url` | Vai para o `re.sub` como modelo: `replacement=r"\o/"` levanta `PatternError`, e `"x\\ny"` vira quebra de linha nos padrões mas fica literal nos pares `chave=valor` ([tempest-fastapi-sdk#963](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/963)). | Literal (`NoExpand`). |
 | níveis de log | `CRITICAL`; não existe `TRACE`. | `WARN` do `tracing` sai `"WARNING"`; `TRACE` sai `"TRACE"`; `LogLevel::Critical` só num `LogRecord` montado à mão. |
@@ -319,6 +319,12 @@ Rust e mostra o do Python.
 | `OIDCProvider(tokeninfo_url=, introspection_url=)` juntos | `ValueError` no construtor. | `OidcProvider::new` devolve `Err(OAuthClientConfigError)` com a mesma frase. `tests/auth_oauth_contract.rs::an_oidc_provider_takes_one_audience_check`. |
 | claim de texto que não é string (`email`, `name`, `picture`) | O valor cru vai para o `OAuthUser` (dataclass): `"email": 42` quebra no `.strip()` do serviço (`500`), e `name` numérico chega ao banco. | O `str()` do Python: `"42"`, `"True"`; `null` é `None`. `api::oauth::tests::a_text_claim_that_is_not_a_string_is_its_python_str`. |
 | `token_verifier` do `OIDCProvider` | Verifica o access token offline contra o JWKS do realm (RSA). | Não portado: só há JWT HMAC (linha "algoritmos de JWT"); a conferência vai ao `tokeninfo_url`/`introspection_url` (D37). |
+| `pubKeyCredParams` do registro | Todo algoritmo que o `cryptography` instalado verifica: `-7, -8, -35, -36, -37, -257, -47` e, com `cryptography` 50, ML-DSA `-48, -49, -50`. | Só os três que o crate verifica (D41): ES256 `-7`, EdDSA `-8`, RS256 `-257`, na ordem do `fido2`. `tests/auth_webauthn_contract.rs::the_registration_options_offer_only_what_this_crate_verifies`; o contrato troca a lista do Python pela do Rust e compara o resto. |
+| chave de algoritmo não verificável no registro | O `fido2` grava a credencial de qualquer `alg` e só falha no login, quando o usuário não tem mais como escolher outro autenticador. | `401 "invalid WebAuthn registration"` no `register/complete`, nada gravado. `tests/auth_webauthn_contract.rs::a_key_this_crate_cannot_verify_is_refused_at_registration`. |
+| tamanho da chave RSA do autenticador | Qualquer módulo que o `cryptography` carregue. | 1024 a 16384 bits (`MIN_SIZE` do `rsa` e `RSA_MAX_BITS`): fora disso a assinatura não verifica. `auth::webauthn::cose::tests::rsa_moduli_outside_1024_to_16384_bits_are_refused`. |
+| campo binário da resposta do navegador | O `fido2` aceita `int` e lista como bytes (`bytes(42)`, `bytes([1, 2])`). | Só texto base64url (ou `null` onde é opcional); o resto é a mesma recusa `401` da cerimônia. `auth::webauthn::data::tests::a_bytes_field_must_be_base64url_text`. |
+| nome exibido no registro | `user.name` só com `NameMixin`; sem ele, o e-mail. | Qualquer coluna `name` de texto não vazia; Rust não tem o mixin. O contrato usa um model com `NameMixin` e coluna `name` anulável dos dois lados. |
+| `make_auth_router(webauthn=...)` | Recebe um `WebAuthnService` pronto e, se o serviço não tem `webauthn_credential_model`, atribui o dele. | `AuthRouterOptions::webauthn: Option<WebAuthnServiceOptions>`: o router constrói o `WebAuthnService` sobre o próprio `UserAuthService`, e o construtor liga `webauthn_credentials` (o `revoke_user_passkeys` passa a apagar a tabela). Sem as opções com `AUTH_WEBAUTHN_ENABLED`, `panic!` com a frase do `RuntimeError`. `tests/auth_webauthn_contract.rs::the_router_refuses_passkeys_switched_on_without_options` e `revoking_passkeys_deletes_in_the_session_only_once_wired`. |
 | texto das colunas JSON (auditoria, outbox, event store) | `json.dumps`: `{"name": "\u00e9"}`. | O do `serde_json` pelo SeaORM: `{"name":"é"}`. O valor é o mesmo e é ele que os dois SDKs leem; `tests/events_deviations.rs::a_json_column_holds_compact_utf8_text`. O `to_payload` de um evento sai igual ao Python byte a byte quando serializado como o Python serializa (contrato). |
 | ordem das chaves do diff de `update_audited` | Itera um `set`: a ordem muda com o `PYTHONHASHSEED`. | A do snapshot anterior, depois as chaves novas. A fixture grava o diff do Python ordenado; `the_update_diff_follows_the_before_snapshot_then_the_new_keys`. |
 | `DomainEvent.event_type` ausente | Cai no nome da classe. | `const EVENT_TYPE` obrigatório: renomear o tipo Rust não pode deixar órfãs as linhas já gravadas. |
@@ -328,6 +334,13 @@ Rust e mostra o do Python.
 | `publish` / `handler` de aridade errada | `TypeError`: o do `publish` no construtor do `OutboxRelay`, o do `handler` quando a projeção chama. | `OutboxPublish` / `ProjectionHandler` tipados: não compila. |
 | `expected_version` como texto (`"exists"`) ou de outro tipo | Aceita o texto; `TypeError` para o resto. | `ExpectedVersion`: só `Exact(i64)` ou `StreamStateEnum`. |
 | dois tipos no mesmo `event_type` | `is already registered to OrderPlaced` (nome da classe). | O caminho do tipo Rust (`app::events::OrderPlaced`); `a_second_type_under_one_name_reports_the_rust_type_path`. |
+| `TUS_UPLOAD_ID_PATTERN` com `\n` final | O `$` do `re` casa antes de um `\n` final: `TUS_UPLOAD_ID_PATTERN.match("a"*16 + "\n")` casa, e `PATCH /api/uploads/aaaaaaaaaaaaaaaa%0A` chega ao store (que não acha o arquivo e responde `404`). | Recusado: o id inteiro precisa casar. `tests/storage_tus_contract.rs::upload_ids_are_validated_as_python_but_a_final_newline`. |
+| nome do arquivo do tus com sinal vocálico índico | `str.isalnum` é falso para as marcas com `Other_Alphabetic` (`ि`, `ा`): `किताब.pdf` vira `कतब.pdf`. | `char::is_alphanumeric` (Unicode `Alphabetic`) mantém `किताब.pdf`. O nome continua sem separador nem controle. `file_names_are_sanitized_as_python_but_vowel_signs`. |
+| `current_user_id` do `make_tus_router` | Dependência do FastAPI; o dono é o `str()` do resultado, e outro tipo que não `str`/`int`/`UUID` levanta `TypeError`. | `TusCurrentUserId`: `Fn(&Parts)` que devolve `Result<Option<String>, AppError>`; o tipo errado não compila. |
+| `tags`, `include_in_schema` do `make_tus_router` | Parâmetros do `APIRouter`. | Não portados: as rotas tus não entram no OpenAPI. |
+| `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
+| relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
+| `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1507,3 +1520,136 @@ outra forma obrigaria migração de dados.
 - O índice `UNIQUE (stream_id, version)` do log não cabe numa coluna do
   SeaORM: `event_unique_index::<E>()` monta o do Python, com o nome do
   Python, para o serviço criar junto com a tabela.
+
+## D40 — Upload resumível tus: stores como trait de objeto, *spool* próprio, NFC pelo `unicode-normalization` (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.storage.tus` (0.385.0) entra na
+feature `storage` (`make_tus_router`, `LocalTusStore`) e na `minio`
+(`S3TusStore` sobre o `AsyncMinioClient`), sem feature nova, como o Python,
+que não pede extra.
+
+- **`TusStore` é trait de objeto** (`BoxFuture`), como o `IdempotencyStore`
+  (D18): o router guarda `Arc<dyn TusStore>`, e `list_uploads` e
+  `purge_expired` são métodos com implementação padrão, como na classe
+  abstrata do Python. O lock por upload (`TusUploadLocks`) é do store, com
+  guarda RAII; `try_hold` dá o `409 TUS_UPLOAD_LOCKED` sem esperar.
+- **`S3TusStore` recebe `Arc<dyn TusObjectClient>`**: as quatro chamadas
+  que ele usa. `AsyncMinioClient` (via `put_object_stream`) e
+  `LocalObjectStorageClient` (via `write_stream`) implementam; o segundo
+  testa o layout do bucket sem rede.
+- **Corpo do `PATCH` em *spool* próprio** (`Spool`, 1 MiB em memória, depois
+  arquivo temporário removido no `Drop`), o `SpooledTemporaryFile` do
+  Python. A montagem do S3 usa o mesmo, com 8 MiB. Sem `tempfile`: o que
+  usamos dele são dez linhas.
+- **Timeout por pedaço do corpo** com `tokio::time::timeout` em cada
+  `frame()`, o `asyncio.wait_for` do Python; desconexão no meio do corpo é
+  `400` vazio (`DeliberateStatus`), o `ClientDisconnect` do Starlette.
+- **NFC: depender do `unicode-normalization`** 0.1.26 (sem default
+  features, já no lock por transitiva). Normalização é tabela Unicode com
+  composição canônica: engenharia real, não *wrapper*. `isalnum` não veio
+  junto: o `char::is_alphanumeric` da std difere só nas marcas
+  `Other_Alphabetic` (D11), e uma tabela de categoria para isso seria
+  dependência por uma linha de comportamento.
+- **Relógio injetado** (`TusRouterOptions::clock`, o `WallClock` do
+  storage); o id aleatório (`getrandom`, 24 bytes em base64 URL-safe) não:
+  o teste aprende o par id Python ↔ id Rust a cada `201` e traduz URLs,
+  respostas e estado.
+
+**Por quê:** um upload começado no serviço FastAPI tem de continuar no
+serviço Rust, então o registro (`<id>.json` no disco, `info.json` no bucket), o layout do disco e
+do bucket e o digest da `Idempotency-Key` são os do Python byte a byte.
+
+**Consequências:**
+
+- Contrato: `scripts/python_storage_tus_fixtures.py` grava
+  `tests/fixtures/storage_tus.json` com relógio fixo: codecs e registros
+  (`models`), as 13 exceções, 82 requisições sobre o `LocalTusStore` com os
+  arquivos e as chamadas do `on_complete` depois de cada uma
+  (`tests/storage_tus_contract.rs`), 17 chamadas diretas ao store e 18
+  requisições sobre o `S3TusStore` no MinIO descartável, com cada objeto do
+  bucket (`tests/storage_tus_minio_contract.rs`, bucket `tus-contract`).
+- O que o gravador não alcança pelo `TestClient` (lock segurado, corpo
+  parado, corpo quebrado, chunk acima do *spool*) roda só no Rust, no mesmo
+  arquivo de contrato.
+- A ordem das checagens de cada rota é a do Python (dependência do usuário
+  antes da versão), então a mesma requisição inválida dá o mesmo erro.
+
+## D41 — Passkeys: CBOR do `fido2` à mão, verificação em `p256`, `ed25519-dalek` e `rsa` 0.10 (2026-12-06)
+
+**Decisão:** o WebAuthn é porte de `tempest_fastapi_sdk/auth/webauthn.py`,
+das rotas de passkey de `auth/router.py` e do model
+`user_webauthn_credential_model` da 0.385.0, na feature nova `webauthn`
+(`auth` + três crates opcionais), em `auth/webauthn/` (`cbor`, `cose`,
+`data`, `rpid`, `store`, `service`), `auth/router/webauthn.rs` e
+`auth/schemas/webauthn.rs`. O que o Python tira do `fido2` 2.2.1 é portado
+no tamanho em que o SDK o usa.
+
+- **`webauthn-rs` 0.6: não.** Tem opções, estado e formato de credencial
+  próprios (o `Passkey` serializado pelo `serde`): não lê nem grava o
+  `credential_data` que o `fido2` grava (AAGUID + tamanho + id + COSE em
+  CBOR canônico), não monta as opções que o Python devolve byte a byte e
+  não guarda o estado no JSON `{"challenge", "user_verification"}` que um
+  Redis compartilhado precisa ler dos dois lados. Puxa `x509-parser`,
+  `der-parser`, `nom`, `serde_cbor_2` e `crypto-glue` para usarmos a
+  verificação de três algoritmos. Pelas perguntas da regra de dependência:
+  restringe mais (formato de linha e de estado) do que entrega.
+- **`ciborium`: não.** Última versão em 2024-01, reprova na D9; e o que
+  precisamos é o CBOR **do `fido2`**: ordem canônica das chaves (tipo maior,
+  tamanho, bytes), tipo 7 só para `true`/`false`, recusa de byte string
+  truncada. São 197 linhas de `cbor.py`; o porte tem o mesmo tamanho e é
+  exercido pelo contrato (o `credential_data` gravado é comparado byte a
+  byte).
+- **Assinatura: depender.** É cripto de verdade. `p256` 0.14 (`ecdsa`,
+  `std`), `ed25519-dalek` 3.0 (sem default features) e `rsa` 0.10
+  (`std`, `pkcs1v15`), todos do RustCrypto e com o `crypto-bigint` 0.7 em
+  comum. Os três passam no `make audit-crates` (entraram em
+  `PLANNED_CRATES` no lugar do `webauthn-rs`).
+- **O `rsa` e a RUSTSEC-2023-0071.** A advisory (Marvin, canal lateral de
+  tempo na operação com a **chave privada**) tem correção desde o `rsa`
+  0.10.0 (`patched = [">= 0.10.0"]` no advisory-db). E o relying party só
+  verifica: a chave privada nunca está no servidor, então a operação da
+  advisory nem existe aqui. Verificar RS256 é aceitável; o JWT continua só
+  HMAC (a linha da D11 ganhou a nota).
+- **Algoritmos: três.** ES256, EdDSA (Ed25519) e RS256 cobrem as chaves de
+  segurança, o Windows Hello e as passkeys de Apple e Google. ES384, ES512,
+  PS256 e ML-DSA, que o Python oferece porque o `cryptography` verifica,
+  ficam fora das opções e são recusados no registro (D11).
+- **Origem:** `AUTH_WEBAUTHN_ALLOWED_ORIGINS` compara texto; vazio, é o
+  `verify_rp_id` do `fido2`, que consulta a lista de sufixos públicos. A
+  lista é a que o `fido2` empacota (MPL-2.0, arquivo de dados), copiada
+  pelo `make fixtures` para `src/auth/webauthn/public_suffix_list.dat` e
+  vigiada pelo `make fixtures-check`: os dois SDKs julgam o mesmo
+  `RP_ID` com a mesma lista.
+- **Estado da cerimônia** atrás do trait `WebAuthnChallengeStore`, em
+  memória (relógio injetável, como o `time.monotonic` do Python) ou em
+  Redis (feature `cache`, `SET ... EX` e `GETDEL`, o JSON do `json.dumps`).
+- **`revoke_user_passkeys(session, user_id)`** ganhou a sessão: apaga as
+  linhas na transação do chamador, como o `delete` do Python antes do
+  commit, e depois roda os `add_passkey_revoker`. Liga por
+  `UserAuthServiceOptions::webauthn_credentials` ou ao construir o
+  `WebAuthnService`.
+- **O registro reautentica** com o `SecondFactor` do router (D35): senha,
+  depois código para conta inscrita, gasto e commitado antes do desafio,
+  no orçamento `mfa:<id>`.
+
+**Por quê:** a paridade aqui é de dado. Uma credencial registrada num
+serviço Python tem de verificar no Rust que o substitui, e uma cerimônia
+começada num deve terminar no outro pelo Redis; isso fixa o formato da
+linha, do estado e das opções, e só um porte do recorte do `fido2` o
+garante. A cripto vem de crates auditados; o resto é formato.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_webauthn_fixtures.py` grava
+  `tests/fixtures/auth_webauthn.json` com um autenticador falso
+  determinístico (chaves P-256, Ed25519 e RSA 2048 fixas, ECDSA RFC 6979,
+  desafio `n` feito do byte `n`): 3 cenários, 114 passos (109 requisições,
+  2 chamadas de `revoke_user_passkeys`, 3 escritas diretas) e as linhas de
+  usuário, refresh e credencial ao fim de cada um, mais os comandos do
+  `RedisWebAuthnChallengeStore`. `tests/auth_webauthn_contract.rs` compara
+  status, `Set-Cookie`, corpo e linhas; o Redis roda no banco 11.
+- O `make_auth_router` recebe opções, não um serviço pronto (D11).
+- `revoke_user_passkeys` mudou de assinatura (ganhou `session`): os três
+  chamadores do serviço passam a sessão que já tinham.
+- Fora: atestação (o Python usa `attestation=None` do `fido2`, que não
+  checa o `attStmt`), extensões e as páginas HTML de passkey.

@@ -54,8 +54,9 @@ signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
 delivery, password reset and change, e-mail change, verification and
 recovery; with `mfa`, TOTP enrollment, the login challenge, recovery codes
 and reauthentication; with `http`, social login through Google, GitHub and
-generic OIDC clients, linked identities and the token-in-hand route) with
-`auth` + `api` + `db` + `settings`,
+generic OIDC clients, linked identities and the token-in-hand route; with
+`webauthn`, passkey registration and passwordless login whose stored
+credentials verify on both SDKs) with `auth` + `api` + `db` + `settings`,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,
@@ -80,6 +81,9 @@ the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 (`save_with_outbox`, `OutboxRelay`) and SQL event sourcing
 (`SqlEventStore`, `AggregateRepository`, `ProjectionRunner`) behind the
 `db` feature, writing the rows the Python SDK writes,
+the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
+or `S3TusStore`, with creation, termination, expiration and
+`Idempotency-Key`) answering every request and storing every file as Python's,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

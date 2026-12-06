@@ -88,6 +88,7 @@ plugins:
             MFA e tokens opacos: MFA and opaque tokens
             Segundo fator (MFA): Second factor (MFA)
             Login social (OAuth/OIDC): Social login (OAuth/OIDC)
+            Passkeys (WebAuthn): Passkeys (WebAuthn)
             E-mail: E-mail
             Alertas: Alerts
             Rastreamento (OpenTelemetry): Tracing (OpenTelemetry)
@@ -99,6 +100,7 @@ plugins:
             Armazenamento local: Local storage
             Armazenamento S3 e MinIO: S3 and MinIO storage
             Auditoria, outbox e event sourcing: Audit, outbox and event sourcing
+            Upload resumível (tus): Resumable upload (tus)
 
 nav:
   - Início: index.md
@@ -122,6 +124,7 @@ nav:
   - MFA e tokens opacos: mfa.md
   - Segundo fator (MFA): auth-mfa.md
   - Login social (OAuth/OIDC): auth-oauth.md
+  - Passkeys (WebAuthn): auth-webauthn.md
   - E-mail: email.md
   - Alertas: alerts.md
   - Rastreamento (OpenTelemetry): otel.md
@@ -132,3 +135,4 @@ nav:
   - Sessões no servidor: sessions.md
   - Armazenamento local: storage.md
   - Armazenamento S3 e MinIO: storage-s3.md
+  - Upload resumível (tus): storage-tus.md

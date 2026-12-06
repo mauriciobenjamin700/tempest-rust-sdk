@@ -334,7 +334,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
         self.get_user(session, user_id).await?;
         let user: U::Model = self.set_password(session, user_id, new_password).await?;
         if revoke_passkeys {
-            self.revoke_user_passkeys(user_id).await?;
+            self.revoke_user_passkeys(session, user_id).await?;
         }
         if revoke_sessions {
             self.revoke_user_sessions(session, user_id).await?;

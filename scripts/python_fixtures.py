@@ -27,6 +27,11 @@ Writes these files:
   ``crates/tempest-rust-sdk/src/openapi/error_response_schema.json`` (plus
   ``swagger_oauth2_redirect.html``): the
   error responses ``@raises`` documents and the docs pages FastAPI serves.
+- ``crates/tempest-rust-sdk/src/auth/webauthn/public_suffix_list.dat``: the
+  public suffix list ``fido2`` bundles, embedded by the Rust origin check.
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_webauthn.json``: passkey
+  ceremonies of a deterministic fake authenticator
+  (``scripts/python_auth_webauthn_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
@@ -104,6 +109,11 @@ Writes these files:
   links at a frozen instant, the calls of ``AsyncMinIOClient`` and
   ``BucketRoutedMinIOClient`` against the disposable MinIO and its
   downloads (``scripts/python_storage_s3_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/storage_tus.json``: the tus
+  header codecs, the tus exceptions and every request to
+  ``make_tus_router`` over ``LocalTusStore`` and over ``S3TusStore`` on the
+  disposable MinIO, with the stored state after each step
+  (``scripts/python_storage_tus_fixtures.py``).
 """
 
 import json
@@ -152,6 +162,7 @@ from python_auth_account_fixtures import record_auth_account
 from python_auth_flows_fixtures import record_auth_flows
 from python_auth_oauth_fixtures import record_auth_oauth
 from python_auth_mfa_fixtures import record_auth_mfa
+from python_auth_webauthn_fixtures import record_auth_webauthn, write_public_suffix_list
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
@@ -178,6 +189,7 @@ from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
+from python_storage_tus_fixtures import record_storage_tus
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -481,6 +493,7 @@ def main() -> None:
         ("auth_account.json", record_auth_account),
         ("auth_mfa.json", record_auth_mfa),
         ("auth_oauth.json", record_auth_oauth),
+        ("auth_webauthn.json", record_auth_webauthn),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),
@@ -505,6 +518,7 @@ def main() -> None:
         ("storage_s3.json", record_storage_s3),
         ("events.json", record_events),
         ("eventsourcing.json", record_eventsourcing),
+        ("storage_tus.json", record_storage_tus),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
@@ -515,6 +529,7 @@ def main() -> None:
         json.dumps(error_component, ensure_ascii=False, indent=2) + "\n"
     )
     (CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html").write_text(oauth2_redirect_page())
+    write_public_suffix_list()
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

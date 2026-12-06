@@ -392,7 +392,7 @@ in the right state is skipped.
 | `POST` file | Spooled to disk past 1 MiB. | In memory, up to `max_bytes + 1`. |
 | Links' clock | `mock.patch` of `utcnow` in tests. | `with_clock(WallClock)`. |
 | S3/MinIO, `presign`, `bucket_router` | Available. | Behind the `minio` feature: [S3 and MinIO storage](storage-s3.md). |
-| tus (resumable upload) | Available. | Not yet. |
+| tus (resumable upload) | Available. | Available: [resumable upload](storage-tus.md). |
 
 ## Recap
 

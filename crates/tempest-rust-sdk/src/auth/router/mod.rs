@@ -10,14 +10,17 @@
 //! `AUTH_EMAIL_RECOVERY_ENABLED`) and, with `AUTH_MFA_ENABLED` and the
 //! `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`, `/mfa/disable` and
 //! `/mfa/verify`; with `AUTH_OAUTH_ENABLED` and the `http` feature, the
-//! social-login routes under `/oauth`. `WebAuthn` and the HTML pages are
-//! other routers that merge with this one.
+//! social-login routes under `/oauth`; with `AUTH_WEBAUTHN_ENABLED` and the
+//! `webauthn` feature, the passkey routes under `/webauthn`. The HTML pages
+//! are another router that merges with this one.
 
 mod account;
 mod handlers;
 mod mfa;
 #[cfg(feature = "http")]
 mod oauth;
+#[cfg(feature = "webauthn")]
+mod webauthn;
 
 pub use mfa::{MFA_THROTTLE_MAX_ATTEMPTS, MFA_THROTTLE_WINDOW_SECONDS};
 
@@ -40,11 +43,13 @@ use super::token_delivery::AuthCookieConfig;
 use super::user::JwtUserAuth;
 #[cfg(feature = "http")]
 use crate::api::oauth::OAuthClient;
+#[cfg(feature = "webauthn")]
+use crate::auth::webauthn::{WebAuthnService, WebAuthnServiceOptions};
 use crate::core::BoxFuture;
 use crate::exceptions::AppError;
 use crate::schemas::input::parse_input;
 use crate::schemas::{Loc, Schema, ValidateError};
-use crate::settings::TokenDelivery;
+use crate::settings::{AuthSettings, TokenDelivery};
 use crate::throttle::{AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend};
 
 pub use account::{
@@ -153,6 +158,12 @@ pub struct AuthRouterOptions<M> {
     /// `oauth_accounts`, when `AUTH_OAUTH_ENABLED`.
     #[cfg(feature = "http")]
     pub oauth_clients: BTreeMap<String, Arc<dyn OAuthClient>>,
+    /// The passkey flow: Python's `webauthn=`. The router builds the
+    /// [`WebAuthnService`] over its own service, which also points
+    /// [`revoke_user_passkeys`](UserAuthService::revoke_user_passkeys) at
+    /// the credential table. Required when `AUTH_WEBAUTHN_ENABLED`.
+    #[cfg(feature = "webauthn")]
+    pub webauthn: Option<WebAuthnServiceOptions>,
 }
 
 impl<M> Default for AuthRouterOptions<M> {
@@ -175,6 +186,8 @@ impl<M> Default for AuthRouterOptions<M> {
             second_factor: None,
             #[cfg(feature = "http")]
             oauth_clients: BTreeMap::new(),
+            #[cfg(feature = "webauthn")]
+            webauthn: None,
         }
     }
 }
@@ -213,6 +226,8 @@ struct RouterState<U: AuthUserModel> {
     current_user: JwtUserAuth<U::Model>,
     #[cfg(feature = "http")]
     oauth: Option<oauth::OAuthState>,
+    #[cfg(feature = "webauthn")]
+    webauthn: Option<WebAuthnService<U>>,
 }
 
 /// The cookie configuration Python builds from the settings.
@@ -277,7 +292,10 @@ fn login_throttle(option: LoginThrottleOption) -> Option<Arc<AttemptThrottle>> {
 /// With `AUTH_OAUTH_ENABLED`, when no `oauth_clients` are given, the
 /// service was built without `oauth_accounts`, the user table has no
 /// `name` column, or the `http` feature is off: Python's `RuntimeError`
-/// at router construction.
+/// at router construction. With `AUTH_WEBAUTHN_ENABLED`, when no
+/// `webauthn` is given or the `webauthn` feature is off; and whenever
+/// `webauthn` is given with an empty `AUTH_WEBAUTHN_RP_ID` (Python's
+/// `ValueError` from `WebAuthnService`).
 pub fn make_auth_router<U: AuthUserModel>(
     service: UserAuthService<U>,
     db: DatabaseConnection,
@@ -318,12 +336,10 @@ pub fn make_auth_router<U: AuthUserModel>(
     #[cfg(feature = "http")]
     let oauth_state: Option<oauth::OAuthState> =
         oauth::state(&settings, &service, options.oauth_clients, &prefix);
-    #[cfg(not(feature = "http"))]
-    assert!(
-        !settings.auth_oauth_enabled,
-        "AUTH_OAUTH_ENABLED=True requires the `http` feature: the provider clients live in \
-         tempest_rust_sdk::api::oauth."
-    );
+    #[cfg(feature = "webauthn")]
+    let passkeys: Option<WebAuthnService<U>> =
+        webauthn::state(&settings, &service, options.webauthn);
+    require_features(&settings);
     let state: Arc<RouterState<U>> = Arc::new(RouterState {
         service,
         db,
@@ -345,6 +361,8 @@ pub fn make_auth_router<U: AuthUserModel>(
         current_user,
         #[cfg(feature = "http")]
         oauth: oauth_state,
+        #[cfg(feature = "webauthn")]
+        webauthn: passkeys,
     });
     let mut router: Router = Router::new();
     if signup_enabled {
@@ -367,14 +385,48 @@ pub fn make_auth_router<U: AuthUserModel>(
     if cookie_enabled {
         router = mount_cookie_routes(router, &state, &cookie_base);
     }
+    mount_flow_routes(router, &state, &prefix, &settings)
+}
+
+/// Refuse a flow switched on whose feature is off: Python's
+/// `RuntimeError` at router construction, where the import would fail.
+fn require_features(settings: &AuthSettings) {
+    #[cfg(not(feature = "http"))]
+    assert!(
+        !settings.auth_oauth_enabled,
+        "AUTH_OAUTH_ENABLED=True requires the `http` feature: the provider clients live in \
+         tempest_rust_sdk::api::oauth."
+    );
+    #[cfg(not(feature = "webauthn"))]
+    assert!(
+        !settings.auth_webauthn_enabled,
+        "AUTH_WEBAUTHN_ENABLED=True requires the `webauthn` feature: the ceremonies live in \
+         tempest_rust_sdk::auth::webauthn."
+    );
+    let _ = settings;
+}
+
+/// The MFA, social-login and passkey routes, each when switched on.
+fn mount_flow_routes<U: AuthUserModel>(
+    router: Router,
+    state: &Arc<RouterState<U>>,
+    prefix: &str,
+    settings: &AuthSettings,
+) -> Router {
+    let mut router: Router = router;
     #[cfg(feature = "mfa")]
     if settings.auth_mfa_enabled {
-        router = mfa::mount(router, &prefix, &state);
+        router = mfa::mount(router, prefix, state);
     }
     #[cfg(feature = "http")]
     if state.oauth.is_some() {
-        router = oauth::mount(router, &prefix, &state);
+        router = oauth::mount(router, prefix, state);
     }
+    #[cfg(feature = "webauthn")]
+    if settings.auth_webauthn_enabled {
+        router = webauthn::mount(router, prefix, state);
+    }
+    let _ = (state, prefix, settings);
     router
 }
 

@@ -302,6 +302,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/auth-oauth.en.md")]
     struct AuthOauthEnUs;
 
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "webauthn"
+    ))]
+    #[doc = include_str!("../../../docs/auth-webauthn.md")]
+    struct AuthWebauthnPtBr;
+
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "webauthn"
+    ))]
+    #[doc = include_str!("../../../docs/auth-webauthn.en.md")]
+    struct AuthWebauthnEnUs;
+
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.md")]
     struct EmailPtBr;
@@ -370,6 +390,14 @@ mod docs_examples {
     #[cfg(feature = "minio")]
     #[doc = include_str!("../../../docs/storage-s3.en.md")]
     struct StorageS3EnUs;
+
+    #[cfg(feature = "minio")]
+    #[doc = include_str!("../../../docs/storage-tus.md")]
+    struct StorageTusPtBr;
+
+    #[cfg(feature = "minio")]
+    #[doc = include_str!("../../../docs/storage-tus.en.md")]
+    struct StorageTusEnUs;
 }
 
 #[cfg(test)]

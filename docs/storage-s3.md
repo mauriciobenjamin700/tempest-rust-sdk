@@ -283,7 +283,7 @@ de 0, 0,4, 0,8, 1,6 e 3,2 s.
 | `presigned_get_urls` | `async`. | Síncrono: assinar não faz I/O. |
 | `InvalidResponseError` | Tipo próprio. | `StorageError::Io`, mesma mensagem. |
 | `304`/`416` do download | Sem `Content-Length`. | `content-length: 0` (o axum põe). |
-| Upload resumível (tus) | `S3TusStore`, `make_tus_router`. | Ainda não. |
+| Upload resumível (tus) | `S3TusStore`, `make_tus_router`. | Os mesmos: [upload resumível](storage-tus.md). |
 
 ## Recapitulando
 
