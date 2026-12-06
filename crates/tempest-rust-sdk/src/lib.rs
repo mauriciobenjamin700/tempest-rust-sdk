@@ -370,6 +370,14 @@ mod docs_examples {
     #[cfg(feature = "minio")]
     #[doc = include_str!("../../../docs/storage-s3.en.md")]
     struct StorageS3EnUs;
+
+    #[cfg(feature = "minio")]
+    #[doc = include_str!("../../../docs/storage-tus.md")]
+    struct StorageTusPtBr;
+
+    #[cfg(feature = "minio")]
+    #[doc = include_str!("../../../docs/storage-tus.en.md")]
+    struct StorageTusEnUs;
 }
 
 #[cfg(test)]

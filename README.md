@@ -80,6 +80,9 @@ the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 (`save_with_outbox`, `OutboxRelay`) and SQL event sourcing
 (`SqlEventStore`, `AggregateRepository`, `ProjectionRunner`) behind the
 `db` feature, writing the rows the Python SDK writes,
+the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
+or `S3TusStore`, with creation, termination, expiration and
+`Idempotency-Key`) answering every request and storing every file as Python's,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

@@ -36,7 +36,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "sse": ("0.3", "(base)", "axum::response::sse", "—"),
     "websockets": ("0.3", "websocket", "axum ws", "—"),
     "flags": ("0.3", "(base) / cache / api", "redis", "adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python"),
-    "storage": ("0.3", "storage (+ alias storage-encryption) / minio", "aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38)", "local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus pendente"),
+    "storage": ("0.3", "storage (+ alias storage-encryption) / minio", "aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38)", "local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus (`LocalTusStore`, `S3TusStore`, `make_tus_router`) entregue (D40)"),
     "queue": ("0.4", "queue / queue-kafka / queue-nats / queue-redis", "lapin, rdkafka, async-nats, redis", "FastStream não tem par: contrato próprio por broker"),
     "tasks": ("0.4", "tasks / tasks-redis", "apalis", "TaskIQ ≈ apalis"),
     "eventsourcing": ("0.4", "db (SQL) / kurrentdb", "sea-orm", "store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39)"),
