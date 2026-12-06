@@ -163,6 +163,15 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/share.json``: the share page,
   its schemas and ``make_share_router`` answers
   (``scripts/python_share_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/webpush.json``: VAPID headers,
+  ``aes128gcm`` bodies on a pinned ephemeral key and salt, the egress
+  checks, ``send``/``send_many`` against an in-process push service and
+  ``make_web_push_router`` over ``WebPushSubscriptionService``
+  (``scripts/python_webpush_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/push.json``: the unified push
+  schemas, ``FCMTransport`` against an in-process Google (token endpoint
+  and FCM v1) and ``make_push_router`` over ``DeviceService``
+  (``scripts/python_push_fixtures.py``).
 """
 
 import json
@@ -239,6 +248,8 @@ from python_privacy_fixtures import record_privacy
 from python_rooms_fixtures import record_rooms
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
+from python_push_fixtures import record_push
+from python_webpush_fixtures import record_webpush
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
@@ -598,6 +609,8 @@ def main() -> None:
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
+        ("webpush.json", record_webpush),
+        ("push.json", record_push),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

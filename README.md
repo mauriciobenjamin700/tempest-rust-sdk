@@ -118,6 +118,13 @@ server `serve_game_rooms_tcp`) behind the `rooms` feature, sending every
 frame Python's server sends, link previews (`make_share_router`: the Open
 Graph page and the cached `og.png` of a `ShareCardRenderer`) behind the
 `share` feature, writing Python's page byte for byte,
+browser Web Push (`WebPushDispatcher`: VAPID ES256 and `aes128gcm`
+encryption byte for byte equal to `pywebpush`'s, the egress guard on every
+endpoint, `WebPushSubscriptionService` and `make_web_push_router`) behind the
+`webpush` feature, and unified push (`DeviceService` and `make_push_router`
+choosing the transport per device, `WebPushTransport` and, behind
+`firebase`, `FcmTransport` speaking the FCM HTTP v1 API as `firebase-admin`
+does),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

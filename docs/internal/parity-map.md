@@ -54,7 +54,8 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
 | 0.5 | `checks` | 718 | 16 | (base) | — | entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` vem com a CLI |
 | 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
-| 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
+| 0.7 | `webpush` | 1866 | 11 | webpush | p256, aes-gcm, hmac (VAPID e `aes128gcm` próprios, D47) | reaberto e adiantado (D47): o `web-push` reprova na D9, VAPID ES256 e RFC 8291 escritos sobre RustCrypto; dispatcher com guard de egress, service, model e router |
+| 0.7 | `push` | 1431 | 14 | webpush / firebase | rsa (RS256 do FCM), `HttpClient` | adiantado (D47): `DeviceService`, `make_push_router`, `WebPushTransport` e `FcmTransport` (FCM HTTP v1 sem SDK do Google, token OAuth RS256 próprio); APNs direto fora, como no Python |
 | 0.7 | `privacy` | 1325 | 6 | db / storage | — | adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient` |
 | 0.7 | `app_errors` | 967 | 16 | (base) | — | — |
 | 0.7 | `alerts` | 959 | 23 | (base) | — | adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário |
@@ -78,7 +79,6 @@ o núcleo, e o resto chega na fase citada na nota.
 | removido | `pdf` | 3039 | 56 | — | — | sem crate madura de HTML → PDF (D9) |
 | removido | `hostbridge` | 2908 | 51 | — | — | sem caso de uso que justifique (D9) |
 | removido | `ssr` | 2356 | 23 | — | — | idem `ui` (D9) |
-| removido | `webpush` | 1866 | 11 | — | — | `web-push` sem release há mais de 12 meses (D9) |
 | removido | `faces` | 1382 | 24 | — | — | `ort` sem versão estável (D9) |
 | removido | `asyncapi` | 1346 | 11 | — | — | codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49) |
 | removido | `vision` | 773 | 14 | — | — | `ort` sem versão estável (D9) |
@@ -91,11 +91,11 @@ o núcleo, e o resto chega na fase citada na nota.
 - 0.4: 3 módulos, 14213 linhas
 - 0.5: 2 módulos, 22708 linhas
 - 0.6: 1 módulos, 19286 linhas
-- 0.7: 4 módulos, 4682 linhas
+- 0.7: 5 módulos, 6548 linhas
 - 0.8: 8 módulos, 15368 linhas
 - 0.9: 1 módulos, 57075 linhas
 - 0.10: 4 módulos, 60106 linhas
-- removido: 11 módulos, 38940 linhas
+- removido: 10 módulos, 37074 linhas
 
 A fase `removido` não está no roadmap: os motivos estão em
 [`decisions.md`](./decisions.md) (D9).

@@ -299,7 +299,12 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// every other character outside printable ASCII (`DEL` included) as
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
-#[cfg(any(feature = "cache", feature = "storage", feature = "tasks"))]
+#[cfg(any(
+    feature = "cache",
+    feature = "storage",
+    feature = "tasks",
+    feature = "webpush"
+))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();

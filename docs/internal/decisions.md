@@ -144,7 +144,7 @@ implementação própria seja pequena. A checagem é
 | Crate | Motivo | Destino |
 | --- | --- | --- |
 | `ort` | só versão RC | `vision` e `faces` removidos |
-| `web-push` | última release em 2025-02 | `webpush` removido |
+| `web-push` | última release em 2025-02 | `webpush` removido; reaberto com VAPID e `aes128gcm` próprios (D47) |
 | `prometheus` | última release em 2025-03 | trocada por `prometheus-client` (org prometheus) |
 | `dotenvy` | última release em 2023-03 | parser `.env` próprio (D5) |
 | `figment` | última release em 2024-05 | settings próprio (D5) |
@@ -392,6 +392,18 @@ Rust e mostra o do Python.
 | `FirebaseAuth`, chaves do Google | `firebase_admin` baixa os certificados X.509 de `robot/v1/metadata/x509/securetoken@...`. | Lê o JWKS das mesmas chaves (`FIREBASE_JWKS_URL`), sem *parser* de X.509 (D48). Mesmos tokens aceitos e recusados: `tests/auth_firebase_contract.rs`. |
 | `FirebaseAuth` sem projeto ou com `clock_skew_seconds` fora de `0..=60` | O construtor passa; cada `verify_id_token` levanta `ValueError`, e toda requisição responde `401 FIREBASE_TOKEN_INVALID`. | `FirebaseAuth::new` devolve `FirebaseCredentialError`. `firebase::tests::construction_refuses_what_python_refuses_per_request`. |
 | `FirebaseAuth(check_revoked=True)` e o emulador | Uma chamada autenticada ao backend do Firebase por requisição; `FIREBASE_AUTH_EMULATOR_HOST` desliga a assinatura. | Não portados: `FirebaseTokenRevokedError` e `FirebaseUserDisabledError` ficam sem caminho e não existem. |
+| chave VAPID inválida ou `exp` não inteiro | O `pywebpush` só descobre no primeiro envio (`ValueError` / `TypeError`). | `WebPushDispatcher::new` devolve `WebPushConfigurationError`. `a_bad_key_or_exp_fails_at_construction` em `tests/webpush_contract.rs`. |
+| endpoint com IPv6 literal | Passa no `subscribe`; no envio o `aud` (`https://[::1]`) não assina e sai `WebPushConfigurationError`, que o `send_many` relança: **um** inscrito derruba o fan-out inteiro. | O `aud` leva o host entre colchetes e é assinado; o envio segue. `an_ipv6_literal_endpoint_is_signed_with_its_bracketed_origin` e o caso `/s/34`. |
+| chave do navegador inutilizável (`p256dh` fora da curva, `auth` que não é base64) | `ValueError` / `binascii.Error` escapam do `send` sem tipo e abortam `send_many` / `notify_*`. | `WebPushErrorKind::Delivery` `"... (HTTP None)"` daquela inscrição; as outras seguem. `unusable_subscription_keys_are_a_delivery_error_not_a_crash` e os casos `/s/32`, `/s/33`. |
+| assinatura ECDSA do JWT VAPID | Aleatória (`cryptography`). | Determinística (RFC 6979, `p256`). O contrato verifica a assinatura com a chave pública e compara o resto byte a byte. |
+| `notify_all(page_size=...)` | `int`; `0` ou negativo não é checado. | `NonZeroU64`: o tipo recusa. |
+| `make_web_push_router` / `make_push_router` | `service_factory` / `session_factory` do FastAPI. | Recebem `DatabaseConnection` mais o dispatcher (ou os transportes) e montam o service por requisição; as rotas não entram no OpenAPI. |
+| falha do endpoint de token do Google no FCM | `google.auth.exceptions.RefreshError` escapa do `FCMTransport` (que só pega `FirebaseError`/`ValueError`), e o `asyncio.gather` do `DeviceService.notify_user` aborta **todos** os aparelhos, web inclusive. | `PushError` `"FCM delivery failed for <mask>: RefreshError"` daquele aparelho. Cenário `token_refused` em `tests/push_contract.rs`. |
+| `X-FIREBASE-CLIENT` e `x-goog-api-client` | Nomeiam `firebase-admin`, `google-auth` e a versão do Python. | Nomeiam `tempest-rust-sdk/<versão>` (`gl-rust` no segundo). `assert_rust_client` no mesmo teste; o resto da requisição é igual byte a byte. |
+| `FCMTransport` sem credencial configurada | Cai na credencial padrão do ambiente (ADC). | `FcmTransport::from_settings` devolve `FcmConfigError`: não há ADC aqui. `from_settings_has_no_application_default_credential`. |
+| `FCMTransport.send` com a integração desligada | Levanta `IntegrationDisabledException`. | `PushError` com `PushErrorKind::Disabled` e a mesma mensagem; o `DeviceService` nem chega a chamar, porque o transporte não atende plataforma. `a_disabled_fcm_transport_serves_nothing`. |
+| FCM `2xx` sem `name` no corpo | `KeyError` dentro do `firebase-admin`. | Entregue. `a_success_without_a_message_name_is_delivered`. |
+| conexão recusada pelo FCM | O `urllib3` tenta de novo uma vez (`connect=1`) antes do `UnavailableError`. | `UnavailableError` sem nova tentativa de conexão: a política de retry do `HttpClient` cobre só `500`/`503`. Mesmo resultado no cenário `fcm_unreachable`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -2166,3 +2178,70 @@ evita uma árvore de crates de ASN.1 para ler duas chaves.
 - Fora: página de passkey (o Python não tem), `check_revoked` e o
   emulador do Firebase, o registro global de apps (`app_name`, `app`) e o
   `FCMTransport` que o usa (D11).
+
+## D47 — Push: Web Push com VAPID e `aes128gcm` próprios, FCM direto na API HTTP v1 (2026-12-06)
+
+**Decisão:** a fatia de notificação é porte de `webpush/` e `push/` da
+0.385.0. O `webpush` sai do "removido" da D9.
+
+- **Sem o crate `web-push`.** Ele reprova na D9 (última release em 2025-02),
+  e o que ele faz é pequeno diante do que já temos: o JWT VAPID é ES256 sobre
+  o `p256` (já no grafo pela D41) e a cifra é a RFC 8291 sobre o `aes-gcm`
+  (D34), com o HKDF escrito sobre o `hmac` (vinte linhas, sem o crate
+  `hkdf`). O teste de contrato fixa a chave efêmera e o *salt* pelo
+  `Entropy` injetável e compara o corpo cifrado com o `http_ece` byte a
+  byte, registro por registro (4096 bytes, delimitador `0x01`/`0x02`).
+- **O JWT é o do `py_vapid` `Vapid02`:** header literal
+  `{"typ":"JWT","alg":"ES256"}`, claims ordenados em JSON compacto ASCII,
+  `aud` do `scheme://netloc` do endpoint, `exp` doze horas à frente salvo
+  `exp` configurado ainda válido. ECDSA é determinística aqui (RFC 6979); o
+  contrato verifica a assinatura e compara o resto.
+- **Egress pelo guard do `HttpClient` (D30).** Todo envio passa pelo
+  `pin_destination`: só `https`, só endereço público, sem redirect, e a
+  sessão padrão (`ReqwestWebPushSession`) conecta no IP resolvido. Recusa
+  por esquema ou IP literal é permanente; recusa decidida pelo DNS só vira
+  poda depois de `prune_after_dns_refusals` vezes espalhadas pela janela,
+  num LRU de 10 000 endpoints, como no Python.
+- **FCM sem SDK do Google.** O `firebase-admin` é token OAuth (asserção
+  RS256 da conta de serviço) mais um `POST` na API HTTP v1. A asserção é
+  assinada com o `rsa` 0.10 (já aprovado na D41; a feature `firebase` da
+  D48, a mesma do `FirebaseAuth`, liga `rsa/encoding` e `sha2/oid`, e o
+  `FcmTransport` aparece com `firebase` + `webpush`), o envio passa pelo `HttpClient` com retry em
+  `500`/`503` (cinco tentativas) e o `401` renova o token até duas vezes,
+  como o `google-auth`. Corpo, headers e formulário do token são iguais ao
+  `firebase-admin` 7.5 byte a byte, salvo os dois headers que identificam o
+  cliente (D11).
+- **Transporte como trait de objeto.** `PushDispatcher` (`platforms`,
+  `send` devolvendo `BoxFuture`) é o protocolo Python;
+  `web_push_dispatcher()` deixa o `DeviceService::register` conferir o
+  endpoint web sem *downcast*. `DeviceService` aceita `&[Arc<dyn
+  PushDispatcher>]`, e o primeiro que atende a plataforma fica com ela.
+- **Features.** `webpush` (`api`, `db`, `http`, `settings`, `p256` com
+  `ecdh`/`pkcs8`, `aes-gcm`, `hmac`, `getrandom`) traz os dois módulos e o
+  transporte web; `firebase` acrescenta o `FcmTransport`. Nenhuma crate nova
+  no `PLANNED_CRATES`.
+- **Ajustes no que já existia.** `PushEndpointNotPublicException` (`422
+  PUSH_ENDPOINT_NOT_PUBLIC`) nas exceções; o envelope de
+  `RequestValidationError` passa a renderizar `ctx.error` de `value_error` /
+  `assertion_error` como `{}`, como o `jsonable_encoder` do FastAPI faz com a
+  exceção; `python::dumps_ascii` vale também com `webpush`; o módulo
+  `http_client::egress` ficou `pub(crate)` para o dispatcher.
+
+**Por quê:** o front (`tempest-react-sdk`, `WebPushClient`) e os apps
+móveis já falam com o serviço Python. A troca de backend não pode mudar a
+rota, o JSON nem o que chega no push service e no Google.
+
+**Consequências:**
+
+- Contrato: `scripts/python_webpush_fixtures.py`,
+  `scripts/python_webpush_service_steps.py`, `scripts/python_push_fixtures.py`
+  e `scripts/python_push_service_fixtures.py` gravam
+  `tests/fixtures/webpush.json` e `push.json` contra um servidor HTTP em
+  processo (`tests/push_support`), sem rede real; `tests/webpush_contract.rs`
+  e `tests/push_contract.rs` comparam chave, schema, cifra, headers, poda,
+  rotas, linhas do banco e cada requisição ao Google.
+- Três defeitos do Python (IPv6 literal, chave do navegador inutilizável e
+  `RefreshError`) e os desvios de forma entram na D11.
+- Fora: APNs direto (o Python também não tem); a credencial padrão do
+  ambiente (ADC) no `FcmTransport::from_settings`; o `send_each` em lote do
+  `firebase-admin`, que o Python não usa.

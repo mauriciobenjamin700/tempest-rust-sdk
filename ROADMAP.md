@@ -131,7 +131,7 @@ lote, export/import, RBAC e trilha de auditoria.
 
 ## 0.7.0 — Identidade e notificação
 
-OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` (FCM),
+OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` e `webpush` (Web Push e FCM; adiantados em 06/12/2026, D47),
 `privacy` (LGPD/GDPR; adiantado em 06/12/2026, D46), `app_errors` e `alerts`.
 
 **Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação

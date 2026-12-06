@@ -19,6 +19,11 @@ use crate::schemas::{Loc, ValidateError, ValidationErrorItem};
 /// handler. With `envelope_validation_errors` (or `envelope_client_errors`),
 /// [`register_exception_handlers`](super::register_exception_handlers)
 /// turns it into the SDK envelope.
+///
+/// A `value_error` or `assertion_error` item answers `"ctx": {"error":
+/// {}}`: Pydantic keeps the raised exception there, and FastAPI's
+/// `jsonable_encoder` writes an exception as an empty object. The items
+/// themselves keep the message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestValidationError {
     /// The error items, in the order Pydantic reports them.
@@ -30,12 +35,23 @@ struct DefaultBody<'a> {
     detail: &'a [ValidationErrorItem],
 }
 
+/// The item as FastAPI encodes it: an exception in `ctx.error` is `{}`.
+fn encoded(item: &ValidationErrorItem) -> ValidationErrorItem {
+    let mut item: ValidationErrorItem = item.clone();
+    if matches!(item.error_type.as_str(), "value_error" | "assertion_error")
+        && let Some(context) = item.ctx.as_mut()
+        && let Some(error) = context.get_mut("error")
+    {
+        *error = Value::Object(Map::new());
+    }
+    item
+}
+
 impl IntoResponse for RequestValidationError {
     fn into_response(self) -> Response {
-        let body: String = serde_json::to_string(&DefaultBody {
-            detail: &self.errors,
-        })
-        .unwrap_or_else(|_| String::from(r#"{"detail":[]}"#));
+        let detail: Vec<ValidationErrorItem> = self.errors.iter().map(encoded).collect();
+        let body: String = serde_json::to_string(&DefaultBody { detail: &detail })
+            .unwrap_or_else(|_| String::from(r#"{"detail":[]}"#));
         let mut response: Response = (
             StatusCode::UNPROCESSABLE_ENTITY,
             [(CONTENT_TYPE, "application/json")],
