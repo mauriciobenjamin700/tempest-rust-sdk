@@ -340,8 +340,9 @@ própria: entra tudo ou nada.
     `commit`, `flush`, `rollback` e `autocommit`: no SeaORM cada escrita no
     pool já é confirmada, e uma transação se confirma ou desfaz pelo próprio
     objeto. `with_` (carregar relacionamentos) entra junto com as relações.
-    As escritas em lote (`bulk_update`, `bulk_upsert`), auditoria e outbox
-    estão no roadmap de versões seguintes.
+    As escritas em lote (`bulk_update`, `bulk_upsert`) estão no roadmap de
+    versões seguintes. Auditoria e outbox têm página própria:
+    [Auditoria, outbox e event sourcing](events.md).
 
 ## Diferente do Python
 

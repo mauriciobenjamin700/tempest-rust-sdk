@@ -3,17 +3,25 @@
 //! Behind the `db` feature, which `sqlite` and `postgres` turn on with
 //! their driver.
 
+pub mod audit;
 pub mod connection;
 pub mod errors;
 pub mod filters;
-mod handle;
+pub(crate) mod handle;
 pub mod model;
+pub mod outbox;
 pub mod q;
 pub mod repository;
 pub mod search;
 pub mod user;
 pub(crate) mod values;
 
+pub use audit::{
+    AUDIT_EVENT_MAX_LENGTH, AUDIT_IP_MAX_LENGTH, AUDIT_REDACTED, AUDIT_RESERVED_COLUMNS,
+    AUDIT_USER_AGENT_MAX_LENGTH, AuditActionEnum, AuditEntryError, AuditEntryOptions,
+    AuditRequestContext, BaseAuditLogModel, DEFAULT_AUDIT_REDACT, audit_redacted_columns,
+    diff_snapshots, redact_snapshot, snapshot_model,
+};
 pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,
 };
@@ -23,6 +31,10 @@ pub use filters::{
     filters_condition, resolve_filter_key,
 };
 pub use model::{PrimaryKeyKind, TempestModel, stamp, utc_now};
+pub use outbox::{
+    BaseOutboxModel, NewEventOptions, OutboxPublish, OutboxRelay, OutboxRelayOptions,
+    OutboxStatusEnum, RunOptions,
+};
 pub use q::{Connector, Q, Where};
 pub use repository::{
     BaseRepository, CursorPaginateOptions, ExceptionFactory, GetOptions, ListOptions,

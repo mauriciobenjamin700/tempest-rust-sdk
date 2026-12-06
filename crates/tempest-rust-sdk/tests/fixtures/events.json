@@ -1,0 +1,1857 @@
+{
+  "entries": [
+    {
+      "name": "plain_entry",
+      "table": "plain",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "update",
+      "changes": {
+        "name": {
+          "before": "a",
+          "after": "b"
+        }
+      },
+      "options": {
+        "actor": "alice",
+        "context": {
+          "request_id": "r-1",
+          "reason": "fix"
+        }
+      },
+      "columns": {
+        "entity": "ThingModel",
+        "entity_id": "1",
+        "action": "update",
+        "actor": "alice",
+        "changes": {
+          "name": {
+            "before": "a",
+            "after": "b"
+          }
+        },
+        "context": {
+          "request_id": "r-1",
+          "reason": "fix"
+        }
+      }
+    },
+    {
+      "name": "plain_refuses_event",
+      "table": "plain",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "event": "x.y",
+        "user_agent": "ua"
+      },
+      "error": "AuditLogModel has no column for: event, user_agent. Mix AuditRequestMixin in for event/ip/user_agent, or declare an actor_id column for actor_id."
+    },
+    {
+      "name": "plain_refuses_actor_id",
+      "table": "plain",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "actor_id": "00000000-0000-0000-0000-000000000007"
+      },
+      "error": "AuditLogModel has no column for: actor_id. Mix AuditRequestMixin in for event/ip/user_agent, or declare an actor_id column for actor_id."
+    },
+    {
+      "name": "context_and_ip",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "ip": "1.2.3.4",
+        "request_context": {
+          "ip": "5.6.7.8",
+          "user_agent": null
+        }
+      },
+      "error": "pass either request_context= or ip=/user_agent=, not both"
+    },
+    {
+      "name": "event_too_long",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "event",
+      "changes": {},
+      "options": {
+        "event": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "error": "audit event is 129 characters long; the column holds 128"
+    },
+    {
+      "name": "event_at_the_limit",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "event",
+      "changes": {},
+      "options": {
+        "event": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "columns": {
+        "event": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "ip": null,
+        "user_agent": null,
+        "entity": "ThingModel",
+        "entity_id": "1",
+        "action": "event",
+        "actor": null,
+        "changes": {},
+        "context": null,
+        "actor_id": null,
+        "subject_id": null
+      }
+    },
+    {
+      "name": "ip_too_long",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "ip": "99999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "error": "audit ip is 65 characters long; the column holds 64"
+    },
+    {
+      "name": "user_agent_truncated",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "user_agent": "çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç"
+      },
+      "columns": {
+        "event": null,
+        "ip": null,
+        "user_agent": "çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+        "entity": "ThingModel",
+        "entity_id": "1",
+        "action": "create",
+        "actor": null,
+        "changes": {},
+        "context": null,
+        "actor_id": null,
+        "subject_id": null
+      }
+    },
+    {
+      "name": "request_entry",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "00000000-0000-0000-0000-000000000001",
+      "action": "delete",
+      "changes": {
+        "before": {
+          "n": 1.5,
+          "tags": [
+            "a",
+            "ã"
+          ],
+          "none": null
+        }
+      },
+      "options": {
+        "actor": "bob",
+        "event": "thing.removed",
+        "request_context": {
+          "ip": "2001:db8::1",
+          "user_agent": "Mozilla/5.0"
+        },
+        "actor_id": "00000000-0000-0000-0000-000000000007",
+        "columns": {
+          "subject_id": "s-1"
+        }
+      },
+      "columns": {
+        "event": "thing.removed",
+        "ip": "2001:db8::1",
+        "user_agent": "Mozilla/5.0",
+        "entity": "ThingModel",
+        "entity_id": "00000000-0000-0000-0000-000000000001",
+        "action": "delete",
+        "actor": "bob",
+        "changes": {
+          "before": {
+            "n": 1.5,
+            "tags": [
+              "a",
+              "ã"
+            ],
+            "none": null
+          }
+        },
+        "context": null,
+        "actor_id": "00000000-0000-0000-0000-000000000007",
+        "subject_id": "s-1"
+      }
+    },
+    {
+      "name": "reserved_columns",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "columns": {
+          "updated_at": "x",
+          "actor": "x",
+          "subject_id": "ok"
+        }
+      },
+      "error": "columns= cannot set actor, updated_at: the audit entry fills those itself or through their own parameter."
+    },
+    {
+      "name": "unknown_columns",
+      "table": "request",
+      "call": "new_entry",
+      "entity": "ThingModel",
+      "entity_id": "1",
+      "action": "create",
+      "changes": {},
+      "options": {
+        "columns": {
+          "zeta": 1,
+          "tenant_id": "t"
+        }
+      },
+      "error": "RequestAuditLogModel has no column for: tenant_id, zeta. Declare it on the audit subclass to pass it in columns=."
+    },
+    {
+      "name": "plain_event_refused",
+      "table": "plain",
+      "call": "for_event",
+      "event": "export.requested",
+      "entity": "ThingModel",
+      "entity_id": "",
+      "changes": null,
+      "options": {},
+      "error": "AuditLogModel has no column for: event. Mix AuditRequestMixin in for event/ip/user_agent, or declare an actor_id column for actor_id."
+    },
+    {
+      "name": "request_event",
+      "table": "request",
+      "call": "for_event",
+      "event": "export.requested",
+      "entity": "ThingModel",
+      "entity_id": "",
+      "changes": null,
+      "options": {
+        "actor": "carol",
+        "ip": "10.0.0.1"
+      },
+      "columns": {
+        "event": "export.requested",
+        "ip": "10.0.0.1",
+        "user_agent": null,
+        "entity": "ThingModel",
+        "entity_id": "",
+        "action": "event",
+        "actor": "carol",
+        "changes": {},
+        "context": null,
+        "actor_id": null,
+        "subject_id": null
+      }
+    }
+  ],
+  "audit": [
+    {
+      "op": "add_audited",
+      "table": "request",
+      "thing": {
+        "id": 1001,
+        "name": "café",
+        "secret": "s1",
+        "hashed_password": "h1",
+        "count": 1
+      },
+      "options": {
+        "actor": "alice",
+        "event": "thing.created",
+        "request_context": {
+          "ip": "203.0.113.9",
+          "user_agent": "curl/8"
+        },
+        "actor_id": "00000000-0000-0000-0000-000000000007",
+        "columns": {
+          "subject_id": "s-1001"
+        }
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "café",
+            "secret": "s1",
+            "hashed_password": "h1",
+            "count": 1,
+            "is_active": true
+          }
+        ],
+        "plain": [],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "update_audited",
+      "table": "request",
+      "id": 1001,
+      "set": {
+        "name": "chá",
+        "secret": "s2",
+        "count": 2,
+        "updated_at": "2026-02-03T04:05:06+00:00"
+      },
+      "options": {
+        "actor": "alice",
+        "context": {
+          "reason": "rename"
+        }
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": "h1",
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "update_audited",
+      "table": "plain",
+      "id": 1001,
+      "set": {
+        "hashed_password": null,
+        "updated_at": "2026-03-04T05:06:07+00:00"
+      },
+      "options": {},
+      "outcome": {
+        "ok": true
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": null,
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record_event",
+      "table": "request",
+      "event": "export.requested",
+      "subject": 1001,
+      "changes": {
+        "format": "csv"
+      },
+      "options": {
+        "actor": "bob"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": null,
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": "export.requested",
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "event",
+            "actor": "bob",
+            "changes": {
+              "format": "csv"
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record_event",
+      "table": "plain",
+      "event": "x",
+      "subject": null,
+      "changes": null,
+      "options": {},
+      "outcome": {
+        "value_error": "AuditLogModel has no column for: event. Mix AuditRequestMixin in for event/ip/user_agent, or declare an actor_id column for actor_id."
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": null,
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": "export.requested",
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "event",
+            "actor": "bob",
+            "changes": {
+              "format": "csv"
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add_audited",
+      "table": "plain",
+      "thing": {
+        "id": 1002,
+        "name": "b",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "options": {
+        "event": "nope"
+      },
+      "outcome": {
+        "value_error": "AuditLogModel has no column for: event. Mix AuditRequestMixin in for event/ip/user_agent, or declare an actor_id column for actor_id."
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": null,
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": "export.requested",
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "event",
+            "actor": "bob",
+            "changes": {
+              "format": "csv"
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add_audited",
+      "table": "plain",
+      "thing": {
+        "id": 1001,
+        "name": "dup",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "options": {
+        "actor": "x"
+      },
+      "outcome": {
+        "status": 409,
+        "code": "CONFLICT",
+        "message": "Conflict creating ThingModel"
+      },
+      "rows": {
+        "things": [
+          {
+            "id": "00000000-0000-0000-0000-0000000003e9",
+            "name": "chá",
+            "secret": "s2",
+            "hashed_password": null,
+            "count": 2,
+            "is_active": true
+          }
+        ],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": "export.requested",
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "event",
+            "actor": "bob",
+            "changes": {
+              "format": "csv"
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "delete_audited",
+      "table": "plain",
+      "id": 1001,
+      "options": {
+        "actor": "root"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": {
+        "things": [],
+        "plain": [
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": null,
+            "changes": {
+              "hashed_password": {
+                "before": "[redacted]",
+                "after": null
+              },
+              "updated_at": {
+                "before": "2026-02-03T04:05:06+00:00",
+                "after": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "delete",
+            "actor": "root",
+            "changes": {
+              "before": {
+                "name": "chá",
+                "secret": "[redacted]",
+                "hashed_password": null,
+                "count": 2,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-03-04T05:06:07+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "request": [
+          {
+            "actor_id": "00000000-0000-0000-0000-000000000007",
+            "subject_id": "s-1001",
+            "event": "thing.created",
+            "ip": "203.0.113.9",
+            "user_agent": "curl/8",
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "create",
+            "actor": "alice",
+            "changes": {
+              "after": {
+                "name": "café",
+                "secret": "[redacted]",
+                "hashed_password": "[redacted]",
+                "count": 1,
+                "id": "00000000-0000-0000-0000-0000000003e9",
+                "is_active": true,
+                "created_at": "2026-01-02T03:04:05.123456+00:00",
+                "updated_at": "2026-01-02T03:04:05.123456+00:00"
+              }
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": null,
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "update",
+            "actor": "alice",
+            "changes": {
+              "count": {
+                "before": 1,
+                "after": 2
+              },
+              "name": {
+                "before": "café",
+                "after": "chá"
+              },
+              "secret": {
+                "before": "[redacted]",
+                "after": "[redacted]"
+              },
+              "updated_at": {
+                "before": "2026-01-02T03:04:05.123456+00:00",
+                "after": "2026-02-03T04:05:06+00:00"
+              }
+            },
+            "context": {
+              "reason": "rename"
+            },
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "actor_id": null,
+            "subject_id": null,
+            "event": "export.requested",
+            "ip": null,
+            "user_agent": null,
+            "entity": "ThingModel",
+            "entity_id": "00000000-0000-0000-0000-0000000003e9",
+            "action": "event",
+            "actor": "bob",
+            "changes": {
+              "format": "csv"
+            },
+            "context": null,
+            "id": "<id>",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    }
+  ],
+  "outbox": [
+    {
+      "op": "save",
+      "thing": {
+        "id": 2001,
+        "name": "o1",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "event": {
+        "id": 501,
+        "topic": "things.created",
+        "payload": {
+          "id": 2001,
+          "name": "é",
+          "n": [
+            1,
+            2.5
+          ],
+          "nested": {
+            "z": 1,
+            "a": null
+          }
+        },
+        "max_attempts": 3,
+        "available_at": "2026-01-02T03:04:02+00:00"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:02+00:00",
+          "sent_at": null,
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "save",
+      "thing": {
+        "id": 2002,
+        "name": "o2",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "event": {
+        "id": 502,
+        "topic": "things.flaky",
+        "payload": {
+          "id": 2002
+        },
+        "max_attempts": 1,
+        "available_at": "2026-01-02T03:04:03+00:00"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:02+00:00",
+          "sent_at": null,
+          "last_error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "save",
+      "thing": {
+        "id": 2003,
+        "name": "o3",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "event": {
+        "id": 503,
+        "topic": "things.ok",
+        "payload": {},
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:04+00:00"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:02+00:00",
+          "sent_at": null,
+          "last_error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": null,
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "save",
+      "thing": {
+        "id": 2001,
+        "name": "dup",
+        "secret": null,
+        "hashed_password": null,
+        "count": 0
+      },
+      "event": {
+        "id": 504,
+        "topic": "things.created",
+        "payload": {
+          "dup": true
+        },
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:04+00:00"
+      },
+      "outcome": {
+        "status": 409,
+        "code": "CONFLICT",
+        "message": "Conflict creating ThingModel"
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:02+00:00",
+          "sent_at": null,
+          "last_error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "pending",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": null,
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "drain",
+      "now": "2026-01-02T03:04:05+00:00",
+      "fail": [
+        "things.created",
+        "things.flaky"
+      ],
+      "batch_size": 100,
+      "outcome": {
+        "published": 1,
+        "calls": [
+          {
+            "id": "00000000-0000-0000-0000-0000000001f5",
+            "topic": "things.created",
+            "attempts": 0
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000001f6",
+            "topic": "things.flaky",
+            "attempts": 0
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000001f7",
+            "topic": "things.ok",
+            "attempts": 0
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 1,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:07+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.created"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "failed",
+          "attempts": 1,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.flaky"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "sent",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": "2026-01-02T03:04:05+00:00",
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "drain",
+      "now": "2026-01-02T03:04:06+00:00",
+      "fail": [],
+      "batch_size": 100,
+      "outcome": {
+        "published": 0,
+        "calls": []
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 1,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:07+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.created"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "failed",
+          "attempts": 1,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.flaky"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "sent",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": "2026-01-02T03:04:05+00:00",
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "drain",
+      "now": "2026-01-02T03:04:07.500000+00:00",
+      "fail": [
+        "things.created"
+      ],
+      "batch_size": 100,
+      "outcome": {
+        "published": 0,
+        "calls": [
+          {
+            "id": "00000000-0000-0000-0000-0000000001f5",
+            "topic": "things.created",
+            "attempts": 1
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "pending",
+          "attempts": 2,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:11.500000+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.created"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "failed",
+          "attempts": 1,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.flaky"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "sent",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": "2026-01-02T03:04:05+00:00",
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "drain",
+      "now": "2026-01-02T03:04:11.500000+00:00",
+      "fail": [],
+      "batch_size": 1,
+      "outcome": {
+        "published": 1,
+        "calls": [
+          {
+            "id": "00000000-0000-0000-0000-0000000001f5",
+            "topic": "things.created",
+            "attempts": 2
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "sent",
+          "attempts": 2,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:11.500000+00:00",
+          "sent_at": "2026-01-02T03:04:11.500000+00:00",
+          "last_error": "broker down for things.created"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "failed",
+          "attempts": 1,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.flaky"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "sent",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": "2026-01-02T03:04:05+00:00",
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "op": "drain",
+      "now": "2026-01-02T03:05:00+00:00",
+      "fail": [],
+      "batch_size": 100,
+      "outcome": {
+        "published": 0,
+        "calls": []
+      },
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-0000000001f5",
+          "topic": "things.created",
+          "payload": {
+            "id": 2001,
+            "name": "é",
+            "n": [
+              1,
+              2.5
+            ],
+            "nested": {
+              "z": 1,
+              "a": null
+            }
+          },
+          "payload_text": "{\"id\": 2001, \"name\": \"\\u00e9\", \"n\": [1, 2.5], \"nested\": {\"z\": 1, \"a\": null}}",
+          "status": "sent",
+          "attempts": 2,
+          "max_attempts": 3,
+          "available_at": "2026-01-02T03:04:11.500000+00:00",
+          "sent_at": "2026-01-02T03:04:11.500000+00:00",
+          "last_error": "broker down for things.created"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f6",
+          "topic": "things.flaky",
+          "payload": {
+            "id": 2002
+          },
+          "payload_text": "{\"id\": 2002}",
+          "status": "failed",
+          "attempts": 1,
+          "max_attempts": 1,
+          "available_at": "2026-01-02T03:04:03+00:00",
+          "sent_at": null,
+          "last_error": "broker down for things.flaky"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000001f7",
+          "topic": "things.ok",
+          "payload": {},
+          "payload_text": "{}",
+          "status": "sent",
+          "attempts": 0,
+          "max_attempts": 5,
+          "available_at": "2026-01-02T03:04:04+00:00",
+          "sent_at": "2026-01-02T03:04:05+00:00",
+          "last_error": null
+        }
+      ]
+    }
+  ]
+}

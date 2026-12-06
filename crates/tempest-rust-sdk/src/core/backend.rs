@@ -6,6 +6,9 @@ use std::pin::Pin;
 use std::sync::{Arc, OnceLock};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+use chrono::{DateTime, Utc};
+use uuid::Uuid;
+
 /// A boxed, `Send` future: what a pluggable backend method returns, so the
 /// backend can live behind `Arc<dyn Trait>`.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -48,6 +51,22 @@ pub fn unix_time() -> f64 {
         .duration_since(UNIX_EPOCH)
         .map_or(0.0, |elapsed| elapsed.as_secs_f64())
 }
+
+/// A clock returning the current UTC instant: Python's `utcnow`.
+///
+/// Inject one into the session stores, the outbox relay or the event store
+/// to make time deterministic in tests.
+pub type UtcClock = Arc<dyn Fn() -> DateTime<Utc> + Send + Sync>;
+
+/// The default [`UtcClock`]: the system clock.
+#[must_use]
+pub fn utc_clock() -> UtcClock {
+    Arc::new(Utc::now)
+}
+
+/// Draws the id of each new row: Python's `uuid4`, injectable so a test
+/// pins the ids.
+pub type UuidFactory = Arc<dyn Fn() -> Uuid + Send + Sync>;
 
 /// [`unix_time`] as a [`Clock`].
 #[cfg(any(feature = "api", feature = "http"))]

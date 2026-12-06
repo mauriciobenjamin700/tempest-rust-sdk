@@ -534,6 +534,41 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   em processo dos dois lados: 2 cenários, 66 passos, 58 pedidos ao provedor
   e 22 linhas. Página nova "Login social (OAuth/OIDC)".
 
+- Auditoria, outbox e event sourcing (feature `db`, como no Python, onde
+  são base; D39). `db::audit`: `#[model(..., audit_log)]` (e
+  `audit_request` para `event`/`ip`/`user_agent`) com o trait
+  `BaseAuditLogModel` (`new_entry`, `for_create`, `for_update`,
+  `for_delete`, `for_event`), `#[model(audit_redact = [...])]` checado na
+  compilação, `AuditActionEnum`, `AuditEntryOptions`, `AuditRequestContext`
+  (`from_request` com `api`), `AuditEntryError`, `snapshot_model`,
+  `audit_redacted_columns`, `redact_snapshot`, `diff_snapshots` e as
+  constantes `AUDIT_*`; no `BaseRepository`, `snapshot`, `add_audited`,
+  `update_audited`, `delete_audited` e `record_event`. `db::outbox`:
+  `#[model(..., outbox)]` com `BaseOutboxModel::new_event`,
+  `BaseRepository::save_with_outbox`, `OutboxRelay` (`drain_once`, `run`,
+  `SKIP LOCKED` no PostgreSQL), `OutboxRelayOptions`, `RunOptions`,
+  `OutboxPublish`, `OutboxStatusEnum` e `NewEventOptions`. Módulo novo
+  `eventsourcing`: `DomainEvent`, `AnyDomainEvent`, `EventRegistry`,
+  `EventMetadata`, `RecordedEvent` (`to_payload`), `AppendResult`,
+  `Snapshot`, `StreamStateEnum`, `ExpectedVersion`, `EventStoreError`,
+  `UnknownEventTypeError`, o trait `EventStore` com `Subscription`,
+  `SqlEventStore` (snapshots, outbox na mesma transação, `with_session`,
+  advisory lock com a chave do Python), as tabelas `event_log`,
+  `event_stream`, `event_snapshot` e `projection_checkpoint` no `#[model]`
+  com `event_unique_index`, `Aggregate`/`AggregateState`/
+  `AggregateRepository`, `ProjectionRunner`, `CheckpointStore`,
+  `InMemoryCheckpointStore` e `SqlCheckpointStore`; a exceção
+  `WrongExpectedVersionException` (`409
+  EVENTSOURCING_WRONG_EXPECTED_VERSION`). `core` ganhou `UtcClock`,
+  `utc_clock` e `UuidFactory` (antes em `sessions` e `auth`, ainda
+  reexportados lá). Contrato contra o SDK Python no SQLite: 13 entradas de
+  auditoria, 8 escritas auditadas e 9 passos de outbox com as linhas depois
+  de cada um (`tests/events_contract.rs`); 44 passos do event store com
+  ids e relógio fixados, as 12 linhas do log e as 12 do outbox, e
+  `json.dumps(to_payload())` byte a byte (`tests/eventsourcing_contract.rs`).
+  Página nova "Auditoria, outbox e event sourcing". O KurrentDB ficou de
+  fora (D39).
+
 ### Diferente do Python
 
 - Login social: a tabela de identidades é a fixa `user_oauth_account_model`,
@@ -708,6 +743,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   nome de header próprio em outra caixa (no Python vai junto, antes do
   verdadeiro) e falha antes de tentar com header extra inválido. O
   `RSAWebhookSignatureVerifier` e a caixa de entrada não foram portados.
+
+- Auditoria, outbox e event sourcing: coluna JSON guarda o texto compacto
+  UTF-8 do `serde_json` (no Python, o do `json.dumps`; o valor é o mesmo);
+  o diff do `update` segue a ordem do snapshot anterior (no Python, a de um
+  `set`, que muda por processo); `EVENT_TYPE` é obrigatório (no Python, cai
+  no nome da classe); coluna desconhecida em `audit_redact` não compila (no
+  Python, `ValueError`); `batch_size` e `snapshot_every` são `NonZeroU64`;
+  a tabela de auditoria é parâmetro de tipo (sem o `RuntimeError` de
+  repositório sem `audit_model`); registrar dois tipos no mesmo nome cita o
+  caminho do tipo Rust.
 
 ### Adicionado (continuação)
 

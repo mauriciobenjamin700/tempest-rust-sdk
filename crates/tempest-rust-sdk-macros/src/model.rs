@@ -20,6 +20,49 @@ struct ModelArgs {
     user: bool,
     mfa: bool,
     secret_columns: Vec<LitStr>,
+    audit_redact: Vec<LitStr>,
+    table: Option<TableKind>,
+    audit_request: bool,
+}
+
+/// The SDK table a `#[model]` struct is, when it is one: the abstract
+/// Python base it ports.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TableKind {
+    AuditLog,
+    Outbox,
+    EventLog,
+    EventStream,
+    EventSnapshot,
+    ProjectionCheckpoint,
+}
+
+impl TableKind {
+    /// The `#[model]` keyword of each kind.
+    const KEYWORDS: [(&'static str, Self); 6] = [
+        ("audit_log", Self::AuditLog),
+        ("outbox", Self::Outbox),
+        ("event_log", Self::EventLog),
+        ("event_stream", Self::EventStream),
+        ("event_snapshot", Self::EventSnapshot),
+        ("projection_checkpoint", Self::ProjectionCheckpoint),
+    ];
+}
+
+/// Read a `["a", "b"]` list of string literals.
+fn string_list(meta: &ParseNestedMeta<'_>) -> syn::Result<Vec<LitStr>> {
+    let array: ExprArray = meta.value()?.parse()?;
+    let mut items: Vec<LitStr> = Vec::new();
+    for element in array.elems {
+        match element {
+            Expr::Lit(literal) => match literal.lit {
+                Lit::Str(text) => items.push(text),
+                other => return Err(syn::Error::new_spanned(other, "expected a string")),
+            },
+            other => return Err(syn::Error::new_spanned(other, "expected a string")),
+        }
+    }
+    Ok(items)
 }
 
 impl ModelArgs {
@@ -38,19 +81,22 @@ impl ModelArgs {
         } else if meta.path.is_ident("mfa") {
             self.mfa = true;
         } else if meta.path.is_ident("secret_columns") {
-            let array: ExprArray = meta.value()?.parse()?;
-            for element in array.elems {
-                match element {
-                    Expr::Lit(literal) => match literal.lit {
-                        Lit::Str(text) => self.secret_columns.push(text),
-                        other => return Err(syn::Error::new_spanned(other, "expected a string")),
-                    },
-                    other => return Err(syn::Error::new_spanned(other, "expected a string")),
-                }
+            self.secret_columns.extend(string_list(meta)?);
+        } else if meta.path.is_ident("audit_redact") {
+            self.audit_redact.extend(string_list(meta)?);
+        } else if meta.path.is_ident("audit_request") {
+            self.audit_request = true;
+        } else if let Some((_, kind)) = TableKind::KEYWORDS
+            .iter()
+            .find(|(keyword, _)| meta.path.is_ident(keyword))
+        {
+            if self.table.is_some() {
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot or projection_checkpoint"));
             }
+            self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa or secret_columns",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot or projection_checkpoint",
             ));
         }
         Ok(())
@@ -94,6 +140,91 @@ fn mfa_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
             quote! { #[doc = "TOTP step of the last accepted code; a code at or below it is refused."] pub totp_last_step: Option<i32> },
         )?,
     ])
+}
+
+/// The columns of an SDK table kind, in the Python declaration order.
+fn table_fields(
+    kind: TableKind,
+    audit_request: bool,
+    sea_orm: &TokenStream2,
+) -> syn::Result<Vec<Field>> {
+    let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
+    let json = quote!(#sea_orm::prelude::Json);
+    let mut fields: Vec<Field> = Vec::new();
+    if audit_request {
+        fields.extend([
+            field(quote! { #[doc = "Domain event name (`consent.granted`), or `None`."] #[sea_orm(indexed, column_type = "String(StringLen::N(128))", nullable)] pub event: Option<String> })?,
+            field(quote! { #[doc = "Client IP of the request behind the change, or `None`."] #[sea_orm(column_type = "String(StringLen::N(64))", nullable)] pub ip: Option<String> })?,
+            field(quote! { #[doc = "User-Agent of the request behind the change, or `None`."] #[sea_orm(column_type = "String(StringLen::N(512))", nullable)] pub user_agent: Option<String> })?,
+        ]);
+    }
+    match kind {
+        TableKind::AuditLog => fields.extend([
+            field(quote! { #[doc = "Changed model name (`UserModel`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub entity: String })?,
+            field(quote! { #[doc = "Changed row id, stored as text."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub entity_id: String })?,
+            field(quote! { #[doc = "Mutation kind (`AuditActionEnum` value)."] #[sea_orm(indexed, column_type = "String(StringLen::N(16))")] pub action: String })?,
+            field(quote! { #[doc = "Who performed the change, or `None` for system/anonymous."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))", nullable)] pub actor: Option<String> })?,
+            field(quote! { #[doc = "Before/after diff of the change."] #[sea_orm(column_type = "Json")] pub changes: #json })?,
+            field(quote! { #[doc = "Optional extra metadata (request id, reason)."] #[sea_orm(column_type = "Json", nullable)] pub context: Option<#json> })?,
+        ]),
+        TableKind::Outbox => fields.extend([
+            field(quote! { #[doc = "Destination topic / queue / routing key of the event."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub topic: String })?,
+            field(quote! { #[doc = "Event body."] #[sea_orm(column_type = "Json")] pub payload: #json })?,
+            field(quote! { #[doc = "Lifecycle status (`OutboxStatusEnum` value)."] #[sea_orm(indexed, column_type = "String(StringLen::N(16))")] pub status: String })?,
+            field(quote! { #[doc = "Number of publish attempts made so far."] pub attempts: i32 })?,
+            field(quote! { #[doc = "Attempt budget before the row is marked failed."] pub max_attempts: i32 })?,
+            field(quote! { #[doc = "Earliest time the relay may pick this row (retry backoff)."] #[sea_orm(indexed)] pub available_at: #datetime })?,
+            field(quote! { #[doc = "When the event was published, or `None` while unpublished."] pub sent_at: Option<#datetime> })?,
+            field(quote! { #[doc = "The last publish error message, for triage."] #[sea_orm(column_type = "Text", nullable)] pub last_error: Option<String> })?,
+        ]),
+        TableKind::EventLog => fields.extend([
+            field(quote! { #[doc = "Store-wide position, assigned in commit order."] #[sea_orm(unique)] pub position: i64 })?,
+            field(quote! { #[doc = "The stream the event belongs to."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "0-based version within the stream."] pub version: i32 })?,
+            field(quote! { #[doc = "Registered event type name."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub event_type: String })?,
+            field(quote! { #[doc = "The event payload."] #[sea_orm(column_type = "Json")] pub data: #json })?,
+            field(quote! { #[doc = "Correlation id from the event metadata."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))", nullable)] pub correlation_id: Option<String> })?,
+            field(quote! { #[doc = "Causation id from the event metadata."] #[sea_orm(column_type = "String(StringLen::N(255))", nullable)] pub causation_id: Option<String> })?,
+            field(quote! { #[doc = "Remaining event metadata."] #[sea_orm(column_type = "Json")] pub extra: #json })?,
+            field(quote! { #[doc = "When the store recorded the event."] pub recorded_at: #datetime })?,
+        ]),
+        TableKind::EventStream => fields.extend([
+            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "The stream's last 0-based version."] pub version: i32 })?,
+        ]),
+        TableKind::EventSnapshot => fields.extend([
+            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "Last version folded into the state."] pub version: i32 })?,
+            field(quote! { #[doc = "The folded aggregate state."] #[sea_orm(column_type = "Json")] pub state: #json })?,
+        ]),
+        TableKind::ProjectionCheckpoint => fields.extend([
+            field(quote! { #[doc = "The projection name."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub name: String })?,
+            field(quote! { #[doc = "Last `$all` position processed."] pub position: i64 })?,
+        ]),
+    }
+    Ok(fields)
+}
+
+/// The marker trait `impl` of an SDK table kind.
+fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
+    let path = match kind {
+        None => return quote!(),
+        Some(TableKind::AuditLog) => quote!(::tempest_rust_sdk::db::BaseAuditLogModel),
+        Some(TableKind::Outbox) => quote!(::tempest_rust_sdk::db::BaseOutboxModel),
+        Some(TableKind::EventLog) => quote!(::tempest_rust_sdk::eventsourcing::BaseEventModel),
+        Some(TableKind::EventStream) => {
+            quote!(::tempest_rust_sdk::eventsourcing::BaseEventStreamModel)
+        }
+        Some(TableKind::EventSnapshot) => {
+            quote!(::tempest_rust_sdk::eventsourcing::BaseEventSnapshotModel)
+        }
+        Some(TableKind::ProjectionCheckpoint) => {
+            quote!(::tempest_rust_sdk::eventsourcing::BaseProjectionCheckpointModel)
+        }
+    };
+    quote! {
+        impl #path for Entity {}
+    }
 }
 
 /// `impl BaseUserModel for Entity`, for `#[model(user)]`.
@@ -166,7 +297,55 @@ fn injected_fields(
         }
         injected.extend(mfa_fields(&datetime)?);
     }
+    match parsed.table {
+        Some(kind) => {
+            if parsed.user {
+                return Err(syn::Error::new_spanned(
+                    ident,
+                    "#[model] takes either user or an SDK table kind, not both",
+                ));
+            }
+            if parsed.audit_request && kind != TableKind::AuditLog {
+                return Err(syn::Error::new_spanned(
+                    ident,
+                    "#[model(audit_request)] adds the AuditRequestMixin columns to an audit table: write #[model(..., audit_log, audit_request)]",
+                ));
+            }
+            injected.extend(table_fields(kind, parsed.audit_request, sea_orm)?);
+        }
+        None if parsed.audit_request => {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model(audit_request)] adds the AuditRequestMixin columns to an audit table: write #[model(..., audit_log, audit_request)]",
+            ));
+        }
+        None => {}
+    }
     Ok(injected)
+}
+
+/// Refuse an `audit_redact` name that is not a column of the model.
+fn check_audit_redact(
+    redact: &[LitStr],
+    columns: &syn::punctuated::Punctuated<Field, syn::token::Comma>,
+) -> syn::Result<()> {
+    for redacted in redact {
+        if !columns.iter().any(|column| {
+            column
+                .ident
+                .as_ref()
+                .is_some_and(|ident| *ident == redacted.value())
+        }) {
+            return Err(syn::Error::new_spanned(
+                redacted,
+                format!(
+                    "audit_redact names a column the model does not have: {}",
+                    redacted.value()
+                ),
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Expand `#[model(...)]` on a `SeaORM` `Model` struct.
@@ -203,6 +382,8 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     let own: Vec<Field> = std::mem::take(&mut named.named).into_iter().collect();
     named.named.extend(injected);
     named.named.extend(own);
+    check_audit_redact(&parsed.audit_redact, &named.named)?;
+    let audit_redact: &Vec<LitStr> = &parsed.audit_redact;
     let deleted_at = if parsed.soft_delete {
         quote!(Some(Column::DeletedAt))
     } else {
@@ -216,6 +397,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         quote!(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
     };
     let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
+    let table_impl: TokenStream2 = table_impl(parsed.table);
     let behavior = if parsed.custom_behavior {
         quote!()
     } else {
@@ -247,6 +429,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
             const MODEL_NAME: &'static str = #name;
             const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
             const SECRET_COLUMNS: &'static [&'static str] = &[#(#secret_columns),*];
+            const AUDIT_REDACT: &'static [&'static str] = &[#(#audit_redact),*];
 
             fn id_column() -> Column {
                 Column::Id
@@ -272,5 +455,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         #behavior
 
         #user_impl
+
+        #table_impl
     })
 }
