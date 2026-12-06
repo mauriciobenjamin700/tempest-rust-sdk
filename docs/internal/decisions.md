@@ -269,6 +269,12 @@ Rust e mostra o do Python.
 | `rediss://` | Suportado. | Recusado no `connect` (D28). |
 | `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
 | `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
+| `expires` gigante no link do storage local | `verify_link` faz `int(expires)` sem guarda: acima de 4300 dígitos o `ValueError` do limite de conversão do CPython vira **500**. | Link inválido como qualquer outro: `403 SIGNED_URL_INVALID` (`tests/storage_deviations.rs`). |
+| `offset`, `min_bytes` negativos no storage | `ValueError` (`offset must be zero or positive`, `min_bytes must not be negative`). | `u64`: a chamada não compila. Os casos continuam na fixture e o teste afirma que existem. |
+| tipo de mídia do download | `mimetypes.guess_type`, que também lê o `/etc/mime.types` da máquina: `.deb` vira `application/vnd.debian.binary-package` no Linux e `None` sem o arquivo. | Só a tabela compilada (a do `mimetypes` sem arquivo do sistema, mais a do `media_types.py`): a resposta é a mesma em todo host. |
+| `put_object` do storage local | Aceita `bytes` ou arquivo (`BinaryIO`) com `length`. | Só bytes (`impl Into<Bytes>`); stream vai por `write_stream`, que aplica o teto antes de gravar. |
+| `204`/`304`/`416` vazios do storage | Sem `Content-Length`. | `content-length: 0`: o `Route` do axum põe o tamanho de todo corpo de tamanho exato. O contrato remove só esse cabeçalho, nesses três status. |
+| arquivo do `POST` com política | O Starlette faz *spool* do arquivo (memória até 1 MiB, depois disco). | Em memória, até `max_bytes + 1` (`max_bytes` ≤ `max_upload_bytes`, 25 MiB por padrão); acima disso o form é recusado com `413` sem ler o resto. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -853,4 +859,62 @@ em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
 - O crate `redis` sai re-exportado em `tempest_rust_sdk::cache::redis`, para
   o consumidor usar o `ConnectionManager` de `client()` na versão certa.
 - `DEFAULT_CONNECTION_RETRIES = 2` (D11).
+
+## D34 — Storage local: feature `storage`, AES-GCM do RustCrypto, formato do Python byte a byte (2026-12-05)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.storage` começa pelo armazenamento
+local: `LocalObjectStorageClient` (bytes, *stream*, `stat`, listagem, remoção,
+links assinados de `GET`/`PUT`/`POST`), a criptografia em repouso
+(`local_crypto`: `LocalObjectCipher`, `encrypt_existing`, `reencrypt`) e o
+`make_local_storage_router` (download com `ETag`, `Range`, `If-None-Match`,
+`If-Modified-Since`, `If-Range`; upload por `PUT` e por formulário). Tudo atrás
+da feature `storage`; `storage-encryption` é um alias dela.
+
+- **Nome das features.** A regra é o nome do extra Python. O Python tem
+  `storage-encryption` (puxa o `cryptography`) e `minio`; não existe extra
+  `storage` nem `storage-s3`. O storage local não tem extra no Python (vem no
+  pacote base), mas no Rust ele traz `tokio/fs`, `axum/multipart` e a cripto,
+  então ganha a feature `storage`. `storage-encryption = ["storage"]` existe só
+  para quem traduz o `pyproject` ao pé da letra. O cliente S3, quando vier, se
+  chama `minio`, como o extra — não `storage-s3`.
+- **Criptografia sempre compilada.** Separar `aes-gcm` do resto custaria um
+  `cfg` em cada caminho de leitura e escrita para economizar uma crate pequena;
+  com a criptografia fora, `encryption_keys` teria de virar erro de execução,
+  como o `ImportError` do Python. Fica dentro.
+- **AEAD: depender.** `aes-gcm` 0.11.1 (RustCrypto, 2026-08) sem default
+  features, com `aes` e `alloc`. É cripto: a regra manda depender. O formato
+  (cabeçalho `TFSDKENC`, versão, id da chave, prefixo de nonce de 7 bytes,
+  blocos de 64 KiB, nonce = prefixo + contador big-endian + byte de último
+  bloco, AAD = cabeçalho + `<bucket>/<key>`) é escrito à mão e conferido byte
+  a byte contra 9 arquivos do Python com prefixo fixo.
+- **ETag: `md-5` 0.11.0.** O Python grava o MD5 dos bytes em disco; trocar de
+  hash quebraria o `If-None-Match` de quem migrou. Hash é cripto, então
+  depende.
+- **Formulário: `multer`, pela feature `multipart` do axum.** Parser de
+  `multipart/form-data` é protocolo; o axum já o embrulha.
+- **`mimetypes` saiu de `email/` para a raiz** (`crate::mimetypes`), porque
+  o download também adivinha tipo pela extensão. Continua `pub(crate)`.
+- **Resposta vazia proposital.** O handler de exceções embrulha em envelope
+  JSON todo status de erro sem corpo (o `HTTPException` do Starlette). O `416`
+  do download não é exceção, é a resposta (com `Content-Range`): ele leva a
+  marca `pub(crate) DeliberateStatus` e o handler o deixa passar, como o
+  Starlette deixa passar um `Response` devolvido.
+- **Relógio injetável.** `with_clock(WallClock)` fixa o "agora" dos links
+  assinados; é o que o `mock.patch` de `utcnow` faz na fixture.
+
+**Por quê:** a paridade é de disco e de rede. Um arquivo cifrado pelo Python
+é lido pelo Rust e vice-versa, com a mesma chave; o `meta.json` é o
+`json.dump` do Python (`ensure_ascii`, `", "`/`": "`); uma URL assinada por um
+lado vale no outro.
+
+**Consequências:**
+
+- Contrato: `tests/storage_contract.rs` (9 arquivos cifrados, 11 faixas, 17
+  arquivos danificados, 10 layouts, 7 anéis de chave inválidos e as chamadas do cliente
+  numa árvore real), `tests/storage_http_contract.rs` (81 requisições contra
+  o FastAPI, com o disco recriado byte a byte) e `tests/storage_deviations.rs`
+  (os desvios da D11).
+- S3/MinIO (`minio_client`, `presign` SigV4, `bucket_router`) e tus ficam para
+  a próxima fatia; o contrato do S3 roda contra `minio/minio` descartável, no
+  padrão da D27.
 

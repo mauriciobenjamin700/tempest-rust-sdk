@@ -163,7 +163,7 @@ fn write_json(rendered: &mut String, value: &Value) {
 /// every other character outside printable ASCII (`DEL` included) as
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
-#[cfg(feature = "cache")]
+#[cfg(any(feature = "cache", feature = "storage"))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     let mut rendered: String = String::new();
     let separators: (&str, &str) = if compact { (",", ":") } else { (", ", ": ") };
@@ -171,7 +171,7 @@ pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     rendered
 }
 
-#[cfg(feature = "cache")]
+#[cfg(any(feature = "cache", feature = "storage"))]
 fn write_ascii_json(rendered: &mut String, value: &Value, separators: (&str, &str)) {
     match value {
         Value::Null => rendered.push_str("null"),
@@ -209,7 +209,7 @@ fn write_ascii_json(rendered: &mut String, value: &Value, separators: (&str, &st
     }
 }
 
-#[cfg(feature = "cache")]
+#[cfg(any(feature = "cache", feature = "storage"))]
 fn write_ascii_string(rendered: &mut String, text: &str) {
     rendered.push('"');
     for character in text.chars() {

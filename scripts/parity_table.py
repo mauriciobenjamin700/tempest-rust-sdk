@@ -36,7 +36,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "sse": ("0.3", "(base)", "axum::response::sse", "—"),
     "websockets": ("0.3", "websocket", "axum ws", "—"),
     "flags": ("0.3", "(base) / cache", "redis", "—"),
-    "storage": ("0.3", "upload / minio / storage-encryption", "object_store ou aws-sdk-s3, aes-gcm", "local + S3/MinIO + tus; escolher entre object_store e aws-sdk-s3 medindo"),
+    "storage": ("0.3", "storage (+ alias storage-encryption) / minio", "aes-gcm, md-5, multer (via axum); S3: object_store ou aws-sdk-s3", "local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO (presign SigV4) e tus pendentes"),
     "queue": ("0.4", "queue / queue-kafka / queue-nats / queue-redis", "lapin, rdkafka, async-nats, redis", "FastStream não tem par: contrato próprio por broker"),
     "tasks": ("0.4", "tasks / tasks-redis", "apalis", "TaskIQ ≈ apalis"),
     "eventsourcing": ("0.4", "kurrentdb", "sea-orm, kurrentdb", "—"),

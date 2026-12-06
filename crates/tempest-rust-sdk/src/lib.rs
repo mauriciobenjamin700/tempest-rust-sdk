@@ -38,6 +38,8 @@ pub mod db;
 pub mod email;
 mod encoding;
 pub mod exceptions;
+#[cfg(any(feature = "email", feature = "storage"))]
+mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 mod python;
@@ -46,6 +48,8 @@ pub mod schemas;
 pub mod services;
 #[cfg(feature = "settings")]
 pub mod settings;
+#[cfg(feature = "storage")]
+pub mod storage;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
@@ -215,6 +219,14 @@ mod docs_examples {
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/cache.en.md")]
     struct CacheEnUs;
+
+    #[cfg(feature = "storage")]
+    #[doc = include_str!("../../../docs/storage.md")]
+    struct StoragePtBr;
+
+    #[cfg(feature = "storage")]
+    #[doc = include_str!("../../../docs/storage.en.md")]
+    struct StorageEnUs;
 }
 
 #[cfg(test)]

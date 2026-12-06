@@ -83,6 +83,9 @@ Writes these files:
   ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
   (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
   run through ``make fixtures``.
+- ``crates/tempest-rust-sdk/tests/fixtures/storage.json``: the encrypted file
+  format, ``LocalObjectStorageClient`` calls and every request to
+  ``make_local_storage_router`` (``scripts/python_storage_fixtures.py``).
 """
 
 import json
@@ -146,6 +149,7 @@ from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
 from python_settings_integ_fixtures import record_settings_integ
+from python_storage_fixtures import record_storage
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 
@@ -460,6 +464,7 @@ def main() -> None:
         ("alerts.json", record_alerts),
         ("otel.json", record_otel),
         ("db.json", record_db),
+        ("storage.json", record_storage),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

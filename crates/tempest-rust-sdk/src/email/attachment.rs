@@ -4,7 +4,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::email::mimetypes::TYPES_MAP;
+use crate::mimetypes::guess_type;
 use crate::python::repr_str;
 
 /// Content type of an attachment whose type cannot be guessed from its
@@ -187,58 +187,4 @@ fn is_bare_content_type(value: &str) -> bool {
 /// The content type for `filename`, or [`DEFAULT_ATTACHMENT_CONTENT_TYPE`].
 fn guess_content_type(filename: &str) -> &'static str {
     guess_type(filename).unwrap_or(DEFAULT_ATTACHMENT_CONTENT_TYPE)
-}
-
-/// `mimetypes.guess_type(url, strict=True)`, reduced to what the
-/// attachment keeps.
-///
-/// Python expands `.tgz`-style suffixes (`suffix_map`), strips a
-/// compression suffix (`.gz`, `.Z`, `.bz2`, `.xz`, `.br`) and reports it
-/// apart, and the SDK then falls back to `application/octet-stream`. Every
-/// expansion ends in a compression suffix and no compression suffix is in
-/// the strict table, so looking the last suffix up gives the same answer:
-/// both steps are left out. A name with a URL scheme of two or more characters
-/// (`ab:c.pdf`) is guessed from its path, as `urllib.parse.urlsplit` cuts
-/// it; a `data:` name is `text/plain` when it has a comma.
-fn guess_type(url: &str) -> Option<&'static str> {
-    let trimmed: String = url
-        .trim_start_matches(|character: char| character <= ' ')
-        .chars()
-        .filter(|character| !matches!(character, '\t' | '\r' | '\n'))
-        .collect();
-    if let Some((scheme, rest)) = trimmed.split_once(':')
-        && scheme.len() > 1
-        && scheme.starts_with(|character: char| character.is_ascii_alphabetic())
-        && scheme
-            .chars()
-            .all(|character| character.is_ascii_alphanumeric() || "+-.".contains(character))
-    {
-        if scheme.eq_ignore_ascii_case("data") {
-            return rest.contains(',').then_some("text/plain");
-        }
-        let path: &str = rest.split(['?', '#']).next().unwrap_or_default();
-        return guess_file_type(path);
-    }
-    guess_file_type(url)
-}
-
-/// `MimeTypes._guess_file_type` with `posixpath.splitext`, the extension
-/// looked up without case.
-fn guess_file_type(path: &str) -> Option<&'static str> {
-    let lower: String = splitext(path).to_lowercase();
-    TYPES_MAP
-        .iter()
-        .find(|(suffix, _)| *suffix == lower)
-        .map(|(_, content_type)| *content_type)
-}
-
-/// The extension of `posixpath.splitext`: leading dots of the last
-/// component are not an extension.
-fn splitext(path: &str) -> &str {
-    let start: usize = path.rfind('/').map_or(0, |index| index + 1);
-    let name: &str = &path[start..];
-    match name.rfind('.') {
-        Some(dot) if name[..dot].bytes().any(|byte| byte != b'.') => &name[dot..],
-        _ => "",
-    }
 }
