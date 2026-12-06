@@ -109,6 +109,14 @@ Writes these files:
   ``make_tus_router`` over ``LocalTusStore`` and over ``S3TusStore`` on the
   disposable MinIO, with the stored state after each step
   (``scripts/python_storage_tus_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/queue.json``: the queue topology
+  translations, header readers, ack policy, replay routes and the dedup
+  stores, Redis included (``scripts/python_queue_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/queue_rabbitmq.json``: what
+  ``MessageBroker`` publishes, declares, consumes, dead-letters, retries and
+  replays on the disposable RabbitMQ, one vhost per scenario
+  (``scripts/python_queue_rabbitmq_fixtures.py``). Needs
+  ``TEMPEST_TEST_AMQP_URL``: run through ``make fixtures``.
 """
 
 import json
@@ -175,6 +183,8 @@ from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
+from python_queue_fixtures import record_queue
+from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
@@ -512,6 +522,8 @@ def main() -> None:
         ("events.json", record_events),
         ("eventsourcing.json", record_eventsourcing),
         ("storage_tus.json", record_storage_tus),
+        ("queue.json", record_queue),
+        ("queue_rabbitmq.json", record_queue_rabbitmq),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

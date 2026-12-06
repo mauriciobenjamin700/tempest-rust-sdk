@@ -25,7 +25,9 @@
 //! `api` and the signed sender behind `http`. Feature flags
 //! (`tempest_rust_sdk::flags`) are always compiled; their Redis backend needs
 //! `cache` and their route guard `api`. Server-side sessions live under
-//! `tempest_rust_sdk::sessions`, behind the `sessions` feature.
+//! `tempest_rust_sdk::sessions`, behind the `sessions` feature, and the
+//! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
+//! `queue` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -56,6 +58,8 @@ mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 mod python;
+#[cfg(feature = "queue")]
+pub mod queue;
 pub mod retry;
 pub mod schemas;
 #[cfg(feature = "db")]
@@ -378,6 +382,14 @@ mod docs_examples {
     #[cfg(feature = "minio")]
     #[doc = include_str!("../../../docs/storage-tus.en.md")]
     struct StorageTusEnUs;
+
+    #[cfg(all(feature = "queue", feature = "cache"))]
+    #[doc = include_str!("../../../docs/queue.md")]
+    struct QueuePtBr;
+
+    #[cfg(all(feature = "queue", feature = "cache"))]
+    #[doc = include_str!("../../../docs/queue.en.md")]
+    struct QueueEnUs;
 }
 
 #[cfg(test)]

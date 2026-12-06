@@ -586,8 +586,39 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `json.dumps(to_payload())` byte a byte (`tests/eventsourcing_contract.rs`).
   Página nova "Auditoria, outbox e event sourcing". O KurrentDB ficou de
   fora (D39).
+- `queue` (feature `queue`, D42): o broker RabbitMQ do
+  `tempest_fastapi_sdk.queue` sobre o `lapin` 4.12 (sem TLS).
+  `MessageBroker` (`rabbitmq`, `on`, `register`, `publish`, `publisher_for`,
+  `connect`/`disconnect`, `is_connected`, `health_check`, `declare_topology`,
+  `declare_retry_topology`, `replay_dead_letters`, `dead_letter`,
+  `deduplicate`, `enable_tracing`, `add_middleware`), `Publisher<M>`,
+  `Consumer` + `subscribe`, `AckPolicy`, `QueueSpec`/`DeadLetterSpec`/
+  `ExchangeSpec`/`ExchangeBinding`, `retry_queues` + `ConsumerRetryPolicy`,
+  `delivery_attempt`, `replay_headers`, `MemoryDedupStore` e
+  `RedisDedupStore` (com `cache`), `message_key`, `inject_context`/
+  `extract_context`/`consume_span` (trace com `otel`), `Payload`,
+  `QueueMessage`, `ConsumeMiddleware`. Contrato contra o Python 0.385.0
+  (FastStream 0.7.5): 141 casos sem broker (`tests/queue_contract.rs`, com o
+  `RedisDedupStore` no Redis descartável) e, num RabbitMQ 4.4.1 descartável
+  (`scripts/with_rabbitmq.sh`, ligado ao `make test` e ao `make fixtures`),
+  15 publicações com corpo, headers e propriedades AMQP, 5 topologias com
+  filas, exchanges e bindings, 9 decodificações no consumo, dedup,
+  dead-letter, retentativa com atraso e replay
+  (`tests/queue_rabbitmq_contract.rs`). Página nova "Fila de mensagens
+  (RabbitMQ)". Os transportes Redis, Kafka e NATS e o `QueueMetrics` ficaram
+  de fora (D42).
 
 ### Diferente do Python
+
+- Fila (D42): `app_id` é `tempest-rust-sdk-<versão>` (no Python,
+  `faststream-0.7.5`); com o orçamento de retentativa esgotado o *sink* roda
+  uma vez e a mensagem vai para `<canal>.dead` (no Python ela gira para
+  sempre e o *sink* roda a cada volta); o corpo no `DeadLetter` é texto ou
+  lista de bytes; sem `AckPolicy::MANUAL`; `register` sem assinatura e
+  `declare_retry_topology` antes do `connect` têm mensagem/erro próprios;
+  o `schema` do `Publisher` é o parâmetro de tipo; `health_check` sem
+  timeout; sem `amqps://`, `publisher()`, `lifespan`, `broker_dependency`,
+  `AsyncQueueManager` e `enable_metrics`.
 
 - Login social: a tabela de identidades é a fixa `user_oauth_account_model`,
   ligada por `oauth_accounts: true` (no Python, `oauth_account_model=`);

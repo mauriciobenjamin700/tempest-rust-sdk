@@ -1,0 +1,2432 @@
+{
+  "rabbit_arguments": [
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic",
+        "x-dead-letter-exchange": "dlx"
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic",
+        "x-dead-letter-exchange": "dlx",
+        "x-dead-letter-routing-key": "orders.paid.dead"
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic",
+        "x-dead-letter-exchange": "dlx",
+        "x-dead-letter-routing-key": "k",
+        "x-message-ttl": 30000,
+        "x-max-priority": 10,
+        "x-max-length": 1000
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-message-ttl": 5
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "arguments": {
+        "x-queue-type": "classic",
+        "x-max-length": 1
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "arguments": {
+        "x-queue-type": "classic",
+        "x-dead-letter-exchange": "dlx",
+        "x-dead-letter-routing-key": "gamification.task.completed"
+      }
+    }
+  ],
+  "unsupported": [
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "durable"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets durable, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "durable"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets durable, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "durable"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets durable, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": false,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "durable"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets durable, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "orders.paid.dead",
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "dead_letter"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "dead_letter",
+        "message_ttl_ms",
+        "max_priority",
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, message_ttl_ms, max_priority, max_length, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "dead_letter",
+        "message_ttl_ms",
+        "max_priority",
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, message_ttl_ms, max_priority, max_length, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "dead_letter",
+        "message_ttl_ms",
+        "max_priority",
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, message_ttl_ms, max_priority, max_length, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "orders.paid.dlq"
+        },
+        "message_ttl_ms": 30000,
+        "max_priority": 10,
+        "max_length": 1000,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "dead_letter",
+        "message_ttl_ms",
+        "max_priority",
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets dead_letter, message_ttl_ms, max_priority, max_length, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "message_ttl_ms",
+        "queue_type"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets message_ttl_ms, queue_type, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "message_ttl_ms",
+        "queue_type"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets message_ttl_ms, queue_type, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "message_ttl_ms",
+        "queue_type"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets message_ttl_ms, queue_type, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": 5,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "message_ttl_ms",
+        "queue_type"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets message_ttl_ms, queue_type, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "redis",
+      "fields": [
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets max_length, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "kafka",
+      "fields": [
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets max_length, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "nats",
+      "fields": [
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets max_length, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "orders.paid",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": 1,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "transport": "unknown",
+      "fields": [
+        "max_length"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('orders.paid') sets max_length, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "redis",
+      "fields": [
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('b.task.completed') sets binding, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "kafka",
+      "fields": [
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('b.task.completed') sets binding, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "nats",
+      "fields": [
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('b.task.completed') sets binding, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "b.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "unknown",
+      "fields": [
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('b.task.completed') sets binding, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "rabbitmq",
+      "fields": [],
+      "require": {
+        "ok": null
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "redis",
+      "fields": [
+        "dead_letter",
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('gamification.task.completed') sets dead_letter, binding, which the redis transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "kafka",
+      "fields": [
+        "dead_letter",
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('gamification.task.completed') sets dead_letter, binding, which the kafka transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "nats",
+      "fields": [
+        "dead_letter",
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('gamification.task.completed') sets dead_letter, binding, which the nats transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "gamification.task.completed",
+          "queue": "gamification.task.completed.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      },
+      "transport": "unknown",
+      "fields": [
+        "dead_letter",
+        "binding"
+      ],
+      "require": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('gamification.task.completed') sets dead_letter, binding, which the unknown transport cannot express. Remove the field, or use a bare channel name and configure the topology outside the SDK."
+        }
+      }
+    }
+  ],
+  "spec_errors": [
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "max_priority": 5,
+        "queue_type": "quorum"
+      },
+      "outcome": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('q') sets max_priority on a quorum queue; RabbitMQ implements priorities only for classic queues. Drop max_priority, or use QueueTypeEnum.CLASSIC."
+        }
+      }
+    },
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "message_ttl_ms": 0
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('q').message_ttl_ms must be positive, got 0."
+        }
+      }
+    },
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "max_priority": -1
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('q').max_priority must be positive, got -1."
+        }
+      }
+    },
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "max_length": 0
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('q').max_length must be positive, got 0."
+        }
+      }
+    },
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "message_ttl_ms": 1,
+        "max_priority": 1,
+        "max_length": 1
+      },
+      "outcome": {
+        "ok": {
+          "name": "q",
+          "durable": true,
+          "dead_letter": null,
+          "message_ttl_ms": 1,
+          "max_priority": 1,
+          "max_length": 1,
+          "queue_type": "classic",
+          "binding": null
+        }
+      }
+    },
+    {
+      "kind": "queue",
+      "kwargs": {
+        "name": "q",
+        "max_priority": 0,
+        "queue_type": "quorum"
+      },
+      "outcome": {
+        "error": {
+          "type": "UnsupportedTopologyError",
+          "message": "QueueSpec('q') sets max_priority on a quorum queue; RabbitMQ implements priorities only for classic queues. Drop max_priority, or use QueueTypeEnum.CLASSIC."
+        }
+      }
+    },
+    {
+      "kind": "dead_letter",
+      "kwargs": {
+        "exchange": "dlx",
+        "queue": "q.dlq"
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "DeadLetterSpec(queue='q.dlq') needs a routing_key: the queue is bound by it, and the original key of a fanned-out event is shared by every consumer of it."
+        }
+      }
+    },
+    {
+      "kind": "dead_letter",
+      "kwargs": {
+        "exchange": "dlx",
+        "routing_key": "k",
+        "queue": "q.dlq"
+      },
+      "outcome": {
+        "ok": {
+          "exchange": "dlx",
+          "routing_key": "k",
+          "queue": "q.dlq"
+        }
+      }
+    },
+    {
+      "kind": "retry_policy",
+      "kwargs": {
+        "max_attempts": 0
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "ConsumerRetryPolicy.max_attempts must be at least 1, got 0."
+        }
+      }
+    },
+    {
+      "kind": "retry_policy",
+      "kwargs": {
+        "max_attempts": 1,
+        "delay_ms": 0
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "ConsumerRetryPolicy.delay_ms must be positive, got 0."
+        }
+      }
+    },
+    {
+      "kind": "retry_policy",
+      "kwargs": {
+        "max_attempts": 2,
+        "delay_ms": -5
+      },
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "ConsumerRetryPolicy.delay_ms must be positive, got -5."
+        }
+      }
+    },
+    {
+      "kind": "retry_policy",
+      "kwargs": {
+        "max_attempts": 5,
+        "delay_ms": 10
+      },
+      "outcome": {
+        "ok": {
+          "max_attempts": 5,
+          "delay_ms": 10
+        }
+      }
+    }
+  ],
+  "consumer_specs": [
+    {
+      "args": {
+        "consumer": "gamification",
+        "channel": "task.completed",
+        "exchange": "events"
+      },
+      "spec": {
+        "name": "gamification.task.completed",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.completed"
+        }
+      }
+    },
+    {
+      "args": {
+        "consumer": "rules",
+        "channel": "task.*",
+        "exchange": "events",
+        "dead_letter_exchange": "dlx"
+      },
+      "spec": {
+        "name": "rules.task.*",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "rules.task.*",
+          "queue": "rules.task.*.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "task.*"
+        }
+      }
+    },
+    {
+      "args": {
+        "consumer": "billing",
+        "channel": "order.paid",
+        "exchange": {
+          "name": "orders",
+          "kind": "fanout",
+          "durable": false
+        },
+        "dead_letter_exchange": "dlx",
+        "queue_type": "quorum"
+      },
+      "spec": {
+        "name": "billing.order.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "billing.order.paid",
+          "queue": "billing.order.paid.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "quorum",
+        "binding": {
+          "exchange": {
+            "name": "orders",
+            "kind": "fanout",
+            "durable": false
+          },
+          "routing_key": "order.paid"
+        }
+      }
+    }
+  ],
+  "retry_queues": [
+    {
+      "args": {
+        "channel": "orders"
+      },
+      "topology": {
+        "main": {
+          "name": "orders",
+          "durable": true,
+          "dead_letter": {
+            "exchange": "rx",
+            "routing_key": null,
+            "queue": null
+          },
+          "message_ttl_ms": null,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "classic",
+          "binding": null
+        },
+        "retry": {
+          "name": "orders.retry",
+          "durable": true,
+          "dead_letter": {
+            "exchange": "mx",
+            "routing_key": "orders",
+            "queue": null
+          },
+          "message_ttl_ms": 30000,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "classic",
+          "binding": null
+        },
+        "dead": {
+          "name": "orders.dead",
+          "durable": true,
+          "dead_letter": null,
+          "message_ttl_ms": null,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "classic",
+          "binding": null
+        },
+        "channel": "orders",
+        "main_exchange": "mx",
+        "retry_exchange": "rx",
+        "dead_exchange": "dx"
+      }
+    },
+    {
+      "args": {
+        "channel": "orders",
+        "max_attempts": 5,
+        "delay_ms": 1500,
+        "queue_type": "quorum"
+      },
+      "topology": {
+        "main": {
+          "name": "orders",
+          "durable": true,
+          "dead_letter": {
+            "exchange": "rx",
+            "routing_key": null,
+            "queue": null
+          },
+          "message_ttl_ms": null,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "quorum",
+          "binding": null
+        },
+        "retry": {
+          "name": "orders.retry",
+          "durable": true,
+          "dead_letter": {
+            "exchange": "mx",
+            "routing_key": "orders",
+            "queue": null
+          },
+          "message_ttl_ms": 1500,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "quorum",
+          "binding": null
+        },
+        "dead": {
+          "name": "orders.dead",
+          "durable": true,
+          "dead_letter": null,
+          "message_ttl_ms": null,
+          "max_priority": null,
+          "max_length": null,
+          "queue_type": "quorum",
+          "binding": null
+        },
+        "channel": "orders",
+        "main_exchange": "mx",
+        "retry_exchange": "rx",
+        "dead_exchange": "dx"
+      }
+    }
+  ],
+  "delivery_attempt": [
+    {
+      "headers": null,
+      "attempt": 1
+    },
+    {
+      "headers": {},
+      "attempt": 1
+    },
+    {
+      "headers": {
+        "x-death": "garbage"
+      },
+      "attempt": 1
+    },
+    {
+      "headers": {
+        "x-death": {
+          "count": 3
+        }
+      },
+      "attempt": 1
+    },
+    {
+      "headers": {
+        "x-death": []
+      },
+      "attempt": 1
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 1,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 2
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 1,
+            "reason": "expired",
+            "queue": "orders.retry",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          {
+            "count": 1,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 2
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 2,
+            "reason": "expired",
+            "queue": "orders.retry",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          {
+            "count": 2,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 3
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 3,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          {
+            "count": 2,
+            "reason": "maxlen",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 6
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 1.0,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          {
+            "count": "2",
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          {
+            "count": null,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          },
+          "junk",
+          {
+            "count": true,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 2
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "reason": "rejected"
+          }
+        ]
+      },
+      "attempt": 1
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": -1,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ]
+      },
+      "attempt": 0
+    }
+  ],
+  "replay_headers": [
+    {
+      "headers": null,
+      "result": {}
+    },
+    {
+      "headers": {},
+      "result": {}
+    },
+    {
+      "headers": {
+        "x-death": [
+          {
+            "count": 1,
+            "reason": "rejected",
+            "queue": "orders",
+            "exchange": "mx",
+            "routing-keys": [
+              "orders"
+            ]
+          }
+        ],
+        "x-first-death-queue": "orders",
+        "trace": "t",
+        "x-request-id": "r"
+      },
+      "result": {
+        "trace": "t",
+        "x-request-id": "r"
+      }
+    },
+    {
+      "headers": {
+        "x-death": [],
+        "x-first-death-exchange": "a",
+        "x-first-death-queue": "b",
+        "x-first-death-reason": "c",
+        "x-last-death-exchange": "d",
+        "x-last-death-queue": "e",
+        "x-last-death-reason": "f",
+        "x-delivery-count": 2,
+        "message_id": "m"
+      },
+      "result": {
+        "x-delivery-count": 2,
+        "message_id": "m"
+      }
+    }
+  ],
+  "message_key": [
+    {
+      "headers": {
+        "message_id": "from-header"
+      },
+      "message_id": "prop",
+      "correlation_id": "corr",
+      "key": "from-header"
+    },
+    {
+      "headers": {
+        "message_id": ""
+      },
+      "message_id": "prop",
+      "correlation_id": "corr",
+      "key": "prop"
+    },
+    {
+      "headers": {
+        "message_id": 42
+      },
+      "message_id": null,
+      "correlation_id": null,
+      "key": "42"
+    },
+    {
+      "headers": {},
+      "message_id": "prop",
+      "correlation_id": "corr",
+      "key": "prop"
+    },
+    {
+      "headers": {},
+      "message_id": "",
+      "correlation_id": "corr",
+      "key": "corr"
+    },
+    {
+      "headers": {},
+      "message_id": null,
+      "correlation_id": null,
+      "key": null
+    },
+    {
+      "headers": null,
+      "message_id": null,
+      "correlation_id": "corr",
+      "key": "corr"
+    },
+    {
+      "headers": "not a mapping",
+      "message_id": "prop",
+      "correlation_id": null,
+      "key": "prop"
+    }
+  ],
+  "ack_policy": [
+    {
+      "channel": "bare",
+      "asked": null,
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "channel": "bare",
+      "asked": "ack_first",
+      "outcome": {
+        "ok": "ack_first"
+      }
+    },
+    {
+      "channel": "bare",
+      "asked": "ack",
+      "outcome": {
+        "ok": "ack"
+      }
+    },
+    {
+      "channel": "bare",
+      "asked": "reject_on_error",
+      "outcome": {
+        "ok": "reject_on_error"
+      }
+    },
+    {
+      "channel": "bare",
+      "asked": "nack_on_error",
+      "outcome": {
+        "ok": "nack_on_error"
+      }
+    },
+    {
+      "channel": "bare",
+      "asked": "manual",
+      "outcome": {
+        "ok": "manual"
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": null,
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": "ack_first",
+      "outcome": {
+        "ok": "ack_first"
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": "ack",
+      "outcome": {
+        "ok": "ack"
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": "reject_on_error",
+      "outcome": {
+        "ok": "reject_on_error"
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": "nack_on_error",
+      "outcome": {
+        "ok": "nack_on_error"
+      }
+    },
+    {
+      "channel": "spec",
+      "asked": "manual",
+      "outcome": {
+        "ok": "manual"
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": null,
+      "outcome": {
+        "ok": "reject_on_error"
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": "ack_first",
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('orders') has a dead-letter exchange, but ack_policy=ACK_FIRST never sends a failed message there; use REJECT_ON_ERROR (the default) or MANUAL."
+        }
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": "ack",
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('orders') has a dead-letter exchange, but ack_policy=ACK never sends a failed message there; use REJECT_ON_ERROR (the default) or MANUAL."
+        }
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": "reject_on_error",
+      "outcome": {
+        "ok": "reject_on_error"
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": "nack_on_error",
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('orders') has a dead-letter exchange, but ack_policy=NACK_ON_ERROR never sends a failed message there; use REJECT_ON_ERROR (the default) or MANUAL."
+        }
+      }
+    },
+    {
+      "channel": "dead_letter",
+      "asked": "manual",
+      "outcome": {
+        "ok": "manual"
+      }
+    }
+  ],
+  "replay_route": [
+    {
+      "kind": "bare",
+      "source": "orders.dlq",
+      "spec": null,
+      "into": "orders",
+      "outcome": {
+        "ok": [
+          "orders.dlq",
+          "orders"
+        ]
+      }
+    },
+    {
+      "kind": "bare",
+      "source": "orders.dlq",
+      "spec": null,
+      "into": null,
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "replay_dead_letters('orders.dlq') needs into=: a bare dead-letter queue does not say where its messages came from."
+        }
+      }
+    },
+    {
+      "kind": "spec",
+      "source": "billing.order.paid",
+      "spec": {
+        "name": "billing.order.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "billing.order.paid",
+          "queue": "billing.order.paid.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "order.paid"
+        }
+      },
+      "into": null,
+      "outcome": {
+        "ok": [
+          "billing.order.paid.dlq",
+          "billing.order.paid"
+        ]
+      }
+    },
+    {
+      "kind": "spec",
+      "source": "billing.order.paid",
+      "spec": {
+        "name": "billing.order.paid",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": "billing.order.paid",
+          "queue": "billing.order.paid.dlq"
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": {
+          "exchange": {
+            "name": "events",
+            "kind": "topic",
+            "durable": true
+          },
+          "routing_key": "order.paid"
+        }
+      },
+      "into": "x",
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "into= is only for a bare queue name; the spec or topology already names the origin queue."
+        }
+      }
+    },
+    {
+      "kind": "spec",
+      "source": "orders",
+      "spec": {
+        "name": "orders",
+        "durable": true,
+        "dead_letter": {
+          "exchange": "dlx",
+          "routing_key": null,
+          "queue": null
+        },
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "into": null,
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('orders') names no dead-letter queue to replay from; build it with QueueSpec.consumer(..., dead_letter_exchange=...) or set DeadLetterSpec.queue."
+        }
+      }
+    },
+    {
+      "kind": "spec",
+      "source": "orders",
+      "spec": {
+        "name": "orders",
+        "durable": true,
+        "dead_letter": null,
+        "message_ttl_ms": null,
+        "max_priority": null,
+        "max_length": null,
+        "queue_type": "classic",
+        "binding": null
+      },
+      "into": null,
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "QueueSpec('orders') names no dead-letter queue to replay from; build it with QueueSpec.consumer(..., dead_letter_exchange=...) or set DeadLetterSpec.queue."
+        }
+      }
+    },
+    {
+      "kind": "topology",
+      "source": "orders",
+      "spec": null,
+      "into": null,
+      "outcome": {
+        "ok": [
+          "orders.dead",
+          "orders"
+        ]
+      }
+    },
+    {
+      "kind": "topology",
+      "source": "orders",
+      "spec": null,
+      "into": "x",
+      "outcome": {
+        "error": {
+          "type": "ValueError",
+          "message": "into= is only for a bare queue name; the spec or topology already names the origin queue."
+        }
+      }
+    }
+  ],
+  "memory_dedup": [
+    {
+      "op": "claim",
+      "key": "a",
+      "answer": "new"
+    },
+    {
+      "op": "claim",
+      "key": "a",
+      "answer": "in_flight"
+    },
+    {
+      "op": "complete",
+      "key": "a",
+      "answer": null
+    },
+    {
+      "op": "claim",
+      "key": "a",
+      "answer": "done"
+    },
+    {
+      "op": "claim",
+      "key": "b",
+      "answer": "new"
+    },
+    {
+      "op": "release",
+      "key": "b",
+      "answer": null
+    },
+    {
+      "op": "claim",
+      "key": "b",
+      "answer": "new"
+    },
+    {
+      "op": "release",
+      "key": "missing",
+      "answer": null
+    },
+    {
+      "op": "complete",
+      "key": "c",
+      "answer": null
+    },
+    {
+      "op": "claim",
+      "key": "c",
+      "answer": "done"
+    }
+  ],
+  "redis_dedup": {
+    "default_prefix": [
+      {
+        "op": "claim",
+        "key": "m-1",
+        "answer": "new",
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 60,
+            "value": "in_flight"
+          }
+        ]
+      },
+      {
+        "op": "claim",
+        "key": "m-1",
+        "answer": "in_flight",
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 60,
+            "value": "in_flight"
+          }
+        ]
+      },
+      {
+        "op": "complete",
+        "key": "m-1",
+        "answer": null,
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          }
+        ]
+      },
+      {
+        "op": "claim",
+        "key": "m-1",
+        "answer": "done",
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          }
+        ]
+      },
+      {
+        "op": "claim",
+        "key": "m-2",
+        "answer": "new",
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          },
+          {
+            "key": "tempest:dedup:m-2",
+            "type": "string",
+            "ttl": 60,
+            "value": "in_flight"
+          }
+        ]
+      },
+      {
+        "op": "release",
+        "key": "m-2",
+        "answer": null,
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          }
+        ]
+      },
+      {
+        "op": "claim",
+        "key": "m-2",
+        "answer": "new",
+        "redis": [
+          {
+            "key": "tempest:dedup:m-1",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          },
+          {
+            "key": "tempest:dedup:m-2",
+            "type": "string",
+            "ttl": 60,
+            "value": "in_flight"
+          }
+        ]
+      }
+    ],
+    "custom_prefix": [
+      {
+        "op": "claim",
+        "key": "x",
+        "answer": "new",
+        "redis": [
+          {
+            "key": "svc:x",
+            "type": "string",
+            "ttl": 60,
+            "value": "in_flight"
+          }
+        ]
+      },
+      {
+        "op": "complete",
+        "key": "x",
+        "answer": null,
+        "redis": [
+          {
+            "key": "svc:x",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          }
+        ]
+      },
+      {
+        "op": "claim",
+        "key": "x",
+        "answer": "done",
+        "redis": [
+          {
+            "key": "svc:x",
+            "type": "string",
+            "ttl": 120,
+            "value": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

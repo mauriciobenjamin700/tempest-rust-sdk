@@ -335,6 +335,15 @@ Rust e mostra o do Python.
 | `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
 | relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
 | `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
+| `app_id` da mensagem publicada | `faststream-0.7.5`. | `tempest-rust-sdk-<versão>` (`queue::APP_ID`). O contrato troca só esse campo; `the_app_id_names_the_rust_sdk`. |
+| orçamento de retentativa esgotado (`retry_queues` + `dead_letter`) | O middleware chama o *sink* e relança: a mensagem volta à retry e gira para sempre, e o *sink* roda a cada entrega a partir da última tentativa. Nada publica na `dead_exchange` (repro no relatório da D42). | O *sink* roda uma vez, a mensagem é publicada na `dead_exchange` da cadeia (registrada pelo `declare_retry_topology`) e confirmada. `the_retry_budget_matches_python_then_dead_letters_once`: as três primeiras entregas são as do Python, a quarta não existe. |
+| `DeadLetter.kwargs["body"]` | `bytes`. | Texto quando o corpo é UTF-8; senão a lista de bytes. `a_failed_message_is_dead_lettered_as_python`. |
+| `AckPolicy.MANUAL` | Existe; a recusa numa fila com dead-letter sugere `REJECT_ON_ERROR (the default) or MANUAL`. | Não portado (o handler não recebe a mensagem para confirmar); a recusa termina em `(the default).`. `the_ack_policy_checks_match_python`, `the_ack_policy_has_no_manual_member`. |
+| `register` sem assinatura | `declares no @subscribe method and no channel — pass channel=...`. | `<Tipo> declares no subscription; return at least one from Consumer::subscriptions.`: o Rust tem uma forma só (`Consumer::subscriptions`). `registering_a_consumer_without_subscriptions_is_refused`. |
+| `declare_topology`/`declare_retry_topology` antes do `connect` | O erro que o FastStream levantar. | `QueueError::Runtime("MessageBroker.connect() must be called before declaring.")`. `declaring_before_connect_is_a_runtime_error`. |
+| `schema=` do `Publisher` / `publisher_for` | Conferido a cada `publish` (`TypeError`). | `Publisher<M>`: outro tipo não compila. |
+| `health_check(timeout=)` | Espera até `timeout`. | Sem timeout: lê o estado da conexão do `lapin`. `health_follows_the_connection`. |
+| `headers` que não é mapeamento em `message_key` | Ignorado. | Impossível: headers AMQP são tabela (`QueueMessage::headers` é `Map`). `the_message_key_ignores_headers_that_are_not_a_mapping_by_construction`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1537,3 +1546,62 @@ do bucket e o digest da `Idempotency-Key` são os do Python byte a byte.
   arquivo de contrato.
 - A ordem das checagens de cada rota é a do Python (dependência do usuário
   antes da versão), então a mesma requisição inválida dá o mesmo erro.
+
+## D42 — Fila: RabbitMQ sobre o `lapin`, sem TLS, RabbitMQ descartável com a management API (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.queue` (0.385.0) entra na
+feature `queue` com o transporte RabbitMQ só, sobre o `lapin` 4.12.3
+(`default-features = false`, `features = ["tokio"]`). `futures-core`
+(sem default) entra para ler o `Consumer` do `lapin`, que é `Stream`.
+
+- **`lapin` contra `amqprs`.** O `amqprs` 2.1.5 é menor (~19 crates contra
+  ~57 do `lapin`, que traz `url`/`idna`/`icu`) e nativo de tokio, mas a
+  confirmação do publisher é só por *callback*, e tem ~105 mil downloads
+  recentes contra 2,6 milhões. O
+  `lapin` dá `PublisherConfirm` aguardável, `basic_get`, `Confirmation` com
+  a mensagem devolvida (`mandatory`) e é o cliente AMQP de referência. AMQP
+  0-9-1 é protocolo: engenharia real, não *wrapper*. O resolver escolheu a
+  4.12.3 porque a 4.13 pede Rust 1.89 e o workspace mira 1.88.
+- **Sem TLS.** Os backends TLS do `lapin` trazem `rustls`/`native-tls` com
+  as próprias features; `amqps://` fica para quando houver necessidade,
+  como o `rediss://` (D28).
+- **`MessageBroker` concreto**, não trait: um transporte só. Consumidor é
+  `on` (closure tipada) ou o trait `Consumer` (uma forma, no lugar das duas
+  do Python). Middlewares são trait de objeto (`ConsumeMiddleware` com
+  `Next`), primeiro adicionado por fora, como no FastStream.
+- **O contrato é o broker, não o FastStream.** O que importa para dois
+  serviços conversarem é o que fica no RabbitMQ: corpo, headers,
+  propriedades, filas com argumentos, exchanges, bindings, `x-death`.
+  `scripts/with_rabbitmq.sh` sobe `rabbitmq:4-management-alpine` (4.4.1,
+  fixado por digest) com nome `trs-rabbitmq-<worktree>`, portas aleatórias
+  no loopback, e o remove no fim; nunca usa um RabbitMQ que já esteja
+  rodando. A management API lê de volta topologia e mensagens; cada cenário
+  roda num vhost próprio, criado e apagado (o gravador usa `<cenário>`, o
+  teste `rust.<cenário>`).
+- **Fora:** os transportes Redis, Kafka e NATS do FastStream (cada um é um
+  cliente e um contrato próprios, sem demanda hoje), os botões de Kafka
+  (`group_id`, `auto_offset_reset`, `key`, `OffsetResetEnum`,
+  `kafka_from_settings`), `QueueMetrics`/`enable_metrics` (chega com o
+  Prometheus, 0.5), `publisher()` (devolve o objeto do FastStream),
+  `lifespan`/`broker_dependency` e `AsyncQueueManager`/`AsyncBrokerManager`
+  (o ciclo de vida é `connect`/`disconnect` do serviço). `TransportEnum` e
+  `unsupported_fields`/`require_supported` existem para um spec ser
+  conferido contra os outros transportes com as mensagens do Python.
+
+**Por quê:** um evento publicado pelo serviço FastAPI precisa ser consumido
+pelo Rust e vice-versa, na mesma fila, com o mesmo dead-letter e o mesmo
+orçamento de retentativa.
+
+**Consequências:**
+
+- Contrato: `scripts/python_queue_fixtures.py` grava `tests/fixtures/queue.json`
+  (131 casos sem broker e 10 passos do `RedisDedupStore` com o Redis depois
+  de cada um) e `scripts/python_queue_rabbitmq_fixtures.py` grava
+  `tests/fixtures/queue_rabbitmq.json` (15 publicações, 5 topologias, 9
+  consumos, dedup, dead-letter, retentativa e replay) contra o RabbitMQ
+  descartável. UUID, hora do `x-death` e `timestamp` recente viram
+  marcadores; duas gravações seguidas saem iguais (`cmp`).
+- Defeito do Python achado no porte: o orçamento de retentativa nunca
+  termina (D11). O Rust move a mensagem para `<canal>.dead`.
+- `app_id` difere (D11), então um consumidor que filtre por ele vê a origem.
+
