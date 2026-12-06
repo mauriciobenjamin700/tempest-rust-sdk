@@ -350,6 +350,14 @@ Rust e mostra o do Python.
 | `schema=` do `Publisher` / `publisher_for` | Conferido a cada `publish` (`TypeError`). | `Publisher<M>`: outro tipo não compila. |
 | `health_check(timeout=)` | Espera até `timeout`. | Sem timeout: lê o estado da conexão do `lapin`. `health_follows_the_connection`. |
 | `headers` que não é mapeamento em `message_key` | Ignorado. | Impossível: headers AMQP são tabela (`QueueMessage::headers` é `Map`). `the_message_key_ignores_headers_that_are_not_a_mapping_by_construction`. |
+| `cron_offset` com chave IANA | `ZoneInfo(chave)`: segue o horário de verão, se a imagem tiver `tzdata`. | Recusa com a mensagem do Python (`normalize_cron_offset`); só `±HH:MM` e `CronOffsetEnum` (D44). `cron_offsets_normalize_as_python_except_time_zone_keys`. |
+| cron com passo zero (`*/0`) | `ZeroDivisionError` no `pycron`, que o `SchedulerLoop` não pega: o loop morre e nenhuma tarefa agenda mais. | `CronValueError`: o agendador loga e pula a expressão; as outras seguem. `broken_expressions_are_refused_and_zero_steps_too`. |
+| `TimeoutError` guardado | `exc_context` com o `CancelledError` do scope do anyio. | `exc_context: null`; tipo, argumentos e módulo iguais. `a_rabbitmq_worker_stores_retries_and_dead_letters_as_taskiq` troca só esse trecho. |
+| nome de tarefa | `module:function` por padrão; registrar o mesmo nome de novo sobrescreve calado. | Obrigatório; vazio ou repetido é `TaskQueueError::Value`. `task_names_are_explicit_and_unique`. |
+| parâmetros da tarefa | O TaskIQ converte `args`/`kwargs` pela anotação da função. | O corpo recebe o JSON (`TaskCall`) e converte ele mesmo. |
+| `result_serializer="pickle"` | Opt-in. | Não portado: ler pickle executa código. |
+| `XAUTOCLAIM` do Redis Streams | Sob o lock `autoclaim:<grupo>:<stream>`. | Sem o lock: o comando já é atômico, e o lock nem fica no Redis (a dump do Python não o mostra). |
+| token do lease | `uuid1().hex`. | `uuid4` em hex: mesmo formato de 32 dígitos. `the_scheduler_lease_is_redis_pys_lock`. |
 | registro do `/logs` que não cabe no `LogEntrySchema` | Sem `logger`, ou `level` que não é texto: `ValidationError` no meio do handler, **500** para a página inteira. | Pulado, como linha malformada; `total` não o conta. `tests/logs_contract.rs::lines_python_answers_500_for_are_skipped`. |
 | timestamp sem fuso no `/logs` com `start`/`end` | Comparar `datetime` ingênuo com consciente levanta `TypeError`: **500**. | Lido como UTC, como o `_as_aware` já faz com o `start`/`end`. Mesmo teste. |
 | linha que não é UTF-8 num arquivo de log | `UnicodeDecodeError` ao ler o arquivo: **500**. | A linha é pulada; as outras do arquivo continuam. Mesmo teste. |
@@ -360,6 +368,8 @@ Rust e mostra o do Python.
 | `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
 | check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `page_size` abaixo de 1 no `list_comments` do `make_reviews_router` (e no `paginate` por baixo) | `0`: `ZeroDivisionError` no cálculo de `pages`, **500**. Negativo: o SQLite lê `LIMIT -1` como "sem limite" e devolve todas as linhas com `pages` negativo; o PostgreSQL recusa o `LIMIT` (500). Repro no relatório da D49. | Página vazia, `pages` `0` (o `page_size` volta como veio). `tests/reviews_contract.rs::page_sizes_below_one_answer_an_empty_page_where_python_breaks`. |
+| `make_reviews_router(tags=, docs_locale=)` | Documentam as rotas no OpenAPI. | Não portados: as rotas ainda não entram no OpenAPI, como as do `make_session_router`. |
 | `SubjectGraph.export` de `DateTime(timezone=True)` no SQLite | O SQLite devolve a data sem fuso e o `isoformat()` sai sem offset (`"2026-01-02T03:04:05.123456"`); no PostgreSQL sai com `+00:00`. | Sempre `+00:00`, como os dois no PostgreSQL. O contrato acrescenta o offset ao valor do Python; `tests/privacy_contract.rs::a_zoned_timestamp_keeps_its_offset_where_python_on_sqlite_drops_it`. |
 | `value_matches` na tabela raiz | `violations()` aceita; `export`/`count` ignoram (a raiz casa só pela chave primária), mas `erase` apaga toda linha raiz cujo valor coincide, com a cascata: `erase(1, values={"email": <e-mail do usuário 2>})` apaga o usuário 2 e devolve prova zerada (reproduzido contra a 0.385.0). | `violations()` relata `<tabela.coluna>: listed in value_matches but '<raiz>' is the root, matched by its primary key only`, e `erase` pula a raiz. `a_value_match_on_the_root_never_erases_another_subject`. |
 | `SubjectGraph(metadata, root=...)` | `root` por nome ou `Table`; raiz ausente é `KeyError('nope')`. | `root` por nome; `SubjectGraphError::UnknownTable("table 'nope' is not in the metadata")`; tabela repetida na lista é `Invalid`. `construction_and_lookup_errors_match_python`. |
@@ -1799,6 +1809,165 @@ mesmo para o painel e o alerta não mudarem na troca de backend.
   métricas de `genai`, `modelops` e `tasks`, que chegam com os módulos; os
   tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
   que o SDK não expõe; o modo multiprocesso.
+
+## D44 — Tarefas: TaskIQ byte a byte sobre o `lapin` e o `redis`, `pycron` portado (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.tasks` (0.385.0) entra nas
+features `tasks` (memória e RabbitMQ, sobre o `lapin` da D42) e
+`tasks-redis` (`tasks` + `cache`: Redis Streams, resultados no Redis e o
+lease). Nenhum crate novo.
+
+- **O contrato é o do TaskIQ, não o do apalis.** O plano antigo dizia
+  "TaskIQ ≈ apalis"; o apalis tem formato de job próprio, e um worker
+  Python não leria o que ele grava. O que dois serviços precisam combinar
+  é o que fica no broker: a mensagem (`json.dumps` do `TaskiqMessage`,
+  `ensure_ascii`, separadores padrão, labels como texto mais
+  `labels_types`), a topologia e os headers do `taskiq-aio-pika` 0.6.0
+  (exchange topic `taskiq`, fila quorum `taskiq` com dead-letter em
+  `taskiq.dead_letter`, `delivery_mode` 2, `priority` da label), a entrada
+  `XADD taskiq * data <corpo>` do `taskiq-redis` 1.2.3, o resultado
+  (`TaskiqResult` do `JSONSerializer`, chave `tempest:results:<id>`,
+  `EX 86400`) e o lease (`SET NX PX` e os scripts Lua de renovar e soltar
+  do `redis-py`). O receptor segue o `Receiver.callback` do TaskIQ 0.12.6:
+  mensagem ilegível ou de tarefa desconhecida fica sem ack, as labels
+  registradas entram sob as da mensagem, `timeout`, `ack_type`, o
+  `SimpleRetryMiddleware` (mesmo id, `_retries` somado, sem resultado
+  enquanto houver retentativa) e o dead-letter de `_is_terminal_failure`.
+- **Cron: porte do `pycron` 3.2.0, não `cron` nem `croner`.** Os dois
+  crates têm semântica de Quartz/Vixie diferente da do `pycron`: dia do
+  mês e dia da semana em OU só quando nenhum é `*`, `a-b/n` contando de
+  `a`, faixa de dia que dá a volta (`SAT-MON`), nomes, `*/n` pelo módulo
+  do Python e cinco campos separados por espaço único. O que o agendador
+  precisa é responder "dispara neste minuto?" igual ao Python (o teste
+  confere 391 casos), e `next_runs` é o mesmo laço minuto a minuto. Um crate
+  traria a semântica errada e um `upper bound` a mais.
+- **Offset fixo só.** `cron_offset` aceita `±HH:MM` e `CronOffsetEnum`;
+  chave IANA exigiria o `chrono-tz` (base de fusos embutida) para um uso
+  que o Python já condiciona ao `tzdata`. Fica para quando houver pedido
+  (D11).
+- **`TaskQueue` concreto com transporte em `enum`.** Três transportes
+  fixos (memória, `AmqpTransport`, `StreamTransport`), sem trait público de
+  broker; `ResultBackend`, `DeadLetterSink`, `SchedulerLock` e
+  `ProgressSink` são traits de objeto, porque é ali que o serviço pluga o
+  que é dele. O corpo da tarefa é `Fn(TaskCall) -> Future<Result<Value,
+  TaskError>>`: sem a conversão de parâmetros pela anotação do TaskIQ
+  (D11).
+- **`serde_json` com `float_roundtrip`.** O parser padrão do `serde_json`
+  erra o último dígito de alguns `float` (`0.9805068226120859` lia como
+  `0.980506822612086`); o `json.loads` arredonda certo. Como `args` e
+  `kwargs` cruzam a fronteira, a feature vale para o crate inteiro.
+- **Fora (ficam para quando houver demanda):** `JobStore` e os estágios
+  (`jobs.py`/`stages.py`, sobre SeaORM), o modelo e o admin de dead-letter
+  (`dead_letter.py`), `TaskDef`/`task_method` (`oop.py`), `TaskMetrics`
+  (Prometheus, agora possível com a D43), os hooks
+  `on_startup`/`on_shutdown`/`use`, `lifespan`, as fachadas
+  `AsyncTaskBrokerManager`/`AsyncTaskScheduler` (`manager.py`,
+  `scheduler.py`), as chaves de progresso no Redis, o serializador `pickle`,
+  a fila de atraso do RabbitMQ (`delay` sem fila configurada é
+  `TaskQueueError::Send`, como no Python) e o módulo
+  `python -m ...heartbeat` (o healthcheck chama `is_heartbeat_fresh`).
+
+**Por quê:** a API enfileira em Rust e o worker roda em Python, ou o
+contrário, durante a migração; os dois precisam ler o broker um do outro,
+e só uma réplica, de qualquer dos dois, pode agendar.
+
+**Consequências:**
+
+- Contrato: `scripts/python_tasks_fixtures.py` grava
+  `tests/fixtures/tasks.json` (labels, mensagens, decodificação, cron,
+  `SchedulerLoop`, resultados, retentativa, progresso, heartbeat) e
+  `scripts/python_tasks_broker_fixtures.py` grava
+  `tests/fixtures/tasks_broker.json` contra o RabbitMQ e o Redis
+  descartáveis (bancos 12, 13 e 14). Ids de tarefa vêm de um contador,
+  `message_id`, `execution_time`, o scope do anyio e o token do lease
+  viram marcadores; duas gravações seguidas saem iguais (`cmp`).
+- Defeitos do Python achados no porte: `*/0` derruba o agendador inteiro
+  (D11) e mensagem de tarefa desconhecida nunca recebe ack, voltando à fila
+  a cada reconexão (o Rust faz igual, por compatibilidade).
+
+## D49 — `text` e `reviews` portados; `asyncapi` removido (2026-12-06)
+
+**Decisão:** da 0.8 entram adiantados `text` (sem feature) e `reviews`
+(feature `db`, router com `api`), portados da 0.385.0. `asyncapi` sai do
+roadmap, pelo mesmo motivo do `openapi`.
+
+- **`asyncapi` não gera documento.** O módulo Python
+  (`asyncapi/{loader,parse,ir,emit_stream,generate}.py`) lê um documento
+  AsyncAPI 3 e **escreve código Python**: um cliente `websockets` tipado
+  (`stream.py`), os payloads Pydantic (`schemas.py`, pelo
+  `openapi.emit_schemas`) e o barrel, para o `tempest asyncapi-client`. A
+  metade dos schemas é o parser do `openapi` (`_Parser`, 2.082 linhas) e a
+  nomeação de classe Python. Não há no SDK Python nada que gere o documento
+  a partir da fila, do SSE ou do WebSocket (`grep -rn asyncapi` na 0.385.0:
+  só o módulo, a CLI, a menção ao AsyncAPI do FastStream em
+  `queue/broker.py` e o cliente gerado do `zap_ws`). Quem gera documento é o
+  `tempest-express-sdk` (`src/asyncapi/registry.ts`, `mount.ts`). Gerar
+  código Python a partir do Rust não tem par no escopo do crate (D9, o
+  mesmo motivo do `openapi`), e um gerador de documento a partir do
+  `queue` não teria referência Python para o contrato. Se um gerador de
+  documento AsyncAPI for desejado, é uma decisão nova, com o
+  `tempest-express-sdk` como referência, e o ponto de extensão natural é o
+  `QueueSpec` do `queue` (D42) mais o router de SSE/WebSocket que ainda não
+  está na `main`.
+- **`text`: tabela Unicode do Python, não a do Rust.** O Python fixado traz
+  o Unicode 15.1; o `std` do Rust 1.96, um mais novo. O
+  `scripts/python_text_fixtures.py` grava em
+  `src/text/unicode_tables.json` (lido uma vez, por `LazyLock`) os pontos
+  atribuídos, os `str.isalnum` (o `[^\W_]` do tokenizador) e as 297
+  exceções em que `casefold` difere de `lower`. Ponto que o Python não
+  conhece passa sem mudança. A decomposição NFKD e a classe combinatória
+  vêm do `unicode-normalization` (já na árvore desde a D40), que deixou de
+  ser opcional: o `text` é base no Python. Pela política de estabilidade do
+  Unicode, decomposição e classe de um ponto já atribuído não mudam; o
+  contrato prova isso nos 1.112.064 pontos de código (SHA-256 de
+  `strip_accents` e `normalize_text` de cada um).
+- **`text`: posições em caracteres.** `Token::start`/`end`, comprimentos e
+  distância contam *code points*, como o Python; `Token::original` evita o
+  recorte. `levenshtein(left, right, limit: Option<usize>)` leva o único
+  *kwarg* como `Option`, sem struct; `FuzzyIndex::search` leva
+  `SearchOptions { limit, cutoff }` (D3) e devolve `CutoffError` com a
+  mensagem do `ValueError`. `trigrams` devolve `BTreeSet` (o `frozenset`
+  em ordem).
+- **`reviews`: tabelas pelo `#[model]`, como a D39.** `#[model(comment)]` e
+  `#[model(rating)]` injetam as colunas, tipos e índices do Python e
+  implementam `BaseCommentModel` / `BaseRatingModel`; o serviço lê e grava
+  as colunas pelo nome. `make_comment_model` / `make_rating_model` não têm
+  par (criam classe em runtime): a FK para o usuário é `Relation` do
+  serviço, e `rating_unique_index` monta o `uq_rating_target_user`.
+  `ReviewService<'c, Cm, Rm, C>` embute os dois `BaseRepository` (D13).
+- **`reviews`: o router valida como o FastAPI.** O `current_user_id`
+  (`ReviewsCurrentUserId`, como o do tus) roda antes de qualquer validação:
+  anônimo leva `401` mesmo com caminho e corpo inválidos. Depois os erros de
+  caminho (`target_id` UUID), query (`page`, `page_size`) e corpo voltam
+  juntos num `422`, nessa ordem. O `service_factory` é
+  `Fn() -> ReviewService<'static, ...>` sobre o pool (o `session_factory`
+  do Python some: o `DatabaseConnection` já é o pool).
+- **Ajuste no que já existia.** `json_invalid` de um literal mal escrito
+  (`not json`, `trux`) reportava a posição do caractere que quebrou
+  o literal (`1`); agora reporta onde o valor começa (`0`), como o `json`
+  do Python (`api::extract::literal_start`). O texto de `ctx.error`
+  continua o do `serde_json` (D11).
+
+**Por quê:** o `text` e o `reviews` são lógica de domínio sem dependência
+nova que pesa, e o contrato prova os dois contra o Python. O `asyncapi`
+seria um gerador de código Python dentro de um crate Rust.
+
+**Consequências:**
+
+- Contrato: `scripts/python_text_fixtures.py` grava
+  `tests/fixtures/text.json` (o hash dos 1.112.064 pontos, 18 textos, 315
+  pares de distância com 6 limites cada, 132 `max_edits`, 20 buscas e 6
+  consultas exatas sobre 17 entradas no `FuzzyIndex`;
+  `tests/text_contract.rs`) e a tabela
+  `src/text/unicode_tables.json`; `scripts/python_reviews_fixtures.py`
+  grava `tests/fixtures/reviews.json` (40 requisições ao router num app
+  FastAPI sobre SQLite, com status e corpo; 5 chamadas ao serviço; colunas
+  e constraints; `tests/reviews_contract.rs`). Ids gerados e instantes
+  viram marcadores (`<id:N>`, `<ts:FORMA>`) dos dois lados.
+- `asyncapi` vai para `removido` no `MAPPING` do `parity_table.py`.
+- Bug do Python registrado no relatório: `page_size=0` no
+  `list_comments` responde `500` (`ZeroDivisionError`), e negativo devolve
+  todas as linhas no SQLite.
 
 ## D46 — Privacidade: esquema como `TableMetadata`, consultas sobre `sea_query`, storage por trait de objeto (2026-12-06)
 

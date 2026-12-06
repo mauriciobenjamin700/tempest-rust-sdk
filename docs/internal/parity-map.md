@@ -48,7 +48,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
 | 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
-| 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
+| 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | lapin, redis (já no crate; sem crate de cron, D44) | TaskQueue compatível com o TaskIQ byte a byte (memória, RabbitMQ sobre o `lapin`, Redis Streams), cron (porte do `pycron`, D44), agendador com lease do `redis-py`, retentativa, dead-letter, cancelamento, progresso e heartbeat entregues (D44); `JobStore`, estágios, `TaskDef`, `TaskMetrics`, hooks de ciclo de vida e as fachadas legadas fora (D44) |
 | 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin (sem TLS, D42), futures-core | RabbitMQ entregue: publish, topologia, retry com atraso, dead-letter, dedup (memória e Redis), trace e replay, contrato contra RabbitMQ descartável (D42); transportes Redis, Kafka e NATS e `QueueMetrics` fora (D42) |
 | 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
@@ -63,10 +63,9 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
 | 0.8 | `share` | 2066 | 19 | image | image | — |
 | 0.8 | `rooms` | 2061 | 43 | websocket | — | — |
-| 0.8 | `asyncapi` | 1346 | 11 | (base) | — | — |
-| 0.8 | `reviews` | 774 | 11 | (base) | — | — |
+| 0.8 | `reviews` | 774 | 11 | db / api | — | adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo) |
 | 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
-| 0.8 | `text` | 466 | 10 | (base) | — | — |
+| 0.8 | `text` | 466 | 10 | (base) | unicode-normalization | adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex` |
 | 0.9 | `integrations` | 57075 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
 | 0.10 | `genai` | 32032 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |
 | 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | — |
@@ -81,6 +80,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | removido | `ssr` | 2356 | 23 | — | — | idem `ui` (D9) |
 | removido | `webpush` | 1866 | 11 | — | — | `web-push` sem release há mais de 12 meses (D9) |
 | removido | `faces` | 1382 | 24 | — | — | `ort` sem versão estável (D9) |
+| removido | `asyncapi` | 1346 | 11 | — | — | codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49) |
 | removido | `vision` | 773 | 14 | — | — | `ort` sem versão estável (D9) |
 
 ## Peso por fase
@@ -92,10 +92,10 @@ o núcleo, e o resto chega na fase citada na nota.
 - 0.5: 2 módulos, 22708 linhas
 - 0.6: 1 módulos, 19286 linhas
 - 0.7: 4 módulos, 4682 linhas
-- 0.8: 9 módulos, 16714 linhas
+- 0.8: 8 módulos, 15368 linhas
 - 0.9: 1 módulos, 57075 linhas
 - 0.10: 4 módulos, 60106 linhas
-- removido: 10 módulos, 37594 linhas
+- removido: 11 módulos, 38940 linhas
 
 A fase `removido` não está no roadmap: os motivos estão em
 [`decisions.md`](./decisions.md) (D9).
