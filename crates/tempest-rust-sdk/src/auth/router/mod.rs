@@ -413,6 +413,10 @@ fn mount_flow_routes<U: AuthUserModel>(
     prefix: &str,
     settings: &AuthSettings,
 ) -> Router {
+    #[cfg_attr(
+        not(any(feature = "mfa", feature = "http", feature = "webauthn")),
+        expect(unused_mut, reason = "no optional flow is compiled in to mount")
+    )]
     let mut router: Router = router;
     #[cfg(feature = "mfa")]
     if settings.auth_mfa_enabled {
