@@ -485,9 +485,44 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   com MFA incluído (status, corpo,
   `Set-Cookie`, `Retry-After`, códigos TOTP com relógio fixado e linhas das
   quatro tabelas). Página nova "Segundo fator (MFA)".
+- Login social OAuth2/OIDC (features `auth` + `api` + `db` + `settings` +
+  `http`, D37): em `api::oauth`, o trait `OAuthClient` (e
+  `OAuthAudienceVerifier`), `OAuthUser`, `OAuthTokens`,
+  `OAuthClientOptions`, `OAuthClientConfigError`, `OAuthError` (`502
+  OAUTH_ERROR`), `OAuthProviderUnavailableException`,
+  `generate_oauth_state`, `OAUTH_STATE_BYTES` e os clientes
+  `GoogleOAuthClient`, `GitHubOAuthClient` (com `GoogleEndpoints`,
+  `GitHubEndpoints` e as constantes `GOOGLE_*_URL`/`GITHUB_*_URL`) e
+  `OidcProvider` (`OidcProviderOptions`, `tokeninfo_url` ou introspecção RFC
+  7662); `db::user_oauth_account_model` com `unique_indexes()`; no
+  `UserAuthService`, `login_with_oauth`, `authenticate_oauth`,
+  `list_oauth_accounts` e `unlink_oauth_account`, com `OAuthLoginOptions` e
+  `UserAuthServiceOptions::oauth_accounts`; com `AUTH_OAUTH_ENABLED` e
+  `AuthRouterOptions::oauth_clients`, o `make_auth_router` monta
+  `/auth/oauth/{provider}/login`, `/callback` e `/token`,
+  `/auth/oauth/accounts` e `/accounts/unlink`, com o desafio do MFA quando a
+  conta tem; as exceções `OAuthProviderNotConfiguredException`,
+  `OAuthProviderDeniedException`, `OAuthStateMismatchException`,
+  `OAuthCodeMissingException`, `OAuthEmailMissingException`,
+  `OAuthEmailTakenException`, `OAuthEmailUnverifiedException`,
+  `OAuthRegistrationDisabledException`, `OAuthAccountInactiveException`,
+  `OAuthAccountNotLinkedException`, `OAuthTokenRejectedException`,
+  `OAuthTokenAudienceMismatchException` e
+  `OAuthAudienceUnverifiableException`; os schemas `OAuthAccountSchema`,
+  `OAuthUnlinkSchema` e `OAuthTokenLoginSchema`; `auth::locale::default_display_name`.
+  Contrato contra um app FastAPI real com o provedor num servidor HTTP falso
+  em processo dos dois lados: 2 cenários, 66 passos, 58 pedidos ao provedor
+  e 22 linhas. Página nova "Login social (OAuth/OIDC)".
 
 ### Diferente do Python
 
+- Login social: a tabela de identidades é a fixa `user_oauth_account_model`,
+  ligada por `oauth_accounts: true` (no Python, `oauth_account_model=`);
+  falta de configuração é `panic!` no `make_auth_router` e `Err` no
+  `OidcProvider::new` (no Python, `RuntimeError` e `ValueError`); claim de
+  texto que não é string vira o `str()` do Python (no Python segue cru e o
+  e-mail numérico dá `500`); o `token_verifier` offline (JWKS/RSA) do
+  `OIDCProvider` não foi portado.
 - Senha e e-mail: o MFA de `/password-change` e `/email-recovery/request`
   entra pelo trait `SecondFactor` (no Python, `is_mfa_enrolled`,
   `recovery_code_model` e `mfa_throttle`); sem ele, nenhuma conta tem MFA, e

@@ -31,7 +31,9 @@ mod honeypot;
 mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
-mod locale;
+pub(crate) mod locale;
+#[cfg(feature = "http")]
+pub mod oauth;
 #[cfg(feature = "otel")]
 mod otel;
 mod rate_limit;

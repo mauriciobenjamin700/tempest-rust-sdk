@@ -1,12 +1,14 @@
 //! The account tables of the bundled auth flow: the port of
 //! `tempest_fastapi_sdk.db.user_model`, `user_token_model`,
-//! `user_refresh_token_model` and `user_recovery_code_model`.
+//! `user_refresh_token_model`, `user_recovery_code_model` and
+//! `user_oauth_account_model`.
 //!
 //! The user table belongs to the service: declare it with
 //! `#[model(name = "UserModel", user)]` and add your own columns. The token
 //! tables are the shapes `make_user_token_model` and friends build in
 //! Python, shipped as entities with the default table names.
 
+pub mod user_oauth_account_model;
 pub mod user_recovery_code_model;
 pub mod user_refresh_token_model;
 pub mod user_token_model;

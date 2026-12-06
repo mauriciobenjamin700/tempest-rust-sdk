@@ -146,6 +146,7 @@ from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
 from python_auth_account_fixtures import record_auth_account
 from python_auth_flows_fixtures import record_auth_flows
+from python_auth_oauth_fixtures import record_auth_oauth
 from python_auth_mfa_fixtures import record_auth_mfa
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
@@ -472,6 +473,7 @@ def main() -> None:
         ("auth_flows.json", record_auth_flows),
         ("auth_account.json", record_auth_account),
         ("auth_mfa.json", record_auth_mfa),
+        ("auth_oauth.json", record_auth_oauth),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),
