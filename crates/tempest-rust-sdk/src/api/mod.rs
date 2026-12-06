@@ -64,6 +64,8 @@ pub use graceful::{
     GracefulShutdownMiddleware, GracefulShutdownOptions, GracefulShutdownService,
     SHUTTING_DOWN_BODY,
 };
+#[cfg(feature = "storage")]
+pub(crate) use handlers::DeliberateStatus;
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,
     ServerError, ServerErrorCallback, client_error_code, register_exception_handlers,

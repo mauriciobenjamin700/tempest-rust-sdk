@@ -42,7 +42,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
 | 0.2 | `auth` | 14293 | 96 | auth / mfa | jsonwebtoken, argon2/bcrypt, totp-rs | JWT, hash, signup/activation/reset, MFA |
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
-| 0.3 | `storage` | 7271 | 35 | upload / minio / storage-encryption | object_store ou aws-sdk-s3, aes-gcm | local + S3/MinIO + tus; escolher entre object_store e aws-sdk-s3 medindo |
+| 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: object_store ou aws-sdk-s3 | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO (presign SigV4) e tus pendentes |
 | 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |
 | 0.3 | `sse` | 1299 | 12 | (base) | axum::response::sse | — |
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |

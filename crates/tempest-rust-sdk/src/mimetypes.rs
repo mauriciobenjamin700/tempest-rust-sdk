@@ -164,7 +164,7 @@ pub(crate) const TYPES_MAP: &[(&str, &str)] = &[
 ];
 
 /// `mimetypes.suffix_map`: a suffix that stands for two.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 const SUFFIX_MAP: [(&str, &str); 6] = [
     (".svgz", ".svg.gz"),
     (".tgz", ".tar.gz"),
@@ -175,7 +175,7 @@ const SUFFIX_MAP: [(&str, &str); 6] = [
 ];
 
 /// `mimetypes.encodings_map`, matched with case.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 const ENCODINGS_MAP: [(&str, &str); 5] = [
     (".gz", "gzip"),
     (".Z", "compress"),
@@ -187,7 +187,7 @@ const ENCODINGS_MAP: [(&str, &str); 5] = [
 /// `mimetypes.guess_type(url, strict=True)` on the built-in table: the
 /// content type and the compression of a file name, or of the path of a
 /// URL with a scheme of two or more characters.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 pub(crate) fn guess_type(url: &str) -> (Option<String>, Option<&'static str>) {
     let cleaned: String = url
         .trim_start_matches(|character: char| character <= ' ')
@@ -217,7 +217,7 @@ pub(crate) fn guess_type(url: &str) -> (Option<String>, Option<&'static str>) {
 
 /// The type of a `data:` URL: the part before `;` or `,`, or `text/plain`
 /// when it holds `=` or no `/`; nothing without a comma.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 fn guess_data_type(path: &str) -> Option<String> {
     let comma: usize = path.find(',')?;
     let declared: &str = path[..comma].split(';').next().unwrap_or_default();
@@ -228,7 +228,7 @@ fn guess_data_type(path: &str) -> Option<String> {
 }
 
 /// `MimeTypes._guess_file_type` with `posixpath.splitext`.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 fn guess_file_type(path: &str) -> (Option<String>, Option<&'static str>) {
     let (mut base, mut ext): (String, String) = split_extension(path);
     while let Some((_, expanded)) = SUFFIX_MAP
@@ -254,7 +254,7 @@ fn guess_file_type(path: &str) -> (Option<String>, Option<&'static str>) {
 
 /// `posixpath.splitext`: leading dots of the last component are not an
 /// extension.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 fn split_extension(path: &str) -> (String, String) {
     let start: usize = path.rfind('/').map_or(0, |index| index + 1);
     let name: &str = &path[start..];

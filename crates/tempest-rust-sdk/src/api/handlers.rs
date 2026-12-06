@@ -376,6 +376,20 @@ fn unhandled(facts: &RequestFacts, panic: &(dyn Any + Send)) -> Response {
     )
 }
 
+/// Marks a response whose empty error status is the answer itself (a
+/// `416` with its `Content-Range`), so the bare-status envelope leaves it
+/// alone: Starlette only wraps a raised `HTTPException`, never a returned
+/// `Response`.
+#[derive(Debug, Clone, Copy)]
+#[cfg_attr(
+    not(feature = "storage"),
+    expect(
+        dead_code,
+        reason = "only the storage downloads answer a deliberate empty error"
+    )
+)]
+pub(crate) struct DeliberateStatus;
+
 fn handle_response(facts: &RequestFacts, response: Response) -> Response {
     if let Some(error) = response.extensions().get::<AppError>().cloned() {
         return app_error(facts, response, &error);
@@ -389,6 +403,7 @@ fn handle_response(facts: &RequestFacts, response: Response) -> Response {
     }
     let status: StatusCode = response.status();
     let bare: bool = status.as_u16() >= 400
+        && response.extensions().get::<DeliberateStatus>().is_none()
         && !response.headers().contains_key(CONTENT_TYPE)
         && response.body().size_hint().exact() == Some(0);
     if bare {

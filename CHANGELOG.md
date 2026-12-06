@@ -422,6 +422,25 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
   `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
   fixados. Página nova "Sessões no servidor".
+- `storage` (feature `storage`; `storage-encryption` é alias, D34):
+  `LocalObjectStorageClient` (`put_object`, `write_stream`, `stat_object`,
+  `stream_object`, `list_objects`, `list_buckets`, `remove_object(s)`,
+  `download_response`, `presigned_get_url`, `presigned_put_url`,
+  `presigned_post_policy`, `verify_link`, `encrypt_existing`, `reencrypt`,
+  `from_kwargs`, `with_clock`), a criptografia em repouso
+  (`LocalObjectCipher`, `EncryptedHeader`, `BlockEncryptor`,
+  `EncryptedObjectReader`, `block_layout`, `check_encryption_keys`) e
+  `make_local_storage_router` (download com `ETag`, `Range`, `304`/`206`/`416`,
+  `If-Range`; upload por `PUT` e por formulário com política). Também
+  `object_download_response` + `DownloadableStore`, as funções de cache HTTP
+  (`resolve_byte_range`, `is_not_modified`, `if_range_allows`,
+  `parse_http_date`...) e `StorageIntegrityException`,
+  `FileTooLargeException`, `FileTooSmallException`. Página nova
+  "Armazenamento local". Arquivo cifrado, `meta.json` e URL assinada iguais
+  aos do Python byte a byte: contrato com 9 arquivos cifrados, 11 faixas, 17
+  arquivos danificados, 10 layouts, 7 anéis inválidos, as chamadas do
+  cliente e 81 requisições HTTP gravadas de um app FastAPI. Dependências
+  novas: `aes-gcm`, `md-5` e a feature `multipart` do axum (`multer`).
 
 ### Diferente do Python
 
@@ -450,6 +469,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `SessionAuth` tem construtores separados em vez do "exatamente um de
   `user_model=` e `authenticator=`"; o usuário vem por `SessionUserLoader`; o
   store precisa de `touch`; `SessionAuthFactory` não foi portado.
+- Storage local: `put_object` recebe bytes (stream vai por `write_stream`);
+  `offset`/`min_bytes` são `u64`; `expires` com mais de 4300 dígitos responde
+  `403` (no Python, 500); o tipo pela extensão não lê o `/etc/mime.types` da
+  máquina; `204`/`304`/`416` levam `content-length: 0`; o arquivo do `POST`
+  fica em memória até `max_bytes + 1`. S3/MinIO e tus ainda não.
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro
