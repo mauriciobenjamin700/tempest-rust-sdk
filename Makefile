@@ -29,6 +29,7 @@ features:
 	cargo check -p tempest-rust-sdk --features otel
 	cargo check -p tempest-rust-sdk --features cache
 	cargo check -p tempest-rust-sdk --features api,cache
+	cargo check -p tempest-rust-sdk --features sessions
 
 test:
 	scripts/with_redis.sh cargo test --workspace --all-features

@@ -52,6 +52,9 @@ report, attachments) behind the `email` feature with `EmailSettings` in
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,
+server-side sessions (`SessionAuth`, `SessionMiddleware`, the session
+router, memory and Redis stores whose keys and values a Python service reads)
+behind the `sessions` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

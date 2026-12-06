@@ -354,6 +354,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   throttle, 6 do ban, 15 da idempotência e 10 de falha aberta.
 - `make test` e `make fixtures` sobem um Redis descartável
   (`scripts/with_redis.sh`) e exportam `TEMPEST_TEST_REDIS_URL` (D27).
+- `sessions` (feature `sessions`, D33): `MemorySessionStore` e
+  `RedisSessionStore` (chave `tempest:sess:<hash>`, JSON e TTL iguais aos do
+  Python: um Redis serve as duas linguagens), `SessionAuth` (login, `resolve`
+  com renovação deslizante e `touch` atômico, rotação do id no login,
+  `revoke`, `revoke_all`, `list_sessions`, `revoke_by_public_id`),
+  `StaticCredentialAuthenticator` e `STATIC_CREDENTIAL_NAMESPACE`,
+  `SessionMiddleware`, os extractors `CurrentSession` e `SessionUser<U>`,
+  `redirect_to` / `redirect_to_login` e `make_session_router` (login,
+  logout, `me`, lista, revogação). O usuário entra pelo trait
+  `SessionUserLoader`. Teste de contrato contra um app FastAPI real: 50
+  passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
+  `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
+  fixados. Página nova "Sessões no servidor".
 
 ### Diferente do Python
 
@@ -365,6 +378,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   das do `redis-py` (~5 s).
 - O `Debug` do manager e do `RedisClient` não mostra a URL; o `repr` do
   `client_proxy` do Python mostra a senha.
+- `RedisSessionStore`: o TTL do índice do usuário só cresce. No Python, sem
+  `SESSION_SLIDING`, renovar uma sessão antiga encolhe o índice para os
+  segundos que ela tem, e o `revoke_all` deixa de ver sessões vivas.
+- `SessionLoginSchema`: das regras do `email-validator`, só as quatro
+  primeiras; o resto passa e o login responde `401`.
+- `SessionAuth` tem construtores separados em vez do "exatamente um de
+  `user_model=` e `authenticator=`"; o usuário vem por `SessionUserLoader`; o
+  store precisa de `touch`; `SessionAuthFactory` não foi portado.
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).

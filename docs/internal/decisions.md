@@ -269,6 +269,9 @@ Rust e mostra o do Python.
 | `rediss://` | Suportado. | Recusado no `connect` (D28). |
 | `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
 | `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
+| TTL do índice do usuário no `RedisSessionStore` | Todo `set`/`touch` dá `EXPIRE` com o TTL da sessão escrita, mesmo menor que o atual. Sem `SESSION_SLIDING`, renovar uma sessão antiga perto do fim deixa `tempest:user:<id>` com segundos (fixture: `1` com outra sessão a `2600` s); quando o índice some, `revoke_all` e `list_sessions` não veem mais a sessão viva: o logout global deixa sessão aberta. | `EXPIRE NX` + `EXPIRE GT` (Redis 7): o TTL do índice só cresce. Chave, valor e TTL das sessões iguais. `tests/sessions_contract.rs` compara o resto do dump e fixa a troca (`python_shrinks_the_user_index_below_a_live_session`). |
+| `EmailStr` do `SessionLoginSchema` | `email-validator` inteiro; o valor aceito sai com o domínio em minúsculas. | Só as quatro primeiras regras (sem `@`, nada antes, nada depois, domínio sem ponto), com o mesmo item de erro; o resto passa e o login responde `401`. O valor sai só sem espaços. Contrato `login_emails_match_the_ported_rules`. |
+| store de sessão sem `touch` | `resolve` cai no `set`, com `DeprecationWarning`, e pode recriar sessão revogada. | `touch` é método obrigatório do trait `SessionStore`: não compila. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -854,3 +857,40 @@ em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
   o consumidor usar o `ConnectionManager` de `client()` na versão certa.
 - `DEFAULT_CONNECTION_RETRIES = 2` (D11).
 
+## D33 — Sessões: usuário por trait, extractor com extensão opcional (2026-12-05)
+
+**Decisão:** a feature `sessions` (liga `api`, `auth`, `cache`, `settings`)
+porta o `tempest_fastapi_sdk.sessions` inteiro. `SessionStore` é trait de
+objeto (`BoxFuture`, erro `BoxError`); `MemorySessionStore` e
+`RedisSessionStore` recebem o relógio (`UtcClock`) e o `SessionAuth` recebe
+relógio e gerador de id (`SessionIdGenerator`), para o contrato fixar os dois.
+O `user_model=` vira o trait `SessionUserLoader` (`find_by_email`,
+`record_login`), e o "exatamente um de `user_model=`/`authenticator=`" vira
+construtores separados (`with_users`, `with_authenticator`,
+`from_credentials`). `make_session_dependency` vira o extractor
+`CurrentSession` / `Option<CurrentSession>`, que lê o `RequestSession` do
+`SessionMiddleware` e, opcionalmente, um `SessionDependency` (`session_auth`,
+`on_missing`) na rota; sem a extensão, é o `make_session_dependency()` do
+Python. `make_session_user_dependency` vira `SessionUser<U>` com
+`SessionUserAuth<U>` (loader `Fn(Uuid)`, `U: AuthUser`). `MissingSessionHandler`
+devolve a `Response`, não uma exceção.
+
+**Por quê:**
+
+- O crate não tem `BaseUserModel` (D20) e a fundação do fluxo de auth está em
+  porte: um trait de duas funções é o ponto de extensão que um repository
+  SeaORM implementa depois sem mudar o `SessionAuth`.
+- O redirect do Python é `HTTPException` 3xx, que o handler do SDK devolve
+  intocado (`{"detail": "See Other"}`); no axum a rejeição já é a resposta.
+- `SessionAuthFactory` (o `session_auth` como função da requisição) existe
+  para declarar a dependência antes de o serviço existir; no axum a extensão
+  entra quando o app é montado, então não foi portado. `on_missing` com
+  `required=False` (`ValueError` no Python) não tem como acontecer: o
+  `Option` não o chama.
+- O bcrypt do login roda em `spawn_blocking`; o resultado é o mesmo.
+
+**Consequências:** o router exige o `SessionMiddleware` no app, como o
+Python. `tags`/`docs_locale` do router esperam o OpenAPI das rotas. O
+contrato (`tests/sessions_contract.rs`) roda 50 passos (46 requisições e 4
+chamadas de serviço) por cenário (Redis com e sem `SESSION_SLIDING`, memória) e compara
+status, `Set-Cookie`, cabeçalhos, corpo e o dump do Redis (bancos 9 e 10).

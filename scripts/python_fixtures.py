@@ -83,6 +83,10 @@ Writes these files:
   ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
   (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
   run through ``make fixtures``.
+- ``crates/tempest-rust-sdk/tests/fixtures/sessions.json``: the session
+  router, middleware and dependencies driven step by step on a scripted
+  clock, with the Redis dump after every step
+  (``scripts/python_sessions_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``.
 """
 
 import json
@@ -145,6 +149,7 @@ from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
+from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
@@ -435,6 +440,7 @@ def main() -> None:
     tests_dir.mkdir(parents=True, exist_ok=True)
     recorders: list[tuple[str, Callable[[], Any]]] = [
         ("cache.json", record_cache),
+        ("sessions.json", record_sessions),
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),
