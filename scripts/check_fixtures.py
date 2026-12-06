@@ -27,6 +27,7 @@ GENERATED: tuple[pathlib.Path, ...] = (
     CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html",
     CRATE / "src" / "exceptions" / "builtin_translations.json",
     CRATE / "src" / "auth" / "webauthn" / "public_suffix_list.dat",
+    CRATE / "src" / "text" / "unicode_tables.json",
 )
 """Every file or directory ``python_fixtures.py`` writes."""
 

@@ -138,8 +138,14 @@ model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
 ## 0.8.0 — Módulos de domínio
 
-`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts`,
-`spreadsheet` e `asyncapi`.
+`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts` e
+`spreadsheet`.
+
+**Adiantado em 06/12/2026 (D49):** `text` (normalização com a tabela
+Unicode do Python, Levenshtein OSA, `FuzzyIndex`) e `reviews` (tabelas por
+`#[model]`, `ReviewService`, `make_reviews_router`). `asyncapi` saiu do
+roadmap: o módulo Python gera código de cliente WebSocket Python, como o
+`openapi` (D9, D49).
 
 ## 0.9.0 — Integrações
 

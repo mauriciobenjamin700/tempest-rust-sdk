@@ -46,7 +46,7 @@ quick-xml = { version = "0.42.0", default-features = false, optional = true }
 p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "std"], optional = true }
 ed25519-dalek = { version = "3.0.0", default-features = false, optional = true }
 rsa = { version = "0.10.0", default-features = false, features = ["std", "pkcs1v15"], optional = true }
-unicode-normalization = { version = "0.1.26", default-features = false, optional = true }
+unicode-normalization = { version = "0.1.26", default-features = false }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 lapin = { version = "4.12.3", default-features = false, features = ["tokio"], optional = true }
 futures-core = { version = "0.3.31", default-features = false, optional = true }
@@ -67,7 +67,7 @@ otel = ["api", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-
 cache = ["dep:redis"]
 http = ["dep:reqwest", "dep:hmac", "dep:sha1", "tokio/net", "tokio/sync"]
 sessions = ["api", "auth", "cache", "settings", "dep:sha1", "tokio/rt"]
-storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "dep:unicode-normalization", "tokio/fs", "tokio/sync", "tokio/io-util", "axum/multipart"]
+storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "tokio/fs", "tokio/sync", "tokio/io-util", "axum/multipart"]
 storage-encryption = ["storage"]
 webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 prometheus = ["api"]

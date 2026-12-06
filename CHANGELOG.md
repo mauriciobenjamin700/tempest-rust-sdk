@@ -655,8 +655,35 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
 
+- Texto e avaliações (D49). `text` (sem feature): `normalize_text`,
+  `strip_accents`, `tokenize` com `Token`, `levenshtein` (distância OSA com
+  `limit`), `similarity`, `trigrams`, `max_edits`, `FuzzyIndex` com
+  `FuzzyMatch`, `SearchOptions` e `CutoffError`, e `unidata_version`; a
+  tabela Unicode é a do Python fixado (15.1), gravada pelo `make fixtures`
+  em `src/text/unicode_tables.json`. `reviews` (feature `db`):
+  `#[model(..., comment)]` e `#[model(..., rating)]` com os traits
+  `BaseCommentModel` / `BaseRatingModel`, `rating_unique_index` e
+  `RATING_UNIQUE_CONSTRAINT`, os cinco schemas, `ReviewService`
+  (`add_comment`, `list_comments`, `rate`, `get_user_rating`, `aggregate`)
+  com `AddCommentOptions` e `ListCommentsOptions`; com `api`,
+  `make_reviews_router` com `ReviewsRouterOptions`, `ReviewServiceFactory`
+  e `ReviewsCurrentUserId`. `unicode-normalization` deixou de ser opcional.
+  Contrato contra o Python: `strip_accents` e `normalize_text` nos
+  1.112.064 pontos de código, 315 pares de distância, `max_edits` e o
+  `FuzzyIndex` (`tests/text_contract.rs`); 40 requisições ao router num app
+  FastAPI sobre SQLite, status e corpo byte a byte, e as chamadas ao
+  serviço (`tests/reviews_contract.rs`). Páginas novas "Texto: normalização
+  e busca tolerante a erro" e "Avaliações: comentários e estrelas".
+  `asyncapi` saiu do roadmap: o módulo Python gera código de cliente
+  Python, não documento (D49).
+
 ### Diferente do Python
 
+- Avaliações (D49): `page_size` abaixo de 1 no `list_comments` devolve
+  página vazia com `pages` `0` (no Python, `0` dá `500` por
+  `ZeroDivisionError` e negativo devolve tudo no SQLite); sem
+  `make_comment_model` / `make_rating_model` (a entidade é um tipo e a FK é
+  `Relation`); sem `tags` e `docs_locale` no `make_reviews_router`.
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
   algoritmo é recusada no registro (o `fido2` a grava e falha no login);
@@ -876,6 +903,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- `ValidJson` e os routers: o `loc` de `json_invalid` num literal mal
+  escrito (`not json`, `trux`) é onde o valor começa (`0`), como no Python;
+  antes era o caractere que quebrou o literal (`1`).
 - `email_contract`: o cenário `bulk` também ordena transcrições e mensagens nos
   dois lados; as conexões concorrentes do envio em lote chegavam em ordem
   variável e o teste falhava de vez em quando.
