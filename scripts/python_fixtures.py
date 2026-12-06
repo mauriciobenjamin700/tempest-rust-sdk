@@ -32,6 +32,17 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/auth_webauthn.json``: passkey
   ceremonies of a deterministic fake authenticator
   (``scripts/python_auth_webauthn_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_pages.json``: the
+  server-side auth pages and the ``AUTH_BACKEND_LINKS`` pages, HTML byte
+  for byte (``scripts/python_auth_pages_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_introspection.json``: every
+  request to the ``IntrospectionAuth`` dependencies over a fake upstream
+  (``scripts/python_auth_introspection_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_firebase.json``: ID tokens
+  signed by seeded RSA keys, their JWKS and what the ``FirebaseAuth``
+  dependencies answer (``scripts/python_auth_firebase_fixtures.py``).
+- ``crates/tempest-rust-sdk/src/email/templates/``: the bundled e-mail and
+  page templates (``scripts/python_auth_flows_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
@@ -117,6 +128,14 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/queue.json``: the queue topology
   translations, header readers, ack policy, replay routes and the dedup
   stores, Redis included (``scripts/python_queue_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/tasks.json``: TaskIQ labels and
+  message bytes, cron matching and next runs, scheduler ticks, stored results,
+  retry decisions, phase plans and heartbeat files
+  (``scripts/python_tasks_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/tasks_broker.json``: ``TaskQueue``
+  over RabbitMQ and Redis Streams (topology, messages, a worker's results and
+  dead letters), the scheduler lease and ``run_cancellable``
+  (``scripts/python_tasks_broker_fixtures.py``). Needs RabbitMQ and Redis.
 - ``crates/tempest-rust-sdk/tests/fixtures/queue_rabbitmq.json``: what
   ``MessageBroker`` publishes, declares, consumes, dead-letters, retries and
   replays on the disposable RabbitMQ, one vhost per scenario
@@ -127,6 +146,32 @@ Writes these files:
   exposition on scripted clocks and ``make_logs_router`` over a fixed log
   directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
   ``python_logs_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/text.json`` and
+  ``crates/tempest-rust-sdk/src/text/unicode_tables.json``: normalization,
+  edit distance and ``FuzzyIndex`` cases, and the Unicode data of the
+  pinned Python (``scripts/python_text_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/reviews.json``: every request to
+  ``make_reviews_router`` on SQLite and the ``ReviewService`` calls the
+  router does not reach (``scripts/python_reviews_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
+  export, count and erase on SQLite with the rows left after each erase,
+  ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
+  local store (``python_privacy_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/rooms.json``: raw TCP clients
+  driving ``serve_game_rooms_tcp`` through scripted scenarios, every frame
+  each client got (``scripts/python_rooms_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/share.json``: the share page,
+  its schemas and ``make_share_router`` answers
+  (``scripts/python_share_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/webpush.json``: VAPID headers,
+  ``aes128gcm`` bodies on a pinned ephemeral key and salt, the egress
+  checks, ``send``/``send_many`` against an in-process push service and
+  ``make_web_push_router`` over ``WebPushSubscriptionService``
+  (``scripts/python_webpush_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/push.json``: the unified push
+  schemas, ``FCMTransport`` against an in-process Google (token endpoint
+  and FCM v1) and ``make_push_router`` over ``DeviceService``
+  (``scripts/python_push_fixtures.py``).
 """
 
 import json
@@ -175,6 +220,9 @@ from python_auth_fixtures import record_auth
 from python_auth_account_fixtures import record_auth_account
 from python_auth_flows_fixtures import record_auth_flows
 from python_auth_oauth_fixtures import record_auth_oauth
+from python_auth_firebase_fixtures import record_auth_firebase
+from python_auth_introspection_fixtures import record_auth_introspection
+from python_auth_pages_fixtures import record_auth_pages
 from python_auth_mfa_fixtures import record_auth_mfa
 from python_auth_webauthn_fixtures import record_auth_webauthn, write_public_suffix_list
 from python_authz_fixtures import record_authz
@@ -197,8 +245,12 @@ from python_logs_fixtures import record_logs
 from python_metrics_fixtures import record_metrics
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
+from python_privacy_fixtures import record_privacy
+from python_rooms_fixtures import record_rooms
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
+from python_push_fixtures import record_push
+from python_webpush_fixtures import record_webpush
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
@@ -206,9 +258,14 @@ from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
 from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
+from python_share_fixtures import record_share
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
+from python_tasks_broker_fixtures import record_tasks_broker
+from python_tasks_fixtures import record_tasks
+from python_text_fixtures import record_text, write_unicode_tables
+from python_reviews_fixtures import record_reviews
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -513,6 +570,9 @@ def main() -> None:
         ("auth_mfa.json", record_auth_mfa),
         ("auth_oauth.json", record_auth_oauth),
         ("auth_webauthn.json", record_auth_webauthn),
+        ("auth_pages.json", record_auth_pages),
+        ("auth_introspection.json", record_auth_introspection),
+        ("auth_firebase.json", record_auth_firebase),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),
@@ -543,6 +603,15 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("tasks.json", record_tasks),
+        ("tasks_broker.json", record_tasks_broker),
+        ("text.json", record_text),
+        ("reviews.json", record_reviews),
+        ("privacy.json", record_privacy),
+        ("rooms.json", record_rooms),
+        ("share.json", record_share),
+        ("webpush.json", record_webpush),
+        ("push.json", record_push),
         ("admin.json", record_admin),
     ]
     for name, record in recorders:
@@ -555,6 +624,7 @@ def main() -> None:
     )
     (CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html").write_text(oauth2_redirect_page())
     write_public_suffix_list()
+    write_unicode_tables(CRATE / "src" / "text" / "unicode_tables.json")
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

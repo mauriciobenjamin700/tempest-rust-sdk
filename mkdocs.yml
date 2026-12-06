@@ -89,12 +89,16 @@ plugins:
             Segundo fator (MFA): Second factor (MFA)
             Login social (OAuth/OIDC): Social login (OAuth/OIDC)
             Passkeys (WebAuthn): Passkeys (WebAuthn)
+            Páginas de login no servidor: Server-side login pages
+            "Tokens de terceiros: introspecção e Firebase": "Third-party tokens: introspection and Firebase"
             E-mail: E-mail
             Alertas: Alerts
             Rastreamento (OpenTelemetry): Tracing (OpenTelemetry)
             Cache e stores Redis: Cache and Redis stores
             Cliente HTTP: HTTP client
             Webhooks: Webhooks
+            Web Push no navegador: Browser Web Push
+            "Push unificado (navegador e celular)": "Unified push (browser and phone)"
             Feature flags: Feature flags
             Sessões no servidor: Server-side sessions
             Armazenamento local: Local storage
@@ -102,7 +106,13 @@ plugins:
             Auditoria, outbox e event sourcing: Audit, outbox and event sourcing
             Upload resumível (tus): Resumable upload (tus)
             Fila de mensagens (RabbitMQ): Message queue (RabbitMQ)
+            Salas de jogo online: Online game rooms
+            Prévia de links (share): Link previews (share)
             "Operação: checks, métricas e logs": "Operations: checks, metrics and logs"
+            Tarefas em segundo plano (TaskIQ): Background tasks (TaskIQ)
+            "Texto: normalização e busca tolerante a erro": "Text: normalization and typo-tolerant lookup"
+            "Avaliações: comentários e estrelas": "Reviews: comments and stars"
+            "Privacidade: exportar e apagar o titular": "Privacy: exporting and erasing a data subject"
             Painel admin: Admin panel
 
 nav:
@@ -128,17 +138,27 @@ nav:
   - Segundo fator (MFA): auth-mfa.md
   - Login social (OAuth/OIDC): auth-oauth.md
   - Passkeys (WebAuthn): auth-webauthn.md
+  - Páginas de login no servidor: auth-pages.md
+  - "Tokens de terceiros: introspecção e Firebase": auth-external.md
   - E-mail: email.md
   - Alertas: alerts.md
   - Rastreamento (OpenTelemetry): otel.md
   - Cache e stores Redis: cache.md
   - Cliente HTTP: http-client.md
   - Webhooks: webhooks.md
+  - Web Push no navegador: webpush.md
+  - "Push unificado (navegador e celular)": push.md
   - Feature flags: flags.md
   - Sessões no servidor: sessions.md
   - Armazenamento local: storage.md
   - Armazenamento S3 e MinIO: storage-s3.md
   - Upload resumível (tus): storage-tus.md
   - Fila de mensagens (RabbitMQ): queue.md
+  - Salas de jogo online: rooms.md
+  - Prévia de links (share): share.md
   - "Operação: checks, métricas e logs": observability.md
+  - Tarefas em segundo plano (TaskIQ): tasks.md
+  - "Texto: normalização e busca tolerante a erro": text.md
+  - "Avaliações: comentários e estrelas": reviews.md
+  - "Privacidade: exportar e apagar o titular": privacy.md
   - Painel admin: admin.md

@@ -1,0 +1,3681 @@
+{
+  "wall_clock": 1800000000,
+  "project_id": "tempest-push",
+  "service_account": {
+    "type": "service_account",
+    "project_id": "tempest-push",
+    "private_key_id": "key-1",
+    "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC9Glf/f202Tpc0\ny2asnhPbapBD5xvnWG1E27VpHgTC4/kYcW3gDi2OpB1ZgXo1z1GjLry08JfeuWdx\nRgYxXayubnqIX7++U2G51z4O+3Gc8FFnWkntkMc4Cm2XyR3u6sAfJ2lVXwb/sJLX\ncMyuStUOBCIXQHc5F5GkvwmhS8hP/SVe9ww9JzQYe9Up+PYCMnlANKIJhDoStTTA\ntw0AeSAfMHqT3PZnfAn4AgVyLmgLpMwupQbgT/0xcn3Yyi2X8hkabOwstrZ2rMth\nsrl7Rpi3JGwy9vHNrCz9kUPzHFTf6M7YUY2CAQWjcpR0rH2yhvc27fcpXRe9lABh\n6wL8QtEPAgMBAAECggEAQ4E69p8jemZ1vcf6YBaSGhqhY0wF/wDnCNSxntOzeWru\nShZ71abaBnh5bbE10i2vA+S0Qpc8b6qZzarknQzGjwIrRbGAfk2/rhqzMZ/6/74e\nIRnvGBo9s7itRKjrwZUVfkmQZYRluDLtSHEg7/sQsU8yaECADuZl/Hyh0G2AFWU4\nbaf7+h4igmaLPVD4fmcCdN+H8WnfgqcxfcbS9sH+RiJ1M/Z9QTPpCQ8/gX4pYTjV\n6wsn8Z3OASv634VCtiE/snmilyhEOegSLGksXhkUxm1bLobz+TiFoEmH9Nifqhvj\nYXc6xo1RkPdyEt+6/pU9lRinPIPPZJqCmBLPS4R3WQKBgQDpSJnOPMOAbgTRnYFV\n1xJBIuOpW+WrdRd2QTl9+Oe+a3bwSrgUIticyHOXm+nn0Mo7RwrkvD+0fEWe/QGQ\nEhX5/5Y3bcTQ7gLOM4FQ5qCZRoPHzNm1DOrRYF693DTaKMLu05zg5GbzSCmeyhW4\ngdBAUQJiU4GNgfnj5B40MNiTJQKBgQDPhGL65qP4pD+8eoe8MCozR3pY13GSwdQE\ndCwmN0F9c2snwTg3hkqohDGNxSKf0RTEiGP31CRsIP3y1YXoQYY5hehSoG2FWOhc\nQ/yXaWB4cpW0NktBizrl4rw7i4MeuYQ0gGpDOEMh1kzxOF+Ir4u4MlRGkp2Hn7zq\n0SULTZb3IwKBgQDCqKAe5blEy4kd2E358PL8gz5xLYuh3JztQlPU+AN4c3fV3qNn\nugQCH4nE8obltuVpPUirwSFvW1tE5V2OeGj6KPmR2vimVlTk9zlq5mcQPzTrXdY0\nK0kt2Tp1NvCrMeQnIVEAn9YAHzELnRku0rORV4ejwIaUK+b28Hz7k97EOQKBgC4n\nU5xaD74NSd+xoN7KF5iwHRYFVM0/LtiOvgMB5x7vvLVq1AYFaDVysVLGtZy189iC\nPTmxhShHbjPEKbQuXpwMnE9EPxeZXpSmylciqMIhOgqKyNIbFU5rz1GvBcqfmDfV\nF807hjLQZux/jT/pSzn8d6H6me7AKFRRj9ujth/hAoGBAKlF3hQ+zPx0mj3GACwy\nzPHc7Z56XyUN/OLoCTP5YEz4hgPyScExR6+XJpj9HUGNSdAhMOE3OpKCVdfVkT9H\nthp8dZudSYSqw0RDw2WSzQLoYE3OJMZDvMntBkeYkuaMmKarEK9CiCmOSguLgHKW\nEHQdT5FxD21t/+khthCVXmS/\n-----END PRIVATE KEY-----\n",
+    "client_email": "push@tempest-push.iam.gserviceaccount.com",
+    "client_id": "1",
+    "token_uri": "http://127.0.0.1:0/token"
+  },
+  "masks": {
+    "tok": "1a7674eb4ee7",
+    "": "e3b0c44298fc",
+    "ação": "0664077f33cc",
+    "https://push.example.com/a": "6ec15ed3a4af"
+  },
+  "fanouts": [
+    {
+      "results": [],
+      "skipped": [],
+      "as_dict": {
+        "delivered": 0,
+        "pruned": [],
+        "failed": [],
+        "skipped": []
+      }
+    },
+    {
+      "results": [
+        {
+          "platform": "web",
+          "token": "a",
+          "delivered": true
+        },
+        {
+          "platform": "ios",
+          "token": "b",
+          "delivered": false,
+          "pruned": true
+        },
+        {
+          "platform": "android",
+          "token": "c",
+          "delivered": false,
+          "error": "boom"
+        }
+      ],
+      "skipped": [
+        "web/abc"
+      ],
+      "as_dict": {
+        "delivered": 1,
+        "pruned": [
+          "ios/3e23e8160039"
+        ],
+        "failed": [
+          "android/2e7d2c03a950"
+        ],
+        "skipped": [
+          "web/abc"
+        ]
+      }
+    }
+  ],
+  "payloads": [
+    {
+      "input": {},
+      "output": {
+        "title": null,
+        "body": null,
+        "image": null,
+        "tag": null,
+        "data": {}
+      }
+    },
+    {
+      "input": {
+        "title": "  Hi  ",
+        "body": "b",
+        "image": "i",
+        "tag": "t",
+        "data": {
+          "a": "1"
+        },
+        "extra": 1
+      },
+      "output": {
+        "title": "Hi",
+        "body": "b",
+        "image": "i",
+        "tag": "t",
+        "data": {
+          "a": "1"
+        }
+      }
+    },
+    {
+      "input": {
+        "data": {
+          "n": 1
+        }
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "data",
+            "n"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": {
+          "a": " x "
+        }
+      },
+      "output": {
+        "title": null,
+        "body": null,
+        "image": null,
+        "tag": null,
+        "data": {
+          "a": "x"
+        }
+      }
+    },
+    {
+      "input": {
+        "title": 5
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "title"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 5
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": null
+      },
+      "errors": [
+        {
+          "type": "dict_type",
+          "loc": [
+            "data"
+          ],
+          "msg": "Input should be a valid dictionary",
+          "input": null
+        }
+      ]
+    },
+    {
+      "input": "x",
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": "x"
+        }
+      ]
+    }
+  ],
+  "registrations": [
+    {
+      "input": {
+        "token": "tok",
+        "platform": "ios"
+      },
+      "output": {
+        "token": "tok",
+        "platform": "ios",
+        "p256dh": null,
+        "auth": null,
+        "expirationTime": null,
+        "app_version": null
+      }
+    },
+    {
+      "input": {
+        "token": "  https://push.example.com/a ",
+        "platform": "web",
+        "p256dh": "p",
+        "auth": "a",
+        "expirationTime": 5
+      },
+      "output": {
+        "token": "https://push.example.com/a",
+        "platform": "web",
+        "p256dh": "p",
+        "auth": "a",
+        "expirationTime": 5,
+        "app_version": null
+      }
+    },
+    {
+      "input": {
+        "token": "t",
+        "platform": "android",
+        "expiration_time": 7,
+        "app_version": " 1.0 "
+      },
+      "output": {
+        "token": "t",
+        "platform": "android",
+        "p256dh": null,
+        "auth": null,
+        "expirationTime": 7,
+        "app_version": "1.0"
+      }
+    },
+    {
+      "input": {
+        "token": "",
+        "platform": "desktop"
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "token"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "enum",
+          "loc": [
+            "platform"
+          ],
+          "msg": "Input should be 'web', 'ios' or 'android'",
+          "input": "desktop",
+          "ctx": {
+            "expected": "'web', 'ios' or 'android'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "platform": "web"
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "token"
+          ],
+          "msg": "Field required",
+          "input": {
+            "platform": "web"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "token": "t",
+        "platform": "WEB"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "platform"
+          ],
+          "msg": "Input should be 'web', 'ios' or 'android'",
+          "input": "WEB",
+          "ctx": {
+            "expected": "'web', 'ios' or 'android'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "token": "t",
+        "platform": "ios",
+        "expirationTime": "x"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "expirationTime"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "x"
+        }
+      ]
+    }
+  ],
+  "fcm": [
+    {
+      "name": "deliveries",
+      "sends": [
+        {
+          "device": [
+            "ios",
+            "tok-ios"
+          ],
+          "payload": {
+            "title": "Olá",
+            "body": "b",
+            "image": "https://e.x/i.png",
+            "tag": "chat:1",
+            "data": {
+              "a": "1"
+            }
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"t1\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "227"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJhbmRyb2lkIjogeyJjb2xsYXBzZV9rZXkiOiAiY2hhdDoxIn0sICJhcG5zIjogeyJoZWFkZXJzIjogeyJhcG5zLWNvbGxhcHNlLWlkIjogImNoYXQ6MSJ9fSwgImRhdGEiOiB7ImEiOiAiMSJ9LCAibm90aWZpY2F0aW9uIjogeyJib2R5IjogImIiLCAidGl0bGUiOiAiT2xcdTAwZTEiLCAiaW1hZ2UiOiAiaHR0cHM6Ly9lLngvaS5wbmcifSwgInRva2VuIjogInRvay1pb3MifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "android",
+            "tok-and"
+          ],
+          "payload": {
+            "data": {
+              "k": "v"
+            }
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "53"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJkYXRhIjogeyJrIjogInYifSwgInRva2VuIjogInRvay1hbmQifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "android",
+            "tok-and"
+          ],
+          "payload": {},
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "33"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJ0b2tlbiI6ICJ0b2stYW5kIn19"
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "tok-ios"
+          ],
+          "payload": {
+            "body": "only"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "67"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7ImJvZHkiOiAib25seSJ9LCAidG9rZW4iOiAidG9rLWlvcyJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "tok-ios"
+          ],
+          "payload": {
+            "tag": "t"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "115"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJhbmRyb2lkIjogeyJjb2xsYXBzZV9rZXkiOiAidCJ9LCAiYXBucyI6IHsiaGVhZGVycyI6IHsiYXBucy1jb2xsYXBzZS1pZCI6ICJ0In19LCAidG9rZW4iOiAidG9rLWlvcyJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "gone-1"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 404,
+                "body": "{\"error\": {\"code\": 404, \"message\": \"NOT_FOUND happened\", \"status\": \"NOT_FOUND\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"UNREGISTERED\"}]}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushDeviceGoneError",
+            "message": "FCM disowned ios/c95031142f68",
+            "masked_token": "ios/c95031142f68",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImdvbmUtMSJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "android",
+            "gone-2"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 403,
+                "body": "{\"error\": {\"code\": 403, \"message\": \"PERMISSION_DENIED happened\", \"status\": \"PERMISSION_DENIED\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"SENDER_ID_MISMATCH\"}]}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushDeviceGoneError",
+            "message": "FCM disowned android/736c8feabc2b",
+            "masked_token": "android/736c8feabc2b",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImdvbmUtMiJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "q"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 429,
+                "body": "{\"error\": {\"code\": 429, \"message\": \"RESOURCE_EXHAUSTED happened\", \"status\": \"RESOURCE_EXHAUSTED\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"QUOTA_EXCEEDED\"}]}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/8e35c2cd3bf6: QuotaExceededError",
+            "masked_token": "ios/8e35c2cd3bf6",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "59"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInEifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "apns"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"a1\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              },
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"a2\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 401,
+                "body": "{\"error\": {\"code\": 401, \"message\": \"UNAUTHENTICATED happened\", \"status\": \"UNAUTHENTICATED\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"THIRD_PARTY_AUTH_ERROR\"}]}}"
+              },
+              {
+                "status": 401,
+                "body": "{\"error\": {\"code\": 401, \"message\": \"UNAUTHENTICATED happened\", \"status\": \"UNAUTHENTICATED\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"THIRD_PARTY_AUTH_ERROR\"}]}}"
+              },
+              {
+                "status": 401,
+                "body": "{\"error\": {\"code\": 401, \"message\": \"UNAUTHENTICATED happened\", \"status\": \"UNAUTHENTICATED\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"THIRD_PARTY_AUTH_ERROR\"}]}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/fa46832c9737: ThirdPartyAuthError",
+            "masked_token": "ios/fa46832c9737",
+            "status_code": null
+          },
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              },
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t1"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImFwbnMifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a1"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImFwbnMifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImFwbnMifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "bad"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 400,
+                "body": "{\"error\": {\"code\": 400, \"message\": \"INVALID_ARGUMENT happened\", \"status\": \"INVALID_ARGUMENT\"}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/2f05d4b689d2: InvalidArgumentError",
+            "masked_token": "ios/2f05d4b689d2",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "61"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImJhZCJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "nf"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 400,
+                "body": "{\"error\": {\"code\": 400, \"message\": \"NOT_FOUND happened\", \"status\": \"NOT_FOUND\"}}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/4ce7bcf6e148: NotFoundError",
+            "masked_token": "ios/4ce7bcf6e148",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "60"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogIm5mIn19"
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "plain"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 403
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/a116c9ed46d6: PermissionDeniedError",
+            "masked_token": "ios/a116c9ed46d6",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "63"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInBsYWluIn19"
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "teapot"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 418,
+                "body": "nope"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/33f38545e00a: UnknownError",
+            "masked_token": "ios/33f38545e00a",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInRlYXBvdCJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "conflict"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 409
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/fa9e1d22205a: ConflictError",
+            "masked_token": "ios/fa9e1d22205a",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "66"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImNvbmZsaWN0In19"
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "pre"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 412
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/695252f664b9: FailedPreconditionError",
+            "masked_token": "ios/695252f664b9",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "61"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInByZSJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "down"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 500
+              },
+              {
+                "status": 500
+              },
+              {
+                "status": 500
+              },
+              {
+                "status": 500
+              },
+              {
+                "status": 500
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/908aec4512d8: InternalError",
+            "masked_token": "ios/908aec4512d8",
+            "status_code": null
+          },
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRvd24ifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRvd24ifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRvd24ifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRvd24ifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRvd24ifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "blip"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 503
+              },
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImJsaXAifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "62"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImJsaXAifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "refresh"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"t2\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 401
+              },
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer a2"
+                  ],
+                  [
+                    "content-length",
+                    "65"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInJlZnJlc2gifX0="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t2"
+                  ],
+                  [
+                    "content-length",
+                    "65"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogInJlZnJlc2gifX0="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "denied"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"t3\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              },
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"t4\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 401
+              },
+              {
+                "status": 401
+              },
+              {
+                "status": 401
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/62d6c2330036: UnauthenticatedError",
+            "masked_token": "ios/62d6c2330036",
+            "status_code": null
+          },
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              },
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t2"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRlbmllZCJ9fQ=="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t3"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRlbmllZCJ9fQ=="
+              },
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t4"
+                  ],
+                  [
+                    "content-length",
+                    "64"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImRlbmllZCJ9fQ=="
+              }
+            ]
+          }
+        },
+        {
+          "device": [
+            "ios",
+            "after"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer t4"
+                  ],
+                  [
+                    "content-length",
+                    "63"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJub3RpZmljYXRpb24iOiB7InRpdGxlIjogIngifSwgInRva2VuIjogImFmdGVyIn19"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dry_run",
+      "dry_run": true,
+      "sends": [
+        {
+          "device": [
+            "android",
+            "tok"
+          ],
+          "payload": {
+            "title": "Olá",
+            "body": "b",
+            "image": "https://e.x/i.png",
+            "tag": "chat:1",
+            "data": {
+              "a": "1"
+            }
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"d1\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "status": 200,
+                "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+              }
+            ]
+          },
+          "error": null,
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ],
+            "/v1/projects/tempest-push/messages:send": [
+              {
+                "method": "POST",
+                "target": "/v1/projects/tempest-push/messages:send",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer d1"
+                  ],
+                  [
+                    "content-length",
+                    "246"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ],
+                  [
+                    "x-firebase-client",
+                    "fire-admin-python/7.5.0"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ],
+                  [
+                    "x-goog-api-format-version",
+                    "2"
+                  ]
+                ],
+                "body": "eyJtZXNzYWdlIjogeyJhbmRyb2lkIjogeyJjb2xsYXBzZV9rZXkiOiAiY2hhdDoxIn0sICJhcG5zIjogeyJoZWFkZXJzIjogeyJhcG5zLWNvbGxhcHNlLWlkIjogImNoYXQ6MSJ9fSwgImRhdGEiOiB7ImEiOiAiMSJ9LCAibm90aWZpY2F0aW9uIjogeyJib2R5IjogImIiLCAidGl0bGUiOiAiT2xcdTAwZTEiLCAiaW1hZ2UiOiAiaHR0cHM6Ly9lLngvaS5wbmcifSwgInRva2VuIjogInRvayJ9LCAidmFsaWRhdGVfb25seSI6IHRydWV9"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token_refused",
+      "sends": [
+        {
+          "device": [
+            "ios",
+            "tok"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 400,
+                "body": "{\"error\": \"invalid_grant\", \"error_description\": \"bad\"}"
+              }
+            ]
+          },
+          "error": {
+            "class": "RefreshError",
+            "message": "('invalid_grant: bad', {'error': 'invalid_grant', 'error_description': 'bad'})"
+          },
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fcm_unreachable",
+      "closed_fcm": true,
+      "sends": [
+        {
+          "device": [
+            "ios",
+            "tok"
+          ],
+          "payload": {
+            "title": "x"
+          },
+          "replies": {
+            "/token": [
+              {
+                "status": 200,
+                "body": "{\"access_token\": \"u1\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+              }
+            ]
+          },
+          "error": {
+            "class": "PushError",
+            "message": "FCM delivery failed for ios/1a7674eb4ee7: UnavailableError",
+            "masked_token": "ios/1a7674eb4ee7",
+            "status_code": null
+          },
+          "received": {
+            "/token": [
+              {
+                "method": "POST",
+                "target": "/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "1051"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ],
+                  [
+                    "x-goog-api-client",
+                    "METRICS"
+                  ]
+                ],
+                "body": "YXNzZXJ0aW9uPWV5SjBlWEFpT2lBaVNsZFVJaXdnSW1Gc1p5STZJQ0pTVXpJMU5pSXNJQ0pyYVdRaU9pQWlhMlY1TFRFaWZRLmV5SnBZWFFpT2lBeE9EQXdNREF3TURBd0xDQWlaWGh3SWpvZ01UZ3dNREF3TXpZd01Dd2dJbWx6Y3lJNklDSndkWE5vUUhSbGJYQmxjM1F0Y0hWemFDNXBZVzB1WjNObGNuWnBZMlZoWTJOdmRXNTBMbU52YlNJc0lDSmhkV1FpT2lBaWFIUjBjSE02THk5dllYVjBhREl1WjI5dloyeGxZWEJwY3k1amIyMHZkRzlyWlc0aUxDQWljMk52Y0dVaU9pQWlhSFIwY0hNNkx5OTNkM2N1WjI5dloyeGxZWEJwY3k1amIyMHZZWFYwYUM5amJHOTFaQzF3YkdGMFptOXliU0JvZEhSd2N6b3ZMM2QzZHk1bmIyOW5iR1ZoY0dsekxtTnZiUzloZFhSb0wyUmhkR0Z6ZEc5eVpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJSbGRuTjBiM0poWjJVdWNtVmhaRjkzY21sMFpTQm9kSFJ3Y3pvdkwzZDNkeTVuYjI5bmJHVmhjR2x6TG1OdmJTOWhkWFJvTDJacGNtVmlZWE5sSUdoMGRIQnpPaTh2ZDNkM0xtZHZiMmRzWldGd2FYTXVZMjl0TDJGMWRHZ3ZhV1JsYm5ScGRIbDBiMjlzYTJsMElHaDBkSEJ6T2k4dmQzZDNMbWR2YjJkc1pXRndhWE11WTI5dEwyRjFkR2d2ZFhObGNtbHVabTh1WlcxaGFXd2lmUS5RdVFFcWxJaG1OaTVveW1xRXJuZ1Q4dC1PMGJIVUZPUXNNQUJ0RlhHLUV3ckdkOG5NQnp0RGNPeVlqT0U4V0VMMXFsLVBMWlhqUHhSVVBzTHBwU1pmNFpOVWlKY0JtVE1VMHc3R2hRRmJ5NWhzU3pXcE5welMzZmZLUnpPem1MQmJuV2FrbHB1NEVqX0F1V2lUc2VTZGpRRk8tVzdXNHpCbGJmcGxJb3paLUhKSFhWOHpGNVd0ZUpCdGxGSU5UWW9pYmp5UTRJdlNKRUJqaDFiWG1MM3BFSFB1Tm1GcnhydExoZ2JMR1Y1cElpb1I2V3JjYXJjZ1oteDNQbDFUOFBESFM3cWctYVpwMDBCRndrZzRFclBkRW00VDhxQ3NHb01kU2JvWE8wX3ZNenJSRjVYVDBVSXgtblJmVHhVM1IzQmRhU3Y5bExRaW82SDNNUjRFS0lTbHcmZ3JhbnRfdHlwZT11cm4lM0FpZXRmJTNBcGFyYW1zJTNBb2F1dGglM0FncmFudC10eXBlJTNBand0LWJlYXJlcg=="
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "platforms": [],
+      "error": {
+        "status_code": 503,
+        "code": "INTEGRATION_DISABLED",
+        "message": "The firebase integration is disabled in this environment"
+      }
+    }
+  ],
+  "service": {
+    "last_seen_at": "2027-01-15T08:00:00+00:00",
+    "steps": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/api/push/vapid-public-key"
+        },
+        "status": 200,
+        "body": "{\"public_key\":\"BPUBLIC\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": []
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "json": {
+            "token": "t",
+            "platform": "ios"
+          }
+        },
+        "status": 401,
+        "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": []
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "ana"
+          },
+          "json": {
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "ana"
+          },
+          "json": {
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "app_version": "2",
+            "expirationTime": 9
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "main",
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "ana"
+          },
+          "json": {
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "app_version": "1.0"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "main",
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "ana"
+          },
+          "json": {
+            "token": "fcm-ana-android",
+            "platform": "android"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "main",
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "fcm-ana-ios",
+            "platform": "ios"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "main",
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "fcm-bia-ios",
+            "platform": "ios"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "https://internal.example.com/p/x",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA"
+          }
+        },
+        "status": 422,
+        "body": "{\"detail\":\"Push endpoint must be a public https URL\",\"code\":\"PUSH_ENDPOINT_NOT_PUBLIC\",\"details\":{},\"field\":\"endpoint\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "main",
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "https://internal.example.com/p/y",
+            "platform": "android"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/register",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "",
+            "platform": "desktop"
+          }
+        },
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"token\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}},{\"type\":\"enum\",\"loc\":[\"body\",\"platform\"],\"msg\":\"Input should be 'web', 'ios' or 'android'\",\"input\":\"desktop\",\"ctx\":{\"expected\":\"'web', 'ios' or 'android'\"}}]}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "ana",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "app": "other",
+          "method": "POST",
+          "path": "/other/register",
+          "headers": {
+            "x-user": "caio"
+          },
+          "json": {
+            "token": "fcm-ana-android",
+            "platform": "android"
+          }
+        },
+        "status": 201,
+        "body": "{\"status\":\"registered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "https://push.example.com/p/ana-web",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": 9,
+            "app_version": "2",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "replies": {
+          "/token": [
+            {
+              "status": 200,
+              "body": "{\"access_token\": \"svc\", \"expires_in\": 3600, \"token_type\": \"Bearer\"}"
+            }
+          ],
+          "/v1/projects/tempest-push/messages:send": [
+            {
+              "status": 200,
+              "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+            },
+            {
+              "status": 404,
+              "body": "{\"error\": {\"code\": 404, \"message\": \"gone\", \"status\": \"NOT_FOUND\", \"details\": [{\"@type\": \"type.googleapis.com/google.firebase.fcm.v1.FcmError\", \"errorCode\": \"UNREGISTERED\"}]}}"
+            }
+          ],
+          "/p/ana-web": [
+            {
+              "status": 410
+            }
+          ]
+        },
+        "call": "notify_user",
+        "args": {
+          "user": "ana",
+          "payload": {
+            "title": "Hi",
+            "tag": "t",
+            "data": {
+              "k": "v"
+            }
+          }
+        },
+        "result": {
+          "delivered": 1,
+          "pruned": [
+            "web/3683b98b82c5"
+          ],
+          "failed": [],
+          "skipped": []
+        },
+        "delivered_to": [
+          "/p/ana-web",
+          "/token",
+          "/v1/projects/tempest-push/messages:send"
+        ],
+        "deliveries": 3,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "replies": {
+          "/v1/projects/tempest-push/messages:send": [
+            {
+              "status": 200,
+              "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+            },
+            {
+              "status": 200,
+              "body": "{\"name\": \"projects/tempest-push/messages/1\"}"
+            }
+          ]
+        },
+        "call": "notify_user",
+        "args": {
+          "user": "bia",
+          "payload": {
+            "title": "Hi"
+          },
+          "platforms": [
+            "ios",
+            "web"
+          ]
+        },
+        "result": {
+          "delivered": 1,
+          "pruned": [],
+          "failed": [
+            "web/7ea0a4859093",
+            "web/b0812599e8a6"
+          ],
+          "skipped": []
+        },
+        "delivered_to": [
+          "/v1/projects/tempest-push/messages:send"
+        ],
+        "deliveries": 1,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "call": "notify_user",
+        "args": {
+          "user": "bia",
+          "payload": {
+            "body": "x"
+          },
+          "service": "webonly",
+          "exclude_tokens": [
+            "fcm-bia-ios"
+          ]
+        },
+        "result": {
+          "delivered": 0,
+          "pruned": [],
+          "failed": [
+            "web/7ea0a4859093",
+            "web/b0812599e8a6"
+          ],
+          "skipped": [
+            "android/c59cd4b608f9"
+          ]
+        },
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "replies": {
+          "/v1/projects/tempest-push/messages:send": [
+            {
+              "status": 500
+            },
+            {
+              "status": 500
+            },
+            {
+              "status": 500
+            },
+            {
+              "status": 500
+            },
+            {
+              "status": 500
+            }
+          ]
+        },
+        "call": "notify_user",
+        "args": {
+          "user": "caio",
+          "payload": {
+            "title": "Down"
+          }
+        },
+        "result": {
+          "delivered": 0,
+          "pruned": [],
+          "failed": [
+            "android/f900fa9ff352"
+          ],
+          "skipped": []
+        },
+        "delivered_to": [
+          "/v1/projects/tempest-push/messages:send"
+        ],
+        "deliveries": 5,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "call": "notify_user",
+        "args": {
+          "user": "caio",
+          "payload": {},
+          "platforms": [
+            "web"
+          ]
+        },
+        "result": {
+          "delivered": 0,
+          "pruned": [],
+          "failed": [],
+          "skipped": []
+        },
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "call": "list_for_user",
+        "args": {
+          "user": "bia"
+        },
+        "result": [
+          "fcm-bia-ios",
+          "https://internal.example.com/p/y",
+          "https://nowhere.example.com/p/bia-unresolved",
+          "https://push.example.com/p/nokeys"
+        ],
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/unregister",
+          "headers": {
+            "x-user": "ana"
+          },
+          "json": {
+            "token": "fcm-bia-ios",
+            "platform": "ios"
+          }
+        },
+        "status": 200,
+        "body": "{\"status\":\"unregistered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "fcm-bia-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/unregister",
+          "headers": {
+            "x-user": "bia"
+          },
+          "json": {
+            "token": "fcm-bia-ios",
+            "platform": "ios"
+          }
+        },
+        "status": 200,
+        "body": "{\"status\":\"unregistered\"}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/push/unregister",
+          "json": {
+            "token": "x",
+            "platform": "ios"
+          }
+        },
+        "status": 401,
+        "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+        "delivered_to": [],
+        "deliveries": 0,
+        "rows": [
+          {
+            "user": "caio",
+            "token": "fcm-ana-android",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "ana",
+            "token": "fcm-ana-ios",
+            "platform": "ios",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": "1.0",
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://internal.example.com/p/y",
+            "platform": "android",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://nowhere.example.com/p/bia-unresolved",
+            "platform": "web",
+            "p256dh": "BLaN-BXwMIqKvxbywknDWT37vBDhc3QyVlXHpNuxdbpyRTkYo-Fhqm7IAUqsBk9KkvZCnrd0H3Ewh85WUFpNFfI",
+            "auth": "Xvaduqy6h-979GqixY09fA",
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          },
+          {
+            "user": "bia",
+            "token": "https://push.example.com/p/nokeys",
+            "platform": "web",
+            "p256dh": null,
+            "auth": null,
+            "expiration_time": null,
+            "app_version": null,
+            "last_seen_at": "2027-01-15T08:00:00"
+          }
+        ]
+      }
+    ]
+  }
+}

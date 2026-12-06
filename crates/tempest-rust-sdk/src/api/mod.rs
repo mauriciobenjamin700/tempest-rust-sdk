@@ -28,6 +28,8 @@ mod graceful;
 mod handlers;
 mod health;
 mod honeypot;
+#[cfg(any(feature = "storage", feature = "share"))]
+pub(crate) mod http_cache;
 mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
@@ -69,7 +71,10 @@ pub use graceful::{
     GracefulShutdownMiddleware, GracefulShutdownOptions, GracefulShutdownService,
     SHUTTING_DOWN_BODY,
 };
-#[cfg(feature = "storage")]
+#[cfg(any(
+    feature = "storage",
+    all(feature = "sessions", feature = "email", feature = "db")
+))]
 pub(crate) use handlers::DeliberateStatus;
 pub use handlers::{
     ExceptionHandlerLayer, ExceptionHandlerOptions, ExceptionHandlerService, STATUS_ERROR_CODES,

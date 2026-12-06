@@ -89,6 +89,11 @@ As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
 remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
 entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
 como no Python.
+As páginas de login no servidor (login, MFA, cadastro, ativação, reenvio e
+logout em HTML, mais as páginas dos links do e-mail com
+`AUTH_BACKEND_LINKS`), o `FormCsrf`, a introspecção (`IntrospectionAuth`) e
+o Firebase (`FirebaseAuth`, ID token RS256 contra o JWKS do Google)
+entraram em 06/12/2026 (D48); `check_revoked` do Firebase ficou de fora.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
@@ -105,7 +110,9 @@ com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 ## 0.4.0 — Mensageria e consistência
 
 `queue` (RabbitMQ, Kafka, NATS, Redis; RabbitMQ adiantado em 06/12/2026, D42; os
-transportes Redis, Kafka e NATS ficaram de fora, D42), `tasks` (apalis), outbox + relay,
+transportes Redis, Kafka e NATS ficaram de fora, D42), `tasks` (TaskIQ byte a byte;
+memória, RabbitMQ e Redis Streams, cron e agendador com lease adiantados em 06/12/2026,
+D44; `JobStore`, estágios e `TaskMetrics` ficaram de fora, D44), outbox + relay,
 audit log, `eventsourcing` (outbox + relay, audit log e `eventsourcing` SQL
 adiantados em 06/12/2026, D39; o KurrentDB ficou de fora, D39).
 
@@ -131,8 +138,8 @@ tasks e logs.
 
 ## 0.7.0 — Identidade e notificação
 
-OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` (FCM),
-`privacy` (LGPD/GDPR), `app_errors` e `alerts`.
+OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` e `webpush` (Web Push e FCM; adiantados em 06/12/2026, D47),
+`privacy` (LGPD/GDPR; adiantado em 06/12/2026, D46), `app_errors` e `alerts`.
 
 **Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação
 por *fingerprint* e teto por origem sobre o `ThrottleBackend`, com queda para
@@ -145,8 +152,19 @@ model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
 ## 0.8.0 — Módulos de domínio
 
-`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts`,
-`spreadsheet` e `asyncapi`.
+`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts` e
+`spreadsheet`.
+
+**Adiantado em 06/12/2026 (D49):** `text` (normalização com a tabela
+Unicode do Python, Levenshtein OSA, `FuzzyIndex`) e `reviews` (tabelas por
+`#[model]`, `ReviewService`, `make_reviews_router`). `asyncapi` saiu do
+roadmap: o módulo Python gera código de cliente WebSocket Python, como o
+`openapi` (D9, D49).
+
+**Adiantado em 06/12/2026:** `rooms` e `share` (D50). `rooms` com o
+registry, o protocolo e o servidor TCP; o endpoint WebSocket chega com o
+porte de `websockets`. `share` com schemas, página e router; o desenho do
+Pillow (cartão, moldura, QR) ficou de fora.
 
 ## 0.9.0 — Integrações
 

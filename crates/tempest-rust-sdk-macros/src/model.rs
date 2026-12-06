@@ -35,17 +35,21 @@ enum TableKind {
     EventStream,
     EventSnapshot,
     ProjectionCheckpoint,
+    Comment,
+    Rating,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 6] = [
+    const KEYWORDS: [(&'static str, Self); 8] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
         ("event_stream", Self::EventStream),
         ("event_snapshot", Self::EventSnapshot),
         ("projection_checkpoint", Self::ProjectionCheckpoint),
+        ("comment", Self::Comment),
+        ("rating", Self::Rating),
     ];
 }
 
@@ -91,12 +95,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot or projection_checkpoint"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot or projection_checkpoint",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating",
             ));
         }
         Ok(())
@@ -150,6 +154,7 @@ fn table_fields(
 ) -> syn::Result<Vec<Field>> {
     let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
     let json = quote!(#sea_orm::prelude::Json);
+    let uuid = quote!(#sea_orm::prelude::Uuid);
     let mut fields: Vec<Field> = Vec::new();
     if audit_request {
         fields.extend([
@@ -201,6 +206,19 @@ fn table_fields(
             field(quote! { #[doc = "The projection name."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub name: String })?,
             field(quote! { #[doc = "Last `$all` position processed."] pub position: i64 })?,
         ]),
+        TableKind::Comment => fields.extend([
+            field(quote! { #[doc = "The kind of target commented on (`\"product\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub target_type: String })?,
+            field(quote! { #[doc = "The id of the target within its type."] #[sea_orm(indexed)] pub target_id: #uuid })?,
+            field(quote! { #[doc = "The comment author; the service declares the FK."] #[sea_orm(indexed)] pub author_id: #uuid })?,
+            field(quote! { #[doc = "The comment text."] #[sea_orm(column_type = "Text")] pub body: String })?,
+            field(quote! { #[doc = "Parent comment id for a threaded reply, or `None`."] #[sea_orm(indexed, nullable)] pub parent_id: Option<#uuid> })?,
+        ]),
+        TableKind::Rating => fields.extend([
+            field(quote! { #[doc = "The kind of target rated (`\"product\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub target_type: String })?,
+            field(quote! { #[doc = "The id of the target within its type."] #[sea_orm(indexed)] pub target_id: #uuid })?,
+            field(quote! { #[doc = "The rating user; the service declares the FK."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "Star score, an integer in `0..=5`."] pub stars: i16 })?,
+        ]),
     }
     Ok(fields)
 }
@@ -221,6 +239,8 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::ProjectionCheckpoint) => {
             quote!(::tempest_rust_sdk::eventsourcing::BaseProjectionCheckpointModel)
         }
+        Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
+        Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
     };
     quote! {
         impl #path for Entity {}

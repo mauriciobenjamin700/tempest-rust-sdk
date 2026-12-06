@@ -1,5 +1,6 @@
-//! Jinja templates for e-mail bodies: the port of
-//! `EmailUtils.render_template`.
+//! Jinja templates for e-mail bodies and the server-side auth pages: the
+//! port of `EmailUtils.render_template` and of `render_auth_page`, which
+//! share one lookup.
 //!
 //! Rendered by `minijinja`, with HTML auto-escaping for `.html`, `.htm` and
 //! `.xml` and the escaping of `markupsafe` (`&#39;` and `&#34;`, `/` left
@@ -11,61 +12,16 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use minijinja::{Environment, Error, Value};
+use minijinja::value::ValueKind;
+use minijinja::{Environment, Error, ErrorKind, State, Value};
 
 use crate::jinja::{auto_escape, formatter};
+
+use super::bundled::BUNDLED;
 
 /// Locale whose bundled templates a render without a locale reaches: the
 /// Python `DEFAULT_AUTH_LOCALE`.
 const BUNDLED_DEFAULT_LOCALE: &str = "pt-BR";
-
-/// The bundled auth e-mails, by path under the bundled root.
-const BUNDLED: &[(&str, &str)] = &[
-    (
-        "_email_layout.html",
-        include_str!("templates/_email_layout.html"),
-    ),
-    (
-        "pt-BR/activation.html",
-        include_str!("templates/pt-BR/activation.html"),
-    ),
-    (
-        "pt-BR/password_reset.html",
-        include_str!("templates/pt-BR/password_reset.html"),
-    ),
-    (
-        "pt-BR/email_change.html",
-        include_str!("templates/pt-BR/email_change.html"),
-    ),
-    (
-        "pt-BR/email_verification.html",
-        include_str!("templates/pt-BR/email_verification.html"),
-    ),
-    (
-        "pt-BR/email_changed_notice.html",
-        include_str!("templates/pt-BR/email_changed_notice.html"),
-    ),
-    (
-        "en-US/activation.html",
-        include_str!("templates/en-US/activation.html"),
-    ),
-    (
-        "en-US/password_reset.html",
-        include_str!("templates/en-US/password_reset.html"),
-    ),
-    (
-        "en-US/email_change.html",
-        include_str!("templates/en-US/email_change.html"),
-    ),
-    (
-        "en-US/email_verification.html",
-        include_str!("templates/en-US/email_verification.html"),
-    ),
-    (
-        "en-US/email_changed_notice.html",
-        include_str!("templates/en-US/email_changed_notice.html"),
-    ),
-];
 
 /// Why a template did not render.
 #[derive(Debug)]
@@ -106,25 +62,49 @@ impl Source {
     }
 }
 
+/// Python's `dict.get(key, default=None)` on a mapping, which the bundled
+/// signup page calls (`values.get(field.name, "")`); every other unknown
+/// method stays an error.
+fn python_methods(
+    _state: &mut State<'_, '_>,
+    value: &Value,
+    method: &str,
+    args: &[Value],
+) -> Result<Value, Error> {
+    if method != "get" || value.kind() != ValueKind::Map || args.is_empty() || args.len() > 2 {
+        return Err(Error::from(ErrorKind::UnknownMethod));
+    }
+    let found: Value = value.get_item(&args[0])?;
+    if found.is_undefined() {
+        return Ok(args.get(1).cloned().unwrap_or(Value::from(())));
+    }
+    Ok(found)
+}
 /// The search path and the environment of one locale.
 fn environment(sources: Vec<Source>) -> Environment<'static> {
     let mut environment: Environment<'static> = Environment::new();
     environment.set_auto_escape_callback(auto_escape);
     environment.set_formatter(formatter);
+    environment.set_unknown_method_callback(python_methods);
     environment
         .set_loader(move |name: &str| Ok(sources.iter().find_map(|source| source.load(name))));
     environment
 }
 
-/// Renders e-mail templates from a project directory, falling back to the
-/// bundled auth e-mails.
+/// Renders e-mail and auth-page templates from a project directory, falling
+/// back to the bundled ones: Python's `EmailUtils.render_template` and
+/// `render_auth_page`.
 ///
-/// Lookup order, first hit wins, as in Python:
+/// The bundled set is the Python SDK's `auth/templates`: the five auth
+/// e-mails and the server-side pages (login, signup, second factor,
+/// activation, reset, e-mail change and verification), in `pt-BR` and
+/// `en-US`. Lookup order, first hit wins, as in Python:
 ///
 /// 1. `template_dir/<locale>/<name>`;
 /// 2. `template_dir/<name>`;
 /// 3. the bundled `<locale>/<name>` (`pt-BR` without a locale);
-/// 4. the bundled `<name>` (the shared `_email_layout.html`).
+/// 4. the bundled `<name>` (the shared `_email_layout.html` and
+///    `_auth_layout.html`).
 ///
 /// ```
 /// use serde_json::json;

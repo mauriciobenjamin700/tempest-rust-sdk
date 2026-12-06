@@ -192,7 +192,7 @@ fn latin1(value: &HeaderValue) -> String {
 /// `HTTPBearer(auto_error=False)`: the scheme ends at the first space and
 /// matches case-insensitively, the credentials are stripped, and an empty
 /// part is no token.
-fn bearer_credentials(parts: &Parts) -> Option<String> {
+pub(crate) fn bearer_credentials(parts: &Parts) -> Option<String> {
     let header: String = latin1(parts.headers.get(AUTHORIZATION)?);
     let (scheme, rest): (&str, &str) = header.split_once(' ').unwrap_or((header.as_str(), ""));
     let credentials: &str = strip(rest);

@@ -32,7 +32,7 @@
 //! ```
 
 mod breaker;
-mod egress;
+pub(crate) mod egress;
 mod encode;
 mod stream;
 

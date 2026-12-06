@@ -1,0 +1,669 @@
+{
+  "instances": [
+    {
+      "name": "bound",
+      "cache_ttl_seconds": 30,
+      "required_app": "app1",
+      "audiences": [
+        "svc",
+        ""
+      ]
+    },
+    {
+      "name": "open",
+      "cache_ttl_seconds": 0,
+      "subject_claim": "uid"
+    },
+    {
+      "name": "roles",
+      "cache_ttl_seconds": 10,
+      "required_app": "admin",
+      "app_claim": "roles",
+      "audiences": [
+        "svc"
+      ]
+    }
+  ],
+  "upstream_path": "/userinfo",
+  "upstream": {
+    "good": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "access_apps": [
+          "app1",
+          "app2"
+        ],
+        "uid": "12345678-1234-5678-1234-567812345678"
+      }
+    },
+    "azp": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "azp": "svc",
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "client-id-list": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": [
+          "other",
+          "svc"
+        ],
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "client-id": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "client_id": "svc",
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "other-aud": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "other",
+        "azp": 7,
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "no-aud": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "no-app": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "access_apps": [
+          "app2"
+        ]
+      }
+    },
+    "null-app": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "access_apps": null
+      }
+    },
+    "dict-app": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "access_apps": {
+          "app1": true
+        }
+      }
+    },
+    "number-app": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "access_apps": 3
+      }
+    },
+    "roles-admin": {
+      "status": 200,
+      "json": {
+        "sub": "12345678-1234-5678-1234-567812345678",
+        "aud": "svc",
+        "roles": [
+          "admin"
+        ]
+      }
+    },
+    "bad-sub": {
+      "status": 200,
+      "json": {
+        "sub": "not-a-uuid",
+        "aud": "svc",
+        "access_apps": [
+          "app1"
+        ],
+        "uid": 5
+      }
+    },
+    "no-sub": {
+      "status": 200,
+      "json": {
+        "aud": "svc",
+        "access_apps": [
+          "app1"
+        ]
+      }
+    },
+    "braced-sub": {
+      "status": 200,
+      "json": {
+        "sub": "{12345678123456781234567812345678}",
+        "aud": "svc",
+        "access_apps": [
+          "app1"
+        ],
+        "uid": "urn:uuid:12345678-1234-5678-1234-567812345678"
+      }
+    },
+    "revoked": {
+      "status": 401,
+      "json": {
+        "error": "invalid_token"
+      }
+    },
+    "forbidden": {
+      "status": 403,
+      "json": {
+        "error": "nope"
+      }
+    },
+    "teapot": {
+      "status": 418,
+      "json": {
+        "error": "teapot"
+      }
+    },
+    "boom": {
+      "status": 500,
+      "json": {
+        "error": "boom"
+      }
+    },
+    "list": {
+      "status": 200,
+      "json": [
+        "sub"
+      ]
+    },
+    "not-json": {
+      "status": 200,
+      "text": "<html>nope</html>"
+    }
+  },
+  "steps": [
+    {
+      "path": "/bound/claims",
+      "status": 401,
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Basic abc",
+      "status": 401,
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer    ",
+      "status": 401,
+      "body": "{\"detail\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/user",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer good",
+      "advance": 29.5,
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer good",
+      "advance": 0.5,
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer azp",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"azp\":\"svc\",\"access_apps\":[\"app1\"]}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer azp"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer client-id-list",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":[\"other\",\"svc\"],\"access_apps\":[\"app1\"]}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer client-id-list"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer client-id",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"client_id\":\"svc\",\"access_apps\":[\"app1\"]}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer client-id"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer other-aud",
+      "status": 401,
+      "body": "{\"detail\":\"Token was not issued to this service\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer other-aud"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer other-aud",
+      "status": 401,
+      "body": "{\"detail\":\"Token was not issued to this service\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer other-aud"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer no-aud",
+      "status": 401,
+      "body": "{\"detail\":\"Token was not issued to this service\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer no-aud"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer no-app",
+      "status": 403,
+      "body": "{\"detail\":\"Application access is not granted for this user\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer no-app"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer null-app",
+      "status": 403,
+      "body": "{\"detail\":\"Application access is not granted for this user\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer null-app"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer dict-app",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":{\"app1\":true}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer dict-app"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer number-app",
+      "status": 500,
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer number-app"
+        }
+      ]
+    },
+    {
+      "path": "/bound/user",
+      "authorization": "Bearer bad-sub",
+      "status": 401,
+      "body": "{\"detail\":\"Token is missing a valid subject claim\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer bad-sub"
+        }
+      ]
+    },
+    {
+      "path": "/bound/user",
+      "authorization": "Bearer no-sub",
+      "status": 401,
+      "body": "{\"detail\":\"Token is missing a valid subject claim\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer no-sub"
+        }
+      ]
+    },
+    {
+      "path": "/bound/user",
+      "authorization": "Bearer braced-sub",
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer braced-sub"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer revoked",
+      "status": 401,
+      "body": "{\"detail\":\"Invalid or expired token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer revoked"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer forbidden",
+      "status": 401,
+      "body": "{\"detail\":\"Invalid or expired token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer forbidden"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer teapot",
+      "status": 401,
+      "body": "{\"detail\":\"Invalid or expired token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer teapot"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer boom",
+      "status": 401,
+      "body": "{\"detail\":\"Invalid or expired token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer boom"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer list",
+      "status": 500,
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer list"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer not-json",
+      "status": 500,
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer not-json"
+        }
+      ]
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer azp",
+      "upstream": "down",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"azp\":\"svc\",\"access_apps\":[\"app1\"]}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer good",
+      "upstream": "down",
+      "advance": 1,
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/bound/claims",
+      "authorization": "Bearer fresh",
+      "upstream": "down",
+      "status": 401,
+      "body": "{\"detail\":\"Could not reach the authentication provider\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/open/claims",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/open/claims",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":[\"app1\",\"app2\"],\"uid\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/open/claims",
+      "authorization": "Bearer other-aud",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"other\",\"azp\":7,\"access_apps\":[\"app1\"]}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer other-aud"
+        }
+      ]
+    },
+    {
+      "path": "/open/user",
+      "authorization": "Bearer good",
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/open/user",
+      "authorization": "Bearer bad-sub",
+      "status": 401,
+      "body": "{\"detail\":\"Token is missing a valid subject claim\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer bad-sub"
+        }
+      ]
+    },
+    {
+      "path": "/open/user",
+      "authorization": "Bearer braced-sub",
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer braced-sub"
+        }
+      ]
+    },
+    {
+      "path": "/open/claims",
+      "authorization": "Bearer number-app",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":3}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer number-app"
+        }
+      ]
+    },
+    {
+      "path": "/roles/claims",
+      "authorization": "Bearer roles-admin",
+      "status": 200,
+      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"roles\":[\"admin\"]}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer roles-admin"
+        }
+      ]
+    },
+    {
+      "path": "/roles/claims",
+      "authorization": "Bearer good",
+      "status": 403,
+      "body": "{\"detail\":\"Application access is not granted for this user\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer good"
+        }
+      ]
+    },
+    {
+      "path": "/roles/user",
+      "authorization": "Bearer roles-admin",
+      "advance": 9,
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": []
+    },
+    {
+      "path": "/roles/user",
+      "authorization": "Bearer roles-admin",
+      "advance": 1,
+      "status": 200,
+      "body": "{\"user_id\":\"12345678-1234-5678-1234-567812345678\"}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer roles-admin"
+        }
+      ]
+    },
+    {
+      "path": "/open/claims",
+      "authorization": "bearer   revoked  ",
+      "status": 401,
+      "body": "{\"detail\":\"Invalid or expired token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "upstream_calls": [
+        {
+          "path": "/userinfo",
+          "authorization": "Bearer revoked"
+        }
+      ]
+    }
+  ]
+}
