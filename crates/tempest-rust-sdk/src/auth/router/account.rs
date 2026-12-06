@@ -166,7 +166,7 @@ fn kept_amr(claims: &Map<String, Value>) -> Vec<String> {
     }
 }
 
-fn invalid_mfa_code() -> AppError {
+pub(super) fn invalid_mfa_code() -> AppError {
     UnauthorizedException {
         message: Some("invalid MFA code".to_owned()),
         ..UnauthorizedException::default()

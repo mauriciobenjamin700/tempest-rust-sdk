@@ -1,0 +1,2238 @@
+{
+  "password": "Str0ng-pass!",
+  "fixed_now": "2026-01-01T00:00:00+00:00",
+  "jwt": {
+    "JWT_SECRET": "contract-secret-with-at-least-32-bytes",
+    "JWT_ACCESS_TTL_SECONDS": "315360000",
+    "JWT_REFRESH_TTL_SECONDS": "630720000"
+  },
+  "secrets": [
+    "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+    "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+    "MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK",
+    "ONSWG4TFOQYTEMZUONSWG4TFOQYTEMZU",
+    "KRUGKIDROVUWG2ZAMJZG653OEBTG66BA",
+    "NBSWY3DPFQQHO33SNRSCCZDBORQWCYLB"
+  ],
+  "scenarios": [
+    {
+      "name": "passkeys_default_origin",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_WEBAUTHN_ENABLED": true,
+        "AUTH_WEBAUTHN_RP_ID": "example.com",
+        "AUTH_WEBAUTHN_RP_NAME": "Tempest Contract"
+      },
+      "steps": [
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!",
+              "name": "Ana"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-1\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "bob@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000004\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI\",\"refresh_token\":\"token-2\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "wrong-password"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"current password is incorrect\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {},
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"current_password\"],\"msg\":\"Field required\",\"input\":{}}]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "12"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"code\"],\"msg\":\"String should have at least 6 characters\",\"input\":\"12\",\"ctx\":{\"min_length\":6}}]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-1\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-999",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiIiwib3JpZ2luIjoiaHR0cHM6Ly9leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"WebAuthn challenge is unknown or expired\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-1",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXZpbC5leGFtcGxlLm9yZyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-1",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"WebAuthn challenge is unknown or expired\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-2\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-2",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUddAAAAA9hSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA",
+                  "transports": [
+                    "usb",
+                    "nfc"
+                  ]
+                },
+                "clientExtensionResults": {}
+              },
+              "name": "YubiKey 5"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"credential_id\":\"AQEBAQEBAQEBAQEBAQEBAQ\",\"name\":\"YubiKey 5\",\"transports\":\"usb,nfc\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":true,\"created_at\":\"<ts>\",\"last_used_at\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-3\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-3",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":\"this authenticator is already registered\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-4\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-4",
+              "credential": {
+                "id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "rawId": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUSIsIm9yaWdpbiI6Imh0dHBzOi8vYXBwLmV4YW1wbGUuY29tIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViPo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUfBAAAAANhSLZ9XW0hmiKm6mfoC81sAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gpAEBAycgBiFYIEWf7wtRwZlrnzTAAq7YNwJ2JizbdxGnFlQ1-QXjerTHoWtjcmVkUHJvdGVjdAE",
+                  "transports": []
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"credential_id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\",\"name\":null,\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-5\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-5",
+              "credential": {
+                "id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "rawId": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVkBW6N5pvbur7mlXjeMEYA04nUeaC-rny0wqxPSElWGzhlHQQAAAADYUi2fV1tIZoipupn6AvNbABSqqqqqqqqqqqqqqqqqqqqqqqqqqqQBAwM5AQAgWQEApQ86ZZBFeDNWO8TRKk8ayIiHGrFe47YplgoHWaHOg0RIroptMWZtJGkrtcM2bx_7zQ-Ky3OGmoK2auPyBEQWnxR7KtkqnX5yBXwJxiV-c41rmq2TzRWhwjnH6oFku7DuJJQKcLG_hgTc70ktWrtTK4pbUQdaPOPc4mQ43IERjWZcXoBtK3ZuPoo33ftMQfxgI3iVX6ND89dSafY274_jEI5QFzKwzNBhRSTejINYZCOL8hklCSThtoARC66qYfMmridaR9mbRjQQLI4IHAyPUQA6pOZ0KaSxPy4gJNoNbmuUcNbi2UH9L7SR1MX7RZFbhf4C5RAMpLI5FVPoM2qWKyFDAQAB",
+                  "transports": [
+                    "internal",
+                    "hybrid"
+                  ]
+                },
+                "clientExtensionResults": {}
+              },
+              "name": "Windows Hello"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"credential_id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\",\"name\":\"Windows Hello\",\"transports\":\"internal,hybrid\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-6\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-6",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiWTJOalkyTmpZMk5qWTJOalkyTmpZMk5qWTJOalkyTmpZMk5qWTJOalkyTSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-7\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-7",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-8\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-8",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViU6e-yH3QOSH9Sm0SbsRl8QPNuRD-r_Y8AFKDl7FGoxYxBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-9\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-9",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQ1FrSkNRa0pDUWtKQ1FrSkNRa0pDUWtKQ1FrSkNRa0pDUWtKQ1FrSkNRayIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdAAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-10\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-10",
+              "credential": {
+                "id": "Dg4ODg4ODg4ODg4ODg4ODg",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0NnbyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-11\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-11",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-12\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"DAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-12",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBdyIsIm9yaWdpbiI6Imh0dHA6Ly9leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-13\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"ana@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"Ana\"},\"challenge\":\"DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 301,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-13",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiRFEwTkRRME5EUTBORFEwTkRRME5EUTBORFEwTkRRME5EUTBORFEwTkRRMCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"WebAuthn challenge is unknown or expired\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "GET",
+            "path": "/auth/webauthn/credentials",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "[{\"credential_id\":\"AQEBAQEBAQEBAQEBAQEBAQ\",\"name\":\"YubiKey 5\",\"transports\":\"usb,nfc\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":true,\"created_at\":\"<ts>\",\"last_used_at\":null},{\"credential_id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\",\"name\":null,\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null},{\"credential_id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\",\"name\":\"Windows Hello\",\"transports\":\"internal,hybrid\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}]"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "GET",
+            "path": "/auth/webauthn/credentials",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "[]"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-14\",\"options\":{\"publicKey\":{\"challenge\":\"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {
+              "email": " ANA@example.com "
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-15\",\"options\":{\"publicKey\":{\"challenge\":\"Dw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8\",\"rpId\":\"example.com\",\"allowCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"},{\"type\":\"public-key\",\"id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\"},{\"type\":\"public-key\",\"id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\"}],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {
+              "email": "nobody@example.com"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-16\",\"options\":{\"publicKey\":{\"challenge\":\"EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {
+              "email": 42
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"email\"],\"msg\":\"Input should be a valid string\",\"input\":42}]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-14",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcFAAAABQ",
+                  "signature": "MEUCIG1qKwtNob_tZZU8EBLlk8py5y9J-elsVlpl-ky50RydAiEAgnNkyExfzedYzlp7BJxq-tUktIZ_DHqwBTIpeX40_xs",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJod2siXSwiaWF0IjoxNzY3MjI1OTAxLCJleHAiOjIwODI1ODU5MDF9.FJ4EN3023KbYnzXiMbJJzjMh9T6jJXK9N7OppVSTEOM\",\"refresh_token\":\"token-3\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-14",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAABg",
+                  "signature": "MEUCIDX4fHkxYHkMTktkAZTvu3jkozvQ__D-IOtc7356ZBlvAiEAwdbAus8J1xN7chohPc62X6BnP507S2yzzogv23b3KYw",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"WebAuthn challenge is unknown or expired\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-15",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRHc4UER3OFBEdzhQRHc4UER3OFBEdzhQRHc4UER3OFBEdzhQRHc4UER3OCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAABQ",
+                  "signature": "MEUCIQDkG99R9ylM7aujLeJkRaNPhqkptwfUCBCZsvJc5ZkncgIgLRMeW1vYrSx387zx4v-_sqOx5kQd4TqkYUdiNAWyaU4",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"authenticator signature counter did not advance\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-17\",\"options\":{\"publicKey\":{\"challenge\":\"ERERERERERERERERERERERERERERERERERERERERERE\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-17",
+              "credential": {
+                "id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "rawId": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRVJFUkVSRVJFUkVSRVJFUkVSRVJFUkVSRVJFUkVSRVJFUkVSRVJFUkVSRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAA",
+                  "signature": "yU6ODSWl_ZmzMo6JuQr6tSiKnRcVhd4EK4ITtMNhy6c-917HjCumw-lN8DPZqTox8C4Z2UWyjR1zfTDxYrGrDA",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJod2siXSwiaWF0IjoxNzY3MjI1OTAxLCJleHAiOjIwODI1ODU5MDF9.FJ4EN3023KbYnzXiMbJJzjMh9T6jJXK9N7OppVSTEOM\",\"refresh_token\":\"token-4\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-18\",\"options\":{\"publicKey\":{\"challenge\":\"EhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhI\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-18",
+              "credential": {
+                "id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "rawId": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRWhJU0VoSVNFaElTRWhJU0VoSVNFaElTRWhJU0VoSVNFaElTRWhJU0VoSSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAA",
+                  "signature": "GPLWKRP1aUJWm6ptoWfrBjQxrX6jGymfu7xK6Sg83vKYh6r6MEbGCOqvo8iRMIUMsjicmOvra4KZ-RwKnQXYDQ",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJod2siXSwiaWF0IjoxNzY3MjI1OTAxLCJleHAiOjIwODI1ODU5MDF9.FJ4EN3023KbYnzXiMbJJzjMh9T6jJXK9N7OppVSTEOM\",\"refresh_token\":\"token-5\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-19\",\"options\":{\"publicKey\":{\"challenge\":\"ExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-19",
+              "credential": {
+                "id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "rawId": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRXhNVEV4TVRFeE1URXhNVEV4TVRFeE1URXhNVEV4TVRFeE1URXhNVEV4TSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAQ",
+                  "signature": "nD_1ebXJL_llCdpCoZEABeEsPesskxbpYyl3eGk8GubvOVtPp52PJi2AuQoFjPp91yE7n_oGmG27SAmIQ6hVLTWWQymFXWmIkYXWjsmP9XfqBHC9hy98ZJaZQYrxVSMTvRlrHSl1vD0eOkJYkCiXby9VwC8RSAMf4KnLVKMbEk_Kq2PI0SR1zgDrO4p1Y5zwGLuZR3e-DNHe100GVpl7SpjC_OtFnjdJr__LftQ9HQcZtslodDfwz5PGJRJDBS75_lRZEag7X2DF3mUQ-VU28dplFgTtAsTAmtaetR4NlbasnKRSLmlostqS50nYRg6AApSL1NKBelL77s2MOFM3cg",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJod2siXSwiaWF0IjoxNzY3MjI1OTAxLCJleHAiOjIwODI1ODU5MDF9.FJ4EN3023KbYnzXiMbJJzjMh9T6jJXK9N7OppVSTEOM\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-20\",\"options\":{\"publicKey\":{\"challenge\":\"FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-20",
+              "credential": {
+                "id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "rawId": "qqqqqqqqqqqqqqqqqqqqqqqqqqo",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAg",
+                  "signature": "kdRHwT97wGBcXzTPlIqLaJkdYw5nCsX6tcyjKOyFr9CiBiE9nmVRmCHQCx317TB8C1qU1yIeFzA1GhFeDf28vkPdI3Ix8yh_swdn7OpqZ6bUxIK61mEFtVEocuNsVmshUiXOsafJve9MJOUvZPcehFzyw7mqS7H1v1l57LEB4ln40PYzr31i0KsN9Myju4qnVsiYe_4KOP5aSyb1YlWPYNZxyV0dBe4NUIfuYoOjS_LZumSdGSW04C-X5IJEz1H2YCYbCYxfedwEr82F9Xmo9NHN3DhR0WuLgY2narNnNLpR7WEIokMwc9z9FpsZxtW9ZBemkJHCV4QK2GqDMVctEQ",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-21\",\"options\":{\"publicKey\":{\"challenge\":\"FRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-21",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRlJVVkZSVVZGUlVWRlJVVkZSVVZGUlVWRlJVVkZSVVZGUlVWRlJVVkZSVSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAA",
+                  "signature": "MEUCICBneweZKIAkVGIoNIe25WsuRZ3WZqeW5orhYw_TQKR0AiEA00NCIxrYmpyrVIMeY_6E7VkgdynUwOn8CgtdaYwNv1c",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"unknown credential\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-22\",\"options\":{\"publicKey\":{\"challenge\":\"FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhY\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-22",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-23\",\"options\":{\"publicKey\":{\"challenge\":\"FxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-23",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiRnhjWEZ4Y1hGeGNYRnhjWEZ4Y1hGeGNYRnhjWEZ4Y1hGeGNYRnhjWEZ4YyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20uZXZpbCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACQ",
+                  "signature": "MEUCIQDG9vww4oPuToT7RYNfgmkw-ahajBb6hOfcTowXimRvZwIgHUmFMrN-cJ6rWhy3Q7Wv3lIJcArxnve9aPcAr6pjIaE",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-24\",\"options\":{\"publicKey\":{\"challenge\":\"GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBg\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-24",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiR0JnWUdCZ1lHQmdZR0JnWUdCZ1lHQmdZR0JnWUdCZ1lHQmdZR0JnWUdCZyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcAAAAACQ",
+                  "signature": "MEUCIQCmkEghPD3IaSw9e3UOlnapQFOqDoX4sq_7J6CS_1RpUwIgcD4aYEzJSY18MaRZdk6NITTX2F9QMzyqv_DHs3qLBbM",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-25\",\"options\":{\"publicKey\":{\"challenge\":\"GRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRk\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-25",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiR1JrWkdSa1pHUmtaR1JrWkdSa1pHUmtaR1JrWkdSa1pHUmtaR1JrWkdSayIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACQ",
+                  "signature": "MEUCIARt20yOAkcMm9yiKHx3Hgem4_lgyA4AazEIlXiLrc8_AiEAzIieVXsQ2ttpUCB4e4SpeGu825OKqMu5ed-84G_gPw4",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-26\",\"options\":{\"publicKey\":{\"challenge\":\"GhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGho\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-26",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiR2hvYUdob2FHaG9hR2hvYUdob2FHaG9hR2hvYUdob2FHaG9hR2hvYUdobyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "nBgN4M1pnueIl8R8_bPn7h11kG4xt3RqR0fepTaQmDcBAAAACQ",
+                  "signature": "MEUCIQD0qTbxsqbWlRvdnOCV8LHLJpiiaTgotK8MkMSslptquwIgFYy072uQeWqLJ35Yz2IQu4YShwNrxQp7NWEbNRZ9Gpc",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-27\",\"options\":{\"publicKey\":{\"challenge\":\"GxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxs\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-27",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACQ",
+                  "signature": "MEUCIDbzMwnbMOUlWqcAHd8t5oYmWR-OUAN6k09OjyNGfliHAiEA3wUGL56YPLbWKtPcvcwFr0FWu8ZzNoBT6khpx8_knzI",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 60,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-28\",\"options\":{\"publicKey\":{\"challenge\":\"HBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-28",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCdyIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACg",
+                  "signature": "MEUCIGsmAIXXnvW4UT9l9VSWUKLDEegw4sWFjHiOI3WwFi9UAiEA6_3EDiVTR3kGtqkTPHa5AKYStvqBTOOBooC2EYFtZEI",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJod2siXSwiaWF0IjoxNzY3MjI1OTYxLCJleHAiOjIwODI1ODU5NjF9.-cutPzSBHryy2b9_3cbzURCUUSvmazg4llZ9nQ7o3dQ\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "sql": "UPDATE user_webauthn_credentials SET credential_id = X'0202020202020202020202020202020202' WHERE credential_id = X'01010101010101010101010101010101'"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-29\",\"options\":{\"publicKey\":{\"challenge\":\"HR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-29",
+              "credential": {
+                "id": "AgICAgICAgICAgICAgICAgI",
+                "rawId": "AgICAgICAgICAgICAgICAgI",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACw",
+                  "signature": "MEQCIFPx0169j9R39JjIyRLtkh50I7jXBewSAaDxJzZoUoD7AiBLTQCYyEgypcYRjp9cNuEav-HShcd-joCS0tNWiuD1Gg",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "sql": "UPDATE user_webauthn_credentials SET credential_id = X'01010101010101010101010101010101' WHERE credential_id = X'0202020202020202020202020202020202'"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "GET",
+            "path": "/auth/webauthn/credentials",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "[{\"credential_id\":\"AQEBAQEBAQEBAQEBAQEBAQ\",\"name\":\"YubiKey 5\",\"transports\":\"usb,nfc\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":true,\"created_at\":\"<ts>\",\"last_used_at\":\"2026-01-01T00:06:01Z\"},{\"credential_id\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA\",\"name\":null,\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":\"2026-01-01T00:05:01Z\"},{\"credential_id\":\"qqqqqqqqqqqqqqqqqqqqqqqqqqo\",\"name\":\"Windows Hello\",\"transports\":\"internal,hybrid\",\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":\"2026-01-01T00:05:01Z\"}]"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": ""
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"challenge_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}},{\"type\":\"missing\",\"loc\":[\"body\",\"credential\"],\"msg\":\"Field required\",\"input\":{\"challenge_id\":\"\"}}]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "A"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "body": "{\"detail\":\"credential_id is not valid base64url\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "Dw8PDw8PDw8PDw8PDw8PDw"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"credential not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"credential not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo=="
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 204,
+          "set_cookie": [],
+          "body": ""
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "qqqqqqqqqqqqqqqqqqqqqqqqqqo"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"credential not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "call": "revoke_user_passkeys",
+          "email": "bob@example.com",
+          "result": 0,
+          "error": null
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-30\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"bob@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAABA\",\"displayName\":\"bob@example.com\"},\"challenge\":\"Hh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-30",
+              "credential": {
+                "id": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              },
+              "name": "Spare key"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"credential_id\":\"Dw8PDw8PDw8PDw8PDw8PDw\",\"name\":\"Spare key\",\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "GET",
+            "path": "/auth/webauthn/credentials",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "[{\"credential_id\":\"Dw8PDw8PDw8PDw8PDw8PDw\",\"name\":\"Spare key\",\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}]"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/credentials/delete",
+            "json": {
+              "credential_id": "Dw8PDw8PDw8PDw8PDw8PDw"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"credential not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "call": "revoke_user_passkeys",
+          "email": "bob@example.com",
+          "result": 1,
+          "error": null
+        },
+        {
+          "advance": 0,
+          "sql": "UPDATE webauthn_users SET is_active = 0 WHERE email = 'ana@example.com'"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-31\",\"options\":{\"publicKey\":{\"challenge\":\"Hx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-31",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSHg4Zkh4OGZIeDhmSHg4Zkh4OGZIeDhmSHg4Zkh4OGZIeDhmSHg4Zkh4OCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACw",
+                  "signature": "MEYCIQDWatbS1UuvjwisW6hLdFLvenqM4xkQtYl5PwUHGTfpzQIhAJBMJIl4qel6ANuZGYkiGrAE6KvhztTN2LOnRr6pR_5Z",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"account is not active\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "GET",
+            "path": "/auth/webauthn/credentials",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDQiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.rOFt7XVfd2VPW7Lb5deAOdZJ3zHvUui7beJdNxHl5HI"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "[]"
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "is_active": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:06:01",
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "email": "bob@example.com",
+            "name": null,
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000002",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000006",
+            "user_id": "00000000-0000-0000-0000-000000000004",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "family_id": "00000000-0000-0000-0000-000000000005",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000b",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "family_id": "00000000-0000-0000-0000-00000000000a",
+            "expires_at": "2045-12-27T00:05:01",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000d",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "family_id": "00000000-0000-0000-0000-00000000000c",
+            "expires_at": "2045-12-27T00:05:01",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000f",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
+            "family_id": "00000000-0000-0000-0000-00000000000e",
+            "expires_at": "2045-12-27T00:05:01",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000011",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "47076dea039ec9db94fc55694f6864a1cfe47d4f93e41c010e4521e3378888e5",
+            "family_id": "00000000-0000-0000-0000-000000000010",
+            "expires_at": "2045-12-27T00:05:01",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000013",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "e7c9583f202a49ecd684b04f6435a3cfa6788f8f541e9c09965a857802757b17",
+            "family_id": "00000000-0000-0000-0000-000000000012",
+            "expires_at": "2045-12-27T00:06:01",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_webauthn_credentials": [
+          {
+            "id": "00000000-0000-0000-0000-000000000007",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "credential_id": "01010101010101010101010101010101",
+            "credential_data": "d8522d9f575b486688a9ba99fa02f35b001001010101010101010101010101010101a5010203262001215820a1ace435cd60e626408fcf28b139a04abd731b25e725425663b24742b529c83e2258207c104b40794bdc972e360baab111a28530c5d034bd786a6fbdd06c1b59223d28",
+            "sign_count": 10,
+            "name": "YubiKey 5",
+            "transports": "usb,nfc",
+            "aaguid": "d8522d9f575b486688a9ba99fa02f35b",
+            "backed_up": true,
+            "last_used_at": "2026-01-01T00:06:01",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "credential_id": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+            "credential_data": "d8522d9f575b486688a9ba99fa02f35b00200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20a4010103272006215820459fef0b51c1996b9f34c002aed8370276262cdb7711a7165435f905e37ab4c7",
+            "sign_count": 0,
+            "name": null,
+            "transports": null,
+            "aaguid": "d8522d9f575b486688a9ba99fa02f35b",
+            "backed_up": false,
+            "last_used_at": "2026-01-01T00:05:01",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "passkeys_mfa_listed_origins",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_WEBAUTHN_ENABLED": true,
+        "AUTH_WEBAUTHN_RP_ID": "example.com",
+        "AUTH_WEBAUTHN_RP_NAME": "Tempest Contract",
+        "AUTH_MFA_ENABLED": true,
+        "AUTH_MFA_ISSUER": "Tempest Contract",
+        "AUTH_MFA_RECOVERY_CODES_COUNT": 2,
+        "AUTH_WEBAUTHN_ALLOWED_ORIGINS": [
+          "http://localhost:5173"
+        ],
+        "AUTH_WEBAUTHN_USER_VERIFICATION": "required",
+        "AUTH_WEBAUTHN_RESIDENT_KEY": "required",
+        "AUTH_WEBAUTHN_CHALLENGE_TTL_SECONDS": 60
+      },
+      "steps": [
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "carol@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4\",\"refresh_token\":\"token-1\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/mfa/enroll",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"secret\":\"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP\",\"provisioning_uri\":\"otpauth://totp/Tempest%20Contract:carol%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Tempest%20Contract\",\"provisioning_qr\":\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNjUiIGhlaWdodD0iMjY1IiBjbGFzcz0ic2Vnbm8iPjxwYXRoIHRyYW5zZm9ybT0ic2NhbGUoNSkiIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzAwMCIgZD0iTTQgNC41aDdtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMiAwaDNtMSAwaDNtMyAwaDFtMSAwaDdtLTQ1IDFoMW01IDBoMW0zIDBoMW00IDBoMW0yIDBoMW0xIDBoM20xIDBoMW0xIDBoMm0zIDBoM20xIDBoMW0yIDBoMW01IDBoMW0tNDUgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTEgMGgxbTYgMGgybTIgMGgzbTIgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTIgMGgxbTEgMGgzbTEgMGgxbS00NSAxaDFtMSAwaDNtMSAwaDFtMSAwaDJtNiAwaDFtMiAwaDNtMSAwaDFtMSAwaDJtMSAwaDFtMiAwaDFtMyAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTQ1IDFoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMm0yIDBoM20xIDBoNW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0tNDUgMWgxbTUgMGgxbTEgMGgxbTEgMGgybTEgMGg1bTEgMGgybTMgMGgybTEgMGgybTMgMGgybTQgMGgxbTUgMGgxbS00NSAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTM3IDFoNG0xIDBoMW0zIDBoMm0xIDBoMW0zIDBoMm0xIDBoMW0xIDBoM200IDBoMW0tMzcgMWgxbTMgMGgxbTEgMGg0bTMgMGgxbTEgMGgxbTEgMGgxbTIgMGg1bTEgMGgybTIgMGgxbTEgMGgzbTEgMGg2bTIgMGgxbS00NSAxaDJtMSAwaDNtMSAwaDJtMiAwaDFtMSAwaDNtMiAwaDFtMiAwaDFtNCAwaDFtMiAwaDRtMiAwaDJtMSAwaDJtMiAwaDFtLTQyIDFoMW0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoMW0xIDBoNG01IDBoMW0yIDBoNG00IDBoMW0zIDBoMm0xIDBoMW0xIDBoMm0tNDQgMWgybTUgMGgxbTEgMGg3bTEgMGgxbTQgMGgzbTIgMGgzbTIgMGgxbTEgMGgxbTggMGgybS00MSAxaDFtMSAwaDRtMiAwaDRtMSAwaDRtMyAwaDFtMiAwaDFtMSAwaDFtMiAwaDJtNCAwaDJtMSAwaDFtLTM5IDFoMW0zIDBoMW0yIDBoMW0xIDBoMW0yIDBoM20xIDBoMm0zIDBoMW0xIDBoMW0yIDBoNG0zIDBoMW0xIDBoM20xIDBoMm0tNDQgMWgxbTIgMGg0bTIgMGgxbTIgMGgybTIgMGgxbTIgMGgybTEgMGgxbTMgMGgzbTEgMGgxbTEgMGgxbTIgMGgxbTEgMGg2bS00MSAxaDJtMyAwaDJtNSAwaDFtMSAwaDJtNCAwaDJtMiAwaDFtMSAwaDFtMSAwaDRtMiAwaDFtLTM3IDFoMW0xIDBoMW0xIDBoNG0xIDBoNW0xIDBoMW0yIDBoMW0zIDBoMW0xIDBoMW0xIDBoMm0xIDBoMW0yIDBoMW04IDBoNG0tNDQgMWgxbTIgMGgybTMgMGgybTYgMGgxbTEgMGgxbTMgMGgxbTEgMGg5bTIgMGgxbTEgMGgybTEgMGg0bS00NSAxaDFtNCAwaDJtMiAwaDFtNCAwaDRtMiAwaDNtMiAwaDRtMiAwaDFtMiAwaDNtMiAwaDFtMSAwaDNtLTQzIDFoMW0zIDBoMW0yIDBoMW0xIDBoMm0zIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoNG0yIDBoMW0xIDBoMW0xIDBoNG0xIDBoMW00IDBoMW0tNDQgMWgxM20xIDBoMW0xIDBoOG00IDBoMm0xIDBoMW0yIDBoNm0yIDBoMW0tNDAgMWgxbTMgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgybTEgMGg1bTEgMGgybTMgMGg0bS00NCAxaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMSAwaDJtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtLTQ0IDFoMW0xIDBoMW0xIDBoMW0zIDBoMm0xIDBoMm0xIDBoMm00IDBoMW0zIDBoMW00IDBoMW0xIDBoMW0zIDBoMm0zIDBoMW0yIDBoMW0tNDQgMWgxbTEgMGg4bTIgMGg0bTIgMGg3bTIgMGgxbTIgMGgxbTEgMGgzbTEgMGg2bTEgMGgybS00MiAxaDJtMiAwaDFtMSAwaDVtMSAwaDRtNCAwaDFtMiAwaDJtMSAwaDJtMiAwaDFtMSAwaDJtMSAwaDJtMSAwaDNtLTQ0IDFoMW0yIDBoMm0xIDBoM20xIDBoMW0yIDBoMW0xIDBoMW00IDBoMW0xIDBoMW0xIDBoM20yIDBoMW01IDBoMW0xIDBoMW0zIDBoMW0xIDBoMW0tNDQgMWgxbTEgMGgxbTQgMGgxbTEgMGgybTIgMGgxbTEgMGgxbTEgMGg0bTEgMGgybTEgMGgybTQgMGgybTEgMGgzbTEgMGg0bTEgMGgybS00NCAxaDRtMSAwaDFtMyAwaDFtMSAwaDVtMyAwaDJtMSAwaDJtNSAwaDFtMSAwaDFtMyAwaDFtMSAwaDRtMiAwaDFtLTQ0IDFoMW0yIDBoMm0xIDBoMW0xIDBoNG0xIDBoMW0yIDBoNG0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0zIDBoNG0yIDBoMW0xIDBoMW0tNDUgMWgxbTMgMGgxbTEgMGgxbTEgMGgybTEgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTIgMGgxbTEgMGg2bTMgMGgxbTEgMGgxbTIgMGgxbTEgMGgybS00NCAxaDFtMSAwaDFtMiAwaDFtMiAwaDRtMSAwaDFtMyAwaDJtMSAwaDNtNSAwaDFtMiAwaDRtMSAwaDFtMSAwaDNtLTQwIDFoM20xIDBoM20xIDBoMW0yIDBoMW0yIDBoMW0xIDBoNW0yIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW00IDBoN20tNDMgMWgybTEgMGgybTEgMGgxbTMgMGgxbTIgMGgzbTEgMGgybTEgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTMgMGgybS00MSAxaDFtMSAwaDVtMiAwaDJtMSAwaDFtMSAwaDFtMiAwaDJtNCAwaDhtMSAwaDJtNSAwaDFtLTQzIDFoNG0zIDBoMW00IDBoMW0yIDBoMW0xIDBoMW02IDBoM20xIDBoMW0xIDBoMm0xIDBoMW0zIDBoM20yIDBoMW0tNDQgMWgxbTIgMGgybTEgMGgzbTMgMGgxbTQgMGg5bTEgMGgxbTIgMGgxbTEgMGgybTIgMGg2bS0zNCAxaDNtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMyAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMiAwaDFtMyAwaDFtMSAwaDJtLTQ0IDFoN20xIDBoMW0xIDBoMm0zIDBoMm0yIDBoMm0xIDBoMW0xIDBoM20yIDBoNW0xIDBoMm0xIDBoMW0xIDBoMm0xIDBoMW0tNDQgMWgxbTUgMGgxbTIgMGgxbTMgMGgybTIgMGgxbTEgMGgybTMgMGgybTEgMGgxbTEgMGg0bTEgMGgzbTMgMGgxbTMgMGgxbS00NSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtNCAwaDFtMSAwaDFtMSAwaDltMyAwaDJtMiAwaDZtMiAwaDJtLTQ1IDFoMW0xIDBoM20xIDBoMW0zIDBoMm0xIDBoMW0xIDBoNG0yIDBoMW0yIDBoNG0xIDBoMm0yIDBoMW0xIDBoMW0yIDBoMm0tNDAgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTEgMGgxbTIgMGg1bTcgMGgxbTEgMGgybTIgMGgybTYgMGg0bS00NCAxaDFtNSAwaDFtMyAwaDFtNiAwaDFtMiAwaDNtMSAwaDNtNSAwaDNtMiAwaDFtLTM4IDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0yIDBoMm0xIDBoMW0yIDBoMm0xIDBoMm00IDBoMSIvPjwvc3ZnPgo=\",\"recovery_codes\":[\"token-2\",\"token-3\"]}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/mfa/confirm",
+            "json": {
+              "code": "452777"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCIsIm90cCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.H5H_a9v6OEPSifmik5XdyiLVKX7jiq_LH8--rJcXae0\",\"refresh_token\":\"token-4\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "000000"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 30,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "978927"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-1\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"carol@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"carol@example.com\"},\"challenge\":\"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"required\",\"userVerification\":\"required\",\"requireResidentKey\":true}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "978927"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-1",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "token-2"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-2\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"carol@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"carol@example.com\"},\"challenge\":\"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"required\",\"userVerification\":\"required\",\"requireResidentKey\":true}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-2",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSSIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdFAAAAANhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn registration\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "token-3"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-3\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"carol@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"displayName\":\"carol@example.com\"},\"challenge\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"required\",\"userVerification\":\"required\",\"requireResidentKey\":true}}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/complete",
+            "json": {
+              "challenge_id": "challenge-3",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdFAAAAAdhSLZ9XW0hmiKm6mfoC81sAEAEBAQEBAQEBAQEBAQEBAQGlAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
+                },
+                "clientExtensionResults": {}
+              }
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"credential_id\":\"AQEBAQEBAQEBAQEBAQEBAQ\",\"name\":null,\"transports\":null,\"aaguid\":\"d8522d9f575b486688a9ba99fa02f35b\",\"backed_up\":false,\"created_at\":\"<ts>\",\"last_used_at\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {
+              "email": "carol@example.com"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-4\",\"options\":{\"publicKey\":{\"challenge\":\"BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ\",\"rpId\":\"example.com\",\"allowCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"}],\"userVerification\":\"required\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-4",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAAAg",
+                  "signature": "MEUCIQCV7oT9vJ-ne7nzAEApZfh-VHoXUSfVN1vSAVHoHmvBYAIgAu1sHZ2BimVIIPAUXitsQ0PWm9V7yvMAYDAlgeQlp6I",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {
+              "email": "carol@example.com"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-5\",\"options\":{\"publicKey\":{\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"rpId\":\"example.com\",\"allowCredentials\":[{\"type\":\"public-key\",\"id\":\"AQEBAQEBAQEBAQEBAQEBAQ\"}],\"userVerification\":\"required\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-5",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcFAAAAAg",
+                  "signature": "MEUCIQCrdVrYnPIznl5SO6sgmJVY9Wlu7RVUvePVWpy80FKikwIgKi-nN5e1oGP3ln8P6xn5-cDsbu7v5l2x5w3Jqn9Fke4",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImh3ayJdLCJpYXQiOjE3NjcyMjU2MzAsImV4cCI6MjA4MjU4NTYzMH0.is0AucIwxYRbADj_D1wdfUQFPl-VtCbD8aM_QRjpUSU\",\"refresh_token\":\"token-5\",\"mfa_required\":false,\"mfa_token\":null}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-6\",\"options\":{\"publicKey\":{\"challenge\":\"BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"required\"}}}"
+        },
+        {
+          "advance": 61,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-6",
+              "credential": {
+                "id": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQmdZR0JnWUdCZ1lHQmdZR0JnWUdCZ1lHQmdZR0JnWUdCZ1lHQmdZR0JnWSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcFAAAAAw",
+                  "signature": "MEQCIBu5kogPXchwOFPZ8s0BOXAX5PwVtFOTggZb-R9Id2ZgAiAz5LLQrkio5ygWPNZaPPcH3PJbV6KbHhqZdmxtQd-o8g",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"WebAuthn challenge is unknown or expired\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "111111"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "222222"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "333333"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!",
+              "code": "444444"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 429,
+          "set_cookie": [],
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "wrong-password",
+              "code": "555555"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"current password is incorrect\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "carol@example.com",
+            "name": null,
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:00:30",
+            "totp_enabled_at": "2026-01-01T00:00:00",
+            "totp_last_step": 58907521,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000002",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000007",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "family_id": "00000000-0000-0000-0000-000000000006",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd otp",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000a",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
+            "family_id": "00000000-0000-0000-0000-000000000009",
+            "expires_at": "2045-12-27T00:00:30",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "hwk",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_webauthn_credentials": [
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "credential_id": "01010101010101010101010101010101",
+            "credential_data": "d8522d9f575b486688a9ba99fa02f35b001001010101010101010101010101010101a5010203262001215820a1ace435cd60e626408fcf28b139a04abd731b25e725425663b24742b529c83e2258207c104b40794bdc972e360baab111a28530c5d034bd786a6fbdd06c1b59223d28",
+            "sign_count": 2,
+            "name": null,
+            "transports": null,
+            "aaguid": "d8522d9f575b486688a9ba99fa02f35b",
+            "backed_up": false,
+            "last_used_at": "2026-01-01T00:00:30",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "passkeys_disabled",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_WEBAUTHN_RP_ID": "example.com"
+      },
+      "steps": [
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "dave@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImRhdmVAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.petzHyThmZO-IdoKj8uApjKS0QJz2IcaGx25AgsHqlo\",\"refresh_token\":\"token-1\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/register/begin",
+            "json": {
+              "current_password": "Str0ng-pass!"
+            },
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImRhdmVAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.petzHyThmZO-IdoKj8uApjKS0QJz2IcaGx25AgsHqlo"
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Not Found\"}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 404,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Not Found\"}"
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "dave@example.com",
+            "name": null,
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000002",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_webauthn_credentials": []
+      }
+    }
+  ],
+  "redis_store": {
+    "namespace": "passkeys",
+    "challenge_id": "challenge-9",
+    "ttl": 120,
+    "state": {
+      "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+      "user_verification": "preferred",
+      "note": "ceremônia"
+    },
+    "commands": [
+      [
+        "SET",
+        "passkeys:challenge-9",
+        "{\"challenge\": \"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc\", \"user_verification\": \"preferred\", \"note\": \"cerem\\u00f4nia\"}",
+        "EX",
+        120
+      ],
+      [
+        "GETDEL",
+        "passkeys:challenge-9"
+      ],
+      [
+        "GETDEL",
+        "passkeys:challenge-9"
+      ]
+    ],
+    "first_pop": {
+      "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+      "user_verification": "preferred",
+      "note": "ceremônia"
+    },
+    "second_pop": null
+  }
+}

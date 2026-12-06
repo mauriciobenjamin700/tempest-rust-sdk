@@ -244,6 +244,10 @@ class FakeSmtp:
         writer.close()
 
 
+CONCURRENT_SCENARIOS: frozenset[str] = frozenset({"bulk", "bulk_parallel"})
+"""Bulk sends whose connections race: transcripts and messages are sorted."""
+
+
 def _text(payload: str) -> str:
     """Normalize a decoded text part: ``\\r\\n`` becomes ``\\n``.
 
@@ -460,10 +464,10 @@ async def _run(scenario: dict[str, Any]) -> dict[str, Any]:
         outcome = {"error": _envelope(error)}
     server.close()
     connections: list[list[str]] = fake.connections
-    if scenario["name"] == "bulk_parallel":
+    if scenario["name"] in CONCURRENT_SCENARIOS:
         connections = sorted(connections)
     messages = [normalize_message(raw) for raw in fake.messages]
-    if scenario["name"] == "bulk_parallel":
+    if scenario["name"] in CONCURRENT_SCENARIOS:
         messages = sorted(messages, key=lambda message: message["headers"]["To"] or "")
     return {**scenario, **outcome, "connections": connections, "messages": messages}
 

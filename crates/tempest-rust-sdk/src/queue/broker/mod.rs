@@ -345,7 +345,7 @@ impl MessageBroker {
     }
 
     /// Run each message id at most once across redeliveries: Python's
-    /// `deduplicate`. Not exactly-once (see [`super::dedup`]). Call it
+    /// `deduplicate`. Not exactly-once (see [`DedupStore`](super::DedupStore)). Call it
     /// before [`connect`](Self::connect).
     pub fn deduplicate(&self, store: Arc<dyn DedupStore>, ttl_seconds: Option<u64>) {
         self.add_middleware(Arc::new(DedupMiddleware {

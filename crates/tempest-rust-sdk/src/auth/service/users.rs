@@ -71,7 +71,7 @@ fn subject_id(subject: &Json) -> Option<Uuid> {
 
 impl<U: AuthUserModel> UserAuthService<U> {
     /// The row with `id`, if any.
-    pub(super) async fn find_user<C: ConnectionTrait>(
+    pub(crate) async fn find_user<C: ConnectionTrait>(
         &self,
         connection: &C,
         id: Uuid,
@@ -83,7 +83,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
     }
 
     /// The row whose e-mail is `email` (already normalized), if any.
-    pub(super) async fn find_user_by_email(
+    pub(crate) async fn find_user_by_email(
         &self,
         session: &mut AuthSession,
         email: &str,
@@ -137,7 +137,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
     /// `updated_at` moves to now; a new `email` without an
     /// `email_verified_at` in the same write clears the proof, as
     /// `BaseUserModel`'s update hook does.
-    pub(super) async fn update_user(
+    pub(crate) async fn update_user(
         &self,
         session: &mut AuthSession,
         id: Uuid,

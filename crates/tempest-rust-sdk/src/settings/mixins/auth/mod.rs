@@ -5,6 +5,8 @@ mod checks;
 mod links;
 mod values;
 
+#[cfg(all(feature = "webauthn", feature = "api", feature = "db"))]
+pub(crate) use links::split_scheme_host;
 pub use values::{AuthLocale, CookieSameSite, TokenDelivery, WebAuthnRequirement};
 
 use crate::settings::Settings;

@@ -39,6 +39,13 @@ mod token_types;
 mod totp;
 #[cfg(feature = "api")]
 mod user;
+#[cfg(all(
+    feature = "webauthn",
+    feature = "api",
+    feature = "db",
+    feature = "settings"
+))]
+pub mod webauthn;
 
 #[cfg(feature = "api")]
 pub use bearer::{

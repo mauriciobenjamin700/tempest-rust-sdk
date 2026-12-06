@@ -381,13 +381,6 @@ fn unhandled(facts: &RequestFacts, panic: &(dyn Any + Send)) -> Response {
 /// alone: Starlette only wraps a raised `HTTPException`, never a returned
 /// `Response`.
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(
-    not(feature = "storage"),
-    expect(
-        dead_code,
-        reason = "only the storage downloads answer a deliberate empty error"
-    )
-)]
 pub(crate) struct DeliberateStatus;
 
 fn handle_response(facts: &RequestFacts, response: Response) -> Response {

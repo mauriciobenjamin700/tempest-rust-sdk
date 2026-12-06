@@ -96,7 +96,7 @@ pub(super) async fn body(request: Request) -> Result<(Parts, Value), Reply> {
 /// The body of an authenticated route, read as FastAPI does: malformed
 /// JSON answers `422` before the token is looked at, a missing body
 /// only after it.
-#[cfg(any(feature = "mfa", feature = "http"))]
+#[cfg(any(feature = "mfa", feature = "http", feature = "webauthn"))]
 pub(super) async fn authenticated<U: AuthUserModel>(
     state: &RouterState<U>,
     request: Request,
