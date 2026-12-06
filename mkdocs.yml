@@ -89,6 +89,8 @@ plugins:
             Segundo fator (MFA): Second factor (MFA)
             Login social (OAuth/OIDC): Social login (OAuth/OIDC)
             Passkeys (WebAuthn): Passkeys (WebAuthn)
+            Páginas de login no servidor: Server-side login pages
+            "Tokens de terceiros: introspecção e Firebase": "Third-party tokens: introspection and Firebase"
             E-mail: E-mail
             Alertas: Alerts
             Rastreamento (OpenTelemetry): Tracing (OpenTelemetry)
@@ -127,6 +129,8 @@ nav:
   - Segundo fator (MFA): auth-mfa.md
   - Login social (OAuth/OIDC): auth-oauth.md
   - Passkeys (WebAuthn): auth-webauthn.md
+  - Páginas de login no servidor: auth-pages.md
+  - "Tokens de terceiros: introspecção e Firebase": auth-external.md
   - E-mail: email.md
   - Alertas: alerts.md
   - Rastreamento (OpenTelemetry): otel.md

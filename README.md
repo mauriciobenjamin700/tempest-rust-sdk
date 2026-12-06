@@ -57,6 +57,11 @@ and reauthentication; with `http`, social login through Google, GitHub and
 generic OIDC clients, linked identities and the token-in-hand route; with
 `webauthn`, passkey registration and passwordless login whose stored
 credentials verify on both SDKs) with `auth` + `api` + `db` + `settings`,
+server-rendered login, MFA, signup and activation pages byte-identical to
+the Python ones (`make_auth_pages_router`, `FormCsrf`) with `sessions` +
+`email` + `db`, opaque-token introspection (`IntrospectionAuth`) with
+`auth` + `api` + `http`, Firebase ID token verification (`FirebaseAuth`,
+RS256 against Google's JWKS) behind the `firebase` feature,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,

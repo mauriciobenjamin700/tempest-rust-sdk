@@ -459,10 +459,46 @@ fn unquote_cookie(value: &str) -> String {
     unquoted
 }
 
+/// Python's `uuid.UUID(text)`, `None` where it raises `ValueError`.
+///
+/// `urn:` and `uuid:` are removed wherever they appear, braces are
+/// stripped from both ends and every hyphen is dropped; what is left must
+/// be 32 characters that `int(text, 16)` reads: surrounding blanks, a `+`,
+/// a `0x` prefix and single underscores between digits included. A `-`
+/// sign never reaches `int`, since the hyphens are gone by then.
+#[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+pub(crate) fn parse_uuid(text: &str) -> Option<uuid::Uuid> {
+    let unwrapped: String = text.replace("urn:", "").replace("uuid:", "");
+    let hex: String = unwrapped
+        .trim_matches(|character: char| character == '{' || character == '}')
+        .replace('-', "");
+    if hex.chars().count() != 32 {
+        return None;
+    }
+    let body: &str = strip(&hex);
+    let unsigned: &str = body.strip_prefix('+').unwrap_or(body);
+    let digits: &str = unsigned
+        .strip_prefix("0x")
+        .or_else(|| unsigned.strip_prefix("0X"))
+        .map_or(unsigned, |rest| rest.strip_prefix('_').unwrap_or(rest));
+    if digits.is_empty()
+        || digits.starts_with('_')
+        || digits.ends_with('_')
+        || digits.contains("__")
+    {
+        return None;
+    }
+    u128::from_str_radix(&digits.replace('_', ""), 16)
+        .ok()
+        .map(uuid::Uuid::from_u128)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
+    #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+    use super::parse_uuid;
     use super::{dumps, is_truthy, repr_float, repr_str, repr_value, str_value, strip};
 
     #[test]
@@ -527,5 +563,45 @@ mod tests {
     fn strip_matches_python() {
         assert_eq!(strip("\u{1c} a \u{a0}\n"), "a");
         assert_eq!(strip("   "), "");
+    }
+
+    #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+    #[test]
+    fn uuid_parsing_matches_python() {
+        let expected: Option<uuid::Uuid> =
+            uuid::Uuid::parse_str("12345678-1234-5678-1234-567812345678").ok();
+        for text in [
+            "12345678-1234-5678-1234-567812345678",
+            "12345678123456781234567812345678",
+            "{12345678-1234-5678-1234-567812345678}",
+            "urn:uuid:12345678-1234-5678-1234-567812345678",
+            "1-2345678123456781234567812345678",
+            "}{12345678123456781234567812345678{",
+        ] {
+            assert_eq!(parse_uuid(text), expected, "{text}");
+        }
+        for (text, value) in [
+            ("000_0000000000000000000000000001", 1),
+            ("0x_0000000000000000000000000000a", 10),
+            ("0x00000000000000000000000000000a", 10),
+            (" 000000000000000000000000000000f", 15),
+            ("+0000000000000000000000000000001", 1),
+        ] {
+            assert_eq!(
+                parse_uuid(text),
+                Some(uuid::Uuid::from_u128(value)),
+                "{text}"
+            );
+        }
+        for text in [
+            "",
+            "None",
+            "-0000000000000000000000000000000",
+            "000__000000000000000000000000001",
+            "0_00000000000000000000000000000_",
+            "g2345678123456781234567812345678",
+        ] {
+            assert_eq!(parse_uuid(text), None, "{text}");
+        }
     }
 }
