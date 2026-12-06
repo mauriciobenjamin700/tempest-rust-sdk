@@ -6,6 +6,7 @@
 //! each. A schema deriving [`Schema`](macro@crate::Schema) is parsed by this
 //! module with those rules, so the 422 a client receives is the Python one.
 
+mod choice;
 mod constraints;
 mod datetime;
 mod email;
@@ -17,6 +18,9 @@ use crate::exceptions::AppError;
 use crate::schemas::link_headers::unquote_plus;
 use crate::schemas::validation::{Loc, ValidateError, ValidationErrorItem};
 
+#[cfg(feature = "settings")]
+pub(crate) use choice::enum_member;
+pub(crate) use choice::literal;
 pub use constraints::{
     Constrained, Length, LengthKind, finite, ge, gt, le, lt, max_length, min_length,
 };

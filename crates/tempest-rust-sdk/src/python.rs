@@ -129,7 +129,7 @@ pub(crate) fn dumps(value: &Value) -> String {
 ///
 /// With `ensure_ascii`, every non-ASCII character is written `\uXXXX`,
 /// a character outside the BMP as its UTF-16 surrogate pair.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "http", feature = "api"))]
 pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     let mut rendered: String = String::new();
     write_json(
@@ -142,6 +142,50 @@ pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
         },
     );
     rendered
+}
+
+/// Python's `json.dumps(value, indent=indent, ensure_ascii=False)`: one
+/// item per line, `","` after each but the last, `": "` after a key, and
+/// `[]` / `{}` for an empty container.
+pub(crate) fn dumps_indent(value: &Value, indent: usize) -> String {
+    let mut rendered: String = String::new();
+    write_indented(&mut rendered, value, indent, 0);
+    rendered
+}
+
+fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: usize) {
+    let inner: String = " ".repeat(indent * (depth + 1));
+    match value {
+        Value::Array(items) if !items.is_empty() => {
+            rendered.push_str("[\n");
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(",\n");
+                }
+                rendered.push_str(&inner);
+                write_indented(rendered, item, indent, depth + 1);
+            }
+            rendered.push('\n');
+            rendered.push_str(&" ".repeat(indent * depth));
+            rendered.push(']');
+        }
+        Value::Object(entries) if !entries.is_empty() => {
+            rendered.push_str("{\n");
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(",\n");
+                }
+                rendered.push_str(&inner);
+                write_string(rendered, key, JsonStyle::DEFAULT);
+                rendered.push_str(": ");
+                write_indented(rendered, item, indent, depth + 1);
+            }
+            rendered.push('\n');
+            rendered.push_str(&" ".repeat(indent * depth));
+            rendered.push('}');
+        }
+        other => write_json(rendered, other, JsonStyle::DEFAULT),
+    }
 }
 
 /// The knobs of `json.dumps` the port uses.

@@ -88,6 +88,12 @@ the RabbitMQ message broker (`MessageBroker` over `lapin`: typed publish and
 consume, `QueueSpec` topology with dead-letter queues, delayed retry,
 deduplication, tracing and dead-letter replay) behind the `queue` feature,
 publishing and declaring what the Python SDK publishes and declares,
+the boot checks (`run_system_checks`, the five built-in checks over any
+settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
+`make_prometheus_router`, `BusinessMetrics`) whose text exposition equals
+`prometheus_client`'s byte for byte behind the `prometheus` feature, the
+log reader and `make_logs_router` (`/logs` filtered by level, text and date,
+Markdown/JSON export, `DELETE`) answering as Python's,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

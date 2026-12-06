@@ -14,7 +14,7 @@ use crate::python;
 /// Each standard level and the file that receives exactly that level.
 ///
 /// Ported from `tempest_fastapi_sdk`'s `LEVEL_LOG_FILES`.
-const LEVEL_LOG_FILES: [(LogLevel, &str); 5] = [
+pub(super) const LEVEL_LOG_FILES: [(LogLevel, &str); 5] = [
     (LogLevel::Debug, "debug.log"),
     (LogLevel::Info, "info.log"),
     (LogLevel::Warning, "warning.log"),
