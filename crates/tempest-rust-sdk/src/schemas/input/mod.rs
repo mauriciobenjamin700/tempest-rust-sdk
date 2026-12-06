@@ -18,7 +18,7 @@ use crate::exceptions::AppError;
 use crate::schemas::link_headers::unquote_plus;
 use crate::schemas::validation::{Loc, ValidateError, ValidationErrorItem};
 
-#[cfg(feature = "settings")]
+#[cfg(any(feature = "settings", feature = "share"))]
 pub(crate) use choice::enum_member;
 pub(crate) use choice::literal;
 pub use constraints::{

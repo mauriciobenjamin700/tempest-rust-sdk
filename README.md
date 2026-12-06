@@ -108,6 +108,11 @@ entities' cascading foreign keys: export without secrets, erase with a
 per-table proof, `violations` as a CI guard, behind `db`; and
 `SubjectObjectStorage`, a per-subject prefix erased in batch, behind
 `storage`) exporting the rows and keys the Python SDK exports,
+multiplayer game rooms (`RoomRegistry`, `RoomSession` and the framed TCP
+server `serve_game_rooms_tcp`) behind the `rooms` feature, sending every
+frame Python's server sends, link previews (`make_share_router`: the Open
+Graph page and the cached `og.png` of a `ShareCardRenderer`) behind the
+`share` feature, writing Python's page byte for byte,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

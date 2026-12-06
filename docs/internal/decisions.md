@@ -374,6 +374,17 @@ Rust e mostra o do Python.
 | `value_matches` na tabela raiz | `violations()` aceita; `export`/`count` ignoram (a raiz casa só pela chave primária), mas `erase` apaga toda linha raiz cujo valor coincide, com a cascata: `erase(1, values={"email": <e-mail do usuário 2>})` apaga o usuário 2 e devolve prova zerada (reproduzido contra a 0.385.0). | `violations()` relata `<tabela.coluna>: listed in value_matches but '<raiz>' is the root, matched by its primary key only`, e `erase` pula a raiz. `a_value_match_on_the_root_never_erases_another_subject`. |
 | `SubjectGraph(metadata, root=...)` | `root` por nome ou `Table`; raiz ausente é `KeyError('nope')`. | `root` por nome; `SubjectGraphError::UnknownTable("table 'nope' is not in the metadata")`; tabela repetida na lista é `Invalid`. `construction_and_lookup_errors_match_python`. |
 | `SubjectObjectStorage.presign*` / `put` | `async`; `put` aceita bytes ou arquivo com `length`. | Síncronos (assinar não faz I/O); `put` só bytes (`impl Into<Bytes>`), como o `put_object` do storage local. `the_steps_on_a_local_store_match_python`. |
+| `rooms`: `allowed_message_types` com `data.type` não-texto | `data.get("type") not in allowed`: uma lista ou um objeto levanta `TypeError: unhashable type`, que o `RoomSession` não pega; a conexão cai sem resposta e o lugar vai para a janela de reconexão. | `message_not_allowed`, a conexão continua. `a_non_string_type_is_not_allowed_where_python_drops_the_connection`. |
+| `rooms`: `NaN`/`Infinity` num frame | O `json.loads` aceita; o `echo` devolve `NaN`, que nenhum parser JSON lê. | `bad_request` (`invalid JSON`). `nan_in_a_frame_is_refused_where_python_echoes_it` e o passo de NaN do cenário de contrato. |
+| `rooms`: inteiro além de 64 bits no `data` | Repassado exato. | Repassado como float (`serde_json` sem `arbitrary_precision`). `an_integer_beyond_64_bits_is_relayed_as_a_float`. |
+| `rooms`: `reconnect_grace_seconds` / `grace_seconds` | Sai como veio na política: `0` se recebeu inteiro. | Sempre float (`0.0`): o campo é `f64`. `the_grace_window_is_always_a_float_on_the_wire`. |
+| `rooms`: erros de sala | Uma classe por erro (`RoomFullError`, …), todas com `code`. | Um `RoomError` com `RoomErrorKind`; `code()` é o mesmo texto. |
+| `rooms`: `FRAME_HEADER` | `struct.Struct(">IB")`. | `FRAME_HEADER_SIZE` (`5`) e `encode_frame` / `read_frame`. |
+| `rooms`: `serve_game_rooms_tcp` | Devolve o `asyncio.Server`. | Devolve `TcpRoomServer` (`local_addr`, `close`, aborta no `Drop`). |
+| `rooms`: aviso aos outros jogadores | `asyncio.gather` de `_send_quietly`. | Envio sequencial; o erro de um peer é ignorado, como no `_send_quietly` do Python, e a ordem das mensagens por peer é a mesma. |
+| `share`: id com `%2F` | `404`: o Starlette casa a rota antes de decodificar. | Servido como `a/b` (o axum decodifica o segmento). `%FF` é `400`, onde o Python lê `U+FFFD`. `an_id_with_an_encoded_slash_is_served_where_python_answers_404`. |
+| `share`: prévia montada sem validar | `SharePreviewSchema.model_construct` com URL ruim é escrita na página. | O fallback é recusado em `make_share_router` (`ShareRouterError::Fallback`); a prévia do resolvedor vira `500`. `a_fallback_built_as_a_literal_with_a_bad_url_is_refused` e `a_resolver_preview_with_a_bad_url_is_a_server_error`. |
+| `share`: `make_share_router(tags=, dependencies=, include_in_schema=)` | Parâmetros do `APIRouter`. | Sem os parâmetros: `route_layer` no `Router` devolvido. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -2034,3 +2045,55 @@ na exportação sem configuração.
   `app_error_alert` que a D23 deixou pendente) fica para uma fatia própria: a
   prioridade desta foi a exportação e a exclusão do titular.
 
+## D50 — Salas multiplayer e prévia de links: tempo real atrás de `RoomPeer`, desenho atrás de `ShareCardRenderer` (2026-12-06)
+
+**Decisão:** `rooms` e `share` da 0.385.0 são portados como núcleo de
+domínio, com o transporte e o desenho atrás de trait.
+
+- **`rooms`** (feature `rooms`) em `src/rooms/`: `RoomPolicy`,
+  `RoomRegistry` (salas em memória, `Arc<Mutex>`, a janela de reconexão
+  numa task tokio), `RoomSession` (o protocolo JSON + binário) e o servidor
+  TCP (`serve_game_rooms_tcp`, `TcpRoomPeer`, `encode_frame`/`read_frame`).
+  O transporte é o trait `RoomPeer` (`send_json`, `send_bytes`, `close`):
+  o TCP o implementa aqui.
+- **O endpoint WebSocket fica para o porte de `websockets`.**
+  `make_game_room_router`, `WebSocketRoomPeer`,
+  `make_jwt_room_identity_resolver`, `UNAUTHORIZED_CLOSE_CODE` e
+  `DEFAULT_GAME_ROOM_PATH` dependem do heartbeat e do resolvedor de bearer
+  do `websockets`, portado em paralelo por outro agente. Quando ele entrar,
+  o `WebSocketRoomPeer` é um `RoomPeer` e o laço do endpoint é o mesmo do
+  TCP; nada no registry muda.
+- **`share`** (feature `share`, sobre `api`) em `src/share/`: schemas
+  (`urlsplit` do Python reimplementado, NFKC pelo `unicode-normalization`),
+  `render_share_page` (o `html.escape` byte a byte) e `make_share_router`
+  (página, `HEAD`, `og.png` com `ETag` fraco e `304`). O desenho é o trait
+  `ShareCardRenderer` (`fingerprint`, `render`), chamado em
+  `spawn_blocking`.
+- **O desenho do Pillow não foi portado.** O `ShareCardRenderer` concreto,
+  `ShareFrameRenderer`, `render_qr`, `LAYOUTS`, `MAX_PHOTO_PIXELS` e as
+  constantes de QR pedem crates de imagem, fonte e QR, e pixel não se
+  compara byte a byte com o Pillow: o contrato seria outro. Entram como
+  fatia própria se um serviço pedir.
+- **Ajustes no que já existia.** `http_cache` saiu de `storage` para
+  `api` (o `share` lê o `If-None-Match` sem a feature `storage`);
+  `enum_member` vale também com `share`; `dumps_compact` e
+  `compare_digest` com `rooms`; `quote` com `share`. O
+  `#[derive(Schema)]` ganhou `#[schema(validate = path)]` e
+  `#[schema(before = path)]`, o `field_validator` do Pydantic.
+
+**Por quê:** o valor dos dois módulos está no protocolo (o que o cliente de
+jogo e o robô do mensageiro leem), e esse é comparável byte a byte. O
+transporte WebSocket é de outra fatia em andamento; o desenho é pixel.
+
+**Consequências:**
+
+- Contrato: `scripts/python_rooms_fixtures.py` grava
+  `tests/fixtures/rooms.json` com 10 cenários sobre TCP real (cada frame
+  dos clientes, com `$code0`, `$player0` e `$token0` no lugar dos valores
+  aleatórios), os frames, as mensagens de política e de servidor;
+  `scripts/python_share_fixtures.py` grava `tests/fixtures/share.json` com
+  URLs, schemas, páginas, ETags e as respostas dos routers, com um renderer
+  stub nos dois lados (`fingerprint` fixo, `PNG:<title>`).
+- `tests/rooms_contract.rs` e `tests/share_contract.rs` comparam.
+- Bug do Python achado: `allowed_message_types` com `data.type` não
+  hasheável derruba a conexão (`TypeError` não pego); a linha está na D11.

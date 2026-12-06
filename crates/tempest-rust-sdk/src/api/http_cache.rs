@@ -5,6 +5,10 @@
 //! comparison), `If-Modified-Since`, `If-Range` and a **single** `bytes`
 //! range. A multi-range request serves the whole representation, which RFC
 //! 9110 section 14.2 allows.
+#![cfg_attr(
+    not(feature = "storage"),
+    expect(dead_code, reason = "the share router reads only `If-None-Match`")
+)]
 
 use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, TimeZone, Timelike, Utc};
 

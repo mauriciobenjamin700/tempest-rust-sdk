@@ -35,6 +35,10 @@
 //! `db` (their router behind `api` too). Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
 //! behind `db`, the per-subject object storage behind `storage`.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Multiplayer
+//! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
+//! feature, and link previews under `tempest_rust_sdk::share`, behind the
+//! `share` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -73,6 +77,8 @@ pub mod queue;
 pub mod retry;
 #[cfg(feature = "db")]
 pub mod reviews;
+#[cfg(feature = "rooms")]
+pub mod rooms;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
@@ -80,6 +86,8 @@ pub mod services;
 pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
+#[cfg(feature = "share")]
+pub mod share;
 #[cfg(feature = "storage")]
 pub mod storage;
 #[cfg(feature = "tasks")]
@@ -380,6 +388,22 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "http"))]
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
+
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.md")]
+    struct RoomsPtBr;
+
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.en.md")]
+    struct RoomsEnUs;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.md")]
+    struct SharePtBr;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.en.md")]
+    struct ShareEnUs;
 
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.md")]

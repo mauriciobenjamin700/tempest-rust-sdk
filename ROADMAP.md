@@ -149,6 +149,11 @@ Unicode do Python, Levenshtein OSA, `FuzzyIndex`) e `reviews` (tabelas por
 roadmap: o módulo Python gera código de cliente WebSocket Python, como o
 `openapi` (D9, D49).
 
+**Adiantado em 06/12/2026:** `rooms` e `share` (D50). `rooms` com o
+registry, o protocolo e o servidor TCP; o endpoint WebSocket chega com o
+porte de `websockets`. `share` com schemas, página e router; o desenho do
+Pillow (cartão, moldura, QR) ficou de fora.
+
 ## 0.9.0 — Integrações
 
 Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment

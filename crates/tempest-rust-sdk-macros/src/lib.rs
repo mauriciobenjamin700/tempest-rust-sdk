@@ -67,7 +67,10 @@ pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// Per field, `#[schema(...)]` takes the constraints of Pydantic's `Field`:
 /// `gt`, `ge`, `lt`, `le` (numbers), `min_length`, `max_length` (strings
-/// and lists), and `default` / `default = expr`. An `Option` field is
+/// and lists), `default` / `default = expr`, and the Pydantic
+/// `field_validator`s: `validate = path` (`fn(T) -> Result<T, String>`,
+/// run after parsing; an `Err` becomes a `value_error`) and `before = path`
+/// (`fn(&Value) -> Value`, run on the raw input). An `Option` field is
 /// optional and defaults to `None`. On the struct, `#[schema(validate)]`
 /// runs its `Validate` implementation once every field parsed, as a
 /// Pydantic `model_validator(mode="after")`.
