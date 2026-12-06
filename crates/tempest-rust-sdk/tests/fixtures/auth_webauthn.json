@@ -1231,6 +1231,50 @@
         },
         {
           "advance": 0,
+          "sql": "UPDATE user_webauthn_credentials SET credential_id = X'0202020202020202020202020202020202' WHERE credential_id = X'01010101010101010101010101010101'"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/begin",
+            "json": {}
+          },
+          "status": 200,
+          "set_cookie": [],
+          "body": "{\"challenge_id\":\"challenge-29\",\"options\":{\"publicKey\":{\"challenge\":\"HR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+        },
+        {
+          "advance": 0,
+          "request": {
+            "method": "POST",
+            "path": "/auth/webauthn/authenticate/complete",
+            "json": {
+              "challenge_id": "challenge-29",
+              "credential": {
+                "id": "AgICAgICAgICAgICAgICAgI",
+                "rawId": "AgICAgICAgICAgICAgICAgI",
+                "type": "public-key",
+                "response": {
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACw",
+                  "signature": "MEQCIFPx0169j9R39JjIyRLtkh50I7jXBewSAaDxJzZoUoD7AiBLTQCYyEgypcYRjp9cNuEav-HShcd-joCS0tNWiuD1Gg",
+                  "userHandle": null
+                },
+                "clientExtensionResults": {}
+              }
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "body": "{\"detail\":\"invalid WebAuthn assertion\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 0,
+          "sql": "UPDATE user_webauthn_credentials SET credential_id = X'01010101010101010101010101010101' WHERE credential_id = X'0202020202020202020202020202020202'"
+        },
+        {
+          "advance": 0,
           "request": {
             "method": "GET",
             "path": "/auth/webauthn/credentials",
@@ -1342,7 +1386,7 @@
           },
           "status": 200,
           "set_cookie": [],
-          "body": "{\"challenge_id\":\"challenge-29\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"bob@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAABA\",\"displayName\":\"bob@example.com\"},\"challenge\":\"HR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
+          "body": "{\"challenge_id\":\"challenge-30\",\"options\":{\"publicKey\":{\"rp\":{\"name\":\"Tempest Contract\",\"id\":\"example.com\"},\"user\":{\"name\":\"bob@example.com\",\"id\":\"AAAAAAAAAAAAAAAAAAAABA\",\"displayName\":\"bob@example.com\"},\"challenge\":\"Hh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-8},{\"type\":\"public-key\",\"alg\":-35},{\"type\":\"public-key\",\"alg\":-36},{\"type\":\"public-key\",\"alg\":-37},{\"type\":\"public-key\",\"alg\":-257},{\"type\":\"public-key\",\"alg\":-47},{\"type\":\"public-key\",\"alg\":-48},{\"type\":\"public-key\",\"alg\":-49},{\"type\":\"public-key\",\"alg\":-50}],\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"userVerification\":\"preferred\",\"requireResidentKey\":false}}}}"
         },
         {
           "advance": 0,
@@ -1350,13 +1394,13 @@
             "method": "POST",
             "path": "/auth/webauthn/register/complete",
             "json": {
-              "challenge_id": "challenge-29",
+              "challenge_id": "challenge-30",
               "credential": {
                 "id": "Dw8PDw8PDw8PDw8PDw8PDw",
                 "rawId": "Dw8PDw8PDw8PDw8PDw8PDw",
                 "type": "public-key",
                 "response": {
-                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMGRIUjBkSFIwZEhSMCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
                   "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUdBAAAAANhSLZ9XW0hmiKm6mfoC81sAEA8PDw8PDw8PDw8PDw8PDw-lAQIDJiABIVggoazkNc1g5iZAj88osTmgSr1zGyXnJUJWY7JHQrUpyD4iWCB8EEtAeUvcly42C6qxEaKFMMXQNL14am-90GwbWSI9KA"
                 },
                 "clientExtensionResults": {}
@@ -1414,7 +1458,7 @@
           },
           "status": 200,
           "set_cookie": [],
-          "body": "{\"challenge_id\":\"challenge-30\",\"options\":{\"publicKey\":{\"challenge\":\"Hh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
+          "body": "{\"challenge_id\":\"challenge-31\",\"options\":{\"publicKey\":{\"challenge\":\"Hx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8\",\"rpId\":\"example.com\",\"allowCredentials\":[],\"userVerification\":\"preferred\"}}}"
         },
         {
           "advance": 0,
@@ -1422,15 +1466,15 @@
             "method": "POST",
             "path": "/auth/webauthn/authenticate/complete",
             "json": {
-              "challenge_id": "challenge-30",
+              "challenge_id": "challenge-31",
               "credential": {
                 "id": "AQEBAQEBAQEBAQEBAQEBAQ",
                 "rawId": "AQEBAQEBAQEBAQEBAQEBAQ",
                 "type": "public-key",
                 "response": {
-                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNGVIaDRlSGg0ZUhoNCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+                  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSHg4Zkh4OGZIeDhmSHg4Zkh4OGZIeDhmSHg4Zkh4OGZIeDhmSHg4Zkh4OCIsIm9yaWdpbiI6Imh0dHBzOi8vZXhhbXBsZS5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
                   "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcBAAAACw",
-                  "signature": "MEYCIQD3XU-OybzFWjm1wijLnUkTU1TUD0Q6ZCfTJX8q4ZEqeAIhAMgThOH6GCwBnirTPQpSlVfLr55e3qUzEsdRqimJTacf",
+                  "signature": "MEYCIQDWatbS1UuvjwisW6hLdFLvenqM4xkQtYl5PwUHGTfpzQIhAJBMJIl4qel6ANuZGYkiGrAE6KvhztTN2LOnRr6pR_5Z",
                   "userHandle": null
                 },
                 "clientExtensionResults": {}

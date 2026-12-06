@@ -555,7 +555,7 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   nela. CBOR e COSE do `fido2` portados; assinatura ES256, EdDSA e RS256 pelos
   crates `p256`, `ed25519-dalek` e `rsa` 0.10. Contrato contra um app FastAPI
   real com um autenticador falso determinístico dos dois lados: 3 cenários,
-  110 passos e as linhas de usuário, refresh e credencial; o
+  114 passos e as linhas de usuário, refresh e credencial; o
   `RedisWebAuthnChallengeStore` grava o mesmo `SET` do Python. Página nova
   "Passkeys (WebAuthn)".
 

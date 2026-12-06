@@ -1480,8 +1480,8 @@ garante. A cripto vem de crates auditados; o resto é formato.
 - Contrato: `scripts/python_auth_webauthn_fixtures.py` grava
   `tests/fixtures/auth_webauthn.json` com um autenticador falso
   determinístico (chaves P-256, Ed25519 e RSA 2048 fixas, ECDSA RFC 6979,
-  desafio `n` feito do byte `n`): 3 cenários, 110 passos (107 requisições,
-  2 chamadas de `revoke_user_passkeys`, 1 escrita direta) e as linhas de
+  desafio `n` feito do byte `n`): 3 cenários, 114 passos (109 requisições,
+  2 chamadas de `revoke_user_passkeys`, 3 escritas diretas) e as linhas de
   usuário, refresh e credencial ao fim de cada um, mais os comandos do
   `RedisWebAuthnChallengeStore`. `tests/auth_webauthn_contract.rs` compara
   status, `Set-Cookie`, corpo e linhas; o Redis roda no banco 11.

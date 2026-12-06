@@ -554,8 +554,11 @@ impl<U: AuthUserModel> WebAuthnService<U> {
 
     /// `Fido2Server.authenticate_complete` against the stored credential.
     ///
-    /// The record was found by the assertion's raw id, so `fido2`'s lookup
-    /// of the id in the allowed list has nothing left to refuse.
+    /// The record was found by its `credential_id` column, but the key is
+    /// read from the `credential_data` blob: `fido2` still refuses
+    /// (`Unknown credential ID.`) when the id inside the blob is not the
+    /// assertion's raw id, so a row whose column and blob disagree never
+    /// authenticates.
     fn verify_assertion(
         &self,
         state: &CeremonyState,
@@ -569,6 +572,9 @@ impl<U: AuthUserModel> WebAuthnService<U> {
             &assertion.client_data,
             &assertion.auth_data,
         )?;
+        if credential.credential_id != assertion.raw_id {
+            return Err(Invalid);
+        }
         let mut message: Vec<u8> = assertion.auth_data.raw.clone();
         message.extend_from_slice(&assertion.client_data.hash);
         if cose::verify(&credential.public_key, &message, &assertion.signature) {

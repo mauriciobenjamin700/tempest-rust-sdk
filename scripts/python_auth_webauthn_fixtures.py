@@ -156,7 +156,7 @@ WebAuthnRecoveryCode = make_user_recovery_code_model(
     user_table="webauthn_users", tablename="webauthn_recovery_codes", class_name="WebAuthnRecoveryCode"
 )
 WebAuthnCredential = make_web_authn_credential_model(
-    user_table="webauthn_users", tablename="webauthn_credentials", class_name="WebAuthnCredential"
+    user_table="webauthn_users", tablename="user_webauthn_credentials", class_name="WebAuthnCredential"
 )
 
 
@@ -288,9 +288,10 @@ def _assertion(key: Authenticator, spec: dict[str, Any], challenge: str) -> dict
     signature = key.sign(auth_data + hashlib.sha256(client_data).digest())
     if spec.get("tamper"):
         signature = signature[:-1] + bytes([signature[-1] ^ 0x01])
+    raw_id: str = spec.get("raw_id", _b64(key.credential_id))
     credential: dict[str, Any] = {
-        "id": _b64(key.credential_id),
-        "rawId": _b64(key.credential_id),
+        "id": raw_id,
+        "rawId": raw_id,
         "type": "public-key",
         "response": {
             "clientDataJSON": _b64(client_data),
@@ -632,6 +633,12 @@ PASSKEYS: dict[str, Any] = {
         _authenticate("d13", "p256", counter=9, challenge=_b64(b"\x01" * 32)),
         {"request": _login_begin(), "save": {"d14": "challenge_id"}, "advance": 60},
         _authenticate("d14", "p256", counter=10),
+        {"sql": "UPDATE user_webauthn_credentials SET credential_id = X'0202020202020202020202020202020202' "
+                "WHERE credential_id = X'01010101010101010101010101010101'"},
+        {"request": _login_begin(), "save": {"d16": "challenge_id"}},
+        _authenticate("d16", "p256", counter=11, raw_id=_b64(b"\x02" * 17)),
+        {"sql": "UPDATE user_webauthn_credentials SET credential_id = X'01010101010101010101010101010101' "
+                "WHERE credential_id = X'0202020202020202020202020202020202'"},
         _list("a0"),
         {"request": {"method": "POST", "path": "/auth/webauthn/authenticate/complete", "json": {"challenge_id": ""}}},
         _delete("a0", "A"),

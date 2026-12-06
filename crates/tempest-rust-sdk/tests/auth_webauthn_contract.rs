@@ -550,7 +550,7 @@ async fn every_scenario_answers_and_stores_as_python_does() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-    assert_eq!(steps, 110);
+    assert_eq!(steps, 114);
     assert!(
         algorithm_lists >= 4,
         "{algorithm_lists} registration options"
