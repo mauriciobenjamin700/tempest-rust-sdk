@@ -368,6 +368,8 @@ Rust e mostra o do Python.
 | `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
 | check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `page_size` abaixo de 1 no `list_comments` do `make_reviews_router` (e no `paginate` por baixo) | `0`: `ZeroDivisionError` no cálculo de `pages`, **500**. Negativo: o SQLite lê `LIMIT -1` como "sem limite" e devolve todas as linhas com `pages` negativo; o PostgreSQL recusa o `LIMIT` (500). Repro no relatório da D49. | Página vazia, `pages` `0` (o `page_size` volta como veio). `tests/reviews_contract.rs::page_sizes_below_one_answer_an_empty_page_where_python_breaks`. |
+| `make_reviews_router(tags=, docs_locale=)` | Documentam as rotas no OpenAPI. | Não portados: as rotas ainda não entram no OpenAPI, como as do `make_session_router`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1878,3 +1880,87 @@ e só uma réplica, de qualquer dos dois, pode agendar.
 - Defeitos do Python achados no porte: `*/0` derruba o agendador inteiro
   (D11) e mensagem de tarefa desconhecida nunca recebe ack, voltando à fila
   a cada reconexão (o Rust faz igual, por compatibilidade).
+
+## D49 — `text` e `reviews` portados; `asyncapi` removido (2026-12-06)
+
+**Decisão:** da 0.8 entram adiantados `text` (sem feature) e `reviews`
+(feature `db`, router com `api`), portados da 0.385.0. `asyncapi` sai do
+roadmap, pelo mesmo motivo do `openapi`.
+
+- **`asyncapi` não gera documento.** O módulo Python
+  (`asyncapi/{loader,parse,ir,emit_stream,generate}.py`) lê um documento
+  AsyncAPI 3 e **escreve código Python**: um cliente `websockets` tipado
+  (`stream.py`), os payloads Pydantic (`schemas.py`, pelo
+  `openapi.emit_schemas`) e o barrel, para o `tempest asyncapi-client`. A
+  metade dos schemas é o parser do `openapi` (`_Parser`, 2.082 linhas) e a
+  nomeação de classe Python. Não há no SDK Python nada que gere o documento
+  a partir da fila, do SSE ou do WebSocket (`grep -rn asyncapi` na 0.385.0:
+  só o módulo, a CLI, a menção ao AsyncAPI do FastStream em
+  `queue/broker.py` e o cliente gerado do `zap_ws`). Quem gera documento é o
+  `tempest-express-sdk` (`src/asyncapi/registry.ts`, `mount.ts`). Gerar
+  código Python a partir do Rust não tem par no escopo do crate (D9, o
+  mesmo motivo do `openapi`), e um gerador de documento a partir do
+  `queue` não teria referência Python para o contrato. Se um gerador de
+  documento AsyncAPI for desejado, é uma decisão nova, com o
+  `tempest-express-sdk` como referência, e o ponto de extensão natural é o
+  `QueueSpec` do `queue` (D42) mais o router de SSE/WebSocket que ainda não
+  está na `main`.
+- **`text`: tabela Unicode do Python, não a do Rust.** O Python fixado traz
+  o Unicode 15.1; o `std` do Rust 1.96, um mais novo. O
+  `scripts/python_text_fixtures.py` grava em
+  `src/text/unicode_tables.json` (lido uma vez, por `LazyLock`) os pontos
+  atribuídos, os `str.isalnum` (o `[^\W_]` do tokenizador) e as 297
+  exceções em que `casefold` difere de `lower`. Ponto que o Python não
+  conhece passa sem mudança. A decomposição NFKD e a classe combinatória
+  vêm do `unicode-normalization` (já na árvore desde a D40), que deixou de
+  ser opcional: o `text` é base no Python. Pela política de estabilidade do
+  Unicode, decomposição e classe de um ponto já atribuído não mudam; o
+  contrato prova isso nos 1.112.064 pontos de código (SHA-256 de
+  `strip_accents` e `normalize_text` de cada um).
+- **`text`: posições em caracteres.** `Token::start`/`end`, comprimentos e
+  distância contam *code points*, como o Python; `Token::original` evita o
+  recorte. `levenshtein(left, right, limit: Option<usize>)` leva o único
+  *kwarg* como `Option`, sem struct; `FuzzyIndex::search` leva
+  `SearchOptions { limit, cutoff }` (D3) e devolve `CutoffError` com a
+  mensagem do `ValueError`. `trigrams` devolve `BTreeSet` (o `frozenset`
+  em ordem).
+- **`reviews`: tabelas pelo `#[model]`, como a D39.** `#[model(comment)]` e
+  `#[model(rating)]` injetam as colunas, tipos e índices do Python e
+  implementam `BaseCommentModel` / `BaseRatingModel`; o serviço lê e grava
+  as colunas pelo nome. `make_comment_model` / `make_rating_model` não têm
+  par (criam classe em runtime): a FK para o usuário é `Relation` do
+  serviço, e `rating_unique_index` monta o `uq_rating_target_user`.
+  `ReviewService<'c, Cm, Rm, C>` embute os dois `BaseRepository` (D13).
+- **`reviews`: o router valida como o FastAPI.** O `current_user_id`
+  (`ReviewsCurrentUserId`, como o do tus) roda antes de qualquer validação:
+  anônimo leva `401` mesmo com caminho e corpo inválidos. Depois os erros de
+  caminho (`target_id` UUID), query (`page`, `page_size`) e corpo voltam
+  juntos num `422`, nessa ordem. O `service_factory` é
+  `Fn() -> ReviewService<'static, ...>` sobre o pool (o `session_factory`
+  do Python some: o `DatabaseConnection` já é o pool).
+- **Ajuste no que já existia.** `json_invalid` de um literal mal escrito
+  (`not json`, `trux`) reportava a posição do caractere que quebrou
+  o literal (`1`); agora reporta onde o valor começa (`0`), como o `json`
+  do Python (`api::extract::literal_start`). O texto de `ctx.error`
+  continua o do `serde_json` (D11).
+
+**Por quê:** o `text` e o `reviews` são lógica de domínio sem dependência
+nova que pesa, e o contrato prova os dois contra o Python. O `asyncapi`
+seria um gerador de código Python dentro de um crate Rust.
+
+**Consequências:**
+
+- Contrato: `scripts/python_text_fixtures.py` grava
+  `tests/fixtures/text.json` (o hash dos 1.112.064 pontos, 18 textos, 315
+  pares de distância com 6 limites cada, 132 `max_edits`, 20 buscas e 6
+  consultas exatas sobre 17 entradas no `FuzzyIndex`;
+  `tests/text_contract.rs`) e a tabela
+  `src/text/unicode_tables.json`; `scripts/python_reviews_fixtures.py`
+  grava `tests/fixtures/reviews.json` (40 requisições ao router num app
+  FastAPI sobre SQLite, com status e corpo; 5 chamadas ao serviço; colunas
+  e constraints; `tests/reviews_contract.rs`). Ids gerados e instantes
+  viram marcadores (`<id:N>`, `<ts:FORMA>`) dos dois lados.
+- `asyncapi` vai para `removido` no `MAPPING` do `parity_table.py`.
+- Bug do Python registrado no relatório: `page_size=0` no
+  `list_comments` responde `500` (`ZeroDivisionError`), e negativo devolve
+  todas as linhas no SQLite.

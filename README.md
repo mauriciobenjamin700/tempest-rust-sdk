@@ -99,6 +99,10 @@ settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+text matching (`normalize_text`, `levenshtein`, `FuzzyIndex`) that
+normalizes every code point as Python's `text` does, comments and star
+ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
+and `api`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

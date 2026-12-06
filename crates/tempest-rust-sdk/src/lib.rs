@@ -29,7 +29,10 @@
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
 //! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
 //! compiled, like Python's `checks`; the Prometheus metrics live in
-//! `tempest_rust_sdk::api`, behind the `prometheus` feature.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Text matching
+//! (`tempest_rust_sdk::text`) is always compiled, like Python's `text`;
+//! comments and ratings live under `tempest_rust_sdk::reviews`, behind
+//! `db` (their router behind `api` too).
 
 extern crate self as tempest_rust_sdk;
 
@@ -64,6 +67,8 @@ mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
 pub mod retry;
+#[cfg(feature = "db")]
+pub mod reviews;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
@@ -77,6 +82,7 @@ pub mod storage;
 pub mod tasks;
 #[cfg(feature = "testing")]
 pub mod testing;
+pub mod text;
 pub mod throttle;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
@@ -432,6 +438,20 @@ mod docs_examples {
     #[cfg(all(feature = "tasks-redis", feature = "settings"))]
     #[doc = include_str!("../../../docs/tasks.en.md")]
     struct TasksEnUs;
+
+    #[doc = include_str!("../../../docs/text.md")]
+    struct TextPtBr;
+
+    #[doc = include_str!("../../../docs/text.en.md")]
+    struct TextEnUs;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/reviews.md")]
+    struct ReviewsPtBr;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/reviews.en.md")]
+    struct ReviewsEnUs;
 }
 
 #[cfg(test)]

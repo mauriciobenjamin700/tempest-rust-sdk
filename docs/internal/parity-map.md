@@ -63,10 +63,9 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
 | 0.8 | `share` | 2066 | 19 | image | image | — |
 | 0.8 | `rooms` | 2061 | 43 | websocket | — | — |
-| 0.8 | `asyncapi` | 1346 | 11 | (base) | — | — |
-| 0.8 | `reviews` | 774 | 11 | (base) | — | — |
+| 0.8 | `reviews` | 774 | 11 | db / api | — | adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo) |
 | 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
-| 0.8 | `text` | 466 | 10 | (base) | — | — |
+| 0.8 | `text` | 466 | 10 | (base) | unicode-normalization | adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex` |
 | 0.9 | `integrations` | 57075 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
 | 0.10 | `genai` | 32032 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |
 | 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | — |
@@ -81,6 +80,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | removido | `ssr` | 2356 | 23 | — | — | idem `ui` (D9) |
 | removido | `webpush` | 1866 | 11 | — | — | `web-push` sem release há mais de 12 meses (D9) |
 | removido | `faces` | 1382 | 24 | — | — | `ort` sem versão estável (D9) |
+| removido | `asyncapi` | 1346 | 11 | — | — | codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49) |
 | removido | `vision` | 773 | 14 | — | — | `ort` sem versão estável (D9) |
 
 ## Peso por fase
@@ -92,10 +92,10 @@ o núcleo, e o resto chega na fase citada na nota.
 - 0.5: 2 módulos, 22708 linhas
 - 0.6: 1 módulos, 19286 linhas
 - 0.7: 4 módulos, 4682 linhas
-- 0.8: 9 módulos, 16714 linhas
+- 0.8: 8 módulos, 15368 linhas
 - 0.9: 1 módulos, 57075 linhas
 - 0.10: 4 módulos, 60106 linhas
-- removido: 10 módulos, 37594 linhas
+- removido: 11 módulos, 38940 linhas
 
 A fase `removido` não está no roadmap: os motivos estão em
 [`decisions.md`](./decisions.md) (D9).

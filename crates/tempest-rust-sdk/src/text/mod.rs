@@ -1,0 +1,36 @@
+//! Text matching without a model: normalization, edit distance, fuzzy
+//! lookup. The port of `tempest_fastapi_sdk.text`.
+//!
+//! For "what did the user mean?" over a known list of names (cities,
+//! products, categories), lexical matching answers faster and more
+//! predictably than an embedding model: no weights, no GPU, a typo costs
+//! one edit.
+//!
+//! - [`normalize_text`] / [`strip_accents`] / [`tokenize`]: one canonical
+//!   form (no accents, case folded, punctuation as spaces), tokens with
+//!   their offsets in the original string.
+//! - [`levenshtein`] / [`similarity`] / [`trigrams`]: edit distance with
+//!   adjacent swaps, the `0..1` ratio, the trigram set.
+//! - [`FuzzyIndex`]: names to values, exact and typo-tolerant search
+//!   through a trigram index.
+//!
+//! Lengths and offsets count characters (code points), as Python does.
+//! The Unicode data is Python's (see [`unidata_version`]), so a string
+//! normalizes to the same text in both SDKs whatever Unicode version the
+//! Rust toolchain ships.
+
+mod fuzzy;
+mod normalize;
+mod similarity;
+mod tables;
+
+pub use fuzzy::{CutoffError, FuzzyIndex, FuzzyMatch, SearchOptions, max_edits};
+pub use normalize::{Token, normalize_text, strip_accents, tokenize};
+pub use similarity::{levenshtein, similarity, trigrams};
+
+/// The Unicode version of the embedded tables: the `unicodedata` of the
+/// pinned Python (`"15.1.0"`).
+#[must_use]
+pub fn unidata_version() -> &'static str {
+    tables::unidata_version()
+}

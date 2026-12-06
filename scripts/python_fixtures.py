@@ -135,6 +135,13 @@ Writes these files:
   exposition on scripted clocks and ``make_logs_router`` over a fixed log
   directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
   ``python_logs_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/text.json`` and
+  ``crates/tempest-rust-sdk/src/text/unicode_tables.json``: normalization,
+  edit distance and ``FuzzyIndex`` cases, and the Unicode data of the
+  pinned Python (``scripts/python_text_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/reviews.json``: every request to
+  ``make_reviews_router`` on SQLite and the ``ReviewService`` calls the
+  router does not reach (``scripts/python_reviews_fixtures.py``).
 """
 
 import json
@@ -218,6 +225,8 @@ from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
 from python_tasks_broker_fixtures import record_tasks_broker
 from python_tasks_fixtures import record_tasks
+from python_text_fixtures import record_text, write_unicode_tables
+from python_reviews_fixtures import record_reviews
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -554,6 +563,8 @@ def main() -> None:
         ("logs.json", record_logs),
         ("tasks.json", record_tasks),
         ("tasks_broker.json", record_tasks_broker),
+        ("text.json", record_text),
+        ("reviews.json", record_reviews),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
@@ -565,6 +576,7 @@ def main() -> None:
     )
     (CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html").write_text(oauth2_redirect_page())
     write_public_suffix_list()
+    write_unicode_tables(CRATE / "src" / "text" / "unicode_tables.json")
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )
