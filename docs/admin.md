@@ -1,0 +1,239 @@
+# Painel admin
+
+O `admin` é o painel server-rendered do `make_admin_router` do Python: login
+com senha (e TOTP, quando a conta tem MFA), dashboard, busca global e, para
+cada model registrado, a lista com busca, filtros, ordenação, paginação e
+ações em massa, o detalhe, a criação, a edição e a exclusão. As páginas são
+os templates Jinja do Python, renderizados pelo `minijinja` byte a byte, com
+o mesmo CSS e o mesmo cookie de sessão.
+
+Esta é a primeira fatia do módulo (D51). O que ainda não chegou está no fim
+da página.
+
+```toml
+[dependencies]
+tempest-rust-sdk = { version = "0.0.0", features = ["admin", "sqlite"] }
+```
+
+A feature `admin` liga `api`, `auth`, `mfa`, `db` e `settings`.
+
+## Registrar os models
+
+Cada tabela entra no painel por um `AdminModel`, construído sobre a entidade
+do `#[model]` com as opções do `AdminModel(...)` do Python. Um `AdminSite`
+junta os models, o título, o tema e o idioma:
+
+```rust
+mod product {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ProductModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "products")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub name: String,
+        #[sea_orm(column_type = "String(StringLen::N(32))", unique)]
+        pub sku: String,
+        #[sea_orm(default_value = 0.0)]
+        pub price: f64,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, AdminSite, AdminSiteOptions};
+
+let products = AdminModel::new::<product::Entity>(AdminModelOptions {
+    search_fields: vec!["name".to_owned(), "sku".to_owned()],
+    list_filter: vec!["sku".to_owned()],
+    ordering: Some("-price".to_owned()),
+    page_size: 50,
+    ..AdminModelOptions::default()
+})
+.expect("valid options");
+let mut site = AdminSite::new("Loja", AdminSiteOptions {
+    locale: "pt-BR".to_owned(),
+    ..AdminSiteOptions::default()
+})
+.expect("valid site");
+site.register(products).expect("registered once");
+assert_eq!(site.get("products").expect("slug").get_verbose_name_plural(), "Products");
+```
+
+- O slug da URL é o nome da tabela (`/admin/m/products/`); o rótulo vem do
+  nome do model (`ProductModel` vira `Product`), ou de `verbose_name`.
+- `list_display` escolhe as colunas da lista; sem ele, entram todas as
+  visíveis, como no Python.
+- `search_fields` e `list_filter` são conferidos na construção: coluna que
+  não existe é `AdminConfigError`.
+- `readonly_fields` some do formulário; `exclude_fields` some do painel.
+- `can_create`, `can_edit`, `can_delete` e `can_toggle_active` desligam a
+  ação, a rota e o botão.
+- `count_strategy: AdminCountStrategy::None` pula o `COUNT(*)` numa tabela
+  grande: a paginação vira "próxima página existe?".
+- `hashed_password` e as `secret_columns` do `#[model]` (o `totp_secret` do
+  MFA entre elas) nunca aparecem.
+
+## Montar o router
+
+`make_admin_router` devolve um `axum::Router` com as rotas sob `/admin`. O
+login usa um `AdminAuthBackend`; o `UserModelAuthBackend` é o do Python:
+entra a conta ativa com `is_admin`, pela senha do `PasswordUtils`, e o
+segundo fator pede o código TOTP quando a conta tem MFA ativo.
+
+```rust
+mod user {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "UserModel", user, mfa)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "users")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode};
+use sea_orm::{ConnectionTrait, DbBackend, Schema};
+use tempest_rust_sdk::admin::{
+    AdminModel, AdminModelOptions, AdminRouterOptions, AdminSite, AdminSiteOptions,
+    UserModelAuthBackend, make_admin_router,
+};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+use tower::ServiceExt;
+
+let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+runtime.block_on(async {
+    let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+    manager.connect().await.expect("connects");
+    let db = manager.connection().expect("connected");
+    let table = Schema::new(DbBackend::Sqlite).create_table_from_entity(user::Entity);
+    db.execute(&table).await.expect("creates the table");
+
+    let mut site = AdminSite::new("Loja", AdminSiteOptions::default()).expect("valid site");
+    site.register(AdminModel::new::<user::Entity>(AdminModelOptions::default()).expect("valid"))
+        .expect("registered");
+    let options = AdminRouterOptions::new(
+        db,
+        UserModelAuthBackend::<user::Entity>::new("Loja"),
+        "admin-secret-with-at-least-32-bytes!!",
+    );
+    let app = make_admin_router(site, options).expect("valid router");
+
+    let login = app
+        .clone()
+        .oneshot(Request::get("/admin/login").header("host", "loja.example").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(login.status(), StatusCode::OK);
+    let page = to_bytes(login.into_body(), usize::MAX).await.unwrap();
+    assert!(String::from_utf8_lossy(&page).contains("name=\"csrf_token\""));
+
+    let anonymous = app
+        .oneshot(Request::get("/admin/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(anonymous.status(), StatusCode::SEE_OTHER);
+    assert_eq!(anonymous.headers()["location"], "/admin/login");
+});
+```
+
+- `secret_key` assina o cookie de sessão e o CSRF do login; menos de 32
+  bytes é `AdminRouterError`. O cookie é o do `itsdangerous` do Python: um
+  painel Rust e um Python com a mesma chave aceitam a sessão um do outro.
+- A sessão dura `ADMIN_SESSION_MAX_AGE_SECONDS` (8 horas). Trocar a senha ou
+  o segredo do MFA derruba as sessões abertas da conta; o logout revoga a
+  sessão.
+- `prefix` muda o `/admin`; `cookie_secure: false` só em desenvolvimento
+  local, sem HTTPS.
+- O login tem dois limites: `login_throttle` (por identificador, 5 em 15
+  minutos) e `login_ip_throttle` (por IP, 20 em 15 minutos, ligado só com
+  `trusted_ip_header`, porque atrás de proxy todo mundo tem o IP do proxy).
+  `AdminThrottle::Custom` troca o backend (Redis, por exemplo);
+  `AdminThrottle::Disabled` desliga. O TOTP tem o `mfa_throttle`.
+- Toda escrita confere o token CSRF da sessão; a edição manda a versão
+  (`updated_at`) que abriu o formulário e responde `409` se outra gravação
+  chegou antes.
+
+## Quem pode o quê
+
+Sem `access_policy`, toda conta que entrou pode tudo. Com ela, cada página
+pergunta à política, que recebe o principal, o model e a permissão
+(`View`, `Create`, `Edit`, `Delete`):
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{AdminAccessPolicy, AdminModel, AdminPermission};
+
+#[derive(Clone)]
+struct Staff {
+    superuser: bool,
+}
+
+let policy: AdminAccessPolicy<Staff> = Arc::new(|staff: &Staff, admin: &AdminModel, action: AdminPermission| {
+    staff.superuser || (admin.get_slug() != "payments" && action != AdminPermission::Delete)
+});
+assert!(!policy(&Staff { superuser: false }, &sample(), AdminPermission::Delete));
+# fn sample() -> AdminModel {
+#     mod product {
+#         use sea_orm::entity::prelude::*;
+#         #[tempest_rust_sdk::db::model(name = "ProductModel")]
+#         #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#         #[sea_orm(table_name = "products")]
+#         pub struct Model { pub name: String }
+#         #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#         pub enum Relation {}
+#     }
+#     AdminModel::new::<product::Entity>(Default::default()).unwrap()
+# }
+```
+
+Model sem `View` some do menu, do dashboard e da busca, e a URL responde
+`403`. Ação sem permissão some da página e a rota responde `403`.
+
+## Tema e idioma
+
+`AdminSiteOptions::theme` é o `AdminTheme` do Python (cor de destaque,
+cabeçalho, raio, fonte, logo, favicon, rodapé, modo escuro, CSS extra);
+`AdminTheme::validate` recusa valor que quebraria o CSS. `locale` escolhe o
+catálogo (`en` ou `pt-BR`); `admin_text` e `admin_plural` leem o mesmo
+catálogo fora das páginas:
+
+```rust
+use tempest_rust_sdk::admin::{admin_plural, admin_text};
+
+assert_eq!(admin_text("pt-BR", "common.delete", &[]), "Excluir");
+assert_eq!(admin_plural("en", "list.records", 1, &[]), "1 record");
+```
+
+## Testes
+
+`AdminRouterOptions` tem três fábricas que o teste fixa: `clock` (o
+`utcnow` do painel), `token_factory` (o `secrets.token_urlsafe`) e
+`uuid_factory` (o id de uma linha criada). Com elas fixas, cada resposta é
+determinística: é assim que `tests/admin_contract.rs` compara o painel com o
+Python byte a byte.
+
+## Diferente do Python
+
+- Identidade que não é UUID numa coluna UUID
+  (`/admin/m/products/nao-e-uuid`): o Python responde `500`, o Rust
+  `404 record not found` (D11).
+- O backend é o trait `AdminAuthBackend`, e a política é síncrona: o
+  principal já está carregado quando ela é chamada.
+- O dashboard não tem métricas, cartões nem atividade recente.
+
+## Ainda não portado
+
+Fica para a próxima fatia (mapa completo na D51): escopo de linha por
+principal, inlines, chave estrangeira e muitos-para-muitos, upload,
+histórico de auditoria e restauração, impersonation, ações customizadas e
+edição em massa, exportação e importação CSV/XLSX, filtro por data,
+`display_timezone`, métricas e mapas, SQL shell e as páginas de storage,
+tasks e logs. Os botões de exportação aparecem na lista, como no template
+do Python, mas a rota ainda não existe.

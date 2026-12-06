@@ -800,18 +800,27 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   requisições (`tests/auth_firebase_contract.rs`, JWKS servido em processo,
   sem rede). Página nova "Tokens de terceiros: introspecção e Firebase".
 
-### Diferente do Python
+- Painel admin, núcleo (D51), feature `admin`: `AdminSite` com
+  `AdminSiteOptions`, `AdminModel` com `AdminModelOptions` e
+  `AdminCountStrategy`, `AdminTheme`, `AdminPermission` e
+  `AdminAccessPolicy`, o trait `AdminAuthBackend` com o
+  `UserModelAuthBackend`, `make_admin_router` com `AdminRouterOptions` e
+  `AdminThrottle`, a sessão em cookie assinado (`AdminSession`,
+  `SignedCookieSessionStore`, `admin_credential_digest`, `token_urlsafe`), o
+  catálogo (`admin_text`, `admin_plural`, `admin_messages`), a exibição
+  (`humanize_field`, `format_number`, `short_identity`, `cell_view`), os
+  formulários (`build_form_fields`, `parse_submission`) e o trait
+  `AdminEntity`, que dá a qualquer `#[model]` a leitura e a escrita do painel.
+  Rotas: login com senha e TOTP, logout, dashboard, busca global, lista com
+  busca, filtros, ordenação, paginação e ações em massa, detalhe, criação,
+  edição com versão otimista e exclusão. Os templates Jinja, o CSS e o catálogo
+  do Python são copiados pelo gravador e renderizados pelo `minijinja`. O
+  `#[model]` ganhou `TempestModel::COLUMN_ORDER` (a ordem do mapper do
+  Python). Contrato contra o painel Python com relógio, tokens e ids fixos:
+  status, cabeçalhos, `Set-Cookie` e corpo byte a byte de 91 + 15 + 4 passos e
+  as linhas finais das três tabelas (`tests/admin_contract.rs`). Página nova
+  "Painel admin".
 
-- Avaliações (D49): `page_size` abaixo de 1 no `list_comments` devolve
-  página vazia com `pages` `0` (no Python, `0` dá `500` por
-  `ZeroDivisionError` e negativo devolve tudo no SQLite); sem
-  `make_comment_model` / `make_rating_model` (a entidade é um tipo e a FK é
-  `Relation`); sem `tags` e `docs_locale` no `make_reviews_router`.
-- `privacy`: no SQLite, `DateTime(timezone=True)` sai com `+00:00` na
-  exportação (o Python lê sem fuso e exporta sem offset); `value_matches` na
-  tabela raiz é relatado por `violations()` e ignorado pelo `erase` (no
-  Python, o `erase` apaga o outro titular cujo valor coincide); `root` só
-  por nome; `presign*` síncronos e `put` só com bytes.
 - `rooms` (feature `rooms`, D50): salas de jogo multijogador. `RoomPolicy`
   (com `check` e as mensagens do Python), `RoomRegistry` (`create`, `join`,
   `resume`, `leave`, `disconnect` com janela de reconexão, `set_state`,
@@ -837,6 +846,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Diferente do Python
 
+- Painel admin (D51): identidade que não é UUID numa coluna UUID responde
+  `404 record not found` (no Python, `500`); o backend é um trait e a
+  política de acesso é síncrona; dashboard sem métricas, cartões e atividade.
+- Avaliações (D49): `page_size` abaixo de 1 no `list_comments` devolve
+  página vazia com `pages` `0` (no Python, `0` dá `500` por
+  `ZeroDivisionError` e negativo devolve tudo no SQLite); sem
+  `make_comment_model` / `make_rating_model` (a entidade é um tipo e a FK é
+  `Relation`); sem `tags` e `docs_locale` no `make_reviews_router`.
+- `privacy`: no SQLite, `DateTime(timezone=True)` sai com `+00:00` na
+  exportação (o Python lê sem fuso e exporta sem offset); `value_matches` na
+  tabela raiz é relatado por `violations()` e ignorado pelo `erase` (no
+  Python, o `erase` apaga o outro titular cujo valor coincide); `root` só
+  por nome; `presign*` síncronos e `put` só com bytes.
 - `rooms` (D50): o endpoint WebSocket (`make_game_room_router`,
   `WebSocketRoomPeer`, `make_jwt_room_identity_resolver`) chega com o porte
   de `websockets`; um `data.type` não-texto numa sala com

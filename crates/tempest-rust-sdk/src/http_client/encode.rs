@@ -8,33 +8,7 @@ use axum::body::Bytes;
 use reqwest::Url;
 
 use crate::mimetypes::guess_type;
-
-/// `urllib.parse.quote_plus(text, safe="")`: the UTF-8 bytes of `text`,
-/// letters, digits and `_.-~` kept, space as `+`, the rest `%XX`.
-pub(crate) fn quote_plus(text: &str) -> String {
-    let mut quoted: String = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        match byte {
-            b' ' => quoted.push('+'),
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'_' | b'.' | b'-' | b'~' => {
-                quoted.push(char::from(byte));
-            }
-            other => {
-                let _ = write!(quoted, "%{other:02X}");
-            }
-        }
-    }
-    quoted
-}
-
-/// `urllib.parse.urlencode(pairs)`: `name=value` pairs joined by `&`.
-pub(crate) fn urlencode(pairs: &[(String, String)]) -> String {
-    pairs
-        .iter()
-        .map(|(name, value)| format!("{}={}", quote_plus(name), quote_plus(value)))
-        .collect::<Vec<String>>()
-        .join("&")
-}
+use crate::schemas::link_headers::urlencode;
 
 /// The URL `httpx.AsyncClient(base_url=...)` requests for `url`.
 ///
@@ -309,7 +283,8 @@ impl Utf8Decoder {
 
 #[cfg(test)]
 mod tests {
-    use super::{LineDecoder, Utf8Decoder, quote_plus};
+    use super::{LineDecoder, Utf8Decoder};
+    use crate::schemas::link_headers::quote_plus;
 
     #[test]
     fn quote_plus_keeps_the_unreserved_set() {

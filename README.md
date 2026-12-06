@@ -121,10 +121,15 @@ Graph page and the cached `og.png` of a `ShareCardRenderer`) behind the
 browser Web Push (`WebPushDispatcher`: VAPID ES256 and `aes128gcm`
 encryption byte for byte equal to `pywebpush`'s, the egress guard on every
 endpoint, `WebPushSubscriptionService` and `make_web_push_router`) behind the
-`webpush` feature, and unified push (`DeviceService` and `make_push_router`
+`webpush` feature, unified push (`DeviceService` and `make_push_router`
 choosing the transport per device, `WebPushTransport` and, behind
 `firebase`, `FcmTransport` speaking the FCM HTTP v1 API as `firebase-admin`
 does),
+the core of the admin panel behind the `admin` feature (`make_admin_router`
+over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
+per model the list with search, filters, sorting, pagination and bulk
+actions, detail, create, edit and delete, rendering Python's Jinja templates
+byte for byte and sharing its signed session cookie),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

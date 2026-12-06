@@ -1,0 +1,202 @@
+//! The panel's registry and branding, and who may do what: the port of
+//! `tempest_fastapi_sdk.admin.site` and `admin.permissions`.
+
+use std::fmt;
+
+use indexmap::IndexMap;
+
+use super::config::{AdminConfigError, AdminModel};
+use super::i18n::{ADMIN_LOCALES, DEFAULT_ADMIN_LOCALE, admin_text};
+use super::theme::{AdminTheme, AdminThemeError};
+
+/// What a principal asks to do on a model: Python's
+/// `AdminPermissionEnum`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AdminPermission {
+    /// Open the list and the detail page.
+    View,
+    /// Use the create form.
+    Create,
+    /// Use the edit form and the bulk toggles.
+    Edit,
+    /// Delete one row or many.
+    Delete,
+    /// Sign in as another account (not ported; never allowed).
+    Impersonate,
+}
+
+impl AdminPermission {
+    /// The Python enum value.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::View => "view",
+            Self::Create => "create",
+            Self::Edit => "edit",
+            Self::Delete => "delete",
+            Self::Impersonate => "impersonate",
+        }
+    }
+}
+
+/// Decides whether `principal` may do `permission` on `admin`: Python's
+/// `AdminAccessPolicy`, synchronous.
+pub type AdminAccessPolicy<P> =
+    std::sync::Arc<dyn Fn(&P, &AdminModel, AdminPermission) -> bool + Send + Sync>;
+
+/// The options of [`AdminSite::new`]: Python's keyword arguments.
+#[derive(Debug, Clone)]
+pub struct AdminSiteOptions {
+    /// Brand text of the header; the title when `None`.
+    pub brand: Option<String>,
+    /// Lead of the dashboard and the login page; the catalog's when `None`.
+    pub index_subtitle: Option<String>,
+    /// "View site" link of the header.
+    pub site_url: Option<String>,
+    /// Appearance overrides.
+    pub theme: AdminTheme,
+    /// Language of the panel's own text: `en` or `pt-BR`.
+    pub locale: String,
+}
+
+impl Default for AdminSiteOptions {
+    fn default() -> Self {
+        Self {
+            brand: None,
+            index_subtitle: None,
+            site_url: None,
+            theme: AdminTheme::default(),
+            locale: DEFAULT_ADMIN_LOCALE.to_owned(),
+        }
+    }
+}
+
+/// A site refused at construction or registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdminSiteError {
+    /// The locale is not one the catalog ships.
+    Locale(String),
+    /// A theme value with a forbidden character.
+    Theme(AdminThemeError),
+    /// Two models share a slug.
+    Config(AdminConfigError),
+}
+
+impl fmt::Display for AdminSiteError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Locale(message) => formatter.write_str(message),
+            Self::Theme(error) => error.fmt(formatter),
+            Self::Config(error) => error.fmt(formatter),
+        }
+    }
+}
+
+impl std::error::Error for AdminSiteError {}
+
+/// The registry of models plus the panel's branding: Python's
+/// `AdminSite`.
+///
+/// ```
+/// use tempest_rust_sdk::admin::{AdminSite, AdminSiteOptions};
+///
+/// let site = AdminSite::new("Shop", AdminSiteOptions::default()).expect("valid site");
+/// assert_eq!(site.brand_text(), "Shop");
+/// assert_eq!(site.index_subtitle, "Site administration");
+/// ```
+#[derive(Debug, Clone)]
+pub struct AdminSite {
+    /// Page title.
+    pub title: String,
+    /// Brand text of the header.
+    pub brand: Option<String>,
+    /// Lead of the dashboard and the login page.
+    pub index_subtitle: String,
+    /// "View site" link.
+    pub site_url: Option<String>,
+    /// Appearance.
+    pub theme: AdminTheme,
+    /// Language of the panel's text.
+    pub locale: String,
+    registry: IndexMap<String, AdminModel>,
+}
+
+impl AdminSite {
+    /// A site titled `title`.
+    ///
+    /// # Errors
+    ///
+    /// [`AdminSiteError::Locale`] for a locale the catalog lacks;
+    /// [`AdminSiteError::Theme`] for a theme value that would break the
+    /// page.
+    pub fn new(
+        title: impl Into<String>,
+        options: AdminSiteOptions,
+    ) -> Result<Self, AdminSiteError> {
+        if !ADMIN_LOCALES.contains(&options.locale.as_str()) {
+            return Err(AdminSiteError::Locale(format!(
+                "AdminSite locale {} is not one of [{}]",
+                crate::python::repr_str(&options.locale),
+                ADMIN_LOCALES
+                    .iter()
+                    .map(|locale| crate::python::repr_str(locale))
+                    .collect::<Vec<String>>()
+                    .join(", ")
+            )));
+        }
+        options.theme.validate().map_err(AdminSiteError::Theme)?;
+        Ok(Self {
+            title: title.into(),
+            brand: options.brand,
+            index_subtitle: options
+                .index_subtitle
+                .unwrap_or_else(|| admin_text(&options.locale, "site.index_subtitle", &[])),
+            site_url: options.site_url,
+            theme: options.theme,
+            locale: options.locale,
+            registry: IndexMap::new(),
+        })
+    }
+
+    /// The header's brand text: Python's `brand_text`.
+    #[must_use]
+    pub fn brand_text(&self) -> &str {
+        self.brand
+            .as_deref()
+            .filter(|brand| !brand.is_empty())
+            .unwrap_or(&self.title)
+    }
+
+    /// Add a model: Python's `register`.
+    ///
+    /// # Errors
+    ///
+    /// [`AdminSiteError::Config`] when its slug is taken.
+    pub fn register(&mut self, admin: AdminModel) -> Result<(), AdminSiteError> {
+        let slug: String = admin.get_slug();
+        if let Some(existing) = self.registry.get(&slug) {
+            return Err(AdminSiteError::Config(AdminConfigError(format!(
+                "AdminModel for slug {} already registered ({}); refusing to overwrite with {}",
+                crate::python::repr_str(&slug),
+                existing.entity().model_name(),
+                admin.entity().model_name()
+            ))));
+        }
+        self.registry.insert(slug, admin);
+        Ok(())
+    }
+
+    /// The model registered under `slug`: Python's `get`.
+    #[must_use]
+    pub fn get(&self, slug: &str) -> Option<&AdminModel> {
+        self.registry.get(slug)
+    }
+
+    /// Every model, sorted by plural label: Python's `iter_models`.
+    #[must_use]
+    pub fn iter_models(&self) -> Vec<&AdminModel> {
+        let mut models: Vec<&AdminModel> = self.registry.values().collect();
+        models.sort_by_cached_key(|admin| admin.get_verbose_name_plural().to_lowercase());
+        models
+    }
+}

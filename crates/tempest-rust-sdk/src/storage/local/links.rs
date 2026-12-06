@@ -15,7 +15,7 @@ use crate::api::{
 };
 use crate::python::repr_str;
 use crate::schemas::input::query_pairs;
-use crate::schemas::link_headers::{quote_plus, unquote};
+use crate::schemas::link_headers::{unquote, urlencode};
 use crate::storage::error::StorageError;
 
 /// Query parameters a download link may carry, bound into its signature.
@@ -111,15 +111,6 @@ impl Default for PresignedPostOptions {
             expires: TimeDelta::minutes(15),
         }
     }
-}
-
-/// Python's `urlencode` over pairs: `quote_plus` on both sides.
-fn urlencode(params: &[(String, String)]) -> String {
-    params
-        .iter()
-        .map(|(name, value)| format!("{}={}", quote_plus(name), quote_plus(value)))
-        .collect::<Vec<String>>()
-        .join("&")
 }
 
 /// Bind a link's extra query parameters into its signing purpose:

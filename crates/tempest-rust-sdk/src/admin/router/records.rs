@@ -1,0 +1,483 @@
+//! One record: create, read, edit and delete, plus the list's bulk
+//! actions.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::http::StatusCode;
+use axum::routing::{get, post};
+use chrono::{DateTime, NaiveDateTime, Utc};
+use indexmap::IndexMap;
+use minijinja::Value;
+use minijinja::value::Serde;
+
+use super::{
+    AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
+    none, param, redirect,
+};
+use crate::admin::auth::AdminAuthBackend;
+use crate::admin::config::AdminModel;
+use crate::admin::entity::{AdminRow, ColumnKind, identity_value};
+use crate::admin::forms::{FormField, FormValues, build_form_fields, parse_submission};
+use crate::admin::session::AdminSession;
+use crate::admin::site::AdminPermission;
+use crate::admin::templates::cell_value;
+use crate::admin::value::AdminValue;
+use crate::python::{dumps_indent, isoformat, sort_keys};
+
+/// The hidden input carrying the `updated_at` an edit form was drawn
+/// from: Python's `_VERSION_FIELD`.
+const VERSION_FIELD: &str = "_row_version";
+
+/// The bookkeeping columns the detail view shows apart: Python's
+/// `_AUDIT_FIELDS`.
+const AUDIT_FIELDS: [&str; 4] = ["created_at", "updated_at", "created_by", "updated_by"];
+
+/// The bulk action Python routes to its "Edit field" flow, which this
+/// slice does not port.
+const BULK_EDIT_ACTION: &str = "bulk_edit";
+
+/// Python's `_version_token`: the stored `updated_at` as `isoformat()`.
+fn version_token(admin: &AdminModel, row: &AdminRow) -> Option<String> {
+    admin.column("updated_at")?;
+    match row.get("updated_at") {
+        Some(AdminValue::DateTime(value)) => Some(isoformat(value)),
+        _ => None,
+    }
+}
+
+/// Python's `_parse_version`: `datetime.fromisoformat` over the posted
+/// token, a naive value read as UTC.
+fn parse_version(admin: &AdminModel, token: Option<&str>) -> Option<DateTime<Utc>> {
+    let token: &str = token?;
+    admin.column("updated_at")?;
+    DateTime::parse_from_rfc3339(token)
+        .map(|value| value.with_timezone(&Utc))
+        .ok()
+        .or_else(|| {
+            NaiveDateTime::parse_from_str(token, "%Y-%m-%dT%H:%M:%S%.f")
+                .ok()
+                .map(|value| value.and_utc())
+        })
+}
+
+/// The row `identity` names, else `404 record not found`: Python's
+/// `_get_scoped` without a scope.
+async fn find_record<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    admin: &AdminModel,
+    identity: &str,
+) -> Result<AdminRow, AdminError> {
+    admin
+        .entity()
+        .find(
+            &state.db,
+            &admin.options.identity_field,
+            identity_value(identity),
+        )
+        .await?
+        .ok_or_else(|| AdminError::http(StatusCode::NOT_FOUND, "record not found"))
+}
+
+/// What every form page renders besides its fields.
+struct FormPage<'a> {
+    admin: &'a AdminModel,
+    mode: &'static str,
+    identity: Option<&'a str>,
+    fields: Vec<FormField>,
+    action_url: String,
+    back_url: String,
+    form_error: Option<String>,
+    version: Option<String>,
+}
+
+impl<B: AdminAuthBackend> AdminState<B> {
+    fn render_form(
+        &self,
+        incoming: &Incoming,
+        session: &AdminSession,
+        principal: &B::Principal,
+        nav: &Nav,
+        page: FormPage<'_>,
+        status: StatusCode,
+    ) -> AdminResult {
+        let mut context: Context = self.user_context(session, principal);
+        context.extend([
+            ("admin", admin_object(page.admin)),
+            ("mode", Value::from(page.mode)),
+            ("form_fields", Value::from(Serde(&page.fields))),
+            ("action_url", Value::from(page.action_url)),
+            ("back_url", Value::from(page.back_url)),
+            ("form_error", page.form_error.map_or_else(none, Value::from)),
+        ]);
+        if let Some(identity) = page.identity {
+            context.insert("identity", Value::from(identity));
+        }
+        context.insert("version_field", Value::from(VERSION_FIELD));
+        context.insert("version_token", page.version.map_or_else(none, Value::from));
+        self.render(incoming, "form.html", context, status, Some(nav))
+    }
+}
+
+async fn create_form<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let slug: &str = param(&params, "slug");
+    let admin: &AdminModel = state.require_admin(slug, AdminModel::creates)?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::Create)?;
+    let editable: Vec<String> = admin.editable_field_names(true);
+    let prefill: FormValues = incoming
+        .query
+        .iter()
+        .filter(|(name, _)| editable.contains(name))
+        .cloned()
+        .collect();
+    let submitted: Option<&FormValues> = (!prefill.is_empty()).then_some(&prefill);
+    let page = FormPage {
+        admin,
+        mode: "create",
+        identity: None,
+        fields: build_form_fields(admin, None, submitted, &IndexMap::new(), true),
+        action_url: format!("{}/m/{slug}/new", state.prefix),
+        back_url: format!("{}/m/{slug}/", state.prefix),
+        form_error: None,
+        version: None,
+    };
+    state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
+}
+
+async fn create_submit<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let csrf_token: String = incoming.require_form(&["csrf_token"])?.remove(0);
+    let slug: &str = param(&params, "slug");
+    let admin: &AdminModel = state.require_admin(slug, AdminModel::creates)?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::Create)?;
+    AdminState::<B>::check_csrf(&session, &csrf_token)?;
+    let form: FormValues = incoming.form_values();
+    let (data, errors) = parse_submission(admin, &form, true, state.locale());
+    let mut form_error: Option<String> = None;
+    if errors.is_empty() {
+        let now: DateTime<Utc> = state.now();
+        let mut values: Vec<(String, AdminValue)> =
+            vec![("id".to_owned(), AdminValue::Uuid((state.uuid_factory)()))];
+        for stamp in ["created_at", "updated_at"] {
+            if admin.column(stamp).is_some() {
+                values.push((stamp.to_owned(), AdminValue::DateTime(now)));
+            }
+        }
+        values.extend(data);
+        match admin.entity().insert(&state.db, values).await {
+            Ok(saved) => {
+                let identity: String = saved
+                    .get(&admin.options.identity_field)
+                    .map_or_else(|| "None".to_owned(), AdminValue::python_str);
+                return Ok(redirect(&format!("{}/m/{slug}/{identity}", state.prefix)));
+            }
+            Err(error) => form_error = Some(error.message),
+        }
+    }
+    let page = FormPage {
+        admin,
+        mode: "create",
+        identity: None,
+        fields: build_form_fields(admin, None, Some(&form), &errors, true),
+        action_url: format!("{}/m/{slug}/new", state.prefix),
+        back_url: format!("{}/m/{slug}/", state.prefix),
+        form_error,
+        version: None,
+    };
+    state.render_form(
+        &incoming,
+        &session,
+        &principal,
+        &nav,
+        page,
+        StatusCode::BAD_REQUEST,
+    )
+}
+
+/// A detail field's value: JSON pretty-printed as Python's
+/// `json.dumps(indent=2, ensure_ascii=False, sort_keys=True)`.
+fn detail_value(kind: ColumnKind, value: &AdminValue) -> Value {
+    match value {
+        AdminValue::Json(json) if kind == ColumnKind::Json => {
+            Value::from(dumps_indent(&sort_keys(json), 2, false))
+        }
+        other => cell_value(other),
+    }
+}
+
+async fn detail_view<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let slug: &str = param(&params, "slug");
+    let identity: &str = param(&params, "identity");
+    let admin: &AdminModel = state.known_admin(slug)?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::View)?;
+    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let hidden = admin.hidden_field_names();
+    let mut fields: Vec<Value> = Vec::new();
+    let mut json_columns: Vec<String> = Vec::new();
+    for column in admin.entity().columns() {
+        if hidden.contains(&column.name) || AUDIT_FIELDS.contains(&column.name.as_str()) {
+            continue;
+        }
+        let value: &AdminValue = row.get(&column.name).unwrap_or(&AdminValue::None);
+        if column.kind == ColumnKind::Json && !value.is_none() {
+            json_columns.push(column.name.clone());
+        }
+        fields.push(Value::from(vec![
+            Value::from(column.name.clone()),
+            detail_value(column.kind, value),
+        ]));
+    }
+    let stamp = |name: &str| cell_value(row.get(name).unwrap_or(&AdminValue::None));
+    let has_actors: bool =
+        admin.column("created_by").is_some() || admin.column("updated_by").is_some();
+    let audit: Value = Value::from(std::collections::BTreeMap::from([
+        ("created_at", stamp("created_at")),
+        ("updated_at", stamp("updated_at")),
+        ("created_by", none()),
+        ("updated_by", none()),
+        ("has_actors", Value::from(has_actors)),
+    ]));
+    let can_edit: bool =
+        admin.options.can_edit && state.allows(&principal, admin, AdminPermission::Edit);
+    let can_delete: bool =
+        admin.options.can_delete && state.allows(&principal, admin, AdminPermission::Delete);
+    let mut context: Context = state.user_context(&session, &principal);
+    context.extend([
+        ("admin", admin_object(admin)),
+        ("identity", Value::from(identity)),
+        ("fields", Value::from(fields)),
+        ("json_columns", Value::from(json_columns)),
+        (
+            "upload_urls",
+            Value::from(std::collections::BTreeMap::<String, String>::new()),
+        ),
+        (
+            "readonly",
+            Value::from(admin.options.readonly_fields.clone()),
+        ),
+        ("audit", audit),
+        ("history", Value::from(Vec::<Value>::new())),
+        ("inlines", Value::from(Vec::<Value>::new())),
+        ("inline_error", none()),
+        ("can_edit", Value::from(can_edit)),
+        ("can_delete", Value::from(can_delete)),
+        (
+            "edit_url",
+            Value::from(format!("{}/m/{slug}/{identity}/edit", state.prefix)),
+        ),
+        (
+            "delete_url",
+            Value::from(format!("{}/m/{slug}/{identity}/delete", state.prefix)),
+        ),
+        ("links", Value::from(Vec::<Value>::new())),
+        ("duplicate_url", none()),
+        ("impersonate_url", none()),
+    ]);
+    state.render(
+        &incoming,
+        "detail.html",
+        context,
+        StatusCode::OK,
+        Some(&nav),
+    )
+}
+
+async fn edit_form<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let slug: &str = param(&params, "slug");
+    let identity: &str = param(&params, "identity");
+    let admin: &AdminModel = state.require_admin(slug, |admin| admin.options.can_edit)?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::Edit)?;
+    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let page = FormPage {
+        admin,
+        mode: "edit",
+        identity: Some(identity),
+        fields: build_form_fields(admin, Some(&row), None, &IndexMap::new(), false),
+        action_url: format!("{}/m/{slug}/{identity}/edit", state.prefix),
+        back_url: format!("{}/m/{slug}/{identity}", state.prefix),
+        form_error: None,
+        version: version_token(admin, &row),
+    };
+    state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
+}
+
+async fn edit_submit<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let csrf_token: String = incoming.require_form(&["csrf_token"])?.remove(0);
+    let slug: &str = param(&params, "slug");
+    let identity: &str = param(&params, "identity");
+    let admin: &AdminModel = state.require_admin(slug, |admin| admin.options.can_edit)?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::Edit)?;
+    AdminState::<B>::check_csrf(&session, &csrf_token)?;
+    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let form: FormValues = incoming.form_values();
+    let (data, errors) = parse_submission(admin, &form, false, state.locale());
+    let mut version: Option<String> = form
+        .get(VERSION_FIELD)
+        .filter(|token| !token.is_empty())
+        .cloned();
+    let expected: Option<DateTime<Utc>> = parse_version(admin, version.as_deref());
+    let mut form_error: Option<String> = None;
+    let mut status: StatusCode = StatusCode::BAD_REQUEST;
+    if errors.is_empty() {
+        let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+        match admin
+            .entity()
+            .update(&state.db, id, data, expected, state.now())
+            .await
+        {
+            Ok(Some(_)) => return Ok(redirect(&format!("{}/m/{slug}/{identity}", state.prefix))),
+            Ok(None) => {
+                form_error = Some(state.text("error.edit_conflict"));
+                let current: AdminRow = find_record(&state, admin, identity).await?;
+                version = version_token(admin, &current);
+                status = StatusCode::CONFLICT;
+            }
+            Err(error) => form_error = Some(error.message),
+        }
+    }
+    let page = FormPage {
+        admin,
+        mode: "edit",
+        identity: Some(identity),
+        fields: build_form_fields(admin, None, Some(&form), &errors, false),
+        action_url: format!("{}/m/{slug}/{identity}/edit", state.prefix),
+        back_url: format!("{}/m/{slug}/{identity}", state.prefix),
+        form_error,
+        version,
+    };
+    state.render_form(&incoming, &session, &principal, &nav, page, status)
+}
+
+async fn delete_submit<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let csrf_token: String = incoming.require_form(&["csrf_token"])?.remove(0);
+    let slug: &str = param(&params, "slug");
+    let identity: &str = param(&params, "identity");
+    let admin: &AdminModel = state.require_admin(slug, |admin| admin.options.can_delete)?;
+    let (principal, _) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::Delete)?;
+    AdminState::<B>::check_csrf(&session, &csrf_token)?;
+    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+    if admin.entity().delete(&state.db, vec![id]).await? == 0 {
+        return Err(AdminError::http(StatusCode::NOT_FOUND, "record not found"));
+    }
+    Ok(redirect(&format!("{}/m/{slug}/", state.prefix)))
+}
+
+async fn bulk_action<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let fields: Vec<String> = incoming.require_form(&["csrf_token", "action"])?;
+    let (csrf_token, action) = (&fields[0], fields[1].as_str());
+    let slug: &str = param(&params, "slug");
+    let admin: &AdminModel = state.known_admin(slug)?;
+    let (principal, _) = state.resolve_principal(&session).await?;
+    if action.starts_with("custom:") {
+        state.require_access(&principal, admin, AdminPermission::Edit)?;
+        return Err(AdminError::http(StatusCode::BAD_REQUEST, "unknown action"));
+    }
+    let needed: AdminPermission = if action == "delete" {
+        AdminPermission::Delete
+    } else {
+        AdminPermission::Edit
+    };
+    state.require_access(&principal, admin, needed)?;
+    AdminState::<B>::check_csrf(&session, csrf_token)?;
+    if action == BULK_EDIT_ACTION {
+        return Err(AdminError::http(
+            StatusCode::BAD_REQUEST,
+            "bulk edit disabled",
+        ));
+    }
+    let ids: Vec<AdminValue> = incoming
+        .form_list("ids")
+        .iter()
+        .map(|raw| identity_value(raw))
+        .collect();
+    if !ids.is_empty() {
+        match action {
+            "delete" => {
+                if !admin.options.can_delete {
+                    return Err(AdminError::http(StatusCode::BAD_REQUEST, "delete disabled"));
+                }
+                admin.entity().delete(&state.db, ids).await?;
+            }
+            "activate" | "deactivate" => {
+                if !admin.options.can_edit || !admin.options.can_toggle_active {
+                    return Err(AdminError::http(
+                        StatusCode::BAD_REQUEST,
+                        "activate/deactivate disabled",
+                    ));
+                }
+                admin
+                    .entity()
+                    .set_active(&state.db, ids, action == "activate", state.now())
+                    .await?;
+            }
+            _ => return Err(AdminError::http(StatusCode::BAD_REQUEST, "unknown action")),
+        }
+    }
+    Ok(redirect(&format!("{}/m/{slug}/", state.prefix)))
+}
+
+/// The record routes.
+pub(super) fn routes<B: AdminAuthBackend>(prefix: &str, state: &Arc<AdminState<B>>) -> Router {
+    Router::new()
+        .route(
+            &format!("{prefix}/m/{{slug}}/new"),
+            get(endpoint(state, create_form::<B>)).post(endpoint(state, create_submit::<B>)),
+        )
+        .route(
+            &format!("{prefix}/m/{{slug}}/bulk"),
+            post(endpoint(state, bulk_action::<B>)),
+        )
+        .route(
+            &format!("{prefix}/m/{{slug}}/{{identity}}"),
+            get(endpoint(state, detail_view::<B>)),
+        )
+        .route(
+            &format!("{prefix}/m/{{slug}}/{{identity}}/edit"),
+            get(endpoint(state, edit_form::<B>)).post(endpoint(state, edit_submit::<B>)),
+        )
+        .route(
+            &format!("{prefix}/m/{{slug}}/{{identity}}/delete"),
+            post(endpoint(state, delete_submit::<B>)),
+        )
+}

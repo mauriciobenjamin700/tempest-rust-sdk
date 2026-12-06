@@ -79,6 +79,7 @@ firebase = ["auth", "api", "http", "dep:rsa", "rsa/encoding", "sha2/oid"]
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
 tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
 tasks-redis = ["tasks", "cache"]
+admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

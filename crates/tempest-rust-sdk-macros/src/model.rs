@@ -344,6 +344,44 @@ fn injected_fields(
     Ok(injected)
 }
 
+/// The column names in the order Python's mapper lists them
+/// (`inspect(model).mapper.column_attrs`) for the class the model ports:
+/// the model's own columns, then `BaseUserModel`'s, then `BaseModel`'s,
+/// then `MFAMixin`'s and the SDK table kind's, as
+/// `class X(BaseUserModel, MFAMixin)` resolves them.
+fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
+    const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
+    const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
+    let name = |field: &Field| {
+        field
+            .ident
+            .as_ref()
+            .map(ToString::to_string)
+            .unwrap_or_default()
+    };
+    let injected_named = |keep: &dyn Fn(&str) -> bool| -> Vec<String> {
+        injected
+            .iter()
+            .map(name)
+            .filter(|column| keep(column))
+            .collect()
+    };
+    let mut order: Vec<String> = own.iter().map(name).collect();
+    if parsed.user {
+        order.extend(injected_named(&|column| {
+            !BASE.contains(&column) && !MFA.contains(&column)
+        }));
+    }
+    order.extend(injected_named(&|column| BASE.contains(&column)));
+    order.extend(injected_named(&|column| {
+        !BASE.contains(&column) && (!parsed.user || MFA.contains(&column))
+    }));
+    order
+        .iter()
+        .map(|column| LitStr::new(column, proc_macro2::Span::call_site()))
+        .collect()
+}
+
 /// Refuse an `audit_redact` name that is not a column of the model.
 fn check_audit_redact(
     redact: &[LitStr],
@@ -362,6 +400,26 @@ fn check_audit_redact(
                     "audit_redact names a column the model does not have: {}",
                     redacted.value()
                 ),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Refuse a struct that declares a column `#[model]` injects.
+fn check_no_redeclared<'a>(
+    declared: impl IntoIterator<Item = &'a Field>,
+    injected: &[Field],
+) -> syn::Result<()> {
+    for existing in declared {
+        if let Some(ident) = &existing.ident
+            && injected
+                .iter()
+                .any(|added| added.ident.as_ref() == Some(ident))
+        {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model] already declares this column",
             ));
         }
     }
@@ -387,19 +445,9 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     };
     let sea_orm = quote!(::tempest_rust_sdk::__private::sea_orm);
     let injected: Vec<Field> = injected_fields(&parsed, &sea_orm, &model.ident)?;
-    for existing in &named.named {
-        if let Some(ident) = &existing.ident
-            && injected
-                .iter()
-                .any(|added| added.ident.as_ref() == Some(ident))
-        {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model] already declares this column",
-            ));
-        }
-    }
+    check_no_redeclared(&named.named, &injected)?;
     let own: Vec<Field> = std::mem::take(&mut named.named).into_iter().collect();
+    let column_order: Vec<LitStr> = python_column_order(&own, &injected, &parsed);
     named.named.extend(injected);
     named.named.extend(own);
     check_audit_redact(&parsed.audit_redact, &named.named)?;
@@ -450,6 +498,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
             const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
             const SECRET_COLUMNS: &'static [&'static str] = &[#(#secret_columns),*];
             const AUDIT_REDACT: &'static [&'static str] = &[#(#audit_redact),*];
+            const COLUMN_ORDER: &'static [&'static str] = &[#(#column_order),*];
 
             fn id_column() -> Column {
                 Column::Id

@@ -144,16 +144,26 @@ pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     rendered
 }
 
-/// Python's `json.dumps(value, indent=indent, ensure_ascii=False)`: one
-/// item per line, `","` after each but the last, `": "` after a key, and
-/// `[]` / `{}` for an empty container.
-pub(crate) fn dumps_indent(value: &Value, indent: usize) -> String {
+/// Python's `json.dumps(value, indent=indent, ensure_ascii=ensure_ascii)`:
+/// one item per line, `","` after each but the last, `": "` after a key,
+/// and `[]` / `{}` for an empty container.
+pub(crate) fn dumps_indent(value: &Value, indent: usize, ensure_ascii: bool) -> String {
+    let style: JsonStyle = JsonStyle {
+        ensure_ascii,
+        ..JsonStyle::DEFAULT
+    };
     let mut rendered: String = String::new();
-    write_indented(&mut rendered, value, indent, 0);
+    write_indented(&mut rendered, value, indent, 0, style);
     rendered
 }
 
-fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: usize) {
+fn write_indented(
+    rendered: &mut String,
+    value: &Value,
+    indent: usize,
+    depth: usize,
+    style: JsonStyle,
+) {
     let inner: String = " ".repeat(indent * (depth + 1));
     match value {
         Value::Array(items) if !items.is_empty() => {
@@ -163,7 +173,7 @@ fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: us
                     rendered.push_str(",\n");
                 }
                 rendered.push_str(&inner);
-                write_indented(rendered, item, indent, depth + 1);
+                write_indented(rendered, item, indent, depth + 1, style);
             }
             rendered.push('\n');
             rendered.push_str(&" ".repeat(indent * depth));
@@ -176,15 +186,34 @@ fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: us
                     rendered.push_str(",\n");
                 }
                 rendered.push_str(&inner);
-                write_string(rendered, key, JsonStyle::DEFAULT);
+                write_string(rendered, key, style);
                 rendered.push_str(": ");
-                write_indented(rendered, item, indent, depth + 1);
+                write_indented(rendered, item, indent, depth + 1, style);
             }
             rendered.push('\n');
             rendered.push_str(&" ".repeat(indent * depth));
             rendered.push('}');
         }
-        other => write_json(rendered, other, JsonStyle::DEFAULT),
+        other => write_json(rendered, other, style),
+    }
+}
+
+/// `value` with every object's keys sorted, as `json.dumps(sort_keys=True)`
+/// writes them.
+#[cfg(feature = "admin")]
+pub(crate) fn sort_keys(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.iter().map(sort_keys).collect()),
+        Value::Object(entries) => {
+            let mut keys: Vec<&String> = entries.keys().collect();
+            keys.sort();
+            Value::Object(
+                keys.into_iter()
+                    .map(|key| (key.clone(), sort_keys(&entries[key])))
+                    .collect(),
+            )
+        }
+        other => other.clone(),
     }
 }
 
