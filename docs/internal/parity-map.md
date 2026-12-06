@@ -30,7 +30,7 @@ o núcleo, e o resto chega na fase citada na nota.
 
 | Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5 |
+| 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit e outbox entregues (D39), inbox na 0.4; explain/backup/enum sync na 0.5 |
 | 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
 | 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
@@ -42,7 +42,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
 | 0.2 | `auth` | 14293 | 96 | auth / mfa / webauthn | jsonwebtoken, argon2/bcrypt, totp-rs, p256, ed25519-dalek, rsa | JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37), passkeys WebAuthn (CBOR/COSE do `fido2` portados, D41) |
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
-| 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38) | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus pendente |
+| 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38) | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus (`LocalTusStore`, `S3TusStore`, `make_tus_router`) entregue (D40) |
 | 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |
 | 0.3 | `sse` | 1299 | 12 | (base) | axum::response::sse | — |
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |
@@ -50,7 +50,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
 | 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
 | 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin, rdkafka, async-nats, redis | FastStream não tem par: contrato próprio por broker |
-| 0.4 | `eventsourcing` | 2617 | 23 | kurrentdb | sea-orm, kurrentdb | — |
+| 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
 | 0.5 | `checks` | 718 | 16 | (base) | — | checks de boot |
 | 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |

@@ -1,0 +1,3014 @@
+{
+  "steps": [
+    {
+      "op": "append",
+      "stream": "order-1",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "1",
+            "total_cents": 990,
+            "items": [
+              "pão",
+              "café"
+            ]
+          }
+        }
+      ],
+      "expected": "no_stream",
+      "metadata": {
+        "correlation_id": "c-1",
+        "causation_id": "k-1",
+        "extra": {
+          "tenant": "t",
+          "n": 1
+        }
+      },
+      "outcome": {
+        "version": 0,
+        "position": 1,
+        "event_ids": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 1,
+      "outbox_count": 1
+    },
+    {
+      "op": "append",
+      "stream": "order-1",
+      "events": [
+        {
+          "kind": "shipped",
+          "data": {
+            "order_id": "1",
+            "carrier": "dhl"
+          }
+        }
+      ],
+      "expected": 0,
+      "metadata": null,
+      "outcome": {
+        "version": 1,
+        "position": 2,
+        "event_ids": [
+          "00000000-0000-0000-0000-000000000004"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 2,
+      "outbox_count": 2
+    },
+    {
+      "op": "append",
+      "stream": "order-1",
+      "events": [
+        {
+          "kind": "shipped",
+          "data": {
+            "order_id": "1",
+            "carrier": "ups"
+          }
+        }
+      ],
+      "expected": 0,
+      "metadata": null,
+      "outcome": {
+        "status": 409,
+        "code": "EVENTSOURCING_WRONG_EXPECTED_VERSION",
+        "message": "Stream 'order-1' expected version 0, actual 1",
+        "details": {
+          "stream_id": "order-1",
+          "expected_version": 0,
+          "actual_version": 1
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 2,
+      "outbox_count": 2
+    },
+    {
+      "op": "append",
+      "stream": "order-1",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "1",
+            "total_cents": 1,
+            "items": []
+          }
+        }
+      ],
+      "expected": "no_stream",
+      "metadata": null,
+      "outcome": {
+        "status": 409,
+        "code": "EVENTSOURCING_WRONG_EXPECTED_VERSION",
+        "message": "Stream 'order-1' expected version 'no_stream', actual 1",
+        "details": {
+          "stream_id": "order-1",
+          "expected_version": "no_stream",
+          "actual_version": 1
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 2,
+      "outbox_count": 2
+    },
+    {
+      "op": "append",
+      "stream": "order-2",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "2",
+            "total_cents": 5,
+            "items": [
+              "x"
+            ],
+            "note": "gift"
+          }
+        },
+        {
+          "kind": "shipped",
+          "data": {
+            "order_id": "2",
+            "carrier": "fedex"
+          }
+        }
+      ],
+      "expected": "any",
+      "metadata": {
+        "correlation_id": null,
+        "causation_id": "k-2",
+        "extra": {}
+      },
+      "outcome": {
+        "version": 1,
+        "position": 4,
+        "event_ids": [
+          "00000000-0000-0000-0000-000000000008",
+          "00000000-0000-0000-0000-000000000009"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 1
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 4,
+      "outbox_count": 4
+    },
+    {
+      "op": "append",
+      "stream": "order-2",
+      "events": [
+        {
+          "kind": "shipped",
+          "data": {
+            "order_id": "2",
+            "carrier": "dhl"
+          }
+        }
+      ],
+      "expected": "any",
+      "metadata": null,
+      "outcome": {
+        "version": 2,
+        "position": 5,
+        "event_ids": [
+          "00000000-0000-0000-0000-00000000000c"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 2
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 5,
+      "outbox_count": 5
+    },
+    {
+      "op": "append",
+      "stream": "order-3",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "3",
+            "total_cents": 7,
+            "items": []
+          }
+        }
+      ],
+      "expected": "exists",
+      "metadata": null,
+      "outcome": {
+        "status": 409,
+        "code": "EVENTSOURCING_WRONG_EXPECTED_VERSION",
+        "message": "Stream 'order-3' expected version 'exists', actual None",
+        "details": {
+          "stream_id": "order-3",
+          "expected_version": "exists",
+          "actual_version": null
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 2
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 5,
+      "outbox_count": 5
+    },
+    {
+      "op": "append",
+      "stream": "order-3",
+      "events": [],
+      "expected": "any",
+      "metadata": null,
+      "outcome": {
+        "value_error": "append needs at least one event"
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 2
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 5,
+      "outbox_count": 5
+    },
+    {
+      "op": "append",
+      "stream": "order-3",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "3",
+            "total_cents": 7,
+            "items": []
+          }
+        }
+      ],
+      "expected": -1,
+      "metadata": null,
+      "outcome": {
+        "value_error": "expected_version must be >= 0; use StreamStateEnum.NO_STREAM for a stream that does not exist yet"
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 2
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 5,
+      "outbox_count": 5
+    },
+    {
+      "op": "append",
+      "stream": "order-4",
+      "events": [
+        {
+          "kind": "cancelled",
+          "data": {
+            "order_id": "4",
+            "reason": "late"
+          }
+        }
+      ],
+      "expected": "no_stream",
+      "metadata": null,
+      "outcome": {
+        "version": 0,
+        "position": 6,
+        "event_ids": [
+          "00000000-0000-0000-0000-00000000000f"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 2
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 6,
+      "outbox_count": 6
+    },
+    {
+      "op": "append",
+      "stream": "order-2",
+      "events": [
+        {
+          "kind": "placed",
+          "data": {
+            "order_id": "2",
+            "total_cents": 9,
+            "items": []
+          }
+        }
+      ],
+      "expected": 2,
+      "metadata": null,
+      "outcome": {
+        "version": 3,
+        "position": 7,
+        "event_ids": [
+          "00000000-0000-0000-0000-000000000011"
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-2",
+      "from_version": null,
+      "backwards": false,
+      "limit": null,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000008",
+              "stream_id": "order-2",
+              "version": 0,
+              "position": 3,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 5,
+                "items": [
+                  "x"
+                ],
+                "note": "gift"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000008\", \"stream_id\": \"order-2\", \"version\": 0, \"position\": 3, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-00000000000c",
+              "stream_id": "order-2",
+              "version": 2,
+              "position": 5,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "dhl"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000c\", \"stream_id\": \"order-2\", \"version\": 2, \"position\": 5, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000011",
+              "stream_id": "order-2",
+              "version": 3,
+              "position": 7,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 9,
+                "items": [],
+                "note": null
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000011\", \"stream_id\": \"order-2\", \"version\": 3, \"position\": 7, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 9, \"items\": [], \"note\": null}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-2",
+      "from_version": null,
+      "backwards": true,
+      "limit": null,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000011",
+              "stream_id": "order-2",
+              "version": 3,
+              "position": 7,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 9,
+                "items": [],
+                "note": null
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000011\", \"stream_id\": \"order-2\", \"version\": 3, \"position\": 7, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 9, \"items\": [], \"note\": null}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-00000000000c",
+              "stream_id": "order-2",
+              "version": 2,
+              "position": 5,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "dhl"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000c\", \"stream_id\": \"order-2\", \"version\": 2, \"position\": 5, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000008",
+              "stream_id": "order-2",
+              "version": 0,
+              "position": 3,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 5,
+                "items": [
+                  "x"
+                ],
+                "note": "gift"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000008\", \"stream_id\": \"order-2\", \"version\": 0, \"position\": 3, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-2",
+      "from_version": 1,
+      "backwards": false,
+      "limit": 2,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-00000000000c",
+              "stream_id": "order-2",
+              "version": 2,
+              "position": 5,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "dhl"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000c\", \"stream_id\": \"order-2\", \"version\": 2, \"position\": 5, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-2",
+      "from_version": 1,
+      "backwards": true,
+      "limit": 1,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-2",
+      "from_version": null,
+      "backwards": false,
+      "limit": 0,
+      "outcome": {
+        "events": []
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "missing",
+      "from_version": null,
+      "backwards": false,
+      "limit": null,
+      "outcome": {
+        "events": []
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_stream",
+      "stream": "order-4",
+      "from_version": null,
+      "backwards": false,
+      "limit": null,
+      "outcome": {
+        "lookup_error": "event type 'order.cancelled' is not registered"
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_all",
+      "after_position": null,
+      "limit": 500,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000002",
+              "stream_id": "order-1",
+              "version": 0,
+              "position": 1,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "1",
+                "total_cents": 990,
+                "items": [
+                  "pão",
+                  "café"
+                ],
+                "note": null
+              },
+              "metadata": {
+                "correlation_id": "c-1",
+                "causation_id": "k-1",
+                "extra": {
+                  "tenant": "t",
+                  "n": 1
+                }
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000002\", \"stream_id\": \"order-1\", \"version\": 0, \"position\": 1, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"1\", \"total_cents\": 990, \"items\": [\"p\\u00e3o\", \"caf\\u00e9\"], \"note\": null}, \"metadata\": {\"correlation_id\": \"c-1\", \"causation_id\": \"k-1\", \"extra\": {\"tenant\": \"t\", \"n\": 1}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000004",
+              "stream_id": "order-1",
+              "version": 1,
+              "position": 2,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "1",
+                "carrier": "dhl"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000004\", \"stream_id\": \"order-1\", \"version\": 1, \"position\": 2, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"1\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000008",
+              "stream_id": "order-2",
+              "version": 0,
+              "position": 3,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 5,
+                "items": [
+                  "x"
+                ],
+                "note": "gift"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000008\", \"stream_id\": \"order-2\", \"version\": 0, \"position\": 3, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-00000000000c",
+              "stream_id": "order-2",
+              "version": 2,
+              "position": 5,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "dhl"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000c\", \"stream_id\": \"order-2\", \"version\": 2, \"position\": 5, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000011",
+              "stream_id": "order-2",
+              "version": 3,
+              "position": 7,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 9,
+                "items": [],
+                "note": null
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": null,
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000011\", \"stream_id\": \"order-2\", \"version\": 3, \"position\": 7, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 9, \"items\": [], \"note\": null}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_all",
+      "after_position": 2,
+      "limit": 2,
+      "outcome": {
+        "events": [
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000008",
+              "stream_id": "order-2",
+              "version": 0,
+              "position": 3,
+              "event_type": "order.placed",
+              "data": {
+                "order_id": "2",
+                "total_cents": 5,
+                "items": [
+                  "x"
+                ],
+                "note": "gift"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000008\", \"stream_id\": \"order-2\", \"version\": 0, \"position\": 3, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          },
+          {
+            "payload": {
+              "event_id": "00000000-0000-0000-0000-000000000009",
+              "stream_id": "order-2",
+              "version": 1,
+              "position": 4,
+              "event_type": "order.shipped",
+              "data": {
+                "order_id": "2",
+                "carrier": "fedex"
+              },
+              "metadata": {
+                "correlation_id": null,
+                "causation_id": "k-2",
+                "extra": {}
+              },
+              "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+            },
+            "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}"
+          }
+        ]
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "read_all",
+      "after_position": 99,
+      "limit": 500,
+      "outcome": {
+        "events": []
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "stream_version",
+      "stream": "order-2",
+      "outcome": {
+        "version": 3
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "stream_version",
+      "stream": "missing",
+      "outcome": {
+        "version": null
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "save_snapshot",
+      "stream": "order-1",
+      "version": 1,
+      "state": {
+        "status": "shipped",
+        "n": [
+          1,
+          2
+        ]
+      },
+      "outcome": {
+        "ok": true
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "n": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "save_snapshot",
+      "stream": "order-1",
+      "version": 0,
+      "state": {
+        "status": "placed"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "n": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "load_snapshot",
+      "stream": "order-1",
+      "outcome": {
+        "snapshot": {
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "n": [
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "n": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "save_snapshot",
+      "stream": "order-1",
+      "version": 1,
+      "state": {
+        "status": "again"
+      },
+      "outcome": {
+        "ok": true
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "load_snapshot",
+      "stream": "order-1",
+      "outcome": {
+        "snapshot": {
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "load_snapshot",
+      "stream": "missing",
+      "outcome": {
+        "snapshot": null
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "snapshot_unconfigured",
+      "outcome": {
+        "runtime_error": "SqlEventStore was built without snapshot_model; pass a BaseEventSnapshotModel subclass to use snapshots"
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 7,
+      "outbox_count": 7
+    },
+    {
+      "op": "aggregate_new",
+      "id": "9",
+      "commands": [
+        "place",
+        "ship"
+      ],
+      "outcome": {
+        "saved": 1,
+        "order": {
+          "version": 1,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 1,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 1
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 9,
+      "outbox_count": 9
+    },
+    {
+      "op": "aggregate_load",
+      "id": "9",
+      "outcome": {
+        "order": {
+          "version": 1,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 1,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 1
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 9,
+      "outbox_count": 9
+    },
+    {
+      "op": "aggregate_command",
+      "id": "9",
+      "commands": [
+        "ship"
+      ],
+      "outcome": {
+        "saved": 2,
+        "order": {
+          "version": 2,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 2,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 2
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 1
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 10,
+      "outbox_count": 10
+    },
+    {
+      "op": "aggregate_load",
+      "id": "9",
+      "outcome": {
+        "order": {
+          "version": 2,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 2,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 2
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 1,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 1
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 10,
+      "outbox_count": 10
+    },
+    {
+      "op": "aggregate_command",
+      "id": "9",
+      "commands": [
+        "ship",
+        "ship"
+      ],
+      "outcome": {
+        "saved": 4,
+        "order": {
+          "version": 4,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 4,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "aggregate_load",
+      "id": "9",
+      "outcome": {
+        "order": {
+          "version": 4,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 4,
+          "pending": 0
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "aggregate_load",
+      "id": "404",
+      "outcome": {
+        "order": null
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "aggregate_stale",
+      "id": "9",
+      "outcome": {
+        "status": 409,
+        "code": "EVENTSOURCING_WRONG_EXPECTED_VERSION",
+        "message": "Stream 'agg-9' expected version 0, actual 4",
+        "details": {
+          "stream_id": "agg-9",
+          "expected_version": 0,
+          "actual_version": 4
+        },
+        "order": {
+          "version": 0,
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 5,
+          "pending": 1
+        }
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": null,
+      "batch_size": 1,
+      "outcome": {
+        "processed": 1,
+        "error": null,
+        "handled": [
+          1
+        ],
+        "checkpoint": 1
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 1
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": 4,
+      "batch_size": 3,
+      "outcome": {
+        "processed": null,
+        "error": "projection failed",
+        "handled": [
+          2,
+          3
+        ],
+        "checkpoint": 3
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 3
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": 4,
+      "batch_size": 3,
+      "outcome": {
+        "processed": null,
+        "error": "projection failed",
+        "handled": [],
+        "checkpoint": 3
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 3
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": null,
+      "batch_size": 3,
+      "outcome": {
+        "processed": 3,
+        "error": null,
+        "handled": [
+          4,
+          5,
+          7
+        ],
+        "checkpoint": 7
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 7
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": null,
+      "batch_size": 3,
+      "outcome": {
+        "processed": 3,
+        "error": null,
+        "handled": [
+          8,
+          9,
+          10
+        ],
+        "checkpoint": 10
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 10
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    },
+    {
+      "op": "project",
+      "fail_at": null,
+      "batch_size": 3,
+      "outcome": {
+        "processed": 2,
+        "error": null,
+        "handled": [
+          11,
+          12
+        ],
+        "checkpoint": 12
+      },
+      "streams": [
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "stream_id": "agg-9",
+          "version": 4
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "stream_id": "order-1",
+          "version": 1
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "stream_id": "order-2",
+          "version": 3
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "stream_id": "order-4",
+          "version": 0
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "stream_id": "agg-9",
+          "version": 4,
+          "state": {
+            "status": "shipped",
+            "total_cents": 4200,
+            "shipments": 4
+          }
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "stream_id": "order-1",
+          "version": 1,
+          "state": {
+            "status": "again"
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "00000000-0000-0000-0000-000000000021",
+          "name": "orders",
+          "position": 12
+        }
+      ],
+      "event_count": 12,
+      "outbox_count": 12
+    }
+  ],
+  "rows": {
+    "events": [
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "position": 1,
+        "stream_id": "order-1",
+        "version": 0,
+        "event_type": "order.placed",
+        "data": {
+          "order_id": "1",
+          "total_cents": 990,
+          "items": [
+            "pão",
+            "café"
+          ],
+          "note": null
+        },
+        "data_text": "{\"order_id\": \"1\", \"total_cents\": 990, \"items\": [\"p\\u00e3o\", \"caf\\u00e9\"], \"note\": null}",
+        "correlation_id": "c-1",
+        "causation_id": "k-1",
+        "extra": {
+          "tenant": "t",
+          "n": 1
+        },
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000004",
+        "position": 2,
+        "stream_id": "order-1",
+        "version": 1,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "1",
+          "carrier": "dhl"
+        },
+        "data_text": "{\"order_id\": \"1\", \"carrier\": \"dhl\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000008",
+        "position": 3,
+        "stream_id": "order-2",
+        "version": 0,
+        "event_type": "order.placed",
+        "data": {
+          "order_id": "2",
+          "total_cents": 5,
+          "items": [
+            "x"
+          ],
+          "note": "gift"
+        },
+        "data_text": "{\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}",
+        "correlation_id": null,
+        "causation_id": "k-2",
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "position": 4,
+        "stream_id": "order-2",
+        "version": 1,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "2",
+          "carrier": "fedex"
+        },
+        "data_text": "{\"order_id\": \"2\", \"carrier\": \"fedex\"}",
+        "correlation_id": null,
+        "causation_id": "k-2",
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000c",
+        "position": 5,
+        "stream_id": "order-2",
+        "version": 2,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "2",
+          "carrier": "dhl"
+        },
+        "data_text": "{\"order_id\": \"2\", \"carrier\": \"dhl\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000f",
+        "position": 6,
+        "stream_id": "order-4",
+        "version": 0,
+        "event_type": "order.cancelled",
+        "data": {
+          "order_id": "4",
+          "reason": "late"
+        },
+        "data_text": "{\"order_id\": \"4\", \"reason\": \"late\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000011",
+        "position": 7,
+        "stream_id": "order-2",
+        "version": 3,
+        "event_type": "order.placed",
+        "data": {
+          "order_id": "2",
+          "total_cents": 9,
+          "items": [],
+          "note": null
+        },
+        "data_text": "{\"order_id\": \"2\", \"total_cents\": 9, \"items\": [], \"note\": null}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000016",
+        "position": 8,
+        "stream_id": "agg-9",
+        "version": 0,
+        "event_type": "order.placed",
+        "data": {
+          "order_id": "9",
+          "total_cents": 4200,
+          "items": [
+            "a"
+          ],
+          "note": null
+        },
+        "data_text": "{\"order_id\": \"9\", \"total_cents\": 4200, \"items\": [\"a\"], \"note\": null}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000017",
+        "position": 9,
+        "stream_id": "agg-9",
+        "version": 1,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "9",
+          "carrier": "post"
+        },
+        "data_text": "{\"order_id\": \"9\", \"carrier\": \"post\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000001b",
+        "position": 10,
+        "stream_id": "agg-9",
+        "version": 2,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "9",
+          "carrier": "post"
+        },
+        "data_text": "{\"order_id\": \"9\", \"carrier\": \"post\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000001d",
+        "position": 11,
+        "stream_id": "agg-9",
+        "version": 3,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "9",
+          "carrier": "post"
+        },
+        "data_text": "{\"order_id\": \"9\", \"carrier\": \"post\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000001e",
+        "position": 12,
+        "stream_id": "agg-9",
+        "version": 4,
+        "event_type": "order.shipped",
+        "data": {
+          "order_id": "9",
+          "carrier": "post"
+        },
+        "data_text": "{\"order_id\": \"9\", \"carrier\": \"post\"}",
+        "correlation_id": null,
+        "causation_id": null,
+        "extra": {},
+        "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+      }
+    ],
+    "streams": [
+      {
+        "id": "00000000-0000-0000-0000-000000000015",
+        "stream_id": "agg-9",
+        "version": 4
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "stream_id": "order-1",
+        "version": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000007",
+        "stream_id": "order-2",
+        "version": 3
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000e",
+        "stream_id": "order-4",
+        "version": 0
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "00000000-0000-0000-0000-00000000001a",
+        "stream_id": "agg-9",
+        "version": 4,
+        "state": {
+          "status": "shipped",
+          "total_cents": 4200,
+          "shipments": 4
+        }
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000013",
+        "stream_id": "order-1",
+        "version": 1,
+        "state": {
+          "status": "again"
+        }
+      }
+    ],
+    "outbox": [
+      {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "topic": "order.placed",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000002",
+          "stream_id": "order-1",
+          "version": 0,
+          "position": 1,
+          "event_type": "order.placed",
+          "data": {
+            "order_id": "1",
+            "total_cents": 990,
+            "items": [
+              "pão",
+              "café"
+            ],
+            "note": null
+          },
+          "metadata": {
+            "correlation_id": "c-1",
+            "causation_id": "k-1",
+            "extra": {
+              "tenant": "t",
+              "n": 1
+            }
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000002\", \"stream_id\": \"order-1\", \"version\": 0, \"position\": 1, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"1\", \"total_cents\": 990, \"items\": [\"p\\u00e3o\", \"caf\\u00e9\"], \"note\": null}, \"metadata\": {\"correlation_id\": \"c-1\", \"causation_id\": \"k-1\", \"extra\": {\"tenant\": \"t\", \"n\": 1}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000005",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000004",
+          "stream_id": "order-1",
+          "version": 1,
+          "position": 2,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "1",
+            "carrier": "dhl"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000004\", \"stream_id\": \"order-1\", \"version\": 1, \"position\": 2, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"1\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000a",
+        "topic": "order.placed",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000008",
+          "stream_id": "order-2",
+          "version": 0,
+          "position": 3,
+          "event_type": "order.placed",
+          "data": {
+            "order_id": "2",
+            "total_cents": 5,
+            "items": [
+              "x"
+            ],
+            "note": "gift"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": "k-2",
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000008\", \"stream_id\": \"order-2\", \"version\": 0, \"position\": 3, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 5, \"items\": [\"x\"], \"note\": \"gift\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000009",
+          "stream_id": "order-2",
+          "version": 1,
+          "position": 4,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "2",
+            "carrier": "fedex"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": "k-2",
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000009\", \"stream_id\": \"order-2\", \"version\": 1, \"position\": 4, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"fedex\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": \"k-2\", \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-00000000000c",
+          "stream_id": "order-2",
+          "version": 2,
+          "position": 5,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "2",
+            "carrier": "dhl"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000c\", \"stream_id\": \"order-2\", \"version\": 2, \"position\": 5, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"2\", \"carrier\": \"dhl\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000010",
+        "topic": "order.cancelled",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-00000000000f",
+          "stream_id": "order-4",
+          "version": 0,
+          "position": 6,
+          "event_type": "order.cancelled",
+          "data": {
+            "order_id": "4",
+            "reason": "late"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000000f\", \"stream_id\": \"order-4\", \"version\": 0, \"position\": 6, \"event_type\": \"order.cancelled\", \"data\": {\"order_id\": \"4\", \"reason\": \"late\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000012",
+        "topic": "order.placed",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000011",
+          "stream_id": "order-2",
+          "version": 3,
+          "position": 7,
+          "event_type": "order.placed",
+          "data": {
+            "order_id": "2",
+            "total_cents": 9,
+            "items": [],
+            "note": null
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000011\", \"stream_id\": \"order-2\", \"version\": 3, \"position\": 7, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"2\", \"total_cents\": 9, \"items\": [], \"note\": null}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000018",
+        "topic": "order.placed",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000016",
+          "stream_id": "agg-9",
+          "version": 0,
+          "position": 8,
+          "event_type": "order.placed",
+          "data": {
+            "order_id": "9",
+            "total_cents": 4200,
+            "items": [
+              "a"
+            ],
+            "note": null
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000016\", \"stream_id\": \"agg-9\", \"version\": 0, \"position\": 8, \"event_type\": \"order.placed\", \"data\": {\"order_id\": \"9\", \"total_cents\": 4200, \"items\": [\"a\"], \"note\": null}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000019",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-000000000017",
+          "stream_id": "agg-9",
+          "version": 1,
+          "position": 9,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "9",
+            "carrier": "post"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-000000000017\", \"stream_id\": \"agg-9\", \"version\": 1, \"position\": 9, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"9\", \"carrier\": \"post\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000001c",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-00000000001b",
+          "stream_id": "agg-9",
+          "version": 2,
+          "position": 10,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "9",
+            "carrier": "post"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000001b\", \"stream_id\": \"agg-9\", \"version\": 2, \"position\": 10, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"9\", \"carrier\": \"post\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000001f",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-00000000001d",
+          "stream_id": "agg-9",
+          "version": 3,
+          "position": 11,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "9",
+            "carrier": "post"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000001d\", \"stream_id\": \"agg-9\", \"version\": 3, \"position\": 11, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"9\", \"carrier\": \"post\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000020",
+        "topic": "order.shipped",
+        "payload": {
+          "event_id": "00000000-0000-0000-0000-00000000001e",
+          "stream_id": "agg-9",
+          "version": 4,
+          "position": 12,
+          "event_type": "order.shipped",
+          "data": {
+            "order_id": "9",
+            "carrier": "post"
+          },
+          "metadata": {
+            "correlation_id": null,
+            "causation_id": null,
+            "extra": {}
+          },
+          "recorded_at": "2026-01-02T03:04:05.120000+00:00"
+        },
+        "payload_text": "{\"event_id\": \"00000000-0000-0000-0000-00000000001e\", \"stream_id\": \"agg-9\", \"version\": 4, \"position\": 12, \"event_type\": \"order.shipped\", \"data\": {\"order_id\": \"9\", \"carrier\": \"post\"}, \"metadata\": {\"correlation_id\": null, \"causation_id\": null, \"extra\": {}}, \"recorded_at\": \"2026-01-02T03:04:05.120000+00:00\"}",
+        "status": "pending",
+        "attempts": 0,
+        "max_attempts": 5,
+        "available_at": "2026-01-02T03:04:05.120000+00:00",
+        "sent_at": null,
+        "last_error": null
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "00000000-0000-0000-0000-000000000021",
+        "name": "orders",
+        "position": 12
+      }
+    ]
+  },
+  "crc32": {
+    "": 0,
+    "a": 3904355907,
+    "abc": 891568578,
+    "tempest": 3397988372,
+    "çãé": 346207023,
+    "123456789": 3421780262
+  },
+  "lock_keys": {
+    "ev_events": 3953596729,
+    "events": 2833972330,
+    "event_log": 3628962762
+  }
+}

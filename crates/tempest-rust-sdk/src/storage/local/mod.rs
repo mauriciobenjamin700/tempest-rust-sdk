@@ -29,6 +29,7 @@ pub use links::{
     LOCAL_GET_LINK_PARAMS, LOCAL_POST_LINK_PARAMS, POST_FILE_FIELD, PresignedGetOptions,
     PresignedPost, PresignedPostOptions, PresignedPutOptions, bound_purpose, check_post_limits,
 };
+pub(crate) use ops::hex;
 pub use ops::{ObjectDeleteError, PutObjectOptions, WriteStreamOptions};
 
 use super::crypto::{LocalObjectCipher, check_encryption_keys};

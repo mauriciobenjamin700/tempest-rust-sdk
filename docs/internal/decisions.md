@@ -325,6 +325,22 @@ Rust e mostra o do Python.
 | campo binário da resposta do navegador | O `fido2` aceita `int` e lista como bytes (`bytes(42)`, `bytes([1, 2])`). | Só texto base64url (ou `null` onde é opcional); o resto é a mesma recusa `401` da cerimônia. `auth::webauthn::data::tests::a_bytes_field_must_be_base64url_text`. |
 | nome exibido no registro | `user.name` só com `NameMixin`; sem ele, o e-mail. | Qualquer coluna `name` de texto não vazia; Rust não tem o mixin. O contrato usa um model com `NameMixin` e coluna `name` anulável dos dois lados. |
 | `make_auth_router(webauthn=...)` | Recebe um `WebAuthnService` pronto e, se o serviço não tem `webauthn_credential_model`, atribui o dele. | `AuthRouterOptions::webauthn: Option<WebAuthnServiceOptions>`: o router constrói o `WebAuthnService` sobre o próprio `UserAuthService`, e o construtor liga `webauthn_credentials` (o `revoke_user_passkeys` passa a apagar a tabela). Sem as opções com `AUTH_WEBAUTHN_ENABLED`, `panic!` com a frase do `RuntimeError`. `tests/auth_webauthn_contract.rs::the_router_refuses_passkeys_switched_on_without_options` e `revoking_passkeys_deletes_in_the_session_only_once_wired`. |
+| texto das colunas JSON (auditoria, outbox, event store) | `json.dumps`: `{"name": "\u00e9"}`. | O do `serde_json` pelo SeaORM: `{"name":"é"}`. O valor é o mesmo e é ele que os dois SDKs leem; `tests/events_deviations.rs::a_json_column_holds_compact_utf8_text`. O `to_payload` de um evento sai igual ao Python byte a byte quando serializado como o Python serializa (contrato). |
+| ordem das chaves do diff de `update_audited` | Itera um `set`: a ordem muda com o `PYTHONHASHSEED`. | A do snapshot anterior, depois as chaves novas. A fixture grava o diff do Python ordenado; `the_update_diff_follows_the_before_snapshot_then_the_new_keys`. |
+| `DomainEvent.event_type` ausente | Cai no nome da classe. | `const EVENT_TYPE` obrigatório: renomear o tipo Rust não pode deixar órfãs as linhas já gravadas. |
+| `__audit_redact__` com coluna que o model não tem | `ValueError` na primeira entrada de auditoria. | `#[model(audit_redact = [...])]` não compila. |
+| `audit_model=` ausente no repositório | `RuntimeError` ao chamar `add_audited`. | A tabela é parâmetro de tipo (`add_audited::<A>`): não existe a chamada sem ela. |
+| `batch_size` (relay, projeção) e `snapshot_every` zero | `ValueError`. | `NonZeroU64`: não compila. |
+| `publish` / `handler` de aridade errada | `TypeError`: o do `publish` no construtor do `OutboxRelay`, o do `handler` quando a projeção chama. | `OutboxPublish` / `ProjectionHandler` tipados: não compila. |
+| `expected_version` como texto (`"exists"`) ou de outro tipo | Aceita o texto; `TypeError` para o resto. | `ExpectedVersion`: só `Exact(i64)` ou `StreamStateEnum`. |
+| dois tipos no mesmo `event_type` | `is already registered to OrderPlaced` (nome da classe). | O caminho do tipo Rust (`app::events::OrderPlaced`); `a_second_type_under_one_name_reports_the_rust_type_path`. |
+| `TUS_UPLOAD_ID_PATTERN` com `\n` final | O `$` do `re` casa antes de um `\n` final: `TUS_UPLOAD_ID_PATTERN.match("a"*16 + "\n")` casa, e `PATCH /api/uploads/aaaaaaaaaaaaaaaa%0A` chega ao store (que não acha o arquivo e responde `404`). | Recusado: o id inteiro precisa casar. `tests/storage_tus_contract.rs::upload_ids_are_validated_as_python_but_a_final_newline`. |
+| nome do arquivo do tus com sinal vocálico índico | `str.isalnum` é falso para as marcas com `Other_Alphabetic` (`ि`, `ा`): `किताब.pdf` vira `कतब.pdf`. | `char::is_alphanumeric` (Unicode `Alphabetic`) mantém `किताब.pdf`. O nome continua sem separador nem controle. `file_names_are_sanitized_as_python_but_vowel_signs`. |
+| `current_user_id` do `make_tus_router` | Dependência do FastAPI; o dono é o `str()` do resultado, e outro tipo que não `str`/`int`/`UUID` levanta `TypeError`. | `TusCurrentUserId`: `Fn(&Parts)` que devolve `Result<Option<String>, AppError>`; o tipo errado não compila. |
+| `tags`, `include_in_schema` do `make_tus_router` | Parâmetros do `APIRouter`. | Não portados: as rotas tus não entram no OpenAPI. |
+| `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
+| relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
+| `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1410,6 +1426,123 @@ mesmo, então o `If-None-Match` de quem já baixou continua valendo.
 - O teste do MinIO falha sem `TEMPEST_TEST_MINIO_ENDPOINT`: rode pelo
   `make test`.
 - `PutObjectOptions` ganhou `part_size`, que o storage local ignora.
+
+## D39 — Auditoria, outbox e event sourcing: tabelas pelo `#[model]`, dados sem `KurrentDB` (2026-12-06)
+
+**Decisão:** auditoria (`db::audit`), outbox (`db::outbox`) e event
+sourcing SQL (`eventsourcing`) entram na feature `db`, porque no Python
+são base (só o `kurrentdb` é extra). As tabelas continuam do serviço: o
+`#[model]` ganhou `audit_log` (com `audit_request`), `outbox`, `event_log`,
+`event_stream`, `event_snapshot` e `projection_checkpoint`, que injetam as
+colunas do Python com os mesmos tipos e tamanhos e implementam o trait de
+marca (`BaseAuditLogModel`, `BaseOutboxModel`, `BaseEventModel`...), e
+`audit_redact = [...]`, checado na compilação. O store acha as colunas pelo
+nome, como o MFA (D36).
+
+- **Estender, não duplicar.** As escritas auditadas e o `save_with_outbox`
+  são métodos do `BaseRepository` (D13), com os mesmos erros de conflito
+  (`create_conflict`/`update_conflict`) e a mesma transação; o JSON de data
+  do snapshot reaproveita o conversor do cursor (`python_json`, agora com
+  `DatetimeText::IsoFormat`). `UtcClock`, `utc_clock` e `UuidFactory`
+  subiram para o `core`, porque sessions, auth, outbox e o store usam os
+  mesmos.
+- **Tabela de auditoria como parâmetro de tipo** (`add_audited::<A>`), no
+  lugar do `audit_model=` do construtor: repositório sem tabela não chama.
+- **Eventos tipados e apagados.** `DomainEvent` é um tipo `serde` com
+  `EVENT_TYPE`; o `EventRegistry` guarda um decodificador por nome, e a
+  leitura devolve `Arc<dyn AnyDomainEvent>`, que se converte com
+  `downcast_ref` (o `isinstance` do Python). `Aggregate` embute um
+  `AggregateState` (id, versão, pendentes).
+- **Concorrência igual à do Python:** `UPDATE` condicional na linha do
+  stream, `INSERT` em savepoint para o stream novo, e no PostgreSQL o
+  advisory lock de transação com a chave do Python
+  (`crc32("tempest_fastapi_sdk.eventsourcing:<tabela>")`). O CRC-32 é
+  escrito à mão (12 linhas, teste com vetores do `zlib`): o `crc` que já
+  está na árvore é transitivo do `sqlx` e não vale uma dependência direta.
+- **Relógio e ids injetáveis** (`with_clock`, `with_uuid_factory`), na
+  ordem em que o Python tira os `uuid4` (stream, eventos, outbox): o
+  contrato compara ids e instantes como estão, sem marcador.
+- **KurrentDB fica de fora.** Existe o cliente oficial `kurrentdb` 1.2.0,
+  mas ele fala gRPC com o servidor: o adaptador do Python só traduz
+  chamadas, e não há o que provar sem um KurrentDB rodando (não há imagem
+  descartável no `make fixtures`, como Redis e MinIO). Ele ainda puxaria
+  `reqwest` 0.12, `tonic` 0.13 e `prost` 0.13 ao lado das versões que o
+  crate já usa (`reqwest` 0.13; `tonic`/`prost` 0.14 do `otel`). Volta
+  quando houver serviço que precise e um contrato contra servidor real.
+
+**Por quê:** a trilha de auditoria, o outbox e o log de eventos são dados
+que sobrevivem ao serviço. Um serviço migrado do Python para o Rust tem de
+ler o histórico que já existe e continuar escrevendo nele; uma tabela com
+outra forma obrigaria migração de dados.
+
+**Consequências:**
+
+- Contrato: `scripts/python_events_fixtures.py` grava
+  `tests/fixtures/events.json` (13 entradas de auditoria, 8 escritas
+  auditadas, 9 passos de outbox, com as linhas depois de cada um;
+  `tests/events_contract.rs`); `scripts/python_eventsourcing_fixtures.py`
+  grava `tests/fixtures/eventsourcing.json` (44 passos do event store, 12
+  eventos e 12 linhas de outbox, `json.dumps(to_payload())` e o texto de
+  `data` byte a byte, chaves de lock; `tests/eventsourcing_contract.rs`).
+  Os desvios da D11 estão em `tests/events_deviations.rs`.
+- `AuditEntryError` vira `500` (o `ValueError` sem handler do Python);
+  `EventStoreError` vira `409` no conflito e `500` no resto.
+- O índice `UNIQUE (stream_id, version)` do log não cabe numa coluna do
+  SeaORM: `event_unique_index::<E>()` monta o do Python, com o nome do
+  Python, para o serviço criar junto com a tabela.
+
+## D40 — Upload resumível tus: stores como trait de objeto, *spool* próprio, NFC pelo `unicode-normalization` (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.storage.tus` (0.385.0) entra na
+feature `storage` (`make_tus_router`, `LocalTusStore`) e na `minio`
+(`S3TusStore` sobre o `AsyncMinioClient`), sem feature nova, como o Python,
+que não pede extra.
+
+- **`TusStore` é trait de objeto** (`BoxFuture`), como o `IdempotencyStore`
+  (D18): o router guarda `Arc<dyn TusStore>`, e `list_uploads` e
+  `purge_expired` são métodos com implementação padrão, como na classe
+  abstrata do Python. O lock por upload (`TusUploadLocks`) é do store, com
+  guarda RAII; `try_hold` dá o `409 TUS_UPLOAD_LOCKED` sem esperar.
+- **`S3TusStore` recebe `Arc<dyn TusObjectClient>`**: as quatro chamadas
+  que ele usa. `AsyncMinioClient` (via `put_object_stream`) e
+  `LocalObjectStorageClient` (via `write_stream`) implementam; o segundo
+  testa o layout do bucket sem rede.
+- **Corpo do `PATCH` em *spool* próprio** (`Spool`, 1 MiB em memória, depois
+  arquivo temporário removido no `Drop`), o `SpooledTemporaryFile` do
+  Python. A montagem do S3 usa o mesmo, com 8 MiB. Sem `tempfile`: o que
+  usamos dele são dez linhas.
+- **Timeout por pedaço do corpo** com `tokio::time::timeout` em cada
+  `frame()`, o `asyncio.wait_for` do Python; desconexão no meio do corpo é
+  `400` vazio (`DeliberateStatus`), o `ClientDisconnect` do Starlette.
+- **NFC: depender do `unicode-normalization`** 0.1.26 (sem default
+  features, já no lock por transitiva). Normalização é tabela Unicode com
+  composição canônica: engenharia real, não *wrapper*. `isalnum` não veio
+  junto: o `char::is_alphanumeric` da std difere só nas marcas
+  `Other_Alphabetic` (D11), e uma tabela de categoria para isso seria
+  dependência por uma linha de comportamento.
+- **Relógio injetado** (`TusRouterOptions::clock`, o `WallClock` do
+  storage); o id aleatório (`getrandom`, 24 bytes em base64 URL-safe) não:
+  o teste aprende o par id Python ↔ id Rust a cada `201` e traduz URLs,
+  respostas e estado.
+
+**Por quê:** um upload começado no serviço FastAPI tem de continuar no
+serviço Rust, então o registro (`<id>.json` no disco, `info.json` no bucket), o layout do disco e
+do bucket e o digest da `Idempotency-Key` são os do Python byte a byte.
+
+**Consequências:**
+
+- Contrato: `scripts/python_storage_tus_fixtures.py` grava
+  `tests/fixtures/storage_tus.json` com relógio fixo: codecs e registros
+  (`models`), as 13 exceções, 82 requisições sobre o `LocalTusStore` com os
+  arquivos e as chamadas do `on_complete` depois de cada uma
+  (`tests/storage_tus_contract.rs`), 17 chamadas diretas ao store e 18
+  requisições sobre o `S3TusStore` no MinIO descartável, com cada objeto do
+  bucket (`tests/storage_tus_minio_contract.rs`, bucket `tus-contract`).
+- O que o gravador não alcança pelo `TestClient` (lock segurado, corpo
+  parado, corpo quebrado, chunk acima do *spool*) roda só no Rust, no mesmo
+  arquivo de contrato.
+- A ordem das checagens de cada rota é a do Python (dependência do usuário
+  antes da versão), então a mesma requisição inválida dá o mesmo erro.
 
 ## D41 — Passkeys: CBOR do `fido2` à mão, verificação em `p256`, `ed25519-dalek` e `rsa` 0.10 (2026-12-06)
 

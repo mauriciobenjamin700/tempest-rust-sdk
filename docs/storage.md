@@ -391,7 +391,7 @@ está no estado certo é pulado.
 | Arquivo do `POST` | *Spool* em disco acima de 1 MiB. | Em memória, até `max_bytes + 1`. |
 | Relógio dos links | `mock.patch` de `utcnow` nos testes. | `with_clock(WallClock)`. |
 | S3/MinIO, `presign`, `bucket_router` | Disponíveis. | Na feature `minio`: [Armazenamento S3 e MinIO](storage-s3.md). |
-| tus (upload resumível) | Disponível. | Ainda não. |
+| tus (upload resumível) | Disponível. | Disponível: [upload resumível](storage-tus.md). |
 
 ## Recapitulando
 

@@ -40,6 +40,19 @@ use syn::{
 /// `mfa`, next to `user`, is the port of `MFAMixin`: it adds `totp_secret`
 /// (a secret column), `totp_enabled_at` and `totp_last_step`, the columns
 /// the bundled MFA flow reads by name.
+///
+/// `audit_redact = ["..."]` lists the columns an audit entry records as
+/// changed but never by value, as `__audit_redact__`; a name the model does
+/// not have is a compile error.
+///
+/// One SDK table kind adds the columns of the abstract Python base it
+/// ports and implements its marker trait: `audit_log`
+/// (`BaseAuditLogModel`, with `audit_request` for the `AuditRequestMixin`
+/// columns `event`, `ip` and `user_agent`), `outbox` (`BaseOutboxModel`),
+/// `event_log`, `event_stream`, `event_snapshot` and
+/// `projection_checkpoint` (the event store tables). The struct keeps its
+/// own columns: an `actor_id` or a domain column of an audit table is
+/// declared there.
 #[proc_macro_attribute]
 pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
     model::expand(args.into(), item.into())

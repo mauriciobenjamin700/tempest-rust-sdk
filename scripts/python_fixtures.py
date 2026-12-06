@@ -109,6 +109,11 @@ Writes these files:
   links at a frozen instant, the calls of ``AsyncMinIOClient`` and
   ``BucketRoutedMinIOClient`` against the disposable MinIO and its
   downloads (``scripts/python_storage_s3_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/storage_tus.json``: the tus
+  header codecs, the tus exceptions and every request to
+  ``make_tus_router`` over ``LocalTusStore`` and over ``S3TusStore`` on the
+  disposable MinIO, with the stored state after each step
+  (``scripts/python_storage_tus_fixtures.py``).
 """
 
 import json
@@ -169,6 +174,8 @@ from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
+from python_events_fixtures import record_events
+from python_eventsourcing_fixtures import record_eventsourcing
 from python_flags_fixtures import record_flags
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
@@ -182,6 +189,7 @@ from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
+from python_storage_tus_fixtures import record_storage_tus
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -508,6 +516,9 @@ def main() -> None:
         ("db.json", record_db),
         ("storage.json", record_storage),
         ("storage_s3.json", record_storage_s3),
+        ("events.json", record_events),
+        ("eventsourcing.json", record_eventsourcing),
+        ("storage_tus.json", record_storage_tus),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
