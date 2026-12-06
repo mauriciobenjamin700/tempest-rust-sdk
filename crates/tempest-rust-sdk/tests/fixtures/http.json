@@ -1,0 +1,3385 @@
+{
+  "defaults": {
+    "request_id_header": "X-Request-ID",
+    "max_attempts": 3,
+    "backoff_initial_seconds": 0.5,
+    "backoff_max_seconds": 8.0,
+    "retry_statuses": [
+      429,
+      500,
+      502,
+      503,
+      504
+    ],
+    "retry_on_read_timeout": true
+  },
+  "sleep_for": [
+    {
+      "policy": {},
+      "sleeps": [
+        0.5,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0,
+        8.0,
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "policy": {
+        "backoff_initial_seconds": 1.0,
+        "backoff_max_seconds": 3.0
+      },
+      "sleeps": [
+        1.0,
+        1.0,
+        2.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "policy": {
+        "backoff_initial_seconds": 0.1,
+        "backoff_max_seconds": 100.0
+      },
+      "sleeps": [
+        0.1,
+        0.1,
+        0.2,
+        0.4,
+        0.8,
+        1.6,
+        3.2,
+        6.4,
+        12.8,
+        25.6,
+        51.2
+      ]
+    },
+    {
+      "policy": {
+        "backoff_initial_seconds": 0.0
+      },
+      "sleeps": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "async_retry": {
+    "scenarios": [
+      {
+        "name": "recovers",
+        "policy": {},
+        "failures": 2,
+        "error": "transient",
+        "calls": 3,
+        "sleeps": [
+          0.5,
+          1.0
+        ],
+        "outcome": {
+          "ok": "ok"
+        },
+        "lines": [
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 1/3 (boom 1); retrying in 0.50s"
+          ],
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 2/3 (boom 2); retrying in 1.00s"
+          ]
+        ]
+      },
+      {
+        "name": "gives_up",
+        "policy": {},
+        "failures": 9,
+        "error": "transient",
+        "calls": 3,
+        "sleeps": [
+          0.5,
+          1.0
+        ],
+        "outcome": {
+          "error": "ConnectionError",
+          "message": "boom 3"
+        },
+        "lines": [
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 1/3 (boom 1); retrying in 0.50s"
+          ],
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 2/3 (boom 2); retrying in 1.00s"
+          ],
+          [
+            "ERROR",
+            "async_retry: fetch gave up after 3 attempts: boom 3"
+          ]
+        ]
+      },
+      {
+        "name": "not_transient",
+        "policy": {},
+        "failures": 9,
+        "error": "permanent",
+        "calls": 1,
+        "sleeps": [],
+        "outcome": {
+          "error": "ValueError",
+          "message": "bad 1"
+        },
+        "lines": []
+      },
+      {
+        "name": "single_attempt",
+        "policy": {
+          "max_attempts": 1
+        },
+        "failures": 9,
+        "error": "transient",
+        "calls": 1,
+        "sleeps": [],
+        "outcome": {
+          "error": "ConnectionError",
+          "message": "boom 1"
+        },
+        "lines": [
+          [
+            "ERROR",
+            "async_retry: fetch gave up after 1 attempts: boom 1"
+          ]
+        ]
+      },
+      {
+        "name": "capped",
+        "policy": {
+          "max_attempts": 5,
+          "backoff_initial_seconds": 1.0,
+          "backoff_max_seconds": 3.0
+        },
+        "failures": 9,
+        "error": "transient",
+        "calls": 5,
+        "sleeps": [
+          1.0,
+          2.0,
+          3.0,
+          3.0
+        ],
+        "outcome": {
+          "error": "ConnectionError",
+          "message": "boom 5"
+        },
+        "lines": [
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 1/5 (boom 1); retrying in 1.00s"
+          ],
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 2/5 (boom 2); retrying in 2.00s"
+          ],
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 3/5 (boom 3); retrying in 3.00s"
+          ],
+          [
+            "WARNING",
+            "async_retry: fetch failed on attempt 4/5 (boom 4); retrying in 3.00s"
+          ],
+          [
+            "ERROR",
+            "async_retry: fetch gave up after 5 attempts: boom 5"
+          ]
+        ]
+      },
+      {
+        "name": "first_try",
+        "policy": {},
+        "failures": 0,
+        "error": "transient",
+        "calls": 1,
+        "sleeps": [],
+        "outcome": {
+          "ok": "ok"
+        },
+        "lines": []
+      }
+    ],
+    "zero_attempts": "policy.max_attempts must be >= 1"
+  },
+  "egress": {
+    "is_public_address": [
+      {
+        "address": "8.8.8.8",
+        "expected": true
+      },
+      {
+        "address": "1.1.1.1",
+        "expected": true
+      },
+      {
+        "address": "93.184.216.34",
+        "expected": true
+      },
+      {
+        "address": "127.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "127.255.255.254",
+        "expected": false
+      },
+      {
+        "address": "10.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "172.16.0.1",
+        "expected": false
+      },
+      {
+        "address": "172.31.255.255",
+        "expected": false
+      },
+      {
+        "address": "172.32.0.1",
+        "expected": true
+      },
+      {
+        "address": "192.168.1.1",
+        "expected": false
+      },
+      {
+        "address": "100.64.0.1",
+        "expected": false
+      },
+      {
+        "address": "100.127.255.255",
+        "expected": false
+      },
+      {
+        "address": "100.128.0.1",
+        "expected": true
+      },
+      {
+        "address": "169.254.169.254",
+        "expected": false
+      },
+      {
+        "address": "0.0.0.0",
+        "expected": false
+      },
+      {
+        "address": "0.1.2.3",
+        "expected": false
+      },
+      {
+        "address": "255.255.255.255",
+        "expected": false
+      },
+      {
+        "address": "224.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "239.255.255.255",
+        "expected": false
+      },
+      {
+        "address": "192.0.0.8",
+        "expected": false
+      },
+      {
+        "address": "192.0.0.9",
+        "expected": true
+      },
+      {
+        "address": "192.0.0.10",
+        "expected": true
+      },
+      {
+        "address": "192.0.0.170",
+        "expected": false
+      },
+      {
+        "address": "192.0.0.171",
+        "expected": false
+      },
+      {
+        "address": "192.0.0.172",
+        "expected": false
+      },
+      {
+        "address": "192.0.2.1",
+        "expected": false
+      },
+      {
+        "address": "198.18.0.1",
+        "expected": false
+      },
+      {
+        "address": "198.19.255.255",
+        "expected": false
+      },
+      {
+        "address": "198.20.0.1",
+        "expected": true
+      },
+      {
+        "address": "198.51.100.1",
+        "expected": false
+      },
+      {
+        "address": "203.0.113.1",
+        "expected": false
+      },
+      {
+        "address": "240.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "::1",
+        "expected": false
+      },
+      {
+        "address": "::",
+        "expected": false
+      },
+      {
+        "address": "fe80::1",
+        "expected": false
+      },
+      {
+        "address": "fe80::1%eth0",
+        "expected": false
+      },
+      {
+        "address": "febf::1",
+        "expected": false
+      },
+      {
+        "address": "fec0::1",
+        "expected": true
+      },
+      {
+        "address": "fc00::1",
+        "expected": false
+      },
+      {
+        "address": "fd12:3456::1",
+        "expected": false
+      },
+      {
+        "address": "2001:db8::1",
+        "expected": false
+      },
+      {
+        "address": "2001::1",
+        "expected": false
+      },
+      {
+        "address": "2001:1::1",
+        "expected": true
+      },
+      {
+        "address": "2001:1::2",
+        "expected": true
+      },
+      {
+        "address": "2001:1::3",
+        "expected": false
+      },
+      {
+        "address": "2001:3::1",
+        "expected": true
+      },
+      {
+        "address": "2001:4:112::1",
+        "expected": true
+      },
+      {
+        "address": "2001:10::1",
+        "expected": false
+      },
+      {
+        "address": "2001:20::1",
+        "expected": true
+      },
+      {
+        "address": "2001:30::1",
+        "expected": true
+      },
+      {
+        "address": "2001:40::1",
+        "expected": false
+      },
+      {
+        "address": "2001:200::1",
+        "expected": true
+      },
+      {
+        "address": "2002::1",
+        "expected": false
+      },
+      {
+        "address": "3fff::1",
+        "expected": false
+      },
+      {
+        "address": "3fff:1000::1",
+        "expected": true
+      },
+      {
+        "address": "64:ff9b::1.1.1.1",
+        "expected": true
+      },
+      {
+        "address": "64:ff9b::7f00:1",
+        "expected": true
+      },
+      {
+        "address": "64:ff9b:1::1",
+        "expected": false
+      },
+      {
+        "address": "100::1",
+        "expected": false
+      },
+      {
+        "address": "100::1:0:0:0:1",
+        "expected": true
+      },
+      {
+        "address": "ff02::1",
+        "expected": false
+      },
+      {
+        "address": "ff0e::1",
+        "expected": false
+      },
+      {
+        "address": "2001:4860:4860::8888",
+        "expected": true
+      },
+      {
+        "address": "2606:4700:4700::1111",
+        "expected": true
+      },
+      {
+        "address": "::ffff:127.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "::ffff:8.8.8.8",
+        "expected": true
+      },
+      {
+        "address": "::ffff:100.64.0.1",
+        "expected": false
+      },
+      {
+        "address": "::ffff:224.0.0.1",
+        "expected": false
+      },
+      {
+        "address": "::127.0.0.1",
+        "expected": true
+      },
+      {
+        "address": "::8.8.8.8",
+        "expected": true
+      },
+      {
+        "address": "8.8.8.8%x",
+        "expected": true
+      },
+      {
+        "address": "localhost",
+        "expected": "ValueError"
+      },
+      {
+        "address": "",
+        "expected": "ValueError"
+      },
+      {
+        "address": "1.2.3",
+        "expected": "ValueError"
+      },
+      {
+        "address": "01.2.3.4",
+        "expected": "ValueError"
+      },
+      {
+        "address": "1.2.3.256",
+        "expected": "ValueError"
+      },
+      {
+        "address": " 8.8.8.8",
+        "expected": "ValueError"
+      },
+      {
+        "address": "8.8.8.8 ",
+        "expected": "ValueError"
+      },
+      {
+        "address": "[::1]",
+        "expected": "ValueError"
+      },
+      {
+        "address": "::1%",
+        "expected": false
+      },
+      {
+        "address": "1:2:3:4:5:6:7:8:9",
+        "expected": "ValueError"
+      },
+      {
+        "address": "0x7f.0.0.1",
+        "expected": "ValueError"
+      },
+      {
+        "address": "2130706433",
+        "expected": "ValueError"
+      },
+      {
+        "address": "::ffff:1.2.3.4.5",
+        "expected": "ValueError"
+      }
+    ],
+    "pin_destination": [
+      {
+        "url": "http://example.com/",
+        "allow_private_networks": false,
+        "expected": "93.184.216.34"
+      },
+      {
+        "url": "https://example.com:8443/path?q=1",
+        "allow_private_networks": false,
+        "expected": "93.184.216.34"
+      },
+      {
+        "url": "HTTP://EXAMPLE.com/",
+        "allow_private_networks": false,
+        "expected": "93.184.216.34"
+      },
+      {
+        "url": "http://user:pass@example.com/",
+        "allow_private_networks": false,
+        "expected": "93.184.216.34"
+      },
+      {
+        "url": "ftp://example.com/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "file:///etc/passwd",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://127.0.0.1/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://8.8.8.8:8080/",
+        "allow_private_networks": false,
+        "expected": null
+      },
+      {
+        "url": "http://[::1]/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://[2001:4860:4860::8888]/",
+        "allow_private_networks": false,
+        "expected": null
+      },
+      {
+        "url": "http://[::ffff:127.0.0.1]/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://localhost:8000/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://mixed.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://empty.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://unknown.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://v6.test/",
+        "allow_private_networks": false,
+        "expected": "2001:4860:4860::8888"
+      },
+      {
+        "url": "http://zone.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://public-zone.test/",
+        "allow_private_networks": false,
+        "expected": "2001:4860:4860::8888"
+      },
+      {
+        "url": "http://metadata.test/latest/meta-data",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://mapped.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://nat64.test/",
+        "allow_private_networks": false,
+        "expected": "64:ff9b::a9fe:a9fe"
+      },
+      {
+        "url": "http://café.test/",
+        "allow_private_networks": false,
+        "expected": "1.1.1.1"
+      },
+      {
+        "url": "http://cgnat.test/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://169.254.169.254/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://0.0.0.0/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://0x7f.1/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://2130706433/",
+        "allow_private_networks": false,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://example.com/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "https://example.com:8443/path?q=1",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "HTTP://EXAMPLE.com/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://user:pass@example.com/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "ftp://example.com/",
+        "allow_private_networks": true,
+        "expected": "blocked"
+      },
+      {
+        "url": "file:///etc/passwd",
+        "allow_private_networks": true,
+        "expected": "blocked"
+      },
+      {
+        "url": "http://127.0.0.1/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://8.8.8.8:8080/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://[::1]/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://[2001:4860:4860::8888]/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://[::ffff:127.0.0.1]/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://localhost:8000/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://mixed.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://empty.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://unknown.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://v6.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://zone.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://public-zone.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://metadata.test/latest/meta-data",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://mapped.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://nat64.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://café.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://cgnat.test/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://169.254.169.254/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://0.0.0.0/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://0x7f.1/",
+        "allow_private_networks": true,
+        "expected": null
+      },
+      {
+        "url": "http://2130706433/",
+        "allow_private_networks": true,
+        "expected": null
+      }
+    ]
+  },
+  "client": [
+    {
+      "name": "get_with_params_and_request_id",
+      "client": {
+        "base_url": "{base}"
+      },
+      "script": {
+        "/items": [
+          {
+            "status": 200,
+            "headers": [
+              [
+                "content-type",
+                "application/json"
+              ]
+            ],
+            "body": "{\"ok\":true}"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "/items",
+          "params": [
+            [
+              "q",
+              "a b"
+            ],
+            [
+              "tag",
+              "x~*'"
+            ],
+            [
+              "tag",
+              "é&="
+            ]
+          ],
+          "headers": [
+            [
+              "X-Custom",
+              "1"
+            ]
+          ],
+          "request_id": "req-1"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": "{\"ok\":true}"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/items": [
+          {
+            "method": "GET",
+            "target": "/items?q=a+b&tag=x~%2A%27&tag=%C3%A9%26%3D",
+            "headers": [
+              [
+                "x-custom",
+                "1"
+              ],
+              [
+                "x-request-id",
+                "req-1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "params_merge_with_the_url_query",
+      "client": {},
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/search?a=1&b=x%20y&b=z",
+          "params": [
+            [
+              "b",
+              "2"
+            ],
+            [
+              "c",
+              "3"
+            ]
+          ]
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/search?a=1&b=x%20y"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/search?keep=a+b",
+          "params": []
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/search": [
+          {
+            "method": "GET",
+            "target": "/search?b=2&c=3",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/search?a=1&b=x%20y",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/search",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "base_url_merge",
+      "client": {
+        "base_url": "{base}/v1"
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "/users"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "users/1"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/absolute"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": ""
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/absolute": [
+          {
+            "method": "GET",
+            "target": "/absolute",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/v1/": [
+          {
+            "method": "GET",
+            "target": "/v1/",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/v1/users": [
+          {
+            "method": "GET",
+            "target": "/v1/users",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/v1/users/1": [
+          {
+            "method": "GET",
+            "target": "/v1/users/1",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "retry_then_success",
+      "client": {},
+      "script": {
+        "/flaky": [
+          {
+            "status": 503
+          },
+          {
+            "status": 502
+          },
+          {
+            "status": 200,
+            "body": "fine"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/flaky"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": "fine"
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {
+        "/flaky": [
+          {
+            "method": "GET",
+            "target": "/flaky",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/flaky",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/flaky",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "retry_exhausted_returns_the_last_response",
+      "client": {},
+      "script": {
+        "/down": [
+          {
+            "status": 500,
+            "body": "a"
+          },
+          {
+            "status": 500,
+            "body": "b"
+          },
+          {
+            "status": 500,
+            "body": "c"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/down"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 500,
+            "body": "c"
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {
+        "/down": [
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "client_errors_and_unlisted_statuses_are_not_retried",
+      "client": {},
+      "script": {
+        "/missing": [
+          {
+            "status": 404,
+            "body": "nope"
+          }
+        ],
+        "/unimplemented": [
+          {
+            "status": 501
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/missing"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/unimplemented"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 404,
+            "body": "nope"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 501,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/missing": [
+          {
+            "method": "GET",
+            "target": "/missing",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/unimplemented": [
+          {
+            "method": "GET",
+            "target": "/unimplemented",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "retry_after_is_ignored",
+      "client": {},
+      "script": {
+        "/limited": [
+          {
+            "status": 429,
+            "headers": [
+              [
+                "retry-after",
+                "120"
+              ]
+            ]
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/limited"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": [
+            0.5
+          ]
+        }
+      ],
+      "requests": {
+        "/limited": [
+          {
+            "method": "GET",
+            "target": "/limited",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/limited",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom_policy",
+      "client": {
+        "retry_policy": {
+          "max_attempts": 5,
+          "backoff_initial_seconds": 1.0,
+          "backoff_max_seconds": 3.0,
+          "retry_statuses": [
+            418
+          ]
+        }
+      },
+      "script": {
+        "/teapot": [
+          {
+            "status": 418
+          },
+          {
+            "status": 418
+          },
+          {
+            "status": 418
+          },
+          {
+            "status": 418
+          },
+          {
+            "status": 418
+          }
+        ],
+        "/gateway": [
+          {
+            "status": 503
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/teapot"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/gateway"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 418,
+            "body": ""
+          },
+          "sleeps": [
+            1.0,
+            2.0,
+            3.0,
+            3.0
+          ]
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/gateway": [
+          {
+            "method": "GET",
+            "target": "/gateway",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/teapot": [
+          {
+            "method": "GET",
+            "target": "/teapot",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/teapot",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/teapot",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/teapot",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/teapot",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "single_attempt_policy",
+      "client": {
+        "retry_policy": {
+          "max_attempts": 1
+        }
+      },
+      "script": {
+        "/down": [
+          {
+            "status": 503
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/down"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/down": [
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "bodies",
+      "client": {},
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "POST",
+          "url": "{base}/json",
+          "body": {
+            "json": {
+              "name": "Café ☕",
+              "n": 1.5,
+              "big": 1e+16,
+              "small": 1e-07,
+              "int": 10,
+              "list": [
+                1,
+                null,
+                true
+              ],
+              "nested": {
+                "z": 1,
+                "a": "\n\"\\"
+              }
+            }
+          }
+        },
+        {
+          "op": "request",
+          "method": "POST",
+          "url": "{base}/form",
+          "body": {
+            "form": [
+              [
+                "a",
+                "1"
+              ],
+              [
+                "b",
+                "x y&z=é"
+              ],
+              [
+                "a",
+                "2"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "request",
+          "method": "PUT",
+          "url": "{base}/raw",
+          "body": {
+            "content": "raw body"
+          },
+          "headers": [
+            [
+              "Content-Type",
+              "text/plain"
+            ]
+          ]
+        },
+        {
+          "op": "request",
+          "method": "PATCH",
+          "url": "{base}/patch",
+          "body": {
+            "json": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "op": "request",
+          "method": "DELETE",
+          "url": "{base}/delete"
+        },
+        {
+          "op": "request",
+          "method": "POST",
+          "url": "{base}/empty-form",
+          "body": {
+            "form": []
+          }
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/delete": [
+          {
+            "method": "DELETE",
+            "target": "/delete",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/empty-form": [
+          {
+            "method": "POST",
+            "target": "/empty-form",
+            "headers": [
+              [
+                "content-length",
+                "0"
+              ]
+            ],
+            "body": ""
+          }
+        ],
+        "/form": [
+          {
+            "method": "POST",
+            "target": "/form",
+            "headers": [
+              [
+                "content-length",
+                "26"
+              ],
+              [
+                "content-type",
+                "application/x-www-form-urlencoded"
+              ]
+            ],
+            "body": "a=1&a=2&b=x+y%26z%3D%C3%A9"
+          }
+        ],
+        "/json": [
+          {
+            "method": "POST",
+            "target": "/json",
+            "headers": [
+              [
+                "content-length",
+                "114"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ]
+            ],
+            "body": "{\"name\":\"Café ☕\",\"n\":1.5,\"big\":1e+16,\"small\":1e-07,\"int\":10,\"list\":[1,null,true],\"nested\":{\"z\":1,\"a\":\"\\n\\\"\\\\\"}}"
+          }
+        ],
+        "/patch": [
+          {
+            "method": "PATCH",
+            "target": "/patch",
+            "headers": [
+              [
+                "content-length",
+                "5"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ]
+            ],
+            "body": "[1,2]"
+          }
+        ],
+        "/raw": [
+          {
+            "method": "PUT",
+            "target": "/raw",
+            "headers": [
+              [
+                "content-length",
+                "8"
+              ],
+              [
+                "content-type",
+                "text/plain"
+              ]
+            ],
+            "body": "raw body"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multipart",
+      "client": {},
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "POST",
+          "url": "{base}/upload",
+          "body": {
+            "multipart": {
+              "data": [
+                [
+                  "title",
+                  "Relatório \"Q1\""
+                ],
+                [
+                  "tag",
+                  "a"
+                ]
+              ],
+              "files": [
+                [
+                  "file",
+                  "notes.txt",
+                  "hello",
+                  null
+                ],
+                [
+                  "image",
+                  "photo.PNG",
+                  "png-bytes",
+                  null
+                ],
+                [
+                  "archive",
+                  "backup.tar.gz",
+                  "gz",
+                  null
+                ],
+                [
+                  "blob",
+                  "data.unknownext",
+                  "x",
+                  null
+                ],
+                [
+                  "typed",
+                  "report.pdf",
+                  "pdf",
+                  "application/x-custom"
+                ],
+                [
+                  "named",
+                  "dir\\quo\"te\r\n.txt",
+                  "q",
+                  null
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/upload": [
+          {
+            "method": "POST",
+            "target": "/upload",
+            "headers": [
+              [
+                "content-length",
+                "1104"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRelatório \"Q1\"\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"tag\"\r\n\r\na\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"image\"; filename=\"photo.PNG\"\r\nContent-Type: image/png\r\n\r\npng-bytes\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"archive\"; filename=\"backup.tar.gz\"\r\nContent-Type: application/x-tar\r\n\r\ngz\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"blob\"; filename=\"data.unknownext\"\r\nContent-Type: application/octet-stream\r\n\r\nx\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"typed\"; filename=\"report.pdf\"\r\nContent-Type: application/x-custom\r\n\r\npdf\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"named\"; filename=\"dir\\\\quo%22te%0D%0A.txt\"\r\nContent-Type: text/plain\r\n\r\nq\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_stream_body_is_sent_once",
+      "client": {},
+      "script": {
+        "/stream-up": [
+          {
+            "status": 503
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "POST",
+          "url": "{base}/stream-up",
+          "body": {
+            "stream": [
+              "part-1;",
+              "part-2"
+            ]
+          }
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/stream-up": [
+          {
+            "method": "POST",
+            "target": "/stream-up",
+            "headers": [
+              [
+                "transfer-encoding",
+                "chunked"
+              ]
+            ],
+            "body": "part-1;part-2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "request_id_propagation",
+      "client": {
+        "default_headers": [
+          [
+            "Authorization",
+            "Bearer abc"
+          ],
+          [
+            "X-Default",
+            "d"
+          ]
+        ]
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "request_id": "ctx-1"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "request_id": "ctx-2",
+          "headers": [
+            [
+              "x-request-id",
+              "explicit"
+            ]
+          ]
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "headers": [
+            [
+              "authorization",
+              "Bearer override"
+            ],
+            [
+              "x-default",
+              "e"
+            ]
+          ]
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/rid": [
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "authorization",
+                "Bearer abc"
+              ],
+              [
+                "x-default",
+                "d"
+              ],
+              [
+                "x-request-id",
+                "ctx-1"
+              ]
+            ],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "authorization",
+                "Bearer abc"
+              ],
+              [
+                "x-default",
+                "d"
+              ],
+              [
+                "x-request-id",
+                "explicit"
+              ]
+            ],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "authorization",
+                "Bearer abc"
+              ],
+              [
+                "x-default",
+                "d"
+              ]
+            ],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "authorization",
+                "Bearer override"
+              ],
+              [
+                "x-default",
+                "e"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "request_id_disabled",
+      "client": {
+        "propagate_request_id": false
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "request_id": "ctx-1"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/rid": [
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "request_id_custom_header",
+      "client": {
+        "request_id_header": "  X-Correlation-Id "
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "request_id": "ctx-1"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/rid",
+          "request_id": "ctx-2",
+          "headers": [
+            [
+              "X-Request-ID",
+              "other"
+            ]
+          ]
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/rid": [
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "x-correlation-id",
+                "ctx-1"
+              ]
+            ],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/rid",
+            "headers": [
+              [
+                "x-correlation-id",
+                "ctx-2"
+              ],
+              [
+                "x-request-id",
+                "other"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "connect_error_is_retried",
+      "client": {},
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{closed}/nothing"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ConnectError"
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {}
+    },
+    {
+      "name": "read_timeout_is_retried",
+      "client": {
+        "timeout": 0.2
+      },
+      "script": {
+        "/slow": [
+          {
+            "status": 200,
+            "delay": 1.0
+          },
+          {
+            "status": 200,
+            "delay": 1.0
+          },
+          {
+            "status": 200,
+            "body": "late"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/slow"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 200,
+            "body": "late"
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {
+        "/slow": [
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "read_timeout_not_retried_when_the_policy_says_so",
+      "client": {
+        "timeout": 0.2,
+        "retry_policy": {
+          "retry_on_read_timeout": false
+        }
+      },
+      "script": {
+        "/slow": [
+          {
+            "status": 200,
+            "delay": 1.0
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/slow"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ReadTimeout"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/slow": [
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "per_call_timeout",
+      "client": {
+        "timeout": 5.0
+      },
+      "script": {
+        "/slow": [
+          {
+            "status": 200,
+            "delay": 1.0
+          },
+          {
+            "status": 200,
+            "delay": 1.0
+          },
+          {
+            "status": 200,
+            "delay": 1.0
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/slow",
+          "timeout": 0.2
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ReadTimeout"
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {
+        "/slow": [
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/slow",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaker_opens_half_opens_and_closes",
+      "client": {
+        "failure_threshold": 2,
+        "recovery_seconds": 30.0
+      },
+      "script": {
+        "/svc": [
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 200,
+            "body": "back"
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 200
+          }
+        ],
+        "/other": [
+          {
+            "status": 200,
+            "body": "other host"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{localhost}/other"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc",
+          "advance": 20.0
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc",
+          "advance": 30.0
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc",
+          "advance": 29.0
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc",
+          "advance": 1.0
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": "other host"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": "back"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/other": [
+          {
+            "method": "GET",
+            "target": "/other",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/svc": [
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaker_counts_requests_and_resets_on_success",
+      "client": {
+        "failure_threshold": 2,
+        "retry_policy": {
+          "max_attempts": 1
+        }
+      },
+      "script": {
+        "/svc": [
+          {
+            "status": 503
+          },
+          {
+            "status": 404
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 404,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/svc": [
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaker_disabled",
+      "client": {
+        "failure_threshold": 0,
+        "retry_policy": {
+          "max_attempts": 1
+        }
+      },
+      "script": {
+        "/svc": [
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          },
+          {
+            "status": 503
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/svc"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 503,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/svc": [
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/svc",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "connect_errors_trip_the_breaker",
+      "client": {
+        "failure_threshold": 1,
+        "retry_policy": {
+          "max_attempts": 2
+        }
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{closed}/a"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{closed}/b"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ConnectError"
+          },
+          "sleeps": [
+            0.5
+          ]
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {}
+    },
+    {
+      "name": "stream_lines",
+      "client": {},
+      "script": {
+        "/ndjson": [
+          {
+            "status": 200,
+            "chunks": [
+              [
+                0,
+                "a\r"
+              ],
+              [
+                0,
+                "\nb\n\nc d"
+              ],
+              [
+                0,
+                "\re\u000bf\fg\u001ch\u001di\u001ejk l"
+              ],
+              [
+                0,
+                "\r"
+              ],
+              [
+                0,
+                "m\r\n"
+              ],
+              [
+                0,
+                "tail"
+              ]
+            ]
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream",
+          "method": "GET",
+          "url": "{base}/ndjson"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "lines": [
+              "a",
+              "b",
+              "",
+              "c",
+              "d",
+              "e",
+              "f",
+              "g",
+              "h",
+              "i",
+              "j",
+              "k",
+              "l",
+              "m",
+              "tail"
+            ]
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/ndjson": [
+          {
+            "method": "GET",
+            "target": "/ndjson",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_bytes",
+      "client": {},
+      "script": {
+        "/audio": [
+          {
+            "status": 200,
+            "chunks": [
+              [
+                0,
+                "RIFF"
+              ],
+              [
+                0,
+                "-data-"
+              ],
+              [
+                0,
+                "end"
+              ]
+            ]
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream_bytes",
+          "method": "GET",
+          "url": "{base}/audio"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "bytes": "RIFF-data-end"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/audio": [
+          {
+            "method": "GET",
+            "target": "/audio",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_opening_is_retried",
+      "client": {},
+      "script": {
+        "/ndjson": [
+          {
+            "status": 503
+          },
+          {
+            "status": 200,
+            "body": "one\ntwo\n"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream",
+          "method": "POST",
+          "url": "{base}/ndjson",
+          "body": {
+            "json": {
+              "prompt": "hi"
+            }
+          }
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "lines": [
+              "one",
+              "two"
+            ]
+          },
+          "sleeps": [
+            0.5
+          ]
+        }
+      ],
+      "requests": {
+        "/ndjson": [
+          {
+            "method": "POST",
+            "target": "/ndjson",
+            "headers": [
+              [
+                "content-length",
+                "15"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ]
+            ],
+            "body": "{\"prompt\":\"hi\"}"
+          },
+          {
+            "method": "POST",
+            "target": "/ndjson",
+            "headers": [
+              [
+                "content-length",
+                "15"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ]
+            ],
+            "body": "{\"prompt\":\"hi\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_status_errors",
+      "client": {},
+      "script": {
+        "/missing": [
+          {
+            "status": 404,
+            "body": "nope"
+          }
+        ],
+        "/down": [
+          {
+            "status": 503,
+            "body": "x"
+          },
+          {
+            "status": 503,
+            "body": "x"
+          },
+          {
+            "status": 503,
+            "body": "x"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream",
+          "method": "GET",
+          "url": "{base}/missing"
+        },
+        {
+          "op": "stream_bytes",
+          "method": "GET",
+          "url": "{base}/down"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "HTTPStatusError",
+            "status": 404,
+            "body": "nope",
+            "read": []
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "error": "HTTPStatusError",
+            "status": 503,
+            "body": "x",
+            "read": []
+          },
+          "sleeps": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "requests": {
+        "/down": [
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "target": "/down",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/missing": [
+          {
+            "method": "GET",
+            "target": "/missing",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_read_timeout_mid_stream",
+      "client": {
+        "timeout": 0.2
+      },
+      "script": {
+        "/ndjson": [
+          {
+            "status": 200,
+            "chunks": [
+              [
+                0,
+                "first\n"
+              ],
+              [
+                1.0,
+                "second\n"
+              ]
+            ]
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream",
+          "method": "GET",
+          "url": "{base}/ndjson"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ReadTimeout",
+            "read": [
+              "first"
+            ]
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/ndjson": [
+          {
+            "method": "GET",
+            "target": "/ndjson",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_connect_error",
+      "client": {
+        "retry_policy": {
+          "max_attempts": 2
+        }
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "stream",
+          "method": "GET",
+          "url": "{closed}/ndjson"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "ConnectError",
+            "read": []
+          },
+          "sleeps": [
+            0.5
+          ]
+        }
+      ],
+      "requests": {}
+    },
+    {
+      "name": "relative_path_without_slash_and_a_port",
+      "client": {
+        "base_url": "{base}"
+      },
+      "script": {},
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "health"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "InvalidURL"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {}
+    },
+    {
+      "name": "a_dropped_connection_is_not_retried_nor_counted",
+      "client": {
+        "failure_threshold": 1
+      },
+      "script": {
+        "/drop": [
+          {
+            "close": true
+          }
+        ],
+        "/after": [
+          {
+            "status": 200
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/drop"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/after"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "RemoteProtocolError"
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "status": 200,
+            "body": ""
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/after": [
+          {
+            "method": "GET",
+            "target": "/after",
+            "headers": [],
+            "body": ""
+          }
+        ],
+        "/drop": [
+          {
+            "method": "GET",
+            "target": "/drop",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_stream_client_error_trips_the_breaker",
+      "client": {
+        "failure_threshold": 1
+      },
+      "script": {
+        "/missing": [
+          {
+            "status": 404
+          }
+        ],
+        "/after": [
+          {
+            "status": 200
+          }
+        ]
+      },
+      "calls": [
+        {
+          "op": "stream",
+          "method": "GET",
+          "url": "{base}/missing"
+        },
+        {
+          "op": "request",
+          "method": "GET",
+          "url": "{base}/after"
+        }
+      ],
+      "results": [
+        {
+          "outcome": {
+            "error": "HTTPStatusError",
+            "status": 404,
+            "body": "",
+            "read": []
+          },
+          "sleeps": []
+        },
+        {
+          "outcome": {
+            "error": "CircuitOpenError",
+            "message": "circuit open for host '127.0.0.1'"
+          },
+          "sleeps": []
+        }
+      ],
+      "requests": {
+        "/missing": [
+          {
+            "method": "GET",
+            "target": "/missing",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
+    }
+  ]
+}

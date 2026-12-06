@@ -14,7 +14,7 @@ use super::idempotency::{CachedResponse, IdempotencyStore, StoreFuture};
 use super::rate_limit::{RateLimitResult, RateLimitStore};
 use crate::cache::{CacheError, RedisClient};
 use crate::core::{BoxError, BoxFuture};
-use crate::encoding::{decode_base64_lenient, encode_base64_padded};
+use crate::encoding::{decode_base64_lenient, encode_base64_standard};
 use crate::exceptions::AppError;
 use crate::python;
 
@@ -330,7 +330,7 @@ fn encode_entry(response: &CachedResponse) -> String {
     payload.insert("headers".to_owned(), Value::Array(headers));
     payload.insert(
         "body_b64".to_owned(),
-        encode_base64_padded(&response.body).into(),
+        encode_base64_standard(&response.body).into(),
     );
     payload.insert("media_type".to_owned(), Value::Null);
     payload.insert(

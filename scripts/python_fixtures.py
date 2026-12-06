@@ -58,6 +58,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/http.json`` and ``webhooks.json``:
+  ``RetryPolicy``/``async_retry``, the egress check, ``HTTPClient`` and the
+  webhook verifier, dependency and sender against a scripted HTTP server
+  (see ``python_http_fixtures.py`` and ``python_webhooks_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
@@ -138,6 +142,7 @@ from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
 from python_guards_fixtures import record_guards
+from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
 from python_flags_fixtures import record_flags
@@ -152,6 +157,7 @@ from python_settings_infra_fixtures import record_settings_infra
 from python_settings_integ_fixtures import record_settings_integ
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
+from python_webhooks_fixtures import record_webhooks
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -443,6 +449,8 @@ def main() -> None:
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),
+        ("http.json", record_http),
+        ("webhooks.json", record_webhooks),
         ("totp.json", record_totp),
         ("auth.json", record_auth),
         ("authz.json", record_authz),
