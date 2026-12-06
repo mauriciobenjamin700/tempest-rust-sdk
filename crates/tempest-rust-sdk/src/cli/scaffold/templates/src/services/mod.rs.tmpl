@@ -1,0 +1,6 @@
+//! The domain rules. A service reads and writes through a repository,
+//! never through the connection directly.
+
+pub mod service_info;
+
+pub use service_info::ServiceInfoService;

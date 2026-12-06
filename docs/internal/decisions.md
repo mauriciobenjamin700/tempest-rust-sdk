@@ -360,6 +360,14 @@ Rust e mostra o do Python.
 | `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
 | check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
 | `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `tempest secrets init` com `export Y=2` | `_read_env_values` guarda a chave `export Y`: `Y` conta como ausente e ganha outra linha `Y=` no fim do arquivo, com `set Y (was missing)`. | `export ` é prefixo: `Y` está definido (`kept Y (already set)`) e a reescrita mantém o prefixo. `tests/cli_contract.rs::secrets_init_reads_an_exported_key_as_set`. |
+| `tempest` sem projeto | Acha os settings por import (`src.core.settings`) e o model por caminho pontuado; `--settings`, `--model`, `--import`. | O binário do serviço registra os tipos no builder `Tempest` (`settings::<S>()`, `users::<U>()`, `command`); as opções de caminho não existem. No binário global, `check-config` avisa `NO_SETTINGS_HINT`, `doctor` diz `NO_SETTINGS_DETAIL` e `user` sai `2` com `NO_USER_ENTITY`. `tests/cli_contract.rs` fixa os três textos. |
+| `tempest doctor` | Primeira linha `python` (versão e caminho do interpretador); `sdk` é `tempest-fastapi-sdk X`. | Sem a linha `python`; `sdk` é `tempest-rust-sdk X`. Sonda de feature desligada vira `skip`. O detalhe de `fail` é o erro do driver Rust. `doctor_drops_the_interpreter_line_and_names_the_crate`. |
+| erro de uso (valor inválido, faixa) | Painel Rich do Typer, ajuda no stdout e `Error: ...` no stderr, saída `2`. | Erro do `clap` no stderr, saída `2`. O `--fail-level` desconhecido repete a última linha do Python. `secrets_reject_out_of_range_values_before_running`. |
+| senha do `tempest user create` | `getpass`: sem eco num terminal; fora dele avisa `Password input may be echoed`. | Sempre lê a linha com eco e avisa, porque desligar o eco pede `unsafe` ou crate de terminal. Fora de terminal, igual ao Python (cenário `user`). |
+| `refresh_tokens` em `tempest user` | Acha `src.db.models:UserRefreshTokenModel`; se não houver, segue sem revogar. | `UserCommandOptions::refresh_tokens` diz se a tabela existe; sem ela, `deactivate` avisa `NO_REFRESH_TOKENS_NOTE` no stderr. `user_needs_a_registered_entity_and_says_when_no_session_was_revoked`. |
+| healthcheck do `api` no compose | `python -c "urllib.request.urlopen(...)"`: a imagem `python:3.13-slim` não tem curl. | `curl -fsS http://127.0.0.1:<porta>/health/readiness`: a imagem de runtime do Dockerfile gerado instala o curl. O comentário do `.env.example` cita a feature `postgres` em vez do `asyncpg`. `compose_renders_as_python_but_the_healthcheck`. |
+| `tempest new` / `generate` | Projeto FastAPI (`pyproject.toml`, `src/`, Alembic). | Projeto Cargo com axum e o SDK, mesma árvore de camadas (D45); `generate --src` e `--standard` não existem. Fixado por snapshot (`tests/cli_scaffold.rs`). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1796,3 +1804,66 @@ mesmo para o painel e o alerta não mudarem na troca de backend.
   tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
   que o SDK não expõe; o modo multiprocesso.
 
+## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
+
+**Decisão:** a CLI da fase 0.5 é o porte de `cli/main.py`, `commands`,
+`config`, `project`, `check_config`/`doctor`, `secrets`, `user`,
+`docker_compose`, `new`, `generate` e `_templates` da 0.385.0, no módulo
+`tempest_rust_sdk::cli`, atrás da feature `cli`.
+
+- **Feature, não crate.** O binário `tempest` é um `[[bin]]` do próprio
+  `tempest-rust-sdk` com `required-features = ["cli"]`
+  (`cargo install tempest-rust-sdk --features cli`). Um crate
+  `tempest-cli` separado teria de reexportar o SDK inteiro para o binário do
+  serviço montar o seu `tempest`, e o par de versões teria de andar junto. A
+  feature liga `settings`, `clap` (sem `color`/`suggestions`), `getrandom`,
+  `p256` e o `tokio` de rede; `cli` com `db`/`auth`/`api` liga `user`, e cada
+  sonda do `doctor` depende da feature do cliente (`db`, `cache`, `queue`,
+  `minio`). Nenhum crate novo: `clap` e `p256` já estavam em
+  `PLANNED_CRATES`. `cli::clap` é reexportado para o comando de projeto usar
+  a mesma versão.
+- **Builder no lugar do import.** O Python importa `src.core.settings`,
+  `src.db.models:UserModel` e os comandos do projeto em tempo de execução.
+  Em Rust, o serviço compila o próprio `src/bin/tempest.rs` com
+  `Tempest::new().settings::<Settings>().users::<UserEntity>(..)
+  .command(..)`. O binário global não conhece tipo de projeto e diz isso
+  (`NO_SETTINGS_HINT`, `NO_USER_ENTITY`).
+- **`CliIo`.** Diretório, ambiente, stdin e as duas saídas entram por
+  parâmetro: o contrato roda cada caso em paralelo, sem `chdir` nem
+  variável de processo. Caminho SQLite relativo resolve contra
+  `CliIo::cwd`.
+- **Projeto gerado.** `tempest new` escreve um serviço axum com a árvore do
+  Python: `core/settings.rs`, `api/{app,dependencies,routers}`,
+  `controllers`, `services`, `schemas`, `db/{models}`, `server.rs` e
+  `main.rs` de uma linha. O exemplo `service_info` passa pelas camadas. O
+  compose e o bloco do `.env.example` são os geradores do Python portados
+  byte a byte, menos o healthcheck (curl) e um comentário (D11). O schema é o
+  *schema sync* do SeaORM (`sync-schema` e o boot com
+  `DATABASE_MIGRATE_ON_STARTUP`), não Alembic.
+- **Segredos.** `SecretSource` separa a aleatoriedade (`OsSecretSource`:
+  `getrandom` + base64url, par P-256 pelo `p256`); o contrato instala o
+  contador da fixture.
+
+**Por quê:** a CLI é o primeiro contato de quem cria um serviço, e o
+`check-config`/`doctor` são o gate de deploy. As mensagens e os códigos de
+saída iguais aos do Python deixam o mesmo script de CI servir aos dois
+backends.
+
+**Consequências:**
+
+- Contrato: `scripts/python_cli_fixtures.py` grava `tests/fixtures/cli.json`
+  (25 casos de `secrets`, 10 de `check-config`, 9 de `doctor` com Redis e
+  RabbitMQ descartáveis, 16 renders do compose e 27 passos de `user`);
+  `tests/cli_contract.rs` compara saída, código e arquivos. O scaffold é
+  fixado por snapshot e compilado de verdade (`tests/cli_scaffold.rs`:
+  `cargo test --offline` do projeto gerado contra o SDK por `path`, mais
+  `sync-schema` e `user create` no binário dele).
+- O `MessageBroker` passou a tratar `amqp://host/` como o vhost padrão `/`,
+  como o `aiormq`; antes o `lapin` pedia o vhost `""`, e o `RABBITMQ_URL` do
+  `.env.example` gerado não conectava.
+- Fora: `tempest db` (Alembic), `permissions` (lê `@requires` pela AST do
+  Python, D20), `lint`, `openapi`, `serve`, `routes`, `shell`; em `user`,
+  `set-password`, `mfa-reset`, `--set`, `--require-mfa` e `--audit-model`;
+  `generate --src`/`--standard`; agents, voice, pdf, mercado_pago,
+  hostbridge, integrations, pr_prompt, queue, tasks, storage, email, flags,
+  cache e model, que pedem os módulos de cada um.

@@ -1,0 +1,13 @@
+//! The user table: the SDK's `BaseUserModel` columns plus your own.
+
+use sea_orm::entity::prelude::*;
+
+/// One account.
+#[tempest_rust_sdk::db::model(name = "UserModel", user)]
+#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
+#[sea_orm(table_name = "users")]
+pub struct Model {}
+
+/// No relation yet.
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}

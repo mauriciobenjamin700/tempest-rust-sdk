@@ -94,6 +94,10 @@ settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
+layered axum service that compiles and passes its own smoke test;
+`secrets`, `check-config`, `doctor` and `user` answer as Python's, with a
+`Tempest` builder for the service's own binary),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

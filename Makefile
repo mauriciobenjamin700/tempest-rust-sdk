@@ -42,6 +42,8 @@ features:
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,webauthn
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,mfa,cache,webauthn
 	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
+	cargo check -p tempest-rust-sdk --features cli
+	cargo check -p tempest-rust-sdk --features cli,auth,api,sqlite
 	cargo check -p tempest-rust-sdk --features sessions
 	cargo check -p tempest-rust-sdk --features storage
 	cargo check -p tempest-rust-sdk --features storage,settings

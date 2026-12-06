@@ -1,0 +1,43 @@
+//! The application: routers, error envelope, request id and CORS.
+
+use std::sync::Arc;
+
+use axum::Router;
+use tempest_rust_sdk::api::{
+    CorsLayer, CorsOptions, ExceptionHandlerOptions, HealthRouterOptions, RequestIdMiddleware,
+    make_health_router, register_exception_handlers,
+};
+use tempest_rust_sdk::db::AsyncDatabaseManager;
+
+use crate::api::dependencies::AppState;
+use crate::api::routers::service_info_router;
+use crate::core::Settings;
+
+/// Build the app over a connected database.
+///
+/// The layers wrap from the inside out as in the Python SDK: the error
+/// handlers, then the request id, then CORS.
+///
+/// # Panics
+///
+/// When the health router or the CORS origins are misconfigured.
+pub fn build_app(settings: &Settings, manager: Arc<AsyncDatabaseManager>) -> Router {
+    let state: AppState = AppState {
+        title: settings.title.clone(),
+        connection: manager.connection().expect("connected database"),
+    };
+    let health: Router = make_health_router(HealthRouterOptions {
+        db: Some(manager),
+        ..HealthRouterOptions::default()
+    })
+    .expect("health router");
+    let routes: Router = service_info_router().with_state(state).merge(health);
+    let cors: CorsOptions = CorsOptions {
+        origins: settings.cors.cors_origins.clone(),
+        allow_credentials: settings.cors.cors_allow_credentials,
+        ..CorsOptions::default()
+    };
+    register_exception_handlers(routes, ExceptionHandlerOptions::default())
+        .layer(RequestIdMiddleware::default())
+        .layer(CorsLayer::new(cors).expect("CORS origins"))
+}

@@ -114,8 +114,9 @@ adiantados em 06/12/2026, D39; o KurrentDB ficou de fora, D39).
 Prometheus (adiantado em 06/12/2026, feature `prometheus`, formato do
 `prometheus_client` escrito à mão, D43), OpenTelemetry, router de logs e
 `checks` (adiantados em 06/12/2026, D43), explain, slow query,
-backup, sync de enum nas migrations e a CLI `tempest` (`new`, `db`, `user`,
-`check`).
+backup, sync de enum nas migrations e a CLI `tempest` (adiantada em
+06/12/2026, D45: `new`, `generate`, `secrets`, `check-config`, `doctor` e
+`user`; `db` ficou de fora, o schema vem do `sync-schema`).
 
 ## 0.6.0 — Admin
 

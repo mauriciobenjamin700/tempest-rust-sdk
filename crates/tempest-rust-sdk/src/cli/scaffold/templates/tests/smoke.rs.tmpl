@@ -1,0 +1,45 @@
+//! The whole app, in memory: the health check and the root endpoint.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+use tempest_rust_sdk::settings::{BaseAppSettings, SettingsSources};
+use tower::ServiceExt;
+
+use __CRATE__::api::build_app;
+use __CRATE__::core::Settings;
+use __CRATE__::db::sync_schema;
+
+async fn get(app: &Router, uri: &str) -> (StatusCode, serde_json::Value) {
+    let response = app
+        .clone()
+        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status: StatusCode = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null))
+}
+
+#[tokio::test]
+async fn the_app_answers() {
+    let settings: Settings = Settings::load_from(
+        SettingsSources::new()
+            .with_env("ENV", "test")
+            .with_env("DATABASE_URL", "sqlite+aiosqlite:///:memory:"),
+    )
+    .unwrap();
+    let manager = AsyncDatabaseManager::new(&settings.database.database_url, DatabaseOptions::default());
+    manager.connect().await.unwrap();
+    sync_schema(&manager.connection().unwrap()).await.unwrap();
+    let app: Router = build_app(&settings, Arc::new(manager));
+
+    let (status, _) = get(&app, "/health/readiness").await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, body) = get(&app, "/api/").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["service"], "__PROJECT_NAME__");
+}

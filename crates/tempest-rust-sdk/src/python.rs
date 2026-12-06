@@ -144,16 +144,27 @@ pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     rendered
 }
 
-/// Python's `json.dumps(value, indent=indent, ensure_ascii=False)`: one
+/// Python's `json.dumps(value, indent=indent, ensure_ascii=...)`: one
 /// item per line, `","` after each but the last, `": "` after a key, and
-/// `[]` / `{}` for an empty container.
-pub(crate) fn dumps_indent(value: &Value, indent: usize) -> String {
+/// `[]` / `{}` for an empty container. With `ensure_ascii` (Python's
+/// default), every non-ASCII character is written `\uXXXX`.
+pub(crate) fn dumps_indent(value: &Value, indent: usize, ensure_ascii: bool) -> String {
     let mut rendered: String = String::new();
-    write_indented(&mut rendered, value, indent, 0);
+    let style: JsonStyle = JsonStyle {
+        ensure_ascii,
+        ..JsonStyle::DEFAULT
+    };
+    write_indented(&mut rendered, value, indent, 0, style);
     rendered
 }
 
-fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: usize) {
+fn write_indented(
+    rendered: &mut String,
+    value: &Value,
+    indent: usize,
+    depth: usize,
+    style: JsonStyle,
+) {
     let inner: String = " ".repeat(indent * (depth + 1));
     match value {
         Value::Array(items) if !items.is_empty() => {
@@ -163,7 +174,7 @@ fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: us
                     rendered.push_str(",\n");
                 }
                 rendered.push_str(&inner);
-                write_indented(rendered, item, indent, depth + 1);
+                write_indented(rendered, item, indent, depth + 1, style);
             }
             rendered.push('\n');
             rendered.push_str(&" ".repeat(indent * depth));
@@ -176,15 +187,15 @@ fn write_indented(rendered: &mut String, value: &Value, indent: usize, depth: us
                     rendered.push_str(",\n");
                 }
                 rendered.push_str(&inner);
-                write_string(rendered, key, JsonStyle::DEFAULT);
+                write_string(rendered, key, style);
                 rendered.push_str(": ");
-                write_indented(rendered, item, indent, depth + 1);
+                write_indented(rendered, item, indent, depth + 1, style);
             }
             rendered.push('\n');
             rendered.push_str(&" ".repeat(indent * depth));
             rendered.push('}');
         }
-        other => write_json(rendered, other, JsonStyle::DEFAULT),
+        other => write_json(rendered, other, style),
     }
 }
 

@@ -1,0 +1,34 @@
+# __PROJECT_NAME__
+
+An axum service on [tempest-rust-sdk](https://github.com/mauriciobenjamin700/tempest-rust-sdk),
+scaffolded by `tempest new`.
+
+## Run
+
+```bash
+cp .env.example .env
+cargo run --bin tempest -- secrets init
+cargo run --bin tempest -- check-config
+docker compose up -d
+cargo run
+```
+
+## Layout
+
+The request flows router → controller → service → repository:
+
+- `src/api/routers/`: one router per domain; no business rule.
+- `src/api/dependencies/`: how a route gets its controller (`FromConnection` + `Inject`).
+- `src/controllers/`: the use case a route calls.
+- `src/services/`: the domain rules; data goes through a repository.
+- `src/schemas/`: request and response bodies. A route never returns a model.
+- `src/db/`: the connection, the schema sync and the models.
+- `src/core/settings.rs`: the settings, composed from the SDK's fragments.
+- `src/bin/tempest.rs`: this service's `tempest` (`check-config`, `doctor`,
+  `secrets` and, with `auth`, `user`).
+
+## Test
+
+```bash
+cargo test
+```

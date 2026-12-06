@@ -42,6 +42,8 @@ pub mod authz;
 #[cfg(feature = "cache")]
 pub mod cache;
 pub mod checks;
+#[cfg(feature = "cli")]
+pub mod cli;
 #[cfg(feature = "db")]
 pub mod controllers;
 pub mod core;
@@ -76,6 +78,11 @@ pub mod storage;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
+#[cfg(any(
+    feature = "db",
+    all(feature = "cli", any(feature = "cache", feature = "queue"))
+))]
+mod urls;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
 
@@ -376,6 +383,14 @@ mod docs_examples {
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.en.md")]
     struct ObservabilityEnUs;
+
+    #[cfg(feature = "cli")]
+    #[doc = include_str!("../../../docs/cli.md")]
+    struct CliPtBr;
+
+    #[cfg(feature = "cli")]
+    #[doc = include_str!("../../../docs/cli.en.md")]
+    struct CliEnUs;
 
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/flags.md")]
