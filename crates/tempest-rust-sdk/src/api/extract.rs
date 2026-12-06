@@ -47,7 +47,7 @@ impl IntoResponse for RequestValidationError {
     }
 }
 
-fn reject(error: ValidateError) -> Response {
+pub(crate) fn reject(error: ValidateError) -> Response {
     match error {
         ValidateError::Fields(errors) => RequestValidationError { errors }.into_response(),
         ValidateError::App(error) => AppError::into_response(*error),
@@ -84,7 +84,7 @@ fn char_position(text: &str, line: usize, column: usize) -> usize {
     before + column.saturating_sub(1)
 }
 
-fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, ValidateError> {
+pub(crate) fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, ValidateError> {
     if bytes.is_empty() {
         return Err(ValidateError::Fields(vec![ValidationErrorItem {
             error_type: "missing".to_owned(),

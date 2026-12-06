@@ -43,11 +43,11 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.2 | `auth` | 14293 | 96 | auth / mfa | jsonwebtoken, argon2/bcrypt, totp-rs | JWT, hash, signup/activation/reset, MFA |
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
 | 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: object_store ou aws-sdk-s3 | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO (presign SigV4) e tus pendentes |
-| 0.3 | `sessions` | 2114 | 19 | cache | redis | — |
+| 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |
 | 0.3 | `sse` | 1299 | 12 | (base) | axum::response::sse | — |
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
-| 0.3 | `flags` | 544 | 8 | (base) / cache | redis | — |
+| 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
 | 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
 | 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin, rdkafka, async-nats, redis | FastStream não tem par: contrato próprio por broker |
 | 0.4 | `eventsourcing` | 2617 | 23 | kurrentdb | sea-orm, kurrentdb | — |
@@ -140,4 +140,5 @@ módulo for portado:
 | `Depends(get_<domínio>_controller)` | `Inject<T>` com `T: FromConnection` (D16) |
 | `Depends(make_csrf_token_dependency(**kw))` | `CsrfToken` (devolvido na resposta) + `Extension(CsrfTokenOptions { .. })` opcional (D17) |
 | `Depends(make_signed_path_dependency(secret=, purpose=))` | `SignedPath` + `Extension(SignedPathAuth::new(secret, purpose)?)` |
+| `dependencies=[Depends(make_flag_dependency(flags, name, **kw))]` | `.route_layer(make_flag_dependency(flags, name, FlagDependencyOptions { .. }))` (D32) |
 | `token_type_allowed(p, a, strict=, legacy_claims=)` | `token_type_allowed(p, a, TokenTypeOptions { strict, legacy_claims })` |

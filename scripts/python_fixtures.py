@@ -58,6 +58,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/core.json``: redaction, JSON log
   lines, size rotation, client IP and access-log lines of
   ``scripts/python_core_fixtures.py``.
+- ``crates/tempest-rust-sdk/tests/fixtures/http.json`` and ``webhooks.json``:
+  ``RetryPolicy``/``async_retry``, the egress check, ``HTTPClient`` and the
+  webhook verifier, dependency and sender against a scripted HTTP server
+  (see ``python_http_fixtures.py`` and ``python_webhooks_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
@@ -83,6 +87,13 @@ Writes these files:
   ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
   (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
   run through ``make fixtures``.
+- ``crates/tempest-rust-sdk/tests/fixtures/flags.json``: ``coerce_flag``,
+  the flag backends and ``FeatureFlags`` (Redis included) and the
+  ``make_flag_dependency`` route guard (``scripts/python_flags_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/sessions.json``: the session
+  router, middleware and dependencies driven step by step on a scripted
+  clock, with the Redis dump after every step
+  (``scripts/python_sessions_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``.
 - ``crates/tempest-rust-sdk/tests/fixtures/storage.json``: the encrypted file
   format, ``LocalObjectStorageClient`` calls and every request to
   ``make_local_storage_router`` (``scripts/python_storage_fixtures.py``).
@@ -130,6 +141,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_auth_flows_fixtures import record_auth_flows
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
@@ -138,8 +150,10 @@ from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
 from python_guards_fixtures import record_guards
+from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
+from python_flags_fixtures import record_flags
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
@@ -148,10 +162,12 @@ from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
+from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_storage_fixtures import record_storage
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
+from python_webhooks_fixtures import record_webhooks
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -439,11 +455,16 @@ def main() -> None:
     tests_dir.mkdir(parents=True, exist_ok=True)
     recorders: list[tuple[str, Callable[[], Any]]] = [
         ("cache.json", record_cache),
+        ("flags.json", record_flags),
+        ("sessions.json", record_sessions),
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),
+        ("http.json", record_http),
+        ("webhooks.json", record_webhooks),
         ("totp.json", record_totp),
         ("auth.json", record_auth),
+        ("auth_flows.json", record_auth_flows),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),

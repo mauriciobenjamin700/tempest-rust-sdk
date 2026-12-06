@@ -167,7 +167,7 @@ impl EmailAttachment {
     pub fn resolved_content_type(&self) -> String {
         self.content_type
             .clone()
-            .unwrap_or_else(|| guess_content_type(&self.filename).to_owned())
+            .unwrap_or_else(|| guess_content_type(&self.filename))
     }
 }
 
@@ -184,7 +184,11 @@ fn is_bare_content_type(value: &str) -> bool {
         .is_some_and(|(kind, subtype)| token(kind) && token(subtype))
 }
 
-/// The content type for `filename`, or [`DEFAULT_ATTACHMENT_CONTENT_TYPE`].
-fn guess_content_type(filename: &str) -> &'static str {
-    guess_type(filename).unwrap_or(DEFAULT_ATTACHMENT_CONTENT_TYPE)
+/// The content type for `filename`, or [`DEFAULT_ATTACHMENT_CONTENT_TYPE`]
+/// when Python's `guess_type` knows no type or reports a compression.
+fn guess_content_type(filename: &str) -> String {
+    match guess_type(filename) {
+        (Some(content_type), None) => content_type,
+        _ => DEFAULT_ATTACHMENT_CONTENT_TYPE.to_owned(),
+    }
 }

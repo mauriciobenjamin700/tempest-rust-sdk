@@ -114,11 +114,54 @@ pub(crate) fn repr_value(value: &Value) -> String {
 /// [`repr_float`], Python's `float.__repr__`.
 pub(crate) fn dumps(value: &Value) -> String {
     let mut rendered: String = String::new();
-    write_json(&mut rendered, value);
+    write_json(&mut rendered, value, JsonStyle::DEFAULT);
     rendered
 }
 
-fn write_json(rendered: &mut String, value: &Value) {
+/// Python's `json.dumps(value, separators=(",", ":"), ensure_ascii=...)`.
+///
+/// With `ensure_ascii`, every non-ASCII character is written `\uXXXX`,
+/// a character outside the BMP as its UTF-16 surrogate pair.
+#[cfg(feature = "http")]
+pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
+    let mut rendered: String = String::new();
+    write_json(
+        &mut rendered,
+        value,
+        JsonStyle {
+            item: ",",
+            key: ":",
+            ensure_ascii,
+        },
+    );
+    rendered
+}
+
+/// The knobs of `json.dumps` the port uses.
+#[derive(Clone, Copy)]
+struct JsonStyle {
+    item: &'static str,
+    key: &'static str,
+    ensure_ascii: bool,
+}
+
+impl JsonStyle {
+    const DEFAULT: Self = Self {
+        item: ", ",
+        key: ": ",
+        ensure_ascii: false,
+    };
+}
+
+fn write_string(rendered: &mut String, text: &str, style: JsonStyle) {
+    if style.ensure_ascii {
+        write_ascii_string(rendered, text);
+    } else {
+        rendered.push_str(&Value::String(text.to_owned()).to_string());
+    }
+}
+
+fn write_json(rendered: &mut String, value: &Value, style: JsonStyle) {
     match value {
         Value::Null => rendered.push_str("null"),
         Value::Bool(flag) => rendered.push_str(if *flag { "true" } else { "false" }),
@@ -129,14 +172,14 @@ fn write_json(rendered: &mut String, value: &Value) {
                 rendered.push_str(&number.to_string());
             }
         }
-        Value::String(text) => rendered.push_str(&Value::String(text.clone()).to_string()),
+        Value::String(text) => write_string(rendered, text, style),
         Value::Array(items) => {
             rendered.push('[');
             for (index, item) in items.iter().enumerate() {
                 if index > 0 {
-                    rendered.push_str(", ");
+                    rendered.push_str(style.item);
                 }
-                write_json(rendered, item);
+                write_json(rendered, item, style);
             }
             rendered.push(']');
         }
@@ -144,15 +187,57 @@ fn write_json(rendered: &mut String, value: &Value) {
             rendered.push('{');
             for (index, (key, item)) in entries.iter().enumerate() {
                 if index > 0 {
-                    rendered.push_str(", ");
+                    rendered.push_str(style.item);
                 }
-                rendered.push_str(&Value::String(key.clone()).to_string());
-                rendered.push_str(": ");
-                write_json(rendered, item);
+                write_string(rendered, key, style);
+                rendered.push_str(style.key);
+                write_json(rendered, item, style);
             }
             rendered.push('}');
         }
     }
+}
+
+/// Python's `float(text)`: surrounding whitespace, a sign, `inf`,
+/// `infinity` and `nan` in any case, and `_` between two digits.
+#[cfg(feature = "api")]
+pub(crate) fn parse_float(text: &str) -> Option<f64> {
+    let trimmed: &str = strip(text);
+    let unsigned: String = trimmed
+        .strip_prefix(['+', '-'])
+        .unwrap_or(trimmed)
+        .to_ascii_lowercase();
+    let negative: bool = trimmed.starts_with('-');
+    let special: Option<f64> = match unsigned.as_str() {
+        "inf" | "infinity" => Some(f64::INFINITY),
+        "nan" => Some(f64::NAN),
+        _ => None,
+    };
+    if let Some(value) = special {
+        return Some(if negative { -value } else { value });
+    }
+    let bytes: &[u8] = trimmed.as_bytes();
+    let mut digits: String = String::with_capacity(bytes.len());
+    for (index, &byte) in bytes.iter().enumerate() {
+        if byte == b'_' {
+            let between: bool = index > 0
+                && bytes[index - 1].is_ascii_digit()
+                && bytes.get(index + 1).is_some_and(u8::is_ascii_digit);
+            if !between {
+                return None;
+            }
+            continue;
+        }
+        if !(byte.is_ascii_digit() || matches!(byte, b'.' | b'e' | b'E' | b'+' | b'-')) {
+            return None;
+        }
+        digits.push(char::from(byte));
+    }
+    let mantissa: &str = digits.split(['e', 'E']).next().unwrap_or_default();
+    if !mantissa.bytes().any(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse::<f64>().ok()
 }
 
 /// Python's `json.dumps(value)` with `ensure_ascii` on, as the cache and
@@ -165,51 +250,23 @@ fn write_json(rendered: &mut String, value: &Value) {
 /// Floats use [`repr_float`], Python's `float.__repr__`.
 #[cfg(any(feature = "cache", feature = "storage"))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
+    let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();
-    let separators: (&str, &str) = if compact { (",", ":") } else { (", ", ": ") };
-    write_ascii_json(&mut rendered, value, separators);
+    write_json(
+        &mut rendered,
+        value,
+        JsonStyle {
+            item,
+            key,
+            ensure_ascii: true,
+        },
+    );
     rendered
 }
 
-#[cfg(any(feature = "cache", feature = "storage"))]
-fn write_ascii_json(rendered: &mut String, value: &Value, separators: (&str, &str)) {
-    match value {
-        Value::Null => rendered.push_str("null"),
-        Value::Bool(flag) => rendered.push_str(if *flag { "true" } else { "false" }),
-        Value::Number(number) => {
-            if number.is_f64() {
-                rendered.push_str(&repr_float(number.as_f64().unwrap_or(f64::NAN)));
-            } else {
-                rendered.push_str(&number.to_string());
-            }
-        }
-        Value::String(text) => write_ascii_string(rendered, text),
-        Value::Array(items) => {
-            rendered.push('[');
-            for (index, item) in items.iter().enumerate() {
-                if index > 0 {
-                    rendered.push_str(separators.0);
-                }
-                write_ascii_json(rendered, item, separators);
-            }
-            rendered.push(']');
-        }
-        Value::Object(entries) => {
-            rendered.push('{');
-            for (index, (key, item)) in entries.iter().enumerate() {
-                if index > 0 {
-                    rendered.push_str(separators.0);
-                }
-                write_ascii_string(rendered, key);
-                rendered.push_str(separators.1);
-                write_ascii_json(rendered, item, separators);
-            }
-            rendered.push('}');
-        }
-    }
-}
-
-#[cfg(any(feature = "cache", feature = "storage"))]
+/// A JSON string as Python's encoder writes it with `ensure_ascii` on:
+/// `"`, `\\` and the five short escapes, every other character outside
+/// printable ASCII (`DEL` included) as lowercase `\\uXXXX`.
 fn write_ascii_string(rendered: &mut String, text: &str) {
     rendered.push('"');
     for character in text.chars() {
@@ -256,7 +313,7 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
 
 /// Python's `hmac.compare_digest` on bytes: equality in time that depends
 /// only on the lengths, never on where the first difference is.
-#[cfg(feature = "api")]
+#[cfg(any(feature = "api", feature = "http"))]
 pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     if left.len() != right.len() {
         return false;
@@ -266,6 +323,21 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
         .zip(right)
         .fold(0, |acc, (a, b)| acc | std::hint::black_box(a ^ b));
     std::hint::black_box(difference) == 0
+}
+
+#[cfg(any(feature = "mfa", feature = "sessions"))]
+/// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
+/// byte outside letters, digits, `_.-~` and `safe`.
+pub(crate) fn quote(value: &str, safe: &[u8]) -> String {
+    let mut quoted: String = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || b"_.-~".contains(&byte) || safe.contains(&byte) {
+            quoted.push(char::from(byte));
+        } else {
+            let _ = write!(quoted, "%{byte:02X}");
+        }
+    }
+    quoted
 }
 
 /// Header bytes decoded as Latin-1, as the ASGI server hands them over.

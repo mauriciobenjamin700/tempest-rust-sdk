@@ -1,0 +1,3186 @@
+{
+  "secret": "whsec_test_secret",
+  "now": 1700000000.75,
+  "expected": [
+    {
+      "algorithm": "sha1",
+      "encoding": "hex",
+      "body": "",
+      "expected": "2f0bd1d2d712bf4a22d695e03115fa82101d175e",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "114ea9be8d97a2cd28ae5cc83c1373865ed57a9a",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "6fd023932d318a96ae29e1aa6fe9501a3b26177a",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "ab2ed1261de487050d1091ea7473033f9d0b7c5c",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "base64",
+      "body": "",
+      "expected": "LwvR0tcSv0oi1pXgMRX6ghAdF14=",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "EU6pvo2Xos0orlzIPBNzhl7Vepo=",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "b9Ajky0xipauKeGqb+lQGjsmF3o=",
+      "error": null
+    },
+    {
+      "algorithm": "sha1",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "qy7RJh3khwUNEJHqdHMDP50LfFw=",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "hex",
+      "body": "",
+      "expected": "f54899fbb25e66dd613ec0de67dd0d3737785fa74864ab12c74a2be8",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "4c0cf26082f8d88ac099e4f1fa7070ff2f7c20a72a45ea698c2c4f26",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "deee92adb3fef4e678c65d7f76c3dc2b4739ca79b9c04aeead2892e1",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "3984d60ef60653e9a07b2ec7098ee65a5895045dfd488e60029151e4",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "base64",
+      "body": "",
+      "expected": "9UiZ+7JeZt1hPsDeZ90NNzd4X6dIZKsSx0or6A==",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "TAzyYIL42IrAmeTx+nBw/y98IKcqReppjCxPJg==",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "3u6SrbP+9OZ4xl1/dsPcK0c5ynm5wErurSiS4Q==",
+      "error": null
+    },
+    {
+      "algorithm": "sha224",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "OYTWDvYGU+mgey7HCY7mWliVBF39SI5gApFR5A==",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "hex",
+      "body": "",
+      "expected": "c6c175a074d482e2b94a0f8c5619f3abd861a511ec3ea7603b906811fd3d9d30",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "cb392f05c4136d72e72ada99839ec22c5b13442cc211c2547767a52ec213023b",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "5792f2f33530823cbdd2d6d5d01b89603b6a7464e1136acacb7f11970896d3f8",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "ec14e9e118661d12b83318c66dcbe739910c1542dd1ba7df0b827cdcfbb044a4",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "base64",
+      "body": "",
+      "expected": "xsF1oHTUguK5Sg+MVhnzq9hhpRHsPqdgO5BoEf09nTA=",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "yzkvBcQTbXLnKtqZg57CLFsTRCzCEcJUd2elLsITAjs=",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "V5Ly8zUwgjy90tbV0BuJYDtqdGThE2rKy38RlwiW0/g=",
+      "error": null
+    },
+    {
+      "algorithm": "sha256",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "7BTp4RhmHRK4MxjGbcvnOZEMFULdG6ffC4J83PuwRKQ=",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "hex",
+      "body": "",
+      "expected": "3af82085676614b88a9531b3037c732ae0001eefeccb4ede2f3c3cae6f87cb43b95cd29b5f1facc4dd8226bf917e43a6",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "eaf4024abe754a10a9986a1ab012438df2ca693c382799c9dd50c78698e0b8bcf942fdccc0290b15da80a978a5cd6963",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "9e10f74e781f5bb88164fa208a4889c0c9364ff663f84166989666242110de359d030061182e16d67c6e6d2080146ed0",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "c0bbd67e70cdb25b236cdfcbb896534c361a044613196572ff32293cf0fb3bad1d5688976930b4016a8e8a26257452ae",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "base64",
+      "body": "",
+      "expected": "OvgghWdmFLiKlTGzA3xzKuAAHu/sy07eLzw8rm+Hy0O5XNKbXx+sxN2CJr+RfkOm",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "6vQCSr51ShCpmGoasBJDjfLKaTw4J5nJ3VDHhpjguLz5Qv3MwCkLFdqAqXilzWlj",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "nhD3TngfW7iBZPogikiJwMk2T/Zj+EFmmJZmJCEQ3jWdAwBhGC4W1nxubSCAFG7Q",
+      "error": null
+    },
+    {
+      "algorithm": "sha384",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "wLvWfnDNslsjbN/LuJZTTDYaBEYTGWVy/zIpPPD7O60dVoiXaTC0AWqOiiYldFKu",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "hex",
+      "body": "",
+      "expected": "3b921872309ee26d0ec2030a0a32d8f8c865c1ec968aca66d86e0b3b3e263e4ce71f12dc8cb7758b688c0c06a95df78a2b0803a4fe618a007e7399056aa02c94",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "5f58eb25029e925fb39905fa3dc118799c9faba4e2a9fb43fe4bc5ef366c92539f3a74f94cc134ecfbc9d2097a7b0dcc844b7803736beac814e078091581ee91",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "7fe47e5011314d555f51699a189e7b50d71e5069c97642771263e96d0efa746b4dee63c55e67005a216b8a9e875c2ecb7ff0228466e90c0db01cf592f0fe036e",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "d36ce1b054d0aef96537f489088f6a97ec727bf77f9956e817a10690f850a801347388e574c9bf67d1a1cc640855c0c42d768d88353e836a5de46e240ef3cd68",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "base64",
+      "body": "",
+      "expected": "O5IYcjCe4m0OwgMKCjLY+MhlweyWispm2G4LOz4mPkznHxLcjLd1i2iMDAapXfeKKwgDpP5higB+c5kFaqAslA==",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "X1jrJQKekl+zmQX6PcEYeZyfq6TiqftD/kvF7zZsklOfOnT5TME07PvJ0gl6ew3MhEt4A3Nr6sgU4HgJFYHukQ==",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "f+R+UBExTVVfUWmaGJ57UNceUGnJdkJ3EmPpbQ76dGtN7mPFXmcAWiFrip6HXC7Lf/AihGbpDA2wHPWS8P4Dbg==",
+      "error": null
+    },
+    {
+      "algorithm": "sha512",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "02zhsFTQrvllN/SJCI9ql+xye/d/mVboF6EGkPhQqAE0c4jldMm/Z9GhzGQIVcDELXaNiDU+g2pd5G4kDvPNaA==",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "hex",
+      "body": "",
+      "expected": "3696698a6b3c39601b6a5cb4d90bb239",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "35e52b2c33c93d0f3b4856f67c08a0c5",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "9f7154f929a7e55409b9b17defd8e179",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "8d28711c5df45bc26581c6694476da7b",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "base64",
+      "body": "",
+      "expected": "NpZpims8OWAbaly02QuyOQ==",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "NeUrLDPJPQ87SFb2fAigxQ==",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "n3FU+Smn5VQJubF979jheQ==",
+      "error": null
+    },
+    {
+      "algorithm": "md5",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "jShxHF30W8JlgcZpRHbaew==",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "hex",
+      "body": "",
+      "expected": "6a18e8c736ff335f0ef913b604de33c024b8a931c06393cb5929544a224dd8b2",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "9e5dcaf5c1a86f1b49b3b25900dcaf87cf4edb2bb37ffb1abe9efb07be43fd79",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "8edeacd2606dda7d7b5e510edccdcbd9f91a8ceb283abefdd0589cd79c2a4f71",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "ec431f7dcd52b920ba8170f529f4d903a2b4902fd1caa6cfcdb7dfcad4de4777",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "base64",
+      "body": "",
+      "expected": "ahjoxzb/M18O+RO2BN4zwCS4qTHAY5PLWSlUSiJN2LI=",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "nl3K9cGobxtJs7JZANyvh89O2yuzf/savp77B75D/Xk=",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "jt6s0mBt2n17XlEO3M3L2fkajOsoOr790Fic15wqT3E=",
+      "error": null
+    },
+    {
+      "algorithm": "sha3_256",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "7EMffc1SuSC6gXD1KfTZA6K0kC/RyqbPzbffytTeR3c=",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "hex",
+      "body": "",
+      "expected": "4d2b2aa85371a91988d1b434a2a18c9726b2eaef2ab6ba4918fab90a048bb70b2daa6abf64674bdd6a6abe5eefcad1cf8a6504f950e67da0a933bebd91163323",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": "c9189e234284abcc69689c401ac39589d26802ed216058575dd8fcf378bb199a440cb49106ac2cef0160352868ce2342fc730d6200be34f8c9880e337cc6d6ea",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": "f98de6c9a52c7e0d995b864483b5fc15dead4ff018e0f6b7d598e84d83aa9f21777f405eede1cb5d174d63b7134ee689f10783ba79450a3e4fbf8e26592f9a70",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "759287be31851cf92da8ce39aa2edb4b225fe477aa2a0f46917b8902a1deb616a43f0222596c7772183f40d72c1a175fcbf05dcf94c0d1e3cf6c3ede13d4977b",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "base64",
+      "body": "",
+      "expected": "TSsqqFNxqRmI0bQ0oqGMlyay6u8qtrpJGPq5CgSLtwstqmq/ZGdL3Wpqvl7vytHPimUE+VDmfaCpM769kRYzIw==",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": "yRieI0KEq8xpaJxAGsOVidJoAu0hYFhXXdj883i7GZpEDLSRBqws7wFgNShoziNC/HMNYgC+NPjJiA4zfMbW6g==",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": "+Y3myaUsfg2ZW4ZEg7X8Fd6tT/AY4Pa31ZjoTYOqnyF3f0Be7eHLXRdNY7cTTuaJ8QeDunlFCj5Pv44mWS+acA==",
+      "error": null
+    },
+    {
+      "algorithm": "blake2b",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": "dZKHvjGFHPktqM45qi7bSyJf5HeqKg9GkXuJAqHethakPwIiWWx3chg/QNcsGhdfy/Bdz5TA0ePPbD7eE9SXew==",
+      "error": null
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "hex",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "base64",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "shake_128",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: no reason supplied"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "hex",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "base64",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "sha512_256",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: sha512_256"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "hex",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "hex",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "hex",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "hex",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "base64",
+      "body": "",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "base64",
+      "body": "{\"id\":1}",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "base64",
+      "body": "Olá, mundo ☕",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    },
+    {
+      "algorithm": "whirlpool",
+      "encoding": "base64",
+      "body": "\u0000ÿ binary-ish",
+      "expected": null,
+      "error": "ValueError: unsupported hashlib algorithm: whirlpool"
+    }
+  ],
+  "constructor": [
+    {
+      "secret": "",
+      "options": {},
+      "error": "webhook signing secret must not be empty"
+    },
+    {
+      "secret": "   ",
+      "options": {},
+      "error": "webhook signing secret must not be empty"
+    },
+    {
+      "secret": "\t\n",
+      "options": {},
+      "error": "webhook signing secret must not be empty"
+    },
+    {
+      "secret": " ",
+      "options": {},
+      "error": null
+    },
+    {
+      "secret": "s",
+      "options": {},
+      "error": null
+    },
+    {
+      "secret": "segredo ção",
+      "options": {},
+      "error": null
+    },
+    {
+      "secret": "whsec_test_secret",
+      "options": {
+        "encoding": "base32"
+      },
+      "error": "encoding must be 'hex' or 'base64'"
+    },
+    {
+      "secret": "whsec_test_secret",
+      "options": {
+        "encoding": "HEX"
+      },
+      "error": "encoding must be 'hex' or 'base64'"
+    },
+    {
+      "secret": "whsec_test_secret",
+      "options": {
+        "algorithm": "SHA256"
+      },
+      "error": "unsupported hashlib algorithm: SHA256"
+    },
+    {
+      "secret": "whsec_test_secret",
+      "options": {
+        "algorithm": "nope"
+      },
+      "error": "unsupported hashlib algorithm: nope"
+    }
+  ],
+  "verify": [
+    {
+      "prefix": "",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": true
+    },
+    {
+      "prefix": "",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "168070FDE1DB7BE3DD8ACCC0EC5B217F25E62EF13F3809F7C44D3166BF15A59E",
+      "expected": false
+    },
+    {
+      "prefix": "",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "",
+      "expected": false
+    },
+    {
+      "prefix": "",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e ",
+      "expected": false
+    },
+    {
+      "prefix": "",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "sha256=168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": false
+    },
+    {
+      "prefix": "sha256=",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "sha256=168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": true
+    },
+    {
+      "prefix": "sha256=",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": true
+    },
+    {
+      "prefix": "sha256=",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "SHA256=168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": false
+    },
+    {
+      "prefix": "sha256=",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "sha256=sha256=168070fde1db7be3dd8accc0ec5b217f25e62ef13f3809f7c44d3166bf15a59e",
+      "expected": false
+    },
+    {
+      "prefix": "sha256=",
+      "encoding": "hex",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "sha256=",
+      "expected": false
+    },
+    {
+      "prefix": "v1,",
+      "encoding": "base64",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "v1,FoBw/eHbe+PdiszA7FshfyXmLvE/OAn3xE0xZr8VpZ4=",
+      "expected": true
+    },
+    {
+      "prefix": "",
+      "encoding": "base64",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "FoBw/eHbe+PdiszA7FshfyXmLvE/OAn3xE0xZr8VpZ4=",
+      "expected": true
+    },
+    {
+      "prefix": "",
+      "encoding": "base64",
+      "body": "{\"event\":\"order.paid\"}",
+      "signature": "FoBw/eHbe+PdiszA7FshfyXmLvE/OAn3xE0xZr8VpZ4",
+      "expected": false
+    }
+  ],
+  "requests": [
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "x-signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/plain",
+      "headers": [],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          ""
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "4B647E364D34EFC70B27BDC32663C320E343BA90E3A4F68BC09F8899333862B0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "bfb00d3c2d96188f4d636b5b94cddbc219d27bddb23ecaf51051b9cf6dbd65a4"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":43}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Signature",
+          "bfb00d3c2d96188f4d636b5b94cddbc219d27bddb23ecaf51051b9cf6dbd65a4"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "bfb00d3c2d96188f4d636b5b94cddbc219d27bddb23ecaf51051b9cf6dbd65a4"
+        ],
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "  4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0  "
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/plain",
+      "headers": [
+        [
+          "X-Signature",
+          "assinatura-é"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 500,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+    },
+    {
+      "path": "/prefixed",
+      "headers": [
+        [
+          "X-Hub-Signature-256",
+          "sha256=4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/prefixed",
+      "headers": [
+        [
+          "X-Hub-Signature-256",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/prefixed",
+      "headers": [
+        [
+          "X-Hub-Signature-256",
+          "sha1=4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/prefixed",
+      "headers": [
+        [
+          "X-Signature",
+          "sha256=4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/b64",
+      "headers": [
+        [
+          "Webhook-Signature",
+          "qGwD+naDqtgi/suT98j3F73yWt+BnUELA7nYYSJW8SS1Y0dL6A1YEUXB6+qY677qm1TKrmqqQ8lx3Vb7btkDvg=="
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/b64",
+      "headers": [
+        [
+          "Webhook-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "bfb00d3c2d96188f4d636b5b94cddbc219d27bddb23ecaf51051b9cf6dbd65a4"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000.75"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1699999700.75"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1699999700.74"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000300.75"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000300.76"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1699999701"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1699999700"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000300"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000301"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          ""
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "abc"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "nan"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "NaN"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "inf"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "-inf"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "Infinity"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1_700_000_000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1__700_000_000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "_1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000_"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1.7e9"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1.7E+9"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "17e8"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "+1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "-1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "0x6553f100"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000."
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          ".5"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "."
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1e"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          " 1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1 700 000 000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "1,7e9"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/fresh",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Webhook-Timestamp",
+          "١٧٠٠٠٠٠٠٠٠"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/tight",
+      "headers": [
+        [
+          "X-Signature",
+          "bfb00d3c2d96188f4d636b5b94cddbc219d27bddb23ecaf51051b9cf6dbd65a4"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Assinatura inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/tight",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Ts",
+          "1700000000.75"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 200,
+      "content_type": "application/json",
+      "response": "{\"received\":\"{\\\"event\\\":\\\"invoice.paid\\\",\\\"id\\\":42}\"}"
+    },
+    {
+      "path": "/tight",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ],
+        [
+          "X-Ts",
+          "1700000000"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Assinatura inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "path": "/tight",
+      "headers": [
+        [
+          "X-Signature",
+          "4b647e364d34efc70b27bdc32663c320e343ba90e3a4f68bc09f8899333862b0"
+        ]
+      ],
+      "body": "{\"event\":\"invoice.paid\",\"id\":42}",
+      "status": 401,
+      "content_type": "application/json",
+      "response": "{\"detail\":\"Assinatura inválida\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    }
+  ],
+  "sender": [
+    {
+      "name": "delivered_first_try",
+      "options": {
+        "signer": {
+          "prefix": "sha256=",
+          "header_name": "X-Hub-Signature-256"
+        }
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 204
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "order.paid",
+        "payload": {
+          "id": "8c5e",
+          "total": 4200,
+          "price": 1.5,
+          "big": 1e+16,
+          "tiny": 1e-07,
+          "name": "Café ☕ 😀",
+          "items": [
+            1,
+            null,
+            true
+          ],
+          "nested": {
+            "z": 1,
+            "a": "q\"\\\n"
+          }
+        },
+        "headers": [
+          [
+            "X-Extra",
+            "1"
+          ],
+          [
+            "X-Webhook-Event",
+            "overridden"
+          ],
+          [
+            "content-type",
+            "text/plain"
+          ]
+        ]
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "order.paid",
+          "delivered": true,
+          "status_code": 204,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "155"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-extra",
+                "1"
+              ],
+              [
+                "x-hub-signature-256",
+                "sha256=b634e37a8644a8eb2f6941055004e97a6df068df921b7ca3be2363d51397ae80"
+              ],
+              [
+                "x-webhook-event",
+                "order.paid"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"id\":\"8c5e\",\"total\":4200,\"price\":1.5,\"big\":1e+16,\"tiny\":1e-07,\"name\":\"Caf\\u00e9 \\u2615 \\ud83d\\ude00\",\"items\":[1,null,true],\"nested\":{\"z\":1,\"a\":\"q\\\"\\\\\\n\"}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra_headers_in_another_case_are_sent_too",
+      "options": {
+        "signer": {}
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 200
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "real",
+        "payload": {},
+        "headers": [
+          [
+            "x-webhook-event",
+            "spoofed"
+          ],
+          [
+            "X-SIGNATURE",
+            "forged"
+          ],
+          [
+            "Content-Type",
+            "text/plain"
+          ]
+        ]
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "real",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "text/plain"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "forged"
+              ],
+              [
+                "x-signature",
+                "6d3bb6a35ccd41cb545a9c319806864a955b3f8bee2aae65fa38c28d743ca554"
+              ],
+              [
+                "x-webhook-event",
+                "spoofed"
+              ],
+              [
+                "x-webhook-event",
+                "real"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "retries_5xx_then_delivers",
+      "options": {
+        "signer": {}
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 503
+          },
+          {
+            "status": 502
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {
+          "a": 1
+        }
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 3,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [
+        0.5,
+        1.0
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "6e964fffea6c518af1a8e354b94dc8aa5ddc1fd0c0e720058456a0d64368c56c"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"a\":1}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "6e964fffea6c518af1a8e354b94dc8aa5ddc1fd0c0e720058456a0d64368c56c"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"a\":1}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "6e964fffea6c518af1a8e354b94dc8aa5ddc1fd0c0e720058456a0d64368c56c"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"a\":1}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gives_up_after_max_attempts",
+      "options": {
+        "signer": {}
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 500
+          },
+          {
+            "status": 500
+          },
+          {
+            "status": 500
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": [
+          1,
+          2
+        ]
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": 500,
+          "attempts": 3,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "HTTP 500"
+        }
+      ],
+      "sleeps": [
+        0.5,
+        1.0
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "5"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "5e5d74d162e9848f9fabd8f04a5b1238792e52049472279b1efc8870436fbaa1"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "[1,2]"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "5"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "5e5d74d162e9848f9fabd8f04a5b1238792e52049472279b1efc8870436fbaa1"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "[1,2]"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "5"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "5e5d74d162e9848f9fabd8f04a5b1238792e52049472279b1efc8870436fbaa1"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "[1,2]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "client_error_is_not_retried",
+      "options": {
+        "signer": {}
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 404
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": "text"
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": 404,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "HTTP 404"
+        }
+      ],
+      "sleeps": [],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "6"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "64612eecc20c0c0319af570c9898bb64524b987aa2307ad6bc08a97225bf1ce6"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "\"text\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "redirect_is_not_followed",
+      "options": {},
+      "script": {
+        "/hook": [
+          {
+            "status": 302,
+            "headers": [
+              [
+                "location",
+                "/elsewhere"
+              ]
+            ]
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": null
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": 302,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "HTTP 302"
+        }
+      ],
+      "sleeps": [],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "4"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rate_limited_is_retried_ignoring_retry_after",
+      "options": {},
+      "script": {
+        "/hook": [
+          {
+            "status": 429,
+            "headers": [
+              [
+                "retry-after",
+                "120"
+              ]
+            ]
+          },
+          {
+            "status": 201
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {}
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": true,
+          "status_code": 201,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "transport_error_is_retried",
+      "options": {},
+      "script": {
+        "/hook": [
+          {
+            "close": true
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {
+          "x": "y"
+        }
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "9"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"x\":\"y\"}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "9"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"x\":\"y\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "transport_errors_until_give_up",
+      "options": {
+        "max_attempts": 2
+      },
+      "script": {
+        "/hook": [
+          {
+            "close": true
+          },
+          {
+            "close": true
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {
+          "x": "y"
+        }
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": null,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "RemoteProtocolError: Server disconnected without sending a response."
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "9"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"x\":\"y\"}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "9"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"x\":\"y\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "connect_error",
+      "options": {
+        "max_attempts": 2
+      },
+      "script": {},
+      "send": {
+        "url": "{closed}/hook",
+        "event": "e",
+        "payload": {}
+      },
+      "results": [
+        {
+          "url": "{closed}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": null,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "ConnectError: All connection attempts failed"
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {}
+    },
+    {
+      "name": "read_timeout_is_retried",
+      "options": {
+        "timeout": 0.2
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 200,
+            "delay": 1.0
+          },
+          {
+            "status": 200
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {}
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom_headers_and_backoff",
+      "options": {
+        "max_attempts": 4,
+        "backoff_base": 2.0,
+        "event_header": "X-Event",
+        "id_header": "X-Delivery",
+        "timestamp_header": "X-Sent-At",
+        "signer": {
+          "algorithm": "sha512",
+          "encoding": "base64",
+          "header_name": "Webhook-Signature"
+        }
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 502
+          },
+          {
+            "status": 502
+          },
+          {
+            "status": 502
+          },
+          {
+            "status": 502
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "user.created",
+        "payload": {
+          "user": {
+            "id": 7
+          }
+        }
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "user.created",
+          "delivered": false,
+          "status_code": 502,
+          "attempts": 4,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "HTTP 502"
+        }
+      ],
+      "sleeps": [
+        2.0,
+        4.0,
+        8.0
+      ],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "17"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "webhook-signature",
+                "K6oKKuxMD3wXtKZBciLftPCiPqBgR+umnBXag+vIIosESN2+neHC2d7eYvvC1kzlwN96vJagxC0ljIdKhc9h0Q=="
+              ],
+              [
+                "x-delivery",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-event",
+                "user.created"
+              ],
+              [
+                "x-sent-at",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"user\":{\"id\":7}}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "17"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "webhook-signature",
+                "K6oKKuxMD3wXtKZBciLftPCiPqBgR+umnBXag+vIIosESN2+neHC2d7eYvvC1kzlwN96vJagxC0ljIdKhc9h0Q=="
+              ],
+              [
+                "x-delivery",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-event",
+                "user.created"
+              ],
+              [
+                "x-sent-at",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"user\":{\"id\":7}}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "17"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "webhook-signature",
+                "K6oKKuxMD3wXtKZBciLftPCiPqBgR+umnBXag+vIIosESN2+neHC2d7eYvvC1kzlwN96vJagxC0ljIdKhc9h0Q=="
+              ],
+              [
+                "x-delivery",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-event",
+                "user.created"
+              ],
+              [
+                "x-sent-at",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"user\":{\"id\":7}}"
+          },
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "17"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "webhook-signature",
+                "K6oKKuxMD3wXtKZBciLftPCiPqBgR+umnBXag+vIIosESN2+neHC2d7eYvvC1kzlwN96vJagxC0ljIdKhc9h0Q=="
+              ],
+              [
+                "x-delivery",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-event",
+                "user.created"
+              ],
+              [
+                "x-sent-at",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"user\":{\"id\":7}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero_attempts_still_sends_once",
+      "options": {
+        "max_attempts": 0
+      },
+      "script": {
+        "/hook": [
+          {
+            "status": 503
+          }
+        ]
+      },
+      "send": {
+        "url": "{base}/hook",
+        "event": "e",
+        "payload": {}
+      },
+      "results": [
+        {
+          "url": "{base}/hook",
+          "event": "e",
+          "delivered": false,
+          "status_code": 503,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": "HTTP 503"
+        }
+      ],
+      "sleeps": [],
+      "requests": {
+        "/hook": [
+          {
+            "method": "POST",
+            "target": "/hook",
+            "headers": [
+              [
+                "content-length",
+                "2"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-webhook-event",
+                "e"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "send_many_in_order",
+      "options": {
+        "signer": {}
+      },
+      "script": {
+        "/a": [
+          {
+            "status": 503
+          },
+          {
+            "status": 200
+          }
+        ],
+        "/b": [
+          {
+            "status": 410
+          }
+        ],
+        "/c": [
+          {
+            "status": 200
+          }
+        ]
+      },
+      "send_many": {
+        "event": "batch",
+        "deliveries": [
+          [
+            "{base}/a",
+            {
+              "n": 1
+            }
+          ],
+          [
+            "{base}/b",
+            {
+              "n": 2
+            }
+          ],
+          [
+            "{base}/c",
+            {
+              "n": 3
+            }
+          ]
+        ]
+      },
+      "results": [
+        {
+          "url": "{base}/a",
+          "event": "batch",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 2,
+          "delivery_id": "00000000000000000000000000000001",
+          "error": null
+        },
+        {
+          "url": "{base}/b",
+          "event": "batch",
+          "delivered": false,
+          "status_code": 410,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000002",
+          "error": "HTTP 410"
+        },
+        {
+          "url": "{base}/c",
+          "event": "batch",
+          "delivered": true,
+          "status_code": 200,
+          "attempts": 1,
+          "delivery_id": "00000000000000000000000000000003",
+          "error": null
+        }
+      ],
+      "sleeps": [
+        0.5
+      ],
+      "requests": {
+        "/a": [
+          {
+            "method": "POST",
+            "target": "/a",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "238fbca95a38724bd433b8f78f0befbd19149523b5e6e938f8ac34d087d406db"
+              ],
+              [
+                "x-webhook-event",
+                "batch"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"n\":1}"
+          },
+          {
+            "method": "POST",
+            "target": "/a",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "238fbca95a38724bd433b8f78f0befbd19149523b5e6e938f8ac34d087d406db"
+              ],
+              [
+                "x-webhook-event",
+                "batch"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000001"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"n\":1}"
+          }
+        ],
+        "/b": [
+          {
+            "method": "POST",
+            "target": "/b",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "46ded4d6a371d28d5c01eaafcdac8c554e3dfc81c0283a04e3f8f2821ffc2b81"
+              ],
+              [
+                "x-webhook-event",
+                "batch"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000002"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"n\":2}"
+          }
+        ],
+        "/c": [
+          {
+            "method": "POST",
+            "target": "/c",
+            "headers": [
+              [
+                "content-length",
+                "7"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-signature",
+                "c7e295993808ca74bbb82201fa30b17b9e29fef3160d32c649150d13bdd05946"
+              ],
+              [
+                "x-webhook-event",
+                "batch"
+              ],
+              [
+                "x-webhook-id",
+                "00000000000000000000000000000003"
+              ],
+              [
+                "x-webhook-timestamp",
+                "1700000000"
+              ]
+            ],
+            "body": "{\"n\":3}"
+          }
+        ]
+      }
+    }
+  ]
+}

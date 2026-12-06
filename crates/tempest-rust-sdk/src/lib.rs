@@ -14,10 +14,18 @@
 //! layer (logging, redaction, request id) is always compiled, like the
 //! Python `core` package, and so are the attempt throttle
 //! (`tempest_rust_sdk::throttle`), `tempest_rust_sdk::authz` (the
-//! permission registry), like Python's `authz`, and
-//! `tempest_rust_sdk::alerts` (critical-failure e-mails). The settings layer lives under
-//! `tempest_rust_sdk::settings`, behind the `settings` feature, and the Redis
-//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature.
+//! permission registry), like Python's `authz`,
+//! `tempest_rust_sdk::alerts` (critical-failure e-mails) and the retry policy
+//! (`tempest_rust_sdk::retry`). The settings layer lives under
+//! `tempest_rust_sdk::settings`, behind the `settings` feature; the Redis
+//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature; the HTTP
+//! client and the egress guard under `tempest_rust_sdk::http_client`, behind
+//! the `http` feature; and webhook signatures under
+//! `tempest_rust_sdk::webhooks`, with the verification extractor behind
+//! `api` and the signed sender behind `http`. Feature flags
+//! (`tempest_rust_sdk::flags`) are always compiled; their Redis backend needs
+//! `cache` and their route guard `api`. Server-side sessions live under
+//! `tempest_rust_sdk::sessions`, behind the `sessions` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -38,14 +46,20 @@ pub mod db;
 pub mod email;
 mod encoding;
 pub mod exceptions;
-#[cfg(any(feature = "email", feature = "storage"))]
+pub mod flags;
+#[cfg(feature = "http")]
+pub mod http_client;
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 mod python;
+pub mod retry;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "sessions")]
+pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
 #[cfg(feature = "storage")]
@@ -53,6 +67,8 @@ pub mod storage;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
+#[cfg(any(feature = "api", feature = "http"))]
+pub mod webhooks;
 
 pub use crate::core::*;
 pub use exceptions::*;
@@ -164,6 +180,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/idempotency.en.md")]
     struct IdempotencyEnUs;
 
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "email"
+    ))]
+    #[doc = include_str!("../../../docs/auth-flows.md")]
+    struct AuthFlowsPtBr;
+
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "email"
+    ))]
+    #[doc = include_str!("../../../docs/auth-flows.en.md")]
+    struct AuthFlowsEnUs;
+
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/authz.md")]
     struct AuthzPtBr;
@@ -220,6 +256,35 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/cache.en.md")]
     struct CacheEnUs;
 
+    #[cfg(feature = "http")]
+    #[doc = include_str!("../../../docs/http-client.md")]
+    struct HttpClientPtBr;
+
+    #[cfg(feature = "http")]
+    #[doc = include_str!("../../../docs/http-client.en.md")]
+    struct HttpClientEnUs;
+
+    #[cfg(all(feature = "api", feature = "http"))]
+    #[doc = include_str!("../../../docs/webhooks.md")]
+    struct WebhooksPtBr;
+
+    #[cfg(all(feature = "api", feature = "http"))]
+    #[doc = include_str!("../../../docs/webhooks.en.md")]
+    struct WebhooksEnUs;
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.md")]
+    struct FlagsPtBr;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.en.md")]
+    struct FlagsEnUs;
+    #[cfg(feature = "sessions")]
+    #[doc = include_str!("../../../docs/sessions.md")]
+    struct SessionsPtBr;
+
+    #[cfg(feature = "sessions")]
+    #[doc = include_str!("../../../docs/sessions.en.md")]
+    struct SessionsEnUs;
     #[cfg(feature = "storage")]
     #[doc = include_str!("../../../docs/storage.md")]
     struct StoragePtBr;

@@ -269,6 +269,32 @@ Rust e mostra o do Python.
 | `rediss://` | Suportado. | Recusado no `connect` (D28). |
 | `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
 | `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
+| `HTTPClient(max_attempts=0)` / `RetryPolicy(max_attempts=0)` | `AssertionError` no cliente, `ValueError` no `async_retry`. | `NonZeroU32`: não compila. |
+| `ConnectTimeout` no `HTTPClient` | Não é repetido nem conta no breaker: só `ConnectError` entra no `except`. Host que engole o SYN nunca abre o circuito. | `HttpClientError::Connect`: repetido e contado, como a conexão recusada. |
+| conexão derrubada sem resposta (`RemoteProtocolError`, `ReadError`, `WriteError`) | Não repetida, não conta no breaker. | Não repetida (o pedido pode ter chegado), mas conta no breaker como falha do host. Cenário `a_dropped_connection_is_not_retried_nor_counted`. |
+| chave do breaker | `httpx.URL(base_url + url).host`: `"health"` com base que tem porta levanta `InvalidURL`; sem porta a chave vira `api.x.comhealth`. | O host da URL já montada pelo merge do `httpx`. Cenário `relative_path_without_slash_and_a_port`. |
+| `stream` com `4xx` | Conta no breaker (o `request` não conta). | Não conta: só status de `retry_statuses` depois da última tentativa. Cenário `a_stream_client_error_trips_the_breaker`. |
+| corpo do `HTTPClient` | `json=`, `data=`, `files=`, `content=`; o `httpx` usa o primeiro. | `RequestBody`, um tipo por vez; `data=` com `files=` é `Multipart`. |
+| texto do `stream` | `charset` do `Content-Type`. | Sempre UTF-8 com substituição. |
+| classe do erro de transporte | As do `httpx`. | `Connect`, `ReadTimeout`, `Transport` (o resto do `TransportError`), `Status`, `InvalidUrl`. O contrato compara a classe, não o texto. |
+| `transport=` do `HTTPClient` | Parâmetro para injetar o transporte (teste). | Não existe: o contrato usa servidor HTTP falso em processo. |
+| host IDN no `CircuitOpenError` | `repr` do host do `httpx` (Unicode). | O host em punycode (`xn--caf-dma.test`), como o `Url` o guarda. |
+| algoritmo do `WebhookSignatureVerifier` | Qualquer nome do `hashlib`. | `WebhookAlgorithm`: SHA-1 e SHA-2. MD5, SHA-3 e BLAKE2 não fazem parse (`unsupported hashlib algorithm: ...`). |
+| assinatura de webhook não ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. | Compara bytes: `401`. O contrato pula o caso e afirma o `401`. |
+| header extra do `WebhookSender` em outra caixa | `{**extra, **own}` é `dict` sensível à caixa: `x-webhook-event: spoofed` vai **junto** e antes do verdadeiro, e o mesmo vale para `content-type` e a assinatura. | O extra com nome de header do sender, em qualquer caixa, é descartado. Cenário `extra_headers_in_another_case_are_sent_too`. |
+| header extra inválido no `WebhookSender` | O `h11` recusa no envio com `LocalProtocolError`, que é `TransportError`: a entrega é repetida `max_attempts` vezes e termina com esse erro. | Falha antes de qualquer tentativa: `attempts == 0`, `error` `InvalidHeader: ...`. |
+| egress do `WebhookSender` | Nenhum: posta em qualquer endereço, e o cliente injetado pode seguir redirect. | Guard ligado por padrão (`allow_private_networks: false`), como resolvedor de DNS do cliente próprio; redirect nunca seguido. IP literal privado: `attempts == 0`. |
+| texto do erro de transporte do `WebhookSender` | `f"{type(exc).__name__}: {exc}"` do `httpx`. | `ConnectError: ...` / `ReadTimeout: ...` / `TransportError: ...` com o texto do `reqwest`. O contrato compara a classe. |
+| `make_flag_dependency` e JSON malformado | O FastAPI lê e decodifica o corpo antes de resolver a dependência: `POST` com `{not json` numa rota com a flag desligada responde `422`, e a rota que devia parecer ausente se revela. Com JSON válido (mesmo fora do schema), `404`. | A guarda é `Layer` (D32) e roda antes do handler: `404 FEATURE_DISABLED` sempre. `tests/flags_contract.rs` fixa a troca. |
+| ordem de `FeatureFlags.all()` | A do `dict`: inserção na memória, a do `os.environ`, a do `HGETALL`. | `BTreeMap`, ordem alfabética. Mesmo conteúdo; o contrato compara como mapa. |
+| `EnvFeatureFlagBackend` com nome de variável que não é UTF-8 | Entra no `all()` com *surrogate escape*. | Fica de fora do `all()` (o Rust não representa o nome como `String`). Valor que não é UTF-8 é `false` nos dois. |
+| `GET /me` com `sub` que não é UUID | O loader do `make_auth_router` roda `UUID(sub)` sem `try`: token bem assinado com `sub` `"not-a-uuid"` responde **500** (`ValueError: badly formed hexadecimal UUID string`). | `401`, como o token sem usuário. `tests/auth_flows_contract.rs::a_subject_that_is_not_a_uuid_is_declined`. |
+| e-mail não ASCII no cadastro (`EmailStr`) | O `email-validator` normaliza com NFC e checa o domínio por IDNA: `jose` + acento combinante vira `josé`. | Só o caminho ASCII do `email-validator`: endereço não ASCII fica como veio, sem NFC nem IDNA. Normalizar pediria `unicode-normalization` + `idna`. `schemas::input::email::a_non_ascii_address_is_not_normalized`. |
+| `null` em `signup(fields)` / `admin_create_user` | `setattr(user, key, None)`: grava `NULL` explícito, mesmo com default no servidor. | A coluna fica fora do `INSERT` e vale o default do banco; sem default, as duas dão `NULL`. `tests/auth_flows_contract.rs::a_null_signup_field_is_accepted`. |
+| override de `issue_token_pair` / `require_*` no `UserAuthService` | Subclasse sobrescreve `issue_token_pair` para o MFA; `require_authenticated`/`require_active`/`require_admin` repassam para `auth`. | Sem herança: o MFA entra por `AuthRouterOptions::mfa_challenge`, o `amr` sempre segue. Os `require_*` não são repetidos no service (seriam wrapper pass-through); fica `require_active_user`, com o erro de conta inativa (D31). |
+| TTL do índice do usuário no `RedisSessionStore` | Todo `set`/`touch` dá `EXPIRE` com o TTL da sessão escrita, mesmo menor que o atual. Sem `SESSION_SLIDING`, renovar uma sessão antiga perto do fim deixa `tempest:user:<id>` com segundos (fixture: `1` com outra sessão a `2600` s); quando o índice some, `revoke_all` e `list_sessions` não veem mais a sessão viva: o logout global deixa sessão aberta. | `EXPIRE NX` + `EXPIRE GT` (Redis 7): o TTL do índice só cresce. Chave, valor e TTL das sessões iguais. `tests/sessions_contract.rs` compara o resto do dump e fixa a troca (`python_shrinks_the_user_index_below_a_live_session`). |
+| `EmailStr` do `SessionLoginSchema` | `email-validator` inteiro; o valor aceito sai com o domínio em minúsculas. | Só as quatro primeiras regras (sem `@`, nada antes, nada depois, domínio sem ponto), com o mesmo item de erro; o resto passa e o login responde `401`. O valor sai só sem espaços. Contrato `login_emails_match_the_ported_rules`. |
+| store de sessão sem `touch` | `resolve` cai no `set`, com `DeprecationWarning`, e pode recriar sessão revogada. | `touch` é método obrigatório do trait `SessionStore`: não compila. |
 | `expires` gigante no link do storage local | `verify_link` faz `int(expires)` sem guarda: acima de 4300 dígitos o `ValueError` do limite de conversão do CPython vira **500**. | Link inválido como qualquer outro: `403 SIGNED_URL_INVALID` (`tests/storage_deviations.rs`). |
 | `offset`, `min_bytes` negativos no storage | `ValueError` (`offset must be zero or positive`, `min_bytes must not be negative`). | `u64`: a chamada não compila. Os casos continuam na fixture e o teste afirma que existem. |
 | tipo de mídia do download | `mimetypes.guess_type`, que também lê o `/etc/mime.types` da máquina: `.deb` vira `application/vnd.debian.binary-package` no Linux e `None` sem o arquivo. | Só a tabela compilada (a do `mimetypes` sem arquivo do sistema, mais a do `media_types.py`): a resposta é a mesma em todo host. |
@@ -860,6 +886,184 @@ em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
   o consumidor usar o `ConnectionManager` de `client()` na versão certa.
 - `DEFAULT_CONNECTION_RETRIES = 2` (D11).
 
+## D30 — Cliente HTTP sobre `reqwest`; sleep e relógio injetados; guard de egress como resolvedor de DNS (2026-12-05)
+
+**Decisão:**
+
+- Feature `http`, com o nome do extra `[http]` do Python, sobre o `reqwest`
+  0.13 (`rustls`, `stream`, sem default features). Pela regra depender ×
+  implementar (D9) o `reqwest` entra: pool de conexão, HTTP/1.1 com corpo em
+  chunks, TLS e resolução de nome são engenharia real, e o `hyper` direto
+  pediria reescrever o pool e o `connect`. O que o `httpx` faz com a
+  requisição (merge do `base_url`, `params=` que troca a query, JSON compacto,
+  form, multipart com o `mimetypes` do CPython, o `LineDecoder`) é escrito à
+  mão em `http_client/encode.rs`, porque é ali que o byte precisa bater.
+- `retry` é módulo sempre compilado, como o `utils/retry.py`. O sleep do
+  backoff é um tipo (`retry::Sleep`) injetável no `HttpClientOptions`, no
+  `AsyncRetryOptions` e no `WebhookSenderOptions`, e o relógio do breaker é
+  o `Clock` do `core`: o contrato roda os dois lados com sleep que só anota e
+  relógio falso, sem esperar backoff.
+- Contrato com servidor HTTP/1.1 falso em processo nos dois lados
+  (`scripts/python_http_fixtures.py` `FakeHttp` ↔ `tests/http/fake_http.rs`):
+  sequência de tentativas, sleeps, abertura/meia-abertura/fechamento do
+  breaker, cada requisição recebida (método, alvo, headers do SDK, corpo),
+  `Retry-After` ignorado, timeouts reais curtos. Sem rede externa.
+- `is_public_address` usa as tabelas do `ipaddress` do Python 3.13
+  **com as lacunas** (NAT64 `64:ff9b::/96`, IPv4-compatível, `fec0::/10`
+  passam como públicos), para a tabela de egress ser igual nos dois. A
+  correção é do Python e sai nos dois juntos.
+- `EgressGuard` é superfície nova: no Python a checagem
+  (`_pin_destination`) é privada e repetida em cada consumidor. Aqui ela é
+  pública e, como `reqwest::dns::Resolve`, vira o resolvedor do cliente:
+  a conexão usa o mesmo endereço validado (sem janela de DNS rebinding) e o
+  TLS continua validando o nome. IP literal, que o `reqwest` não resolve, é
+  checado antes. Com guard o cliente ignora proxy de ambiente.
+- `webhooks` na raiz do crate (`tempest_rust_sdk::webhooks`), compilado com
+  `api` ou `http`: o verificador serve aos dois lados; o extractor
+  (`VerifiedWebhook`, configuração em `Extension`, D15) pede `api`, o sender
+  pede `http`. O sender é dono do seu `reqwest::Client`, porque é nele que o
+  guard mora; o egress é ligado por padrão.
+- Fora desta fatia: `RSAWebhookSignatureVerifier` (o `rsa` tem a
+  RUSTSEC-2023-0071 sem correção, a mesma razão do JWT só HMAC), a caixa de
+  entrada (`db/webhook_inbox.py`, fase de banco) e o `transport=` do
+  `HTTPClient`.
+
+**Consequências:** dependência nova `reqwest` (opcional, já em
+`PLANNED_CRATES`); a `http` liga também `hmac` e `sha1`. O `mimetypes`
+saiu de `email/` para a raiz do crate, compartilhado pelo e-mail e pelo
+multipart. Os desvios estão na tabela da D11.
+
+## D32 — Feature flags: backend como trait de objeto, guarda como `Layer`, sem rollout (2026-12-05)
+
+**Decisão:** o `tempest_fastapi_sdk.flags` vira `tempest_rust_sdk::flags`,
+**sem feature própria**: o núcleo (`coerce_flag`, `FeatureFlagBackend`,
+`MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`,
+`CompositeFeatureFlagBackend`, `FeatureFlags`) é base, o
+`RedisFeatureFlagBackend` pede `cache` e a guarda `make_flag_dependency` pede
+`api`. `FeatureFlagBackend` é *dyn-compatible* (os métodos devolvem
+`FlagFuture`, um `BoxFuture`), como os stores da D18/D19, e
+`make_flag_dependency` devolve `FlagDependency`, um `tower::Layer` pendurado
+com `.route_layer(...)`. Os erros são `FeatureFlagError::ReadOnly(mensagem)`
+(o `NotImplementedError`, único que o `CompositeFeatureFlagBackend` pula) e
+`FeatureFlagError::Backend(BoxError)`; no `?` de um handler, `500` logado.
+
+**Por quê:**
+
+- No Python `flags` não é extra (`pyproject.toml` não tem `[flags]`), e a
+  regra 5 do `CLAUDE.md` dá a feature pelo nome do extra. O `parity-map.md`
+  já planejava `(base) / cache`.
+- A dependência do FastAPI não devolve valor ao handler: só barra. O lugar
+  dela é o `dependencies=[Depends(...)]` da rota ou do router, e o par no
+  axum é o `route_layer`, que vale para uma rota ou para um router inteiro
+  sem mudar a assinatura do handler. Um extractor (D15) obrigaria um
+  parâmetro inútil em cada handler e não serviria para o router.
+- O serviço segura `Arc<dyn FeatureFlagBackend>`: o composite empilha
+  backends de tipos diferentes, e o tipo do backend não vaza para cada
+  `Router`, como na D18.
+- **Sem rollout percentual nem regra por usuário/atributo**: o Python não
+  tem (`backends.py`, `service.py` e `dependencies.py`, 544 linhas, só
+  booleano por nome). Inventar o hash de rollout no Rust quebraria a regra 1
+  (a fonte da verdade é o Python) e não haveria fixture para provar.
+
+**Consequências:**
+
+- `all()` devolve `BTreeMap` (D11).
+- A guarda roda antes do corpo ser lido: JSON malformado dá `404` em vez de
+  `422` (D11).
+- `FlagDependency::check()` é público, para guarda fora do router.
+- O hash do Redis (`feature_flags`, `"1"`/`"0"`, sem TTL) é o do Python; o
+  contrato compara o *dump* depois de cada operação (`tests/redis_support`
+  passou a ler `hash`).
+
+## D31 — Fluxo de conta: `UserAuthService<U>` genérico, sessão explícita, relógio injetado (2026-12-05)
+
+**Decisão:** o `UserAuthService` do Python (cadastro, ativação, login,
+tokens de uso único, refresh com família, e-mail) e o `make_auth_router`
+saem em `auth::service` e `auth::router`, sobre as features
+`auth + api + db + settings` (`email` opcional).
+
+- **Usuário genérico.** `UserAuthService<U: AuthUserModel>`; a tabela é do
+  consumidor, declarada com `#[model(..., user)]`, que injeta as colunas do
+  `BaseUserModel`. As tabelas de link (`user_tokens`) e de refresh
+  (`user_refresh_tokens`) são fixas, com os nomes padrão do Python.
+- **Sessão explícita.** Cada operação recebe `&mut AuthSession` (transação
+  aberta no primeiro uso); o router abre uma por requisição e faz o commit no
+  fim. A revogação por reuso de refresh faz rollback, revoga a família e
+  commita **antes** do `401`, como o Python.
+- **Determinismo injetado.** `clock`, `uuid_factory` e `token_factory` em
+  `UserAuthServiceOptions`; o padrão é `Utc::now`, UUIDv4 e
+  `generate_opaque_token`. O teste de contrato fixa os três; o Python é
+  gravado com `utcnow`, `uuid4` e `generate_opaque_token` trocados pelo mesmo
+  contador.
+- **E-mail.** O trait `AuthMailer` (enviar + renderizar) é a costura;
+  `EmailUtils` o implementa. Os templates do Python são copiados para
+  `src/email/templates/` pelo gerador da fixture e renderizados no
+  `minijinja`, byte a byte iguais ao Jinja2. O envio em segundo plano é
+  `BackgroundEmails` (task-local): o router dispara os envios só se o
+  handler respondeu com sucesso, como `BackgroundTasks`.
+- **Pontos de extensão em vez de override.** `mfa_challenge`,
+  `add_session_revoker`, `add_passkey_revoker`, `refuses_email_link`,
+  `signup_schema::<S>()` e `on_signup` cobrem o que no Python é subclasse.
+- **Gasto do refresh** é `UPDATE ... WHERE token_hash = ? AND used_at IS NULL`
+  com `rows_affected == 1`, seguido de `SELECT` na mesma transação: o SeaORM
+  não tem `UPDATE ... RETURNING` no SQLite.
+
+**Por quê:** o Python resolve variação por herança e por `getattr` no
+modelo; em Rust isso vira parâmetro de tipo e closures registradas. Sessão
+explícita deixa a fronteira da transação visível no tipo, que é o que o
+`AsyncSession` faz implicitamente. O relógio e as fábricas injetados são o
+que torna o contrato byte a byte possível sem `mock` global.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_flows_fixtures.py` grava 7 cenários (76
+  requisições, 6 e-mails, 28 linhas de banco) em
+  `tests/fixtures/auth_flows.json`; `tests/auth_flows_contract.rs` reproduz e
+  compara status, headers, cookies, corpos, e-mails e linhas.
+- Fora desta fatia: reset/troca de senha, troca/verificação/recuperação de
+  e-mail, MFA, OAuth, WebAuthn, páginas, firebase, SSE. As peças públicas
+  (`issue_token`, `consume_token`, `peek_token`, `send_email`,
+  `render_email`) são as que essas fatias usam.
+- Desvios na tabela D11 (`sub` não UUID, e-mail não ASCII, `null` em
+  `fields`, override de `issue_token_pair`).
+
+## D33 — Sessões: usuário por trait, extractor com extensão opcional (2026-12-05)
+
+**Decisão:** a feature `sessions` (liga `api`, `auth`, `cache`, `settings`)
+porta o `tempest_fastapi_sdk.sessions` inteiro. `SessionStore` é trait de
+objeto (`BoxFuture`, erro `BoxError`); `MemorySessionStore` e
+`RedisSessionStore` recebem o relógio (`UtcClock`) e o `SessionAuth` recebe
+relógio e gerador de id (`SessionIdGenerator`), para o contrato fixar os dois.
+O `user_model=` vira o trait `SessionUserLoader` (`find_by_email`,
+`record_login`), e o "exatamente um de `user_model=`/`authenticator=`" vira
+construtores separados (`with_users`, `with_authenticator`,
+`from_credentials`). `make_session_dependency` vira o extractor
+`CurrentSession` / `Option<CurrentSession>`, que lê o `RequestSession` do
+`SessionMiddleware` e, opcionalmente, um `SessionDependency` (`session_auth`,
+`on_missing`) na rota; sem a extensão, é o `make_session_dependency()` do
+Python. `make_session_user_dependency` vira `SessionUser<U>` com
+`SessionUserAuth<U>` (loader `Fn(Uuid)`, `U: AuthUser`). `MissingSessionHandler`
+devolve a `Response`, não uma exceção.
+
+**Por quê:**
+
+- O crate não tem `BaseUserModel` (D20) e a fundação do fluxo de auth está em
+  porte: um trait de duas funções é o ponto de extensão que um repository
+  SeaORM implementa depois sem mudar o `SessionAuth`.
+- O redirect do Python é `HTTPException` 3xx, que o handler do SDK devolve
+  intocado (`{"detail": "See Other"}`); no axum a rejeição já é a resposta.
+- `SessionAuthFactory` (o `session_auth` como função da requisição) existe
+  para declarar a dependência antes de o serviço existir; no axum a extensão
+  entra quando o app é montado, então não foi portado. `on_missing` com
+  `required=False` (`ValueError` no Python) não tem como acontecer: o
+  `Option` não o chama.
+- O bcrypt do login roda em `spawn_blocking`; o resultado é o mesmo.
+
+**Consequências:** o router exige o `SessionMiddleware` no app, como o
+Python. `tags`/`docs_locale` do router esperam o OpenAPI das rotas. O
+contrato (`tests/sessions_contract.rs`) roda 50 passos (46 requisições e 4
+chamadas de serviço) por cenário (Redis com e sem `SESSION_SLIDING`, memória) e compara
+status, `Set-Cookie`, cabeçalhos, corpo e o dump do Redis (bancos 9 e 10).
 ## D34 — Storage local: feature `storage`, AES-GCM do RustCrypto, formato do Python byte a byte (2026-12-05)
 
 **Decisão:** o porte do `tempest_fastapi_sdk.storage` começa pelo armazenamento
@@ -892,8 +1096,12 @@ da feature `storage`; `storage-encryption` é um alias dela.
   depende.
 - **Formulário: `multer`, pela feature `multipart` do axum.** Parser de
   `multipart/form-data` é protocolo; o axum já o embrulha.
-- **`mimetypes` saiu de `email/` para a raiz** (`crate::mimetypes`), porque
-  o download também adivinha tipo pela extensão. Continua `pub(crate)`.
+- **Um `mimetypes` só.** O `crate::mimetypes::guess_type` (o
+  `mimetypes.guess_type` inteiro, com `suffix_map` e `encodings_map`) serve o
+  cliente HTTP, o e-mail e o download. O e-mail cai em
+  `application/octet-stream` quando há compressão, como o Python; o download
+  fica com o tipo e descarta a compressão (`a.tar.gz` é `application/x-tar`),
+  como o `guess_media_type` do Python. Continua `pub(crate)`.
 - **Resposta vazia proposital.** O handler de exceções embrulha em envelope
   JSON todo status de erro sem corpo (o `HTTPException` do Starlette). O `416`
   do download não é exceção, é a resposta (com `Content-Range`): ele leva a

@@ -1,0 +1,1660 @@
+{
+  "password": "Str0ng-pass!",
+  "fixed_now": "2026-01-01T00:00:00+00:00",
+  "jwt": {
+    "JWT_SECRET": "contract-secret-with-at-least-32-bytes",
+    "JWT_ACCESS_TTL_SECONDS": "315360000",
+    "JWT_REFRESH_TTL_SECONDS": "630720000"
+  },
+  "scenarios": [
+    {
+      "name": "mailed_links_db_refresh",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": false,
+        "AUTH_ACTIVATION_URL_TEMPLATE": "https://app.example.com/activate?token={token}"
+      },
+      "mailer": "fake",
+      "refresh_tokens": true,
+      "environment": "production",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "Ana@Example.com",
+              "password": "Str0ng-pass!",
+              "name": "Ana"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":true,\"activation_url\":null,\"access_token\":null,\"refresh_token\":null}",
+          "emails": [
+            {
+              "to": "ana@example.com",
+              "subject": "Ative sua conta",
+              "body": "Abra este link para ativar sua conta: https://app.example.com/activate?token=token-1&lang=pt-BR",
+              "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Ative sua conta</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirme seu e-mail para ativar a conta.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Bem-vindo(a), Ana!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">Falta só um passo: confirme seu e-mail para ativar a conta.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#2563eb\" style=\"border-radius: 8px; background-color: #2563eb;\">\n                    <a href=\"https://app.example.com/activate?token=token-1&amp;lang=pt-BR\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #ffffff; text-decoration: none; border-radius: 8px;\">Ativar conta</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">Se o botão não funcionar, copie e cole este link no navegador:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"https://app.example.com/activate?token=token-1&amp;lang=pt-BR\" target=\"_blank\" style=\"color: #2563eb; text-decoration: underline;\">https://app.example.com/activate?token=token-1&amp;lang=pt-BR</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">Este link expira em <strong>08/01/2026 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              Se você não solicitou este e-mail, ignore-o — nenhuma conta foi criada sem a sua ação.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 409,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"email already in use\",\"code\":\"CONFLICT\",\"details\":{\"email\":\"ana@example.com\"}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "other@example.com",
+              "password": "short"
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"password must be at least 8 characters\",\"code\":\"VALIDATION_ERROR\",\"details\":{\"min_length\":8}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "not-an-email",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: An email address must have an @-sign.\",\"input\":\"not-an-email\",\"ctx\":{\"reason\":\"An email address must have an @-sign.\"}}]}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "x@localhost",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: The part after the @-sign is not valid. It should have a period.\",\"input\":\"x@localhost\",\"ctx\":{\"reason\":\"The part after the @-sign is not valid. It should have a period.\"}}]}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 422,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{\"password\":\"Str0ng-pass!\"}}]}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/nope"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token not recognized\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-1"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.3FWKWHNr-qv-E8kFK8oP4dm7bgxbVnqinx3ubmbgIAY\",\"refresh_token\":\"token-2\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-1"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token already used\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "ana@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "ghost@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ana@example.com",
+              "password": "wrong-password"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ANA@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-3\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"email\":\"ana@example.com\",\"is_admin\":false,\"last_login_at\":\"2026-01-01T00:00:00Z\",\"email_verified_at\":\"2026-01-01T00:00:00Z\"}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me",
+            "bearer": "garbage"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "token-3"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-4\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "token-3"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token reuse detected\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "token-4"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token revoked\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "unknown"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token not recognized\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-5\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/logout",
+            "json": {
+              "refresh_token": "token-5"
+            }
+          },
+          "status": 204,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "token-5"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token revoked\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ana@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/logout",
+            "json": {
+              "refresh_token": "token-6",
+              "all_sessions": true
+            }
+          },
+          "status": 204,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "token-7"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token revoked\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/logout",
+            "json": {
+              "refresh_token": "unknown"
+            }
+          },
+          "status": 204,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "bob@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-00000000000e\",\"activation_required\":true,\"activation_url\":null,\"access_token\":null,\"refresh_token\":null}",
+          "emails": [
+            {
+              "to": "bob@example.com",
+              "subject": "Ative sua conta",
+              "body": "Abra este link para ativar sua conta: https://app.example.com/activate?token=token-8&lang=pt-BR",
+              "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Ative sua conta</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirme seu e-mail para ativar a conta.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Bem-vindo(a)!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">Falta só um passo: confirme seu e-mail para ativar a conta.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#2563eb\" style=\"border-radius: 8px; background-color: #2563eb;\">\n                    <a href=\"https://app.example.com/activate?token=token-8&amp;lang=pt-BR\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #ffffff; text-decoration: none; border-radius: 8px;\">Ativar conta</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">Se o botão não funcionar, copie e cole este link no navegador:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"https://app.example.com/activate?token=token-8&amp;lang=pt-BR\" target=\"_blank\" style=\"color: #2563eb; text-decoration: underline;\">https://app.example.com/activate?token=token-8&amp;lang=pt-BR</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">Este link expira em <strong>08/01/2026 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              Se você não solicitou este e-mail, ignore-o — nenhuma conta foi criada sem a sua ação.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "bob@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":null}",
+          "emails": [
+            {
+              "to": "bob@example.com",
+              "subject": "Ative sua conta",
+              "body": "Abra este link para ativar sua conta: https://app.example.com/activate?token=token-9&lang=pt-BR",
+              "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Ative sua conta</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirme seu e-mail para ativar a conta.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Bem-vindo(a)!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">Falta só um passo: confirme seu e-mail para ativar a conta.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#2563eb\" style=\"border-radius: 8px; background-color: #2563eb;\">\n                    <a href=\"https://app.example.com/activate?token=token-9&amp;lang=pt-BR\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #ffffff; text-decoration: none; border-radius: 8px;\">Ativar conta</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">Se o botão não funcionar, copie e cole este link no navegador:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"https://app.example.com/activate?token=token-9&amp;lang=pt-BR\" target=\"_blank\" style=\"color: #2563eb; text-decoration: underline;\">https://app.example.com/activate?token=token-9&amp;lang=pt-BR</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">Este link expira em <strong>08/01/2026 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              Se você não solicitou este e-mail, ignore-o — nenhuma conta foi criada sem a sua ação.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-8"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token already used\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-9"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-00000000000e\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMGUiLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.FeKc6KShoKMNPL7QjuQ4ZwxzvZRQKzgAcZDRFnGaWR4\",\"refresh_token\":\"token-10\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [
+            "carol@example.com"
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "carol@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000013\",\"activation_required\":true,\"activation_url\":null,\"access_token\":null,\"refresh_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "carol@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "dave@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000014\",\"activation_required\":true,\"activation_url\":null,\"access_token\":null,\"refresh_token\":null}",
+          "emails": [
+            {
+              "to": "dave@example.com",
+              "subject": "Ative sua conta",
+              "body": "Abra este link para ativar sua conta: https://app.example.com/activate?token=token-11&lang=pt-BR",
+              "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Ative sua conta</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirme seu e-mail para ativar a conta.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Bem-vindo(a)!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">Falta só um passo: confirme seu e-mail para ativar a conta.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#2563eb\" style=\"border-radius: 8px; background-color: #2563eb;\">\n                    <a href=\"https://app.example.com/activate?token=token-11&amp;lang=pt-BR\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #ffffff; text-decoration: none; border-radius: 8px;\">Ativar conta</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">Se o botão não funcionar, copie e cole este link no navegador:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"https://app.example.com/activate?token=token-11&amp;lang=pt-BR\" target=\"_blank\" style=\"color: #2563eb; text-decoration: underline;\">https://app.example.com/activate?token=token-11&amp;lang=pt-BR</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">Este link expira em <strong>08/01/2026 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              Se você não solicitou este e-mail, ignore-o — nenhuma conta foi criada sem a sua ação.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [
+            "dave@example.com"
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-11"
+          },
+          "status": 403,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"This account does not accept email links\",\"code\":\"EMAIL_LINK_FORBIDDEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-11"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token already used\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "ghost@example.com",
+              "password": "nope"
+            }
+          },
+          "status": 429,
+          "set_cookie": [],
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many login attempts, try again later\",\"code\":\"LOGIN_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:00:00",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000e",
+            "email": "bob@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": "2026-01-01T00:00:00",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000013",
+            "email": "carol@example.com",
+            "name": null,
+            "is_active": false,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000014",
+            "email": "dave@example.com",
+            "name": null,
+            "is_active": false,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": "ana@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000f",
+            "user_id": "00000000-0000-0000-0000-00000000000e",
+            "token_hash": "fe1e004b2f1cd6bade61f13fc301ff4f8c5aea1b7b19fe9075a0be3b5706655c",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": "bob@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000010",
+            "user_id": "00000000-0000-0000-0000-00000000000e",
+            "token_hash": "b97607173d82f4f5fc71f828aa26f14cfff17ac6f3f6d4a248fa85be851896d1",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": "bob@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000015",
+            "user_id": "00000000-0000-0000-0000-000000000014",
+            "token_hash": "aad2a8e98364da58c70b617575dd4457cd7fcb54164cca8f2faabfeec0300cbb",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": "dave@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "family_id": "00000000-0000-0000-0000-000000000003",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "email",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000006",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "family_id": "00000000-0000-0000-0000-000000000005",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000007",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "family_id": "00000000-0000-0000-0000-000000000005",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000009",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
+            "family_id": "00000000-0000-0000-0000-000000000008",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000b",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "47076dea039ec9db94fc55694f6864a1cfe47d4f93e41c010e4521e3378888e5",
+            "family_id": "00000000-0000-0000-0000-00000000000a",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000d",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "e7c9583f202a49ecd684b04f6435a3cfa6788f8f541e9c09965a857802757b17",
+            "family_id": "00000000-0000-0000-0000-00000000000c",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000012",
+            "user_id": "00000000-0000-0000-0000-00000000000e",
+            "token_hash": "c85392400a91d8fa684a3ce008b63f5b6d4d2e758bdfcd2ef1900129a3d0889f",
+            "family_id": "00000000-0000-0000-0000-000000000011",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "email",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "surfaced_links_stateless",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": false,
+        "AUTH_REVEAL_INACTIVE_ACCOUNT": true
+      },
+      "mailer": "none",
+      "refresh_tokens": false,
+      "environment": "test",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "eve@example.com",
+              "password": "Str0ng-pass!",
+              "name": "Eve"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":true,\"activation_url\":\"http://localhost:3000/activate?token=token-1\",\"access_token\":null,\"refresh_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "eve@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 403,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"account is not active\",\"code\":\"ACCOUNT_INACTIVE\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "eve@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":\"http://localhost:3000/activate?token=token-2\"}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-1"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token already used\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-2"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImV2ZUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.1-hm2o6b0rTQgrtNMKFvAbF_1c3qm3331LnKsodRuUA\",\"refresh_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbImVtYWlsIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMzk3OTQ1NjAwfQ.StKNcc-RlSS8vh0TWDShx2oSJrHIpXjDIx87xvWd72E\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbImVtYWlsIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMzk3OTQ1NjAwfQ.StKNcc-RlSS8vh0TWDShx2oSJrHIpXjDIx87xvWd72E"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImV2ZUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.1-hm2o6b0rTQgrtNMKFvAbF_1c3qm3331LnKsodRuUA\",\"refresh_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbImVtYWlsIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMzk3OTQ1NjAwfQ.StKNcc-RlSS8vh0TWDShx2oSJrHIpXjDIx87xvWd72E\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImV2ZUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.1-hm2o6b0rTQgrtNMKFvAbF_1c3qm3331LnKsodRuUA"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"not a refresh token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "json": {
+              "refresh_token": "not.a.jwt"
+            }
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me",
+            "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImV2ZUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJlbWFpbCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.1-hm2o6b0rTQgrtNMKFvAbF_1c3qm3331LnKsodRuUA"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"email\":\"eve@example.com\",\"is_admin\":false,\"last_login_at\":null,\"email_verified_at\":null}",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "eve@example.com",
+            "name": "Eve",
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": []
+      }
+    },
+    {
+      "name": "production_without_mailer",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": false
+      },
+      "mailer": "none",
+      "refresh_tokens": false,
+      "environment": "production",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "frank@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 503,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"The email integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "frank@example.com"
+            }
+          },
+          "status": 503,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"The email integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [],
+        "user_tokens": [],
+        "user_refresh_tokens": []
+      }
+    },
+    {
+      "name": "disabled_mailer",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": false
+      },
+      "mailer": "disabled",
+      "refresh_tokens": false,
+      "environment": "test",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "gina@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 503,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"The email integration is disabled in this environment\",\"code\":\"INTEGRATION_DISABLED\",\"details\":{\"integration\":\"email\"}}",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [],
+        "user_tokens": [],
+        "user_refresh_tokens": []
+      }
+    },
+    {
+      "name": "cookie_delivery_db_refresh",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_TOKEN_DELIVERY": "cookie",
+        "AUTH_COOKIE_SECURE": false
+      },
+      "mailer": "fake",
+      "refresh_tokens": true,
+      "environment": "production",
+      "signup_throttle": 2,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "hank@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImhhbmtAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.OVchWKSZSaJrT3EwD6Cq5bKA_s1y-LX4Mu7zhKyTWqc\",\"refresh_token\":\"token-1\"}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "hank@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [
+            "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImhhbmtAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.OVchWKSZSaJrT3EwD6Cq5bKA_s1y-LX4Mu7zhKyTWqc; HttpOnly; Max-Age=315360000; Path=/; SameSite=lax",
+            "refresh_token=token-2; HttpOnly; Max-Age=630720000; Path=/auth; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "ivy@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000006\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDYiLCJlbWFpbCI6Iml2eUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.bJODTiTd6Bw4Fkp6I-5rOg8wU9FjBQqf37dF6jxdR0w\",\"refresh_token\":\"token-3\"}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "jack@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 429,
+          "set_cookie": [],
+          "retry_after": "60",
+          "body": "{\"detail\":\"too many signup attempts, try again later\",\"code\":\"SIGNUP_THROTTLED\",\"details\":{\"retry_after_seconds\":60}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me",
+            "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImhhbmtAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.OVchWKSZSaJrT3EwD6Cq5bKA_s1y-LX4Mu7zhKyTWqc"
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"is_active\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"email\":\"hank@example.com\",\"is_admin\":false,\"last_login_at\":\"2026-01-01T00:00:00Z\",\"email_verified_at\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "GET",
+            "path": "/auth/me",
+            "cookie": "access_token=garbage"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Missing refresh token cookie\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "cookie": "refresh_token=token-2"
+          },
+          "status": 200,
+          "set_cookie": [
+            "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImhhbmtAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsicHdkIl0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.OVchWKSZSaJrT3EwD6Cq5bKA_s1y-LX4Mu7zhKyTWqc; HttpOnly; Max-Age=315360000; Path=/; SameSite=lax",
+            "refresh_token=token-4; HttpOnly; Max-Age=630720000; Path=/auth; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/logout",
+            "cookie": "refresh_token=token-4"
+          },
+          "status": 204,
+          "set_cookie": [
+            "access_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax",
+            "refresh_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/refresh",
+            "cookie": "refresh_token=token-4"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"refresh token revoked\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/logout"
+          },
+          "status": 204,
+          "set_cookie": [
+            "access_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax",
+            "refresh_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "hank@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:00:00",
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000006",
+            "email": "ivy@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_tokens": [],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000002",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000005",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "family_id": "00000000-0000-0000-0000-000000000004",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "user_id": "00000000-0000-0000-0000-000000000006",
+            "token_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "family_id": "00000000-0000-0000-0000-000000000007",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000009",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "family_id": "00000000-0000-0000-0000-000000000004",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": "2026-01-01T00:00:00",
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "background_mail_en_us",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": false,
+        "AUTH_SEND_EMAILS_IN_BACKGROUND": true,
+        "AUTH_DEFAULT_LOCALE": "en-US",
+        "AUTH_EMAIL_BRAND_COLOR": "#fde047",
+        "AUTH_EMAIL_BRAND_NAME": "Acme <Labs>",
+        "AUTH_EMAIL_FOOTER_TEXT": "Sent by Acme & Co."
+      },
+      "mailer": "fake",
+      "refresh_tokens": false,
+      "environment": "production",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "lena@example.com",
+              "password": "Str0ng-pass!",
+              "name": "Lena O'Brien"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":true,\"activation_url\":null,\"access_token\":null,\"refresh_token\":null}",
+          "emails": [
+            {
+              "to": "lena@example.com",
+              "subject": "Activate your account",
+              "body": "Open this link to activate your account: http://localhost:3000/activate?token=token-1&lang=en-US",
+              "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Activate your account</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirm your email to activate the account.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td style=\"padding: 0 4px 20px;\">\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n                <tr>\n                  <td width=\"32\" height=\"32\" align=\"center\" valign=\"middle\" style=\"width: 32px; height: 32px; border-radius: 8px; background-color: #fde047; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 32px;\">A</td>\n                  <td class=\"t-heading\" style=\"padding-left: 10px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; color: #111827;\">Acme &lt;Labs&gt;</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Welcome, Lena O&#39;Brien!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">One more step: confirm your email to activate the account.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#fde047\" style=\"border-radius: 8px; background-color: #fde047;\">\n                    <a href=\"http://localhost:3000/activate?token=token-1&amp;lang=en-US\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #0f172a; text-decoration: none; border-radius: 8px;\">Activate account</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">If the button doesn&#39;t work, copy and paste this link into your browser:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"http://localhost:3000/activate?token=token-1&amp;lang=en-US\" target=\"_blank\" style=\"color: #1f2937; text-decoration: underline;\">http://localhost:3000/activate?token=token-1&amp;lang=en-US</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">This link expires at <strong>2026-01-08 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              If you didn't request this email, ignore it — no account was created without your action.<br>Sent by Acme &amp; Co.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activation/request",
+            "json": {
+              "email": "lena@example.com"
+            }
+          },
+          "status": 202,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"message\":\"If the email matches a pending account, a link was sent.\",\"activation_url\":null}",
+          "emails": [
+            {
+              "to": "lena@example.com",
+              "subject": "Activate your account",
+              "body": "Open this link to activate your account: http://localhost:3000/activate?token=token-2&lang=en-US",
+              "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"supported-color-schemes\" content=\"light dark\">\n  <title>Activate your account</title>\n  <style>\n    @media (prefers-color-scheme: dark) {\n      .t-page { background-color: #0b1120 !important; }\n      .t-card { background-color: #111827 !important; border-color: #1f2937 !important; }\n      .t-heading { color: #f9fafb !important; }\n      .t-text { color: #d1d5db !important; }\n      .t-muted { color: #9ca3af !important; }\n      .t-rule { border-color: #1f2937 !important; }\n    }\n    @media only screen and (max-width: 600px) {\n      .t-card-pad { padding: 28px 22px !important; }\n      .t-heading { font-size: 20px !important; }\n    }\n  </style>\n</head><body class=\"t-page\" style=\"margin: 0; padding: 0; background-color: #f4f5f7; -webkit-text-size-adjust: 100%;\">\n  <div style=\"display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;\">Confirm your email to activate the account.&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>\n  <table role=\"presentation\" class=\"t-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding: 32px 12px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width: 560px;\">\n          <tr>\n            <td style=\"padding: 0 4px 20px;\">\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n                <tr>\n                  <td width=\"32\" height=\"32\" align=\"center\" valign=\"middle\" style=\"width: 32px; height: 32px; border-radius: 8px; background-color: #fde047; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 32px;\">A</td>\n                  <td class=\"t-heading\" style=\"padding-left: 10px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; color: #111827;\">Acme &lt;Labs&gt;</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-card t-card-pad\" style=\"background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 40px;\">\n              <h1 class=\"t-heading\" style=\"margin: 0 0 16px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.3; font-weight: 600; color: #111827;\">Welcome, Lena O&#39;Brien!</h1>\n              <div class=\"t-text\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #374151;\"><p style=\"margin: 0;\">One more step: confirm your email to activate the account.</p></div>\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 28px 0 24px;\">\n                <tr>\n                  <td align=\"center\" bgcolor=\"#fde047\" style=\"border-radius: 8px; background-color: #fde047;\">\n                    <a href=\"http://localhost:3000/activate?token=token-2&amp;lang=en-US\" target=\"_blank\" style=\"display: inline-block; padding: 13px 26px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; color: #0f172a; text-decoration: none; border-radius: 8px;\">Activate account</a>\n                  </td>\n                </tr>\n              </table>\n              <p class=\"t-muted\" style=\"margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #6b7280;\">If the button doesn&#39;t work, copy and paste this link into your browser:</p>\n              <p style=\"margin: 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; word-break: break-all;\"><a href=\"http://localhost:3000/activate?token=token-2&amp;lang=en-US\" target=\"_blank\" style=\"color: #1f2937; text-decoration: underline;\">http://localhost:3000/activate?token=token-2&amp;lang=en-US</a></p>\n              <hr class=\"t-rule\" style=\"margin: 28px 0 20px; border: 0; border-top: 1px solid #e5e7eb;\">\n              <div class=\"t-muted\" style=\"font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;\">This link expires at <strong>2026-01-08 00:00 (UTC)</strong>.</div>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"t-muted\" align=\"center\" style=\"padding: 20px 8px 0; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #9ca3af;\">\n              If you didn't request this email, ignore it — no account was created without your action.<br>Sent by Acme &amp; Co.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>"
+            }
+          ]
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/activate/token-1"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"token already used\",\"code\":\"INVALID_TOKEN\",\"details\":{}}",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "lena@example.com",
+            "name": "Lena O'Brien",
+            "is_active": false,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": "2026-01-01T00:00:00",
+            "payload": "lena@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "purpose": "activation",
+            "expires_at": "2026-01-08T00:00:00",
+            "used_at": null,
+            "payload": "lena@example.com",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": []
+      }
+    },
+    {
+      "name": "both_delivery_stateless",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_TOKEN_DELIVERY": "both",
+        "AUTH_COOKIE_SECURE": false
+      },
+      "mailer": "none",
+      "refresh_tokens": false,
+      "environment": "test",
+      "signup_throttle": null,
+      "steps": [
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "kim@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 201,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImtpbUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.ck0sizkrXZlgDqtW_RhKvpSn5k-0NsSIYmk2ZV3-Xos\",\"refresh_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM\"}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/login",
+            "json": {
+              "email": "kim@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImtpbUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.ck0sizkrXZlgDqtW_RhKvpSn5k-0NsSIYmk2ZV3-Xos\",\"refresh_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM\",\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/cookie/login",
+            "json": {
+              "email": "kim@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "status": 200,
+          "set_cookie": [
+            "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImtpbUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.ck0sizkrXZlgDqtW_RhKvpSn5k-0NsSIYmk2ZV3-Xos; HttpOnly; Max-Age=315360000; Path=/; SameSite=lax",
+            "refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM; HttpOnly; Max-Age=630720000; Path=/auth/cookie; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/cookie/refresh",
+            "cookie": "refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM"
+          },
+          "status": 200,
+          "set_cookie": [
+            "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImtpbUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.ck0sizkrXZlgDqtW_RhKvpSn5k-0NsSIYmk2ZV3-Xos; HttpOnly; Max-Age=315360000; Path=/; SameSite=lax",
+            "refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM; HttpOnly; Max-Age=630720000; Path=/auth/cookie; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":false,\"mfa_token\":null}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/cookie/refresh"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "retry_after": null,
+          "body": "{\"detail\":\"Missing refresh token cookie\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "emails": []
+        },
+        {
+          "block": [],
+          "request": {
+            "method": "POST",
+            "path": "/auth/cookie/logout",
+            "cookie": "refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.uIWfqqIXdHWgMsFSBYd5P3dX2teuXqssBcztrCTpscM"
+          },
+          "status": 204,
+          "set_cookie": [
+            "access_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax",
+            "refresh_token=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth/cookie; SameSite=lax"
+          ],
+          "retry_after": null,
+          "body": "",
+          "emails": []
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "kim@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "<bcrypt>",
+            "last_login_at": "2026-01-01T00:00:00",
+            "email_verified_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_tokens": [],
+        "user_refresh_tokens": []
+      }
+    }
+  ]
+}

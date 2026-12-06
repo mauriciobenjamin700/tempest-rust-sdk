@@ -1,0 +1,11 @@
+{% extends "_email_layout.html" %}
+{% set action_url = verify_url %}
+{% set action_label = "Verify email" %}
+{% set fallback_label = "If the button doesn't work, copy and paste this link into your browser:" %}
+{% block lang %}en{% endblock %}
+{% block title %}Verify your email{% endblock %}
+{% block preheader %}Confirm this address belongs to you.{% endblock %}
+{% block heading %}Verify your email{% endblock %}
+{% block content %}<p style="margin: 0;">Confirm that this address (<strong>{{ user.email }}</strong>) belongs to you.</p>{% endblock %}
+{% block note %}This link expires on <strong>{{ expires_at_str }}</strong>.{% endblock %}
+{% block footer %}If you don't recognize this request, ignore the email.{% endblock %}

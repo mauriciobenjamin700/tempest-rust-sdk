@@ -100,9 +100,16 @@ async fn huge_expiry_is_an_invalid_link() {
 #[test]
 fn media_type_guess_ignores_the_host_table() {
     assert_eq!(guess_media_type("a.deb"), None);
-    assert_eq!(guess_media_type("report.pdf"), Some("application/pdf"));
     assert_eq!(
-        guess_media_type("sheet.xlsx"),
+        guess_media_type("report.pdf").as_deref(),
+        Some("application/pdf")
+    );
+    assert_eq!(
+        guess_media_type("backup.tar.gz").as_deref(),
+        Some("application/x-tar")
+    );
+    assert_eq!(
+        guess_media_type("sheet.xlsx").as_deref(),
         Some("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     );
 }

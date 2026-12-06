@@ -83,7 +83,9 @@ Falta o resto da lista acima.
 ## 0.3.0 — Infra de request
 
 `cache` (adiantado em 05/12/2026: `AsyncRedisManager`, `cached`,
-`CacheInvalidator` e os stores Redis, D27/D28), `sessions`, `sse`, `websockets`, `flags`, `storage` (local,
+`CacheInvalidator` e os stores Redis, D27/D28), `sessions` (adiantado em
+05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
+`FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
 criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; faltam
 S3/MinIO e tus), email (`lettre` + `minijinja`), cliente HTTP
 com retry e circuit breaker, e webhooks (sender, verifier, inbox).

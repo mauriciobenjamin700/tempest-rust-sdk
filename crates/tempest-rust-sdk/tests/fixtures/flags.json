@@ -1,0 +1,1627 @@
+{
+  "coerce": [
+    {
+      "value": "1",
+      "expected": true
+    },
+    {
+      "value": "true",
+      "expected": true
+    },
+    {
+      "value": "TRUE",
+      "expected": true
+    },
+    {
+      "value": "True",
+      "expected": true
+    },
+    {
+      "value": "yes",
+      "expected": true
+    },
+    {
+      "value": "YES",
+      "expected": true
+    },
+    {
+      "value": "on",
+      "expected": true
+    },
+    {
+      "value": "On",
+      "expected": true
+    },
+    {
+      "value": "t",
+      "expected": true
+    },
+    {
+      "value": "T",
+      "expected": true
+    },
+    {
+      "value": "y",
+      "expected": true
+    },
+    {
+      "value": "Y",
+      "expected": true
+    },
+    {
+      "value": "  true  ",
+      "expected": true
+    },
+    {
+      "value": "\ttrue\n",
+      "expected": true
+    },
+    {
+      "value": "\u001ftrue\u001c",
+      "expected": true
+    },
+    {
+      "value": " on　",
+      "expected": true
+    },
+    {
+      "value": " yes",
+      "expected": true
+    },
+    {
+      "value": "0",
+      "expected": false
+    },
+    {
+      "value": "false",
+      "expected": false
+    },
+    {
+      "value": "no",
+      "expected": false
+    },
+    {
+      "value": "off",
+      "expected": false
+    },
+    {
+      "value": "",
+      "expected": false
+    },
+    {
+      "value": "   ",
+      "expected": false
+    },
+    {
+      "value": "1.0",
+      "expected": false
+    },
+    {
+      "value": "tru",
+      "expected": false
+    },
+    {
+      "value": "truee",
+      "expected": false
+    },
+    {
+      "value": "enabled",
+      "expected": false
+    },
+    {
+      "value": "ı",
+      "expected": false
+    },
+    {
+      "value": "İ",
+      "expected": false
+    },
+    {
+      "value": "ｔrue",
+      "expected": false
+    },
+    {
+      "value": "​true",
+      "expected": false
+    },
+    {
+      "value": "y es",
+      "expected": false
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "memory",
+      "backend": {
+        "kind": "memory",
+        "initial": {
+          "on": true,
+          "off": false
+        }
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "on",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "off",
+          "result": false
+        },
+        {
+          "op": "get",
+          "name": "missing",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "off",
+          "default": true,
+          "result": false
+        },
+        {
+          "op": "all",
+          "result": {
+            "on": true,
+            "off": false
+          }
+        },
+        {
+          "op": "is_enabled",
+          "name": "new",
+          "result": false
+        },
+        {
+          "op": "is_enabled",
+          "name": "new",
+          "default": true,
+          "result": true
+        },
+        {
+          "op": "is_enabled",
+          "name": "new",
+          "default": false,
+          "result": false
+        },
+        {
+          "op": "enable",
+          "name": "new",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "new",
+          "default": false,
+          "result": true
+        },
+        {
+          "op": "disable",
+          "name": "new",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "new",
+          "default": true,
+          "result": false
+        },
+        {
+          "op": "set",
+          "name": "new",
+          "enabled": true,
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "new",
+          "result": true
+        },
+        {
+          "op": "backend_set",
+          "name": "new",
+          "enabled": false,
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "new",
+          "result": false
+        },
+        {
+          "op": "all",
+          "result": {
+            "on": true,
+            "off": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "memory default on",
+      "backend": {
+        "kind": "memory",
+        "initial": {}
+      },
+      "default": true,
+      "ops": [
+        {
+          "op": "all",
+          "result": {}
+        },
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "result": true
+        },
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "default": false,
+          "result": false
+        },
+        {
+          "op": "disable",
+          "name": "x",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "result": false
+        },
+        {
+          "op": "all",
+          "result": {
+            "x": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "env",
+      "backend": {
+        "kind": "env",
+        "environ": {
+          "FEATURE_NEW_CHECKOUT": "true",
+          "FEATURE_DARK_MODE": " 0 ",
+          "FEATURE_BETA": "yes",
+          "FEATURE_STRASSE": "on",
+          "FEATURE_FIX": "1",
+          "FEATURE_ΣΑΣ": "t",
+          "FEATURE_İX": "y",
+          "FEATURE_": "1",
+          "feature_lower": "1",
+          "FEATURES_X": "1",
+          "APP_FEATURE_Y": "1",
+          "FLAG_ONE": "true",
+          "FLAG_TWO": "off"
+        }
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "NEW_CHECKOUT",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "dark_mode",
+          "result": false
+        },
+        {
+          "op": "get",
+          "name": "beta",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "straße",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "ﬁx",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "σας",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "ΣΑΣ",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "missing",
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "lower",
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "s_x",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "dark_mode",
+          "default": true,
+          "result": false
+        },
+        {
+          "op": "is_enabled",
+          "name": "missing",
+          "default": true,
+          "result": true
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": true,
+            "dark_mode": false,
+            "beta": true,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true
+          }
+        },
+        {
+          "op": "set",
+          "name": "beta",
+          "enabled": false,
+          "error": {
+            "type": "NotImplementedError",
+            "message": "EnvFeatureFlagBackend is read-only"
+          }
+        },
+        {
+          "op": "enable",
+          "name": "x",
+          "error": {
+            "type": "NotImplementedError",
+            "message": "EnvFeatureFlagBackend is read-only"
+          }
+        },
+        {
+          "op": "backend_set",
+          "name": "x",
+          "enabled": true,
+          "error": {
+            "type": "NotImplementedError",
+            "message": "EnvFeatureFlagBackend is read-only"
+          }
+        }
+      ]
+    },
+    {
+      "name": "env custom prefix",
+      "backend": {
+        "kind": "env",
+        "environ": {
+          "FEATURE_NEW_CHECKOUT": "true",
+          "FEATURE_DARK_MODE": " 0 ",
+          "FEATURE_BETA": "yes",
+          "FEATURE_STRASSE": "on",
+          "FEATURE_FIX": "1",
+          "FEATURE_ΣΑΣ": "t",
+          "FEATURE_İX": "y",
+          "FEATURE_": "1",
+          "feature_lower": "1",
+          "FEATURES_X": "1",
+          "APP_FEATURE_Y": "1",
+          "FLAG_ONE": "true",
+          "FLAG_TWO": "off"
+        },
+        "prefix": "FLAG_"
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "one",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "two",
+          "result": false
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": null
+        },
+        {
+          "op": "all",
+          "result": {
+            "one": true,
+            "two": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "env empty prefix",
+      "backend": {
+        "kind": "env",
+        "environ": {
+          "A": "1",
+          "B_C": "no"
+        },
+        "prefix": ""
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "a",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "b_c",
+          "result": false
+        },
+        {
+          "op": "all",
+          "result": {
+            "a": true,
+            "b_c": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite memory over env",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "memory",
+            "initial": {
+              "beta": false,
+              "only_memory": true
+            }
+          },
+          {
+            "kind": "env",
+            "environ": {
+              "FEATURE_NEW_CHECKOUT": "true",
+              "FEATURE_DARK_MODE": " 0 ",
+              "FEATURE_BETA": "yes",
+              "FEATURE_STRASSE": "on",
+              "FEATURE_FIX": "1",
+              "FEATURE_ΣΑΣ": "t",
+              "FEATURE_İX": "y",
+              "FEATURE_": "1",
+              "feature_lower": "1",
+              "FEATURES_X": "1",
+              "APP_FEATURE_Y": "1",
+              "FLAG_ONE": "true",
+              "FLAG_TWO": "off"
+            }
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "beta",
+          "result": false
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "only_memory",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "missing",
+          "result": null
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": true,
+            "dark_mode": false,
+            "beta": false,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true,
+            "only_memory": true
+          }
+        },
+        {
+          "op": "disable",
+          "name": "new_checkout",
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": false
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": false,
+            "dark_mode": false,
+            "beta": false,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true,
+            "only_memory": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite env over memory",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "env",
+            "environ": {
+              "FEATURE_NEW_CHECKOUT": "true",
+              "FEATURE_DARK_MODE": " 0 ",
+              "FEATURE_BETA": "yes",
+              "FEATURE_STRASSE": "on",
+              "FEATURE_FIX": "1",
+              "FEATURE_ΣΑΣ": "t",
+              "FEATURE_İX": "y",
+              "FEATURE_": "1",
+              "feature_lower": "1",
+              "FEATURES_X": "1",
+              "APP_FEATURE_Y": "1",
+              "FLAG_ONE": "true",
+              "FLAG_TWO": "off"
+            }
+          },
+          {
+            "kind": "memory",
+            "initial": {
+              "beta": false,
+              "dark_mode": true
+            }
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "beta",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "dark_mode",
+          "result": false
+        },
+        {
+          "op": "enable",
+          "name": "beta",
+          "result": null
+        },
+        {
+          "op": "get",
+          "name": "beta",
+          "result": true
+        },
+        {
+          "op": "all",
+          "result": {
+            "beta": true,
+            "dark_mode": false,
+            "new_checkout": true,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite read-only",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "env",
+            "environ": {
+              "FEATURE_NEW_CHECKOUT": "true",
+              "FEATURE_DARK_MODE": " 0 ",
+              "FEATURE_BETA": "yes",
+              "FEATURE_STRASSE": "on",
+              "FEATURE_FIX": "1",
+              "FEATURE_ΣΑΣ": "t",
+              "FEATURE_İX": "y",
+              "FEATURE_": "1",
+              "feature_lower": "1",
+              "FEATURES_X": "1",
+              "APP_FEATURE_Y": "1",
+              "FLAG_ONE": "true",
+              "FLAG_TWO": "off"
+            }
+          },
+          {
+            "kind": "env",
+            "environ": {
+              "FEATURE_Z": "1"
+            }
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "z",
+          "result": true
+        },
+        {
+          "op": "enable",
+          "name": "z",
+          "error": {
+            "type": "NotImplementedError",
+            "message": "no writable backend in the composite"
+          }
+        },
+        {
+          "op": "all",
+          "result": {
+            "z": true,
+            "new_checkout": true,
+            "dark_mode": false,
+            "beta": true,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite empty",
+      "backend": {
+        "kind": "composite",
+        "layers": []
+      },
+      "default": true,
+      "ops": [
+        {
+          "op": "get",
+          "name": "x",
+          "result": null
+        },
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "result": true
+        },
+        {
+          "op": "all",
+          "result": {}
+        },
+        {
+          "op": "enable",
+          "name": "x",
+          "error": {
+            "type": "NotImplementedError",
+            "message": "no writable backend in the composite"
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite over failing",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "memory",
+            "initial": {
+              "a": true
+            }
+          },
+          {
+            "kind": "failing"
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "a",
+          "result": true
+        },
+        {
+          "op": "get",
+          "name": "b",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "enable",
+          "name": "b",
+          "result": null
+        },
+        {
+          "op": "all",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        }
+      ]
+    },
+    {
+      "name": "composite read-only then failing",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "env",
+            "environ": {}
+          },
+          {
+            "kind": "failing"
+          },
+          {
+            "kind": "memory",
+            "initial": {}
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "enable",
+          "name": "a",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        }
+      ]
+    },
+    {
+      "name": "redis",
+      "backend": {
+        "kind": "redis"
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "all",
+          "result": {},
+          "redis": []
+        },
+        {
+          "op": "get",
+          "name": "x",
+          "result": null,
+          "redis": []
+        },
+        {
+          "op": "is_enabled",
+          "name": "new_checkout",
+          "result": false,
+          "redis": []
+        },
+        {
+          "op": "is_enabled",
+          "name": "new_checkout",
+          "default": true,
+          "result": true,
+          "redis": []
+        },
+        {
+          "op": "is_enabled",
+          "name": "new_checkout",
+          "default": false,
+          "result": false,
+          "redis": []
+        },
+        {
+          "op": "enable",
+          "name": "new_checkout",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "is_enabled",
+          "name": "new_checkout",
+          "default": false,
+          "result": true,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disable",
+          "name": "new_checkout",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "is_enabled",
+          "name": "new_checkout",
+          "default": true,
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "name": "new_checkout",
+          "enabled": true,
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": true,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "backend_set",
+          "name": "new_checkout",
+          "enabled": false,
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": false
+          },
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "enable",
+          "name": "beta",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "beta": "1",
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": false,
+            "beta": true
+          },
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "beta": "1",
+                "new_checkout": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redis custom key",
+      "backend": {
+        "kind": "redis",
+        "key": "app:flags"
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "enable",
+          "name": "a",
+          "result": null,
+          "redis": [
+            {
+              "key": "app:flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "a": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disable",
+          "name": "b",
+          "result": null,
+          "redis": [
+            {
+              "key": "app:flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "a": "1",
+                "b": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "enable",
+          "name": "ü ñ",
+          "result": null,
+          "redis": [
+            {
+              "key": "app:flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "a": "1",
+                "b": "0",
+                "ü ñ": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "result": {
+            "a": true,
+            "b": false,
+            "ü ñ": true
+          },
+          "redis": [
+            {
+              "key": "app:flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "a": "1",
+                "b": "0",
+                "ü ñ": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redis written by hand",
+      "backend": {
+        "kind": "redis"
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "raw_hset",
+          "field": "yes",
+          "value": " YES ",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "raw_hset",
+          "field": "garbage",
+          "value": "maybe",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "garbage": "maybe",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "raw_hset",
+          "field": "empty",
+          "value": "",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "raw_hset",
+          "field": "space",
+          "value": " on",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "yes",
+          "result": true,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "garbage",
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "empty",
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "space",
+          "result": true,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "is_enabled",
+          "name": "empty",
+          "default": true,
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "result": {
+            "yes": true,
+            "garbage": false,
+            "empty": false,
+            "space": true
+          },
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "empty": "",
+                "garbage": "maybe",
+                "space": " on",
+                "yes": " YES "
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redis over env",
+      "backend": {
+        "kind": "composite",
+        "layers": [
+          {
+            "kind": "redis"
+          },
+          {
+            "kind": "env",
+            "environ": {
+              "FEATURE_NEW_CHECKOUT": "true",
+              "FEATURE_DARK_MODE": " 0 ",
+              "FEATURE_BETA": "yes",
+              "FEATURE_STRASSE": "on",
+              "FEATURE_FIX": "1",
+              "FEATURE_ΣΑΣ": "t",
+              "FEATURE_İX": "y",
+              "FEATURE_": "1",
+              "feature_lower": "1",
+              "FEATURES_X": "1",
+              "APP_FEATURE_Y": "1",
+              "FLAG_ONE": "true",
+              "FLAG_TWO": "off"
+            }
+          }
+        ]
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": true,
+          "redis": []
+        },
+        {
+          "op": "disable",
+          "name": "new_checkout",
+          "result": null,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "get",
+          "name": "new_checkout",
+          "result": false,
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "result": {
+            "new_checkout": false,
+            "dark_mode": false,
+            "beta": true,
+            "strasse": true,
+            "fix": true,
+            "σας": true,
+            "i̇x": true,
+            "": true
+          },
+          "redis": [
+            {
+              "key": "feature_flags",
+              "type": "hash",
+              "ttl": -1,
+              "fields": {
+                "new_checkout": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redis unconnected",
+      "backend": {
+        "kind": "unconnected"
+      },
+      "default": false,
+      "ops": [
+        {
+          "op": "get",
+          "name": "x",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "enable",
+          "name": "x",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "all",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        }
+      ]
+    },
+    {
+      "name": "failing",
+      "backend": {
+        "kind": "failing"
+      },
+      "default": true,
+      "ops": [
+        {
+          "op": "is_enabled",
+          "name": "x",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "enable",
+          "name": "x",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        },
+        {
+          "op": "all",
+          "error": {
+            "type": "backend",
+            "message": "RuntimeError"
+          }
+        }
+      ]
+    }
+  ],
+  "guard": [
+    {
+      "method": "GET",
+      "path": "/on",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/off",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/unknown",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/kill",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/kill-on",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/forbidden",
+      "status": 403,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Nope\",\"code\":\"NOPE\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/teapot",
+      "status": 418,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Short and stout\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/empty-detail",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/default-on",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/broken",
+      "status": 500,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/router/a",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/router/b",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "POST",
+      "path": "/body",
+      "payload": "{not json",
+      "status": 422,
+      "content_type": "application/json",
+      "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/body",
+      "payload": "{}",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "POST",
+      "path": "/body",
+      "payload": "{\"name\": \"x\"}",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/toggle",
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/toggle",
+      "before": {
+        "op": "enable",
+        "name": "toggle"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/router/a",
+      "before": {
+        "op": "enable",
+        "name": "router"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/toggle",
+      "before": {
+        "op": "disable",
+        "name": "toggle"
+      },
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-//! Python's built-in `mimetypes` table, the strict one, and
-//! `mimetypes.guess_type` over it.
+//! Python's built-in `mimetypes` table, the strict one, and the guess
+//! `mimetypes.guess_type` makes with it.
 
 /// Extension (lower case, with the dot) to content type.
 ///
@@ -163,56 +163,105 @@ pub(crate) const TYPES_MAP: &[(&str, &str)] = &[
     (".zip", "application/zip"),
 ];
 
-/// `mimetypes.guess_type(url, strict=True)`, reduced to what the
-/// attachment keeps.
-///
-/// Python expands `.tgz`-style suffixes (`suffix_map`), strips a
-/// compression suffix (`.gz`, `.Z`, `.bz2`, `.xz`, `.br`) and reports it
-/// apart, and the SDK then falls back to `application/octet-stream`. Every
-/// expansion ends in a compression suffix and no compression suffix is in
-/// the strict table, so looking the last suffix up gives the same answer:
-/// both steps are left out. A name with a URL scheme of two or more characters
-/// (`ab:c.pdf`) is guessed from its path, as `urllib.parse.urlsplit` cuts
-/// it; a `data:` name is `text/plain` when it has a comma.
-pub(crate) fn guess_type(url: &str) -> Option<&'static str> {
-    let trimmed: String = url
+/// `mimetypes.suffix_map`: a suffix that stands for two.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+const SUFFIX_MAP: [(&str, &str); 6] = [
+    (".svgz", ".svg.gz"),
+    (".tgz", ".tar.gz"),
+    (".taz", ".tar.gz"),
+    (".tz", ".tar.gz"),
+    (".tbz2", ".tar.bz2"),
+    (".txz", ".tar.xz"),
+];
+
+/// `mimetypes.encodings_map`, matched with case.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+const ENCODINGS_MAP: [(&str, &str); 5] = [
+    (".gz", "gzip"),
+    (".Z", "compress"),
+    (".bz2", "bzip2"),
+    (".xz", "xz"),
+    (".br", "br"),
+];
+
+/// `mimetypes.guess_type(url, strict=True)` on the built-in table: the
+/// content type and the compression of a file name, or of the path of a
+/// URL with a scheme of two or more characters.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+pub(crate) fn guess_type(url: &str) -> (Option<String>, Option<&'static str>) {
+    let cleaned: String = url
         .trim_start_matches(|character: char| character <= ' ')
         .chars()
         .filter(|character| !matches!(character, '\t' | '\r' | '\n'))
         .collect();
-    if let Some((scheme, rest)) = trimmed.split_once(':')
+    if let Some((scheme, rest)) = cleaned.split_once(':')
         && scheme.len() > 1
         && scheme.starts_with(|character: char| character.is_ascii_alphabetic())
         && scheme
             .chars()
             .all(|character| character.is_ascii_alphanumeric() || "+-.".contains(character))
     {
+        let without_fragment: &str = rest.split(['?', '#']).next().unwrap_or_default();
+        let path: &str = without_fragment
+            .strip_prefix("//")
+            .map_or(without_fragment, |authority| {
+                authority.find('/').map_or("", |slash| &authority[slash..])
+            });
         if scheme.eq_ignore_ascii_case("data") {
-            return rest.contains(',').then_some("text/plain");
+            return (guess_data_type(path), None);
         }
-        let path: &str = rest.split(['?', '#']).next().unwrap_or_default();
         return guess_file_type(path);
     }
-    guess_file_type(url)
+    guess_file_type(&cleaned)
 }
 
-/// `MimeTypes._guess_file_type` with `posixpath.splitext`, the extension
-/// looked up without case.
-fn guess_file_type(path: &str) -> Option<&'static str> {
-    let lower: String = splitext(path).to_lowercase();
-    TYPES_MAP
+/// The type of a `data:` URL: the part before `;` or `,`, or `text/plain`
+/// when it holds `=` or no `/`; nothing without a comma.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+fn guess_data_type(path: &str) -> Option<String> {
+    let comma: usize = path.find(',')?;
+    let declared: &str = path[..comma].split(';').next().unwrap_or_default();
+    if declared.contains('=') || !declared.contains('/') {
+        return Some("text/plain".to_owned());
+    }
+    Some(declared.to_owned())
+}
+
+/// `MimeTypes._guess_file_type` with `posixpath.splitext`.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+fn guess_file_type(path: &str) -> (Option<String>, Option<&'static str>) {
+    let (mut base, mut ext): (String, String) = split_extension(path);
+    while let Some((_, expanded)) = SUFFIX_MAP
+        .iter()
+        .find(|(suffix, _)| *suffix == ext.to_lowercase())
+    {
+        (base, ext) = split_extension(&format!("{base}{expanded}"));
+    }
+    let encoding: Option<&'static str> = ENCODINGS_MAP
+        .iter()
+        .find(|(suffix, _)| *suffix == ext)
+        .map(|(_, encoding)| *encoding);
+    if encoding.is_some() {
+        (_, ext) = split_extension(&base);
+    }
+    let lower: String = ext.to_lowercase();
+    let content_type: Option<String> = TYPES_MAP
         .iter()
         .find(|(suffix, _)| *suffix == lower)
-        .map(|(_, content_type)| *content_type)
+        .map(|(_, content_type)| (*content_type).to_owned());
+    (content_type, encoding)
 }
 
-/// The extension of `posixpath.splitext`: leading dots of the last
-/// component are not an extension.
-fn splitext(path: &str) -> &str {
+/// `posixpath.splitext`: leading dots of the last component are not an
+/// extension.
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+fn split_extension(path: &str) -> (String, String) {
     let start: usize = path.rfind('/').map_or(0, |index| index + 1);
     let name: &str = &path[start..];
     match name.rfind('.') {
-        Some(dot) if name[..dot].bytes().any(|byte| byte != b'.') => &name[dot..],
-        _ => "",
+        Some(dot) if name[..dot].bytes().any(|byte| byte != b'.') => {
+            (path[..start + dot].to_owned(), name[dot..].to_owned())
+        }
+        _ => (path.to_owned(), String::new()),
     }
 }

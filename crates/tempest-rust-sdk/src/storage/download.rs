@@ -76,9 +76,11 @@ const KNOWN_MEDIA_TYPES: [(&str, &str); 7] = [
 ];
 
 /// Guess a file's media type from its name: the SDK's table first, then
-/// Python's built-in `mimetypes` table. `None` when neither knows it.
+/// Python's `mimetypes.guess_type` on its built-in table, whose compression
+/// suffix is dropped (`a.tar.gz` is `application/x-tar`). `None` when
+/// neither knows it.
 #[must_use]
-pub fn guess_media_type(filename: &str) -> Option<&'static str> {
+pub fn guess_media_type(filename: &str) -> Option<String> {
     let name: &str = filename.rsplit('/').next().unwrap_or(filename);
     let suffix: String = name
         .rfind('.')
@@ -88,8 +90,8 @@ pub fn guess_media_type(filename: &str) -> Option<&'static str> {
     KNOWN_MEDIA_TYPES
         .iter()
         .find(|(extension, _)| *extension == suffix)
-        .map(|(_, media_type)| *media_type)
-        .or_else(|| crate::mimetypes::guess_type(filename))
+        .map(|(_, media_type)| (*media_type).to_owned())
+        .or_else(|| crate::mimetypes::guess_type(filename).0)
 }
 
 /// Whether `media_type` may be served `inline`: in the allowlist, compared
@@ -386,7 +388,7 @@ pub async fn object_download_response<S: DownloadableStore + ?Sized>(
                 .clone()
                 .filter(|media_type| !media_type.is_empty())
         })
-        .or_else(|| guess_media_type(&download_name).map(ToOwned::to_owned))
+        .or_else(|| guess_media_type(&download_name))
         .unwrap_or_else(|| "application/octet-stream".to_owned());
     let etag: Option<String> = stat
         .etag

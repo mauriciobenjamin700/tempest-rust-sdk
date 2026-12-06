@@ -354,6 +354,74 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   throttle, 6 do ban, 15 da idempotência e 10 de falha aberta.
 - `make test` e `make fixtures` sobem um Redis descartável
   (`scripts/with_redis.sh`) e exportam `TEMPEST_TEST_REDIS_URL` (D27).
+- `flags` (D32): `coerce_flag`, o trait `FeatureFlagBackend` (`FlagFuture`),
+  `MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`
+  (`EnvFeatureFlagBackendOptions`), `CompositeFeatureFlagBackend`,
+  `FeatureFlags` (`FeatureFlagsOptions`, `IsEnabledOptions`) e
+  `FeatureFlagError`, sem feature; `RedisFeatureFlagBackend`
+  (`RedisFeatureFlagBackendOptions`) com `cache`, no mesmo hash
+  `feature_flags` (`"1"`/`"0"`, sem TTL) que o Python; e a guarda de rota
+  `make_flag_dependency` (`FlagDependency`, um `tower::Layer`,
+  `FlagDependencyOptions`) com `api`. Teste de contrato contra
+  `scripts/python_flags_fixtures.py`: 32 valores do `coerce_flag`, 114
+  operações em 17 cenários de backend (com o *dump* do Redis depois de cada
+  uma) e 19 requisições a rotas guardadas. Página nova "Feature flags".
+
+- `http` (feature, o extra `[http]` do Python, sobre `reqwest` + `rustls`):
+  `HttpClient` com retry, circuit breaker por host, propagação do request id,
+  `RequestBody` (JSON, form, multipart, bytes ou stream), `stream` /
+  `stream_bytes` e `HttpClientError`; `EgressGuard` (também como resolvedor
+  de DNS do cliente, contra DNS rebinding), `is_public_address` e
+  `is_public_ip`. Contrato contra o `HTTPClient` Python no mesmo servidor
+  HTTP falso: 32 cenários (tentativas, sleeps, breaker, cada requisição
+  recebida), 84 endereços e 54 URLs de egress.
+- `retry` (sempre compilado): `RetryPolicy`, `async_retry` com as linhas de
+  log do Python e o `Sleep` injetável.
+- `webhooks`: `WebhookSignatureVerifier` (HMAC SHA-1/SHA-2, hex ou base64,
+  prefixo), o extractor `VerifiedWebhook` com janela de timestamp (`api`) e
+  o `WebhookSender` com retry e guard de egress ligado (`http`). Contrato:
+  40 assinaturas (mais 48 de algoritmo que o Rust recusa), 60 requisições
+  contra o app FastAPI e 14 cenários do sender, byte a byte.
+- Páginas "Cliente HTTP" e "Webhooks".
+
+- `auth::service` e `auth::router` (features `auth` + `api` + `db` +
+  `settings`): o fluxo de conta do Python. `UserAuthService<U>` sobre qualquer
+  `#[model(..., user)]` (cadastro, `admin_create_user`, `admin_set_password`,
+  ativação e reenvio, login, par JWT, refresh opaco rotacionado por família com
+  detecção de reuso, logout, revogação por usuário, links de uso único,
+  política de senha, recusa de link por conta) e `make_auth_router` com
+  `signup`, `activate/{token}`, `activation/request`, `login`, `refresh`,
+  `logout`, `me` e as rotas de cookie (`AUTH_TOKEN_DELIVERY` `cookie`/`both`),
+  throttles de login e cadastro, envio de e-mail depois da resposta
+  (`BackgroundEmails`) e os pontos de extensão `signup_schema`, `on_signup`,
+  `mfa_challenge`, `add_session_revoker` e `add_passkey_revoker`. Também
+  `AuthSession`, `AuthMailer` (implementado pelo `EmailUtils`),
+  `auth::token_delivery` (`AuthCookieConfig`, `apply_auth_cookies`,
+  `clear_auth_cookies`), `auth::login_flow::throttled_login`,
+  `auth::exceptions` (`AccountInactiveException`,
+  `EmailLinkForbiddenException`, `LoginThrottledException`,
+  `SignupThrottledException`, `AuthExceptions`), `auth::locale` e
+  `auth::schemas`. `db`: `#[model(user)]`, `BaseUserModel`, `stamp_user` e as
+  tabelas `user_token_model`, `user_refresh_token_model` e
+  `user_recovery_code_model`. `schemas`: `EmailStr` (o `email-validator` no
+  caminho ASCII). `email`: `EmailUtils::render_template`, `EmailTemplates`,
+  `EmailUtilsOptions::template_dir` e os templates de auth do Python, sobre o
+  `minijinja` (D31). Contrato com 7 cenários, 76 requisições, 6 e-mails e 28
+  linhas contra um app FastAPI real (status, `Set-Cookie`, `Retry-After`,
+  corpo, e-mail com o HTML, linhas das três tabelas).
+- `sessions` (feature `sessions`, D33): `MemorySessionStore` e
+  `RedisSessionStore` (chave `tempest:sess:<hash>`, JSON e TTL iguais aos do
+  Python: um Redis serve as duas linguagens), `SessionAuth` (login, `resolve`
+  com renovação deslizante e `touch` atômico, rotação do id no login,
+  `revoke`, `revoke_all`, `list_sessions`, `revoke_by_public_id`),
+  `StaticCredentialAuthenticator` e `STATIC_CREDENTIAL_NAMESPACE`,
+  `SessionMiddleware`, os extractors `CurrentSession` e `SessionUser<U>`,
+  `redirect_to` / `redirect_to_login` e `make_session_router` (login,
+  logout, `me`, lista, revogação). O usuário entra pelo trait
+  `SessionUserLoader`. Teste de contrato contra um app FastAPI real: 50
+  passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
+  `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
+  fixados. Página nova "Sessões no servidor".
 - `storage` (feature `storage`; `storage-encryption` é alias, D34):
   `LocalObjectStorageClient` (`put_object`, `write_stream`, `stat_object`,
   `stream_object`, `list_objects`, `list_buckets`, `remove_object(s)`,
@@ -384,12 +452,28 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   das do `redis-py` (~5 s).
 - O `Debug` do manager e do `RedisClient` não mostra a URL; o `repr` do
   `client_proxy` do Python mostra a senha.
+- `flags`: `make_flag_dependency` é `Layer` e roda antes do corpo ser lido,
+  então JSON malformado numa rota com a flag desligada responde `404` (no
+  Python, `422`, que revela a rota); `all()` devolve `BTreeMap` (ordem
+  alfabética); variável de ambiente com nome que não é UTF-8 fica fora do
+  `all()`.
+- `GET /auth/me` com token válido cujo `sub` não é UUID responde `401`; o
+  router do Python responde `500` (`UUID(sub)` sem tratamento).
+- `EmailStr` aceita endereço não ASCII como veio, sem NFC nem IDNA; `signup(fields)` com `null` deixa a coluna no default do banco;
+  o MFA entra por `mfa_challenge`, não por override de `issue_token_pair`.
+- `RedisSessionStore`: o TTL do índice do usuário só cresce. No Python, sem
+  `SESSION_SLIDING`, renovar uma sessão antiga encolhe o índice para os
+  segundos que ela tem, e o `revoke_all` deixa de ver sessões vivas.
+- `SessionLoginSchema`: das regras do `email-validator`, só as quatro
+  primeiras; o resto passa e o login responde `401`.
+- `SessionAuth` tem construtores separados em vez do "exatamente um de
+  `user_model=` e `authenticator=`"; o usuário vem por `SessionUserLoader`; o
+  store precisa de `touch`; `SessionAuthFactory` não foi portado.
 - Storage local: `put_object` recebe bytes (stream vai por `write_stream`);
   `offset`/`min_bytes` são `u64`; `expires` com mais de 4300 dígitos responde
   `403` (no Python, 500); o tipo pela extensão não lê o `/etc/mime.types` da
   máquina; `204`/`304`/`416` levam `content-length: 0`; o arquivo do `POST`
   fica em memória até `max_bytes + 1`. S3/MinIO e tus ainda não.
-
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro
@@ -496,6 +580,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   alias `#[deprecated]`, sem aviso no boot e sem os atributos `MINIO_*` de
   leitura; os `*_kwargs()` devolvem structs, e o `ValueError` dos de IA é
   `HostedGenAiError`.
+- HTTP: `max_attempts` é `NonZeroU32`; timeout de conexão é repetido e
+  conta no breaker; conexão derrubada conta no breaker; a chave do breaker
+  é o host da URL montada (no Python, `base_url + url` quebra com
+  `"health"`); `4xx` no `stream` não conta no breaker; `stream` é sempre
+  UTF-8; o cliente aceita um guard de egress, que o Python não tem.
+- Webhooks: só SHA-1/SHA-2; assinatura não ASCII responde `401` (no Python,
+  `500`); o sender tem guard de egress ligado, descarta header extra com
+  nome de header próprio em outra caixa (no Python vai junto, antes do
+  verdadeiro) e falha antes de tentar com header extra inválido. O
+  `RSAWebhookSignatureVerifier` e a caixa de entrada não foram portados.
 
 ### Adicionado (continuação)
 

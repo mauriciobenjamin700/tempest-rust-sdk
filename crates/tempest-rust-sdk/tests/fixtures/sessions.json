@@ -1,0 +1,3232 @@
+{
+  "start": "2026-01-02T03:04:05+00:00",
+  "peer": [
+    "203.0.113.10",
+    50000
+  ],
+  "password_hash": "$2b$04$abcdefghijklmnopqrstuujydOTSfIH/d5oUHpsygqV5X9xJLQc6e",
+  "users": [
+    {
+      "id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+      "email": "ana@example.com",
+      "is_active": true
+    },
+    {
+      "id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e11",
+      "email": "bob@example.com",
+      "is_active": false
+    }
+  ],
+  "static_credential": {
+    "namespace": "2be0f72e-e136-54b1-a724-b15653433825",
+    "derived": {
+      "root": "65dd210d-cc54-5dc7-9979-a4ae7c953252",
+      "admin": "6f45d464-9cea-5543-8087-5143b41bca34",
+      "Zoë": "ac876179-f9a0-5f43-8d04-a132da86c32f"
+    },
+    "explicit": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+    "answers": [
+      {
+        "username": "root",
+        "password": "s3cret",
+        "user_id": "65dd210d-cc54-5dc7-9979-a4ae7c953252"
+      },
+      {
+        "username": "root",
+        "password": "wrong",
+        "error": "UNAUTHORIZED",
+        "message": "invalid username or password"
+      },
+      {
+        "username": "admin",
+        "password": "s3cret",
+        "error": "UNAUTHORIZED",
+        "message": "invalid username or password"
+      },
+      {
+        "username": "",
+        "password": "",
+        "error": "UNAUTHORIZED",
+        "message": "invalid username or password"
+      },
+      {
+        "username": "róot",
+        "password": "s3cret",
+        "error": "UNAUTHORIZED",
+        "message": "invalid username or password"
+      }
+    ],
+    "refused": [
+      {
+        "username": "",
+        "password": "x",
+        "error": "StaticCredentialAuthenticator needs a non-empty username and password"
+      },
+      {
+        "username": "x",
+        "password": "",
+        "error": "StaticCredentialAuthenticator needs a non-empty username and password"
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "function": "redirect_to",
+      "status": 200,
+      "error": "redirect_to needs a 3xx status, got 200"
+    },
+    {
+      "function": "redirect_to",
+      "status": 299,
+      "error": "redirect_to needs a 3xx status, got 299"
+    },
+    {
+      "function": "redirect_to",
+      "status": 300,
+      "error": null
+    },
+    {
+      "function": "redirect_to",
+      "status": 399,
+      "error": null
+    },
+    {
+      "function": "redirect_to",
+      "status": 400,
+      "error": "redirect_to needs a 3xx status, got 400"
+    },
+    {
+      "function": "redirect_to_login",
+      "status": 200,
+      "error": "redirect_to_login needs a 3xx status, got 200"
+    },
+    {
+      "function": "redirect_to_login",
+      "status": 299,
+      "error": "redirect_to_login needs a 3xx status, got 299"
+    },
+    {
+      "function": "redirect_to_login",
+      "status": 300,
+      "error": null
+    },
+    {
+      "function": "redirect_to_login",
+      "status": 399,
+      "error": null
+    },
+    {
+      "function": "redirect_to_login",
+      "status": 400,
+      "error": "redirect_to_login needs a 3xx status, got 400"
+    }
+  ],
+  "emails": [
+    {
+      "email": "ana@example.com",
+      "value": "ana@example.com"
+    },
+    {
+      "email": "  Ana@Example.COM ",
+      "value": "Ana@example.com"
+    },
+    {
+      "email": "ana",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: An email address must have an @-sign.",
+          "input": "ana",
+          "ctx": {
+            "reason": "An email address must have an @-sign."
+          }
+        }
+      ]
+    },
+    {
+      "email": "@example.com",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: There must be something before the @-sign.",
+          "input": "@example.com",
+          "ctx": {
+            "reason": "There must be something before the @-sign."
+          }
+        }
+      ]
+    },
+    {
+      "email": "ana@",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: There must be something after the @-sign.",
+          "input": "ana@",
+          "ctx": {
+            "reason": "There must be something after the @-sign."
+          }
+        }
+      ]
+    },
+    {
+      "email": "ana@localhost",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: The part after the @-sign is not valid. It should have a period.",
+          "input": "ana@localhost",
+          "ctx": {
+            "reason": "The part after the @-sign is not valid. It should have a period."
+          }
+        }
+      ]
+    },
+    {
+      "email": "a b@example.com",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: The email address contains invalid characters before the @-sign: SPACE.",
+          "input": "a b@example.com",
+          "ctx": {
+            "reason": "The email address contains invalid characters before the @-sign: SPACE."
+          }
+        }
+      ]
+    },
+    {
+      "email": "ana@exa_mple.com",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: The part after the @-sign contains invalid characters: '_'.",
+          "input": "ana@exa_mple.com",
+          "ctx": {
+            "reason": "The part after the @-sign contains invalid characters: '_'."
+          }
+        }
+      ]
+    },
+    {
+      "email": "ana@@example.com",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: The part after the @-sign contains invalid characters: '@'.",
+          "input": "ana@@example.com",
+          "ctx": {
+            "reason": "The part after the @-sign contains invalid characters: '@'."
+          }
+        }
+      ]
+    },
+    {
+      "email": "ana@example..com",
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "email"
+          ],
+          "msg": "value is not a valid email address: An email address cannot have two periods in a row.",
+          "input": "ana@example..com",
+          "ctx": {
+            "reason": "An email address cannot have two periods in a row."
+          }
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "store": "redis",
+      "sliding": true,
+      "steps": [
+        {
+          "name": "anonymous me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "anonymous list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "optional without cookie",
+          "method": "GET",
+          "path": "/optional",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":null}",
+          "redis": []
+        },
+        {
+          "name": "page redirects to login",
+          "method": "GET",
+          "path": "/page?tab=a b&x=é/1",
+          "status": 303,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login?next=/page%3Ftab%3Da%2520b%26x%3D%25C3%25A9/1"
+          },
+          "body": "{\"detail\":\"See Other\"}",
+          "redis": []
+        },
+        {
+          "name": "go redirects",
+          "method": "POST",
+          "path": "/go",
+          "status": 307,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login"
+          },
+          "body": "{\"detail\":\"Temporary Redirect\"}",
+          "redis": []
+        },
+        {
+          "name": "account without session",
+          "method": "GET",
+          "path": "/account",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "unknown cookie",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "nope",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login body missing",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {},
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{}}]}",
+          "redis": []
+        },
+        {
+          "name": "login bad email",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: An email address must have an @-sign.\",\"input\":\"ana\",\"ctx\":{\"reason\":\"An email address must have an @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without local part",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "@example.com",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something before the @-sign.\",\"input\":\"@example.com\",\"ctx\":{\"reason\":\"There must be something before the @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without domain",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something after the @-sign.\",\"input\":\"ana@\",\"ctx\":{\"reason\":\"There must be something after the @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without period",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@localhost",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: The part after the @-sign is not valid. It should have a period.\",\"input\":\"ana@localhost\",\"ctx\":{\"reason\":\"The part after the @-sign is not valid. It should have a period.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email not a string",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": 7,
+            "password": [
+              "x"
+            ]
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"email\"],\"msg\":\"Input should be a valid string\",\"input\":7},{\"type\":\"string_type\",\"loc\":[\"body\",\"password\"],\"msg\":\"Input should be a valid string\",\"input\":[\"x\"]}]}",
+          "redis": []
+        },
+        {
+          "name": "login empty password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": ""
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"password\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+          "redis": []
+        },
+        {
+          "name": "login wrong password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login unknown user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "zed@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login inactive user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "bob@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "  Ana@Example.COM ",
+            "password": "correct horse"
+          },
+          "user_agent": "Firefox/1.0 (café)",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-1; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:04:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:04:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:04:05Z\",\"expires_at\":\"2026-01-02T04:05:05Z\",\"last_seen_at\":\"2026-01-02T03:05:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Firefox/1.0 (café)\",\"data\":{},\"amr\":[]}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:05:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "optional with cookie",
+          "method": "GET",
+          "path": "/optional",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:05:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "page with cookie",
+          "method": "GET",
+          "path": "/page",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:05:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "account",
+          "method": "GET",
+          "path": "/account",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:05:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "account mfa",
+          "method": "GET",
+          "path": "/account/mfa",
+          "cookie": "sid-1",
+          "status": 403,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"this action requires MFA\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:05:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "login rotates",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-2; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rotated id is gone",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "second device",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "user_agent": "Safari",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-3; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:35Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failed login keeps the previous session",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "cookie": "sid-3",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:07:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true},{\"id\":\"b2d868ed961bae427ea594b6dbfab7ae\",\"created_at\":\"2026-01-02T03:06:35Z\",\"expires_at\":\"2026-01-02T04:06:35Z\",\"last_seen_at\":\"2026-01-02T03:06:35Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Safari\",\"is_current\":false}]",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke unknown",
+          "method": "DELETE",
+          "path": "/auth/session/ffffffff",
+          "cookie": "sid-2",
+          "status": 404,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session not found\",\"code\":\"NOT_FOUND\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke other",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-3}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [],
+          "headers": {},
+          "body": "",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "list after revoke",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:07:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke self",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-2}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "self revoked",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-2",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login again",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-4; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "logout",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "logout is idempotent",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "logout without cookie",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "device a",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-5; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 10
+        },
+        {
+          "name": "device b",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-6; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+                "bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686"
+              ]
+            }
+          ]
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 2,
+          "redis": []
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0,
+          "redis": []
+        },
+        {
+          "name": "revoked everywhere",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-6",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "device c",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-7; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1800
+        },
+        {
+          "name": "device d",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-8; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:37:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:37:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1000
+        },
+        {
+          "name": "both devices",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-8",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"2387ec022dbbc20bcc648fce357f14c0\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T04:07:15Z\",\"last_seen_at\":\"2026-01-02T03:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":false},{\"id\":\"d6bcc6e0a2ebb67ff41afaddd6847d83\",\"created_at\":\"2026-01-02T03:37:15Z\",\"expires_at\":\"2026-01-02T04:53:55Z\",\"last_seen_at\":\"2026-01-02T03:53:55Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 800
+        },
+        {
+          "name": "at the expiry instant",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T05:07:15Z\",\"last_seen_at\":\"2026-01-02T04:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"data\":{},\"amr\":[]}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T05:07:15Z\", \"last_seen_at\": \"2026-01-02T04:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1
+        },
+        {
+          "name": "one second later",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T05:07:16Z\",\"last_seen_at\":\"2026-01-02T04:07:16Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"data\":{},\"amr\":[]}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T05:07:16Z\", \"last_seen_at\": \"2026-01-02T04:07:16Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 3601
+        },
+        {
+          "name": "expired",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "call": "list_sessions",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": [],
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            }
+          ]
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0,
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:53:55Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "store": "redis",
+      "sliding": false,
+      "steps": [
+        {
+          "name": "anonymous me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "anonymous list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "optional without cookie",
+          "method": "GET",
+          "path": "/optional",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":null}",
+          "redis": []
+        },
+        {
+          "name": "page redirects to login",
+          "method": "GET",
+          "path": "/page?tab=a b&x=é/1",
+          "status": 303,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login?next=/page%3Ftab%3Da%2520b%26x%3D%25C3%25A9/1"
+          },
+          "body": "{\"detail\":\"See Other\"}",
+          "redis": []
+        },
+        {
+          "name": "go redirects",
+          "method": "POST",
+          "path": "/go",
+          "status": 307,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login"
+          },
+          "body": "{\"detail\":\"Temporary Redirect\"}",
+          "redis": []
+        },
+        {
+          "name": "account without session",
+          "method": "GET",
+          "path": "/account",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "unknown cookie",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "nope",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login body missing",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {},
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{}}]}",
+          "redis": []
+        },
+        {
+          "name": "login bad email",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: An email address must have an @-sign.\",\"input\":\"ana\",\"ctx\":{\"reason\":\"An email address must have an @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without local part",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "@example.com",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something before the @-sign.\",\"input\":\"@example.com\",\"ctx\":{\"reason\":\"There must be something before the @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without domain",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something after the @-sign.\",\"input\":\"ana@\",\"ctx\":{\"reason\":\"There must be something after the @-sign.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email without period",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@localhost",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: The part after the @-sign is not valid. It should have a period.\",\"input\":\"ana@localhost\",\"ctx\":{\"reason\":\"The part after the @-sign is not valid. It should have a period.\"}}]}",
+          "redis": []
+        },
+        {
+          "name": "login email not a string",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": 7,
+            "password": [
+              "x"
+            ]
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"email\"],\"msg\":\"Input should be a valid string\",\"input\":7},{\"type\":\"string_type\",\"loc\":[\"body\",\"password\"],\"msg\":\"Input should be a valid string\",\"input\":[\"x\"]}]}",
+          "redis": []
+        },
+        {
+          "name": "login empty password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": ""
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"password\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+          "redis": []
+        },
+        {
+          "name": "login wrong password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login unknown user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "zed@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login inactive user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "bob@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "  Ana@Example.COM ",
+            "password": "correct horse"
+          },
+          "user_agent": "Firefox/1.0 (café)",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-1; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:04:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:04:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:04:05Z\",\"expires_at\":\"2026-01-02T04:04:05Z\",\"last_seen_at\":\"2026-01-02T03:05:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Firefox/1.0 (café)\",\"data\":{},\"amr\":[]}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "optional with cookie",
+          "method": "GET",
+          "path": "/optional",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "page with cookie",
+          "method": "GET",
+          "path": "/page",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "account",
+          "method": "GET",
+          "path": "/account",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "account mfa",
+          "method": "GET",
+          "path": "/account/mfa",
+          "cookie": "sid-1",
+          "status": 403,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"this action requires MFA\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T04:04:05Z\", \"last_seen_at\": \"2026-01-02T03:05:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Firefox/1.0 (caf\\u00e9)\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "login rotates",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-2; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rotated id is gone",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "second device",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "user_agent": "Safari",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-3; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:35Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failed login keeps the previous session",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "cookie": "sid-3",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:06:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:06:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true},{\"id\":\"b2d868ed961bae427ea594b6dbfab7ae\",\"created_at\":\"2026-01-02T03:06:35Z\",\"expires_at\":\"2026-01-02T04:06:35Z\",\"last_seen_at\":\"2026-01-02T03:06:35Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Safari\",\"is_current\":false}]",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke unknown",
+          "method": "DELETE",
+          "path": "/auth/session/ffffffff",
+          "cookie": "sid-2",
+          "status": 404,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session not found\",\"code\":\"NOT_FOUND\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:35Z\", \"expires_at\": \"2026-01-02T04:06:35Z\", \"last_seen_at\": \"2026-01-02T03:06:35Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"Safari\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+                "b2d868ed961bae427ea594b6dbfab7aeea790f41aa00d7bb8d153349e33c6eb7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke other",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-3}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [],
+          "headers": {},
+          "body": "",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "list after revoke",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:06:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]",
+          "redis": [
+            {
+              "key": "tempest:sess:89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657",
+              "type": "string",
+              "ttl": 3540,
+              "value": "{\"session_id\": \"89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:06:05Z\", \"expires_at\": \"2026-01-02T04:06:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3540,
+              "members": [
+                "89390568c77695a57f6a502f02c4892e1fceaf923efd2b027d4aed7a0b331657"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revoke self",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-2}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "self revoked",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-2",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "login again",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-4; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "36e287eb9711b84aa6b09210147912d865d981184c13bbfa00744008e0613841"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "logout",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "logout is idempotent",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "logout without cookie",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": "",
+          "redis": []
+        },
+        {
+          "name": "device a",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-5; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 10
+        },
+        {
+          "name": "device b",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-6; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:05Z\", \"expires_at\": \"2026-01-02T04:07:05Z\", \"last_seen_at\": \"2026-01-02T03:07:05Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "1ebdc5d51a585094cc304dc2e2fa0d2ab6ba1824b47552a5854c21e2f42c5ce9",
+                "bf44eafe17994340d8f35cca07b80c822d2f808192ed027704cf59e6b69bf686"
+              ]
+            }
+          ]
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 2,
+          "redis": []
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0,
+          "redis": []
+        },
+        {
+          "name": "revoked everywhere",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-6",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": []
+        },
+        {
+          "name": "device c",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-7; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1800
+        },
+        {
+          "name": "device d",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-8; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:37:15Z\"}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:37:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 3600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1000
+        },
+        {
+          "name": "both devices",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-8",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"2387ec022dbbc20bcc648fce357f14c0\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T04:07:15Z\",\"last_seen_at\":\"2026-01-02T03:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":false},{\"id\":\"d6bcc6e0a2ebb67ff41afaddd6847d83\",\"created_at\":\"2026-01-02T03:37:15Z\",\"expires_at\":\"2026-01-02T04:37:15Z\",\"last_seen_at\":\"2026-01-02T03:53:55Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 3600,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T03:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 2600,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 800
+        },
+        {
+          "name": "at the expiry instant",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T04:07:15Z\",\"last_seen_at\":\"2026-01-02T04:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"data\":{},\"amr\":[]}",
+          "redis": [
+            {
+              "key": "tempest:sess:2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+              "type": "string",
+              "ttl": 1,
+              "value": "{\"session_id\": \"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:07:15Z\", \"expires_at\": \"2026-01-02T04:07:15Z\", \"last_seen_at\": \"2026-01-02T04:07:15Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 1,
+              "members": [
+                "2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3",
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 1
+        },
+        {
+          "name": "one second later",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 1,
+              "members": [
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "advance": 3601
+        },
+        {
+          "name": "expired",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            },
+            {
+              "key": "tempest:user:0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+              "type": "set",
+              "ttl": 1,
+              "members": [
+                "d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a"
+              ]
+            }
+          ]
+        },
+        {
+          "call": "list_sessions",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": [],
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            }
+          ]
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0,
+          "redis": [
+            {
+              "key": "tempest:sess:d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a",
+              "type": "string",
+              "ttl": 2600,
+              "value": "{\"session_id\": \"d6bcc6e0a2ebb67ff41afaddd6847d83f02b0b3c2876d1a57596074de186278a\", \"user_id\": \"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\", \"created_at\": \"2026-01-02T03:37:15Z\", \"expires_at\": \"2026-01-02T04:37:15Z\", \"last_seen_at\": \"2026-01-02T03:53:55Z\", \"ip\": \"203.0.113.10\", \"user_agent\": \"contract-test\", \"data\": {}, \"amr\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "store": "memory",
+      "sliding": true,
+      "steps": [
+        {
+          "name": "anonymous me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "anonymous list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "optional without cookie",
+          "method": "GET",
+          "path": "/optional",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":null}"
+        },
+        {
+          "name": "page redirects to login",
+          "method": "GET",
+          "path": "/page?tab=a b&x=é/1",
+          "status": 303,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login?next=/page%3Ftab%3Da%2520b%26x%3D%25C3%25A9/1"
+          },
+          "body": "{\"detail\":\"See Other\"}"
+        },
+        {
+          "name": "go redirects",
+          "method": "POST",
+          "path": "/go",
+          "status": 307,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json",
+            "location": "/login"
+          },
+          "body": "{\"detail\":\"Temporary Redirect\"}"
+        },
+        {
+          "name": "account without session",
+          "method": "GET",
+          "path": "/account",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "unknown cookie",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "nope",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "login body missing",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {},
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"email\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{}}]}"
+        },
+        {
+          "name": "login bad email",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: An email address must have an @-sign.\",\"input\":\"ana\",\"ctx\":{\"reason\":\"An email address must have an @-sign.\"}}]}"
+        },
+        {
+          "name": "login email without local part",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "@example.com",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something before the @-sign.\",\"input\":\"@example.com\",\"ctx\":{\"reason\":\"There must be something before the @-sign.\"}}]}"
+        },
+        {
+          "name": "login email without domain",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: There must be something after the @-sign.\",\"input\":\"ana@\",\"ctx\":{\"reason\":\"There must be something after the @-sign.\"}}]}"
+        },
+        {
+          "name": "login email without period",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@localhost",
+            "password": "x"
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address: The part after the @-sign is not valid. It should have a period.\",\"input\":\"ana@localhost\",\"ctx\":{\"reason\":\"The part after the @-sign is not valid. It should have a period.\"}}]}"
+        },
+        {
+          "name": "login email not a string",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": 7,
+            "password": [
+              "x"
+            ]
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"email\"],\"msg\":\"Input should be a valid string\",\"input\":7},{\"type\":\"string_type\",\"loc\":[\"body\",\"password\"],\"msg\":\"Input should be a valid string\",\"input\":[\"x\"]}]}"
+        },
+        {
+          "name": "login empty password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": ""
+          },
+          "status": 422,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"password\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}"
+        },
+        {
+          "name": "login wrong password",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "login unknown user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "zed@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "login inactive user",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "bob@example.com",
+            "password": "correct horse"
+          },
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "login",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "  Ana@Example.COM ",
+            "password": "correct horse"
+          },
+          "user_agent": "Firefox/1.0 (café)",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-1; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:04:05Z\"}"
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "me",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"500350f230ef17d0de44182d1a0889f590ca4a69e345199b40c3c88fb0828890\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:04:05Z\",\"expires_at\":\"2026-01-02T04:05:05Z\",\"last_seen_at\":\"2026-01-02T03:05:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Firefox/1.0 (café)\",\"data\":{},\"amr\":[]}"
+        },
+        {
+          "name": "optional with cookie",
+          "method": "GET",
+          "path": "/optional",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}"
+        },
+        {
+          "name": "page with cookie",
+          "method": "GET",
+          "path": "/page",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\"}"
+        },
+        {
+          "name": "account",
+          "method": "GET",
+          "path": "/account",
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\"}"
+        },
+        {
+          "name": "account mfa",
+          "method": "GET",
+          "path": "/account/mfa",
+          "cookie": "sid-1",
+          "status": 403,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"this action requires MFA\",\"code\":\"FORBIDDEN\",\"details\":{}}"
+        },
+        {
+          "advance": 60
+        },
+        {
+          "name": "login rotates",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "cookie": "sid-1",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-2; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:05Z\"}"
+        },
+        {
+          "name": "rotated id is gone",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-1",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "second device",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "user_agent": "Safari",
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-3; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:06:35Z\"}"
+        },
+        {
+          "name": "failed login keeps the previous session",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "wrong"
+          },
+          "cookie": "sid-3",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"invalid email or password\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "advance": 30
+        },
+        {
+          "name": "list",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:07:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true},{\"id\":\"b2d868ed961bae427ea594b6dbfab7ae\",\"created_at\":\"2026-01-02T03:06:35Z\",\"expires_at\":\"2026-01-02T04:06:35Z\",\"last_seen_at\":\"2026-01-02T03:06:35Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"Safari\",\"is_current\":false}]"
+        },
+        {
+          "name": "revoke unknown",
+          "method": "DELETE",
+          "path": "/auth/session/ffffffff",
+          "cookie": "sid-2",
+          "status": 404,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session not found\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+        },
+        {
+          "name": "revoke other",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-3}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [],
+          "headers": {},
+          "body": ""
+        },
+        {
+          "name": "list after revoke",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-2",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"89390568c77695a57f6a502f02c4892e\",\"created_at\":\"2026-01-02T03:06:05Z\",\"expires_at\":\"2026-01-02T04:07:05Z\",\"last_seen_at\":\"2026-01-02T03:07:05Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]"
+        },
+        {
+          "name": "revoke self",
+          "method": "DELETE",
+          "path": "/auth/session/{sid-2}",
+          "cookie": "sid-2",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": ""
+        },
+        {
+          "name": "self revoked",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-2",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "login again",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-4; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}"
+        },
+        {
+          "name": "logout",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": ""
+        },
+        {
+          "name": "logout is idempotent",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "cookie": "sid-4",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": ""
+        },
+        {
+          "name": "logout without cookie",
+          "method": "POST",
+          "path": "/auth/session/logout",
+          "status": 204,
+          "set_cookie": [
+            "tempest_session=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {},
+          "body": ""
+        },
+        {
+          "name": "device a",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-5; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:05Z\"}"
+        },
+        {
+          "advance": 10
+        },
+        {
+          "name": "device b",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-6; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}"
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 2
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0
+        },
+        {
+          "name": "revoked everywhere",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-6",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "name": "device c",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-7; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:07:15Z\"}"
+        },
+        {
+          "advance": 1800
+        },
+        {
+          "name": "device d",
+          "method": "POST",
+          "path": "/auth/session/login",
+          "json": {
+            "email": "ana@example.com",
+            "password": "correct horse"
+          },
+          "status": 200,
+          "set_cookie": [
+            "tempest_session=sid-8; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure"
+          ],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"expires_at\":\"2026-01-02T04:37:15Z\"}"
+        },
+        {
+          "advance": 1000
+        },
+        {
+          "name": "both devices",
+          "method": "GET",
+          "path": "/auth/session/list",
+          "cookie": "sid-8",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"id\":\"2387ec022dbbc20bcc648fce357f14c0\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T04:07:15Z\",\"last_seen_at\":\"2026-01-02T03:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":false},{\"id\":\"d6bcc6e0a2ebb67ff41afaddd6847d83\",\"created_at\":\"2026-01-02T03:37:15Z\",\"expires_at\":\"2026-01-02T04:53:55Z\",\"last_seen_at\":\"2026-01-02T03:53:55Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"is_current\":true}]"
+        },
+        {
+          "advance": 800
+        },
+        {
+          "name": "at the expiry instant",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T05:07:15Z\",\"last_seen_at\":\"2026-01-02T04:07:15Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"data\":{},\"amr\":[]}"
+        },
+        {
+          "advance": 1
+        },
+        {
+          "name": "one second later",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 200,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"session_id\":\"2387ec022dbbc20bcc648fce357f14c06e1f46bbf5d355adee78c436c07cc8c3\",\"user_id\":\"0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10\",\"created_at\":\"2026-01-02T03:07:15Z\",\"expires_at\":\"2026-01-02T05:07:16Z\",\"last_seen_at\":\"2026-01-02T04:07:16Z\",\"ip\":\"203.0.113.10\",\"user_agent\":\"contract-test\",\"data\":{},\"amr\":[]}"
+        },
+        {
+          "advance": 3601
+        },
+        {
+          "name": "expired",
+          "method": "GET",
+          "path": "/auth/session/me",
+          "cookie": "sid-7",
+          "status": 401,
+          "set_cookie": [],
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"detail\":\"session required\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+        },
+        {
+          "call": "list_sessions",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": []
+        },
+        {
+          "call": "revoke_all",
+          "user_id": "0193e9ea-7c4b-7c8e-bc05-2a3a8d9f7e10",
+          "result": 0
+        }
+      ]
+    }
+  ]
+}
