@@ -75,6 +75,9 @@ signed links and `make_local_storage_router` with `ETag`/`Range`) behind the
 the S3/MinIO client (`AsyncMinioClient`: multipart uploads, SigV4 presigned
 `GET`/`PUT`/`POST` links byte for byte equal to Python's, `X-Accel-Redirect`
 and per-bucket credentials) behind the `minio` feature,
+the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
+or `S3TusStore`, with creation, termination, expiration and
+`Idempotency-Key`) answering every request and storing every file as Python's,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

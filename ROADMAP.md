@@ -94,7 +94,8 @@ Falta o resto da lista acima.
 05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
 `FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
 criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; S3/MinIO
-com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; falta o tus), email (`lettre` + `minijinja`), cliente HTTP
+com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; tus com
+`LocalTusStore`, `S3TusStore` e `make_tus_router` adiantado em 06/12/2026, D40), email (`lettre` + `minijinja`), cliente HTTP
 com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 
 ## 0.4.0 — Mensageria e consistência

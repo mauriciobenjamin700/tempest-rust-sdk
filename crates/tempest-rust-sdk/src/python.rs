@@ -340,6 +340,13 @@ pub(crate) fn quote(value: &str, safe: &[u8]) -> String {
     quoted
 }
 
+/// A UTC datetime as Python's `datetime.isoformat()` writes an aware one:
+/// `+00:00`, and six fraction digits only when there is a fraction.
+pub(crate) fn isoformat(value: &chrono::DateTime<chrono::Utc>) -> String {
+    let formatted: String = crate::schemas::format_utc(value);
+    format!("{}+00:00", formatted.trim_end_matches('Z'))
+}
+
 /// Header bytes decoded as Latin-1, as the ASGI server hands them over.
 #[cfg(feature = "api")]
 pub(crate) fn latin1(bytes: &[u8]) -> String {

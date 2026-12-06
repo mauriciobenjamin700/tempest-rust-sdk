@@ -461,6 +461,24 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   container `trs-minio-<worktree>`): 59 passos e 10 downloads iguais aos do
   Python, `ETag` de *multipart* incluído. Página nova "Armazenamento S3 e
   MinIO". Dependência nova: `quick-xml`.
+- `storage` tus (D40): o servidor de upload resumível tus 1.0 do Python
+  (extensões *creation*, *termination*, *expiration* e `Idempotency-Key`).
+  `make_tus_router` com `TusRouterOptions` (`prefix`, `max_size`,
+  `max_chunk_size`, `expiration`, `current_user_id`, `on_complete`,
+  `max_uploads_per_owner`, `max_bytes_per_owner`, `body_read_timeout`,
+  `clock`), `TusCurrentUserId`, `TusCompleteCallback`; o trait `TusStore`
+  (`list_uploads`, `purge_expired`) com `LocalTusStore` (feature `storage`) e
+  `S3TusStore` + `S3TusStoreOptions` sobre o trait `TusObjectClient`
+  (implementado por `AsyncMinioClient` e `LocalObjectStorageClient`);
+  `TusUpload`, `TusUploadLocks`/`TusUploadGuard`, `parse_upload_metadata`,
+  `encode_upload_metadata`, `sanitize_upload_filename`, `valid_upload_id`,
+  `http_date` e as constantes `TUS_*`/`DEFAULT_TUS_*`; as 13 exceções
+  `Tus*Exception` com os códigos do Python. Contrato contra a fixture do
+  Python com relógio fixo: 82 requisições sobre o `LocalTusStore` (status,
+  headers, corpo, arquivos e chamadas do `on_complete`), 17 chamadas diretas
+  ao store e 18 requisições sobre o `S3TusStore` no MinIO descartável, com
+  cada objeto do bucket. Página nova "Upload resumível (tus)". Dependência
+  nova: `unicode-normalization` (o NFC do nome do arquivo).
 - `auth::service` e `auth::router`, senha e e-mail (D35):
   `request_password_reset`, `confirm_password_reset`, `change_password`,
   `request_email_change`, `confirm_email_change`, `request_email_verification`,
@@ -582,7 +600,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `offset`/`min_bytes` são `u64`; `expires` com mais de 4300 dígitos responde
   `403` (no Python, 500); o tipo pela extensão não lê o `/etc/mime.types` da
   máquina; `204`/`304`/`416` levam `content-length: 0`; o arquivo do `POST`
-  fica em memória até `max_bytes + 1`. tus ainda não.
+  fica em memória até `max_bytes + 1`.
+- tus: `current_user_id` devolve `Option<String>` (no Python, `str()` do
+  resultado e `TypeError` fora de `str`/`int`/`UUID`); relógio em
+  `TusRouterOptions::clock`; sem `tags`/`include_in_schema`; `S3TusStore`
+  recebe `Arc<dyn TusObjectClient>`; id com `\n` final é recusado (o `$` do
+  Python aceita); o nome do arquivo mantém sinais vocálicos índicos que o
+  `str.isalnum` do Python apaga; `204` leva `content-length: 0`.
 - S3/MinIO: sem `GET ?location` (região `us-east-1` quando não há
   `region`); as tentativas ignoram `Retry-After` e, esgotadas, devolvem o
   `S3Error` da última resposta (no Python, `MaxRetryError`); cópia acima de

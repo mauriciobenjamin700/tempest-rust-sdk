@@ -117,7 +117,7 @@ impl EmailAlertChannel {
         }
         lines.push(format!(
             "occurred_at: {}",
-            python_isoformat(&alert.occurred_at)
+            crate::python::isoformat(&alert.occurred_at)
         ));
         lines.extend(
             alert
@@ -138,13 +138,6 @@ impl EmailAlertChannel {
         }
         lines.join("\n") + "\n"
     }
-}
-
-/// A UTC datetime as Python's `datetime.isoformat()` writes an aware one:
-/// `+00:00`, and six fraction digits only when there is a fraction.
-fn python_isoformat(value: &chrono::DateTime<chrono::Utc>) -> String {
-    let formatted: String = crate::schemas::format_utc(value);
-    format!("{}+00:00", formatted.trim_end_matches('Z'))
 }
 
 impl AlertChannel for EmailAlertChannel {

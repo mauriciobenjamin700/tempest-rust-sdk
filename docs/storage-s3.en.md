@@ -285,7 +285,7 @@ waiting 0, 0.4, 0.8, 1.6 and 3.2 s.
 | `presigned_get_urls` | `async`. | Synchronous: signing does no I/O. |
 | `InvalidResponseError` | Its own type. | `StorageError::Io`, same message. |
 | Download `304`/`416` | No `Content-Length`. | `content-length: 0` (axum adds it). |
-| Resumable upload (tus) | `S3TusStore`, `make_tus_router`. | Not yet. |
+| Resumable upload (tus) | `S3TusStore`, `make_tus_router`. | The same: [resumable upload](storage-tus.md). |
 
 ## Recap
 
