@@ -57,6 +57,7 @@ def main() -> int:
         [
             "scripts/with_redis.sh",
             "scripts/with_minio.sh",
+            "scripts/with_rabbitmq.sh",
             "scripts/python_sdk.sh",
             "scripts/python_fixtures.py",
         ],

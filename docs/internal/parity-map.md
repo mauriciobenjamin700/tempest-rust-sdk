@@ -49,7 +49,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
 | 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
 | 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
-| 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin, rdkafka, async-nats, redis | FastStream não tem par: contrato próprio por broker |
+| 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin (sem TLS, D42), futures-core | RabbitMQ entregue: publish, topologia, retry com atraso, dead-letter, dedup (memória e Redis), trace e replay, contrato contra RabbitMQ descartável (D42); transportes Redis, Kafka e NATS e `QueueMetrics` fora (D42) |
 | 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
 | 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
 | 0.5 | `checks` | 718 | 16 | (base) | — | checks de boot |

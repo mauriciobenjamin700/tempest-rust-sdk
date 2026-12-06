@@ -84,6 +84,10 @@ the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
 or `S3TusStore`, with creation, termination, expiration and
 `Idempotency-Key`) answering every request and storing every file as Python's,
+the RabbitMQ message broker (`MessageBroker` over `lapin`: typed publish and
+consume, `QueueSpec` topology with dead-letter queues, delayed retry,
+deduplication, tracing and dead-letter replay) behind the `queue` feature,
+publishing and declaring what the Python SDK publishes and declares,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
