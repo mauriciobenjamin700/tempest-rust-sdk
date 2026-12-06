@@ -94,6 +94,11 @@ settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
+entities' cascading foreign keys: export without secrets, erase with a
+per-table proof, `violations` as a CI guard, behind `db`; and
+`SubjectObjectStorage`, a per-subject prefix erased in batch, behind
+`storage`) exporting the rows and keys the Python SDK exports,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

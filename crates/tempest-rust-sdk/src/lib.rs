@@ -29,7 +29,9 @@
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
 //! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
 //! compiled, like Python's `checks`; the Prometheus metrics live in
-//! `tempest_rust_sdk::api`, behind the `prometheus` feature.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Data-subject
+//! export and erasure live under `tempest_rust_sdk::privacy`: the graph
+//! behind `db`, the per-subject object storage behind `storage`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -60,6 +62,8 @@ pub mod http_client;
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
+#[cfg(any(feature = "db", feature = "storage"))]
+pub mod privacy;
 mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
@@ -414,6 +418,14 @@ mod docs_examples {
     #[cfg(feature = "minio")]
     #[doc = include_str!("../../../docs/storage-tus.en.md")]
     struct StorageTusEnUs;
+
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.md")]
+    struct PrivacyPtBr;
+
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.en.md")]
+    struct PrivacyEnUs;
 
     #[cfg(all(feature = "queue", feature = "cache"))]
     #[doc = include_str!("../../../docs/queue.md")]

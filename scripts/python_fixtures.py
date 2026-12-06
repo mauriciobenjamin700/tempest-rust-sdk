@@ -127,6 +127,10 @@ Writes these files:
   exposition on scripted clocks and ``make_logs_router`` over a fixed log
   directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
   ``python_logs_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
+  export, count and erase on SQLite with the rows left after each erase,
+  ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
+  local store (``python_privacy_fixtures.py``).
 """
 
 import json
@@ -196,6 +200,7 @@ from python_logs_fixtures import record_logs
 from python_metrics_fixtures import record_metrics
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
+from python_privacy_fixtures import record_privacy
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
@@ -542,6 +547,7 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("privacy.json", record_privacy),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
