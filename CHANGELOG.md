@@ -813,6 +813,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- `email_contract`: o cenário `bulk` também ordena transcrições e mensagens nos
+  dois lados; as conexões concorrentes do envio em lote chegavam em ordem
+  variável e o teste falhava de vez em quando.
 - Testes e fixtures com Redis: o `TTL` deixou de cair entre a escrita e o
   *dump* numa máquina carregada (o `make fixtures` gravava 57 em vez de 60 e
   o `redis_stores_contract` lia 2 contra 5). O `scripts/with_redis.sh` congela
