@@ -1,0 +1,8 @@
+{% extends "_email_layout.html" %}
+{% block lang %}pt-BR{% endblock %}
+{% block title %}Seu e-mail foi alterado{% endblock %}
+{% block preheader %}O e-mail da sua conta mudou.{% endblock %}
+{% block heading %}Seu e-mail foi alterado{% endblock %}
+{% block content %}<p style="margin: 0 0 12px;">O e-mail da sua conta foi alterado de {{ old_email }} para <strong>{{ new_email }}</strong>.</p><p style="margin: 0;">Se foi você, nenhuma ação é necessária. <strong>Se não foi você</strong>, fale com o suporte imediatamente — sua conta pode ter sido comprometida.</p>{% endblock %}
+{% block note %}{% endblock %}
+{% block footer %}Você recebeu este aviso porque o e-mail da conta foi alterado.{% endblock %}

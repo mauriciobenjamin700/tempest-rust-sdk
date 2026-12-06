@@ -4,7 +4,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::email::mimetypes::TYPES_MAP;
+use crate::mimetypes::TYPES_MAP;
 use crate::python::repr_str;
 
 /// Content type of an attachment whose type cannot be guessed from its

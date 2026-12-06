@@ -50,7 +50,8 @@ fn text(bytes: &[u8]) -> String {
     String::from_utf8(bytes.to_vec()).expect("UTF-8 in the test data")
 }
 
-/// Every key of database `db`, sorted, with its type, `TTL` and value.
+/// Every key of database `db`, sorted, with its type, `TTL` and value (a
+/// set's sorted members, a hash's fields in field order).
 pub async fn dump(db: u8) -> Value {
     let mut connection = raw(db).await;
     let mut keys: Vec<Vec<u8>> = redis::cmd("KEYS")
@@ -92,6 +93,19 @@ pub async fn dump(db: u8) -> Value {
                     .expect("SMEMBERS");
                 members.sort();
                 entry.insert("members".to_owned(), json!(members));
+            }
+            "hash" => {
+                let mut fields: Vec<(Vec<u8>, Vec<u8>)> = redis::cmd("HGETALL")
+                    .arg(&key)
+                    .query_async(&mut connection)
+                    .await
+                    .expect("HGETALL");
+                fields.sort();
+                let mut map: Map<String, Value> = Map::new();
+                for (field, value) in fields {
+                    map.insert(text(&field), text(&value).into());
+                }
+                entry.insert("fields".to_owned(), Value::Object(map));
             }
             "zset" => {
                 let members: Vec<String> = redis::cmd("ZRANGE")

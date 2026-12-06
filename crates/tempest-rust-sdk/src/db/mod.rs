@@ -11,6 +11,7 @@ pub mod model;
 pub mod q;
 pub mod repository;
 pub mod search;
+pub mod user;
 pub(crate) mod values;
 
 pub use connection::{
@@ -32,3 +33,7 @@ pub use search::{
     ALWAYS_SECRET_COLUMNS, TokenMatchEnum, like_search_condition, resolve_search_column, tokenize,
 };
 pub use tempest_rust_sdk_macros::model;
+pub use user::{
+    BaseUserModel, UserTokenPurposeEnum, stamp_user, user_recovery_code_model,
+    user_refresh_token_model, user_token_model,
+};

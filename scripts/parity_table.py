@@ -35,7 +35,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "sessions": ("0.3", "sessions", "redis", "adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader`"),
     "sse": ("0.3", "(base)", "axum::response::sse", "—"),
     "websockets": ("0.3", "websocket", "axum ws", "—"),
-    "flags": ("0.3", "(base) / cache", "redis", "—"),
+    "flags": ("0.3", "(base) / cache / api", "redis", "adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python"),
     "storage": ("0.3", "upload / minio / storage-encryption", "object_store ou aws-sdk-s3, aes-gcm", "local + S3/MinIO + tus; escolher entre object_store e aws-sdk-s3 medindo"),
     "queue": ("0.4", "queue / queue-kafka / queue-nats / queue-redis", "lapin, rdkafka, async-nats, redis", "FastStream não tem par: contrato próprio por broker"),
     "tasks": ("0.4", "tasks / tasks-redis", "apalis", "TaskIQ ≈ apalis"),

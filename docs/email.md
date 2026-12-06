@@ -161,6 +161,34 @@ for failed in &report.permanent {
 # }
 ```
 
+## Templates
+
+`render_template` renderiza um template Jinja com o `minijinja`, com o escape
+de HTML do Jinja2 (`&#39;`, `&#34;`) para `.html`, `.htm` e `.xml`. Procura
+primeiro em `template_dir/<locale>/`, depois em `template_dir/`, depois nos
+e-mails de auth embutidos (`activation.html`, `password_reset.html`, ...), os
+mesmos arquivos do Python: o HTML sai igual byte a byte.
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::email::{EmailUtils, EmailUtilsOptions};
+
+let mailer = EmailUtils::new(
+    "localhost".to_owned(),
+    25,
+    "noreply@example.org".to_owned(),
+    EmailUtilsOptions::default(),
+);
+let html: String = mailer
+    .render_template(
+        "activation.html",
+        &json!({"user": {"email": "ana@example.org"}, "activation_url": "https://app.io/a", "expires_at_str": "x"}),
+        Some("pt-BR"),
+    )
+    .unwrap();
+assert!(html.contains("Ativar conta"));
+```
+
 ## Diferente do Python
 
 - Nome de exibição com acento (`"Ana Ção <ana@example.org>"`) é enviado. No
@@ -176,8 +204,6 @@ for failed in &report.permanent {
   `ValueError` não compila.
 - Anexo é sempre bytes em memória (`from_path` lê o arquivo); o Python
   aceita um `Path` no lugar do conteúdo.
-- `auth/email_delivery.py` e `auth/token_delivery.py` ainda não foram
-  portados: dependem do router de auth e dos cookies.
 
 ## Recapitulando
 

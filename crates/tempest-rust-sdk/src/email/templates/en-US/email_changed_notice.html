@@ -1,0 +1,8 @@
+{% extends "_email_layout.html" %}
+{% block lang %}en{% endblock %}
+{% block title %}Your email was changed{% endblock %}
+{% block preheader %}Your account's email changed.{% endblock %}
+{% block heading %}Your email was changed{% endblock %}
+{% block content %}<p style="margin: 0 0 12px;">Your account email was changed from {{ old_email }} to <strong>{{ new_email }}</strong>.</p><p style="margin: 0;">If this was you, no action is needed. <strong>If it wasn't you</strong>, contact support immediately — your account may be compromised.</p>{% endblock %}
+{% block note %}{% endblock %}
+{% block footer %}You received this notice because your account email was changed.{% endblock %}
