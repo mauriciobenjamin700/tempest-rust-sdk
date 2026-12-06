@@ -105,7 +105,9 @@ com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 ## 0.4.0 — Mensageria e consistência
 
 `queue` (RabbitMQ, Kafka, NATS, Redis; RabbitMQ adiantado em 06/12/2026, D42; os
-transportes Redis, Kafka e NATS ficaram de fora, D42), `tasks` (apalis), outbox + relay,
+transportes Redis, Kafka e NATS ficaram de fora, D42), `tasks` (TaskIQ byte a byte;
+memória, RabbitMQ e Redis Streams, cron e agendador com lease adiantados em 06/12/2026,
+D44; `JobStore`, estágios e `TaskMetrics` ficaram de fora, D44), outbox + relay,
 audit log, `eventsourcing` (outbox + relay, audit log e `eventsourcing` SQL
 adiantados em 06/12/2026, D39; o KurrentDB ficou de fora, D39).
 

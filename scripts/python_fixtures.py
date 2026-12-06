@@ -117,6 +117,14 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/queue.json``: the queue topology
   translations, header readers, ack policy, replay routes and the dedup
   stores, Redis included (``scripts/python_queue_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/tasks.json``: TaskIQ labels and
+  message bytes, cron matching and next runs, scheduler ticks, stored results,
+  retry decisions, phase plans and heartbeat files
+  (``scripts/python_tasks_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/tasks_broker.json``: ``TaskQueue``
+  over RabbitMQ and Redis Streams (topology, messages, a worker's results and
+  dead letters), the scheduler lease and ``run_cancellable``
+  (``scripts/python_tasks_broker_fixtures.py``). Needs RabbitMQ and Redis.
 - ``crates/tempest-rust-sdk/tests/fixtures/queue_rabbitmq.json``: what
   ``MessageBroker`` publishes, declares, consumes, dead-letters, retries and
   replays on the disposable RabbitMQ, one vhost per scenario
@@ -208,6 +216,8 @@ from python_settings_integ_fixtures import record_settings_integ
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
+from python_tasks_broker_fixtures import record_tasks_broker
+from python_tasks_fixtures import record_tasks
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -542,6 +552,8 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("tasks.json", record_tasks),
+        ("tasks_broker.json", record_tasks_broker),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
