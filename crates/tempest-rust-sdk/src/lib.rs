@@ -17,7 +17,9 @@
 //! permission registry), like Python's `authz`, and
 //! `tempest_rust_sdk::alerts` (critical-failure e-mails). The settings layer lives under
 //! `tempest_rust_sdk::settings`, behind the `settings` feature, and the Redis
-//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature.
+//! cache under `tempest_rust_sdk::cache`, behind the `cache` feature. Feature
+//! flags (`tempest_rust_sdk::flags`) are always compiled; their Redis backend
+//! needs `cache` and their route guard `api`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -38,6 +40,7 @@ pub mod db;
 pub mod email;
 mod encoding;
 pub mod exceptions;
+pub mod flags;
 #[cfg(feature = "openapi")]
 pub mod openapi;
 mod python;
@@ -215,6 +218,14 @@ mod docs_examples {
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/cache.en.md")]
     struct CacheEnUs;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.md")]
+    struct FlagsPtBr;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.en.md")]
+    struct FlagsEnUs;
 }
 
 #[cfg(test)]

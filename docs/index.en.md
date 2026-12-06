@@ -41,3 +41,5 @@ identical. Every page proves it with a contract test against Python.
 - [Cache and Redis stores](cache.md): `cached` with namespace and tag
   invalidation, and the Redis stores of the rate limit, the honeypot,
   idempotency and the throttle, with Python's keys.
+- [Feature flags](flags.md): `FeatureFlags` over memory, environment, Redis
+  and layered backends, and the `make_flag_dependency` route guard.
