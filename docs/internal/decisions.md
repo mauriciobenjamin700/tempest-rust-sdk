@@ -385,6 +385,13 @@ Rust e mostra o do Python.
 | `share`: id com `%2F` | `404`: o Starlette casa a rota antes de decodificar. | Servido como `a/b` (o axum decodifica o segmento). `%FF` é `400`, onde o Python lê `U+FFFD`. `an_id_with_an_encoded_slash_is_served_where_python_answers_404`. |
 | `share`: prévia montada sem validar | `SharePreviewSchema.model_construct` com URL ruim é escrita na página. | O fallback é recusado em `make_share_router` (`ShareRouterError::Fallback`); a prévia do resolvedor vira `500`. `a_fallback_built_as_a_literal_with_a_bad_url_is_refused` e `a_resolver_preview_with_a_bad_url_is_a_server_error`. |
 | `share`: `make_share_router(tags=, dependencies=, include_in_schema=)` | Parâmetros do `APIRouter`. | Sem os parâmetros: `route_layer` no `Router` devolvido. |
+| campos do formulário de cadastro (`make_auth_pages_router`) | Lidos do `model_fields` do `signup_schema`: tipo, obrigatório e rótulo de cada campo. | O Rust não introspecta struct: `AuthPagesOptions::signup_fields` (padrão `SignupFormField::base()`, `email`/`password`/`name`) lista os campos; o mesmo HTML para o schema base. `tests/auth_pages_contract.rs`. |
+| formulário `multipart/form-data` nas páginas | `request.form()` lê os dois formatos. | Só `application/x-www-form-urlencoded`; o multipart chega sem campos (o CSRF falha com `403`). `auth::page_support::tests::a_multipart_form_carries_no_field`. |
+| `IntrospectionAuth`, *claim* de app em texto | `required_app in claims[app_claim]`: com texto, teste de substring; `"superadmin"` concede `"admin"`. | Texto vale como um nome só, comparado por igualdade. `tests/auth_introspection_contract.rs::deviations_from_python_are_pinned` e `introspection::tests::a_string_app_claim_is_one_name_not_a_substring`. |
+| `IntrospectionAuth`, `200` sem objeto JSON | Sem `audiences` nem `required_app`, uma lista volta como *claims* (`200`); com eles, `AttributeError`: **500**. | Sempre `500`: as *claims* são um objeto. Mesmo teste. |
+| `FirebaseAuth`, chaves do Google | `firebase_admin` baixa os certificados X.509 de `robot/v1/metadata/x509/securetoken@...`. | Lê o JWKS das mesmas chaves (`FIREBASE_JWKS_URL`), sem *parser* de X.509 (D48). Mesmos tokens aceitos e recusados: `tests/auth_firebase_contract.rs`. |
+| `FirebaseAuth` sem projeto ou com `clock_skew_seconds` fora de `0..=60` | O construtor passa; cada `verify_id_token` levanta `ValueError`, e toda requisição responde `401 FIREBASE_TOKEN_INVALID`. | `FirebaseAuth::new` devolve `FirebaseCredentialError`. `firebase::tests::construction_refuses_what_python_refuses_per_request`. |
+| `FirebaseAuth(check_revoked=True)` e o emulador | Uma chamada autenticada ao backend do Firebase por requisição; `FIREBASE_AUTH_EMULATOR_HOST` desliga a assinatura. | Não portados: `FirebaseTokenRevokedError` e `FirebaseUserDisabledError` ficam sem caminho e não existem. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1240,7 +1247,6 @@ lado vale no outro.
   a próxima fatia; o contrato do S3 roda contra `minio/minio` descartável, no
   padrão da D27.
 
-
 ## D35 — Senha e e-mail: módulos próprios, `SecondFactor` como costura do MFA (2026-12-06)
 
 **Decisão:** a redefinição e a troca de senha, a troca, a nova verificação e
@@ -1431,7 +1437,6 @@ lados.
   porque muda a sequência de ids que o contrato compara.
 - Fora: o `token_verifier` offline, as páginas HTML e o PKCE (que o Python
   também não tem).
-
 
 ## D38 — S3/MinIO: SigV4 próprio, `quick-xml`, MinIO descartável do Chainguard (2026-12-06)
 
@@ -2097,3 +2102,67 @@ transporte WebSocket é de outra fatia em andamento; o desenho é pixel.
 - `tests/rooms_contract.rs` e `tests/share_contract.rs` comparam.
 - Bug do Python achado: `allowed_message_types` com `data.type` não
   hasheável derruba a conexão (`TypeError` não pego); a linha está na D11.
+
+## D48 — Páginas de auth, introspecção e Firebase: templates do Python, `HttpClient` e JWKS (2026-12-06)
+
+**Decisão:** o resto do `auth` da 0.385.0 (`auth/pages.py`,
+`auth/page_renderer.py`, `auth/form_csrf.py`, `auth/introspection.py`,
+`auth/firebase.py` e `auth/templates/`) vira, no Rust:
+
+- **Páginas** em `auth::pages` (`make_auth_pages_router`, features
+  `sessions` + `email` + `db`) e as páginas dos links do e-mail em
+  `auth/router/backend_links.rs`, montadas pelo `make_auth_router` com
+  `AUTH_BACKEND_LINKS` (pede `email`; sem ela o router entra em pânico na
+  montagem, como a configuração impossível da D36). O HTML é o do Python
+  byte a byte: os 31 templates (`_auth_layout.html` e 15 páginas por
+  idioma) são **os arquivos do Python**, copiados pelo `make fixtures` para
+  `src/email/templates/` e vigiados pelo `make fixtures-check`;
+  `email/bundled.rs` os embute.
+- **`render_auth_page` não ganha função.** É o `EmailTemplates::render` com
+  o idioma da página: mesma busca (`template_dir`, depois o embutido, por
+  idioma). O que o Jinja2 faz e o minijinja não, o `dict.get(chave,
+  padrão)` que os templates chamam, entrou como *unknown method callback* do
+  ambiente, não como template reescrito.
+- **`FormCSRF` vira `auth::form_csrf::FormCsrf`** (feature `api`): o
+  *double-submit* do Python, com o prefixo `__Host-` quando o cookie é
+  `Secure`, comparação em tempo constante e o token injetável
+  (`with_token_factory`) que o contrato fixa.
+- **Introspecção** em `auth::introspection` (`auth` + `api` + `http`),
+  sobre o `HttpClient` da D30 com uma tentativa, *breaker* desligado e sem
+  `X-Request-ID`: é o `httpx.AsyncClient` cru do Python. Cache por instância
+  num relógio monotônico injetável. Extractors `IntrospectionClaims` e
+  `IntrospectionUser` com a configuração em `Extension` (D15).
+- **Firebase** em `auth::firebase`, feature nova `firebase` (`auth` + `api`
+  + `http` + `rsa`). O `firebase_admin` não tem par em Rust; as checagens
+  do `verify_id_token` (as do `_JWTVerifier` e as do
+  `google.auth.jwt.decode`) foram portadas na ordem em que rodam, porque a
+  ordem decide a resposta (um token malformado com o endpoint fora do ar é
+  `INVALID`, não `UNAVAILABLE`). A assinatura é RS256 no `rsa` 0.10 que a
+  D41 já trouxe (só verificação: a RUSTSEC-2023-0071 é sobre a chave
+  privada). As chaves vêm do **JWKS** do Google, não dos certificados X.509
+  do Python: o JWKS dá `n`/`e` direto, e o X.509 pediria um *parser* DER
+  (`x509-cert` e família) só para tirar a mesma chave. Cache pelo
+  `max-age` da resposta, como o `cachecontrol` do Python.
+
+**Por quê:** o contrato é o HTML byte a byte e as respostas das
+dependências. Copiar os templates (em vez de reescrever) e repetir a ordem
+das checagens é o que torna isso verificável; depender do JWKS é o que
+evita uma árvore de crates de ASN.1 para ler duas chaves.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_pages_fixtures.py`,
+  `scripts/python_auth_introspection_fixtures.py` e
+  `scripts/python_auth_firebase_fixtures.py` gravam
+  `tests/fixtures/auth_pages.json`, `auth_introspection.json` e
+  `auth_firebase.json`. O do Firebase roda o `firebase_admin` de verdade
+  com duas chaves RSA derivadas de um gerador com semente (nenhuma chave
+  no repositório) e o relógio do `google.auth` fixo; o lado Rust serve o
+  JWKS das mesmas chaves num servidor local. Nenhum teste sai para a rede.
+- `bearer_credentials` passou a `pub(crate)`; `python::parse_uuid` é o
+  `uuid.UUID(texto)` do Python, que a introspecção usa no `sub`.
+- `DeliberateStatus` (o marcador que impede o handler de exceções de trocar
+  um `403` sem corpo) vale também para as páginas.
+- Fora: página de passkey (o Python não tem), `check_revoked` e o
+  emulador do Firebase, o registro global de apps (`app_name`, `app`) e o
+  `FCMTransport` que o usa (D11).

@@ -349,6 +349,22 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/auth-webauthn.en.md")]
     struct AuthWebauthnEnUs;
 
+    #[cfg(all(feature = "sessions", feature = "email", feature = "sqlite"))]
+    #[doc = include_str!("../../../docs/auth-pages.md")]
+    struct AuthPagesPtBr;
+
+    #[cfg(all(feature = "sessions", feature = "email", feature = "sqlite"))]
+    #[doc = include_str!("../../../docs/auth-pages.en.md")]
+    struct AuthPagesEnUs;
+
+    #[cfg(feature = "firebase")]
+    #[doc = include_str!("../../../docs/auth-external.md")]
+    struct AuthExternalPtBr;
+
+    #[cfg(feature = "firebase")]
+    #[doc = include_str!("../../../docs/auth-external.en.md")]
+    struct AuthExternalEnUs;
+
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.md")]
     struct EmailPtBr;

@@ -17,7 +17,7 @@ throttle clock. What cannot be pinned is replaced by a marker on both
 sides: ``created_at`` / ``updated_at`` (``<ts>``), the bcrypt hash
 (``<bcrypt>``) and the ``expires=`` of a deleted cookie (``<now>``).
 
-The bundled e-mail templates are copied next to the Rust module, so the
+The bundled templates (e-mails and pages) are copied next to the Rust module, so the
 Rust renderer reads the same bytes Jinja2 does.
 """
 
@@ -574,21 +574,13 @@ async def _record_all() -> list[dict[str, Any]]:
 
 
 def _copy_templates() -> None:
-    """Copy the bundled e-mail templates next to the Rust renderer."""
+    """Copy every bundled template (e-mails and pages) next to the Rust renderer."""
     source = pathlib.Path(service_module.__file__).parent / "templates"
     target = CRATE / "src" / "email" / "templates"
-    names = [
-        "activation.html",
-        "password_reset.html",
-        "email_change.html",
-        "email_verification.html",
-        "email_changed_notice.html",
-    ]
-    shutil.copyfile(source / "_email_layout.html", target / "_email_layout.html")
-    for locale in ("pt-BR", "en-US"):
-        (target / locale).mkdir(parents=True, exist_ok=True)
-        for name in names:
-            shutil.copyfile(source / locale / name, target / locale / name)
+    for path in sorted(source.rglob("*.html")):
+        destination = target / path.relative_to(source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, destination)
 
 
 def record_auth_flows() -> dict[str, Any]:

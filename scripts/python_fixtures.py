@@ -32,6 +32,17 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/auth_webauthn.json``: passkey
   ceremonies of a deterministic fake authenticator
   (``scripts/python_auth_webauthn_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_pages.json``: the
+  server-side auth pages and the ``AUTH_BACKEND_LINKS`` pages, HTML byte
+  for byte (``scripts/python_auth_pages_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_introspection.json``: every
+  request to the ``IntrospectionAuth`` dependencies over a fake upstream
+  (``scripts/python_auth_introspection_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/auth_firebase.json``: ID tokens
+  signed by seeded RSA keys, their JWKS and what the ``FirebaseAuth``
+  dependencies answer (``scripts/python_auth_firebase_fixtures.py``).
+- ``crates/tempest-rust-sdk/src/email/templates/``: the bundled e-mail and
+  page templates (``scripts/python_auth_flows_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/auth.json``: password policy,
   bcrypt and JWT cases (see ``python_auth_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/authz.json``: the permission
@@ -199,6 +210,9 @@ from python_auth_fixtures import record_auth
 from python_auth_account_fixtures import record_auth_account
 from python_auth_flows_fixtures import record_auth_flows
 from python_auth_oauth_fixtures import record_auth_oauth
+from python_auth_firebase_fixtures import record_auth_firebase
+from python_auth_introspection_fixtures import record_auth_introspection
+from python_auth_pages_fixtures import record_auth_pages
 from python_auth_mfa_fixtures import record_auth_mfa
 from python_auth_webauthn_fixtures import record_auth_webauthn, write_public_suffix_list
 from python_authz_fixtures import record_authz
@@ -544,6 +558,9 @@ def main() -> None:
         ("auth_mfa.json", record_auth_mfa),
         ("auth_oauth.json", record_auth_oauth),
         ("auth_webauthn.json", record_auth_webauthn),
+        ("auth_pages.json", record_auth_pages),
+        ("auth_introspection.json", record_auth_introspection),
+        ("auth_firebase.json", record_auth_firebase),
         ("authz.json", record_authz),
         ("bearer.json", record_bearer),
         ("body_size.json", record_body_size),

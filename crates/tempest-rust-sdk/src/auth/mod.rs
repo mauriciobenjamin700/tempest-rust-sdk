@@ -16,13 +16,28 @@ mod account_schemas;
 mod bearer;
 #[cfg(all(feature = "api", feature = "db", feature = "settings"))]
 pub mod exceptions;
+#[cfg(feature = "firebase")]
+pub mod firebase;
+#[cfg(feature = "api")]
+pub mod form_csrf;
 mod guards;
+#[cfg(all(feature = "api", feature = "http"))]
+pub mod introspection;
 mod jwt;
 #[cfg(all(feature = "api", feature = "db", feature = "settings"))]
 pub mod locale;
 #[cfg(all(feature = "api", feature = "db", feature = "settings"))]
 pub mod login_flow;
 mod opaque_token;
+#[cfg(all(
+    feature = "api",
+    feature = "db",
+    feature = "settings",
+    feature = "email"
+))]
+mod page_support;
+#[cfg(all(feature = "sessions", feature = "email", feature = "db"))]
+pub mod pages;
 mod password;
 #[cfg(feature = "api")]
 mod roles;

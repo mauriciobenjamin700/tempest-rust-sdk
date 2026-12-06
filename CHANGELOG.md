@@ -734,6 +734,41 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   e busca tolerante a erro" e "Avaliações: comentários e estrelas".
   `asyncapi` saiu do roadmap: o módulo Python gera código de cliente
   Python, não documento (D49).
+- Páginas de auth no servidor (features `sessions` + `email` + `db`, D48):
+  `auth::pages::make_auth_pages_router` com `AuthPagesOptions`,
+  `SignupFormField` e as constantes `AUTH_PAGES_MFA_COOKIE`,
+  `ACTIVATION_THROTTLE_*`, `SIGNUP_THROTTLE_*` e `UNPROCESSABLE_STATUS`:
+  login, segundo fator, cadastro, ativação, reenvio e logout em HTML sobre o
+  `UserAuthService` e o `SessionAuth`. Com `AUTH_BACKEND_LINKS` (e a feature
+  `email`), o `make_auth_router` monta as páginas dos links do e-mail
+  (ativação, reset com formulário, troca e verificação de e-mail);
+  `AuthRouterOptions::template_dir`. `auth::form_csrf` (feature `api`):
+  `FormCsrf`, `FormCsrfOptions`, `FormCsrfTokenFactory`, `is_local_path` e
+  as constantes `FORM_CSRF_*` e `HOST_COOKIE_PREFIX`.
+  `auth::locale::auth_page_message`. Os 31 templates de página do Python
+  entram em `src/email/templates/`, copiados pelo `make fixtures`; o
+  `EmailTemplates` ganhou o `dict.get` dos templates do Jinja2. HTML byte a
+  byte contra o Python em três cenários, 94 requisições
+  (`tests/auth_pages_contract.rs`). Página nova "Páginas de login no
+  servidor".
+- Introspecção (features `auth` + `api` + `http`, D48):
+  `auth::introspection` com `IntrospectionAuth`, `IntrospectionOptions`,
+  `UserinfoUrl`, os extractors `IntrospectionClaims` e `IntrospectionUser`
+  e `INTROSPECTION_AUDIENCE_CLAIMS`. Contrato com 42 requisições sobre um
+  provedor falso, cache e audiência incluídos
+  (`tests/auth_introspection_contract.rs`).
+- Firebase (feature nova `firebase`, D48): `auth::firebase` com
+  `FirebaseAuth`, `FirebaseOptions`, `FirebaseIdentity` (também extractor,
+  e `Option<FirebaseIdentity>`), `FirebaseUid`, `FirebaseUserResolver`,
+  `FirebaseUser<U>`, `FirebaseUserLoader`, `FirebaseCredentialError`, as
+  exceções `FirebaseTokenMissingError`, `FirebaseTokenInvalidError`,
+  `FirebaseTokenExpiredError` e `FirebaseUnavailableError` e as constantes
+  `FIREBASE_JWKS_URL`, `FIREBASE_ID_TOKEN_ISSUER_PREFIX`,
+  `FIREBASE_MAX_CLOCK_SKEW_SECONDS`,
+  `FIREBASE_MAX_SUBJECT_CHARS` e `FIREBASE_INTEGRATION`. ID token RS256
+  verificado localmente, com o mesmo resultado do `firebase_admin` em 66
+  requisições (`tests/auth_firebase_contract.rs`, JWKS servido em processo,
+  sem rede). Página nova "Tokens de terceiros: introspecção e Firebase".
 
 ### Diferente do Python
 
@@ -793,6 +828,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   de qualquer coluna `name` (no Python, só com `NameMixin`); o
   `make_auth_router` recebe `WebAuthnServiceOptions` em vez de um
   `WebAuthnService` pronto.
+- Páginas de auth (D48): os campos extras do cadastro vêm de
+  `AuthPagesOptions::signup_fields` (o Rust não introspecta o schema); um
+  formulário `multipart/form-data` chega sem campos; `render_auth_page` é o
+  `EmailTemplates::render`. Não existe página de passkey (nem no Python).
+- Introspecção: uma *claim* de app em texto vale como um nome só (o `in`
+  do Python testa substring: `"superadmin"` concede `"admin"`); um `200` sem
+  objeto JSON responde sempre `500`.
+- Firebase: as chaves vêm do JWKS do Google, não dos certificados X.509;
+  sem `check_revoked`, emulador nem registro de apps; sem projeto ou com
+  `clock_skew_seconds` acima de 60 o construtor falha (no Python, toda
+  requisição responde `401`).
 - Fila (D42): `app_id` é `tempest-rust-sdk-<versão>` (no Python,
   `faststream-0.7.5`); com o orçamento de retentativa esgotado o *sink* roda
   uma vez e a mensagem vai para `<canal>.dead` (no Python ela gira para

@@ -89,6 +89,11 @@ As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
 remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
 entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
 como no Python.
+As páginas de login no servidor (login, MFA, cadastro, ativação, reenvio e
+logout em HTML, mais as páginas dos links do e-mail com
+`AUTH_BACKEND_LINKS`), o `FormCsrf`, a introspecção (`IntrospectionAuth`) e
+o Firebase (`FirebaseAuth`, ID token RS256 contra o JWKS do Google)
+entraram em 06/12/2026 (D48); `check_revoked` do Firebase ficou de fora.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
