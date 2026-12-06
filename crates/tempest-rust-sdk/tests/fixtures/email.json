@@ -1181,6 +1181,35 @@
         {
           "headers": {
             "From": "noreply@tempest.dev",
+            "To": "badsender-not@example.com",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": "r@example.com",
+            "Subject": "Novidades"
+          },
+          "body": {
+            "content_type": "multipart/alternative",
+            "parts": [
+              {
+                "content_type": "text/plain",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "Oi!\n"
+              },
+              {
+                "content_type": "text/html",
+                "charset": "utf-8",
+                "disposition": null,
+                "filename": null,
+                "text": "<p>Oi!</p>\n"
+              }
+            ]
+          }
+        },
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
             "To": "c@example.com",
             "Cc": null,
             "Bcc": null,
@@ -1211,35 +1240,6 @@
           "headers": {
             "From": "noreply@tempest.dev",
             "To": "datafail@example.com",
-            "Cc": null,
-            "Bcc": null,
-            "Reply-To": "r@example.com",
-            "Subject": "Novidades"
-          },
-          "body": {
-            "content_type": "multipart/alternative",
-            "parts": [
-              {
-                "content_type": "text/plain",
-                "charset": "utf-8",
-                "disposition": null,
-                "filename": null,
-                "text": "Oi!\n"
-              },
-              {
-                "content_type": "text/html",
-                "charset": "utf-8",
-                "disposition": null,
-                "filename": null,
-                "text": "<p>Oi!</p>\n"
-              }
-            ]
-          }
-        },
-        {
-          "headers": {
-            "From": "noreply@tempest.dev",
-            "To": "badsender-not@example.com",
             "Cc": null,
             "Bcc": null,
             "Reply-To": "r@example.com",

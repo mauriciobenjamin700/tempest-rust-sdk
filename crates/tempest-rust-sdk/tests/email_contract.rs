@@ -265,7 +265,7 @@ async fn scenarios_match_python() {
         }
         let (outcome, mut connections, raw) = run(scenario).await;
         let mut messages: Vec<Value> = raw.iter().map(|content| normalize(content)).collect();
-        if name == "bulk_parallel" {
+        if ["bulk", "bulk_parallel"].contains(&name) {
             connections.sort();
             messages.sort_by_key(|message| message["headers"]["To"].to_string());
         }

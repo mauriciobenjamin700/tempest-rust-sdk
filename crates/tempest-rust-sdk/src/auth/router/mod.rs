@@ -214,6 +214,10 @@ struct RouterState<U: AuthUserModel> {
     signup_throttle: Option<Arc<AttemptThrottle>>,
     trusted_ip_header: Option<String>,
     mfa_challenge: Option<MfaChallenge<U::Model>>,
+    #[cfg_attr(
+        not(feature = "mfa"),
+        expect(dead_code, reason = "only the TOTP routes of the mfa feature spend it")
+    )]
     mfa_throttle: Option<Arc<AttemptThrottle>>,
     second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
     cookie_enabled: bool,
@@ -409,6 +413,10 @@ fn mount_flow_routes<U: AuthUserModel>(
     prefix: &str,
     settings: &AuthSettings,
 ) -> Router {
+    #[cfg_attr(
+        not(any(feature = "mfa", feature = "http", feature = "webauthn")),
+        expect(unused_mut, reason = "no optional flow is compiled in to mount")
+    )]
     let mut router: Router = router;
     #[cfg(feature = "mfa")]
     if settings.auth_mfa_enabled {
