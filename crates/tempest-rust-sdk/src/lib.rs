@@ -302,6 +302,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/auth-oauth.en.md")]
     struct AuthOauthEnUs;
 
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "webauthn"
+    ))]
+    #[doc = include_str!("../../../docs/auth-webauthn.md")]
+    struct AuthWebauthnPtBr;
+
+    #[cfg(all(
+        feature = "auth",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings",
+        feature = "webauthn"
+    ))]
+    #[doc = include_str!("../../../docs/auth-webauthn.en.md")]
+    struct AuthWebauthnEnUs;
+
     #[cfg(all(feature = "email", feature = "settings"))]
     #[doc = include_str!("../../../docs/email.md")]
     struct EmailPtBr;

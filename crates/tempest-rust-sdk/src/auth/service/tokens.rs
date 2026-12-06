@@ -376,15 +376,39 @@ impl<U: AuthUserModel> UserAuthService<U> {
         Ok(revoked)
     }
 
-    /// Delete every passkey of `user_id` through the registered stores:
-    /// Python's `revoke_user_passkeys`. `0` until the `WebAuthn` flow
-    /// registers one.
+    /// Delete every passkey of `user_id`: the credential rows, then each
+    /// registered revoker. Python's `revoke_user_passkeys`.
+    ///
+    /// The rows go in `session`, so a rollback brings them back; `0` from
+    /// the table until
+    /// [`webauthn_credentials`](super::UserAuthServiceOptions) is on.
     ///
     /// # Errors
     ///
-    /// A store's error.
-    pub async fn revoke_user_passkeys(&self, user_id: Uuid) -> Result<u64, AppError> {
-        let mut revoked: u64 = 0;
+    /// A `500` on a database failure, or a revoker's error.
+    pub async fn revoke_user_passkeys(
+        &self,
+        session: &mut AuthSession,
+        user_id: Uuid,
+    ) -> Result<u64, AppError> {
+        #[cfg(feature = "webauthn")]
+        let mut revoked: u64 = if self.webauthn_credentials_enabled() {
+            use crate::db::user_webauthn_credential_model::{
+                Column as CredentialColumn, Entity as Credential,
+            };
+            Credential::delete_many()
+                .filter(CredentialColumn::UserId.eq(user_id))
+                .exec(session.transaction().await?)
+                .await?
+                .rows_affected
+        } else {
+            0
+        };
+        #[cfg(not(feature = "webauthn"))]
+        let mut revoked: u64 = {
+            let _ = &session;
+            0
+        };
         let revokers: Vec<SessionRevoker> = self.passkey_revokers();
         for revoker in revokers {
             revoked += revoker(user_id).await?;

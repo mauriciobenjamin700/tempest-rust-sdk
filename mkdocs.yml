@@ -88,6 +88,7 @@ plugins:
             MFA e tokens opacos: MFA and opaque tokens
             Segundo fator (MFA): Second factor (MFA)
             Login social (OAuth/OIDC): Social login (OAuth/OIDC)
+            Passkeys (WebAuthn): Passkeys (WebAuthn)
             E-mail: E-mail
             Alertas: Alerts
             Rastreamento (OpenTelemetry): Tracing (OpenTelemetry)
@@ -123,6 +124,7 @@ nav:
   - MFA e tokens opacos: mfa.md
   - Segundo fator (MFA): auth-mfa.md
   - Login social (OAuth/OIDC): auth-oauth.md
+  - Passkeys (WebAuthn): auth-webauthn.md
   - E-mail: email.md
   - Alertas: alerts.md
   - Rastreamento (OpenTelemetry): otel.md

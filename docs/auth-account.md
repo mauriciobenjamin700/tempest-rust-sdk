@@ -119,7 +119,7 @@ assert_eq!(status, 401);
 Senha e endereço são credenciais, então os fluxos que os trocam encerram as
 sessões do usuário na mesma transação, como no Python:
 
-| Fluxo | Refresh tokens e `add_session_revoker` | Passkeys (`add_passkey_revoker`) |
+| Fluxo | Refresh tokens e `add_session_revoker` | Passkeys ([tabela de credenciais](auth-webauthn.md) e `add_passkey_revoker`) |
 | --- | --- | --- |
 | `confirm_password_reset` | sim | sim: é recuperação de conta |
 | `change_password` | sim, inclusive o do próprio chamador | não |

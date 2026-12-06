@@ -43,6 +43,9 @@ opentelemetry-otlp = { version = "0.33.1", default-features = false, features = 
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"], optional = true }
 md-5 = { version = "0.11.0", default-features = false, optional = true }
 quick-xml = { version = "0.42.0", default-features = false, optional = true }
+p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "std"], optional = true }
+ed25519-dalek = { version = "3.0.0", default-features = false, optional = true }
+rsa = { version = "0.10.0", default-features = false, features = ["std", "pkcs1v15"], optional = true }
 unicode-normalization = { version = "0.1.26", default-features = false, optional = true }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 
@@ -64,6 +67,7 @@ http = ["dep:reqwest", "dep:hmac", "dep:sha1", "tokio/net", "tokio/sync"]
 sessions = ["api", "auth", "cache", "settings", "dep:sha1", "tokio/rt"]
 storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "dep:unicode-normalization", "tokio/fs", "tokio/sync", "tokio/io-util", "axum/multipart"]
 storage-encryption = ["storage"]
+webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
 
 [dev-dependencies]

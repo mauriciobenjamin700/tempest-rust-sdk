@@ -29,7 +29,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "api": ("0.1", "(base) / http / prometheus / otel / oidc", "axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp", "app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline"),
     "testing": ("0.1", "tests", "sea-orm (sqlite memory)", "test database + ModelFactory na 0.1; fakes de integração chegam com a integração"),
     "utils": ("0.1", "(base)", "—", "porta sob demanda, junto com quem usa"),
-    "auth": ("0.2", "auth / mfa", "jsonwebtoken, argon2/bcrypt, totp-rs", "JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37)"),
+    "auth": ("0.2", "auth / mfa / webauthn", "jsonwebtoken, argon2/bcrypt, totp-rs, p256, ed25519-dalek, rsa", "JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37), passkeys WebAuthn (CBOR/COSE do `fido2` portados, D41)"),
     "authz": ("0.2", "(base)", "—", "autorização por objeto"),
     "cache": ("0.3", "cache", "redis", "—"),
     "sessions": ("0.3", "sessions", "redis", "adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader`"),

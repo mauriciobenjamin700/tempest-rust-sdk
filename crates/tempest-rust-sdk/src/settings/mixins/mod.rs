@@ -26,6 +26,8 @@ mod upload;
 mod websocket;
 
 pub use alerts::{AlertKwargs, AlertSettings, EmailAlertKwargs};
+#[cfg(all(feature = "webauthn", feature = "api", feature = "db"))]
+pub(crate) use auth::split_scheme_host;
 pub use auth::{AuthLocale, AuthSettings, CookieSameSite, TokenDelivery, WebAuthnRequirement};
 pub use cors::CorsSettings;
 pub use database::DatabaseSettings;

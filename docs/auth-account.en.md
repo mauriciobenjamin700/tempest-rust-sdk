@@ -118,7 +118,7 @@ assert_eq!(status, 401);
 Password and address are credentials, so the flows that change them end the
 user's sessions in the same transaction, as in Python:
 
-| Flow | Refresh tokens and `add_session_revoker` | Passkeys (`add_passkey_revoker`) |
+| Flow | Refresh tokens and `add_session_revoker` | Passkeys ([credential table](auth-webauthn.md) and `add_passkey_revoker`) |
 | --- | --- | --- |
 | `confirm_password_reset` | yes | yes: it is account recovery |
 | `change_password` | yes, the caller's own included | no |

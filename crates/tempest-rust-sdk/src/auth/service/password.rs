@@ -160,7 +160,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
         self.set_password(session, record.user_id, new_password)
             .await?;
         if revoke_passkeys {
-            self.revoke_user_passkeys(record.user_id).await?;
+            self.revoke_user_passkeys(session, record.user_id).await?;
         }
         if revoke_sessions {
             self.revoke_user_sessions(session, record.user_id).await?;
