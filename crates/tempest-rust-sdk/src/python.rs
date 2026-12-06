@@ -325,7 +325,7 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     std::hint::black_box(difference) == 0
 }
 
-#[cfg(any(feature = "mfa", feature = "sessions"))]
+#[cfg(any(feature = "mfa", feature = "sessions", feature = "minio"))]
 /// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
 /// byte outside letters, digits, `_.-~` and `safe`.
 pub(crate) fn quote(value: &str, safe: &[u8]) -> String {

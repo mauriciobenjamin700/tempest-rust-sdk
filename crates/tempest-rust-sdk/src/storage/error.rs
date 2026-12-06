@@ -1,7 +1,7 @@
 //! What a storage call fails with: Python's `ValueError`,
-//! `LocalObjectNotFoundError`, `StorageIntegrityException`,
-//! `IntegrationDisabledException`, `FileTooLargeException` and `OSError`,
-//! closed in one enum.
+//! `LocalObjectNotFoundError`, `minio`'s `S3Error`,
+//! `StorageIntegrityException`, `IntegrationDisabledException`,
+//! `FileTooLargeException` and `OSError`, closed in one enum.
 
 use crate::exceptions::{
     AppError, AppException, FileTooLargeException, IntegrationDisabledException,
@@ -31,6 +31,67 @@ impl std::fmt::Display for LocalObjectNotFoundError {
 
 impl std::error::Error for LocalObjectNotFoundError {}
 
+/// An error response of an S3-compatible store: `minio`'s `S3Error`.
+///
+/// The fields are the ones of the XML error body (`Code`, `Message`,
+/// `Resource`, `RequestId`, `HostId`, `BucketName`, `Key`), or the ones
+/// `minio` makes up for a bodiless answer (`NoSuchKey` for a `HEAD` of a
+/// missing object).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct S3Error {
+    /// HTTP status of the answer.
+    pub status: u16,
+    /// The S3 error code: `NoSuchKey`, `NoSuchBucket`, `AccessDenied`, ...
+    pub code: Option<String>,
+    /// Human-readable message.
+    pub message: Option<String>,
+    /// The resource the store names.
+    pub resource: Option<String>,
+    /// The store's request id.
+    pub request_id: Option<String>,
+    /// The store's host id.
+    pub host_id: Option<String>,
+    /// The bucket of the failed call.
+    pub bucket_name: Option<String>,
+    /// The object key of the failed call.
+    pub object_name: Option<String>,
+}
+
+impl std::fmt::Display for S3Error {
+    /// `str(S3Error)`: `S3 operation failed; code: ..., message: ...`.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        fn or_none(value: Option<&String>) -> &str {
+            value.map_or("None", String::as_str)
+        }
+        write!(
+            formatter,
+            "S3 operation failed; code: {}, message: {}, resource: {}, request_id: {}, host_id: {}",
+            or_none(self.code.as_ref()),
+            or_none(self.message.as_ref()),
+            or_none(self.resource.as_ref()),
+            or_none(self.request_id.as_ref()),
+            or_none(self.host_id.as_ref()),
+        )?;
+        if let Some(bucket) = self
+            .bucket_name
+            .as_ref()
+            .filter(|bucket| !bucket.is_empty())
+        {
+            write!(formatter, ", bucket_name: {bucket}")?;
+        }
+        if let Some(object) = self
+            .object_name
+            .as_ref()
+            .filter(|object| !object.is_empty())
+        {
+            write!(formatter, ", object_name: {object}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for S3Error {}
+
 /// Why a storage call failed.
 #[derive(Debug)]
 pub enum StorageError {
@@ -40,6 +101,8 @@ pub enum StorageError {
     Invalid(String),
     /// The object is not stored.
     NotFound(LocalObjectNotFoundError),
+    /// The S3-compatible store answered with an error.
+    S3(S3Error),
     /// The stored object failed its integrity check (`500`).
     Integrity(StorageIntegrityException),
     /// The store was built with `enabled: false` (`503`).
@@ -75,6 +138,7 @@ impl std::fmt::Display for StorageError {
         match self {
             Self::Invalid(message) => formatter.write_str(message),
             Self::NotFound(error) => error.fmt(formatter),
+            Self::S3(error) => error.fmt(formatter),
             Self::Integrity(error) => write!(formatter, "500: {}", error.message()),
             Self::Disabled(error) => write!(formatter, "503: {}", error.message()),
             Self::TooLarge(error) => write!(formatter, "413: {}", error.message()),
@@ -87,6 +151,7 @@ impl std::error::Error for StorageError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(error) => Some(error),
+            Self::S3(error) => Some(error),
             _ => None,
         }
     }

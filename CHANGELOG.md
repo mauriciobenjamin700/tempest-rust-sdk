@@ -441,6 +441,26 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   arquivos danificados, 10 layouts, 7 anéis inválidos, as chamadas do
   cliente e 81 requisições HTTP gravadas de um app FastAPI. Dependências
   novas: `aes-gcm`, `md-5` e a feature `multipart` do axum (`multer`).
+- `storage` S3/MinIO (feature `minio`, o nome do extra Python, D38):
+  `AsyncMinioClient` (`ensure_bucket`, `bucket_exists`, `list_buckets`,
+  `remove_bucket`, `put_object` com *multipart* na divisão do `minio-py`,
+  `put_object_stream`, `fput_object`, `fget_object`, `get_object_bytes`,
+  `stream_object`, `stat_object`, `list_objects`, `copy_object`,
+  `remove_object`, `remove_object_version`, `remove_objects`,
+  `download_response`, `serve_object`, `presigned_get_url`,
+  `presigned_put_url`, `presigned_post_policy`, `accel_redirect_response`,
+  os lotes `put_objects`, `get_objects_bytes` e `presigned_get_urls`,
+  `from_kwargs`, `with_clock`), `BucketRoutedMinioClient` (alias, rotas em
+  `MinioOptions::bucket_credentials` com `S3Credential`), `MinioOptions`,
+  `CopyObjectOptions`, `AccelRedirectOptions`, `BatchOptions`,
+  `PresignedGetUrlsOptions`, `PutObjectItem`, `download_overrides`,
+  `S3Error` e `StorageError::S3`; `PutObjectOptions` ganhou `part_size`.
+  SigV4 próprio: as URLs pré-assinadas e a política de `POST` são as do
+  Python byte a byte com relógio fixo (10 clientes, 320 resultados). As
+  chamadas rodam contra um MinIO descartável (`scripts/with_minio.sh`,
+  container `trs-minio-<worktree>`): 59 passos e 10 downloads iguais aos do
+  Python, `ETag` de *multipart* incluído. Página nova "Armazenamento S3 e
+  MinIO". Dependência nova: `quick-xml`.
 - `auth::service` e `auth::router`, senha e e-mail (D35):
   `request_password_reset`, `confirm_password_reset`, `change_password`,
   `request_email_change`, `confirm_email_change`, `request_email_verification`,
@@ -562,7 +582,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `offset`/`min_bytes` são `u64`; `expires` com mais de 4300 dígitos responde
   `403` (no Python, 500); o tipo pela extensão não lê o `/etc/mime.types` da
   máquina; `204`/`304`/`416` levam `content-length: 0`; o arquivo do `POST`
-  fica em memória até `max_bytes + 1`. S3/MinIO e tus ainda não.
+  fica em memória até `max_bytes + 1`. tus ainda não.
+- S3/MinIO: sem `GET ?location` (região `us-east-1` quando não há
+  `region`); as tentativas ignoram `Retry-After` e, esgotadas, devolvem o
+  `S3Error` da última resposta (no Python, `MaxRetryError`); cópia acima de
+  5 GiB na mesma credencial é `StorageError::Invalid` (sem
+  `compose_object`); `remove_object_version` e `put_object_stream` são
+  métodos próprios; partes do *multipart* em sequência (mesmo `ETag`);
+  `BucketRoutedMinioClient` é alias; `presigned_get_urls` é síncrono;
+  `InvalidResponseError` vira `StorageError::Io`; `S3Error` traz o
+  `status` HTTP.
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro

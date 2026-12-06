@@ -50,7 +50,10 @@ grava as fixtures de novo e reprova se alguma mudar: pega gerador quebrado
 ou não determinístico, que nenhum teste Rust nota.
 
 - **Fixtures de contrato** vêm do Python real:
-  `uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py`.
+  `make fixtures`, que roda `scripts/python_sdk.sh scripts/python_fixtures.py`.
+  O `python_sdk.sh` exporta a tag `v0.385.0` do `../tempest-fastapi-sdk` para
+  `target/python-sdk/` e roda nela: commit novo no repo Python não vaza para
+  a fixture. Subir a base é trocar o `TAG` do script e regenerar.
   O script grava `tests/fixtures/*.json` e `builtin_translations.json`. Nunca
   edite fixture à mão: caso novo entra no script e é regenerado.
 - **Página nova do site** entra no `nav` do `mkdocs.yml` (PT + `nav_translations`)

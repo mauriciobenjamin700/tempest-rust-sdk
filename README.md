@@ -72,6 +72,9 @@ behind the `sessions` feature,
 local object storage with encryption at rest (`LocalObjectStorageClient`,
 signed links and `make_local_storage_router` with `ETag`/`Range`) behind the
 `storage` feature, reading and writing the same files as the Python SDK,
+the S3/MinIO client (`AsyncMinioClient`: multipart uploads, SigV4 presigned
+`GET`/`PUT`/`POST` links byte for byte equal to Python's, `X-Accel-Redirect`
+and per-bucket credentials) behind the `minio` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

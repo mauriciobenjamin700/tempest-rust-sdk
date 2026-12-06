@@ -46,6 +46,10 @@ pub struct PutObjectOptions {
     pub content_type: String,
     /// User metadata, reported back by `stat_object`.
     pub metadata: IndexMap<String, String>,
+    /// Multipart chunk size of the S3 client, at least 5 MiB; a payload
+    /// larger than it is uploaded in parts. The local store ignores it.
+    /// Default 10 MiB.
+    pub part_size: u64,
 }
 
 impl Default for PutObjectOptions {
@@ -54,6 +58,7 @@ impl Default for PutObjectOptions {
             bucket: None,
             content_type: "application/octet-stream".to_owned(),
             metadata: IndexMap::new(),
+            part_size: 10 * 1024 * 1024,
         }
     }
 }

@@ -5,7 +5,8 @@ The fixtures are the Python SDK's answers, recorded by
 reproducibility. This snapshots every generated file, records again and
 compares byte for byte, so a broken or non-deterministic recorder fails the
 gate instead of going unnoticed. Needs ``uv`` and the Python SDK checked out
-at ``../tempest-fastapi-sdk``.
+at the pinned ``v0.385.0`` copy ``scripts/python_sdk.sh`` exports from
+``../tempest-fastapi-sdk``, so later commits there never leak in.
 
     python3 scripts/check_fixtures.py
 """
@@ -54,12 +55,8 @@ def main() -> int:
     recorded: subprocess.CompletedProcess[bytes] = subprocess.run(
         [
             "scripts/with_redis.sh",
-            "uv",
-            "run",
-            "-q",
-            "--project",
-            "../tempest-fastapi-sdk",
-            "python",
+            "scripts/with_minio.sh",
+            "scripts/python_sdk.sh",
             "scripts/python_fixtures.py",
         ],
         cwd=ROOT,

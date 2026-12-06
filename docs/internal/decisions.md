@@ -301,6 +301,15 @@ Rust e mostra o do Python.
 | `put_object` do storage local | Aceita `bytes` ou arquivo (`BinaryIO`) com `length`. | Só bytes (`impl Into<Bytes>`); stream vai por `write_stream`, que aplica o teto antes de gravar. |
 | `204`/`304`/`416` vazios do storage | Sem `Content-Length`. | `content-length: 0`: o `Route` do axum põe o tamanho de todo corpo de tamanho exato. O contrato remove só esse cabeçalho, nesses três status. |
 | arquivo do `POST` com política | O Starlette faz *spool* do arquivo (memória até 1 MiB, depois disco). | Em memória, até `max_bytes + 1` (`max_bytes` ≤ `max_upload_bytes`, 25 MiB por padrão); acima disso o form é recusado com `413` sem ler o resto. |
+| região do cliente S3 sem `region` | `_get_region` faz `GET ?location` por bucket e guarda no cache. | Assina com `us-east-1` (ou o `region` configurado), sem consulta: é o que o MinIO responde. `tests/storage_s3_transport.rs::no_bucket_location_lookup_is_made`. |
+| tentativas do transporte S3 | `urllib3.Retry(total=5, backoff_factor=0.2)`: respeita `Retry-After`; esgotado, `MaxRetryError`. | Mesmo número e mesmo *backoff* (0; 0,4; 0,8; 1,6; 3,2 s), sem `Retry-After`; esgotado, o `S3Error` da última resposta. `retries_ignore_retry_after_and_return_the_last_answer`. |
+| `copy_object` acima de 5 GiB numa credencial | `minio` cai no `compose_object` (cópia *multipart*). | `StorageError::Invalid` depois do `HEAD`, sem cópia. `a_copy_over_five_gib_is_refused`. |
+| resposta de erro do S3 que não é XML | `InvalidResponseError`. | `StorageError::Io` com a mesma mensagem. `a_non_xml_error_is_an_io_error_with_minios_message`. |
+| `remove_object(..., version_id=)` / `put_object(data=<arquivo>, length=-1)` | Argumentos do mesmo método. | `remove_object_version` e `put_object_stream` (`AsyncRead`): o tipo do argumento muda o método. Os dois rodam no contrato contra o MinIO. |
+| partes do *multipart* S3 | 3 *threads* em paralelo. | Em sequência; mesmas partes, mesmo `ETag` (`-3`, `-2` na fixture). |
+| `BucketRoutedMinIOClient` | Subclasse com `bucket_credentials=`. | `type BucketRoutedMinioClient = AsyncMinioClient`; as rotas ficam em `MinioOptions::bucket_credentials`. |
+| `presigned_get_urls` | `async`, com `asyncio.gather` limitado. | Síncrono: assinar não faz I/O. `max_concurrency=0` continua erro, com a mensagem do Python. |
+| `S3Error` | Sem o status HTTP. | Campo `status` a mais. |
 | `provisioning_qr` do `/auth/mfa/enroll` | Data URI SVG do `segno` quando o extra está instalado. | Sempre `null`: o QR fica com o cliente (D21). `tests/auth_mfa_contract.rs::the_qr_code_is_left_to_the_client`. |
 | `POST /auth/mfa/disable` e o throttle | Checa o código com `verify_mfa_code` sem `throttle=`: quem tem o access token e a senha chuta códigos sem limite (fixture: cinco `401` seguidos e o sexto acerta, `204`). | Gasta o orçamento do `mfa_throttle` (chave `mfa:<user_id>`), como o `/verify`: depois do limite, `429 MFA_THROTTLED`. `tests/auth_mfa_contract.rs::disable_draws_on_the_mfa_budget`. |
 | gasto do código de recuperação | `SELECT` da linha com `used_at IS NULL` e depois `used_at = now`: duas transações concorrentes com o mesmo código passam as duas. | `UPDATE ... WHERE id = ? AND used_at IS NULL` com `rows_affected == 1`. `tests/auth_mfa_contract.rs::a_recovery_code_is_spent_once_across_sessions`. |
@@ -1327,3 +1336,71 @@ lados.
 - Fora: o `token_verifier` offline, as páginas HTML e o PKCE (que o Python
   também não tem).
 
+
+## D38 — S3/MinIO: SigV4 próprio, `quick-xml`, MinIO descartável do Chainguard (2026-12-06)
+
+**Decisão:** o cliente S3 (`AsyncMinioClient`, o `BucketRoutedMinIOClient`
+como alias e os presigns) fica na feature `minio`, como decidiu a D34, e fala
+S3 por conta própria: SigV4, montagem de URL, *multipart* e leitura de erro
+escritos à mão a partir do `minio-py` 7.2.20; o XML vai pelo `quick-xml`
+0.42.0 (sem default features); HTTP e HMAC pelo `reqwest` e `hmac` que já
+eram dependência.
+
+- **`aws-sdk-s3`: não.** O presign dele acrescenta `x-id=GetObject` e
+  ordena os parâmetros de outro jeito: a URL não pode sair igual à do
+  Python, e o contrato é byte a byte. Além disso puxa o `aws-smithy-*`
+  inteiro, o `aws-config` e um runtime próprio, para usarmos uma dúzia de
+  chamadas.
+- **`object_store`: não.** Não tem os `response-*` do presign (o
+  `Content-Disposition` do download), nem política de `POST`, nem
+  `X-Accel-Redirect`; o *multipart* dele não reproduz o `ETag` do
+  `minio-py`. Seria depender e ainda escrever metade.
+- **SigV4 é cripto? Não: é formatação.** A cripto é o HMAC-SHA256 do
+  `hmac` + `sha2`. O resto (query canônica ordenada como lista, `host`
+  assinado, `UNSIGNED-PAYLOAD`, política em base64 do `json.dumps`) é
+  montagem de string, e é justamente o que precisa ser igual ao Python.
+  Regra de dependência: o valor da crate seria pequeno perto do que ela
+  restringe.
+- **XML: depender.** Parser é engenharia real; `quick-xml` sem features
+  vira um DOM mínimo (`find`, `findall`, `findtext`, como o `ElementTree`).
+  O corpo que sai (`<Delete>`, `<CompleteMultipartUpload>`) é escrito à mão,
+  escapado com `partial_escape` (`&`, `<`, `>`, como o `ElementTree`).
+- **Comportamento do `minio-py` portado:** `BaseURL` (regex de host AWS,
+  *virtual-host* para AWS e Aliyun, *path-style* para bucket com ponto em
+  HTTPS e para `PUT` de bucket), `get_part_info` (5 MiB a 5 GiB, 10 000
+  partes, leitura de `part_size + 1` quando o tamanho é desconhecido), a
+  política de tentativas do `urllib3` e o `error_map` de resposta sem corpo.
+- **Relógio injetável:** `with_clock(WallClock)`, o mesmo tipo do storage
+  local. A fixture congela `minio.time.utcnow`, o `datetime` do
+  `minio.datatypes` e o `utcnow` do SDK.
+- **Imagem do MinIO:** `minio/minio` saiu do Docker Hub e do quay; a do
+  Bitnami não tem a tag. `scripts/with_minio.sh` usa
+  `cgr.dev/chainguard/minio` fixada por digest (MinIO RELEASE.2026-11-23),
+  num container `trs-minio-<worktree>` em porta aleatória de loopback,
+  removido ao fim. `make test` e `make fixtures` passam por ele, como pelo
+  `with_redis.sh` (D27).
+- **tus fica de fora.** `LocalTusStore`, `S3TusStore` e `make_tus_router`
+  somam 2313 linhas de Python e são um protocolo próprio: fatia separada.
+  `build_storage_client` dos settings também não veio:
+  `AsyncMinioClient::from_kwargs(settings.storage_kwargs())` cobre o caso
+  do S3. O `SubjectStorageClient` da privacidade chega com a privacidade.
+
+**Por quê:** a paridade que importa é de rede. Um link assinado pelo Rust
+é o mesmo que o Python assinaria no mesmo instante, então um serviço migra
+sem invalidar link nem mudar regra de proxy; o `ETag` de *multipart* é o
+mesmo, então o `If-None-Match` de quem já baixou continua valendo.
+
+**Consequências:**
+
+- Contrato: `scripts/python_storage_s3_fixtures.py` grava
+  `tests/fixtures/storage_s3.json`: 10 clientes × (16 `GET`, 2 `PUT`,
+  7 `POST`, 5 nginx, 2 lotes) = 320 resultados de presign, 11 construtores
+  inválidos e o cliente desligado (`tests/storage_s3_contract.rs`, sem
+  rede); 59 passos contra o MinIO e 10 downloads pelo FastAPI
+  (`tests/storage_s3_minio_contract.rs`, pelo `with_minio.sh`). Os desvios
+  da D11 e o que o MinIO de HTTP aceita de qualquer jeito (`Content-MD5`,
+  corpo do `<Delete>`, `NoSuchVersion`) ficam em
+  `tests/storage_s3_transport.rs`, contra um endpoint falso.
+- O teste do MinIO falha sem `TEMPEST_TEST_MINIO_ENDPOINT`: rode pelo
+  `make test`.
+- `PutObjectOptions` ganhou `part_size`, que o storage local ignora.

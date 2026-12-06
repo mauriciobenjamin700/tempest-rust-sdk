@@ -1,0 +1,3229 @@
+{
+  "presign": {
+    "now": "2026-01-02T03:04:05.678901+00:00",
+    "clients": {
+      "local": {
+        "endpoint": "localhost:9000",
+        "access_key": "minioadmin",
+        "secret_key": "minioadmin"
+      },
+      "public": {
+        "endpoint": "minio:9000",
+        "access_key": "AKIDPUBLIC",
+        "secret_key": "s3cr3t/with+chars",
+        "default_bucket": "media",
+        "public_endpoint": "https://files.example.com/ignored/path"
+      },
+      "public_override": {
+        "endpoint": "minio.internal:9000",
+        "access_key": "AKIDOVERRIDE",
+        "secret_key": "override-secret",
+        "secure": true,
+        "public_endpoint": "cdn.example.com:8443",
+        "public_secure": false
+      },
+      "aws": {
+        "endpoint": "s3.amazonaws.com",
+        "access_key": "AKIAIOSFODNN7EXAMPLE",
+        "secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        "secure": true,
+        "region": "us-west-2",
+        "default_bucket": "examplebucket"
+      },
+      "aws_dualstack": {
+        "endpoint": "s3.dualstack.eu-central-1.amazonaws.com",
+        "access_key": "AKIADUAL",
+        "secret_key": "dual-secret",
+        "secure": true,
+        "region": "eu-central-1"
+      },
+      "aliyun": {
+        "endpoint": "oss-cn-hangzhou.aliyuncs.com",
+        "access_key": "LTAIALIYUN",
+        "secret_key": "aliyun-secret",
+        "secure": true,
+        "region": "cn-hangzhou"
+      },
+      "session": {
+        "endpoint": "storage.example.com:443",
+        "access_key": "ASIATEMP",
+        "secret_key": "temp-secret",
+        "secure": true,
+        "session_token": "FQoGZXIvYXdzE//token+value="
+      },
+      "anonymous": {
+        "endpoint": "localhost:9000",
+        "access_key": "",
+        "secret_key": ""
+      },
+      "accel": {
+        "endpoint": "minio:9000",
+        "access_key": "AKIDACCEL",
+        "secret_key": "accel-secret",
+        "public_endpoint": "https://files.example.com",
+        "accel_redirect": true,
+        "accel_prefix": "/_internal/"
+      },
+      "routed": {
+        "endpoint": "storage.example.com",
+        "access_key": "images-key",
+        "secret_key": "images-secret",
+        "default_bucket": "images",
+        "secure": true,
+        "bucket_credentials": {
+          "documents": [
+            "documents-key",
+            "documents-secret"
+          ]
+        }
+      }
+    },
+    "cases": {
+      "get": [
+        {
+          "key": "avatar.png"
+        },
+        {
+          "key": "dir/naïve file (1).txt",
+          "expires": 120
+        },
+        {
+          "key": "a+b=c&d~e.txt",
+          "filename": "relatório final.pdf",
+          "media_type": "application/pdf"
+        },
+        {
+          "key": "docs/a.pdf",
+          "media_type": "application/pdf",
+          "as_attachment": false
+        },
+        {
+          "key": "page.html",
+          "media_type": "text/html",
+          "as_attachment": false
+        },
+        {
+          "key": "x.bin",
+          "as_attachment": true
+        },
+        {
+          "key": "x.bin",
+          "bucket": "my.bucket"
+        },
+        {
+          "key": "x.bin",
+          "bucket": "documents"
+        },
+        {
+          "key": "x.bin",
+          "media_type": "text/html; charset=utf-8"
+        },
+        {
+          "key": "x.bin",
+          "expires": 0
+        },
+        {
+          "key": "x.bin",
+          "expires": 604801
+        },
+        {
+          "key": "a/../b"
+        },
+        {
+          "key": "  "
+        },
+        {
+          "key": "x.bin",
+          "bucket": "ab"
+        },
+        {
+          "key": "x.bin",
+          "bucket": "192.168.1.1"
+        },
+        {
+          "key": "x.bin",
+          "bucket": "a..b"
+        }
+      ],
+      "post": [
+        {
+          "key": "uploads/a.png",
+          "max_bytes": 1048576
+        },
+        {
+          "key": "u/ç.txt",
+          "max_bytes": 10,
+          "min_bytes": 1,
+          "content_type": "text/plain",
+          "expires": 60
+        },
+        {
+          "key": "k",
+          "max_bytes": 5,
+          "bucket": "documents"
+        },
+        {
+          "key": "k",
+          "max_bytes": 0
+        },
+        {
+          "key": "k",
+          "max_bytes": 5,
+          "min_bytes": 6
+        },
+        {
+          "key": "k",
+          "max_bytes": 5,
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "k",
+          "max_bytes": 5,
+          "bucket": "ab"
+        }
+      ],
+      "accel": [
+        {
+          "key": "v/clip.mp4"
+        },
+        {
+          "key": "v/clip.mp4",
+          "media_type": "video/mp4",
+          "as_attachment": false,
+          "cache_control": "private, max-age=60"
+        },
+        {
+          "key": "r.pdf",
+          "filename": "Relatório.pdf",
+          "internal_prefix": "/_other",
+          "headers": {
+            "x-trace": "1"
+          }
+        },
+        {
+          "key": "r.pdf",
+          "internal_prefix": "nope"
+        },
+        {
+          "key": "r.pdf",
+          "media_type": "bad"
+        }
+      ]
+    },
+    "results": {
+      "local": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": false,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "http://localhost:9000/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=25af6d62e91abae5cbf2e02eb288deb26dc64d770f1db313c76cf731e17d5707"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=6d399105adfc25239b40718f02fb7d83cfebb9ccb85cb19ccad7e145a53f1f96"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=b99525c540fa9a9eb60a147539815ca286468c17c26f8632cdbf1b4af8643140"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=9a579c3011037163e9a6e05dc92cca308fd11f92b49cf94cb874132053daed12"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=694b13f2afeffb198dac7b854016c8b08b55ddec2d2fc79a9530363954469c15"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=f922bb4165a162cf6f9e333fd5fd86b3fee85cb0b3225ac21faf01a8a5c7095e"
+          },
+          {
+            "ok": "http://localhost:9000/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=3638c56cc5d01a0008b3c0653f359b084d1fb45f2d3e03779aad34adb09204e1"
+          },
+          {
+            "ok": "http://localhost:9000/documents/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4b77b0a99ce14519496f942b89c1cc7712b81e2b26bcef577dadc9a33f14f90a"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "http://localhost:9000/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=309081e9dd468c8d34d7b873aa2503a9e63d6ffc762faa273ec5cca3400c86b9"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=7803afbb43827c4aff86190b7ce33a35ec6bc00b289a267f6172bf3781a9d53a"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "http://localhost:9000/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "minioadmin/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJtaW5pb2FkbWluLzIwMjYwMTAyL3VzLWVhc3QtMS9zMy9hd3M0X3JlcXVlc3QiXSwgWyJlcSIsICIkeC1hbXotZGF0ZSIsICIyMDI2MDEwMlQwMzA0MDVaIl1dfQ==",
+                "x-amz-signature": "ec67344024792c57d5dd271a43eba7858de81843065aacf546ec1d69c47ec9fb"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "http://localhost:9000/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "minioadmin/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJtaW5pb2FkbWluLzIwMjYwMTAyL3VzLWVhc3QtMS9zMy9hd3M0X3JlcXVlc3QiXSwgWyJlcSIsICIkeC1hbXotZGF0ZSIsICIyMDI2MDEwMlQwMzA0MDVaIl1dfQ==",
+                "x-amz-signature": "1d2b7ada337adc8557cd40799f810f836af27357a133205b661d75ad4886e7a3"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "http://localhost:9000/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "minioadmin/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIm1pbmlvYWRtaW4vMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "327bd2e06ebe68577e33ee1ab58b6779495fb85d5aea04613036964485ccee63"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=c7636744775aea77adefaee2e6d099e6af3ee913e891089614765a6aa339142e"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=bac3dcd47f4b1dbea2303298f617d004e373997381fa774041da0f37517efa77"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/uploads/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=8775dfb9978ff74c4cc673eb065a8a7d8769b8ecba0e40e569472ee250481bef"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "http://localhost:9000/uploads/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=182f5cdfb5b3ad151cb9de283f4dc27f81eb287a4ae2518a066521cbeeeac156",
+            "a": "http://localhost:9000/uploads/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=caf35888fb4d2f263a78c77831714a39f6fe7ff3a61c4a0c1544006469763a64"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "public": {
+        "attributes": {
+          "public_endpoint": "files.example.com",
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://files.example.com/media/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=2e93321906df88da3ff05fe08f51a7101daf34959134338797a31f8b0e58e773"
+          },
+          {
+            "ok": "https://files.example.com/media/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=40da324d8719571c30149caf23ba042e5743e41ef30fe7b4fd6850f319132150"
+          },
+          {
+            "ok": "https://files.example.com/media/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=558a0fefb4d8bc579b02e54c0aa55e43066d03512ee6671ed12f4c7fdf9e1f3b"
+          },
+          {
+            "ok": "https://files.example.com/media/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4d893c34a1bdbf33da25432ef9088cf984b657d6c6b8b4942a4db9c81bc02e3e"
+          },
+          {
+            "ok": "https://files.example.com/media/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=f5f7be15c11a12267b29fde96959667736442aef16d707cb25694a50da7df087"
+          },
+          {
+            "ok": "https://files.example.com/media/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=52e1b9ce93070d6e8bec35f089e3d9bed53cbdf1738dd6097be11ffe25b1517d"
+          },
+          {
+            "ok": "https://files.example.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=6b84bc713708a3a9eb54a923277761beec83418313e3170a6f6e06fbde4183b1"
+          },
+          {
+            "ok": "https://files.example.com/documents/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=6582d21138cb6588ff2247b5ed5857d15f7950c905cb2457ac11ae0a0894100e"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://files.example.com/media/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=333042487069d701d53996a47f1a26a9ebbccb9dd1b646b8a2aeda9a1f357e3c"
+          },
+          {
+            "ok": "https://files.example.com/media/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=6b30ae7d8fc4bb82b08790fbb81be43f8a5adfd8c28ffbe6fc0ed79c226ed18c"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://files.example.com/media",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDPUBLIC/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJtZWRpYSJdLCBbImVxIiwgIiRrZXkiLCAidXBsb2Fkcy9hLnBuZyJdLCBbImNvbnRlbnQtbGVuZ3RoLXJhbmdlIiwgMCwgMTA0ODU3Nl0sIFsiZXEiLCAiJHgtYW16LWFsZ29yaXRobSIsICJBV1M0LUhNQUMtU0hBMjU2Il0sIFsiZXEiLCAiJHgtYW16LWNyZWRlbnRpYWwiLCAiQUtJRFBVQkxJQy8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "b532c0ea776f5ebc5af6d791fbf59b20456061ef000b7e213ee992cef67f6c8d"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://files.example.com/media",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDPUBLIC/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJtZWRpYSJdLCBbImVxIiwgIiRrZXkiLCAidS9cdTAwZTcudHh0Il0sIFsiZXEiLCAiJENvbnRlbnQtVHlwZSIsICJ0ZXh0L3BsYWluIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAxLCAxMF0sIFsiZXEiLCAiJHgtYW16LWFsZ29yaXRobSIsICJBV1M0LUhNQUMtU0hBMjU2Il0sIFsiZXEiLCAiJHgtYW16LWNyZWRlbnRpYWwiLCAiQUtJRFBVQkxJQy8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "749ef7dbc27f54e3dacfcb62c8ba376e148560e4a280c1d2afbcb70ac8dad05c"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://files.example.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDPUBLIC/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFLSURQVUJMSUMvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "4ac595490bcc62e76394e529010fcdcc101a56ce0b1e2cf897cc33e60479142c"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/media/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=dc4775c0fbc1a062866d72a5350426c75f90cf4b00c1cb5cb31653145086604b"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/media/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=199528eaa34bda23c382a21ea262a9a2d1f3a1da761ca92d92ce6b665e9c5616"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/media/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=1068581fca1bd3b2c4f92cfb8c3742d9531f056e15f8f47fbbe441ece00a4d63"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://files.example.com/media/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=1c68dbe626ec2b82ab0be5213c436196882b72565c3e7adbde0bdd83e47572fc",
+            "a": "https://files.example.com/media/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDPUBLIC%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=3a3fd4452eb530aa83d4546c4c7ad38ef0a8394ae7fc5b43f1c16cdb2265b4b0"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "public_override": {
+        "attributes": {
+          "public_endpoint": "cdn.example.com:8443",
+          "public_secure": false,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "http://cdn.example.com:8443/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=7a693dfe8cd00ca8c4c17042186b0bee4c35cc728d97ed1f7d19764af7877b90"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=b1dafa213d160a7f5617aa63e968af0f79e02380d1e0e40f7ce9d8646aec1617"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=bd6528ddfad81daf62ed70ba5d09c25a4abca732dd38668af20edc7f3a68e95d"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=bbbbf7faa0b766a28ac2f3d233bee09749be0868f354d3026f1e0d0bf3ef72fc"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=02a14b307176a0e43a315781d53c3576e44e0354885849afa5a78663028db9bf"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=3408713d17db269c4c6e40d5bae4756971cae9a2350ce25e27af217ebfa8e96d"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=0fa89da46894e4b4b4af8a91cd57edd3f0c542989dc477dd6a5747b7d869b3a7"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/documents/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=fc9a9a6a3110f2dd46a498ddbe1e642181cdf28da4bddc053883515cb56421a1"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "http://cdn.example.com:8443/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=d30be4eafd7aeaa8a2ec37c12088b71c45ac5f17783ea84f604b25a3df6955bc"
+          },
+          {
+            "ok": "http://cdn.example.com:8443/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=847f740788c8ad7ede18887d325e5b64e91486813184167d409668798334cd8e"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "http://cdn.example.com:8443/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDOVERRIDE/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lET1ZFUlJJREUvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "08113face41b9ddc4100b1a11025635a9a6fd5354e50dcbd740645e8a0d57935"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "http://cdn.example.com:8443/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDOVERRIDE/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lET1ZFUlJJREUvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "3b6dfd13015eb16165a89e49dbbe2803bdbc6dac05367f37a99a575d2a8797ad"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "http://cdn.example.com:8443/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDOVERRIDE/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFLSURPVkVSUklERS8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "2188bd183fb1e97e44b7e1a7280166fa5db5a89ec962461a56e52d2434cd2467"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=3e59fa2cb91c963ab9c8d0016698b3260d929288551aac56c7e066f5b2e569ac"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=817386875c3de33861c4eec3b29c4469bed2e66f0acbc9589be9927d2546a3f4"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/uploads/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=faceb3e60ec4bd13e1f74f45d8608f46834c628d8969ac2e44228d9ba395ac02"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "http://cdn.example.com:8443/uploads/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=f47a47714a55eee340718b8b637d67031f136bc399cd228ba8fc3a5bbc5842f3",
+            "a": "http://cdn.example.com:8443/uploads/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDOVERRIDE%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=883761dcf98a5988f82888446090f07b20e69745e56b40701adf339811f07728"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "aws": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=0190cecea8acf741d0e43c39adf9440a5d5e76825b656a2ff4187c3955d29921"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=79fc64231f4b38965f498653b9a4b965e969e2261f4a5b074bf87d5c2edff945"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=b0fb2f2e8a06e6df4915f68e600088d9035f7f5dd940a3adde7b06a4272bde33"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=ffeb5f61badaf940fdbf3e060c70952a2a210038aacc56ae07e295d86840d923"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=d3cb20f83cc7fe64ed198d0dd11a27be84567946d467626ca58f23a0bd084c56"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=ed10a6d74f7afe515671fbdbf553ba95e692612b99d9c0201d63623a69e22f82"
+          },
+          {
+            "ok": "https://s3.us-west-2.amazonaws.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=b74c3893230a50cd9322e7900da8e275026e64a6448ca9489cc522d1270f3206"
+          },
+          {
+            "ok": "https://documents.s3.us-west-2.amazonaws.com/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=98ee90cb3d61a12a5ffab8e2c9438b39a40111616e7604638eab568c62e437b9"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=1e428e7c420255895ac141a7500efd2e163dd64608c4b3fa560075024ff24729"
+          },
+          {
+            "ok": "https://examplebucket.s3.us-west-2.amazonaws.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=60039fd80387dd9cf3a493eac580b91a5c690645ae4d28289fbd444bfef4631e"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://s3.amazonaws.com/examplebucket",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIAIOSFODNN7EXAMPLE/20260102/us-west-2/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJleGFtcGxlYnVja2V0Il0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lBSU9TRk9ETk43RVhBTVBMRS8yMDI2MDEwMi91cy13ZXN0LTIvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "f046640edf699e8b61c9b87c00e041cd2316539140c67e564176995d460a28c1"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://s3.amazonaws.com/examplebucket",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIAIOSFODNN7EXAMPLE/20260102/us-west-2/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJleGFtcGxlYnVja2V0Il0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lBSU9TRk9ETk43RVhBTVBMRS8yMDI2MDEwMi91cy13ZXN0LTIvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "3595d01c713a65f80badf1312c0980925925921f7f10142eea48fc1954314756"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://s3.amazonaws.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIAIOSFODNN7EXAMPLE/20260102/us-west-2/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFLSUFJT1NGT0ROTjdFWEFNUExFLzIwMjYwMTAyL3VzLXdlc3QtMi9zMy9hd3M0X3JlcXVlc3QiXSwgWyJlcSIsICIkeC1hbXotZGF0ZSIsICIyMDI2MDEwMlQwMzA0MDVaIl1dfQ==",
+                "x-amz-signature": "9360b8bd7491ab70141b1c9b26970d344204ac2408fccafcc164a1693a5f368d"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=aed46539f581a0949150530a379c42c7808f6cce8a89f28cb11a1041b225020f"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=2f8eb9e98751d81430a5e9cc064e5d21c27c44367122348d37a8889d55e92377"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=4538df7c3e5f1f599b22a25b06b5399022ef99aaa0c80f7c559188ed9b73f579"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://examplebucket.s3.us-west-2.amazonaws.com/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=286662e0e4e094db49d388e6057ea70aecab7132b7d309c193f7c39335d04f40",
+            "a": "https://examplebucket.s3.us-west-2.amazonaws.com/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260102%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=6695e2daab26f733406d60923431738a1e1164bb2ea0f6b9a8090e2d312cbd47"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "aws_dualstack": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=b6f2f1177ca58a91e664a2d0fbaf94aed3f1eda921c6a54e28b3b39281af6c6f"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=d2be993cbb60f2bd530fadd04c6c8f504be5448d93db9f69a0a1cdfb738c23e8"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=2ac67b11b33f01b4bfadf86fd5ed642ac8e1e1604927ab4cc05b5759caff3178"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=9b58cbfb4d75ab621e7e545642386ba7d98ea546f629c89aff48edc9e889756e"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=77703685e4056a81e95727c9eab2e209de253cde9bb53aa1f3e12da5b800d667"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=52ee9a8cc86482ab252e11f7797d7400dcfd7534132c29fa790d209e88a73824"
+          },
+          {
+            "ok": "https://s3.dualstack.eu-central-1.amazonaws.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=67a2b034d5a93656accc5a7af85a9cc8b8c8d297d3778e0d41ade60dc81d7c91"
+          },
+          {
+            "ok": "https://documents.s3.dualstack.eu-central-1.amazonaws.com/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4231c466ec28aa11f737db0f808a055a1e1db4db30832be0d6f664de4acb1beb"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=d26a8f9166499f4c5c3e0035e0a6ef64b87be0d27b1deeb3e164eb4182724801"
+          },
+          {
+            "ok": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=82176e170ae2b4405ba520014c44a396716d6d695a02906f293c8d8b64571552"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://s3.dualstack.eu-central-1.amazonaws.com/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIADUAL/20260102/eu-central-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lBRFVBTC8yMDI2MDEwMi9ldS1jZW50cmFsLTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "6e6f49aef71f22950164d6cfe611e23083af7443d0352fd545114fe781ad456b"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://s3.dualstack.eu-central-1.amazonaws.com/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIADUAL/20260102/eu-central-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lBRFVBTC8yMDI2MDEwMi9ldS1jZW50cmFsLTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "8bca87383249e092271ff62b700da7a19648eaa187ae2e2dd2b4e3c2f2198745"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://s3.dualstack.eu-central-1.amazonaws.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIADUAL/20260102/eu-central-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFLSUFEVUFMLzIwMjYwMTAyL2V1LWNlbnRyYWwtMS9zMy9hd3M0X3JlcXVlc3QiXSwgWyJlcSIsICIkeC1hbXotZGF0ZSIsICIyMDI2MDEwMlQwMzA0MDVaIl1dfQ==",
+                "x-amz-signature": "a0759f978314b189f2a03d56b28829884284678bf6735ccb9505442c8957de9d"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=9ac8c9a00346af2b7d5d9f4d8103d7911f6572450b8336d9a0389b75c856f2c7"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=c01100d19c95ca5e9a0099ba4107fa38a5b5a8a5a32a685f285f502a9c62efa3"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=b80caf695fff6cad0540f189172ab5961b748d1b47b0c1d077660b9acc61f40f"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=662a81125b0914388d0afb65ea95931a5fe0b2a6f069b1938a721335416c82b1",
+            "a": "https://uploads.s3.dualstack.eu-central-1.amazonaws.com/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIADUAL%2F20260102%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=3206ac00a17ead2dc040a51ec183b13e84e444f891c1378cab6855c02229c0ae"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "aliyun": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=73cb09bd68ddd6690ad314d26f8fc6c9d48170cbcbc2d628a65df12f83c5ea76"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=e41528696899fad1733deab24291417774b93e99214b65d1160479511c13f4e8"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=93eeb00bd50edcccee524c01f58210f432ee527961bbed6f252dc92f285f5619"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=0736ba9caa11f4a910d946ceba75d9d975dc8caa2bd26dd9ddecdf6bfc968d69"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=6756f0e969ad433ea5a0ad00c2f7bd8f669494ceb379bfc3128b2d3662a4ada2"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=42184619f60dce6a0b90df8666b9cbc3727442634b0dcf4f2370cd62dccda9ed"
+          },
+          {
+            "ok": "https://oss-cn-hangzhou.aliyuncs.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4225c24f14063e67c778524645c6e63545fc6d465f3d5a2abff5dfe54b1e2da0"
+          },
+          {
+            "ok": "https://documents.oss-cn-hangzhou.aliyuncs.com/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=e07bc83b5bca9a60731932397bda67f28c03d15c29118894bc67ee2b3e282612"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=ba8dc6f775b8a52d986c8a2ff103d3e52817017fbf4f6633cc43c18537582776"
+          },
+          {
+            "ok": "https://uploads.oss-cn-hangzhou.aliyuncs.com/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=df25f9da67df923abb38c1218dae83c036d0482d48f26d4241e444cc8e62b6c5"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://oss-cn-hangzhou.aliyuncs.com/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "LTAIALIYUN/20260102/cn-hangzhou/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJMVEFJQUxJWVVOLzIwMjYwMTAyL2NuLWhhbmd6aG91L3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "7ca83f2bf927285585b93d10f444ccfe54bef11ca1d06ae111c47d1a9c69d47d"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://oss-cn-hangzhou.aliyuncs.com/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "LTAIALIYUN/20260102/cn-hangzhou/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJMVEFJQUxJWVVOLzIwMjYwMTAyL2NuLWhhbmd6aG91L3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "40cf9d9df4c42195d77d02adc3dc54e75ff132f05b5775931dfc62a52e400a39"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://oss-cn-hangzhou.aliyuncs.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "LTAIALIYUN/20260102/cn-hangzhou/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkxUQUlBTElZVU4vMjAyNjAxMDIvY24taGFuZ3pob3UvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "6d776c2f4d512ab5b5d13dba12d3e505abf41c2db4c6c2655e070706f12fcd17"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=fba6d132d32ecdf8d60eaea17f6c928d55aade1d13240b8a10b7d4fbd1057dd6"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=068ecbfae0fb207b2572729e94581054d232f2dc7e13ef37535f5ade026ac62f"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=b2ab4410820582502e6c37795d0b0103bf2beb91d89e306d25d5c729aa460b6f"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://uploads.oss-cn-hangzhou.aliyuncs.com/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=de56424e95de6768ae7e64e53ed06a29aa30712eb25cb0f17021af9fed35b80d",
+            "a": "https://uploads.oss-cn-hangzhou.aliyuncs.com/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=LTAIALIYUN%2F20260102%2Fcn-hangzhou%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=04b8863048593d091dbfe91d510afc12ceb20f2a72045ff8087570ac3a6c1d4f"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "session": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://storage.example.com/uploads/avatar.png?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=bd5e703199d5e5cc6585d3c5738258a38319d965ea3d434fb2460a198fb1ea70"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=5b5726a112bf80a4b0b84497f5acc416aa07c20fe7efa3c5963e6c4d26f74709"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/a%2Bb%3Dc%26d~e.txt?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=6ed41d942349106f44f78030594831e9c98c4ad5c24ef24d76c6dea2d2138522"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/docs/a.pdf?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4a83895c4d92865bf33ccbb534bdbfc04c65ca86531ec9725e5fe0b4eda723ef"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/page.html?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=74b40fe7adcb0db9c117d74b3168c34840ccabb5cce4f3c990f0696f3ad5c6fb"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/x.bin?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=db1044d89f8a272a97c0dd1f260bbff84792e97bea4dd46537b10ec0cf3feddb"
+          },
+          {
+            "ok": "https://storage.example.com/my.bucket/x.bin?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=8a73536b4386971df454eaa59a9691ccd58f04eb79fe8e65ac3410167b29cee1"
+          },
+          {
+            "ok": "https://storage.example.com/documents/x.bin?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=d232ced51016b94a832817cd65e2ce27b72df0a29fe41e099fa1880304b2feda"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://storage.example.com/uploads/avatar.png?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=4e8b6e941e958f2e2e8fcf8998ef6b9988b7cd826f90a360d003b8f1ffceda1e"
+          },
+          {
+            "ok": "https://storage.example.com/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=da0eca1f6a4d6f06481015ff7d2bfe7cafa035803ac0343ca3ae27d45a786c95"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://storage.example.com:443/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "ASIATEMP/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBU0lBVEVNUC8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LXNlY3VyaXR5LXRva2VuIiwgIkZRb0daWEl2WVhkekUvL3Rva2VuK3ZhbHVlPSJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "eeecf7aa40283f5c6813f545cb5cc68933255d61fbfbc914b489c39286f54e66",
+                "x-amz-security-token": "FQoGZXIvYXdzE//token+value="
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://storage.example.com:443/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "ASIATEMP/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBU0lBVEVNUC8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LXNlY3VyaXR5LXRva2VuIiwgIkZRb0daWEl2WVhkekUvL3Rva2VuK3ZhbHVlPSJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "4eb03bc18e529f3723bf79882b987e291b0d05a7d63dc212bd2ef2e269d9c9cd",
+                "x-amz-security-token": "FQoGZXIvYXdzE//token+value="
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://storage.example.com:443/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "ASIATEMP/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFTSUFURU1QLzIwMjYwMTAyL3VzLWVhc3QtMS9zMy9hd3M0X3JlcXVlc3QiXSwgWyJlcSIsICIkeC1hbXotc2VjdXJpdHktdG9rZW4iLCAiRlFvR1pYSXZZWGR6RS8vdG9rZW4rdmFsdWU9Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "4d055a8fee13a6fc5a68f68d5ae6a827cad855ce012f79ee8b233b40539fa4b3",
+                "x-amz-security-token": "FQoGZXIvYXdzE//token+value="
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=e4b42114b51ec3591b4cd6739d9f17c82cc8249c6015d76368a5332b9e75abaa"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=4bb1841d88a4ffaca4e276a0b7c083de6f2bb3e7d336f86fef70dfe65b7bb019"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/uploads/r.pdf?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=541631aed5e31008045044af45f9fb24a2c0aa03b460da8a0006ba6748096535"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://storage.example.com/uploads/b?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=90069a1398501450f0b19a692b18c1abc8434a503c240c9fd8975c306a33eede",
+            "a": "https://storage.example.com/uploads/a?X-Amz-Security-Token=FQoGZXIvYXdzE%2F%2Ftoken%2Bvalue%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIATEMP%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=663b6fa8f32ca3b2b0e9be2e1116e9f412c5dcd7de75cdd43b746874c982369a"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "anonymous": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": false,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "http://localhost:9000/uploads/avatar.png"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/dir/na%C3%AFve%20file%20%281%29.txt"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin"
+          },
+          {
+            "ok": "http://localhost:9000/my.bucket/x.bin"
+          },
+          {
+            "ok": "http://localhost:9000/documents/x.bin"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "http://localhost:9000/uploads/avatar.png"
+          },
+          {
+            "ok": "http://localhost:9000/uploads/dir/na%C3%AFve%20file%20%281%29.txt"
+          }
+        ],
+        "post": [
+          {
+            "error": "ValueError",
+            "message": "anonymous access does not require presigned post form-data"
+          },
+          {
+            "error": "ValueError",
+            "message": "anonymous access does not require presigned post form-data"
+          },
+          {
+            "error": "ValueError",
+            "message": "anonymous access does not require presigned post form-data"
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/uploads/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/uploads/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "http://localhost:9000/uploads/b",
+            "a": "http://localhost:9000/uploads/a"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "accel": {
+        "attributes": {
+          "public_endpoint": "files.example.com",
+          "public_secure": true,
+          "routed_buckets": []
+        },
+        "get": [
+          {
+            "ok": "https://files.example.com/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=8c684d22e42a2a51467bfa0f445636c7dfd6d8968d28dbb71dc4b2f30caf2b38"
+          },
+          {
+            "ok": "https://files.example.com/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=f0b251fe70e86e7cc5384aeeb0c7d4d1ca0193b5262b3e4244c879f50996613f"
+          },
+          {
+            "ok": "https://files.example.com/uploads/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=93f38794e5e948af111451155f205c53b0fee8209d6040c8905b5526fdbeec42"
+          },
+          {
+            "ok": "https://files.example.com/uploads/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=929569439bf88fcbcc48d6f89d31eede3999e908a670b7b573eb46f9e1336215"
+          },
+          {
+            "ok": "https://files.example.com/uploads/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=fcf33fcc56247c8c92686b371fea5786f79f01254ade4c7e64c756acef307f08"
+          },
+          {
+            "ok": "https://files.example.com/uploads/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=e90561c28a926151e8ae1bcb99bee08d9daa06ebf3c8dd2d4176d7ab5d0ac376"
+          },
+          {
+            "ok": "https://files.example.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=24a89d3cd6f4add10cca8edaffb67ca68ec7c8e296e139e8ac5dcffdfbd42b8d"
+          },
+          {
+            "ok": "https://files.example.com/documents/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=bafbaf0336e807a024c695cc9c25caf4836e006f0de3f383c818d10a408496f2"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://files.example.com/uploads/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=fb1f533adeac9fbf4d66fabe9c2f1f10fd224214cc4d2763d2650ef27356f09c"
+          },
+          {
+            "ok": "https://files.example.com/uploads/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=66e6d6fae291f985f3195e1b58cae2c814c719a506f0f42a6920640ec1765390"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://files.example.com/uploads",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDACCEL/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1cGxvYWRzL2EucG5nIl0sIFsiY29udGVudC1sZW5ndGgtcmFuZ2UiLCAwLCAxMDQ4NTc2XSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lEQUNDRUwvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "087ed92d2977d3c9d1e2ae6e6d2e40b2ad0d163b850a67b41be44fd722b62fb6"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://files.example.com/uploads",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDACCEL/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJ1cGxvYWRzIl0sIFsiZXEiLCAiJGtleSIsICJ1L1x1MDBlNy50eHQiXSwgWyJlcSIsICIkQ29udGVudC1UeXBlIiwgInRleHQvcGxhaW4iXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDEsIDEwXSwgWyJlcSIsICIkeC1hbXotYWxnb3JpdGhtIiwgIkFXUzQtSE1BQy1TSEEyNTYiXSwgWyJlcSIsICIkeC1hbXotY3JlZGVudGlhbCIsICJBS0lEQUNDRUwvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "e45ad6167ae609a2d18540d89a1c308d4d7b7518bf5d815f1a500c5be521978b"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://files.example.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "AKIDACCEL/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgIkFLSURBQ0NFTC8yMDI2MDEwMi91cy1lYXN0LTEvczMvYXdzNF9yZXF1ZXN0Il0sIFsiZXEiLCAiJHgtYW16LWRhdGUiLCAiMjAyNjAxMDJUMDMwNDA1WiJdXX0=",
+                "x-amz-signature": "8cc693450e79af833dccac14f9c4af552e0c4b0c314ab2b41b74d738eadf70fa"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_internal/uploads/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=fe6a645f8280366f615b8e5394522e72e52d4c5f464e7cacc97098d74b987401"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_internal/uploads/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=e3de2af25e4b6eb09a5eececddb67a26798db9226a2e3ee069cf15399f8850b1"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/uploads/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=512e09b96f0426a874e6abdc00f9359b91e673b2687f69233c4df4ebdca1b96a"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://files.example.com/uploads/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=3968b04e3016cb1962e251e433945339fb5ecc154b56f49ed759176875204a68",
+            "a": "https://files.example.com/uploads/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDACCEL%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=6b685c0f9d2f15bc7a6260579885e025c1d5a87536e5a4749a9518e3b57803d3"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      },
+      "routed": {
+        "attributes": {
+          "public_endpoint": null,
+          "public_secure": true,
+          "routed_buckets": [
+            "documents"
+          ]
+        },
+        "get": [
+          {
+            "ok": "https://storage.example.com/images/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=ad7e7a9690dad698e4656153dfbd5d8574c93abfe5c1c0ce49b50f319f704e4c"
+          },
+          {
+            "ok": "https://storage.example.com/images/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Signature=b62d17e70670cb6e31151bb8764f8cf15651e344dabb5382057122d1925149a0"
+          },
+          {
+            "ok": "https://storage.example.com/images/a%2Bb%3Dc%26d~e.txt?response-content-disposition=attachment%3B%20filename%3D%22relatrio%20final.pdf%22%3B%20filename%2A%3DUTF-8%27%27relat%25C3%25B3rio%2520final.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=1380706bbe397c08d75743d69e3235f54b076aa51cca6a9cb558e30bd46b80b4"
+          },
+          {
+            "ok": "https://storage.example.com/images/docs/a.pdf?response-content-disposition=inline%3B%20filename%3D%22a.pdf%22%3B%20filename%2A%3DUTF-8%27%27a.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=dfc63f3dab6364c4704a7a195603f70b92f6a3ff347e8e580dc84bffbc8bced6"
+          },
+          {
+            "ok": "https://storage.example.com/images/page.html?response-content-disposition=attachment%3B%20filename%3D%22page.html%22%3B%20filename%2A%3DUTF-8%27%27page.html&response-content-type=text%2Fhtml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=167fbee046b84cd3a0e9f3d7b39c5e1ffb74e15de24dd9693b16eb331f56b3fc"
+          },
+          {
+            "ok": "https://storage.example.com/images/x.bin?response-content-disposition=attachment%3B%20filename%3D%22x.bin%22%3B%20filename%2A%3DUTF-8%27%27x.bin&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=f21de10508b9f9391e2baaf700f69314949d053d5913623adbfd8f5e011148b8"
+          },
+          {
+            "ok": "https://storage.example.com/my.bucket/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=f4c0a10c777014c567c0e070be7d67dcefad1d1100d5a99c010416ca1632eca7"
+          },
+          {
+            "ok": "https://storage.example.com/documents/x.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=documents-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=1dba12943897a4e004cc42593d3583e2a041bd43323689cb60f3c373e5a09a95"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'text/html; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "expires must be between 1 second to 7 days"
+          },
+          {
+            "error": "ValueError",
+            "message": "object name with '.' or '..' path segment is not supported"
+          },
+          {
+            "error": "ValueError",
+            "message": ""
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name 192.168.1.1 must not be formatted as an IP address"
+          },
+          {
+            "error": "ValueError",
+            "message": "bucket name a..b contains invalid successive characters"
+          }
+        ],
+        "put": [
+          {
+            "ok": "https://storage.example.com/images/avatar.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=5b36cea17e2251059861bb9ec2cf14bc3e81afa9782e32e634e530e7ee53cce9"
+          },
+          {
+            "ok": "https://storage.example.com/images/dir/na%C3%AFve%20file%20%281%29.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=82d5dcdf4277e78a4ce7b668056dea5aaa2b8cdb2f04e39442ebd5c17ead535f"
+          }
+        ],
+        "post": [
+          {
+            "ok": {
+              "url": "https://storage.example.com/images",
+              "max_bytes": 1048576,
+              "fields": {
+                "key": "uploads/a.png",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "images-key/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJpbWFnZXMiXSwgWyJlcSIsICIka2V5IiwgInVwbG9hZHMvYS5wbmciXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDEwNDg1NzZdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgImltYWdlcy1rZXkvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "dfae57a018b52b0da935d762c02232274983c21d76dd6a15587c5600c6d4482e"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://storage.example.com/images",
+              "max_bytes": 10,
+              "fields": {
+                "key": "u/ç.txt",
+                "Content-Type": "text/plain",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "images-key/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MDU6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJpbWFnZXMiXSwgWyJlcSIsICIka2V5IiwgInUvXHUwMGU3LnR4dCJdLCBbImVxIiwgIiRDb250ZW50LVR5cGUiLCAidGV4dC9wbGFpbiJdLCBbImNvbnRlbnQtbGVuZ3RoLXJhbmdlIiwgMSwgMTBdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgImltYWdlcy1rZXkvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "a77e7966237cd954d6e1c9c3fd3085f92fa550b3b234fe14348fc0653316d951"
+              }
+            }
+          },
+          {
+            "ok": {
+              "url": "https://storage.example.com/documents",
+              "max_bytes": 5,
+              "fields": {
+                "key": "k",
+                "x-amz-algorithm": "AWS4-HMAC-SHA256",
+                "x-amz-credential": "documents-key/20260102/us-east-1/s3/aws4_request",
+                "x-amz-date": "20260102T030405Z",
+                "policy": "eyJleHBpcmF0aW9uIjogIjIwMjYtMDEtMDJUMDM6MTk6MDUuNjc4WiIsICJjb25kaXRpb25zIjogW1siZXEiLCAiJGJ1Y2tldCIsICJkb2N1bWVudHMiXSwgWyJlcSIsICIka2V5IiwgImsiXSwgWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsIDAsIDVdLCBbImVxIiwgIiR4LWFtei1hbGdvcml0aG0iLCAiQVdTNC1ITUFDLVNIQTI1NiJdLCBbImVxIiwgIiR4LWFtei1jcmVkZW50aWFsIiwgImRvY3VtZW50cy1rZXkvMjAyNjAxMDIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdLCBbImVxIiwgIiR4LWFtei1kYXRlIiwgIjIwMjYwMTAyVDAzMDQwNVoiXV19",
+                "x-amz-signature": "743bcc23c1a23a042f13210fa01e5c95d395543d3bc9e10cba7238ece6d7ec34"
+              }
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "max_bytes must be positive"
+          },
+          {
+            "error": "ValueError",
+            "message": "min_bytes must not exceed max_bytes"
+          },
+          {
+            "error": "ValueError",
+            "message": "content_type must be type/subtype, got 'text/plain; charset=utf-8'"
+          },
+          {
+            "error": "ValueError",
+            "message": "invalid bucket name ab"
+          }
+        ],
+        "accel": [
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/images/v/clip.mp4?response-content-disposition=attachment%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=e41de3daba5d02e546cd8c356cd18b8476fda2d26cd8eb4d1b4d7a77db9fb325"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-accel-redirect",
+                  "/_bucket/images/v/clip.mp4?response-cache-control=private%2C%20max-age%3D60&response-content-disposition=inline%3B%20filename%3D%22clip.mp4%22%3B%20filename%2A%3DUTF-8%27%27clip.mp4&response-content-type=video%2Fmp4&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=48c56c6714e93348aaadd0f2edbe46bcde5cdc9159c2f79aa1d4ee20bd0f2cd0"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "ok": {
+              "status": 200,
+              "headers": [
+                [
+                  "x-trace",
+                  "1"
+                ],
+                [
+                  "x-accel-redirect",
+                  "/_other/images/r.pdf?response-content-disposition=attachment%3B%20filename%3D%22Relatrio.pdf%22%3B%20filename%2A%3DUTF-8%27%27Relat%25C3%25B3rio.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=f5520e86ac6361984a8829c0d5948babcb51f70ab6d6d4c1736618232c6a9338"
+                ],
+                [
+                  "content-length",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "error": "ValueError",
+            "message": "accel prefix must start with '/', got 'nope' (nginx matches X-Accel-Redirect against its own locations)"
+          },
+          {
+            "error": "ValueError",
+            "message": "media_type must be type/subtype, got 'bad'"
+          }
+        ],
+        "urls": {
+          "ok": {
+            "b": "https://storage.example.com/images/b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=8109767a73a6cd127078a16d226d3a66331d9eb59f59bdba7bf06cd3ba404930",
+            "a": "https://storage.example.com/images/a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=images-key%2F20260102%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260102T030405Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=ccfbfb28165d46bda2c17b9c52702ae6d326da5dcf1405b10f4cde50a4369bc3"
+          }
+        },
+        "urls_zero": {
+          "error": "ValueError",
+          "message": "max_concurrency must be at least 1"
+        }
+      }
+    },
+    "disabled": {
+      "get": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "put": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "post": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "accel": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "stat": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "list_buckets": {
+        "error": "IntegrationDisabledException",
+        "message": "503: The storage integration is disabled in this environment"
+      },
+      "remove_none": {
+        "ok": []
+      }
+    },
+    "constructors": [
+      {
+        "spec": {
+          "endpoint": "http://localhost:9000",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "path in endpoint is not allowed"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost:99999",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "invalid port"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost:9x",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "invalid port"
+      },
+      {
+        "spec": {
+          "endpoint": "user@localhost",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "username in endpoint is not allowed"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost?x=1",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "query in endpoint is not allowed"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost",
+          "access_key": "a",
+          "secret_key": "b",
+          "region": "bad_region_"
+        },
+        "error": "ValueError",
+        "message": "invalid region bad_region_"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost",
+          "access_key": "a",
+          "secret_key": "b",
+          "accel_prefix": "_bucket/"
+        },
+        "error": "ValueError",
+        "message": "accel prefix must start with '/', got '_bucket/' (nginx matches X-Accel-Redirect against its own locations)"
+      },
+      {
+        "spec": {
+          "endpoint": "foo.amazonaws.com",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "invalid Amazon AWS host foo.amazonaws.com"
+      },
+      {
+        "spec": {
+          "endpoint": "s3-accesspoint.us-east-1.amazonaws.com",
+          "access_key": "a",
+          "secret_key": "b"
+        },
+        "error": "ValueError",
+        "message": "use HTTPS scheme for host s3-accesspoint.us-east-1.amazonaws.com"
+      },
+      {
+        "spec": {
+          "endpoint": "localhost",
+          "access_key": "a",
+          "secret_key": "b",
+          "bucket_credentials": {
+            "": [
+              "k",
+              "s"
+            ]
+          }
+        },
+        "error": "ValueError",
+        "message": "bucket_credentials has an empty bucket name"
+      },
+      {
+        "spec": {
+          "endpoint": "http://bad",
+          "access_key": "a",
+          "secret_key": "b",
+          "enabled": false
+        },
+        "ok": null
+      }
+    ],
+    "overrides": [
+      {
+        "ok": {}
+      },
+      {
+        "ok": {
+          "response-content-disposition": "attachment; filename=\"a.txt\"; filename*=UTF-8''a.txt",
+          "response-content-type": "text/plain"
+        }
+      },
+      {
+        "ok": {
+          "response-content-disposition": "attachment; filename=\"b c.txt\"; filename*=UTF-8''b%20c.txt"
+        }
+      },
+      {
+        "error": "ValueError",
+        "message": "media_type must be type/subtype, got 'text'"
+      }
+    ]
+  },
+  "operations": [
+    {
+      "op": "ensure_bucket",
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "op": "ensure_bucket",
+      "outcome": {
+        "ok": false
+      }
+    },
+    {
+      "op": "bucket_exists missing-bucket",
+      "outcome": {
+        "ok": false
+      }
+    },
+    {
+      "op": "ensure_bucket other-bucket",
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "op": "ensure_bucket Bad_Name",
+      "outcome": {
+        "error": "S3Error",
+        "code": "BadRequest",
+        "message": "Bad request",
+        "resource": "/Bad_Name",
+        "bucket_name": "Bad_Name",
+        "object_name": null
+      }
+    },
+    {
+      "op": "list_buckets",
+      "outcome": {
+        "ok": [
+          "other-bucket",
+          "tempest-ops"
+        ]
+      }
+    },
+    {
+      "op": "put a.txt",
+      "outcome": {
+        "ok": "5d41402abc4b2a76b9719d911017c592"
+      }
+    },
+    {
+      "op": "put dir/b.bin",
+      "outcome": {
+        "ok": "e722bbb0c3185d08f1a31567e66a825b"
+      }
+    },
+    {
+      "op": "put dir/sub/c.txt",
+      "outcome": {
+        "ok": "4a8a08f09d37b73795649038408b5f33"
+      }
+    },
+    {
+      "op": "put naïve key",
+      "outcome": {
+        "ok": "ab11fa17ff3337a200cb2714dbc2318c"
+      }
+    },
+    {
+      "op": "put doc.pdf",
+      "outcome": {
+        "ok": "5557a0d64513e78278fedce7fbb70f59"
+      }
+    },
+    {
+      "op": "put bad metadata",
+      "outcome": {
+        "error": "ValueError",
+        "message": "unsupported metadata value José; only US-ASCII encoded characters are supported"
+      }
+    },
+    {
+      "op": "put small part_size",
+      "outcome": {
+        "error": "ValueError",
+        "message": "part size 1048576 is not supported; minimum allowed 5MiB"
+      }
+    },
+    {
+      "op": "put empty",
+      "outcome": {
+        "ok": "d41d8cd98f00b204e9800998ecf8427e"
+      }
+    },
+    {
+      "op": "put multipart",
+      "outcome": {
+        "ok": "3bca5dd20491c4f3e626ba85406b7a11-3"
+      }
+    },
+    {
+      "op": "put unknown length",
+      "outcome": {
+        "ok": "f030d99df68271ca8a517fe17e35b16c-2"
+      }
+    },
+    {
+      "op": "put unknown length one part",
+      "outcome": {
+        "ok": "e8dff82c8356b0c9980d41dfdd34b2c9"
+      }
+    },
+    {
+      "op": "fput small",
+      "outcome": {
+        "ok": "7201a14c426a406087876240e1783029"
+      }
+    },
+    {
+      "op": "fput big",
+      "outcome": {
+        "ok": "ffffa5308c97bb595c72050690e23478-2"
+      }
+    },
+    {
+      "op": "stat a.txt",
+      "outcome": {
+        "ok": {
+          "bucket": "tempest-ops",
+          "key": "a.txt",
+          "size": 5,
+          "etag": "5d41402abc4b2a76b9719d911017c592",
+          "content_type": "text/plain",
+          "metadata": {
+            "owner": "ana",
+            "team": "core"
+          },
+          "has_last_modified": true
+        }
+      }
+    },
+    {
+      "op": "stat big.bin",
+      "outcome": {
+        "ok": {
+          "bucket": "tempest-ops",
+          "key": "big.bin",
+          "size": 11534339,
+          "etag": "3bca5dd20491c4f3e626ba85406b7a11-3",
+          "content_type": "application/octet-stream",
+          "metadata": {},
+          "has_last_modified": true
+        }
+      }
+    },
+    {
+      "op": "stat missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "Object does not exist",
+        "resource": "/tempest-ops/missing.txt",
+        "bucket_name": "tempest-ops",
+        "object_name": "missing.txt"
+      }
+    },
+    {
+      "op": "stat missing bucket",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "Object does not exist",
+        "resource": "/missing-bucket/x",
+        "bucket_name": "missing-bucket",
+        "object_name": "x"
+      }
+    },
+    {
+      "op": "list recursive",
+      "outcome": {
+        "ok": [
+          "a.txt",
+          "big.bin",
+          "dir/b.bin",
+          "dir/sub/c.txt",
+          "doc.pdf",
+          "empty.bin",
+          "f/big.bin",
+          "f/small.bin",
+          "naïve key+1.txt",
+          "stream-small.bin",
+          "stream.bin"
+        ]
+      }
+    },
+    {
+      "op": "list top",
+      "outcome": {
+        "ok": [
+          "a.txt",
+          "big.bin",
+          "doc.pdf",
+          "empty.bin",
+          "naïve key+1.txt",
+          "stream-small.bin",
+          "stream.bin",
+          "dir/",
+          "f/"
+        ]
+      }
+    },
+    {
+      "op": "list dir/",
+      "outcome": {
+        "ok": [
+          "dir/b.bin",
+          "dir/sub/"
+        ]
+      }
+    },
+    {
+      "op": "list nothing",
+      "outcome": {
+        "ok": []
+      }
+    },
+    {
+      "op": "list missing bucket",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchBucket",
+        "message": "The specified bucket does not exist",
+        "resource": "/missing-bucket",
+        "bucket_name": "missing-bucket",
+        "object_name": null
+      }
+    },
+    {
+      "op": "get a.txt",
+      "outcome": {
+        "ok": "hello"
+      }
+    },
+    {
+      "op": "get missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "The specified key does not exist.",
+        "resource": "/tempest-ops/missing.txt",
+        "bucket_name": "tempest-ops",
+        "object_name": "missing.txt"
+      }
+    },
+    {
+      "op": "stream range",
+      "outcome": {
+        "ok": [
+          300,
+          300,
+          100
+        ]
+      }
+    },
+    {
+      "op": "stream offset",
+      "outcome": {
+        "ok": [
+          100
+        ]
+      }
+    },
+    {
+      "op": "stream whole",
+      "outcome": {
+        "ok": [
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          65536,
+          3
+        ]
+      }
+    },
+    {
+      "op": "stream zero length",
+      "outcome": {
+        "error": "ValueError",
+        "message": "length must be at least 1; pass None to read to the end"
+      }
+    },
+    {
+      "op": "stream missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "The specified key does not exist.",
+        "resource": "/tempest-ops/missing.txt",
+        "bucket_name": "tempest-ops",
+        "object_name": "missing.txt"
+      }
+    },
+    {
+      "op": "copy a.txt",
+      "outcome": {
+        "ok": "5d41402abc4b2a76b9719d911017c592"
+      }
+    },
+    {
+      "op": "copy to other-bucket",
+      "outcome": {
+        "ok": "5d41402abc4b2a76b9719d911017c592"
+      }
+    },
+    {
+      "op": "stat copy",
+      "outcome": {
+        "ok": {
+          "bucket": "other-bucket",
+          "key": "a.txt",
+          "size": 5,
+          "etag": "5d41402abc4b2a76b9719d911017c592",
+          "content_type": "text/plain",
+          "metadata": {
+            "owner": "ana",
+            "team": "core"
+          },
+          "has_last_modified": true
+        }
+      }
+    },
+    {
+      "op": "copy missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "Object does not exist",
+        "resource": "/tempest-ops/missing.txt",
+        "bucket_name": "tempest-ops",
+        "object_name": "missing.txt"
+      }
+    },
+    {
+      "op": "fget copy",
+      "outcome": {
+        "ok": "hello"
+      }
+    },
+    {
+      "op": "put_objects",
+      "outcome": {
+        "ok": {
+          "batch/1.txt": "f97c5d29941bfb1b2fdab0874906ab82",
+          "batch/2.txt": "b8a9f715dbb64fd5c56e7783c6820a61",
+          "batch/3.txt": "1eaa8bb195869a23f081acbb5bf08527"
+        }
+      }
+    },
+    {
+      "op": "get_objects_bytes",
+      "outcome": {
+        "ok": {
+          "batch/2.txt": "two",
+          "batch/1.txt": "one"
+        }
+      }
+    },
+    {
+      "op": "get_objects_bytes missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchKey",
+        "message": "The specified key does not exist.",
+        "resource": "/tempest-ops/missing.txt",
+        "bucket_name": "tempest-ops",
+        "object_name": "missing.txt"
+      }
+    },
+    {
+      "op": "remove_objects",
+      "outcome": {
+        "ok": []
+      }
+    },
+    {
+      "op": "remove_objects none",
+      "outcome": {
+        "ok": []
+      }
+    },
+    {
+      "op": "remove dir/b.bin",
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "op": "remove missing",
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "op": "list after removals",
+      "outcome": {
+        "ok": [
+          "a.txt",
+          "batch/2.txt",
+          "batch/3.txt",
+          "big.bin",
+          "copy/a.txt",
+          "dir/sub/c.txt",
+          "doc.pdf",
+          "empty.bin",
+          "f/big.bin",
+          "f/small.bin",
+          "naïve key+1.txt",
+          "stream-small.bin",
+          "stream.bin"
+        ]
+      }
+    },
+    {
+      "op": "remove_bucket not empty",
+      "outcome": {
+        "error": "S3Error",
+        "code": "BucketNotEmpty",
+        "message": "The bucket you tried to delete is not empty",
+        "resource": "/other-bucket",
+        "bucket_name": "other-bucket",
+        "object_name": null
+      }
+    },
+    {
+      "op": "remove a.txt other",
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "op": "remove_bucket",
+      "outcome": {
+        "ok": null
+      }
+    },
+    {
+      "op": "remove_bucket missing",
+      "outcome": {
+        "error": "S3Error",
+        "code": "NoSuchBucket",
+        "message": "The specified bucket does not exist",
+        "resource": "/other-bucket",
+        "bucket_name": "other-bucket",
+        "object_name": null
+      }
+    },
+    {
+      "op": "routed ensure",
+      "outcome": {
+        "ok": true
+      }
+    },
+    {
+      "op": "routed copy across",
+      "outcome": {
+        "ok": "5d41402abc4b2a76b9719d911017c592"
+      }
+    },
+    {
+      "op": "routed stat copy",
+      "outcome": {
+        "ok": {
+          "bucket": "routed-bucket",
+          "key": "from-ops.txt",
+          "size": 5,
+          "etag": "5d41402abc4b2a76b9719d911017c592",
+          "content_type": "text/plain",
+          "metadata": {
+            "owner": "ana",
+            "team": "core"
+          },
+          "has_last_modified": true
+        }
+      }
+    },
+    {
+      "op": "routed copy same",
+      "outcome": {
+        "ok": "5d41402abc4b2a76b9719d911017c592"
+      }
+    },
+    {
+      "op": "routed denied exists",
+      "outcome": {
+        "error": "S3Error",
+        "code": "AccessDenied",
+        "message": "Access denied",
+        "resource": "/denied-bucket",
+        "bucket_name": "denied-bucket",
+        "object_name": null
+      }
+    },
+    {
+      "op": "routed denied put",
+      "outcome": {
+        "error": "S3Error",
+        "code": "InvalidAccessKeyId",
+        "message": "The Access Key Id you provided does not exist in our records.",
+        "resource": "/denied-bucket/x.txt",
+        "bucket_name": "denied-bucket",
+        "object_name": "x.txt"
+      }
+    },
+    {
+      "op": "routed list_buckets",
+      "outcome": {
+        "ok": [
+          "routed-bucket",
+          "tempest-ops"
+        ]
+      }
+    }
+  ],
+  "download": {
+    "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+    "answers": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "5",
+          "content-disposition": "attachment; filename=\"a.txt\"; filename*=UTF-8''a.txt",
+          "accept-ranges": "bytes",
+          "etag": "\"5d41402abc4b2a76b9719d911017c592\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "body_len": 5
+      },
+      {
+        "status": 206,
+        "headers": {
+          "content-type": "application/pdf",
+          "content-length": "10",
+          "content-range": "bytes 0-9/2000",
+          "content-disposition": "attachment; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "5f0158e8585c1b227f205ac6449cffd3b4f2a60000b0a5d20ec79ad3ed6ca8a6",
+        "body_len": 10
+      },
+      {
+        "status": 206,
+        "headers": {
+          "content-type": "application/pdf",
+          "content-length": "5",
+          "content-range": "bytes 1995-1999/2000",
+          "content-disposition": "attachment; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "20dc99be38bf32d4471fd250bc7d97192ba7ca6532f66142684d4ab6adc3ca7b",
+        "body_len": 5
+      },
+      {
+        "status": 416,
+        "headers": {
+          "content-range": "bytes */2000",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_len": 0
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/pdf",
+          "content-length": "2000",
+          "content-disposition": "attachment; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "f8e03b854940324a5c4c42b7841d5ee31175640c6bdec14e8d20659ca20208f1",
+        "body_len": 2000
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/pdf",
+          "content-length": "2000",
+          "content-disposition": "inline; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "f8e03b854940324a5c4c42b7841d5ee31175640c6bdec14e8d20659ca20208f1",
+        "body_len": 2000
+      },
+      {
+        "status": 304,
+        "headers": {
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_len": 0
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/pdf",
+          "content-length": "2000",
+          "content-disposition": "attachment; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+          "accept-ranges": "bytes",
+          "etag": "\"5557a0d64513e78278fedce7fbb70f59\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "f8e03b854940324a5c4c42b7841d5ee31175640c6bdec14e8d20659ca20208f1",
+        "body_len": 2000
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "4",
+          "content-disposition": "attachment; filename=\"ol.txt\"; filename*=UTF-8''ol%C3%A1.txt",
+          "accept-ranges": "bytes",
+          "etag": "\"ab11fa17ff3337a200cb2714dbc2318c\"",
+          "cache-control": "private",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; sandbox",
+          "cross-origin-resource-policy": "same-site"
+        },
+        "body_sha": "9b186e077c7c6d044f5789d76e6d8070a5b0aaa902ebc608bc34170722dba903",
+        "body_len": 4
+      },
+      {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "78"
+        },
+        "body_sha": "e160aab59c00f3811c7c188f856f1f8a76f310347e4bc8194c2a51596f9ad924",
+        "body_len": 78
+      }
+    ]
+  }
+}
