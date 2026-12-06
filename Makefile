@@ -45,7 +45,7 @@ test:
 	scripts/with_redis.sh scripts/with_minio.sh cargo test --workspace --all-features
 
 fixtures:
-	scripts/with_redis.sh scripts/with_minio.sh uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
+	scripts/with_redis.sh scripts/with_minio.sh scripts/python_sdk.sh scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps

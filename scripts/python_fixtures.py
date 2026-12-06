@@ -3,7 +3,7 @@
 Run inside the ``tempest-fastapi-sdk`` environment, so the fixtures come from
 the real Python code and not from a reading of it:
 
-    uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
+    scripts/python_sdk.sh scripts/python_fixtures.py
 
 Writes these files:
 
