@@ -93,12 +93,31 @@ the RabbitMQ message broker (`MessageBroker` over `lapin`: typed publish and
 consume, `QueueSpec` topology with dead-letter queues, delayed retry,
 deduplication, tracing and dead-letter replay) behind the `queue` feature,
 publishing and declaring what the Python SDK publishes and declares,
+the TaskIQ-compatible task queue (`TaskQueue` over memory, RabbitMQ or
+Redis Streams: tasks, `enqueue_by_name`, the worker with retries and dead
+letters, cron and interval schedules with a Redis-held scheduler lease,
+cancellation, progress and heartbeat files) behind the `tasks` and
+`tasks-redis` features, writing the bytes a TaskIQ worker reads,
 the boot checks (`run_system_checks`, the five built-in checks over any
 settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `make_prometheus_router`, `BusinessMetrics`) whose text exposition equals
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+text matching (`normalize_text`, `levenshtein`, `FuzzyIndex`) that
+normalizes every code point as Python's `text` does, comments and star
+ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
+and `api`,
+data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
+entities' cascading foreign keys: export without secrets, erase with a
+per-table proof, `violations` as a CI guard, behind `db`; and
+`SubjectObjectStorage`, a per-subject prefix erased in batch, behind
+`storage`) exporting the rows and keys the Python SDK exports,
+multiplayer game rooms (`RoomRegistry`, `RoomSession` and the framed TCP
+server `serve_game_rooms_tcp`) behind the `rooms` feature, sending every
+frame Python's server sends, link previews (`make_share_router`: the Open
+Graph page and the cached `og.png` of a `ShareCardRenderer`) behind the
+`share` feature, writing Python's page byte for byte,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

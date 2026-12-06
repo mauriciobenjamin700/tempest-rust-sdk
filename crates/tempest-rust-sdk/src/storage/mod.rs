@@ -6,7 +6,6 @@
 mod crypto;
 mod download;
 mod error;
-mod http_cache;
 mod local;
 mod router;
 #[cfg(feature = "minio")]
@@ -14,6 +13,10 @@ mod s3;
 mod stream;
 mod tus;
 
+pub use crate::api::http_cache::{
+    ByteRange, RangeNotSatisfiableError, etag_matches, format_http_date, if_range_allows,
+    is_not_modified, parse_http_date, resolve_byte_range, to_http_datetime,
+};
 pub use crypto::{
     BlockEncryptor, EncryptedHeader, EncryptedObjectReader, LOCAL_ENCRYPTION_BLOCK_SIZE,
     LOCAL_ENCRYPTION_FORMAT_VERSION, LOCAL_ENCRYPTION_KEY_BYTES, LOCAL_ENCRYPTION_MAGIC,
@@ -27,10 +30,6 @@ pub use download::{
     object_download_response,
 };
 pub use error::{LocalObjectNotFoundError, S3Error, StorageError};
-pub use http_cache::{
-    ByteRange, RangeNotSatisfiableError, etag_matches, format_http_date, if_range_allows,
-    is_not_modified, parse_http_date, resolve_byte_range, to_http_datetime,
-};
 pub use local::{
     DEFAULT_LOCAL_MAX_UPLOAD_BYTES, DEFAULT_LOCAL_STORAGE_ROUTE_PREFIX, LOCAL_GET_LINK_PARAMS,
     LOCAL_META_SUFFIX, LOCAL_POST_LINK_PARAMS, LOCAL_PRESIGN_MAX_EXPIRES, LOCAL_STORAGE_CHUNK_SIZE,

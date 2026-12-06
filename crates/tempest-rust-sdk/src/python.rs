@@ -129,7 +129,7 @@ pub(crate) fn dumps(value: &Value) -> String {
 ///
 /// With `ensure_ascii`, every non-ASCII character is written `\uXXXX`,
 /// a character outside the BMP as its UTF-16 surrogate pair.
-#[cfg(any(feature = "http", feature = "api"))]
+#[cfg(any(feature = "http", feature = "api", feature = "rooms"))]
 pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     let mut rendered: String = String::new();
     write_json(
@@ -251,7 +251,7 @@ fn write_json(rendered: &mut String, value: &Value, style: JsonStyle) {
 
 /// Python's `float(text)`: surrounding whitespace, a sign, `inf`,
 /// `infinity` and `nan` in any case, and `_` between two digits.
-#[cfg(feature = "api")]
+#[cfg(any(feature = "api", feature = "tasks"))]
 pub(crate) fn parse_float(text: &str) -> Option<f64> {
     let trimmed: &str = strip(text);
     let unsigned: String = trimmed
@@ -299,7 +299,7 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// every other character outside printable ASCII (`DEL` included) as
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
-#[cfg(any(feature = "cache", feature = "storage"))]
+#[cfg(any(feature = "cache", feature = "storage", feature = "tasks"))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();
@@ -364,7 +364,7 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
 
 /// Python's `hmac.compare_digest` on bytes: equality in time that depends
 /// only on the lengths, never on where the first difference is.
-#[cfg(any(feature = "api", feature = "http"))]
+#[cfg(any(feature = "api", feature = "http", feature = "rooms"))]
 pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     if left.len() != right.len() {
         return false;
@@ -376,7 +376,12 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     std::hint::black_box(difference) == 0
 }
 
-#[cfg(any(feature = "mfa", feature = "sessions", feature = "minio"))]
+#[cfg(any(
+    feature = "mfa",
+    feature = "sessions",
+    feature = "minio",
+    feature = "share"
+))]
 /// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
 /// byte outside letters, digits, `_.-~` and `safe`.
 pub(crate) fn quote(value: &str, safe: &[u8]) -> String {

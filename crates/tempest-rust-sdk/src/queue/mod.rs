@@ -41,6 +41,8 @@ pub use dedup::{
 };
 pub use error::{QueueError, UnsupportedTopologyError};
 pub use lapin;
+#[cfg(feature = "tasks")]
+pub(crate) use message::json_to_table;
 pub use message::{Payload, QueueMessage};
 pub use middleware::{ConsumeMiddleware, ConsumeResult, Next};
 #[cfg(feature = "otel")]

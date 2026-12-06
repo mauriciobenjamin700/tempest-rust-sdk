@@ -1,0 +1,2719 @@
+{
+  "schema": [
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "email",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "password_hash",
+          "type": "String",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "api_token",
+          "type": "String",
+          "nullable": true,
+          "primary_key": false,
+          "secret": true
+        },
+        {
+          "name": "ssn",
+          "type": "String",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "avatar",
+          "type": "LargeBinary",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "born_on",
+          "type": "Date",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "joined_at",
+          "type": "DateTime",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "last_seen",
+          "type": "DateTime",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "wake_at",
+          "type": "Time",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "public_id",
+          "type": "Uuid",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "prefs",
+          "type": "JSON",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "is_admin",
+          "type": "Boolean",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "balance",
+          "type": "Numeric",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "score",
+          "type": "Float",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "addresses",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "user_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "street",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "user_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "total",
+          "type": "Numeric",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "placed_at",
+          "type": "DateTime",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "order_lines",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "line_no",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "sku",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "order_id"
+          ],
+          "referred_table": "orders",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "line_notes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "order_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "line_no",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "body",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "order_id",
+            "line_no"
+          ],
+          "referred_table": "order_lines",
+          "referred_columns": [
+            "order_id",
+            "line_no"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "user_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "parent_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "edited_by",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "body",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "edited_by"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": null
+        },
+        {
+          "columns": [
+            "parent_id"
+          ],
+          "referred_table": "comments",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        },
+        {
+          "columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "invoices",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "user_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "amount",
+          "type": "Numeric",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ]
+    },
+    {
+      "name": "invites",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "sender_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "to_email",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "sender_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "invite_notes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "invite_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "body",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "invite_id"
+          ],
+          "referred_table": "invites",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "user_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "event",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "tags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": []
+    }
+  ],
+  "seed": {
+    "users": [
+      {
+        "id": 1,
+        "email": "ana@example.com",
+        "name": "Ana",
+        "password_hash": "$2b$12$abc",
+        "api_token": "tok-1",
+        "ssn": "123",
+        "avatar": [
+          137,
+          80,
+          78,
+          71,
+          0,
+          255
+        ],
+        "born_on": "1990-05-17",
+        "joined_at": "2026-01-02T03:04:05.123456Z",
+        "last_seen": "2026-02-03T04:05:06",
+        "wake_at": "07:30:00",
+        "public_id": "12345678-1234-5678-1234-567812345678",
+        "prefs": {
+          "theme": "dark",
+          "langs": [
+            "pt",
+            "en"
+          ],
+          "n": 3
+        },
+        "is_admin": false,
+        "balance": 19.9,
+        "score": 4.5
+      },
+      {
+        "id": 2,
+        "email": "bia@example.com",
+        "name": null,
+        "password_hash": null,
+        "api_token": null,
+        "ssn": null,
+        "avatar": null,
+        "born_on": null,
+        "joined_at": null,
+        "last_seen": null,
+        "wake_at": null,
+        "public_id": null,
+        "prefs": null,
+        "is_admin": true,
+        "balance": 0.0,
+        "score": null
+      },
+      {
+        "id": 10,
+        "email": "caio@example.com",
+        "name": "Caio",
+        "password_hash": null,
+        "api_token": null,
+        "ssn": null,
+        "avatar": null,
+        "born_on": "2001-12-31",
+        "joined_at": "2026-03-04T05:06:07Z",
+        "last_seen": "2026-03-04T05:06:07.000500",
+        "wake_at": "06:00:01.002500",
+        "public_id": "00000000-0000-0000-0000-00000000000a",
+        "prefs": [
+          1,
+          2
+        ],
+        "is_admin": null,
+        "balance": null,
+        "score": -0.25
+      }
+    ],
+    "addresses": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "street": "Rua A, 1"
+      },
+      {
+        "id": 2,
+        "user_id": 1,
+        "street": "Rua B, 2"
+      },
+      {
+        "id": 3,
+        "user_id": 2,
+        "street": "Rua C, 3"
+      }
+    ],
+    "orders": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "total": 10.5,
+        "placed_at": "2026-01-05T09:00:00"
+      },
+      {
+        "id": 2,
+        "user_id": 2,
+        "total": 3.0,
+        "placed_at": "2026-01-06T09:00:00"
+      },
+      {
+        "id": 3,
+        "user_id": 1,
+        "total": 7.25,
+        "placed_at": "2026-01-07T09:00:00"
+      }
+    ],
+    "order_lines": [
+      {
+        "order_id": 1,
+        "line_no": 1,
+        "sku": "A-1"
+      },
+      {
+        "order_id": 1,
+        "line_no": 2,
+        "sku": "A-2"
+      },
+      {
+        "order_id": 2,
+        "line_no": 1,
+        "sku": "B-1"
+      },
+      {
+        "order_id": 3,
+        "line_no": 1,
+        "sku": "C-1"
+      }
+    ],
+    "line_notes": [
+      {
+        "id": 1,
+        "order_id": 1,
+        "line_no": 2,
+        "body": "gift"
+      },
+      {
+        "id": 2,
+        "order_id": 2,
+        "line_no": 1,
+        "body": "fragile"
+      }
+    ],
+    "comments": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "parent_id": null,
+        "edited_by": 10,
+        "body": "first"
+      },
+      {
+        "id": 2,
+        "user_id": 2,
+        "parent_id": 1,
+        "edited_by": null,
+        "body": "reply by bia"
+      },
+      {
+        "id": 3,
+        "user_id": 1,
+        "parent_id": 2,
+        "edited_by": null,
+        "body": "reply by ana"
+      },
+      {
+        "id": 4,
+        "user_id": 10,
+        "parent_id": null,
+        "edited_by": null,
+        "body": "caio"
+      }
+    ],
+    "invoices": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "amount": 10.5
+      },
+      {
+        "id": 2,
+        "user_id": 2,
+        "amount": 3.0
+      }
+    ],
+    "invites": [
+      {
+        "id": 1,
+        "sender_id": 1,
+        "to_email": "bia@example.com"
+      },
+      {
+        "id": 2,
+        "sender_id": 10,
+        "to_email": "bia@example.com"
+      },
+      {
+        "id": 3,
+        "sender_id": 10,
+        "to_email": "dora@example.com"
+      }
+    ],
+    "invite_notes": [
+      {
+        "id": 1,
+        "invite_id": 2,
+        "body": "welcome bia"
+      },
+      {
+        "id": 2,
+        "invite_id": 3,
+        "body": "welcome dora"
+      }
+    ],
+    "audit": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "event": "login"
+      }
+    ],
+    "tags": [
+      {
+        "id": 1,
+        "label": "x"
+      }
+    ]
+  },
+  "graphs": [
+    {
+      "name": "default",
+      "options": {
+        "retained": {
+          "invoices.user_id": "tax law keeps invoices for 5 years"
+        },
+        "secret_columns": {
+          "users": [
+            "ssn"
+          ]
+        },
+        "value_matches": {
+          "invites.to_email": "email"
+        }
+      },
+      "tables": [
+        "users",
+        "addresses",
+        "comments",
+        "invites",
+        "orders",
+        "invite_notes",
+        "order_lines",
+        "line_notes"
+      ],
+      "violations": [
+        "comments.edited_by -> users: ON DELETE NO ACTION (expected CASCADE, or SET NULL listed in retained)"
+      ],
+      "exported_columns": {
+        "users": [
+          "id",
+          "email",
+          "name",
+          "born_on",
+          "joined_at",
+          "last_seen",
+          "wake_at",
+          "public_id",
+          "prefs",
+          "is_admin",
+          "balance",
+          "score"
+        ],
+        "addresses": [
+          "id",
+          "user_id",
+          "street"
+        ],
+        "comments": [
+          "id",
+          "user_id",
+          "parent_id",
+          "edited_by",
+          "body"
+        ],
+        "invites": [
+          "id",
+          "sender_id",
+          "to_email"
+        ],
+        "orders": [
+          "id",
+          "user_id",
+          "total",
+          "placed_at"
+        ],
+        "invite_notes": [
+          "id",
+          "invite_id",
+          "body"
+        ],
+        "order_lines": [
+          "order_id",
+          "line_no",
+          "sku"
+        ],
+        "line_notes": [
+          "id",
+          "order_id",
+          "line_no",
+          "body"
+        ]
+      },
+      "scenarios": [
+        {
+          "op": "export",
+          "subject": 1,
+          "values": {},
+          "result": {
+            "users": [
+              {
+                "id": 1,
+                "email": "ana@example.com",
+                "name": "Ana",
+                "born_on": "1990-05-17",
+                "joined_at": "2026-01-02T03:04:05.123456",
+                "last_seen": "2026-02-03T04:05:06",
+                "wake_at": "07:30:00",
+                "public_id": "12345678-1234-5678-1234-567812345678",
+                "prefs": {
+                  "theme": "dark",
+                  "langs": [
+                    "pt",
+                    "en"
+                  ],
+                  "n": 3
+                },
+                "is_admin": false,
+                "balance": "19.90",
+                "score": 4.5
+              }
+            ],
+            "addresses": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "street": "Rua A, 1"
+              },
+              {
+                "id": 2,
+                "user_id": 1,
+                "street": "Rua B, 2"
+              }
+            ],
+            "comments": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "parent_id": null,
+                "edited_by": 10,
+                "body": "first"
+              },
+              {
+                "id": 3,
+                "user_id": 1,
+                "parent_id": 2,
+                "edited_by": null,
+                "body": "reply by ana"
+              }
+            ],
+            "invites": [
+              {
+                "id": 1,
+                "sender_id": 1,
+                "to_email": "bia@example.com"
+              }
+            ],
+            "orders": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "total": "10.50",
+                "placed_at": "2026-01-05T09:00:00"
+              },
+              {
+                "id": 3,
+                "user_id": 1,
+                "total": "7.25",
+                "placed_at": "2026-01-07T09:00:00"
+              }
+            ],
+            "invite_notes": [],
+            "order_lines": [
+              {
+                "order_id": 1,
+                "line_no": 1,
+                "sku": "A-1"
+              },
+              {
+                "order_id": 1,
+                "line_no": 2,
+                "sku": "A-2"
+              },
+              {
+                "order_id": 3,
+                "line_no": 1,
+                "sku": "C-1"
+              }
+            ],
+            "line_notes": [
+              {
+                "id": 1,
+                "order_id": 1,
+                "line_no": 2,
+                "body": "gift"
+              }
+            ]
+          }
+        },
+        {
+          "op": "export",
+          "subject": 2,
+          "values": {
+            "email": "bia@example.com"
+          },
+          "result": {
+            "users": [
+              {
+                "id": 2,
+                "email": "bia@example.com",
+                "name": null,
+                "born_on": null,
+                "joined_at": null,
+                "last_seen": null,
+                "wake_at": null,
+                "public_id": null,
+                "prefs": null,
+                "is_admin": true,
+                "balance": "0.00",
+                "score": null
+              }
+            ],
+            "addresses": [
+              {
+                "id": 3,
+                "user_id": 2,
+                "street": "Rua C, 3"
+              }
+            ],
+            "comments": [
+              {
+                "id": 2,
+                "user_id": 2,
+                "parent_id": 1,
+                "edited_by": null,
+                "body": "reply by bia"
+              }
+            ],
+            "invites": [
+              {
+                "id": 1,
+                "sender_id": 1,
+                "to_email": "bia@example.com"
+              },
+              {
+                "id": 2,
+                "sender_id": 10,
+                "to_email": "bia@example.com"
+              }
+            ],
+            "orders": [
+              {
+                "id": 2,
+                "user_id": 2,
+                "total": "3.00",
+                "placed_at": "2026-01-06T09:00:00"
+              }
+            ],
+            "invite_notes": [
+              {
+                "id": 1,
+                "invite_id": 2,
+                "body": "welcome bia"
+              }
+            ],
+            "order_lines": [
+              {
+                "order_id": 2,
+                "line_no": 1,
+                "sku": "B-1"
+              }
+            ],
+            "line_notes": [
+              {
+                "id": 2,
+                "order_id": 2,
+                "line_no": 1,
+                "body": "fragile"
+              }
+            ]
+          }
+        },
+        {
+          "op": "export",
+          "subject": 2,
+          "values": {},
+          "result": {
+            "users": [
+              {
+                "id": 2,
+                "email": "bia@example.com",
+                "name": null,
+                "born_on": null,
+                "joined_at": null,
+                "last_seen": null,
+                "wake_at": null,
+                "public_id": null,
+                "prefs": null,
+                "is_admin": true,
+                "balance": "0.00",
+                "score": null
+              }
+            ],
+            "addresses": [
+              {
+                "id": 3,
+                "user_id": 2,
+                "street": "Rua C, 3"
+              }
+            ],
+            "comments": [
+              {
+                "id": 2,
+                "user_id": 2,
+                "parent_id": 1,
+                "edited_by": null,
+                "body": "reply by bia"
+              }
+            ],
+            "invites": [],
+            "orders": [
+              {
+                "id": 2,
+                "user_id": 2,
+                "total": "3.00",
+                "placed_at": "2026-01-06T09:00:00"
+              }
+            ],
+            "invite_notes": [],
+            "order_lines": [
+              {
+                "order_id": 2,
+                "line_no": 1,
+                "sku": "B-1"
+              }
+            ],
+            "line_notes": [
+              {
+                "id": 2,
+                "order_id": 2,
+                "line_no": 1,
+                "body": "fragile"
+              }
+            ]
+          }
+        },
+        {
+          "op": "export",
+          "subject": 10,
+          "values": {
+            "email": null
+          },
+          "result": {
+            "users": [
+              {
+                "id": 10,
+                "email": "caio@example.com",
+                "name": "Caio",
+                "born_on": "2001-12-31",
+                "joined_at": "2026-03-04T05:06:07",
+                "last_seen": "2026-03-04T05:06:07.000500",
+                "wake_at": "06:00:01.002500",
+                "public_id": "00000000-0000-0000-0000-00000000000a",
+                "prefs": [
+                  1,
+                  2
+                ],
+                "is_admin": null,
+                "balance": null,
+                "score": -0.25
+              }
+            ],
+            "addresses": [],
+            "comments": [
+              {
+                "id": 4,
+                "user_id": 10,
+                "parent_id": null,
+                "edited_by": null,
+                "body": "caio"
+              }
+            ],
+            "invites": [
+              {
+                "id": 2,
+                "sender_id": 10,
+                "to_email": "bia@example.com"
+              },
+              {
+                "id": 3,
+                "sender_id": 10,
+                "to_email": "dora@example.com"
+              }
+            ],
+            "orders": [],
+            "invite_notes": [
+              {
+                "id": 1,
+                "invite_id": 2,
+                "body": "welcome bia"
+              },
+              {
+                "id": 2,
+                "invite_id": 3,
+                "body": "welcome dora"
+              }
+            ],
+            "order_lines": [],
+            "line_notes": []
+          }
+        },
+        {
+          "op": "export",
+          "subject": 99,
+          "values": {
+            "email": "nobody@example.com"
+          },
+          "result": {
+            "users": [],
+            "addresses": [],
+            "comments": [],
+            "invites": [],
+            "orders": [],
+            "invite_notes": [],
+            "order_lines": [],
+            "line_notes": []
+          }
+        },
+        {
+          "op": "count",
+          "subject": 1,
+          "values": {},
+          "result": {
+            "users": 1,
+            "addresses": 2,
+            "comments": 2,
+            "invites": 1,
+            "orders": 2,
+            "invite_notes": 0,
+            "order_lines": 3,
+            "line_notes": 1
+          }
+        },
+        {
+          "op": "count",
+          "subject": 2,
+          "values": {
+            "email": "bia@example.com"
+          },
+          "result": {
+            "users": 1,
+            "addresses": 1,
+            "comments": 1,
+            "invites": 2,
+            "orders": 1,
+            "invite_notes": 1,
+            "order_lines": 1,
+            "line_notes": 1
+          }
+        },
+        {
+          "op": "erase",
+          "subject": 1,
+          "values": {},
+          "result": {
+            "users": 0,
+            "addresses": 0,
+            "comments": 0,
+            "invites": 0,
+            "orders": 0,
+            "invite_notes": 0,
+            "order_lines": 0,
+            "line_notes": 0
+          },
+          "rows_after": {
+            "users": [
+              [
+                2
+              ],
+              [
+                10
+              ]
+            ],
+            "addresses": [
+              [
+                3,
+                2
+              ]
+            ],
+            "orders": [
+              [
+                2,
+                2
+              ]
+            ],
+            "order_lines": [
+              [
+                2,
+                1
+              ]
+            ],
+            "line_notes": [
+              [
+                2,
+                2,
+                1
+              ]
+            ],
+            "comments": [
+              [
+                4,
+                10,
+                null,
+                null
+              ]
+            ],
+            "invoices": [
+              [
+                1,
+                null
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "invites": [
+              [
+                2,
+                10
+              ],
+              [
+                3,
+                10
+              ]
+            ],
+            "invite_notes": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "audit": [
+              [
+                1,
+                1
+              ]
+            ],
+            "tags": [
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "erase",
+          "subject": 2,
+          "values": {
+            "email": "bia@example.com"
+          },
+          "result": {
+            "users": 0,
+            "addresses": 0,
+            "comments": 0,
+            "invites": 0,
+            "orders": 0,
+            "invite_notes": 0,
+            "order_lines": 0,
+            "line_notes": 0
+          },
+          "rows_after": {
+            "users": [
+              [
+                1
+              ],
+              [
+                10
+              ]
+            ],
+            "addresses": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "orders": [
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "order_lines": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "line_notes": [
+              [
+                1,
+                1,
+                2
+              ]
+            ],
+            "comments": [
+              [
+                1,
+                1,
+                null,
+                10
+              ],
+              [
+                4,
+                10,
+                null,
+                null
+              ]
+            ],
+            "invoices": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                null
+              ]
+            ],
+            "invites": [
+              [
+                3,
+                10
+              ]
+            ],
+            "invite_notes": [
+              [
+                2,
+                3
+              ]
+            ],
+            "audit": [
+              [
+                1,
+                1
+              ]
+            ],
+            "tags": [
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "erase",
+          "subject": 2,
+          "values": {},
+          "result": {
+            "users": 0,
+            "addresses": 0,
+            "comments": 0,
+            "invites": 0,
+            "orders": 0,
+            "invite_notes": 0,
+            "order_lines": 0,
+            "line_notes": 0
+          },
+          "rows_after": {
+            "users": [
+              [
+                1
+              ],
+              [
+                10
+              ]
+            ],
+            "addresses": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "orders": [
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "order_lines": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "line_notes": [
+              [
+                1,
+                1,
+                2
+              ]
+            ],
+            "comments": [
+              [
+                1,
+                1,
+                null,
+                10
+              ],
+              [
+                4,
+                10,
+                null,
+                null
+              ]
+            ],
+            "invoices": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                null
+              ]
+            ],
+            "invites": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                10
+              ],
+              [
+                3,
+                10
+              ]
+            ],
+            "invite_notes": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "audit": [
+              [
+                1,
+                1
+              ]
+            ],
+            "tags": [
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "erase",
+          "subject": 99,
+          "values": {
+            "email": "dora@example.com"
+          },
+          "result": {
+            "users": 0,
+            "addresses": 0,
+            "comments": 0,
+            "invites": 0,
+            "orders": 0,
+            "invite_notes": 0,
+            "order_lines": 0,
+            "line_notes": 0
+          },
+          "rows_after": {
+            "users": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                10
+              ]
+            ],
+            "addresses": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "orders": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "order_lines": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "line_notes": [
+              [
+                1,
+                1,
+                2
+              ],
+              [
+                2,
+                2,
+                1
+              ]
+            ],
+            "comments": [
+              [
+                1,
+                1,
+                null,
+                10
+              ],
+              [
+                2,
+                2,
+                1,
+                null
+              ],
+              [
+                3,
+                1,
+                2,
+                null
+              ],
+              [
+                4,
+                10,
+                null,
+                null
+              ]
+            ],
+            "invoices": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "invites": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                10
+              ]
+            ],
+            "invite_notes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "audit": [
+              [
+                1,
+                1
+              ]
+            ],
+            "tags": [
+              [
+                1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "binary_kept",
+      "options": {
+        "exclude_binary": false,
+        "secret_markers": [
+          "token"
+        ]
+      },
+      "tables": [
+        "users",
+        "addresses",
+        "comments",
+        "invites",
+        "orders",
+        "invite_notes",
+        "order_lines",
+        "line_notes"
+      ],
+      "violations": [
+        "comments.edited_by -> users: ON DELETE NO ACTION (expected CASCADE, or SET NULL listed in retained)",
+        "invoices.user_id -> users: ON DELETE SET NULL (expected CASCADE, or SET NULL listed in retained)"
+      ],
+      "exported_columns": {
+        "users": [
+          "id",
+          "email",
+          "name",
+          "password_hash",
+          "ssn",
+          "avatar",
+          "born_on",
+          "joined_at",
+          "last_seen",
+          "wake_at",
+          "public_id",
+          "prefs",
+          "is_admin",
+          "balance",
+          "score"
+        ],
+        "addresses": [
+          "id",
+          "user_id",
+          "street"
+        ],
+        "comments": [
+          "id",
+          "user_id",
+          "parent_id",
+          "edited_by",
+          "body"
+        ],
+        "invites": [
+          "id",
+          "sender_id",
+          "to_email"
+        ],
+        "orders": [
+          "id",
+          "user_id",
+          "total",
+          "placed_at"
+        ],
+        "invite_notes": [
+          "id",
+          "invite_id",
+          "body"
+        ],
+        "order_lines": [
+          "order_id",
+          "line_no",
+          "sku"
+        ],
+        "line_notes": [
+          "id",
+          "order_id",
+          "line_no",
+          "body"
+        ]
+      },
+      "scenarios": [
+        {
+          "op": "export",
+          "subject": 1,
+          "values": {},
+          "result": {
+            "users": [
+              {
+                "id": 1,
+                "email": "ana@example.com",
+                "name": "Ana",
+                "password_hash": "$2b$12$abc",
+                "ssn": "123",
+                "avatar": "iVBORwD/",
+                "born_on": "1990-05-17",
+                "joined_at": "2026-01-02T03:04:05.123456",
+                "last_seen": "2026-02-03T04:05:06",
+                "wake_at": "07:30:00",
+                "public_id": "12345678-1234-5678-1234-567812345678",
+                "prefs": {
+                  "theme": "dark",
+                  "langs": [
+                    "pt",
+                    "en"
+                  ],
+                  "n": 3
+                },
+                "is_admin": false,
+                "balance": "19.90",
+                "score": 4.5
+              }
+            ],
+            "addresses": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "street": "Rua A, 1"
+              },
+              {
+                "id": 2,
+                "user_id": 1,
+                "street": "Rua B, 2"
+              }
+            ],
+            "comments": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "parent_id": null,
+                "edited_by": 10,
+                "body": "first"
+              },
+              {
+                "id": 3,
+                "user_id": 1,
+                "parent_id": 2,
+                "edited_by": null,
+                "body": "reply by ana"
+              }
+            ],
+            "invites": [
+              {
+                "id": 1,
+                "sender_id": 1,
+                "to_email": "bia@example.com"
+              }
+            ],
+            "orders": [
+              {
+                "id": 1,
+                "user_id": 1,
+                "total": "10.50",
+                "placed_at": "2026-01-05T09:00:00"
+              },
+              {
+                "id": 3,
+                "user_id": 1,
+                "total": "7.25",
+                "placed_at": "2026-01-07T09:00:00"
+              }
+            ],
+            "invite_notes": [],
+            "order_lines": [
+              {
+                "order_id": 1,
+                "line_no": 1,
+                "sku": "A-1"
+              },
+              {
+                "order_id": 1,
+                "line_no": 2,
+                "sku": "A-2"
+              },
+              {
+                "order_id": 3,
+                "line_no": 1,
+                "sku": "C-1"
+              }
+            ],
+            "line_notes": [
+              {
+                "id": 1,
+                "order_id": 1,
+                "line_no": 2,
+                "body": "gift"
+              }
+            ]
+          }
+        },
+        {
+          "op": "export",
+          "subject": 10,
+          "values": {},
+          "result": {
+            "users": [
+              {
+                "id": 10,
+                "email": "caio@example.com",
+                "name": "Caio",
+                "password_hash": null,
+                "ssn": null,
+                "avatar": null,
+                "born_on": "2001-12-31",
+                "joined_at": "2026-03-04T05:06:07",
+                "last_seen": "2026-03-04T05:06:07.000500",
+                "wake_at": "06:00:01.002500",
+                "public_id": "00000000-0000-0000-0000-00000000000a",
+                "prefs": [
+                  1,
+                  2
+                ],
+                "is_admin": null,
+                "balance": null,
+                "score": -0.25
+              }
+            ],
+            "addresses": [],
+            "comments": [
+              {
+                "id": 4,
+                "user_id": 10,
+                "parent_id": null,
+                "edited_by": null,
+                "body": "caio"
+              }
+            ],
+            "invites": [
+              {
+                "id": 2,
+                "sender_id": 10,
+                "to_email": "bia@example.com"
+              },
+              {
+                "id": 3,
+                "sender_id": 10,
+                "to_email": "dora@example.com"
+              }
+            ],
+            "orders": [],
+            "invite_notes": [
+              {
+                "id": 1,
+                "invite_id": 2,
+                "body": "welcome bia"
+              },
+              {
+                "id": 2,
+                "invite_id": 3,
+                "body": "welcome dora"
+              }
+            ],
+            "order_lines": [],
+            "line_notes": []
+          }
+        }
+      ]
+    }
+  ],
+  "violations": [
+    {
+      "name": "none_listed",
+      "retained": {},
+      "value_matches": {},
+      "tables": [
+        "people",
+        "pairs",
+        "posts"
+      ],
+      "violations": [
+        "flags.post_id -> posts: ON DELETE RESTRICT (expected CASCADE, or SET NULL listed in retained)",
+        "likes.post_id -> posts: ON DELETE NO ACTION (expected CASCADE, or SET NULL listed in retained)",
+        "pair_refs.a,b -> pairs: ON DELETE SET DEFAULT (expected CASCADE, or SET NULL listed in retained)",
+        "receipts.person_id -> people: ON DELETE SET NULL (expected CASCADE, or SET NULL listed in retained)",
+        "shares.person_id -> people: ON DELETE SET NULL (expected CASCADE, or SET NULL listed in retained)",
+        "tickets.person_id -> people: ON DELETE RESTRICT (expected CASCADE, or SET NULL listed in retained)"
+      ]
+    },
+    {
+      "name": "listed",
+      "retained": {
+        "shares.person_id": "kept",
+        "receipts.person_id": "kept",
+        "tickets.person_id": "kept",
+        "posts.person_id": "cascade, so stale",
+        "ghost.col": "stale"
+      },
+      "value_matches": {
+        "posts.title": "title",
+        "tags.id": "tag",
+        "nowhere.x": "x",
+        "people.id": "id",
+        "posts.person_id": "person"
+      },
+      "tables": [
+        "people",
+        "pairs",
+        "posts"
+      ],
+      "violations": [
+        "flags.post_id -> posts: ON DELETE RESTRICT (expected CASCADE, or SET NULL listed in retained)",
+        "ghost.col: listed in retained but no foreign key from it points into the subject closure",
+        "likes.post_id -> posts: ON DELETE NO ACTION (expected CASCADE, or SET NULL listed in retained)",
+        "nowhere.x: listed in value_matches but 'nowhere' is not in the subject closure",
+        "pair_refs.a,b -> pairs: ON DELETE SET DEFAULT (expected CASCADE, or SET NULL listed in retained)",
+        "posts.person_id: listed in retained but no foreign key from it points into the subject closure",
+        "posts.title: listed in value_matches but 'posts' has no column 'title'",
+        "receipts.person_id -> people: ON DELETE SET NULL on a NOT NULL column",
+        "tags.id: listed in value_matches but 'tags' is not in the subject closure",
+        "tickets.person_id -> people: listed in retained but ON DELETE is RESTRICT, expected SET NULL"
+      ]
+    }
+  ],
+  "violation_schema": [
+    {
+      "name": "people",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "posts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "person_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "referred_table": "people",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "cascade"
+        }
+      ]
+    },
+    {
+      "name": "likes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "post_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "post_id"
+          ],
+          "referred_table": "posts",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": null
+        }
+      ]
+    },
+    {
+      "name": "flags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "post_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "post_id"
+          ],
+          "referred_table": "posts",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "shares",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "person_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "referred_table": "people",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ]
+    },
+    {
+      "name": "receipts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "person_id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "referred_table": "people",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ]
+    },
+    {
+      "name": "tickets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "person_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "referred_table": "people",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "name": "pairs",
+      "columns": [
+        {
+          "name": "a",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "b",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "person_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "referred_table": "people",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "pair_refs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "a",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        },
+        {
+          "name": "b",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "referred_table": "pairs",
+          "referred_columns": [
+            "a",
+            "b"
+          ],
+          "on_delete": "SET DEFAULT"
+        }
+      ]
+    },
+    {
+      "name": "outside",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        },
+        {
+          "name": "tag_id",
+          "type": "Integer",
+          "nullable": true,
+          "primary_key": false,
+          "secret": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "tag_id"
+          ],
+          "referred_table": "tags",
+          "referred_columns": [
+            "id"
+          ],
+          "on_delete": null
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "Integer",
+          "nullable": false,
+          "primary_key": true,
+          "secret": false
+        }
+      ],
+      "foreign_keys": []
+    }
+  ],
+  "errors": {
+    "missing_root": {
+      "error": "KeyError",
+      "message": "'nope'"
+    },
+    "composite_root": {
+      "error": "ValueError",
+      "message": "root table 'order_lines' must have exactly one primary-key column, found 2"
+    },
+    "exported_columns_outside": {
+      "error": "KeyError",
+      "message": "\"table 'audit' is not in the subject closure\""
+    },
+    "exported_columns_unknown": {
+      "error": "KeyError",
+      "message": "\"table 'ghost' is not in the subject closure\""
+    },
+    "condition_outside": {
+      "error": "KeyError",
+      "message": "\"table 'tags' is not in the subject closure\""
+    }
+  },
+  "storage": {
+    "prefixes": [
+      {
+        "prefix": "subjects",
+        "value": "subjects"
+      },
+      {
+        "prefix": "/tenants/acme/users/",
+        "value": "tenants/acme/users"
+      },
+      {
+        "prefix": "a/b",
+        "value": "a/b"
+      },
+      {
+        "prefix": "",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "prefix": "/",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "prefix": "a//b",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "prefix": "a/./b",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got '.'"
+      },
+      {
+        "prefix": "a/../b",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got '..'"
+      },
+      {
+        "prefix": ".",
+        "error": "ValueError",
+        "message": "prefix segment must be a non-empty path segment without '/', got '.'"
+      }
+    ],
+    "keys": [
+      {
+        "subject": "1",
+        "name": "a.png",
+        "value": "users/1/a.png"
+      },
+      {
+        "subject": "42",
+        "name": "exports/2026.zip",
+        "value": "users/42/exports/2026.zip"
+      },
+      {
+        "subject": "ana@x",
+        "name": "nested/deep/file.txt",
+        "value": "users/ana@x/nested/deep/file.txt"
+      },
+      {
+        "subject": "",
+        "name": "a",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": ".",
+        "name": "a",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got '.'"
+      },
+      {
+        "subject": "..",
+        "name": "a",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got '..'"
+      },
+      {
+        "subject": "a/b",
+        "name": "x",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got 'a/b'"
+      },
+      {
+        "subject": "1",
+        "name": "",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": "1",
+        "name": "/a",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": "1",
+        "name": "a/",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": "1",
+        "name": "a//b",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": "1",
+        "name": "../x",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got '..'"
+      },
+      {
+        "subject": "1",
+        "name": "a/./b",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got '.'"
+      },
+      {
+        "subject": "1",
+        "name": "a/..",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got '..'"
+      }
+    ],
+    "subject_prefixes": [
+      {
+        "subject": "1",
+        "value": "users/1/"
+      },
+      {
+        "subject": "10",
+        "value": "users/10/"
+      },
+      {
+        "subject": "",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got ''"
+      },
+      {
+        "subject": "..",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got '..'"
+      },
+      {
+        "subject": "x/y",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got 'x/y'"
+      }
+    ],
+    "steps": [
+      {
+        "step": "put avatar",
+        "value": "tenants/acme/users/1/avatar.png"
+      },
+      {
+        "step": "put export",
+        "value": "tenants/acme/users/1/exports/2026.zip"
+      },
+      {
+        "step": "put ten",
+        "value": "tenants/acme/users/10/a.txt"
+      },
+      {
+        "step": "put two",
+        "value": "tenants/acme/users/2/b.txt"
+      },
+      {
+        "step": "put bad name",
+        "error": "ValueError",
+        "message": "name segment must be a non-empty path segment without '/', got '..'"
+      },
+      {
+        "step": "names 1",
+        "value": [
+          "avatar.png",
+          "exports/2026.zip"
+        ]
+      },
+      {
+        "step": "names 10",
+        "value": [
+          "a.txt"
+        ]
+      },
+      {
+        "step": "names 3",
+        "value": []
+      },
+      {
+        "step": "names bad",
+        "error": "ValueError",
+        "message": "subject_id must be a non-empty path segment without '/', got 'a/b'"
+      },
+      {
+        "step": "stat avatar",
+        "value": {
+          "bucket": "uploads",
+          "key": "tenants/acme/users/1/avatar.png",
+          "size": 7,
+          "etag": "0b75926ab9a9f9fe7d6008245c09352e",
+          "content_type": "image/png",
+          "metadata": {
+            "k": "v"
+          }
+        }
+      },
+      {
+        "step": "read export",
+        "value": {
+          "len": 300,
+          "sha256": "a4d0aa44152179b020b4454eada5787d1852d56b5dac0cc89c6ca9be5954c905",
+          "head": "0726456483a2c1e004234261809fbedd"
+        }
+      },
+      {
+        "step": "read 10",
+        "value": {
+          "len": 10,
+          "sha256": "7d071c217f1805291d8c35997b0e7b7038989315064369ad2fd8756f2c804124",
+          "head": "0726456483a2c1e00423"
+        }
+      },
+      {
+        "step": "read 301",
+        "value": {
+          "len": 300,
+          "sha256": "a4d0aa44152179b020b4454eada5787d1852d56b5dac0cc89c6ca9be5954c905",
+          "head": "0726456483a2c1e004234261809fbedd"
+        }
+      },
+      {
+        "step": "read 0",
+        "error": "ValueError",
+        "message": "max_bytes must be at least 1, got 0"
+      },
+      {
+        "step": "presign",
+        "value": "https://api.example.com/storage/uploads/tenants/acme/users/1/avatar.png?expires=1767326645&signature=9FSqauOtDMg1okjM9A4WR1P0PBL3TOFOiD7_HxG40Sg"
+      },
+      {
+        "step": "presign overrides",
+        "value": "https://api.example.com/storage/uploads/tenants/acme/users/1/avatar.png?expires=1767323345&signature=6ctDXUF94L3wy-kUFNlJD8mkrXnkyPCUrbUwJRiunQw&filename=me.png&media_type=image%2Fpng&disposition=attachment"
+      },
+      {
+        "step": "presign inline",
+        "value": "https://api.example.com/storage/uploads/tenants/acme/users/1/avatar.png?expires=1767326645&signature=gcp2A8TnFnWxPOGs2F-ATgx31d1HiO6A_VgYxQSW470&disposition=inline"
+      },
+      {
+        "step": "presign bad media",
+        "error": "ValueError",
+        "message": "media_type must be type/subtype, got 'image'"
+      },
+      {
+        "step": "presign put",
+        "value": "https://api.example.com/storage/uploads/tenants/acme/users/1/upload.jpg?expires=1767323945&signature=jdjsAumPPcHr-QHsCzynYBfGkqE0oRjcnJ55XNXwvIE"
+      },
+      {
+        "step": "presign put 1h",
+        "value": "https://api.example.com/storage/uploads/tenants/acme/users/1/upload.jpg?expires=1767326645&signature=qlFOvwxPXcRxCgoNZj6tLxr5SYPJWe0B7VJiYdQso4o"
+      },
+      {
+        "step": "presign post",
+        "value": {
+          "url": "https://api.example.com/storage/uploads/tenants/acme/users/1/upload.jpg?expires=1767323945&signature=HclREsH00I17VFA5metxvG4LB0o2lJYtzDtOGIzBCXw&max_bytes=1024&min_bytes=0",
+          "fields": {
+            "key": "tenants/acme/users/1/upload.jpg"
+          },
+          "max_bytes": 1024
+        }
+      },
+      {
+        "step": "presign post typed",
+        "value": {
+          "url": "https://api.example.com/storage/uploads/tenants/acme/users/2/doc.pdf?expires=1767324845&signature=jNnFURhpDbg43eIF1zkHD7Sfbm-qfCF-XRft3Dlh9ng&max_bytes=2048&min_bytes=1&content_type=application%2Fpdf",
+          "fields": {
+            "key": "tenants/acme/users/2/doc.pdf",
+            "Content-Type": "application/pdf"
+          },
+          "max_bytes": 2048
+        }
+      },
+      {
+        "step": "presign post inverted",
+        "error": "ValueError",
+        "message": "min_bytes must not exceed max_bytes"
+      },
+      {
+        "step": "delete avatar",
+        "value": null
+      },
+      {
+        "step": "delete missing",
+        "value": null
+      },
+      {
+        "step": "names 1 after delete",
+        "value": [
+          "exports/2026.zip"
+        ]
+      },
+      {
+        "step": "delete_all 1",
+        "value": 1
+      },
+      {
+        "step": "delete_all 1 again",
+        "value": 0
+      },
+      {
+        "step": "names 10 after",
+        "value": [
+          "a.txt"
+        ]
+      },
+      {
+        "step": "delete_all 10",
+        "value": 1
+      }
+    ],
+    "files": [
+      "meta/uploads/tenants/acme/users/2/b.txt.meta.json",
+      "objects/uploads/tenants/acme/users/2/b.txt"
+    ],
+    "erasure_error": {
+      "message": "6 object(s) of subject '7' were not deleted: users/7/f1 (AccessDenied), users/7/f2 (AccessDenied), users/7/f3 (AccessDenied), users/7/f4 (AccessDenied), users/7/f5 (AccessDenied)",
+      "subject_id": "7",
+      "errors": [
+        {
+          "key": "users/7/f1",
+          "code": "AccessDenied",
+          "message": "denied"
+        },
+        {
+          "key": "users/7/f2",
+          "code": "AccessDenied",
+          "message": "denied"
+        },
+        {
+          "key": "users/7/f3",
+          "code": "AccessDenied",
+          "message": "denied"
+        },
+        {
+          "key": "users/7/f4",
+          "code": "AccessDenied",
+          "message": "denied"
+        },
+        {
+          "key": "users/7/f5",
+          "code": "AccessDenied",
+          "message": "denied"
+        },
+        {
+          "key": "users/7/f6",
+          "code": "AccessDenied",
+          "message": "denied"
+        }
+      ]
+    }
+  }
+}

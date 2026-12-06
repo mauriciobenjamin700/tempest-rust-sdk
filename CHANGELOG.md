@@ -655,6 +655,85 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
 
+- `privacy` (D46): exportação e exclusão do titular (LGPD art. 18, GDPR
+  art. 15/17). Com `db`: `SubjectGraph` (`tables`, `violations`,
+  `is_secret`, `exported_columns`, `condition`, `export`, `count`,
+  `erase`), `SubjectGraphOptions`, `SubjectValues`, `SubjectExport`,
+  `SubjectCounts`, `SubjectGraphError`, `DEFAULT_SECRET_MARKERS` e o esquema
+  como `TableMetadata` (`of::<E>()`, `with_foreign_key`, `with_secret`),
+  `ColumnMetadata`, `ForeignKeyMetadata` e `OnDeleteAction`. Com `storage`:
+  `SubjectObjectStorage` (`key`, `subject_prefix`, `put`, `presign`,
+  `presign_put`, `presign_post`, `stat`, `read`, `names`, `delete`,
+  `delete_all`) e suas opções, o trait `SubjectStorageClient` (implementado
+  para `LocalObjectStorageClient` e `AsyncMinioClient`),
+  `SubjectErasureError` e a variante `StorageError::SubjectErasure`.
+  Contrato contra o SDK Python no SQLite: 13 cenários de `export`/`count`/
+  `erase` com as linhas que o banco manteve, `violations` de esquemas
+  quebrados e 30 passos do storage sobre o disco local
+  (`tests/privacy_contract.rs`, `tests/privacy_storage_contract.rs`).
+  Página nova "Privacidade: exportar e apagar o titular".
+
+- `tasks` (features `tasks` e `tasks-redis`, D44): a fila de tarefas do
+  `tempest_fastapi_sdk.tasks`, compatível com o TaskIQ 0.12.6 byte a byte.
+  `TaskQueue` (`memory`, `rabbitmq`, `redis`, `from_settings`, `task`,
+  `cron`, `interval`, `enqueue_by_name`, `message_by_name`, `kick`,
+  `process`, `run_worker`, `enable_retries`, `dead_letter`,
+  `enable_heartbeat`, `scheduled_tasks`, `send_scheduled`, `run_scheduler`,
+  `scheduler_lock`, `run_scheduler_with_lease`), `Task`, `TaskOptions`,
+  `TaskCall`, `TaskHandle` (`wait_result`), `TaskiqMessage`, labels
+  (`LabelValue`, `LabelType`, `prepare_label`, `parse_label`),
+  `TaskiqResult`, `ExceptionRepr`, `TaskError`, `ResultBackend`
+  (`MemoryResultBackend`, `RedisResultBackend`), `RetryPolicy`,
+  `DeadLetter`/`DeadLetterSink`, `is_terminal_failure`, o cron
+  (`CronEnum`, `CronOffsetEnum`, `WeekdayEnum`, os construtores
+  `every_minute`…`monthly`, `normalize_cron_offset`, `is_now`,
+  `is_cron_task_now`, `next_runs`; porte do `pycron` 3.2.0),
+  `ScheduleEntry`, `ScheduledTask`, `ScheduleTracker`, `SchedulerLock` e
+  `RedisSchedulerLock` (os comandos do lock do `redis-py`),
+  `run_cancellable`, `PhasePlan`/`Phase`/`ProgressTracker`/`ProgressSink`
+  e os arquivos de heartbeat (`write_heartbeat`, `read_heartbeat`,
+  `is_heartbeat_fresh`, `HeartbeatWriter`, `HeartbeatLoop`). Contrato
+  contra o Python 0.385.0: 14 labels preparadas e 14 lidas, 24 mensagens
+  (registradas e por nome), 11 corpos decodificados, 24 construtores de
+  cron, 13 offsets, 391 casamentos do `pycron`, 4 expressões quebradas, 6
+  decisões de cron com último disparo, 8 sequências de próximos disparos,
+  200 ticks do `SchedulerLoop`, 9 resultados guardados, 14 casos de
+  retentativa, progresso e heartbeat (`tests/tasks_contract.rs`); no
+  RabbitMQ e no Redis descartáveis, a topologia, as 7 publicações com
+  headers e propriedades, o worker com resultados no Redis, retentativa,
+  dead-letter e a mensagem desconhecida que volta à fila, a retentativa
+  enfileirada com `_retries`, o Redis Streams depois de conectar, publicar e
+  trabalhar, os 14 passos do lease e os 6 casos de cancelamento
+  (`tests/tasks_broker_contract.rs`). O `serde_json` do crate passou a ler
+  número com arredondamento correto (`float_roundtrip`), como o
+  `json.loads`: sem isso, um `float` de um `kwargs` vindo do Python chegava
+  um ULP diferente. Página nova "Tarefas em segundo plano (TaskIQ)".
+  Ficaram de fora o `JobStore` e os estágios, o modelo e o admin de
+  dead-letter, o `TaskDef`, o `TaskMetrics`, os hooks `on_startup`/
+  `on_shutdown`/`use` e as fachadas `AsyncTaskBrokerManager`/
+  `AsyncTaskScheduler` (D44).
+
+- Texto e avaliações (D49). `text` (sem feature): `normalize_text`,
+  `strip_accents`, `tokenize` com `Token`, `levenshtein` (distância OSA com
+  `limit`), `similarity`, `trigrams`, `max_edits`, `FuzzyIndex` com
+  `FuzzyMatch`, `SearchOptions` e `CutoffError`, e `unidata_version`; a
+  tabela Unicode é a do Python fixado (15.1), gravada pelo `make fixtures`
+  em `src/text/unicode_tables.json`. `reviews` (feature `db`):
+  `#[model(..., comment)]` e `#[model(..., rating)]` com os traits
+  `BaseCommentModel` / `BaseRatingModel`, `rating_unique_index` e
+  `RATING_UNIQUE_CONSTRAINT`, os cinco schemas, `ReviewService`
+  (`add_comment`, `list_comments`, `rate`, `get_user_rating`, `aggregate`)
+  com `AddCommentOptions` e `ListCommentsOptions`; com `api`,
+  `make_reviews_router` com `ReviewsRouterOptions`, `ReviewServiceFactory`
+  e `ReviewsCurrentUserId`. `unicode-normalization` deixou de ser opcional.
+  Contrato contra o Python: `strip_accents` e `normalize_text` nos
+  1.112.064 pontos de código, 315 pares de distância, `max_edits` e o
+  `FuzzyIndex` (`tests/text_contract.rs`); 40 requisições ao router num app
+  FastAPI sobre SQLite, status e corpo byte a byte, e as chamadas ao
+  serviço (`tests/reviews_contract.rs`). Páginas novas "Texto: normalização
+  e busca tolerante a erro" e "Avaliações: comentários e estrelas".
+  `asyncapi` saiu do roadmap: o módulo Python gera código de cliente
+  Python, não documento (D49).
 - Páginas de auth no servidor (features `sessions` + `email` + `db`, D48):
   `auth::pages::make_auth_pages_router` com `AuthPagesOptions`,
   `SignupFormField` e as constantes `AUTH_PAGES_MFA_COOKIE`,
@@ -693,6 +772,54 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Diferente do Python
 
+- Avaliações (D49): `page_size` abaixo de 1 no `list_comments` devolve
+  página vazia com `pages` `0` (no Python, `0` dá `500` por
+  `ZeroDivisionError` e negativo devolve tudo no SQLite); sem
+  `make_comment_model` / `make_rating_model` (a entidade é um tipo e a FK é
+  `Relation`); sem `tags` e `docs_locale` no `make_reviews_router`.
+- `privacy`: no SQLite, `DateTime(timezone=True)` sai com `+00:00` na
+  exportação (o Python lê sem fuso e exporta sem offset); `value_matches` na
+  tabela raiz é relatado por `violations()` e ignorado pelo `erase` (no
+  Python, o `erase` apaga o outro titular cujo valor coincide); `root` só
+  por nome; `presign*` síncronos e `put` só com bytes.
+- `rooms` (feature `rooms`, D50): salas de jogo multijogador. `RoomPolicy`
+  (com `check` e as mensagens do Python), `RoomRegistry` (`create`, `join`,
+  `resume`, `leave`, `disconnect` com janela de reconexão, `set_state`,
+  `relay_json`, `relay_bytes`, `identify`), `RoomSession` (o protocolo
+  JSON + binário, `hello_message`, `ping_message`), o trait `RoomPeer` (a
+  costura do transporte), `RoomIdentity` / `IdentityResolver`, `RoomError` /
+  `RoomErrorKind`, e o servidor TCP: `serve_game_rooms_tcp`,
+  `TcpRoomServer`, `TcpRoomPeer`, `encode_frame`, `read_frame`,
+  `FRAME_JSON`, `FRAME_BINARY`, `FRAME_HEADER_SIZE`,
+  `DEFAULT_MAX_FRAME_BYTES`. Contrato contra 10 cenários gravados do Python
+  sobre TCP real, frame a frame (`tests/rooms_contract.rs`). Página nova
+  "Salas de jogo online".
+- `share` (feature `share`, D50): prévia de links. `SharePreviewSchema`,
+  `ShareCardSchema`, `ShareCardLineSchema`, `ShareFrameSchema`,
+  `ShareFrameLayoutEnum`, `require_absolute_http_url` (o `urlsplit` do
+  Python), `collapse_whitespace`, `render_share_page`, `card_etag`, o trait
+  `ShareCardRenderer`, `OG_IMAGE_WIDTH`/`OG_IMAGE_HEIGHT` e
+  `make_share_router` (página Open Graph, `HEAD`, `og.png` com `ETag` e
+  `304`). Página, cabeçalho e ETag iguais ao Python byte a byte
+  (`tests/share_contract.rs`). Página nova "Prévia de links (share)".
+- `#[derive(Schema)]`: `#[schema(validate = path)]` e
+  `#[schema(before = path)]`, o `field_validator` do Pydantic.
+
+### Diferente do Python
+
+- `rooms` (D50): o endpoint WebSocket (`make_game_room_router`,
+  `WebSocketRoomPeer`, `make_jwt_room_identity_resolver`) chega com o porte
+  de `websockets`; um `data.type` não-texto numa sala com
+  `allowed_message_types` é `message_not_allowed` (no Python derruba a
+  conexão com `TypeError`); `NaN`/`Infinity` num frame é `bad_request` (o
+  Python ecoa `NaN`); inteiro além de 64 bits é repassado como float; a
+  janela de reconexão sai sempre como float; os erros são um `RoomError`
+  com `RoomErrorKind`; `serve_game_rooms_tcp` devolve `TcpRoomServer`.
+- `share` (D50): o desenho do Pillow (`ShareCardRenderer` concreto,
+  `ShareFrameRenderer`, `render_qr`, `LAYOUTS`) não foi portado, só o
+  trait; id com `%2F` é servido (no Python, `404`) e `%FF` é `400`; prévia
+  montada sem validar com URL ruim é recusada (fallback na construção,
+  resolvedor com `500`); sem `tags`/`dependencies`/`include_in_schema`.
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
   algoritmo é recusada no registro (o `fido2` a grava e falha no login);
@@ -921,8 +1048,26 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   registrado por `register_check(fn, &[tags])` em vez do decorator. O
   `TokenAuth` não põe `no-store` num `422` de query.
 
+- Tarefas: `cron_offset` só aceita `±HH:MM` (a chave IANA, que o Python
+  resolve com `tzdata`, é recusada com a mensagem dele); `*/0` e passo zero
+  viram `CronValueError` e a expressão é pulada (no Python o
+  `ZeroDivisionError` derruba o loop do agendador inteiro); o `TimeoutError`
+  guardado não traz o `exc_context` do anyio; o nome da tarefa é
+  obrigatório e repetir é erro (no Python, `module:function` e sobrescreve);
+  `args`/`kwargs` chegam como JSON, sem a conversão pela assinatura; sem o
+  serializador `pickle`; o `XAUTOCLAIM` roda sem o lock
+  `autoclaim:<grupo>:<stream>`; o token do lease é `uuid4` (no Python,
+  `uuid1`).
+
 ### Corrigido
 
+- `ValidJson` e os routers: o `loc` de `json_invalid` num literal mal
+  escrito (`not json`, `trux`) é onde o valor começa (`0`), como no Python;
+  antes era o caractere que quebrou o literal (`1`).
+- Hora (`TIME`) em JSON sai como o `str()` do Python: seis casas de fração
+  sempre que há fração. O formato do `chrono` escrevia `06:00:01.250` onde
+  o Python escreve `06:00:01.250000`. Vale para o cursor e o snapshot de
+  auditoria, que usam o mesmo conversor.
 - `email_contract`: o cenário `bulk` também ordena transcrições e mensagens nos
   dois lados; as conexões concorrentes do envio em lote chegavam em ordem
   variável e o teste falhava de vez em quando.

@@ -29,7 +29,16 @@
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
 //! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
 //! compiled, like Python's `checks`; the Prometheus metrics live in
-//! `tempest_rust_sdk::api`, behind the `prometheus` feature.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Text matching
+//! (`tempest_rust_sdk::text`) is always compiled, like Python's `text`;
+//! comments and ratings live under `tempest_rust_sdk::reviews`, behind
+//! `db` (their router behind `api` too). Data-subject
+//! export and erasure live under `tempest_rust_sdk::privacy`: the graph
+//! behind `db`, the per-subject object storage behind `storage`.
+//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Multiplayer
+//! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
+//! feature, and link previews under `tempest_rust_sdk::share`, behind the
+//! `share` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -60,10 +69,16 @@ pub mod http_client;
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
+#[cfg(any(feature = "db", feature = "storage"))]
+pub mod privacy;
 mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
 pub mod retry;
+#[cfg(feature = "db")]
+pub mod reviews;
+#[cfg(feature = "rooms")]
+pub mod rooms;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
@@ -71,10 +86,15 @@ pub mod services;
 pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
+#[cfg(feature = "share")]
+pub mod share;
 #[cfg(feature = "storage")]
 pub mod storage;
+#[cfg(feature = "tasks")]
+pub mod tasks;
 #[cfg(feature = "testing")]
 pub mod testing;
+pub mod text;
 pub mod throttle;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
@@ -385,6 +405,22 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
 
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.md")]
+    struct RoomsPtBr;
+
+    #[cfg(feature = "rooms")]
+    #[doc = include_str!("../../../docs/rooms.en.md")]
+    struct RoomsEnUs;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.md")]
+    struct SharePtBr;
+
+    #[cfg(feature = "share")]
+    #[doc = include_str!("../../../docs/share.en.md")]
+    struct ShareEnUs;
+
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.md")]
     struct ObservabilityPtBr;
@@ -431,6 +467,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/storage-tus.en.md")]
     struct StorageTusEnUs;
 
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.md")]
+    struct PrivacyPtBr;
+
+    #[cfg(all(feature = "testing", feature = "storage"))]
+    #[doc = include_str!("../../../docs/privacy.en.md")]
+    struct PrivacyEnUs;
+
     #[cfg(all(feature = "queue", feature = "cache"))]
     #[doc = include_str!("../../../docs/queue.md")]
     struct QueuePtBr;
@@ -438,6 +482,28 @@ mod docs_examples {
     #[cfg(all(feature = "queue", feature = "cache"))]
     #[doc = include_str!("../../../docs/queue.en.md")]
     struct QueueEnUs;
+
+    #[cfg(all(feature = "tasks-redis", feature = "settings"))]
+    #[doc = include_str!("../../../docs/tasks.md")]
+    struct TasksPtBr;
+
+    #[cfg(all(feature = "tasks-redis", feature = "settings"))]
+    #[doc = include_str!("../../../docs/tasks.en.md")]
+    struct TasksEnUs;
+
+    #[doc = include_str!("../../../docs/text.md")]
+    struct TextPtBr;
+
+    #[doc = include_str!("../../../docs/text.en.md")]
+    struct TextEnUs;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/reviews.md")]
+    struct ReviewsPtBr;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/reviews.en.md")]
+    struct ReviewsEnUs;
 }
 
 #[cfg(test)]

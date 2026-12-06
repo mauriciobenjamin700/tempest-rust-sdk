@@ -47,6 +47,8 @@ features:
 	cargo check -p tempest-rust-sdk --features api,db,settings,email
 	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
 	cargo check -p tempest-rust-sdk --features sessions
+	cargo check -p tempest-rust-sdk --features rooms
+	cargo check -p tempest-rust-sdk --features share
 	cargo check -p tempest-rust-sdk --features storage
 	cargo check -p tempest-rust-sdk --features storage,settings
 	cargo check -p tempest-rust-sdk --features minio
@@ -54,6 +56,10 @@ features:
 	cargo check -p tempest-rust-sdk --features queue
 	cargo check -p tempest-rust-sdk --features queue,cache
 	cargo check -p tempest-rust-sdk --features queue,otel
+	cargo check -p tempest-rust-sdk --features tasks
+	cargo check -p tempest-rust-sdk --features tasks,cache
+	cargo check -p tempest-rust-sdk --features tasks,settings
+	cargo check -p tempest-rust-sdk --features tasks-redis,settings
 
 test:
 	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh cargo test --workspace --all-features

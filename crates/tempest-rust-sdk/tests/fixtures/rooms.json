@@ -1,0 +1,2262 @@
+{
+  "frames": [
+    {
+      "kind": 0,
+      "payload_hex": "7b2274797065223a2270696e67227d",
+      "frame_hex": "0000000f007b2274797065223a2270696e67227d"
+    },
+    {
+      "kind": 1,
+      "payload_hex": "ff0102",
+      "frame_hex": "0000000301ff0102"
+    },
+    {
+      "kind": 1,
+      "payload_hex": "",
+      "frame_hex": "0000000001"
+    }
+  ],
+  "policy_errors": [
+    {
+      "fields": {
+        "max_players": 1
+      },
+      "error": "max_players must be between 2 and 254"
+    },
+    {
+      "fields": {
+        "max_players": 255
+      },
+      "error": "max_players must be between 2 and 254"
+    },
+    {
+      "fields": {
+        "max_players": 254
+      },
+      "error": null
+    },
+    {
+      "fields": {
+        "reconnect_grace_seconds": -0.1
+      },
+      "error": "reconnect_grace_seconds must not be negative"
+    },
+    {
+      "fields": {
+        "messages_per_second": 0
+      },
+      "error": "messages_per_second must be > 0 and burst >= 1"
+    },
+    {
+      "fields": {
+        "burst": 0
+      },
+      "error": "messages_per_second must be > 0 and burst >= 1"
+    },
+    {
+      "fields": {
+        "max_rooms": 0
+      },
+      "error": "max_rooms must be at least 1"
+    },
+    {
+      "fields": {
+        "code_length": 3
+      },
+      "error": "code_length must be between 4 and 12"
+    },
+    {
+      "fields": {
+        "code_length": 13
+      },
+      "error": "code_length must be between 4 and 12"
+    },
+    {
+      "fields": {
+        "max_name_length": 0
+      },
+      "error": "max_name_length must be at least 1"
+    }
+  ],
+  "server_errors": [
+    {
+      "heartbeat_seconds": 1.0,
+      "heartbeat_timeout_seconds": 1.0,
+      "error": "heartbeat_timeout_seconds must exceed heartbeat_seconds"
+    },
+    {
+      "heartbeat_seconds": 2.0,
+      "heartbeat_timeout_seconds": 1.0,
+      "error": "heartbeat_timeout_seconds must exceed heartbeat_seconds"
+    }
+  ],
+  "identities": {
+    "tok-alice": [
+      "user-alice",
+      "Alice"
+    ],
+    "tok-bob": [
+      "user-bob",
+      ""
+    ],
+    "tok-carol": [
+      "user-carol",
+      "  Carol\u0007 \n Q.  "
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "lobby_relay_and_leave",
+      "policy": {},
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "name": "  Ana\tMaria  ",
+            "version": "1"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Ana Maria\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "name": "Bruno"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Bruno\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Ana Maria\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Bruno\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0_lower"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player2\",\"resume_token\":\"$token2\",\"slot\":2,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Ana Maria\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Bruno\",\"slot\":1,\"connected\":true},{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "move": [
+                1,
+                2
+              ],
+              "f": 1.5,
+              "big": 1e+20,
+              "neg": -0.0,
+              "s": "ação 😀",
+              "n": null
+            }
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player0\",\"data\":{\"move\":[1,2],\"f\":1.5,\"big\":1e+20,\"neg\":-0.0,\"s\":\"a\\u00e7\\u00e3o \\ud83d\\ude00\",\"n\":null}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player0\",\"data\":{\"move\":[1,2],\"f\":1.5,\"big\":1e+20,\"neg\":-0.0,\"s\":\"a\\u00e7\\u00e3o \\ud83d\\ude00\",\"n\":null}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "send",
+            "data": "só texto",
+            "to": "$player0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player1\",\"data\":\"s\\u00f3 texto\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "send",
+            "data": 7,
+            "to": "nobody"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"player_not_found\",\"message\":\"no player 'nobody' in the room\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "send",
+            "data": 1,
+            "to": 3
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"'to' must be a player id\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "send"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"send needs 'data'\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "binary": [
+            255,
+            1,
+            2,
+            3
+          ],
+          "inbox": {
+            "1": [
+              {
+                "binary": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "2": [
+              {
+                "binary": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "binary": [
+            0,
+            9
+          ],
+          "inbox": {
+            "0": [
+              {
+                "binary": [
+                  1,
+                  9
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "binary": [
+            3,
+            9
+          ],
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"player_not_found\",\"message\":\"slot 3 is empty\",\"request\":\"binary\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "binary": [
+            200
+          ],
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"player_not_found\",\"message\":\"slot 200 is empty\",\"request\":\"binary\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "binary": [],
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"binary frame needs a destination slot\",\"request\":\"binary\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_host\",\"message\":\"only the host may start or end a match\",\"request\":\"start\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "end"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"lobby\"}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"lobby\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"lobby\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "echo",
+            "t": {
+              "x": [
+                1,
+                2.0
+              ]
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"echo\",\"t\":{\"x\":[1,2.0]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "echo"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"echo\",\"t\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"left\",\"code\":\"$code0\"}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player0\",\"slot\":0}"
+              },
+              {
+                "json": "{\"type\":\"host_changed\",\"host_id\":\"$player1\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player0\",\"slot\":0}"
+              },
+              {
+                "json": "{\"type\":\"host_changed\",\"host_id\":\"$player1\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": 1
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"leave\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player2\",\"slot\":2}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"left\",\"code\":\"$code0\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"left\",\"code\":\"$code0\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_not_found\",\"message\":\"no room with code '$code0'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 0
+    },
+    {
+      "name": "protocol_errors",
+      "policy": {},
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "not json",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"frame is not UTF-8 JSON\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "[1, 2]",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"message needs a string 'type'\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"type\": 5}",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"message needs a string 'type'\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"no\": \"type\"}",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"message needs a string 'type'\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"type\": \"dance\\u00e7\"}",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"unknown type 'dance\\u00e7'\",\"request\":\"dance\\u00e7\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"type\": \"pong\"}",
+          "inbox": {}
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"type\": \"echo\", \"t\": NaN}",
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"echo\",\"t\":NaN}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_bytes_hex": "ff",
+          "kind": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"frame is not UTF-8 JSON\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_bytes_hex": "",
+          "kind": 7,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"unknown frame kind 7\",\"request\":null}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "binary": [
+            255,
+            1
+          ],
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"binary\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": 1
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"start\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "end"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"end\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"not_in_room\",\"message\":\"create, join or resume a room first\",\"request\":\"leave\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "join"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"join needs a 'code'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "join",
+            "code": ""
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"join needs a 'code'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "join",
+            "code": 5
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"join needs a 'code'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "join",
+            "code": "ZZZZ"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_not_found\",\"message\":\"no room with code 'ZZZZ'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "resume",
+            "code": "ZZZZ"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"resume needs 'code', 'player_id', 'resume_token'\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "resume",
+            "code": "ZZZZ",
+            "player_id": "p",
+            "resume_token": "t"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"resume_rejected\",\"message\":\"no seat to resume\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "name": [
+              "x"
+            ],
+            "version": 3
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"already_in_room\",\"message\":\"leave the current room first\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"already_in_room\",\"message\":\"leave the current room first\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"already_in_room\",\"message\":\"leave the current room first\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "$player0",
+            "resume_token": "$token0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"already_in_room\",\"message\":\"leave the current room first\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "full_room_versions_and_match_lock",
+      "policy": {
+        "max_players": 2,
+        "protocol_version": "2.0",
+        "code_length": 6,
+        "max_name_length": 3
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":\"2.0\",\"max_players\":2,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":\"2.0\",\"max_players\":2,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":\"2.0\",\"max_players\":2,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"version_mismatch\",\"message\":\"server speaks protocol '2.0', client sent None\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "version": "1.0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"version_mismatch\",\"message\":\"server speaks protocol '2.0', client sent '1.0'\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "version": "2.0",
+            "name": "Abcdef"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":2,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Abc\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "version": "2.0",
+            "name": "ab cd"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"ab \",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":2,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Abc\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"ab \",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "version": "2.0"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_full\",\"message\":\"room $code0 is full\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "version": "9"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"version_mismatch\",\"message\":\"server speaks protocol '2.0', client sent '9'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player1\",\"slot\":1}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"left\",\"code\":\"$code0\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "version": "2.0"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_in_match\",\"message\":\"room $code0 is playing\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "end"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"lobby\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "version": "2.0",
+            "name": "ééxyz"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player2\",\"name\":\"\\u00e9\\u00e9x\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player2\",\"resume_token\":\"$token2\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":2,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Abc\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player2\",\"name\":\"\\u00e9\\u00e9x\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "unlocked_match_and_server_full",
+      "policy": {
+        "lock_when_playing": false,
+        "max_rooms": 1
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"playing\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"server_full\",\"message\":\"the server holds its maximum of rooms\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "allowed_types_and_rate_limit",
+      "policy": {
+        "allowed_message_types": [
+          "move",
+          "chat"
+        ],
+        "messages_per_second": 0.001,
+        "burst": 2
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "jump"
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"message_not_allowed\",\"message\":\"message type not allowed\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": "move"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"message_not_allowed\",\"message\":\"message type not allowed\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "kind": "move"
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"message_not_allowed\",\"message\":\"message type not allowed\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": 1
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"message_not_allowed\",\"message\":\"message type not allowed\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "move",
+              "x": 1
+            }
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player0\",\"data\":{\"type\":\"move\",\"x\":1}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "chat",
+              "text": "oi"
+            },
+            "to": "$player1"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player0\",\"data\":{\"type\":\"chat\",\"text\":\"oi\"}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "move",
+              "x": 2
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"rate_limited\",\"message\":\"too many messages; slow down\",\"request\":\"send\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "move",
+              "x": 3
+            }
+          },
+          "inbox": {}
+        },
+        {
+          "client": 0,
+          "binary": [
+            255,
+            7
+          ],
+          "inbox": {}
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "send",
+            "data": {
+              "type": "chat"
+            }
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player1\",\"data\":{\"type\":\"chat\"}}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "disconnect_resume_and_replace",
+      "policy": {
+        "reconnect_grace_seconds": 30.0
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "name": "Host"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "name": "Guest"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Guest\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Guest\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "drop": 0,
+          "sleep": 0.3,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"player_disconnected\",\"player_id\":\"$player0\",\"slot\":0,\"grace_seconds\":30.0}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "$player0",
+            "resume_token": "wrong"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"resume_rejected\",\"message\":\"no seat to resume\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "nobody",
+            "resume_token": "$token0"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"resume_rejected\",\"message\":\"no seat to resume\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "$player0",
+            "resume_token": "$token0"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"player_reconnected\",\"player\":{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":true,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Guest\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 3,
+          "inbox": {
+            "3": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "$player0",
+            "resume_token": "$token0"
+          },
+          "sleep": 0.3,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"player_reconnected\",\"player\":{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"close\",\"code\":4409,\"reason\":\"replaced\"}"
+              },
+              {
+                "eof": true
+              }
+            ],
+            "3": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":true,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Host\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Guest\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "send",
+            "data": "back"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"$player0\",\"data\":\"back\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "binary_probe"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"bad_request\",\"message\":\"unknown type 'binary_probe'\",\"request\":\"binary_probe\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "grace_expiry_moves_the_host",
+      "policy": {
+        "reconnect_grace_seconds": 0.4
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.4,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.4,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.4,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player2\",\"resume_token\":\"$token2\",\"slot\":2,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true},{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "drop": 1,
+          "sleep": 0.2,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_disconnected\",\"player_id\":\"$player1\",\"slot\":1,\"grace_seconds\":0.4}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"player_disconnected\",\"player_id\":\"$player1\",\"slot\":1,\"grace_seconds\":0.4}"
+              }
+            ]
+          }
+        },
+        {
+          "drop": 0,
+          "sleep": 1.0,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"player_disconnected\",\"player_id\":\"$player0\",\"slot\":0,\"grace_seconds\":0.4}"
+              },
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player1\",\"slot\":1}"
+              },
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player0\",\"slot\":0}"
+              },
+              {
+                "json": "{\"type\":\"host_changed\",\"host_id\":\"$player2\"}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 3,
+          "inbox": {
+            "3": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.4,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "resume",
+            "code": "$code0",
+            "player_id": "$player0",
+            "resume_token": "$token0"
+          },
+          "inbox": {
+            "3": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"resume_rejected\",\"message\":\"no seat to resume\",\"request\":\"resume\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player3\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}}"
+              }
+            ],
+            "3": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player3\",\"resume_token\":\"$token3\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player2\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player3\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player2\",\"name\":\"Player 3\",\"slot\":2,\"connected\":true}]}}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "zero_grace_removes_at_once",
+      "policy": {
+        "reconnect_grace_seconds": 0.0
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player0\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"$player1\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"$player0\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"$player0\",\"name\":\"Player 1\",\"slot\":0,\"connected\":true},{\"player_id\":\"$player1\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "drop": 0,
+          "sleep": 0.3,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"$player0\",\"slot\":0}"
+              },
+              {
+                "json": "{\"type\":\"host_changed\",\"host_id\":\"$player1\"}"
+              }
+            ]
+          }
+        },
+        {
+          "drop": 1,
+          "sleep": 0.3,
+          "inbox": {}
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":0.0,\"heartbeat_seconds\":15.0,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0"
+          },
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_not_found\",\"message\":\"no room with code '$code0'\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 0
+    },
+    {
+      "name": "identified_players",
+      "policy": {
+        "reconnect_grace_seconds": 30.0
+      },
+      "identities": true,
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":true}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":true}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 2,
+          "inbox": {
+            "2": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":true}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 3,
+          "inbox": {
+            "3": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":30.0,\"heartbeat_seconds\":15.0,\"requires_identity\":true}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"unauthorized\",\"message\":\"a valid token is required\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "token": 7
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"unauthorized\",\"message\":\"a valid token is required\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "token": "bad"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"unauthorized\",\"message\":\"a valid token is required\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "token": ""
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"unauthorized\",\"message\":\"a valid token is required\",\"request\":\"create\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "create",
+            "token": "tok-alice",
+            "name": "ignored"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"user-alice\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"user-alice\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "token": "tok-bob"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"user-bob\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"user-bob\",\"resume_token\":\"$token1\",\"slot\":1,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"user-alice\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true},{\"player_id\":\"user-bob\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 2,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "token": "tok-carol"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"user-carol\",\"name\":\"Carol Q.\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"player_joined\",\"player\":{\"player_id\":\"user-carol\",\"name\":\"Carol Q.\",\"slot\":2,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"user-carol\",\"resume_token\":\"$token2\",\"slot\":2,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"user-alice\",\"state\":\"lobby\",\"max_players\":4,\"players\":[{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true},{\"player_id\":\"user-bob\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true},{\"player_id\":\"user-carol\",\"name\":\"Carol Q.\",\"slot\":2,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "send": {
+            "type": "start"
+          },
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"room_state\",\"state\":\"playing\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "token": "tok-alice"
+          },
+          "sleep": 0.3,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"close\",\"code\":4409,\"reason\":\"replaced\"}"
+              },
+              {
+                "eof": true
+              }
+            ],
+            "1": [
+              {
+                "json": "{\"type\":\"player_reconnected\",\"player\":{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true}}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"player_reconnected\",\"player\":{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true}}"
+              }
+            ],
+            "3": [
+              {
+                "json": "{\"type\":\"welcome\",\"player_id\":\"user-alice\",\"resume_token\":\"$token0\",\"slot\":0,\"resumed\":false,\"room\":{\"code\":\"$code0\",\"host_id\":\"user-alice\",\"state\":\"playing\",\"max_players\":4,\"players\":[{\"player_id\":\"user-alice\",\"name\":\"Alice\",\"slot\":0,\"connected\":true},{\"player_id\":\"user-bob\",\"name\":\"Player 2\",\"slot\":1,\"connected\":true},{\"player_id\":\"user-carol\",\"name\":\"Carol Q.\",\"slot\":2,\"connected\":true}]}}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 3,
+          "send": {
+            "type": "send",
+            "data": "me again"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"user-alice\",\"data\":\"me again\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"message\",\"from\":\"user-alice\",\"data\":\"me again\"}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "leave"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"left\",\"code\":\"$code0\"}"
+              }
+            ],
+            "2": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"user-bob\",\"slot\":1}"
+              }
+            ],
+            "3": [
+              {
+                "json": "{\"type\":\"player_left\",\"player_id\":\"user-bob\",\"slot\":1}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "send": {
+            "type": "join",
+            "code": "$code0",
+            "token": "tok-alice"
+          },
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"error\",\"code\":\"room_in_match\",\"message\":\"room $code0 is playing\",\"request\":\"join\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 1
+    },
+    {
+      "name": "heartbeat_and_frame_limit",
+      "policy": {},
+      "server": {
+        "heartbeat_seconds": 0.1,
+        "heartbeat_timeout_seconds": 0.35,
+        "max_frame_bytes": 64
+      },
+      "steps": [
+        {
+          "connect": 0,
+          "inbox": {
+            "0": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":0.1,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "connect": 1,
+          "inbox": {
+            "1": [
+              {
+                "json": "{\"type\":\"hello\",\"protocol_version\":null,\"max_players\":4,\"reconnect_grace_seconds\":10.0,\"heartbeat_seconds\":0.1,\"requires_identity\":false}"
+              }
+            ]
+          }
+        },
+        {
+          "client": 1,
+          "raw_header": [
+            65,
+            0
+          ],
+          "sleep": 0.1,
+          "inbox": {
+            "1": [
+              {
+                "eof": true
+              }
+            ]
+          }
+        },
+        {
+          "client": 0,
+          "raw_json": "{\"type\": \"pong\"}",
+          "inbox": {}
+        },
+        {
+          "idle": 0,
+          "sleep": 0.8,
+          "inbox": {
+            "0": [
+              {
+                "eof": true
+              }
+            ]
+          }
+        }
+      ],
+      "room_count": 0,
+      "pinged": true
+    }
+  ]
+}

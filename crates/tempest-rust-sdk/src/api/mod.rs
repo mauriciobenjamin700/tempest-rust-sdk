@@ -28,6 +28,8 @@ mod graceful;
 mod handlers;
 mod health;
 mod honeypot;
+#[cfg(any(feature = "storage", feature = "share"))]
+pub(crate) mod http_cache;
 mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
