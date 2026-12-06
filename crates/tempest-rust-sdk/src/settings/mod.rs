@@ -51,6 +51,8 @@ pub use kwargs::{
     reason = "re-exported so the deprecated name keeps resolving"
 )]
 pub use mixins::MinioSettings;
+#[cfg(all(feature = "webauthn", feature = "api", feature = "db"))]
+pub(crate) use mixins::split_scheme_host;
 pub use mixins::{
     AlertKwargs, AlertSettings, AuthLocale, AuthSettings, CookieSameSite, CorsSettings,
     DEFAULT_OAUTH_PREFIX, DatabaseSettings, EmailAlertKwargs, EmailSettings, EnvironmentSettings,

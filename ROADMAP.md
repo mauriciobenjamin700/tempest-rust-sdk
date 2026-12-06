@@ -85,6 +85,10 @@ O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
 O login social OAuth2/OIDC (Google, GitHub, OIDC genérico; callback, token
 em mãos, vínculo por e-mail verificado) entrou em 06/12/2026 (D37),
 adiantado da 0.7; o `token_verifier` offline (JWKS) ficou de fora.
+As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
+remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
+entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
+como no Python.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
@@ -115,7 +119,7 @@ lote, export/import, RBAC e trilha de auditoria.
 
 ## 0.7.0 — Identidade e notificação
 
-OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn, `push` (FCM),
+OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` (FCM),
 `privacy` (LGPD/GDPR), `app_errors` e `alerts`.
 
 **Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação

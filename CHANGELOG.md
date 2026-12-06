@@ -533,9 +533,42 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Contrato contra um app FastAPI real com o provedor num servidor HTTP falso
   em processo dos dois lados: 2 cenários, 66 passos, 58 pedidos ao provedor
   e 22 linhas. Página nova "Login social (OAuth/OIDC)".
+- Passkeys WebAuthn (features `auth` + `api` + `db` + `settings` +
+  `webauthn`, D41): `auth::webauthn` com `WebAuthnService`,
+  `WebAuthnServiceOptions`, `WebAuthnConfigError`, o trait
+  `WebAuthnChallengeStore` com `MemoryWebAuthnChallengeStore` e (feature
+  `cache`) `RedisWebAuthnChallengeStore`, `CeremonyState`,
+  `ChallengeFactory`, `ChallengeIdFactory`, `CHALLENGE_BYTES`,
+  `CHALLENGE_ID_BYTES`, `COSE_ES256`, `COSE_EDDSA`, `COSE_RS256` e
+  `SUPPORTED_ALGORITHMS`; `db::user_webauthn_credential_model`; com
+  `AUTH_WEBAUTHN_ENABLED` e `AuthRouterOptions::webauthn`, o
+  `make_auth_router` monta `/auth/webauthn/register/begin` e `/complete`,
+  `/authenticate/begin` e `/complete`, `GET /credentials` e
+  `/credentials/delete`; os schemas `WebAuthnOptionsSchema`,
+  `WebAuthnRegisterBeginSchema`, `WebAuthnRegisterCompleteSchema`,
+  `WebAuthnAuthenticateBeginSchema`, `WebAuthnAuthenticateCompleteSchema`,
+  `WebAuthnCredentialSchema` e `WebAuthnDeleteSchema`;
+  `UserAuthServiceOptions::webauthn_credentials` e
+  `UserAuthService::webauthn_credentials_enabled`. O registro pede senha e,
+  com MFA, o segundo fator; o login devolve o par com `amr` `["hwk"]`.
+  `revoke_user_passkeys` passou a receber a sessão e apaga as credenciais
+  nela. CBOR e COSE do `fido2` portados; assinatura ES256, EdDSA e RS256 pelos
+  crates `p256`, `ed25519-dalek` e `rsa` 0.10. Contrato contra um app FastAPI
+  real com um autenticador falso determinístico dos dois lados: 3 cenários,
+  110 passos e as linhas de usuário, refresh e credencial; o
+  `RedisWebAuthnChallengeStore` grava o mesmo `SET` do Python. Página nova
+  "Passkeys (WebAuthn)".
 
 ### Diferente do Python
 
+- Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
+  Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
+  algoritmo é recusada no registro (o `fido2` a grava e falha no login);
+  RSA de 1024 a 16384 bits; campo binário que não é texto base64url é
+  recusado (o `fido2` converte número e lista em bytes); o nome exibido vem
+  de qualquer coluna `name` (no Python, só com `NameMixin`); o
+  `make_auth_router` recebe `WebAuthnServiceOptions` em vez de um
+  `WebAuthnService` pronto.
 - Login social: a tabela de identidades é a fixa `user_oauth_account_model`,
   ligada por `oauth_accounts: true` (no Python, `oauth_account_model=`);
   falta de configuração é `panic!` no `make_auth_router` e `Err` no

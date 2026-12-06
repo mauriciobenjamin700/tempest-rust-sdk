@@ -124,6 +124,16 @@ impl WebAuthnRequirement {
         ("preferred", Self::Preferred),
         ("discouraged", Self::Discouraged),
     ];
+
+    /// The value as the settings and the `WebAuthn` options spell it.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Required => "required",
+            Self::Preferred => "preferred",
+            Self::Discouraged => "discouraged",
+        }
+    }
 }
 
 impl FromInput for WebAuthnRequirement {

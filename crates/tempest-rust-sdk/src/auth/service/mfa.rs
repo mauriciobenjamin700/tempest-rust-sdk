@@ -458,7 +458,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
             .exec(session.transaction().await?)
             .await?;
         if options.revoke_passkeys {
-            self.revoke_user_passkeys(id).await?;
+            self.revoke_user_passkeys(session, id).await?;
         }
         if options.revoke_sessions {
             return self.revoke_user_sessions(session, id).await;

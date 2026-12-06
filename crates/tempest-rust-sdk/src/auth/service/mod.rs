@@ -213,6 +213,14 @@ pub struct UserAuthServiceOptions<M> {
     /// Required by the `/auth/oauth/*` routes.
     #[cfg(feature = "http")]
     pub oauth_accounts: bool,
+    /// Passkeys live in
+    /// [`user_webauthn_credential_model`](crate::db::user_webauthn_credential_model)
+    /// (Python's `webauthn_credential_model`), so
+    /// [`UserAuthService::revoke_user_passkeys`] deletes them. Building a
+    /// [`WebAuthnService`](crate::auth::webauthn::WebAuthnService) over the
+    /// service turns it on.
+    #[cfg(feature = "webauthn")]
+    pub webauthn_credentials: bool,
 }
 
 impl<M> Default for UserAuthServiceOptions<M> {
@@ -233,6 +241,8 @@ impl<M> Default for UserAuthServiceOptions<M> {
             totp_secret_factory: Arc::new(|| crate::auth::TotpHelper::new("").generate_secret()),
             #[cfg(feature = "http")]
             oauth_accounts: false,
+            #[cfg(feature = "webauthn")]
+            webauthn_credentials: false,
         }
     }
 }
@@ -266,6 +276,8 @@ struct Inner<U: AuthUserModel> {
     totp_secret_factory: TotpSecretFactory,
     #[cfg(feature = "http")]
     oauth_accounts: bool,
+    #[cfg(feature = "webauthn")]
+    webauthn_credentials: std::sync::atomic::AtomicBool,
     session_revokers: RwLock<Vec<SessionRevoker>>,
     passkey_revokers: RwLock<Vec<SessionRevoker>>,
     user: PhantomData<U>,
@@ -335,6 +347,10 @@ impl<U: AuthUserModel> UserAuthService<U> {
                 totp_secret_factory: options.totp_secret_factory,
                 #[cfg(feature = "http")]
                 oauth_accounts: options.oauth_accounts,
+                #[cfg(feature = "webauthn")]
+                webauthn_credentials: std::sync::atomic::AtomicBool::new(
+                    options.webauthn_credentials,
+                ),
                 session_revokers: RwLock::new(Vec::new()),
                 passkey_revokers: RwLock::new(Vec::new()),
                 user: PhantomData,
@@ -383,6 +399,27 @@ impl<U: AuthUserModel> UserAuthService<U> {
     #[must_use]
     pub fn refresh_tokens_enabled(&self) -> bool {
         self.inner.refresh_tokens
+    }
+
+    /// Whether [`revoke_user_passkeys`](Self::revoke_user_passkeys)
+    /// deletes from the credential table: Python's
+    /// `webauthn_credential_model is not None`.
+    #[cfg(feature = "webauthn")]
+    #[must_use]
+    pub fn webauthn_credentials_enabled(&self) -> bool {
+        self.inner
+            .webauthn_credentials
+            .load(std::sync::atomic::Ordering::Acquire)
+    }
+
+    /// Point [`revoke_user_passkeys`](Self::revoke_user_passkeys) at the
+    /// credential table, as `make_auth_router(webauthn=...)` assigns
+    /// `webauthn_credential_model` in Python.
+    #[cfg(feature = "webauthn")]
+    pub(crate) fn enable_webauthn_credentials(&self) {
+        self.inner
+            .webauthn_credentials
+            .store(true, std::sync::atomic::Ordering::Release);
     }
 
     /// The refusal factories.
