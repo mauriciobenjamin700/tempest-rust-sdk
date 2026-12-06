@@ -16,7 +16,7 @@ axum = { version = "0.8.9", default-features = false }
 chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"], optional = true }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
@@ -73,6 +73,8 @@ webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 prometheus = ["api"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
+tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
+tasks-redis = ["tasks", "cache"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
