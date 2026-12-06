@@ -42,8 +42,11 @@ production guard, model validators and deprecated aliases, behind the
 `settings` feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
-report, attachments) behind the `email` feature with `EmailSettings` in
-`settings`,
+report, attachments, Jinja templates rendered byte-identical) behind the
+`email` feature with `EmailSettings` in `settings`, the account flow
+(`UserAuthService` over a `#[model(user)]` table and `make_auth_router`:
+signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
+delivery) with `auth` + `api` + `db` + `settings`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

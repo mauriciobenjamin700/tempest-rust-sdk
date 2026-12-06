@@ -12,12 +12,26 @@
 
 #[cfg(feature = "api")]
 mod bearer;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod exceptions;
 mod guards;
 mod jwt;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod locale;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod login_flow;
 mod opaque_token;
 mod password;
 #[cfg(feature = "api")]
 mod roles;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod router;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod schemas;
+#[cfg(all(feature = "api", feature = "db", feature = "settings"))]
+pub mod service;
+#[cfg(feature = "api")]
+pub mod token_delivery;
 mod token_types;
 #[cfg(feature = "mfa")]
 mod totp;

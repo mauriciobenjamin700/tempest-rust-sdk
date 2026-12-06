@@ -26,6 +26,8 @@ features:
 	cargo check -p tempest-rust-sdk --features email
 	cargo check -p tempest-rust-sdk --features settings,email
 	cargo check -p tempest-rust-sdk --features settings,api
+	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings
+	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
 
 test:
 	cargo test --workspace --all-features

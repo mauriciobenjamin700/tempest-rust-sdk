@@ -30,6 +30,12 @@ use syn::{
 /// repository messages carry (`"ProductModel not found"`).
 /// `secret_columns = ["..."]` lists the columns a text search refuses, as
 /// `__secret_columns__`.
+///
+/// `user` makes it the port of `BaseUserModel`: it also adds `email`
+/// (unique), `hashed_password`, `is_admin`, `last_login_at` and
+/// `email_verified_at`, implements `tempest_rust_sdk::db::BaseUserModel`,
+/// and fills the defaults through `tempest_rust_sdk::db::stamp_user`, which
+/// clears `email_verified_at` when an update moves `email`.
 #[proc_macro_attribute]
 pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
     model::expand(args.into(), item.into())

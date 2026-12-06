@@ -20,7 +20,7 @@ pub use base::{BaseSchema, ToDictOptions, strip_whitespace};
 pub use cursor::{InvalidCursorError, decode_cursor, encode_cursor};
 pub use datetime::{format_utc, parse_utc, utc_datetime};
 pub use errors::ErrorResponseSchema;
-pub use input::{FromInput, Schema, parse_input, parse_query};
+pub use input::{EmailStr, FromInput, Schema, parse_input, parse_query};
 pub use link_headers::{LinkHeaderOptions, build_pagination_link_header};
 pub use pagination::{
     BasePaginationFilterSchema, BasePaginationSchema, CompactPaginationFilterSchema,

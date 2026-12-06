@@ -116,6 +116,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
+from python_auth_flows_fixtures import record_auth_flows
 from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_body_size_fixtures import record_body_size
@@ -974,6 +975,7 @@ def main() -> None:
     (tests_dir / "email.json").write_text(json.dumps(record_email(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "totp.json").write_text(json.dumps(record_totp(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "auth.json").write_text(json.dumps(record_auth(), ensure_ascii=False, indent=2) + "\n")
+    (tests_dir / "auth_flows.json").write_text(json.dumps(record_auth_flows(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "authz.json").write_text(json.dumps(record_authz(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "bearer.json").write_text(json.dumps(record_bearer(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "body_size.json").write_text(json.dumps(record_body_size(), ensure_ascii=False, indent=2) + "\n")
@@ -990,6 +992,7 @@ def main() -> None:
     (tests_dir / "settings.json").write_text(json.dumps(record_settings(), ensure_ascii=False, indent=2) + "\n")
     (tests_dir / "settings_infra.json").write_text(
         json.dumps(record_settings_infra(), ensure_ascii=False, indent=2) + "\n"
+    )
     (tests_dir / "settings_auth.json").write_text(
         json.dumps(record_settings_auth(), ensure_ascii=False, indent=2) + "\n"
     )

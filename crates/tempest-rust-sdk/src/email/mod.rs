@@ -18,9 +18,11 @@ mod attachment;
 mod message;
 mod mimetypes;
 mod smtp;
+mod templates;
 
 use std::fmt;
 use std::num::NonZeroUsize;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -28,6 +30,7 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
 pub use attachment::{AttachmentError, DEFAULT_ATTACHMENT_CONTENT_TYPE, EmailAttachment};
+pub use templates::{EmailTemplates, TemplateError};
 
 use crate::exceptions::{AppError, EmailDeliveryException, IntegrationDisabledException};
 use message::{Draft, Outgoing};
@@ -72,6 +75,10 @@ pub struct EmailUtilsOptions {
     /// `EMAIL_ENABLED=false`: every send answers
     /// [`IntegrationDisabledException`]. Default `true`.
     pub enabled: bool,
+    /// Directory of the project's templates, searched before the bundled
+    /// auth e-mails by [`render_template`](EmailUtils::render_template).
+    /// Default `None`.
+    pub template_dir: Option<PathBuf>,
 }
 
 impl Default for EmailUtilsOptions {
@@ -83,6 +90,7 @@ impl Default for EmailUtilsOptions {
             use_starttls: true,
             timeout: Duration::from_secs(30),
             enabled: true,
+            template_dir: None,
         }
     }
 }
@@ -97,6 +105,7 @@ impl fmt::Debug for EmailUtilsOptions {
             .field("use_starttls", &self.use_starttls)
             .field("timeout", &self.timeout)
             .field("enabled", &self.enabled)
+            .field("template_dir", &self.template_dir)
             .finish()
     }
 }
@@ -224,6 +233,7 @@ pub struct EmailUtils {
     /// Default sender, the `From` header.
     pub from_addr: String,
     options: EmailUtilsOptions,
+    templates: EmailTemplates,
 }
 
 impl fmt::Debug for EmailUtils {
@@ -234,6 +244,7 @@ impl fmt::Debug for EmailUtils {
             .field("port", &self.port)
             .field("from_addr", &self.from_addr)
             .field("options", &self.options)
+            .field("templates", &self.templates)
             .finish()
     }
 }
@@ -251,8 +262,25 @@ impl EmailUtils {
             host: host.into(),
             port,
             from_addr: from_addr.into(),
+            templates: EmailTemplates::new(options.template_dir.as_deref()),
             options,
         }
+    }
+
+    /// Render a template from `template_dir`, or a bundled auth e-mail:
+    /// the Python `render_template`. See [`EmailTemplates`] for the lookup
+    /// order; the environment of each locale is built once.
+    ///
+    /// # Errors
+    ///
+    /// [`TemplateError`] when the template is missing or fails to render.
+    pub fn render_template(
+        &self,
+        template_name: &str,
+        context: &serde_json::Value,
+        locale: Option<&str>,
+    ) -> Result<String, TemplateError> {
+        self.templates.render(template_name, context, locale)
     }
 
     /// Whether the integration is on.

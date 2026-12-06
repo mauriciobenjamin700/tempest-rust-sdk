@@ -1,0 +1,11 @@
+{% extends "_email_layout.html" %}
+{% set action_url = activation_url %}
+{% set action_label = "Ativar conta" %}
+{% set fallback_label = "Se o botão não funcionar, copie e cole este link no navegador:" %}
+{% block lang %}pt-BR{% endblock %}
+{% block title %}Ative sua conta{% endblock %}
+{% block preheader %}Confirme seu e-mail para ativar a conta.{% endblock %}
+{% block heading %}Bem-vindo(a){% if user.name %}, {{ user.name }}{% endif %}!{% endblock %}
+{% block content %}<p style="margin: 0;">Falta só um passo: confirme seu e-mail para ativar a conta.</p>{% endblock %}
+{% block note %}Este link expira em <strong>{{ expires_at_str }}</strong>.{% endblock %}
+{% block footer %}Se você não solicitou este e-mail, ignore-o — nenhuma conta foi criada sem a sua ação.{% endblock %}

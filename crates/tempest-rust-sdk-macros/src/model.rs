@@ -8,11 +8,16 @@ use syn::{Expr, ExprArray, Field, Fields, ItemStruct, Lit, LitStr};
 
 /// The arguments of `#[model(...)]`.
 #[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one flag per #[model] keyword, as the attribute is written"
+)]
 struct ModelArgs {
     name: Option<LitStr>,
     integer_pk: bool,
     soft_delete: bool,
     custom_behavior: bool,
+    user: bool,
     secret_columns: Vec<LitStr>,
 }
 
@@ -27,6 +32,8 @@ impl ModelArgs {
             self.soft_delete = true;
         } else if meta.path.is_ident("custom_behavior") {
             self.custom_behavior = true;
+        } else if meta.path.is_ident("user") {
+            self.user = true;
         } else if meta.path.is_ident("secret_columns") {
             let array: ExprArray = meta.value()?.parse()?;
             for element in array.elems {
@@ -40,7 +47,7 @@ impl ModelArgs {
             }
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior or secret_columns",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user or secret_columns",
             ));
         }
         Ok(())
@@ -52,12 +59,95 @@ fn field(tokens: TokenStream2) -> syn::Result<Field> {
     Field::parse_named.parse2(tokens)
 }
 
+/// The columns `#[model(user)]` adds: Python's `BaseUserModel`.
+fn user_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(
+            quote! { #[doc = "Login identifier, unique and lowercased."] #[sea_orm(unique)] pub email: String },
+        )?,
+        field(quote! { #[doc = "Bcrypt hash of the password."] pub hashed_password: String })?,
+        field(
+            quote! { #[doc = "Whether the account reaches the admin site."] pub is_admin: bool },
+        )?,
+        field(
+            quote! { #[doc = "The most recent successful login."] pub last_login_at: Option<#datetime> },
+        )?,
+        field(
+            quote! { #[doc = "When ownership of the current e-mail was proven."] pub email_verified_at: Option<#datetime> },
+        )?,
+    ])
+}
+
+/// `impl BaseUserModel for Entity`, for `#[model(user)]`.
+fn user_impl() -> TokenStream2 {
+    quote! {
+        impl ::tempest_rust_sdk::db::BaseUserModel for Entity {
+            fn email_column() -> Column {
+                Column::Email
+            }
+
+            fn hashed_password_column() -> Column {
+                Column::HashedPassword
+            }
+
+            fn is_admin_column() -> Column {
+                Column::IsAdmin
+            }
+
+            fn last_login_at_column() -> Column {
+                Column::LastLoginAt
+            }
+
+            fn email_verified_at_column() -> Column {
+                Column::EmailVerifiedAt
+            }
+        }
+    }
+}
+
+/// The columns `#[model]` adds before the struct's own.
+fn injected_fields(
+    parsed: &ModelArgs,
+    sea_orm: &TokenStream2,
+    ident: &syn::Ident,
+) -> syn::Result<Vec<Field>> {
+    let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
+    let id: Field = if parsed.integer_pk {
+        field(quote! { #[doc = "The primary key."] #[sea_orm(primary_key)] pub id: i64 })?
+    } else {
+        field(
+            quote! { #[doc = "The primary key."] #[sea_orm(primary_key, auto_increment = false)] pub id: #sea_orm::prelude::Uuid },
+        )?
+    };
+    let mut injected: Vec<Field> = vec![
+        id,
+        field(quote! { #[doc = "Whether the row is active."] pub is_active: bool })?,
+        field(quote! { #[doc = "When the row was created."] pub created_at: #datetime })?,
+        field(quote! { #[doc = "When the row last changed."] pub updated_at: #datetime })?,
+    ];
+    if parsed.soft_delete {
+        injected.push(field(
+            quote! { #[doc = "When the row was soft-deleted."] pub deleted_at: Option<#datetime> },
+        )?);
+    }
+    if parsed.user {
+        if parsed.integer_pk {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model(user)] needs the UUID primary key of BaseUserModel",
+            ));
+        }
+        injected.extend(user_fields(&datetime)?);
+    }
+    Ok(injected)
+}
+
 /// Expand `#[model(...)]` on a `SeaORM` `Model` struct.
 pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream2> {
     let mut parsed: ModelArgs = ModelArgs::default();
     syn::meta::parser(|meta| parsed.parse(&meta)).parse2(args)?;
     let mut model: ItemStruct = syn::parse2(item)?;
-    let Some(name) = parsed.name else {
+    let Some(name) = parsed.name.clone() else {
         return Err(syn::Error::new_spanned(
             &model.ident,
             "#[model] needs name = \"...\": the Python class name, used in \"<name> not found\"",
@@ -70,23 +160,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         ));
     };
     let sea_orm = quote!(::tempest_rust_sdk::__private::sea_orm);
-    let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
-    let id: Field = if parsed.integer_pk {
-        field(quote! { #[sea_orm(primary_key)] pub id: i64 })?
-    } else {
-        field(
-            quote! { #[sea_orm(primary_key, auto_increment = false)] pub id: #sea_orm::prelude::Uuid },
-        )?
-    };
-    let mut injected: Vec<Field> = vec![
-        id,
-        field(quote! { pub is_active: bool })?,
-        field(quote! { pub created_at: #datetime })?,
-        field(quote! { pub updated_at: #datetime })?,
-    ];
-    if parsed.soft_delete {
-        injected.push(field(quote! { pub deleted_at: Option<#datetime> })?);
-    }
+    let injected: Vec<Field> = injected_fields(&parsed, &sea_orm, &model.ident)?;
     for existing in &named.named {
         if let Some(ident) = &existing.ident
             && injected
@@ -107,6 +181,14 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     } else {
         quote!(None)
     };
+    let stamp = if parsed.user {
+        quote!(::tempest_rust_sdk::db::stamp_user::<Entity, Self>(
+            self, insert
+        ))
+    } else {
+        quote!(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
+    };
+    let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
     let behavior = if parsed.custom_behavior {
         quote!()
     } else {
@@ -117,7 +199,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
                 where
                     C: #sea_orm::ConnectionTrait,
                 {
-                    Ok(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
+                    Ok(#stamp)
                 }
             }
         }
@@ -158,5 +240,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         }
 
         #behavior
+
+        #user_impl
     })
 }

@@ -118,6 +118,7 @@ impl EmailSettings {
                 use_starttls: self.smtp_use_tls,
                 timeout: std::time::Duration::from_secs_f64(self.smtp_timeout_seconds),
                 enabled: self.email_enabled,
+                template_dir: None,
             },
         )
     }

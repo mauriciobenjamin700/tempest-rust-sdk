@@ -293,8 +293,38 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
   `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
 
+- `auth::service` e `auth::router` (features `auth` + `api` + `db` +
+  `settings`): o fluxo de conta do Python. `UserAuthService<U>` sobre qualquer
+  `#[model(..., user)]` (cadastro, `admin_create_user`, `admin_set_password`,
+  ativação e reenvio, login, par JWT, refresh opaco rotacionado por família com
+  detecção de reuso, logout, revogação por usuário, links de uso único,
+  política de senha, recusa de link por conta) e `make_auth_router` com
+  `signup`, `activate/{token}`, `activation/request`, `login`, `refresh`,
+  `logout`, `me` e as rotas de cookie (`AUTH_TOKEN_DELIVERY` `cookie`/`both`),
+  throttles de login e cadastro, envio de e-mail depois da resposta
+  (`BackgroundEmails`) e os pontos de extensão `signup_schema`, `on_signup`,
+  `mfa_challenge`, `add_session_revoker` e `add_passkey_revoker`. Também
+  `AuthSession`, `AuthMailer` (implementado pelo `EmailUtils`),
+  `auth::token_delivery` (`AuthCookieConfig`, `apply_auth_cookies`,
+  `clear_auth_cookies`), `auth::login_flow::throttled_login`,
+  `auth::exceptions` (`AccountInactiveException`,
+  `EmailLinkForbiddenException`, `LoginThrottledException`,
+  `SignupThrottledException`, `AuthExceptions`), `auth::locale` e
+  `auth::schemas`. `db`: `#[model(user)]`, `BaseUserModel`, `stamp_user` e as
+  tabelas `user_token_model`, `user_refresh_token_model` e
+  `user_recovery_code_model`. `schemas`: `EmailStr` (o `email-validator` no
+  caminho ASCII). `email`: `EmailUtils::render_template`, `EmailTemplates`,
+  `EmailUtilsOptions::template_dir` e os templates de auth do Python, sobre o
+  `minijinja` (D31). Contrato com 7 cenários, 76 requisições, 6 e-mails e 28
+  linhas contra um app FastAPI real (status, `Set-Cookie`, `Retry-After`,
+  corpo, e-mail com o HTML, linhas das três tabelas).
+
 ### Diferente do Python
 
+- `GET /auth/me` com token válido cujo `sub` não é UUID responde `401`; o
+  router do Python responde `500` (`UUID(sub)` sem tratamento).
+- `EmailStr` aceita endereço não ASCII como veio, sem NFC nem IDNA; `signup(fields)` com `null` deixa a coluna no default do banco;
+  o MFA entra por `mfa_challenge`, não por override de `issue_token_pair`.
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro
