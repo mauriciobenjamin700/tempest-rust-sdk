@@ -1,0 +1,2900 @@
+{
+  "password": "Str0ng-pass!",
+  "fixed_now": "2026-01-01T00:00:00+00:00",
+  "jwt": {
+    "JWT_SECRET": "contract-secret-with-at-least-32-bytes",
+    "JWT_ACCESS_TTL_SECONDS": "315360000",
+    "JWT_REFRESH_TTL_SECONDS": "630720000"
+  },
+  "scenarios": [
+    {
+      "name": "oauth_bearer_db_refresh",
+      "settings": {
+        "AUTH_AUTO_ACTIVATE": true,
+        "AUTH_OAUTH_ENABLED": true,
+        "AUTH_OAUTH_LINK_BY_VERIFIED_EMAIL": true
+      },
+      "refresh_tokens": true,
+      "providers": [
+        "google",
+        "github",
+        "corp",
+        "plain"
+      ],
+      "steps": [
+        {
+          "save_state": "gs",
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/login"
+          },
+          "provider": {},
+          "status": 302,
+          "location": "https://accounts.google.com/o/oauth2/v2/auth?client_id=google-web&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&response_type=code&scope=openid+email+profile&state={gs}",
+          "set_cookie": [
+            "oauth_state=google:{gs}; HttpOnly; Max-Age=600; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/nope/login"
+          },
+          "provider": {},
+          "status": 404,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Unknown OAuth provider\",\"code\":\"OAUTH_PROVIDER_NOT_CONFIGURED\",\"details\":{\"provider\":\"nope\",\"known\":[\"corp\",\"github\",\"google\",\"plain\"]}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?error=access_denied&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {},
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The provider did not authorize the login\",\"code\":\"OAUTH_PROVIDER_DENIED\",\"details\":{\"provider\":\"google\",\"error\":\"access_denied\"}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c1&state={gs}"
+          },
+          "provider": {},
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"OAuth state mismatch — the callback was not started by this browser\",\"code\":\"OAUTH_STATE_MISMATCH\",\"details\":{\"provider\":\"google\"}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c1&state=forged",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {},
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"OAuth state mismatch — the callback was not started by this browser\",\"code\":\"OAUTH_STATE_MISMATCH\",\"details\":{\"provider\":\"google\"}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?state={gs}&code=",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {},
+          "status": 422,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The callback carried no authorization code\",\"code\":\"OAUTH_CODE_MISSING\",\"details\":{\"provider\":\"google\"}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=bad&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 400,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"error\": \"invalid_grant\"}"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"token exchange failed (400)\",\"code\":\"OAUTH_ERROR\",\"details\":{\"body\":\"{\\\"error\\\": \\\"invalid_grant\\\"}\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "159"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=bad&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ]
+          }
+        },
+        {
+          "save": {
+            "ana": "access_token"
+          },
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c1&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c1\", \"token_type\": \"Bearer\", \"expires_in\": 3599, \"scope\": \"openid email profile\", \"id_token\": \"header.payload.signature\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-1\", \"email\": \"Ana@Example.com\", \"email_verified\": true, \"name\": \"Ana Souza\", \"picture\": \"https://img.test/ana.png\"}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJleHQiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.XjCbDiJXO0ivh_TpOj4ianQmnvFTpuCPaf1cE5jgaG0\",\"refresh_token\":\"token-1\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c1&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c1"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c2&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c2\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-1\", \"email\": \"ana@example.com\", \"email_verified\": \"true\", \"name\": \"Ana S.\", \"picture\": null}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJleHQiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.XjCbDiJXO0ivh_TpOj4ianQmnvFTpuCPaf1cE5jgaG0\",\"refresh_token\":\"token-2\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c2&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c2"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c3&state={gs}&lang=en-US",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c3\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-2\", \"email\": \"nobody@example.com\", \"email_verified\": \"false\"}"
+              }
+            ]
+          },
+          "status": 409,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider did not verify this email\",\"code\":\"OAUTH_EMAIL_UNVERIFIED\",\"details\":{\"email\":\"nobody@example.com\",\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c3&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c3"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c4&state={gs}",
+            "headers": {
+              "accept-language": "pt-BR"
+            },
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c4\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-3\"}"
+              }
+            ]
+          },
+          "status": 422,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider returned no email address\",\"code\":\"OAUTH_EMAIL_MISSING\",\"details\":{\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c4&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c4"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c5&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c5\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 401,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "bad token"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"userinfo failed (401)\",\"code\":\"OAUTH_ERROR\",\"details\":{\"body\":\"bad token\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c5&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c5"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/signup",
+            "json": {
+              "email": "bob@example.com",
+              "password": "Str0ng-pass!"
+            }
+          },
+          "provider": {},
+          "status": 201,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000007\",\"activation_required\":false,\"activation_url\":null,\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDciLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.9b3vwtQTozhDydkb-8MgkUI2D0KLrEXe87tKQLNFceI\",\"refresh_token\":\"token-3\"}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c6&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c6\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-4\", \"email\": \"bob@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 409,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Email already registered — sign in and link the provider from your account settings\",\"code\":\"OAUTH_EMAIL_TAKEN\",\"details\":{\"email\":\"bob@example.com\",\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c6&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c6"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "db": "verify_email",
+          "email": "bob@example.com"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c7&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c7\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-4\", \"email\": \"bob@example.com\"}"
+              }
+            ]
+          },
+          "status": 409,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider did not verify this email\",\"code\":\"OAUTH_EMAIL_UNVERIFIED\",\"details\":{\"email\":\"bob@example.com\",\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c7&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c7"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c8&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c8\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-4\", \"email\": \"BOB@example.com \", \"email_verified\": true, \"name\": \"Bob\"}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000007\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDciLCJlbWFpbCI6ImJvYkBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJleHQiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.opP_aV0J08gQj4CoFQ_Ajytf8MZ6wrkh6G_Gqc4ZFE8\",\"refresh_token\":\"token-4\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c8&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c8"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c9&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c9\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-5\", \"email\": \"bob@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 500,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c9&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c9"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/accounts",
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "[{\"provider\":\"google\",\"subject\":\"g-1\",\"email\":\"ana@example.com\",\"email_verified\":true,\"name\":\"Ana S.\",\"picture\":null,\"created_at\":\"<ts>\",\"last_login_at\":\"2026-01-01T00:00:00Z\"}]",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/accounts"
+          },
+          "provider": {},
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/accounts/unlink",
+            "json": {
+              "provider": "github"
+            },
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 404,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Provider is not linked to this account\",\"code\":\"OAUTH_ACCOUNT_NOT_LINKED\",\"details\":{\"provider\":\"github\"}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/accounts/unlink",
+            "json": {},
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 422,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"provider\"],\"msg\":\"Field required\",\"input\":{}}]}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/accounts/unlink",
+            "json": {
+              "provider": ""
+            },
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 422,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"provider\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/accounts/unlink",
+            "json": {
+              "provider": "google"
+            }
+          },
+          "provider": {},
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/accounts/unlink",
+            "json": {
+              "provider": "google"
+            },
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 204,
+          "location": null,
+          "set_cookie": [],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/accounts",
+            "bearer": "{ana}"
+          },
+          "provider": {},
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "[]",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "m-1"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"aud\": \"someone-else\", \"azp\": \"someone-else\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The presented token was issued to a different application\",\"code\":\"OAUTH_TOKEN_AUDIENCE_MISMATCH\",\"details\":{\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=m-1",
+                "headers": [],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "m-2"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"aud\": \"google-android\", \"email\": \"ana@example.com\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-1\", \"email\": \"Ana@Example.com\", \"email_verified\": true, \"name\": \"Ana Souza\", \"picture\": \"https://img.test/ana.png\"}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJleHQiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.XjCbDiJXO0ivh_TpOj4ianQmnvFTpuCPaf1cE5jgaG0\",\"refresh_token\":\"token-5\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=m-2",
+                "headers": [],
+                "body": ""
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer m-2"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "m-3",
+              "token_type": "MAC"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 400,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"error\": \"invalid_token\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider rejected the presented token\",\"code\":\"OAUTH_TOKEN_REJECTED\",\"details\":{\"provider\":\"google\",\"status\":400}}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=m-3",
+                "headers": [],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "m-4"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"active\": false, \"aud\": \"google-web\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider rejected the presented token\",\"code\":\"OAUTH_TOKEN_REJECTED\",\"details\":{\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=m-4",
+                "headers": [],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "m-5"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "not json"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider rejected the presented token\",\"code\":\"OAUTH_TOKEN_REJECTED\",\"details\":{\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=m-5",
+                "headers": [],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": ""
+            }
+          },
+          "provider": {},
+          "status": 422,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"access_token\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/nope/token",
+            "json": {
+              "access_token": "x"
+            }
+          },
+          "provider": {},
+          "status": 404,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Unknown OAuth provider\",\"code\":\"OAUTH_PROVIDER_NOT_CONFIGURED\",\"details\":{\"provider\":\"nope\",\"known\":[\"corp\",\"github\",\"google\",\"plain\"]}}",
+          "received": {}
+        },
+        {
+          "save_state": "hs",
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/github/login"
+          },
+          "provider": {},
+          "status": 302,
+          "location": "https://github.com/login/oauth/authorize?client_id=gh-app&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgithub%2Fcallback&response_type=code&scope=read%3Auser+user%3Aemail&state={hs}",
+          "set_cookie": [
+            "oauth_state=github:{hs}; HttpOnly; Max-Age=600; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/github/callback?code=h1&state={hs}",
+            "cookie": "oauth_state=github:{hs}"
+          },
+          "provider": {
+            "/github-web/login/oauth/access_token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"gh-at-1\", \"token_type\": \"bearer\", \"scope\": \"read:user\"}"
+              }
+            ],
+            "/github-api/user": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"id\": 4242, \"login\": \"carol\", \"name\": null, \"email\": null, \"avatar_url\": \"https://av.test/c\"}"
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "[{\"email\": \"c2@example.com\", \"primary\": false, \"verified\": false}, {\"email\": \"carol@example.com\", \"primary\": true, \"verified\": true}]"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000011\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.Dbj_Ri3DjSy0_mU126yhR6fVRf1wpsOg4rTVkpFi6is\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/github-api/user": [
+              {
+                "method": "GET",
+                "target": "/github-api/user",
+                "headers": [
+                  [
+                    "authorization",
+                    "bearer gh-at-1"
+                  ]
+                ],
+                "body": ""
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "method": "GET",
+                "target": "/github-api/user/emails",
+                "headers": [
+                  [
+                    "authorization",
+                    "bearer gh-at-1"
+                  ]
+                ],
+                "body": ""
+              }
+            ],
+            "/github-web/login/oauth/access_token": [
+              {
+                "method": "POST",
+                "target": "/github-web/login/oauth/access_token",
+                "headers": [
+                  [
+                    "content-length",
+                    "150"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=h1&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgithub%2Fcallback&client_id=gh-app&client_secret=gh-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/github/callback?code=h2&state={hs}",
+            "cookie": "oauth_state=github:{hs}"
+          },
+          "provider": {
+            "/github-web/login/oauth/access_token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"gh-at-2\"}"
+              }
+            ],
+            "/github-api/user": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"id\": 5151, \"login\": \"dave\", \"email\": \"Dave@Example.com\"}"
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "status": 403,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"message\": \"Resource not accessible\"}"
+              }
+            ]
+          },
+          "status": 409,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider did not verify this email\",\"code\":\"OAUTH_EMAIL_UNVERIFIED\",\"details\":{\"email\":\"dave@example.com\",\"provider\":\"github\"}}",
+          "received": {
+            "/github-api/user": [
+              {
+                "method": "GET",
+                "target": "/github-api/user",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer gh-at-2"
+                  ]
+                ],
+                "body": ""
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "method": "GET",
+                "target": "/github-api/user/emails",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer gh-at-2"
+                  ]
+                ],
+                "body": ""
+              }
+            ],
+            "/github-web/login/oauth/access_token": [
+              {
+                "method": "POST",
+                "target": "/github-web/login/oauth/access_token",
+                "headers": [
+                  [
+                    "content-length",
+                    "150"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=h2&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgithub%2Fcallback&client_id=gh-app&client_secret=gh-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/github/token",
+            "json": {
+              "access_token": "gh-m-1"
+            }
+          },
+          "provider": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "status": 404,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"message\": \"Not Found\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The presented token was issued to a different application\",\"code\":\"OAUTH_TOKEN_AUDIENCE_MISMATCH\",\"details\":{\"provider\":\"github\"}}",
+          "received": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "method": "POST",
+                "target": "/github-api/applications/gh-app/token",
+                "headers": [
+                  [
+                    "authorization",
+                    "Basic Z2gtYXBwOmdoLXNlY3JldA=="
+                  ],
+                  [
+                    "content-length",
+                    "25"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\":\"gh-m-1\"}"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/github/token",
+            "json": {
+              "access_token": "gh-m-2"
+            }
+          },
+          "provider": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"id\": 1}"
+              }
+            ],
+            "/github-api/user": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"id\": 4242, \"login\": \"carol\", \"name\": \"Carol\"}"
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "[]"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000011\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.Dbj_Ri3DjSy0_mU126yhR6fVRf1wpsOg4rTVkpFi6is\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "method": "POST",
+                "target": "/github-api/applications/gh-app/token",
+                "headers": [
+                  [
+                    "authorization",
+                    "Basic Z2gtYXBwOmdoLXNlY3JldA=="
+                  ],
+                  [
+                    "content-length",
+                    "25"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\":\"gh-m-2\"}"
+              }
+            ],
+            "/github-api/user": [
+              {
+                "method": "GET",
+                "target": "/github-api/user",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer gh-m-2"
+                  ]
+                ],
+                "body": ""
+              }
+            ],
+            "/github-api/user/emails": [
+              {
+                "method": "GET",
+                "target": "/github-api/user/emails",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer gh-m-2"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/github/token",
+            "json": {
+              "access_token": "gh-m-3"
+            }
+          },
+          "provider": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "status": 422,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"message\": \"Validation Failed\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider rejected the presented token\",\"code\":\"OAUTH_TOKEN_REJECTED\",\"details\":{\"provider\":\"github\",\"status\":422}}",
+          "received": {
+            "/github-api/applications/gh-app/token": [
+              {
+                "method": "POST",
+                "target": "/github-api/applications/gh-app/token",
+                "headers": [
+                  [
+                    "authorization",
+                    "Basic Z2gtYXBwOmdoLXNlY3JldA=="
+                  ],
+                  [
+                    "content-length",
+                    "25"
+                  ],
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\":\"gh-m-3\"}"
+              }
+            ]
+          }
+        },
+        {
+          "save_state": "cs",
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/corp/login"
+          },
+          "provider": {},
+          "status": 302,
+          "location": "https://sso.corp.test/authorize?client_id=corp-client&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fcorp%2Fcallback&response_type=code&scope=openid+email+profile&state={cs}",
+          "set_cookie": [
+            "oauth_state=corp:{cs}; HttpOnly; Max-Age=600; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/corp/callback?code=o1&state={cs}",
+            "cookie": "oauth_state=corp:{cs}"
+          },
+          "provider": {
+            "/oidc/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"o-at-1\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/oidc/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"\", \"id\": \"emp-7\", \"email\": \"erin@corp.test\", \"email_verified\": \"yes\", \"preferred_username\": \"erin\"}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000017\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTciLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.2B_rAoIlicW4Jn19P6dICqK3cB_xwneSdfCiRl_-5HM\",\"refresh_token\":\"token-8\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/oidc/token": [
+              {
+                "method": "POST",
+                "target": "/oidc/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "155"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=o1&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fcorp%2Fcallback&client_id=corp-client&client_secret=corp-secret"
+              }
+            ],
+            "/oidc/userinfo": [
+              {
+                "method": "GET",
+                "target": "/oidc/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer o-at-1"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-1"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"active\": true, \"aud\": \"account\", \"azp\": \"corp-client\"}"
+              }
+            ],
+            "/oidc/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"emp-7\", \"email\": \"erin@corp.test\", \"name\": \"Erin\"}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000017\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTciLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.2B_rAoIlicW4Jn19P6dICqK3cB_xwneSdfCiRl_-5HM\",\"refresh_token\":\"token-9\",\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-1&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ],
+            "/oidc/userinfo": [
+              {
+                "method": "GET",
+                "target": "/oidc/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer o-m-1"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-2"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"active\": false}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider rejected the presented token\",\"code\":\"OAUTH_TOKEN_REJECTED\",\"details\":{\"provider\":\"oidc:corp\",\"reason\":\"inactive\"}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-2&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-3"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 401,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"error\": \"invalid_client\"}"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"introspection refused the client (401)\",\"code\":\"OAUTH_ERROR\",\"details\":{\"provider\":\"oidc:corp\",\"status\":401}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-3&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-4"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 503,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "down"
+              },
+              {
+                "status": 503,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "down"
+              },
+              {
+                "status": 503,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "down"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider could not be reached\",\"code\":\"OAUTH_PROVIDER_UNAVAILABLE\",\"details\":{\"provider\":\"oidc:corp\",\"reason\":\"status 503\"}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-4&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              },
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-4&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              },
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-4&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-5"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "[1]"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider could not be reached\",\"code\":\"OAUTH_PROVIDER_UNAVAILABLE\",\"details\":{\"provider\":\"oidc:corp\",\"reason\":\"not an introspection response\"}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-5&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-6"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "text/plain"
+                  ]
+                ],
+                "body": "oops"
+              }
+            ]
+          },
+          "status": 502,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The identity provider could not be reached\",\"code\":\"OAUTH_PROVIDER_UNAVAILABLE\",\"details\":{\"provider\":\"oidc:corp\",\"reason\":\"not json\"}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-6&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/corp/token",
+            "json": {
+              "access_token": "o-m-7"
+            }
+          },
+          "provider": {
+            "/oidc/introspect": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"active\": true, \"aud\": [\"account\", \"other\"]}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"The presented token was issued to a different application\",\"code\":\"OAUTH_TOKEN_AUDIENCE_MISMATCH\",\"details\":{\"provider\":\"oidc:corp\"}}",
+          "received": {
+            "/oidc/introspect": [
+              {
+                "method": "POST",
+                "target": "/oidc/introspect",
+                "headers": [
+                  [
+                    "content-length",
+                    "88"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "token=o-m-7&token_type_hint=access_token&client_id=corp-client&client_secret=corp-secret"
+              }
+            ]
+          }
+        },
+        {
+          "save_state": "ps",
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/plain/login"
+          },
+          "provider": {},
+          "status": 302,
+          "location": "https://plain.test/authorize?client_id=plain-client&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fplain%2Fcallback&response_type=code&scope=openid&state={ps}",
+          "set_cookie": [
+            "oauth_state=plain:{ps}; HttpOnly; Max-Age=600; Path=/auth; SameSite=lax; Secure"
+          ],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/plain/token",
+            "json": {
+              "access_token": "p-m-1"
+            }
+          },
+          "provider": {},
+          "status": 501,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"This provider cannot verify who the token was issued to\",\"code\":\"OAUTH_AUDIENCE_UNVERIFIABLE\",\"details\":{\"provider\":\"oidc:plain\"}}",
+          "received": {}
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "oidc:corp",
+              "subject": "svc-1",
+              "email": "frank@example.com",
+              "email_verified": true
+            },
+            "locale": "en-US",
+            "allow_account_creation": false
+          },
+          "result": null,
+          "error": {
+            "status": 403,
+            "code": "OAUTH_REGISTRATION_DISABLED",
+            "message": "This account does not exist and self-service registration is disabled",
+            "details": {
+              "provider": "oidc:corp"
+            }
+          }
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "oidc:corp",
+              "subject": "svc-1",
+              "email": "frank@example.com",
+              "email_verified": true
+            },
+            "locale": "en-US"
+          },
+          "result": {
+            "user_id": "00000000-0000-0000-0000-00000000001d",
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMWQiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.RCbg3hIN6H1XfEKzjeDLZXUOW4JrISAKhrYaHvO_g74",
+            "refresh_token": "token-10"
+          },
+          "error": null
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "oidc:other",
+              "subject": "svc-2",
+              "email": "frank@example.com",
+              "email_verified": true
+            },
+            "locale": "en-US",
+            "link_by_verified_email": false
+          },
+          "result": null,
+          "error": {
+            "status": 409,
+            "code": "OAUTH_EMAIL_TAKEN",
+            "message": "Email already registered — sign in and link the provider from your account settings",
+            "details": {
+              "email": "frank@example.com",
+              "provider": "oidc:other"
+            }
+          }
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "oidc:other",
+              "subject": "svc-3",
+              "email": "  ",
+              "email_verified": true
+            },
+            "locale": "pt-BR"
+          },
+          "result": null,
+          "error": {
+            "status": 422,
+            "code": "OAUTH_EMAIL_MISSING",
+            "message": "The identity provider returned no email address",
+            "details": {
+              "provider": "oidc:other"
+            }
+          }
+        },
+        {
+          "db": "deactivate",
+          "email": "ana@example.com"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=c10&state={gs}",
+            "cookie": "oauth_state=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-c10\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-1\", \"email\": \"Ana@Example.com\", \"email_verified\": true, \"name\": \"Ana Souza\", \"picture\": \"https://img.test/ana.png\"}"
+              }
+            ]
+          },
+          "status": 401,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"Account is not active\",\"code\":\"OAUTH_ACCOUNT_INACTIVE\",\"details\":{\"user_id\":\"00000000-0000-0000-0000-000000000001\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "159"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=c10&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-c10"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "db": "deactivate",
+          "email": "frank@example.com"
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "oidc:third",
+              "subject": "svc-4",
+              "email": "frank@example.com",
+              "email_verified": true
+            },
+            "locale": "en-US"
+          },
+          "result": null,
+          "error": {
+            "status": 401,
+            "code": "OAUTH_ACCOUNT_INACTIVE",
+            "message": "Account is not active",
+            "details": {
+              "email": "frank@example.com",
+              "provider": "oidc:third"
+            }
+          }
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "ana@example.com",
+            "name": "Ana Souza",
+            "is_active": false,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000007",
+            "email": "bob@example.com",
+            "name": null,
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000011",
+            "email": "carol@example.com",
+            "name": "carol",
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000017",
+            "email": "erin@corp.test",
+            "name": "erin",
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000001d",
+            "email": "frank@example.com",
+            "name": "You",
+            "is_active": false,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": null,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_oauth_accounts": [
+          {
+            "id": "00000000-0000-0000-0000-00000000000a",
+            "user_id": "00000000-0000-0000-0000-000000000007",
+            "provider": "google",
+            "subject": "g-4",
+            "email": "BOB@example.com ",
+            "email_verified": true,
+            "name": "Bob",
+            "picture": null,
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000e",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "provider": "google",
+            "subject": "g-1",
+            "email": "Ana@Example.com",
+            "email_verified": true,
+            "name": "Ana Souza",
+            "picture": "https://img.test/ana.png",
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000012",
+            "user_id": "00000000-0000-0000-0000-000000000011",
+            "provider": "github",
+            "subject": "4242",
+            "email": null,
+            "email_verified": null,
+            "name": "Carol",
+            "picture": null,
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000018",
+            "user_id": "00000000-0000-0000-0000-000000000017",
+            "provider": "oidc:corp",
+            "subject": "emp-7",
+            "email": "erin@corp.test",
+            "email_verified": null,
+            "name": "Erin",
+            "picture": null,
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000001e",
+            "user_id": "00000000-0000-0000-0000-00000000001d",
+            "provider": "oidc:corp",
+            "subject": "svc-1",
+            "email": "frank@example.com",
+            "email_verified": true,
+            "name": null,
+            "picture": null,
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": [
+          {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "family_id": "00000000-0000-0000-0000-000000000003",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000006",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "family_id": "00000000-0000-0000-0000-000000000005",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000009",
+            "user_id": "00000000-0000-0000-0000-000000000007",
+            "token_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "family_id": "00000000-0000-0000-0000-000000000008",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "pwd",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000000c",
+            "user_id": "00000000-0000-0000-0000-000000000007",
+            "token_hash": "0d59e266304dee1d75ac34fa01986a53b8097398a4e7e87b54b8b9732691dc98",
+            "family_id": "00000000-0000-0000-0000-00000000000b",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000010",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
+            "family_id": "00000000-0000-0000-0000-00000000000f",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000014",
+            "user_id": "00000000-0000-0000-0000-000000000011",
+            "token_hash": "47076dea039ec9db94fc55694f6864a1cfe47d4f93e41c010e4521e3378888e5",
+            "family_id": "00000000-0000-0000-0000-000000000013",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000016",
+            "user_id": "00000000-0000-0000-0000-000000000011",
+            "token_hash": "e7c9583f202a49ecd684b04f6435a3cfa6788f8f541e9c09965a857802757b17",
+            "family_id": "00000000-0000-0000-0000-000000000015",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000001a",
+            "user_id": "00000000-0000-0000-0000-000000000017",
+            "token_hash": "fe1e004b2f1cd6bade61f13fc301ff4f8c5aea1b7b19fe9075a0be3b5706655c",
+            "family_id": "00000000-0000-0000-0000-000000000019",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000001c",
+            "user_id": "00000000-0000-0000-0000-000000000017",
+            "token_hash": "b97607173d82f4f5fc71f828aa26f14cfff17ac6f3f6d4a248fa85be851896d1",
+            "family_id": "00000000-0000-0000-0000-00000000001b",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000020",
+            "user_id": "00000000-0000-0000-0000-00000000001d",
+            "token_hash": "c85392400a91d8fa684a3ce008b63f5b6d4d2e758bdfcd2ef1900129a3d0889f",
+            "family_id": "00000000-0000-0000-0000-00000000001f",
+            "expires_at": "2045-12-27T00:00:00",
+            "used_at": null,
+            "revoked_at": null,
+            "amr": "ext",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "oauth_cookie_mfa",
+      "settings": {
+        "AUTH_OAUTH_ENABLED": true,
+        "AUTH_SIGNUP_ENABLED": false,
+        "AUTH_MFA_ENABLED": true,
+        "AUTH_TOKEN_DELIVERY": "cookie",
+        "AUTH_COOKIE_SECURE": false,
+        "AUTH_COOKIE_DOMAIN": "example.com",
+        "AUTH_OAUTH_STATE_COOKIE_NAME": "oauth_st",
+        "AUTH_OAUTH_STATE_TTL_SECONDS": 120
+      },
+      "refresh_tokens": false,
+      "providers": [
+        "google"
+      ],
+      "steps": [
+        {
+          "save_state": "gs",
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/login"
+          },
+          "provider": {},
+          "status": 302,
+          "location": "https://accounts.google.com/o/oauth2/v2/auth?client_id=google-web&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&response_type=code&scope=openid+email+profile&state={gs}",
+          "set_cookie": [
+            "oauth_st=google:{gs}; Domain=example.com; HttpOnly; Max-Age=120; Path=/auth; SameSite=lax"
+          ],
+          "body": "",
+          "received": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=k1&state={gs}",
+            "cookie": "oauth_st=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-k1\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-9\", \"email\": \"gina@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 403,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"detail\":\"This account does not exist and self-service registration is disabled\",\"code\":\"OAUTH_REGISTRATION_DISABLED\",\"details\":{\"provider\":\"google\"}}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=k1&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-k1"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "call": "login_with_oauth",
+          "args": {
+            "profile": {
+              "provider": "google",
+              "subject": "g-9",
+              "email": "gina@example.com",
+              "email_verified": true,
+              "name": "  "
+            },
+            "locale": "pt-BR",
+            "allow_account_creation": true
+          },
+          "result": {
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImdpbmFAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsiZXh0Il0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.B0ahUFTwn_OcUJId6jClhsExwHkeyP8aIp-LgE53XmA",
+            "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.op3cSE6-tZzLFU8MHoOXWupmdkHiZNV3j5OLQp1_x3A"
+          },
+          "error": null
+        },
+        {
+          "save_cookie": {
+            "gina": "access_token"
+          },
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=k2&state={gs}",
+            "cookie": "oauth_st=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-k2\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-9\", \"email\": \"gina@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_st=\"\"; Domain=example.com; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax",
+            "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImdpbmFAZXhhbXBsZS5jb20iLCJ0eXAiOiJhY2Nlc3MiLCJhbXIiOlsiZXh0Il0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNTg1NjAwfQ.B0ahUFTwn_OcUJId6jClhsExwHkeyP8aIp-LgE53XmA; Domain=example.com; HttpOnly; Max-Age=315360000; Path=/; SameSite=lax",
+            "refresh_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyZWZyZXNoIjp0cnVlLCJ0eXAiOiJyZWZyZXNoIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjM5Nzk0NTYwMH0.op3cSE6-tZzLFU8MHoOXWupmdkHiZNV3j5OLQp1_x3A; Domain=example.com; HttpOnly; Max-Age=630720000; Path=/auth; SameSite=lax"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":false,\"mfa_token\":null}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=k2&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-k2"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/accounts",
+            "cookie": "access_token={gina}"
+          },
+          "provider": {},
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "[{\"provider\":\"google\",\"subject\":\"g-9\",\"email\":\"gina@example.com\",\"email_verified\":true,\"name\":null,\"picture\":null,\"created_at\":\"<ts>\",\"last_login_at\":\"2026-01-01T00:00:00Z\"}]",
+          "received": {}
+        },
+        {
+          "db": "enroll_mfa",
+          "email": "gina@example.com"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/auth/oauth/google/callback?code=k3&state={gs}",
+            "cookie": "oauth_st=google:{gs}"
+          },
+          "provider": {
+            "/google-oauth2/token": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"access_token\": \"g-at-k3\", \"token_type\": \"Bearer\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-9\", \"email\": \"gina@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [
+            "oauth_st=\"\"; Domain=example.com; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax"
+          ],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":true,\"mfa_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJwdXJwb3NlIjoibWZhX3BlbmRpbmciLCJ0eXAiOiJtZmEiLCJhbXIiOlsiZXh0Il0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI1OTAwfQ.c1m8Dwi_my3itd0YHvBkNwusTLaQUSSrPaNcMEQmmZk\"}",
+          "received": {
+            "/google-oauth2/token": [
+              {
+                "method": "POST",
+                "target": "/google-oauth2/token",
+                "headers": [
+                  [
+                    "content-length",
+                    "158"
+                  ],
+                  [
+                    "content-type",
+                    "application/x-www-form-urlencoded"
+                  ]
+                ],
+                "body": "grant_type=authorization_code&code=k3&redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Foauth%2Fgoogle%2Fcallback&client_id=google-web&client_secret=google-secret"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer g-at-k3"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/auth/oauth/google/token",
+            "json": {
+              "access_token": "k-m-1"
+            }
+          },
+          "provider": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"azp\": \"google-web\"}"
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "status": 200,
+                "headers": [
+                  [
+                    "content-type",
+                    "application/json"
+                  ]
+                ],
+                "body": "{\"sub\": \"g-9\", \"email\": \"gina@example.com\", \"email_verified\": true}"
+              }
+            ]
+          },
+          "status": 200,
+          "location": null,
+          "set_cookie": [],
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000001\",\"access_token\":null,\"refresh_token\":null,\"mfa_required\":true,\"mfa_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJwdXJwb3NlIjoibWZhX3BlbmRpbmciLCJ0eXAiOiJtZmEiLCJhbXIiOlsiZXh0Il0sImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI1OTAwfQ.c1m8Dwi_my3itd0YHvBkNwusTLaQUSSrPaNcMEQmmZk\"}",
+          "received": {
+            "/google-oauth2/tokeninfo": [
+              {
+                "method": "GET",
+                "target": "/google-oauth2/tokeninfo?access_token=k-m-1",
+                "headers": [],
+                "body": ""
+              }
+            ],
+            "/google-oidc/v1/userinfo": [
+              {
+                "method": "GET",
+                "target": "/google-oidc/v1/userinfo",
+                "headers": [
+                  [
+                    "authorization",
+                    "Bearer k-m-1"
+                  ]
+                ],
+                "body": ""
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "users": [
+          {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "email": "gina@example.com",
+            "name": "Você",
+            "is_active": true,
+            "hashed_password": "<bcrypt>",
+            "email_verified_at": "2026-01-01T00:00:00",
+            "last_login_at": "2026-01-01T00:00:00",
+            "totp_enabled_at": "2026-01-01T00:00:00",
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_oauth_accounts": [
+          {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "provider": "google",
+            "subject": "g-9",
+            "email": "gina@example.com",
+            "email_verified": true,
+            "name": null,
+            "picture": null,
+            "last_login_at": "2026-01-01T00:00:00",
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ],
+        "user_refresh_tokens": []
+      }
+    }
+  ]
+}

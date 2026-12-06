@@ -6,11 +6,16 @@
 //! Requests derive [`Schema`](macro@crate::Schema), so a bad body answers
 //! the Pydantic `422`; responses serialize in the Python field order, with
 //! `null` for an absent value as FastAPI's `response_model` writes it. The
-//! MFA schemas live in the `mfa` submodule and are re-exported here.
+//! MFA and social-login schemas live in the `mfa` and `oauth` submodules and
+//! are re-exported here.
 
 mod mfa;
+#[cfg(feature = "http")]
+mod oauth;
 
 pub use mfa::{MfaConfirmSchema, MfaDisableSchema, MfaEnrollResponseSchema, MfaVerifySchema};
+#[cfg(feature = "http")]
+pub use oauth::{OAuthAccountSchema, OAuthTokenLoginSchema, OAuthUnlinkSchema};
 
 use std::any::Any;
 

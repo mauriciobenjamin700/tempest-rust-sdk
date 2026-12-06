@@ -43,10 +43,8 @@ fn normalize_tag(raw: &str) -> Option<String> {
 }
 
 /// The last value of a query parameter, as Starlette's `query_params` reads it.
-fn query_value(request: &Request, name: &str) -> Option<String> {
-    request
-        .uri()
-        .query()?
+pub(crate) fn query_value(uri: &axum::http::Uri, name: &str) -> Option<String> {
+    uri.query()?
         .split('&')
         .filter_map(|pair| {
             let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
@@ -80,7 +78,7 @@ pub fn make_locale_resolver(
                 .filter(|tag| catalog.as_ref().is_none_or(|catalog| catalog.supports(tag)))
         };
         if let Some(name) = &options.query_param
-            && let Some(tag) = query_value(request, name).as_deref().and_then(accept)
+            && let Some(tag) = query_value(request.uri(), name).as_deref().and_then(accept)
         {
             return Some(tag);
         }

@@ -54,8 +54,7 @@ mod routes {
     use std::sync::Arc;
 
     use axum::Router;
-    use axum::body::Bytes;
-    use axum::extract::{FromRequest, Request};
+    use axum::extract::Request;
     use axum::http::request::Parts;
     use axum::http::{HeaderMap, StatusCode};
     use axum::response::{IntoResponse, Response};
@@ -63,8 +62,9 @@ mod routes {
     use serde_json::Value;
 
     use super::super::RouterState;
-    use super::super::handlers::{AuthHandler, Reply, amr, body, handler, json, parse, service};
-    use crate::api::extract::{body_value, reject};
+    use super::super::handlers::{
+        AuthHandler, amr, authenticated, body, handler, json, parse, service,
+    };
     use crate::auth::schemas::{
         LoginResponseSchema, MfaConfirmSchema, MfaDisableSchema, MfaEnrollResponseSchema,
         MfaVerifySchema,
@@ -86,30 +86,6 @@ mod routes {
             .route(&format!("{prefix}/mfa/confirm"), post(confirm(state)))
             .route(&format!("{prefix}/mfa/disable"), post(disable(state)))
             .route(&format!("{prefix}/mfa/verify"), post(verify(state)))
-    }
-
-    /// The body of an authenticated route, read as FastAPI does: malformed
-    /// JSON answers `422` before the token is looked at, a missing body
-    /// only after it.
-    async fn authenticated<U: AuthUserModel>(
-        state: &RouterState<U>,
-        request: Request,
-    ) -> Result<(Parts, U::Model, Value), Reply> {
-        let (parts, body) = request.into_parts();
-        let bytes: Bytes = Bytes::from_request(Request::from_parts(parts.clone(), body), &())
-            .await
-            .map_err(|rejection| Reply(rejection.into_response()))?;
-        let value: Option<Value> = if bytes.is_empty() {
-            None
-        } else {
-            Some(body_value(&parts.headers, &bytes).map_err(|error| Reply(reject(error)))?)
-        };
-        let user: U::Model = state.current_user.authenticate(&parts).await?;
-        let value: Value = match value {
-            Some(value) => value,
-            None => body_value(&parts.headers, &bytes).map_err(|error| Reply(reject(error)))?,
-        };
-        Ok((parts, user, value))
     }
 
     /// Whether the caller sent `Authorization: Bearer ...`, Python's

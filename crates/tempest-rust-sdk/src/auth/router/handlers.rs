@@ -93,6 +93,31 @@ pub(super) async fn body(request: Request) -> Result<(Parts, Value), Reply> {
     Ok((parts, value))
 }
 
+/// The body of an authenticated route, read as FastAPI does: malformed
+/// JSON answers `422` before the token is looked at, a missing body
+/// only after it.
+#[cfg(any(feature = "mfa", feature = "http"))]
+pub(super) async fn authenticated<U: AuthUserModel>(
+    state: &RouterState<U>,
+    request: Request,
+) -> Result<(Parts, U::Model, Value), Reply> {
+    let (parts, body) = request.into_parts();
+    let bytes: Bytes = Bytes::from_request(Request::from_parts(parts.clone(), body), &())
+        .await
+        .map_err(|rejection| Reply(rejection.into_response()))?;
+    let value: Option<Value> = if bytes.is_empty() {
+        None
+    } else {
+        Some(body_value(&parts.headers, &bytes).map_err(|error| Reply(reject(error)))?)
+    };
+    let user: U::Model = state.current_user.authenticate(&parts).await?;
+    let value: Value = match value {
+        Some(value) => value,
+        None => body_value(&parts.headers, &bytes).map_err(|error| Reply(reject(error)))?,
+    };
+    Ok((parts, user, value))
+}
+
 pub(super) fn parse<T: Schema>(value: &Value) -> Result<T, Reply> {
     parse_input::<T>(value, &[Loc::from("body")]).map_err(|error| Reply(reject(error)))
 }

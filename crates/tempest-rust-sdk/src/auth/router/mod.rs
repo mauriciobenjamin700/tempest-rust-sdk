@@ -9,15 +9,20 @@
 //! `/email-verify/*`, `/email-recovery/request` with
 //! `AUTH_EMAIL_RECOVERY_ENABLED`) and, with `AUTH_MFA_ENABLED` and the
 //! `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`, `/mfa/disable` and
-//! `/mfa/verify`. `WebAuthn`, social login and the HTML pages are other
-//! routers that merge with this one.
+//! `/mfa/verify`; with `AUTH_OAUTH_ENABLED` and the `http` feature, the
+//! social-login routes under `/oauth`. `WebAuthn` and the HTML pages are
+//! other routers that merge with this one.
 
 mod account;
 mod handlers;
 mod mfa;
+#[cfg(feature = "http")]
+mod oauth;
 
 pub use mfa::{MFA_THROTTLE_MAX_ATTEMPTS, MFA_THROTTLE_WINDOW_SECONDS};
 
+#[cfg(feature = "http")]
+use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
@@ -33,6 +38,8 @@ use super::service::{
 };
 use super::token_delivery::AuthCookieConfig;
 use super::user::JwtUserAuth;
+#[cfg(feature = "http")]
+use crate::api::oauth::OAuthClient;
 use crate::core::BoxFuture;
 use crate::exceptions::AppError;
 use crate::schemas::input::parse_input;
@@ -140,6 +147,12 @@ pub struct AuthRouterOptions<M> {
     /// ([`MfaSecondFactor`]: TOTP or recovery code under `mfa_throttle`);
     /// without the `mfa` feature no account is enrolled.
     pub second_factor: Option<Arc<dyn SecondFactor<M>>>,
+    /// The social-login providers, keyed by the `{provider}` of the URLs
+    /// (`google` serves `/auth/oauth/google/login`): Python's
+    /// `oauth_clients`. Required, with a service built with
+    /// `oauth_accounts`, when `AUTH_OAUTH_ENABLED`.
+    #[cfg(feature = "http")]
+    pub oauth_clients: BTreeMap<String, Arc<dyn OAuthClient>>,
 }
 
 impl<M> Default for AuthRouterOptions<M> {
@@ -160,6 +173,8 @@ impl<M> Default for AuthRouterOptions<M> {
             mfa_challenge: None,
             mfa_throttle: None,
             second_factor: None,
+            #[cfg(feature = "http")]
+            oauth_clients: BTreeMap::new(),
         }
     }
 }
@@ -189,7 +204,11 @@ struct RouterState<U: AuthUserModel> {
     mfa_throttle: Option<Arc<AttemptThrottle>>,
     second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
     cookie_enabled: bool,
+    #[cfg(feature = "http")]
+    mount_bearer: bool,
     current_user: JwtUserAuth<U::Model>,
+    #[cfg(feature = "http")]
+    oauth: Option<oauth::OAuthState>,
 }
 
 /// The cookie configuration Python builds from the settings.
@@ -251,7 +270,10 @@ fn login_throttle(option: LoginThrottleOption) -> Option<Arc<AttemptThrottle>> {
 ///
 /// # Panics
 ///
-/// Never: the default throttle's numbers are valid.
+/// With `AUTH_OAUTH_ENABLED`, when no `oauth_clients` are given, the
+/// service was built without `oauth_accounts`, the user table has no
+/// `name` column, or the `http` feature is off: Python's `RuntimeError`
+/// at router construction.
 pub fn make_auth_router<U: AuthUserModel>(
     service: UserAuthService<U>,
     db: DatabaseConnection,
@@ -289,6 +311,15 @@ pub fn make_auth_router<U: AuthUserModel>(
     let second_factor: Arc<dyn SecondFactor<U::Model>> = options
         .second_factor
         .unwrap_or_else(|| Arc::new(MfaSecondFactor::new(service.clone(), mfa_throttle.clone())));
+    #[cfg(feature = "http")]
+    let oauth_state: Option<oauth::OAuthState> =
+        oauth::state(&settings, &service, options.oauth_clients, &prefix);
+    #[cfg(not(feature = "http"))]
+    assert!(
+        !settings.auth_oauth_enabled,
+        "AUTH_OAUTH_ENABLED=True requires the `http` feature: the provider clients live in \
+         tempest_rust_sdk::api::oauth."
+    );
     let state: Arc<RouterState<U>> = Arc::new(RouterState {
         service,
         db,
@@ -305,7 +336,11 @@ pub fn make_auth_router<U: AuthUserModel>(
         mfa_throttle,
         second_factor: Some(second_factor),
         cookie_enabled,
+        #[cfg(feature = "http")]
+        mount_bearer,
         current_user,
+        #[cfg(feature = "http")]
+        oauth: oauth_state,
     });
     let mut router: Router = Router::new();
     if signup_enabled {
@@ -323,34 +358,56 @@ pub fn make_auth_router<U: AuthUserModel>(
         .route(&format!("{prefix}/me"), get(handlers::me(&state)));
     router = account::mount(router, &state, &prefix);
     if mount_bearer {
-        router = router
-            .route(&format!("{prefix}/login"), post(handlers::login(&state)))
-            .route(
-                &format!("{prefix}/refresh"),
-                post(handlers::refresh(&state)),
-            );
-        if refresh_tokens {
-            router = router.route(&format!("{prefix}/logout"), post(handlers::logout(&state)));
-        }
+        router = mount_bearer_routes(router, &state, &prefix, refresh_tokens);
     }
     if cookie_enabled {
-        router = router
-            .route(
-                &format!("{cookie_base}/login"),
-                post(handlers::login_cookie(&state)),
-            )
-            .route(
-                &format!("{cookie_base}/refresh"),
-                post(handlers::refresh_cookie(&state)),
-            )
-            .route(
-                &format!("{cookie_base}/logout"),
-                post(handlers::logout_cookie(&state)),
-            );
+        router = mount_cookie_routes(router, &state, &cookie_base);
     }
     #[cfg(feature = "mfa")]
     if settings.auth_mfa_enabled {
         router = mfa::mount(router, &prefix, &state);
+    }
+    #[cfg(feature = "http")]
+    if state.oauth.is_some() {
+        router = oauth::mount(router, &prefix, &state);
+    }
+    router
+}
+
+/// The cookie-delivery login, refresh and logout under `cookie_base`.
+fn mount_cookie_routes<U: AuthUserModel>(
+    router: Router,
+    state: &Arc<RouterState<U>>,
+    cookie_base: &str,
+) -> Router {
+    router
+        .route(
+            &format!("{cookie_base}/login"),
+            post(handlers::login_cookie(state)),
+        )
+        .route(
+            &format!("{cookie_base}/refresh"),
+            post(handlers::refresh_cookie(state)),
+        )
+        .route(
+            &format!("{cookie_base}/logout"),
+            post(handlers::logout_cookie(state)),
+        )
+}
+
+/// The bearer login and refresh under `prefix`, and the logout when refresh
+/// tokens are stored (it has nothing to revoke otherwise).
+fn mount_bearer_routes<U: AuthUserModel>(
+    router: Router,
+    state: &Arc<RouterState<U>>,
+    prefix: &str,
+    refresh_tokens: bool,
+) -> Router {
+    let router: Router = router
+        .route(&format!("{prefix}/login"), post(handlers::login(state)))
+        .route(&format!("{prefix}/refresh"), post(handlers::refresh(state)));
+    if refresh_tokens {
+        return router.route(&format!("{prefix}/logout"), post(handlers::logout(state)));
     }
     router
 }

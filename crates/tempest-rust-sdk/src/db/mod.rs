@@ -34,6 +34,6 @@ pub use search::{
 };
 pub use tempest_rust_sdk_macros::model;
 pub use user::{
-    BaseUserModel, UserTokenPurposeEnum, stamp_user, user_recovery_code_model,
-    user_refresh_token_model, user_token_model,
+    BaseUserModel, UserTokenPurposeEnum, stamp_user, user_oauth_account_model,
+    user_recovery_code_model, user_refresh_token_model, user_token_model,
 };

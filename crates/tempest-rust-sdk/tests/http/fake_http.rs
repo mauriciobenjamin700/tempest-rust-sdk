@@ -61,6 +61,27 @@ impl FakeHttp {
         Self { port, state }
     }
 
+    /// Queue more replies for `path`, after the ones it still has.
+    pub fn push(&self, path: &str, replies: &[Value]) {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        state
+            .script
+            .entry(path.to_owned())
+            .or_default()
+            .extend_from_slice(replies);
+    }
+
+    /// The paths that still have replies nobody asked for.
+    pub fn unused(&self) -> Vec<String> {
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        state
+            .script
+            .iter()
+            .filter(|(_, replies)| !replies.is_empty())
+            .map(|(path, _)| path.clone())
+            .collect()
+    }
+
     /// The requests received so far, per path, as the fixture writes them.
     pub fn requests(&self) -> Value {
         let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);

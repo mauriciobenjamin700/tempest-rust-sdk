@@ -305,6 +305,11 @@ Rust e mostra o do Python.
 | `POST /auth/mfa/disable` e o throttle | Checa o código com `verify_mfa_code` sem `throttle=`: quem tem o access token e a senha chuta códigos sem limite (fixture: cinco `401` seguidos e o sexto acerta, `204`). | Gasta o orçamento do `mfa_throttle` (chave `mfa:<user_id>`), como o `/verify`: depois do limite, `429 MFA_THROTTLED`. `tests/auth_mfa_contract.rs::disable_draws_on_the_mfa_budget`. |
 | gasto do código de recuperação | `SELECT` da linha com `used_at IS NULL` e depois `used_at = now`: duas transações concorrentes com o mesmo código passam as duas. | `UPDATE ... WHERE id = ? AND used_at IS NULL` com `rows_affected == 1`. `tests/auth_mfa_contract.rs::a_recovery_code_is_spent_once_across_sessions`. |
 | `recovery_code_model=` | Parâmetro com a classe da tabela de recuperação. | `recovery_codes: bool` nas opções: a tabela é a fixa `user_recovery_code_model` (D31). |
+| `oauth_account_model=` | Parâmetro com a classe da tabela de identidades vinculadas. | `oauth_accounts: bool` em `UserAuthServiceOptions`: a tabela é a fixa `user_oauth_account_model`; sem ela os métodos de OAuth respondem `500` (D37). `tests/auth_oauth_contract.rs::social_login_needs_the_linked_identity_table`. |
+| configuração do OAuth no `make_auth_router` | `RuntimeError` sem cliente, sem `oauth_account_model` ou sem coluna `name`. | `panic!` na montagem, com a mesma frase. `tests/auth_oauth_contract.rs::the_router_refuses_social_login_without_clients`. |
+| `OIDCProvider(tokeninfo_url=, introspection_url=)` juntos | `ValueError` no construtor. | `OidcProvider::new` devolve `Err(OAuthClientConfigError)` com a mesma frase. `tests/auth_oauth_contract.rs::an_oidc_provider_takes_one_audience_check`. |
+| claim de texto que não é string (`email`, `name`, `picture`) | O valor cru vai para o `OAuthUser` (dataclass): `"email": 42` quebra no `.strip()` do serviço (`500`), e `name` numérico chega ao banco. | O `str()` do Python: `"42"`, `"True"`; `null` é `None`. `api::oauth::tests::a_text_claim_that_is_not_a_string_is_its_python_str`. |
+| `token_verifier` do `OIDCProvider` | Verifica o access token offline contra o JWKS do realm (RSA). | Não portado: só há JWT HMAC (linha "algoritmos de JWT"); a conferência vai ao `tokeninfo_url`/`introspection_url` (D37). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1254,3 +1259,71 @@ substitui o `time.time()` global que a fixture precisa trocar.
 - Fora: páginas HTML (`login_mfa.html`) e QR code. O `/email-recovery`
   com MFA usa o mesmo `MfaSecondFactor`, mas não tem cenário próprio na
   fixture (pede o mailer).
+
+## D37 — Login social: clientes sobre o `HttpClient`, tabela fixa, rotas no `make_auth_router` (2026-12-06)
+
+**Decisão:** o login OAuth2/OIDC é porte de
+`tempest_fastapi_sdk/api/oauth.py`, `auth/service.py` e `auth/router.py`
+0.385.0, em módulos próprios: `api/oauth/` (clientes, feature `http` com
+`api`), `auth/service/oauth.rs`, `auth/router/oauth.rs`,
+`auth/schemas/oauth.rs` e `exceptions/oauth.rs`.
+
+- **Clientes sobre o `HttpClient` da D30.** `GoogleOAuthClient`,
+  `GitHubOAuthClient` e `OidcProvider` fazem os mesmos pedidos que o Python
+  (form `client_secret_post` na troca, `Bearer` no userinfo, `tokeninfo` por
+  `GET`, introspecção RFC 7662 por `POST`, Basic auth no
+  `/applications/{client_id}/token` do GitHub), com o `HttpClient` padrão do
+  Python (`timeout=10`, `failure_threshold=0`, as 3 tentativas em 429/5xx).
+  As URLs do Google e do GitHub são constantes públicas e trocáveis por
+  `with_endpoints`, que é o que o teste usa: o Python reescreve as origens
+  num `HTTPClient` subclasse, o Rust aponta o cliente para o mesmo servidor.
+- **`OAuthClient` é trait de objeto** (`Arc<dyn OAuthClient>` no
+  `AuthRouterOptions::oauth_clients`), e o `isinstance(client,
+  OAuthAudienceVerifier)` da rota de token vira
+  `OAuthClient::audience_verifier()`, `None` por padrão.
+- **Tabela de identidades fixa** (`user_oauth_account_model`, como a de
+  recuperação na D36), ligada por `UserAuthServiceOptions::oauth_accounts`.
+  Os dois `UNIQUE` compostos do Python saem de `unique_indexes()`: o
+  SeaORM aceita um `unique_key` por coluna.
+- **Conta criada pelo login social** reusa o `insert_user` do cadastro
+  (D31), com `email_verified_at` carimbado; o nome vazio é o
+  `default_display_name` do locale da página.
+- **Sem PKCE**, como o Python: o `state` (32 bytes, `generate_oauth_state`,
+  que é o `generate_csrf_token`) vai num cookie `<provider>:<state>` e o
+  callback compara em tempo constante. O cookie só é limpo no callback que
+  dá certo: no FastAPI, a exceção descarta os headers do `Response`
+  injetado, e o Rust repete isso.
+- **Sem `token_verifier` offline.** O `OIDCTokenVerifier` do Python valida o
+  access token contra o JWKS do realm, com RSA. O `Cargo.toml` não tem crate
+  de JWT além do HMAC próprio, e a D11 rejeita o `rsa` (RUSTSEC-2023-0071):
+  a conferência do token vai ao provedor (`tokeninfo_url` ou
+  `introspection_url`).
+
+**Por quê:** o Python decide por protocolo em tempo de execução e recebe a
+classe da tabela por argumento; em Rust o trait de objeto e a tabela fixa
+mantêm um `UserAuthService<U>` só, sem parâmetro de tipo novo. Endpoints
+explícitos no lugar de transporte injetável deixam o contrato rodar o
+cliente HTTP real, retry incluído, contra o mesmo servidor falso dos dois
+lados.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_oauth_fixtures.py` grava 2 cenários (66
+  passos: 56 requisições, 6 chamadas de `login_with_oauth`, 4 escritas
+  diretas no banco) em `tests/fixtures/auth_oauth.json`, com o provedor
+  servido pelo `FakeHttp` em processo (o do `http.json`, D30). Cada passo
+  declara as respostas do provedor; o `tests/auth_oauth_contract.rs`
+  compara status, `Location`, `Set-Cookie`, corpo, os 58 pedidos que o
+  provedor recebeu (método, caminho, headers, corpo) e as 22 linhas de
+  usuário, identidade e refresh. O `state` aleatório é marcado `{nome}`
+  nos dois lados.
+- Defeito que os dois SDKs **compartilham**: com
+  `AUTH_OAUTH_LINK_BY_VERIFIED_EMAIL`, uma segunda identidade do mesmo
+  provedor com o e-mail verificado de uma conta que já tem vínculo nesse
+  provedor tenta inserir uma segunda linha e quebra o `UNIQUE(user_id,
+  provider)`: `500`. A fixture fixa o comportamento (passo `g-5`); a
+  correção (`409 OAUTH_EMAIL_TAKEN` antes do `INSERT`) sai nos dois juntos,
+  porque muda a sequência de ids que o contrato compara.
+- Fora: o `token_verifier` offline, as páginas HTML e o PKCE (que o Python
+  também não tem).
+

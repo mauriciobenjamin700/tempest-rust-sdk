@@ -20,6 +20,8 @@ mod email_account;
 mod integrity;
 mod mail;
 mod mfa;
+#[cfg(feature = "http")]
+mod oauth;
 mod password;
 mod record;
 mod recovery;
@@ -59,6 +61,8 @@ pub use mfa::{
     ChangePasswordWithMfaOptions, MFA_PENDING_PURPOSE, MfaConfirmOptions, MfaResetOptions,
     MfaSecondFactor, MfaVerifyOptions, RECOVERY_CODE_BYTES, ReauthenticateOptions,
 };
+#[cfg(feature = "http")]
+pub use oauth::OAuthLoginOptions;
 pub use record::{user_email, user_id, user_is_active, user_is_admin, user_text_column};
 pub use recovery::{EmailRecoveryOptions, SecondFactor};
 pub use session::AuthSession;
@@ -204,6 +208,11 @@ pub struct UserAuthServiceOptions<M> {
     /// [`TotpHelper::generate_secret`](crate::auth::TotpHelper::generate_secret).
     #[cfg(feature = "mfa")]
     pub totp_secret_factory: TotpSecretFactory,
+    /// Opt-in social login (Python's `oauth_account_model`): link
+    /// identities in [`user_oauth_account_model`](crate::db::user_oauth_account_model).
+    /// Required by the `/auth/oauth/*` routes.
+    #[cfg(feature = "http")]
+    pub oauth_accounts: bool,
 }
 
 impl<M> Default for UserAuthServiceOptions<M> {
@@ -222,6 +231,8 @@ impl<M> Default for UserAuthServiceOptions<M> {
             token_factory: Arc::new(generate_opaque_token),
             #[cfg(feature = "mfa")]
             totp_secret_factory: Arc::new(|| crate::auth::TotpHelper::new("").generate_secret()),
+            #[cfg(feature = "http")]
+            oauth_accounts: false,
         }
     }
 }
@@ -253,6 +264,8 @@ struct Inner<U: AuthUserModel> {
     token_factory: OpaqueTokenFactory,
     #[cfg(feature = "mfa")]
     totp_secret_factory: TotpSecretFactory,
+    #[cfg(feature = "http")]
+    oauth_accounts: bool,
     session_revokers: RwLock<Vec<SessionRevoker>>,
     passkey_revokers: RwLock<Vec<SessionRevoker>>,
     user: PhantomData<U>,
@@ -320,6 +333,8 @@ impl<U: AuthUserModel> UserAuthService<U> {
                 token_factory: options.token_factory,
                 #[cfg(feature = "mfa")]
                 totp_secret_factory: options.totp_secret_factory,
+                #[cfg(feature = "http")]
+                oauth_accounts: options.oauth_accounts,
                 session_revokers: RwLock::new(Vec::new()),
                 passkey_revokers: RwLock::new(Vec::new()),
                 user: PhantomData,
