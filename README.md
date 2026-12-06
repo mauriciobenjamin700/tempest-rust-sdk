@@ -94,6 +94,13 @@ settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
 `prometheus_client`'s byte for byte behind the `prometheus` feature, the
 log reader and `make_logs_router` (`/logs` filtered by level, text and date,
 Markdown/JSON export, `DELETE`) answering as Python's,
+browser Web Push (`WebPushDispatcher`: VAPID ES256 and `aes128gcm`
+encryption byte for byte equal to `pywebpush`'s, the egress guard on every
+endpoint, `WebPushSubscriptionService` and `make_web_push_router`) behind the
+`webpush` feature, and unified push (`DeviceService` and `make_push_router`
+choosing the transport per device, `WebPushTransport` and, behind
+`firebase`, `FcmTransport` speaking the FCM HTTP v1 API as `firebase-admin`
+does),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

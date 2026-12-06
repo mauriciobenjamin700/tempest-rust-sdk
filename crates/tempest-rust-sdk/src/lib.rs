@@ -27,7 +27,10 @@
 //! `cache` and their route guard `api`. Server-side sessions live under
 //! `tempest_rust_sdk::sessions`, behind the `sessions` feature, and the
 //! `RabbitMQ` message broker under `tempest_rust_sdk::queue`, behind the
-//! `queue` feature. System checks (`tempest_rust_sdk::checks`) are always
+//! `queue` feature. Browser Web Push lives under `tempest_rust_sdk::webpush`
+//! and the unified push API (browser and phone) under
+//! `tempest_rust_sdk::push`, both behind the `webpush` feature; the FCM
+//! transport needs `firebase`. System checks (`tempest_rust_sdk::checks`) are always
 //! compiled, like Python's `checks`; the Prometheus metrics live in
 //! `tempest_rust_sdk::api`, behind the `prometheus` feature.
 
@@ -60,6 +63,8 @@ pub mod http_client;
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
+#[cfg(feature = "webpush")]
+pub mod push;
 mod python;
 #[cfg(feature = "queue")]
 pub mod queue;
@@ -78,6 +83,8 @@ pub mod testing;
 pub mod throttle;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
+#[cfg(feature = "webpush")]
+pub mod webpush;
 
 pub use crate::core::*;
 pub use exceptions::*;
@@ -368,6 +375,22 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "http"))]
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
+
+    #[cfg(feature = "webpush")]
+    #[doc = include_str!("../../../docs/webpush.md")]
+    struct WebPushPtBr;
+
+    #[cfg(feature = "webpush")]
+    #[doc = include_str!("../../../docs/webpush.en.md")]
+    struct WebPushEnUs;
+
+    #[cfg(feature = "firebase")]
+    #[doc = include_str!("../../../docs/push.md")]
+    struct PushPtBr;
+
+    #[cfg(feature = "firebase")]
+    #[doc = include_str!("../../../docs/push.en.md")]
+    struct PushEnUs;
 
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.md")]

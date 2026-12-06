@@ -72,6 +72,8 @@ storage-encryption = ["storage"]
 webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 prometheus = ["api"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
+webpush = ["api", "db", "http", "settings", "dep:p256", "p256/ecdh", "p256/pkcs8", "dep:aes-gcm", "dep:getrandom", "dep:hmac", "tokio/sync"]
+firebase = ["webpush", "dep:rsa", "rsa/encoding", "sha2/oid"]
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
 
 [dev-dependencies]

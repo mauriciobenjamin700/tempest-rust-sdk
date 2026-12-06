@@ -50,6 +50,8 @@ features:
 	cargo check -p tempest-rust-sdk --features queue
 	cargo check -p tempest-rust-sdk --features queue,cache
 	cargo check -p tempest-rust-sdk --features queue,otel
+	cargo check -p tempest-rust-sdk --features webpush
+	cargo check -p tempest-rust-sdk --features firebase
 
 test:
 	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh cargo test --workspace --all-features

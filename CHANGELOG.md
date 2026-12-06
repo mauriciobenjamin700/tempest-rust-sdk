@@ -654,9 +654,55 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`tests/metrics_contract.rs`), e status, cabeçalho, corpo e diretório depois
   de cada `DELETE` do `/logs` (`tests/logs_contract.rs`). Página nova
   "Operação: checks, métricas e logs".
+- Push (D47). Feature `webpush`: `WebPushDispatcher` (JWT VAPID ES256 do
+  `py_vapid` e cifra `aes128gcm` da RFC 8291 escritos sobre `p256`, `aes-gcm`
+  e `hmac`, sem o crate `web-push`), `send`, `send_many` com concorrência
+  limitada e poda por recusa de DNS repetida, `check_endpoint` sobre o guard
+  de egress, `WebPushDispatcherOptions`, `WebPushBody`, `WebPushError` /
+  `WebPushErrorKind`, `WebPushConfigurationError`, a sessão injetável
+  (`WebPushSession`, `ReqwestWebPushSession`, `WebPushRequest`), os schemas
+  (`WebPushSubscriptionSchema`, `WebPushKeysSchema`, `WebPushPayloadSchema`,
+  `WebPushActionSchema`, `WebPushVibrate`, `WebPushDir`), a tabela
+  `web_push_subscription_model`, `WebPushSubscriptionService` (`subscribe`,
+  `unsubscribe`, `notify_user`, `notify_all` por cursor, `prune`) e
+  `make_web_push_router` (`CurrentUserId`, `VapidPublicKey`,
+  `WebPushRouterOptions`). Push unificado: `PushDispatcher`,
+  `WebPushTransport`, `DeviceService`, `make_push_router`,
+  `PushRouterOptions`, a tabela `device_token_model`, `PushPlatformEnum`,
+  `PushDevice`, `PushPayloadSchema`, `DeviceRegistrationSchema`,
+  `PushResult`, `PushFanoutResult`, `PushError` / `PushErrorKind`,
+  `mask_push_token` e `NotifyDevicesOptions`. Feature `firebase`:
+  `FcmTransport`, `FcmTransportOptions`, `FcmCredentials` e `FcmConfigError`,
+  falando com a API HTTP v1 do FCM sem SDK do Google (asserção RS256 sobre o
+  `rsa`, retry e renovação de token do `google-auth`). Exceção
+  `PushEndpointNotPublicException` (`422 PUSH_ENDPOINT_NOT_PUBLIC`).
+  Contrato contra o `pywebpush` e o `firebase-admin` 7.5 num servidor HTTP em
+  processo: corpo cifrado, JWT, headers, poda, rotas, linhas do banco e cada
+  requisição ao Google byte a byte (`tests/webpush_contract.rs`,
+  `tests/push_contract.rs`). Páginas novas "Web Push no navegador" e "Push
+  unificado (navegador e celular)".
+- O envelope de `RequestValidationError` renderiza `ctx.error` de
+  `value_error` e `assertion_error` como `{}`, como o `jsonable_encoder` do
+  FastAPI faz com a exceção.
 
 ### Diferente do Python
 
+- Push (D47): chave VAPID inválida e `exp` não inteiro falham na construção
+  do `WebPushDispatcher` (no Python, no primeiro envio); endpoint com IPv6
+  literal é assinado e enviado (no Python, `WebPushConfigurationError` que
+  derruba o `send_many` inteiro); chave do navegador inutilizável é um
+  `WebPushErrorKind::Delivery` daquela inscrição (no Python, `ValueError` /
+  `binascii.Error` sem tipo que abortam o fan-out); a assinatura ECDSA é
+  determinística; `page_size` é `NonZeroU64`; os routers recebem a conexão
+  e o dispatcher (ou os transportes) em vez de `service_factory` e não
+  entram no OpenAPI. FCM: falha do endpoint de token é `PushError`
+  `"...: RefreshError"` daquele aparelho (no Python, `RefreshError` escapa e
+  aborta o `notify_user` de todos os aparelhos); `X-FIREBASE-CLIENT` e
+  `x-goog-api-client` nomeiam o `tempest-rust-sdk`; sem credencial padrão do
+  ambiente (ADC) no `from_settings`; transporte desligado devolve
+  `PushErrorKind::Disabled` em vez de levantar; `2xx` sem `name` é entregue
+  (no Python, `KeyError`); conexão recusada não tem a nova tentativa do
+  `urllib3`.
 - Passkeys: as opções de registro oferecem só ES256, EdDSA e RS256 (no
   Python, também ES384, ES512, PS256 e ML-DSA) e uma chave de outro
   algoritmo é recusada no registro (o `fido2` a grava e falha no login);

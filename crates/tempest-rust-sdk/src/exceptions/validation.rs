@@ -135,3 +135,21 @@ impl InvalidFilterValueException {
         }
     }
 }
+
+/// 422: a push subscription names an endpoint delivery would refuse.
+///
+/// The Web Push dispatcher only contacts `https` endpoints that resolve to
+/// public addresses (unless built with `allow_private_networks`), so an
+/// endpoint inside the server's own network is refused at registration
+/// instead of being stored and refused on every send. `details` is empty
+/// on purpose: the address the host resolved to is what a caller probing
+/// the internal network wants to learn.
+#[derive(Debug, Clone, Default, PartialEq, Eq, crate::AppException)]
+#[app_exception(
+    parent = ValidationException,
+    code = "PUSH_ENDPOINT_NOT_PUBLIC",
+    message = "Push endpoint must be a public https URL",
+    field = "endpoint",
+    summary = "Raised when a push subscription names an endpoint delivery would refuse."
+)]
+pub struct PushEndpointNotPublicException;

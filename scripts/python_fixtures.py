@@ -127,6 +127,15 @@ Writes these files:
   exposition on scripted clocks and ``make_logs_router`` over a fixed log
   directory (``python_checks_fixtures.py``, ``python_metrics_fixtures.py``,
   ``python_logs_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/webpush.json``: VAPID headers,
+  ``aes128gcm`` bodies on a pinned ephemeral key and salt, the egress
+  checks, ``send``/``send_many`` against an in-process push service and
+  ``make_web_push_router`` over ``WebPushSubscriptionService``
+  (``scripts/python_webpush_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/push.json``: the unified push
+  schemas, ``FCMTransport`` against an in-process Google (token endpoint
+  and FCM v1) and ``make_push_router`` over ``DeviceService``
+  (``scripts/python_push_fixtures.py``).
 """
 
 import json
@@ -198,6 +207,8 @@ from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
 from python_rotation_fixtures import record_rotation_time
 from python_queue_fixtures import record_queue
+from python_push_fixtures import record_push
+from python_webpush_fixtures import record_webpush
 from python_queue_rabbitmq_fixtures import record_queue_rabbitmq
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
@@ -542,6 +553,8 @@ def main() -> None:
         ("checks.json", record_checks),
         ("metrics.json", record_metrics),
         ("logs.json", record_logs),
+        ("webpush.json", record_webpush),
+        ("push.json", record_push),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
