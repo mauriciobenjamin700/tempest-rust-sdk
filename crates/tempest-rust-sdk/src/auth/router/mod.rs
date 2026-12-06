@@ -201,6 +201,10 @@ struct RouterState<U: AuthUserModel> {
     signup_throttle: Option<Arc<AttemptThrottle>>,
     trusted_ip_header: Option<String>,
     mfa_challenge: Option<MfaChallenge<U::Model>>,
+    #[cfg_attr(
+        not(feature = "mfa"),
+        expect(dead_code, reason = "only the TOTP routes of the mfa feature spend it")
+    )]
     mfa_throttle: Option<Arc<AttemptThrottle>>,
     second_factor: Option<Arc<dyn SecondFactor<U::Model>>>,
     cookie_enabled: bool,

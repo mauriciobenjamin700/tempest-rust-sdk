@@ -1,10 +1,18 @@
 //! The disposable Redis the cache contract tests run against (D27), and the
 //! dump of its contents in the shape `scripts/python_cache_fixtures.py`
 //! records.
+//!
+//! `scripts/with_redis.sh` freezes the server's wall clock at
+//! [`FROZEN_EPOCH`], so a `TTL` read back is the one the code asked for, on a
+//! loaded machine too, and no key expires in the middle of a test.
 #![allow(dead_code)]
 
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::cache::redis;
+
+/// The instant `scripts/with_redis.sh` freezes the server's wall clock at:
+/// 2026-01-01T00:00:00Z, `FROZEN_EPOCH` of `scripts/python_cache_fixtures.py`.
+pub const FROZEN_EPOCH: u64 = 1_767_225_600;
 
 /// The URL of database `db` on the disposable Redis.
 ///
@@ -52,8 +60,20 @@ fn text(bytes: &[u8]) -> String {
 
 /// Every key of database `db`, sorted, with its type, `TTL` and value (a
 /// set's sorted members, a hash's fields in field order).
+///
+/// Panics when the server's clock is not frozen at [`FROZEN_EPOCH`]: its
+/// `TTL` would be what is left, not what the code asked for.
 pub async fn dump(db: u8) -> Value {
     let mut connection = raw(db).await;
+    let clock: (u64, u64) = redis::cmd("TIME")
+        .query_async(&mut connection)
+        .await
+        .expect("TIME");
+    assert_eq!(
+        clock,
+        (FROZEN_EPOCH, 0),
+        "the Redis clock runs: run the tests through scripts/with_redis.sh"
+    );
     let mut keys: Vec<Vec<u8>> = redis::cmd("KEYS")
         .arg("*")
         .query_async(&mut connection)

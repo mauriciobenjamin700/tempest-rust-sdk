@@ -18,7 +18,10 @@ first. Sections:
 - ``fail_open``: the stores against a closed port and an unconnected manager.
 
 A Redis dump lists every key in order with its type, ``TTL`` and value (a
-set's sorted members, a hash's fields in field order). The rate limit's
+set's sorted members, a hash's fields in field order). ``with_redis.sh``
+freezes the server's wall clock at ``FROZEN_EPOCH``, so the ``TTL`` read back
+is the one the code asked for however long the step took; the dump refuses a
+server whose clock runs. The rate limit's
 sorted-set members are random and its scores are the server clock, so only
 their count and shape are kept.
 """
@@ -42,6 +45,11 @@ from tempest_fastapi_sdk.api.middlewares.idempotency import CachedResponse, Redi
 from tempest_fastapi_sdk.api.middlewares.rate_limit import _SLIDING_WINDOW_LUA, RedisRateLimitStore
 from tempest_fastapi_sdk.cache import AsyncRedisManager, CacheInvalidator, cached
 from tempest_fastapi_sdk.cache.decorator import _default_key_builder
+
+FROZEN_EPOCH: int = 1767225600
+"""The instant ``scripts/with_redis.sh`` freezes the server's wall clock at.
+
+2026-01-01T00:00:00Z; ``redis_support::FROZEN_EPOCH`` on the Rust side."""
 
 CLOSED_URL: str = "redis://127.0.0.1:1/0"
 """A port nothing listens on: every command fails to connect."""
@@ -96,8 +104,16 @@ def dump() -> list[dict[str, Any]]:
 
     Returns:
         list[dict[str, Any]]: One entry per key, sorted by key.
+
+    Raises:
+        RuntimeError: When the server's clock is not frozen at
+            ``FROZEN_EPOCH``: its ``TTL`` would be what is left, not what the
+            code asked for.
     """
     client = redis_sync.Redis.from_url(redis_url())
+    clock: tuple[int, int] = client.time()
+    if clock != (FROZEN_EPOCH, 0):
+        raise RuntimeError(f"Redis clock reads {clock}, not {FROZEN_EPOCH}: run through scripts/with_redis.sh")
     entries: list[dict[str, Any]] = []
     for key in sorted(client.scan_iter("*")):
         kind: str = client.type(key).decode()

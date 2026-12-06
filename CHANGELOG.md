@@ -754,6 +754,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   repositório sem `audit_model`); registrar dois tipos no mesmo nome cita o
   caminho do tipo Rust.
 
+### Corrigido
+
+- Testes e fixtures com Redis: o `TTL` deixou de cair entre a escrita e o
+  *dump* numa máquina carregada (o `make fixtures` gravava 57 em vez de 60 e
+  o `redis_stores_contract` lia 2 contra 5). O `scripts/with_redis.sh` congela
+  o relógio de parede do servidor em 2026-01-01T00:00:00Z com o
+  `libfaketime`, e os dois *dumps* recusam um Redis cujo `TIME` corre (emenda
+  à D27). As fixtures não mudaram.
+- `cargo check` com `api` sem `storage` não emite mais `unfulfilled lint
+  expectation` em `DeliberateStatus`, e `auth` sem `mfa` não emite mais
+  `unused import` em `auth::service::mfa` nem `dead_code` em `mfa_throttle`:
+  nenhuma combinação do alvo `features` do `Makefile` emite aviso.
+
 ### Adicionado (continuação)
 
 - Site MkDocs bilíngue (PT-BR + EN-US) com a página de exceções. Todo bloco

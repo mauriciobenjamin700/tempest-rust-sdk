@@ -884,6 +884,36 @@ protocolo provaria só que o Rust manda os comandos que o mock espera. O
   Rust rodá-lo.
 - Exige Docker no `make check`.
 
+**Emenda (2026-12-06): relógio do servidor congelado.** O `TTL` lido no
+*dump* é o que sobrou, não o que o código pediu: numa máquina carregada o
+`make fixtures` gravou 57 em vez de 60 e 3597 em vez de 3600 (2 de 5
+execuções), e o `redis_stores_contract` leu `ttl: 2` contra o 5 da fixture,
+porque a chave escrita no passo 3 ainda aparece no *dump* do passo 14. As
+sessões têm chave com `TTL` 1 que sobrevive a quatro passos e podia expirar
+de verdade no meio do cenário.
+
+- O `scripts/with_redis.sh` constrói `trs-redis-frozen:7` (`redis:7-alpine`
+  mais o pacote `libfaketime`) e sobe o `redis-server` com
+  `LD_PRELOAD=libfaketime`, `FAKETIME="2026-01-01 00:00:00"` (relógio de
+  parede parado) e `FAKETIME_DONT_FAKE_MONOTONIC=1` (o laço de eventos
+  continua andando). O *entrypoint* da imagem fica de fora porque troca para
+  o usuário `redis`, que o semáforo do `libfaketime` recusa; por isso o
+  `--protected-mode no` vai à mão, como o *entrypoint* faria.
+- Com o relógio parado, o `TTL` lido é exatamente o pedido, nenhuma chave
+  expira no meio do cenário e o `TIME` do rate limit é constante. A
+  comparação continua exata: um mutante que troca 60 por 61 reprova como
+  antes. As fixtures gravadas não mudaram.
+- Os dois *dumps* (`dump` de `scripts/python_cache_fixtures.py` e de
+  `tests/redis_support/mod.rs`) conferem `TIME == (1767225600, 0)`
+  (`FROZEN_EPOCH`) e recusam um servidor cujo relógio corre, em vez de
+  voltar a ser intermitente.
+- Descartados: arredondar o `TTL` dos dois lados não cobre 5 → 2 sem fundir
+  o 1 e o 5 que existem nas fixtures; `PEXPIRETIME` menos o instante da
+  escrita só é exato se o passo durar menos de 1 s, que é justamente o que a
+  carga quebra.
+- O primeiro `make` numa máquina sem a imagem precisa de rede para o
+  `apk add`; depois o `docker build` sai do cache.
+
 ## D28 — Cliente Redis: crate `redis`, sem TLS por enquanto (2026-12-05)
 
 **Decisão:** feature `cache` sobre o crate `redis` 1.8 (redis-rs), sem

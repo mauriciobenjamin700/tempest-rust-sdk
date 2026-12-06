@@ -13,27 +13,32 @@ use std::fmt;
 use std::sync::Arc;
 
 use chrono::TimeDelta;
-use sea_orm::sea_query::{Condition, Expr};
-use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, QueryFilter, Value};
+#[cfg(feature = "mfa")]
+use sea_orm::sea_query::Condition;
+use sea_orm::sea_query::Expr;
+#[cfg(feature = "mfa")]
+use sea_orm::{ActiveModelTrait, ActiveValue};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, Value};
 use serde_json::{Map, Value as Json};
 use uuid::Uuid;
 
+#[cfg(feature = "mfa")]
+use super::record::user_email;
 use super::record::{
-    column_named, user_datetime, user_email, user_hashed_password, user_id, user_is_active,
-    user_text_column,
+    column_named, user_datetime, user_hashed_password, user_id, user_is_active, user_text_column,
 };
 use super::session::AuthSession;
 use super::signup::misuse;
 use super::{AuthUserModel, SecondFactor, UserAuthService};
-use crate::auth::exceptions::{
-    MfaAlreadyEnrolledException, MfaNotEnrolledException, MfaThrottledException,
-};
+#[cfg(feature = "mfa")]
+use crate::auth::exceptions::MfaAlreadyEnrolledException;
+use crate::auth::exceptions::{MfaNotEnrolledException, MfaThrottledException};
 use crate::auth::opaque_token::hash_opaque_token;
 use crate::auth::token_types::{AMR_CLAIM, AMR_OTP, MFA_TOKEN_TYPE, token_amr};
 use crate::core::BoxFuture;
-use crate::db::user_recovery_code_model::{
-    ActiveModel as RecoveryActive, Column as RecoveryColumn, Entity as RecoveryCode,
-};
+#[cfg(feature = "mfa")]
+use crate::db::user_recovery_code_model::ActiveModel as RecoveryActive;
+use crate::db::user_recovery_code_model::{Column as RecoveryColumn, Entity as RecoveryCode};
 use crate::exceptions::{AppError, UnauthorizedException, ValidationException};
 use crate::python::strip;
 use crate::throttle::{AttemptThrottle, ThrottleStatus};
