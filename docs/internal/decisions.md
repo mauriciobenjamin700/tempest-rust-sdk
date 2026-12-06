@@ -1058,3 +1058,64 @@ Python. `tags`/`docs_locale` do router esperam o OpenAPI das rotas. O
 contrato (`tests/sessions_contract.rs`) roda 50 passos (46 requisições e 4
 chamadas de serviço) por cenário (Redis com e sem `SESSION_SLIDING`, memória) e compara
 status, `Set-Cookie`, cabeçalhos, corpo e o dump do Redis (bancos 9 e 10).
+
+## D35 — Senha e e-mail: módulos próprios, `SecondFactor` como costura do MFA (2026-12-06)
+
+**Decisão:** a redefinição e a troca de senha, a troca, a nova verificação e
+a recuperação de e-mail do `UserAuthService` e do `make_auth_router`
+(Python 0.385.0) saem em módulos próprios, sobre as peças da D31:
+
+- Serviço em `auth/service/password.rs` (`request_password_reset`,
+  `confirm_password_reset`, `change_password`, `verify_current_password`),
+  `auth/service/email_account.rs` (`request_email_change`,
+  `confirm_email_change`, `request_email_verification`,
+  `confirm_email_verification` e os e-mails) e `auth/service/recovery.rs`
+  (`request_email_recovery`, `EmailRecoveryOptions`, `SecondFactor`). Rotas em
+  `auth/router/account.rs`; schemas em `auth/account_schemas.rs`,
+  reexportados por `auth::schemas`.
+- Os `_maybe_send_*_email` viram um corpo só, `send_link_email` (locale do
+  usuário, link carimbado, `<kind>_subject`/`<kind>_body`); o
+  `send_activation_email` passou a usá-lo. O hash + `UPDATE` da senha é
+  `set_password`, também usado pelo `admin_set_password`.
+- **`SecondFactor<M>`** (trait de objeto: `is_enrolled` e `verify`) é o que
+  estas rotas pedem do MFA, em `AuthRouterOptions::second_factor` e em
+  `EmailRecoveryOptions::second_factor`. Faz o papel de `is_mfa_enrolled`,
+  de `_verify_mfa_code` com `recovery_code_model` e do `mfa_throttle`:
+  `verify` gasta o código sob o limite por conta e responde
+  `429 MFA_THROTTLED` quando ele acabou. Sem ele, nenhuma conta tem MFA,
+  como sem o `mfa_challenge`.
+- `POST /password-change` com conta inscrita: sem `code`, troca a senha e
+  devolve o desafio do `mfa_challenge` com `["pwd"]` (o
+  `issue_mfa_token(user)` do Python); com `code`,
+  `verify_current_password`, `SecondFactor::verify` (`401`
+  `"invalid MFA code"`) e o par com `MFA_AMR` (o `reauthenticate` do Python).
+  Inscrito sem `mfa_challenge` configurado cai no par com o `amr` do token,
+  sem desafio: é configuração incompleta, não caso do Python.
+- `revoke_sessions` / `revoke_passkeys` ficam posicionais (`bool`), como no
+  `admin_set_password` da D31, e não `Options`.
+
+**Por quê:** o agente do MFA porta o `TotpHelper`, o `reauthenticate` e o
+`change_password_with_mfa` em paralelo; um trait de duas funções é o ponto
+mínimo que ele implementa sem tocar nestas rotas, e que um teste daqui
+simula. O `ValidationException` "recovery_code_model is required" do Python
+não existe: quem implementa `SecondFactor` traz a verificação junto.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_account_fixtures.py` grava 7 cenários (106
+  requisições, 22 e-mails, 16 revogações, 48 linhas) em
+  `tests/fixtures/auth_account.json`; `tests/auth_account_contract.rs` compara
+  status, `Set-Cookie`, corpo, e-mails (HTML byte a byte), as chamadas de
+  `add_session_revoker` / `add_passkey_revoker` (no Python, o revoker e o
+  `revoke_user_passkeys` embrulhado) e as linhas. Os tokens são
+  `account-token-<nnnn>` (os schemas de confirmação pedem 16 caracteres) e um
+  passo pode adiantar o relógio (`advance`).
+- O MFA destas rotas é provado só no Rust, com um `SecondFactor` falso
+  (`password_change_asks_an_enrolled_account_for_the_second_factor`,
+  `email_recovery_asks_an_enrolled_account_for_the_second_factor`): o
+  contrato com o Python entra com o MFA.
+- Os bancos Redis 11 e 12 ficaram reservados e sem uso: a revogação é
+  provada pelo revoker registrado; o `revoke_all` do `RedisSessionStore` já
+  tem contrato (D33).
+- Fora: as páginas HTML (`/password-reset/{token}`, `/email-change/{token}`,
+  `/email-verify/{token}`), o `change_password_with_mfa` e as rotas `/mfa/*`.

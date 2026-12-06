@@ -422,9 +422,33 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
   `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
   fixados. Página nova "Sessões no servidor".
+- `auth::service` e `auth::router`, senha e e-mail (D35):
+  `request_password_reset`, `confirm_password_reset`, `change_password`,
+  `request_email_change`, `confirm_email_change`, `request_email_verification`,
+  `confirm_email_verification`, `request_email_recovery`
+  (`EmailRecoveryOptions`), `verify_current_password` e os e-mails
+  `send_password_reset_email`, `send_email_change_email`,
+  `send_email_verification_email`, `send_email_changed_notice`; as rotas
+  `password-reset/request|confirm`, `password-change`,
+  `email-change/request|confirm`, `email-verify/request|confirm` e
+  `email-recovery/request` (com `AUTH_EMAIL_RECOVERY_ENABLED`), com as
+  constantes de mensagem; a revogação de sessões e passkeys que esses fluxos
+  disparam; o trait `SecondFactor` e `AuthRouterOptions::second_factor`, por
+  onde o MFA entra; os schemas `PasswordResetRequestSchema`,
+  `PasswordResetResponseSchema`, `PasswordResetConfirmSchema`,
+  `PasswordChangeSchema`, `EmailChangeRequestSchema`,
+  `EmailChangeConfirmSchema`, `EmailRecoveryRequestSchema`,
+  `EmailChangeResponseSchema`, `PasswordResetToken`, `EmailChangeToken` e
+  `EmailVerificationToken`. Contrato com 7 cenários, 106 requisições, 22
+  e-mails, 16 revogações e 48 linhas contra um app FastAPI real. Página nova
+  "Senha e e-mail".
 
 ### Diferente do Python
 
+- Senha e e-mail: o MFA de `/password-change` e `/email-recovery/request`
+  entra pelo trait `SecondFactor` (no Python, `is_mfa_enrolled`,
+  `recovery_code_model` e `mfa_throttle`); sem ele, nenhuma conta tem MFA, e
+  o `ValidationException` "recovery_code_model is required" não existe.
 - `@cached` vira `cached(...)` + `Cached::call(nome, &args, || futuro)`; os
   argumentos da chave são JSON. Tipo rico (UUID, data, `Decimal`) entra como
   texto: a chave é a da chamada Python com `str(valor)`.

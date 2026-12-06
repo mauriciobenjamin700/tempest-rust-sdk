@@ -243,8 +243,8 @@ desliga o de e-mail, como `login_throttle=False`.
   sessão ou uma passkey vivem, para `revoke_user_sessions` e
   `admin_set_password` encerrarem tudo.
 - `issue_token`, `consume_token`, `peek_token`, `send_email` e
-  `render_email` são públicos: redefinição de senha e troca de e-mail usam
-  as mesmas peças.
+  `render_email` são públicos: redefinição de senha e troca de e-mail
+  ([Senha e e-mail](auth-account.md)) usam as mesmas peças.
 
 ## Diferenças do Python
 

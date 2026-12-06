@@ -1,6 +1,7 @@
 //! Request bodies, responses and service results of the account flow: the
 //! port of the signup, activation, login, refresh and logout schemas of
-//! `tempest_fastapi_sdk.auth.schemas`.
+//! `tempest_fastapi_sdk.auth.schemas`, plus the password and e-mail ones
+//! re-exported from their own module.
 //!
 //! Requests derive [`Schema`](macro@crate::Schema), so a bad body answers
 //! the Pydantic `422`; responses serialize in the Python field order, with
@@ -15,6 +16,13 @@ use uuid::Uuid;
 
 use crate::schemas::input::EmailStr;
 use crate::schemas::utc_datetime;
+
+pub use super::account_schemas::{
+    EmailChangeConfirmSchema, EmailChangeRequestSchema, EmailChangeResponseSchema,
+    EmailChangeToken, EmailRecoveryRequestSchema, EmailVerificationToken, PasswordChangeSchema,
+    PasswordResetConfirmSchema, PasswordResetRequestSchema, PasswordResetResponseSchema,
+    PasswordResetToken,
+};
 
 /// What `POST /auth/signup` reads off any signup body.
 ///

@@ -9,15 +9,19 @@
 //!
 //! Every flow method takes an [`AuthSession`], the request's unit of work:
 //! the caller commits, as Python's `AsyncSession`. Methods are grouped by
-//! theme in the submodules; a later flow (password reset, e-mail change,
-//! MFA) adds an `impl` block in a module of its own, over the same
+//! theme in the submodules (password reset and change, e-mail change,
+//! verification and recovery live in their own); a later flow (MFA) adds
+//! an `impl` block in a module of its own, over the same
 //! primitives ([`UserAuthService::issue_token`],
 //! [`UserAuthService::consume_token`], [`UserAuthService::send_email`],
 //! [`UserAuthService::revoke_user_sessions`]).
 
+mod email_account;
 mod integrity;
 mod mail;
+mod password;
 mod record;
+mod recovery;
 mod session;
 mod signup;
 mod single_use;
@@ -51,6 +55,7 @@ use crate::settings::{AuthSettings, JwtSettings};
 
 pub use mail::{BackgroundEmails, email_domain};
 pub use record::{user_email, user_id, user_is_active, user_is_admin, user_text_column};
+pub use recovery::{EmailRecoveryOptions, SecondFactor};
 pub use session::AuthSession;
 pub use signup::SIGNUP_PROTECTED_FIELDS;
 pub use single_use::{IssuedToken, OPAQUE_TOKEN_BYTES};
