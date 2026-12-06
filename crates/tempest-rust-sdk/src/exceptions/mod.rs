@@ -39,6 +39,7 @@
 //! ```
 
 mod base;
+mod eventsourcing;
 mod http;
 mod i18n;
 mod integration;
@@ -53,6 +54,7 @@ mod validation;
 #[cfg(feature = "api")]
 pub(crate) use base::missing_extension;
 pub use base::{AppError, AppException, Details, MessageParams};
+pub use eventsourcing::{ExpectedVersionLabel, WrongExpectedVersionException};
 pub use http::{
     ConflictException, ForbiddenException, MISSING_TOKEN_MESSAGE, MfaRequiredException,
     NotFoundException, UnauthorizedException, ValidationException,

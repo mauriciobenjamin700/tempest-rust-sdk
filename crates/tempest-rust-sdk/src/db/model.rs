@@ -26,6 +26,9 @@ pub trait TempestModel: EntityTrait {
     /// Columns a text search may never name, on top of
     /// `hashed_password`: the port of `__secret_columns__`.
     const SECRET_COLUMNS: &'static [&'static str] = &[];
+    /// Columns an audit entry records as changed but never by value: the
+    /// port of `__audit_redact__`, set by `#[model(audit_redact = [...])]`.
+    const AUDIT_REDACT: &'static [&'static str] = &[];
 
     /// The `id` column.
     fn id_column() -> Self::Column;
@@ -79,4 +82,29 @@ where
         active.set(E::updated_at_column(), now.into());
     }
     active
+}
+
+/// The value of the column of `E` named `name`, or `None` when `E` has no
+/// such column, the value is `NULL` or it is of another type.
+pub(crate) fn read_column<E: EntityTrait, T: sea_orm::sea_query::ValueType>(
+    model: &E::Model,
+    name: &str,
+) -> Option<T> {
+    use sea_orm::ModelTrait;
+
+    let column: E::Column = crate::db::repository::column_named::<E>(name)?;
+    T::try_from(model.get(column)).ok()
+}
+
+/// Set the column of `E` named `name`. A name `E` does not have is left
+/// alone: the SDK tables are declared by `#[model]`, which adds every
+/// column these helpers name.
+pub(crate) fn set_column<E: EntityTrait, A: ActiveModelTrait<Entity = E>>(
+    active: &mut A,
+    name: &str,
+    value: impl Into<Value>,
+) {
+    if let Some(column) = crate::db::repository::column_named::<E>(name) {
+        active.set(column, value.into());
+    }
 }

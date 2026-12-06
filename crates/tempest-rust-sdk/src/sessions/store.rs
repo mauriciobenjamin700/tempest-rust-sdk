@@ -5,7 +5,7 @@
 //! store yields no usable session.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
 use chrono::{DateTime, Utc};
 use serde_json::Value;
@@ -14,19 +14,8 @@ use uuid::Uuid;
 use super::schemas::Session;
 use crate::cache::{CacheError, RedisClient};
 use crate::core::{BoxError, BoxFuture};
+pub use crate::core::{UtcClock, utc_clock};
 use crate::python::dumps_ascii;
-
-/// A clock returning the current UTC instant: Python's `utcnow`.
-///
-/// Inject one into the stores and [`SessionAuth`](super::SessionAuth) to
-/// make expiry deterministic in tests.
-pub type UtcClock = Arc<dyn Fn() -> DateTime<Utc> + Send + Sync>;
-
-/// The default [`UtcClock`]: the system clock.
-#[must_use]
-pub fn utc_clock() -> UtcClock {
-    Arc::new(Utc::now)
-}
 
 /// Persistence of sessions: Python's `SessionStore` protocol.
 ///

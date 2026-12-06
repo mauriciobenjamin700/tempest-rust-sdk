@@ -13,6 +13,8 @@ lint:
 
 features:
 	cargo check -p tempest-rust-sdk --no-default-features
+	cargo check -p tempest-rust-sdk --features db
+	cargo check -p tempest-rust-sdk --features api,db
 	cargo check -p tempest-rust-sdk --features sqlite
 	cargo check -p tempest-rust-sdk --features postgres
 	cargo check -p tempest-rust-sdk --features api

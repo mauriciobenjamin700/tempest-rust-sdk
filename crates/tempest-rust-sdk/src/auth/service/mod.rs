@@ -74,8 +74,7 @@ pub use users::CurrentUserOptions;
 /// The service clock: Python's `utcnow`, injectable so a test pins time.
 pub type AuthClock = Arc<dyn Fn() -> DateTime<Utc> + Send + Sync>;
 
-/// Draws the id of each new row and refresh family: Python's `uuid4`.
-pub type UuidFactory = Arc<dyn Fn() -> Uuid + Send + Sync>;
+pub use crate::core::UuidFactory;
 
 /// Mints `(plaintext, digest)` of `nbytes` random bytes: Python's
 /// `generate_opaque_token`.

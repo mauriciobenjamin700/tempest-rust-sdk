@@ -18,7 +18,7 @@ use crate::db::handle::ConnectionHandle;
 use crate::db::model::TempestModel;
 use crate::db::q::Where;
 use crate::db::search::{TokenMatchEnum, like_search_condition};
-use crate::db::values::{bind_cursor, cursor_json};
+use crate::db::values::{DatetimeText, bind_cursor, python_json};
 use crate::exceptions::{
     AppError, ConflictException, NotFoundException, OrderByNotAllowedException,
     PageSizeTooLargeException, ValidationException,
@@ -279,7 +279,7 @@ impl<E: TempestModel, C> fmt::Debug for BaseRepository<'_, E, C> {
 }
 
 /// Whether `name` is a column of `E`, under its `snake_case` field name.
-fn column_named<E: EntityTrait>(name: &str) -> Option<E::Column> {
+pub(crate) fn column_named<E: EntityTrait>(name: &str) -> Option<E::Column> {
     if name.chars().any(char::is_uppercase) {
         return None;
     }
@@ -437,7 +437,7 @@ where
     }
 
     /// The not-found error with the configured message.
-    fn not_found(&self) -> AppError {
+    pub(crate) fn not_found(&self) -> AppError {
         (self.options.not_found_exception)(
             self.options
                 .not_found_message
@@ -448,7 +448,7 @@ where
 
     /// The conflict error of an operation: its own factory or the
     /// shared one, with its own message or `default_message`.
-    fn conflict(
+    pub(crate) fn conflict(
         &self,
         factory: Option<ExceptionFactory>,
         message: Option<&String>,
@@ -459,9 +459,27 @@ where
         )
     }
 
+    /// The conflict error of an insert.
+    pub(crate) fn create_conflict(&self) -> AppError {
+        self.conflict(
+            self.options.create_conflict_exception,
+            self.options.create_conflict_message.as_ref(),
+            format!("Conflict creating {}", E::MODEL_NAME),
+        )
+    }
+
+    /// The conflict error of an update.
+    pub(crate) fn update_conflict(&self) -> AppError {
+        self.conflict(
+            self.options.update_conflict_exception,
+            self.options.update_conflict_message.as_ref(),
+            format!("Conflict updating {}", E::MODEL_NAME),
+        )
+    }
+
     /// Translate a write failure: a constraint violation is `conflict`,
     /// anything else a `500`.
-    fn write_error(error: DbErr, operation: &str, conflict: AppError) -> AppError {
+    pub(crate) fn write_error(error: DbErr, operation: &str, conflict: AppError) -> AppError {
         if is_integrity_error(&error) {
             tracing::warn!(model = E::MODEL_NAME, operation, "integrity error");
             conflict
@@ -777,8 +795,14 @@ where
         let next_cursor: Option<String> = match rows.last() {
             Some(last) if has_more => {
                 let mut payload: Map<String, Value> = Map::new();
-                payload.insert("value".to_owned(), cursor_json(&last.get(column)));
-                payload.insert("id".to_owned(), cursor_json(&last.get(id_column)));
+                payload.insert(
+                    "value".to_owned(),
+                    python_json(&last.get(column), DatetimeText::Str),
+                );
+                payload.insert(
+                    "id".to_owned(),
+                    python_json(&last.get(id_column), DatetimeText::Str),
+                );
                 Some(encode_cursor(&payload))
             }
             _ => None,
@@ -797,17 +821,10 @@ where
     ///
     /// The create conflict error when a constraint is broken.
     pub async fn add(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
-        model.insert(self.connection.get()).await.map_err(|error| {
-            Self::write_error(
-                error,
-                "add",
-                self.conflict(
-                    self.options.create_conflict_exception,
-                    self.options.create_conflict_message.as_ref(),
-                    format!("Conflict creating {}", E::MODEL_NAME),
-                ),
-            )
-        })
+        model
+            .insert(self.connection.get())
+            .await
+            .map_err(|error| Self::write_error(error, "add", self.create_conflict()))
     }
 
     /// Insert every record in one transaction: all or none.
@@ -847,15 +864,7 @@ where
         match model.update(self.connection.get()).await {
             Ok(row) => Ok(row),
             Err(DbErr::RecordNotUpdated) => Err(self.not_found()),
-            Err(error) => Err(Self::write_error(
-                error,
-                "update",
-                self.conflict(
-                    self.options.update_conflict_exception,
-                    self.options.update_conflict_message.as_ref(),
-                    format!("Conflict updating {}", E::MODEL_NAME),
-                ),
-            )),
+            Err(error) => Err(Self::write_error(error, "update", self.update_conflict())),
         }
     }
 

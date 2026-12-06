@@ -45,6 +45,8 @@ pub mod db;
 #[cfg(feature = "email")]
 pub mod email;
 mod encoding;
+#[cfg(feature = "db")]
+pub mod eventsourcing;
 pub mod exceptions;
 pub mod flags;
 #[cfg(feature = "http")]
@@ -109,6 +111,14 @@ mod docs_examples {
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/db.en.md")]
     struct DbEnUs;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/events.md")]
+    struct EventsPtBr;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/events.en.md")]
+    struct EventsEnUs;
 
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/services.md")]

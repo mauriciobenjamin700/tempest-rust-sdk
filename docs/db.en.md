@@ -341,8 +341,9 @@ own transaction: all or nothing.
     `commit`, `flush`, `rollback` and `autocommit`: in SeaORM each write on
     the pool is already committed, and a transaction commits or rolls back
     through its own object. `with_` (loading relationships) comes with
-    relations. Bulk writes (`bulk_update`, `bulk_upsert`), audit and outbox
-    are on the roadmap of later versions.
+    relations. Bulk writes (`bulk_update`, `bulk_upsert`) are on the
+    roadmap of later versions. Audit and outbox have their own page:
+    [Audit, outbox and event sourcing](events.md).
 
 ## Different from Python
 

@@ -89,11 +89,28 @@ pub(crate) fn bind(
     bound.ok_or_else(refuse)
 }
 
-/// Python's `str()` of a timestamp: a space between date and time, six
-/// fraction digits only when there is a fraction, and the offset when
-/// the value carries one.
-fn python_datetime(naive: chrono::NaiveDateTime, offset: Option<&str>) -> String {
-    let base: String = naive.format("%Y-%m-%d %H:%M:%S").to_string();
+/// How [`python_json`] writes a timestamp.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DatetimeText {
+    /// Python's `str()`: a space between date and time (`encode_cursor`).
+    Str,
+    /// Python's `isoformat()`: a `T` between date and time (the audit
+    /// snapshot).
+    IsoFormat,
+}
+
+/// A timestamp as Python writes it: six fraction digits only when there
+/// is a fraction, and the offset when the value carries one.
+fn python_datetime(
+    naive: chrono::NaiveDateTime,
+    offset: Option<&str>,
+    style: DatetimeText,
+) -> String {
+    let pattern: &str = match style {
+        DatetimeText::Str => "%Y-%m-%d %H:%M:%S",
+        DatetimeText::IsoFormat => "%Y-%m-%dT%H:%M:%S",
+    };
+    let base: String = naive.format(pattern).to_string();
     let micros: u32 = naive.and_utc().timestamp_subsec_micros();
     let fraction: String = if micros == 0 {
         String::new()
@@ -103,12 +120,13 @@ fn python_datetime(naive: chrono::NaiveDateTime, offset: Option<&str>) -> String
     format!("{base}{fraction}{}", offset.unwrap_or(""))
 }
 
-/// The JSON the Python cursor holds for a column value.
+/// The JSON Python writes for a column value.
 ///
-/// `encode_cursor` dumps with `default=str`, so a UUID, a date and a
-/// timestamp are their Python `str()`; numbers, text and booleans stay
-/// JSON. A cursor written by either SDK reads on the other.
-pub(crate) fn cursor_json(value: &sea_orm::Value) -> Json {
+/// A UUID, a date and a timestamp are text (`str()` for the cursor's
+/// `default=str`, `isoformat()` for the audit snapshot); numbers, text,
+/// booleans and JSON stay JSON. A cursor written by either SDK reads on
+/// the other.
+pub(crate) fn python_json(value: &sea_orm::Value, style: DatetimeText) -> Json {
     use sea_orm::Value as V;
     match value {
         V::Bool(Some(flag)) => Json::from(*flag),
@@ -127,9 +145,9 @@ pub(crate) fn cursor_json(value: &sea_orm::Value) -> Json {
         V::Uuid(Some(id)) => Json::from(id.hyphenated().to_string()),
         V::ChronoDate(Some(day)) => Json::from(day.format("%Y-%m-%d").to_string()),
         V::ChronoTime(Some(time)) => Json::from(time.to_string()),
-        V::ChronoDateTime(Some(naive)) => Json::from(python_datetime(*naive, None)),
+        V::ChronoDateTime(Some(naive)) => Json::from(python_datetime(*naive, None, style)),
         V::ChronoDateTimeUtc(Some(utc)) => {
-            Json::from(python_datetime(utc.naive_utc(), Some("+00:00")))
+            Json::from(python_datetime(utc.naive_utc(), Some("+00:00"), style))
         }
         V::Json(Some(json)) => json.as_ref().clone(),
         _ => Json::Null,
