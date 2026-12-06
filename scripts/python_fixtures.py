@@ -90,6 +90,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/flags.json``: ``coerce_flag``,
   the flag backends and ``FeatureFlags`` (Redis included) and the
   ``make_flag_dependency`` route guard (``scripts/python_flags_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/sessions.json``: the session
+  router, middleware and dependencies driven step by step on a scripted
+  clock, with the Redis dump after every step
+  (``scripts/python_sessions_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``.
 """
 
 import json
@@ -155,6 +159,7 @@ from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
 from python_settings_infra_fixtures import record_settings_infra
+from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
@@ -447,6 +452,7 @@ def main() -> None:
     recorders: list[tuple[str, Callable[[], Any]]] = [
         ("cache.json", record_cache),
         ("flags.json", record_flags),
+        ("sessions.json", record_sessions),
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),

@@ -12,7 +12,7 @@ use std::sync::Arc;
 use hmac::{KeyInit, Mac};
 
 use crate::auth::opaque_token::constant_time_eq;
-use crate::python::strip;
+use crate::python::{quote, strip};
 
 /// Seconds per TOTP step: `pyotp.TOTP`'s default `interval`.
 pub const TOTP_INTERVAL: i64 = 30;
@@ -290,19 +290,4 @@ fn byte_secret(secret: &str) -> Result<Vec<u8>, TotpError> {
         decoded.extend_from_slice(&last[3..3 + leftover]);
     }
     Ok(decoded)
-}
-
-/// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
-/// byte outside letters, digits, `_.-~` and `safe`.
-fn quote(value: &str, safe: &[u8]) -> String {
-    use std::fmt::Write;
-    let mut quoted: String = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"_.-~".contains(&byte) || safe.contains(&byte) {
-            quoted.push(char::from(byte));
-        } else {
-            let _ = write!(quoted, "%{byte:02X}");
-        }
-    }
-    quoted
 }

@@ -409,6 +409,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `minijinja` (D31). Contrato com 7 cenários, 76 requisições, 6 e-mails e 28
   linhas contra um app FastAPI real (status, `Set-Cookie`, `Retry-After`,
   corpo, e-mail com o HTML, linhas das três tabelas).
+- `sessions` (feature `sessions`, D33): `MemorySessionStore` e
+  `RedisSessionStore` (chave `tempest:sess:<hash>`, JSON e TTL iguais aos do
+  Python: um Redis serve as duas linguagens), `SessionAuth` (login, `resolve`
+  com renovação deslizante e `touch` atômico, rotação do id no login,
+  `revoke`, `revoke_all`, `list_sessions`, `revoke_by_public_id`),
+  `StaticCredentialAuthenticator` e `STATIC_CREDENTIAL_NAMESPACE`,
+  `SessionMiddleware`, os extractors `CurrentSession` e `SessionUser<U>`,
+  `redirect_to` / `redirect_to_login` e `make_session_router` (login,
+  logout, `me`, lista, revogação). O usuário entra pelo trait
+  `SessionUserLoader`. Teste de contrato contra um app FastAPI real: 50
+  passos por cenário (Redis com e sem `SESSION_SLIDING`, memória), com
+  `Set-Cookie`, status, corpo e dump do Redis a cada passo, relógio e ids
+  fixados. Página nova "Sessões no servidor".
 
 ### Diferente do Python
 
@@ -429,6 +442,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   router do Python responde `500` (`UUID(sub)` sem tratamento).
 - `EmailStr` aceita endereço não ASCII como veio, sem NFC nem IDNA; `signup(fields)` com `null` deixa a coluna no default do banco;
   o MFA entra por `mfa_challenge`, não por override de `issue_token_pair`.
+- `RedisSessionStore`: o TTL do índice do usuário só cresce. No Python, sem
+  `SESSION_SLIDING`, renovar uma sessão antiga encolhe o índice para os
+  segundos que ela tem, e o `revoke_all` deixa de ver sessões vivas.
+- `SessionLoginSchema`: das regras do `email-validator`, só as quatro
+  primeiras; o resto passa e o login responde `401`.
+- `SessionAuth` tem construtores separados em vez do "exatamente um de
+  `user_model=` e `authenticator=`"; o usuário vem por `SessionUserLoader`; o
+  store precisa de `touch`; `SessionAuthFactory` não foi portado.
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).
 - `to_dict` não tem `exclude_unset`: campo com default entra. Campo de filtro

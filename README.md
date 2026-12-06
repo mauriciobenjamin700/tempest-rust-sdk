@@ -62,6 +62,9 @@ webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered
 backends, and the `make_flag_dependency` route guard),
+server-side sessions (`SessionAuth`, `SessionMiddleware`, the session
+router, memory and Redis stores whose keys and values a Python service reads)
+behind the `sessions` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

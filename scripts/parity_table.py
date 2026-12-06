@@ -32,7 +32,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "auth": ("0.2", "auth / mfa", "jsonwebtoken, argon2/bcrypt, totp-rs", "JWT, hash, signup/activation/reset, MFA"),
     "authz": ("0.2", "(base)", "—", "autorização por objeto"),
     "cache": ("0.3", "cache", "redis", "—"),
-    "sessions": ("0.3", "cache", "redis", "—"),
+    "sessions": ("0.3", "sessions", "redis", "adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader`"),
     "sse": ("0.3", "(base)", "axum::response::sse", "—"),
     "websockets": ("0.3", "websocket", "axum ws", "—"),
     "flags": ("0.3", "(base) / cache / api", "redis", "adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python"),

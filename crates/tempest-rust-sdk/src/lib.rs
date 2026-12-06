@@ -24,7 +24,8 @@
 //! `tempest_rust_sdk::webhooks`, with the verification extractor behind
 //! `api` and the signed sender behind `http`. Feature flags
 //! (`tempest_rust_sdk::flags`) are always compiled; their Redis backend needs
-//! `cache` and their route guard `api`.
+//! `cache` and their route guard `api`. Server-side sessions live under
+//! `tempest_rust_sdk::sessions`, behind the `sessions` feature.
 
 extern crate self as tempest_rust_sdk;
 
@@ -57,6 +58,8 @@ pub mod retry;
 pub mod schemas;
 #[cfg(feature = "db")]
 pub mod services;
+#[cfg(feature = "sessions")]
+pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
 #[cfg(feature = "testing")]
@@ -273,6 +276,13 @@ mod docs_examples {
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/flags.en.md")]
     struct FlagsEnUs;
+    #[cfg(feature = "sessions")]
+    #[doc = include_str!("../../../docs/sessions.md")]
+    struct SessionsPtBr;
+
+    #[cfg(feature = "sessions")]
+    #[doc = include_str!("../../../docs/sessions.en.md")]
+    struct SessionsEnUs;
 }
 
 #[cfg(test)]

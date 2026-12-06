@@ -325,6 +325,21 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     std::hint::black_box(difference) == 0
 }
 
+#[cfg(any(feature = "mfa", feature = "sessions"))]
+/// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
+/// byte outside letters, digits, `_.-~` and `safe`.
+pub(crate) fn quote(value: &str, safe: &[u8]) -> String {
+    let mut quoted: String = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || b"_.-~".contains(&byte) || safe.contains(&byte) {
+            quoted.push(char::from(byte));
+        } else {
+            let _ = write!(quoted, "%{byte:02X}");
+        }
+    }
+    quoted
+}
+
 /// Header bytes decoded as Latin-1, as the ASGI server hands them over.
 #[cfg(feature = "api")]
 pub(crate) fn latin1(bytes: &[u8]) -> String {

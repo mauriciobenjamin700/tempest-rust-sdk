@@ -57,6 +57,7 @@ email = ["dep:lettre", "dep:minijinja", "tokio/time", "tokio/sync"]
 otel = ["api", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp"]
 cache = ["dep:redis"]
 http = ["dep:reqwest", "dep:hmac", "dep:sha1", "tokio/net", "tokio/sync"]
+sessions = ["api", "auth", "cache", "settings", "dep:sha1", "tokio/rt"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
