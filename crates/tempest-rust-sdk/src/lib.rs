@@ -49,7 +49,7 @@ pub mod exceptions;
 pub mod flags;
 #[cfg(feature = "http")]
 pub mod http_client;
-#[cfg(any(feature = "email", feature = "http"))]
+#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
@@ -62,6 +62,8 @@ pub mod services;
 pub mod sessions;
 #[cfg(feature = "settings")]
 pub mod settings;
+#[cfg(feature = "storage")]
+pub mod storage;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod throttle;
@@ -303,6 +305,13 @@ mod docs_examples {
     #[cfg(feature = "sessions")]
     #[doc = include_str!("../../../docs/sessions.en.md")]
     struct SessionsEnUs;
+    #[cfg(feature = "storage")]
+    #[doc = include_str!("../../../docs/storage.md")]
+    struct StoragePtBr;
+
+    #[cfg(feature = "storage")]
+    #[doc = include_str!("../../../docs/storage.en.md")]
+    struct StorageEnUs;
 }
 
 #[cfg(test)]

@@ -95,6 +95,8 @@ macro_rules! generic_exception {
     };
 }
 
+pub(crate) use generic_exception;
+
 /// Default `detail` of the `401` the bearer-token extractors answer.
 ///
 /// `auth::BearerTokenOptions::error_message` and
