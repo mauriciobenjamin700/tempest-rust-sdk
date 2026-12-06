@@ -37,12 +37,14 @@ features:
 	cargo check -p tempest-rust-sdk --features sessions
 	cargo check -p tempest-rust-sdk --features storage
 	cargo check -p tempest-rust-sdk --features storage,settings
+	cargo check -p tempest-rust-sdk --features minio
+	cargo check -p tempest-rust-sdk --features minio,settings
 
 test:
-	scripts/with_redis.sh cargo test --workspace --all-features
+	scripts/with_redis.sh scripts/with_minio.sh cargo test --workspace --all-features
 
 fixtures:
-	scripts/with_redis.sh uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
+	scripts/with_redis.sh scripts/with_minio.sh uv run --project ../tempest-fastapi-sdk python scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps

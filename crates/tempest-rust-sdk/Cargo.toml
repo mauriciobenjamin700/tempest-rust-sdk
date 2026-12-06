@@ -42,6 +42,7 @@ opentelemetry_sdk = { version = "0.33.1", default-features = false, features = [
 opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["trace", "grpc-tonic", "tls-ring", "tls-roots"], optional = true }
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"], optional = true }
 md-5 = { version = "0.11.0", default-features = false, optional = true }
+quick-xml = { version = "0.42.0", default-features = false, optional = true }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 
 [features]
@@ -62,6 +63,7 @@ http = ["dep:reqwest", "dep:hmac", "dep:sha1", "tokio/net", "tokio/sync"]
 sessions = ["api", "auth", "cache", "settings", "dep:sha1", "tokio/rt"]
 storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "tokio/fs", "tokio/sync", "axum/multipart"]
 storage-encryption = ["storage"]
+minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

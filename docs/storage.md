@@ -390,7 +390,8 @@ está no estado certo é pulado.
 | `304`, `204`, `416` | Sem `Content-Length`. | `content-length: 0` (o axum põe). |
 | Arquivo do `POST` | *Spool* em disco acima de 1 MiB. | Em memória, até `max_bytes + 1`. |
 | Relógio dos links | `mock.patch` de `utcnow` nos testes. | `with_clock(WallClock)`. |
-| S3/MinIO, `presign`, `bucket_router`, tus | Disponíveis. | Ainda não: próxima fatia. |
+| S3/MinIO, `presign`, `bucket_router` | Disponíveis. | Na feature `minio`: [Armazenamento S3 e MinIO](storage-s3.md). |
+| tus (upload resumível) | Disponível. | Ainda não. |
 
 ## Recapitulando
 

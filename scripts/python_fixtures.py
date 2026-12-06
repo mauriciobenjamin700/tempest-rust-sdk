@@ -100,6 +100,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/storage.json``: the encrypted file
   format, ``LocalObjectStorageClient`` calls and every request to
   ``make_local_storage_router`` (``scripts/python_storage_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/storage_s3.json``: presigned
+  links at a frozen instant, the calls of ``AsyncMinIOClient`` and
+  ``BucketRoutedMinIOClient`` against the disposable MinIO and its
+  downloads (``scripts/python_storage_s3_fixtures.py``).
 """
 
 import json
@@ -170,6 +174,7 @@ from python_settings_infra_fixtures import record_settings_infra
 from python_sessions_fixtures import record_sessions
 from python_settings_integ_fixtures import record_settings_integ
 from python_storage_fixtures import record_storage
+from python_storage_s3_fixtures import record_storage_s3
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -493,6 +498,7 @@ def main() -> None:
         ("otel.json", record_otel),
         ("db.json", record_db),
         ("storage.json", record_storage),
+        ("storage_s3.json", record_storage_s3),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

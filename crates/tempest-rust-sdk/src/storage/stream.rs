@@ -44,6 +44,14 @@ impl ObjectStream {
         Self { receiver }
     }
 
+    /// A stream fed by an async producer through the returned sender; the
+    /// stream ends when the sender is dropped.
+    #[cfg(feature = "minio")]
+    pub(crate) fn channel() -> (mpsc::Sender<Result<Bytes, StorageError>>, Self) {
+        let (sender, receiver) = mpsc::channel(READ_AHEAD);
+        (sender, Self { receiver })
+    }
+
     /// The next chunk, `None` at the end.
     pub async fn next_chunk(&mut self) -> Option<Result<Bytes, StorageError>> {
         self.receiver.recv().await

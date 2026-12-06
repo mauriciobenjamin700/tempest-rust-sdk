@@ -1,5 +1,6 @@
 //! Object storage on the local disk, with encryption at rest and signed
-//! links to the app's own routes: Python's `tempest_fastapi_sdk.storage`.
+//! links to the app's own routes, and (feature `minio`) on an
+//! S3-compatible store: Python's `tempest_fastapi_sdk.storage`.
 
 mod crypto;
 mod download;
@@ -7,6 +8,8 @@ mod error;
 mod http_cache;
 mod local;
 mod router;
+#[cfg(feature = "minio")]
+mod s3;
 mod stream;
 
 pub use crypto::{
@@ -21,7 +24,7 @@ pub use download::{
     ObjectStat, StreamOptions, build_content_disposition, guess_media_type,
     object_download_response,
 };
-pub use error::{LocalObjectNotFoundError, StorageError};
+pub use error::{LocalObjectNotFoundError, S3Error, StorageError};
 pub use http_cache::{
     ByteRange, RangeNotSatisfiableError, etag_matches, format_http_date, if_range_allows,
     is_not_modified, parse_http_date, resolve_byte_range, to_http_datetime,
@@ -37,5 +40,11 @@ pub use local::{
 pub use router::{
     LocalStorageRouterOptions, POST_FORM_MAX_FIELDS, POST_FORM_OVERHEAD_BYTES,
     make_local_storage_router,
+};
+#[cfg(feature = "minio")]
+pub use s3::{
+    AccelRedirectOptions, AsyncMinioClient, BatchOptions, BucketRoutedMinioClient,
+    CopyObjectOptions, MinioOptions, PresignedGetUrlsOptions, PutObjectItem, S3Credential,
+    download_overrides,
 };
 pub use stream::ObjectStream;

@@ -54,6 +54,7 @@ def main() -> int:
     recorded: subprocess.CompletedProcess[bytes] = subprocess.run(
         [
             "scripts/with_redis.sh",
+            "scripts/with_minio.sh",
             "uv",
             "run",
             "-q",

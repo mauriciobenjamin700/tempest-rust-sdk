@@ -23,6 +23,8 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use indexmap::IndexMap;
 
+#[cfg(feature = "minio")]
+pub(crate) use links::is_bare_media_type;
 pub use links::{
     LOCAL_GET_LINK_PARAMS, LOCAL_POST_LINK_PARAMS, POST_FILE_FIELD, PresignedGetOptions,
     PresignedPost, PresignedPostOptions, PresignedPutOptions, bound_purpose, check_post_limits,
