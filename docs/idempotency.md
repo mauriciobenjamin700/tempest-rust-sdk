@@ -100,26 +100,10 @@ let options: IdempotencyOptions = IdempotencyOptions {
 ### Store
 
 `MemoryIdempotencyStore` serve para uma réplica. Com mais de uma, as
-réplicas precisam ver as entradas umas das outras: implemente o trait
-`IdempotencyStore` (`get` e `set`) sobre o seu Redis. Um `Err` do store vira
-a resposta de erro dele.
-
-```rust
-use tempest_rust_sdk::AppError;
-use tempest_rust_sdk::api::{CachedResponse, IdempotencyStore, StoreFuture};
-
-struct NoStore;
-
-impl IdempotencyStore for NoStore {
-    fn get<'a>(&'a self, _key: &'a str) -> StoreFuture<'a, Option<CachedResponse>> {
-        Box::pin(async { Ok(None) })
-    }
-
-    fn set<'a>(&'a self, _key: &'a str, _response: CachedResponse, _ttl_seconds: u64) -> StoreFuture<'a, ()> {
-        Box::pin(async { Err(AppError::default()) })
-    }
-}
-```
+réplicas precisam ver as entradas umas das outras: use o
+`RedisIdempotencyStore` da feature `cache`, que grava a entrada no mesmo JSON
+do Python (veja [Cache e stores Redis](cache.md#os-stores-redis)). Um `Err`
+do store vira a resposta de erro dele.
 
 ## URL assinada
 
@@ -218,7 +202,7 @@ clear_cookie(&mut logout, "refresh_token", &ClearCookieOptions {
 | --- | --- | --- |
 | `IdempotencyMiddleware`: header repetido | A resposta é remontada a partir de um `dict` dos headers: só o último valor de cada nome fica, **também na primeira resposta**. Login que põe dois `Set-Cookie` entrega um. | Os headers repetidos ficam, em ordem, na resposta e na repetição (`Set-Cookie` segue fora da repetição). |
 | `IdempotencyMiddleware`: corpo sem fim | `Content-Length` ausente ou mídia de stream. | O mesmo, com "tamanho conhecido" = `Content-Length` ou `size_hint` exato do body (o axum não põe `Content-Length` na resposta). |
-| `RedisIdempotencyStore` | Embutido. | Ainda não: implemente `IdempotencyStore` (vem com a feature `cache`, 0.3). |
+| `RedisIdempotencyStore` | Embutido. | Feature `cache` (+ `api`); grava `media_type` `null` e o ignora na leitura. |
 | `CachedResponse.media_type` | Campo guardado (sempre `None` no middleware). | Não existe. |
 | `set_cookie`: caractere de controle no `path`/`domain` | Escreve o header, que o servidor recusa depois. | `CookieError::InvalidHeaderValue`, sem escrever nada. |
 | `set_cookie`: alvo | Recebe a `Response`. | Recebe o `HeaderMap` (`response.headers_mut()`). |

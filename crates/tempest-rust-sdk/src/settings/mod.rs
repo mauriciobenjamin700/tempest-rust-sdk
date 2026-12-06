@@ -26,6 +26,7 @@
 
 mod dotenv;
 mod env_aliases;
+mod kwargs;
 mod mixins;
 mod sources;
 mod values;
@@ -40,6 +41,16 @@ use crate::schemas::input::InputErrors;
 
 pub use dotenv::{dotenv_values, parse_dotenv};
 pub use env_aliases::{DeprecatedEnv, DeprecatedEnvConverter, ENV_ALIASES_STRICT_VAR};
+pub use kwargs::{
+    AnthropicKwargs, DeepSeekKwargs, FirebaseKwargs, GeminiKwargs, HostBridgeKwargs,
+    HostedGenAiKwargs, HttpClientKwargs, LocalStorageKwargs, OpenAiKwargs, OpenAiSpeechKwargs,
+    RemoteHostBridgeKwargs, StorageKwargs, WebPushKwargs,
+};
+#[expect(
+    deprecated,
+    reason = "re-exported so the deprecated name keeps resolving"
+)]
+pub use mixins::MinioSettings;
 pub use mixins::{
     AlertKwargs, AlertSettings, AuthLocale, AuthSettings, CookieSameSite, CorsSettings,
     DEFAULT_OAUTH_PREFIX, DatabaseSettings, EmailAlertKwargs, EmailSettings, EnvironmentSettings,
@@ -49,6 +60,19 @@ pub use mixins::{
     ServerSettings, SessionCookieDeleteKwargs, SessionCookieKwargs, SessionCookieSameSite,
     SessionSettings, TaskIqSettings, TokenDelivery, TokenSettings, UploadSettings,
     WebAuthnRequirement, WebSocketSettings, validate_rotate_when,
+};
+pub use mixins::{
+    ApifyHttpKwargs, ApifySettings, DEFAULT_GOOGLE_PLACES_BASE_URL, DEFAULT_LOCAL_MAX_UPLOAD_BYTES,
+    DEFAULT_LOCAL_STORAGE_ROUTE_PREFIX, DEV_LOCAL_STORAGE_SIGNING_SECRET, FirebaseSettings,
+    GOOGLE_EFFORT_VALUES, GenAiSettings, GmapsScraperHttpKwargs, GmapsScraperSettings,
+    GoogleDriveSettings, GoogleDriveStorageKwargs, GooglePlacesHttpKwargs, GooglePlacesSettings,
+    HostBridgeSettings, HostedGenAiError, HostedGenAiSettings, HostedProvider,
+    LOCAL_ENCRYPTION_KEY_BYTES, LOCAL_ENCRYPTION_MAX_KEY_ID_BYTES, LinkedInHttpKwargs,
+    LinkedInOAuthKwargs, LinkedInSettings, MERCADO_PAGO_DEFAULT_BASE_URL, MercadoPagoSettings,
+    OpenPixEnvironmentEnum, OpenPixSettings, PushSettings, REVENUECAT_API_BASE_URL,
+    RevenueCatSettings, StorageBackend, StorageBucketCredential, StorageSettings,
+    VAPID_SUBJECT_PATTERN, WebPushSettings, ZapHttpKwargs, ZapSettings, check_vapid_subject,
+    is_valid_vapid_subject,
 };
 pub use sources::SettingsSources;
 pub use tempest_rust_sdk_macros::Settings;

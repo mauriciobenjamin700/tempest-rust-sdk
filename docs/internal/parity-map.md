@@ -31,13 +31,12 @@ o núcleo, e o resto chega na fase citada na nota.
 | Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit/outbox/inbox na 0.4; explain/backup/enum sync na 0.5 |
-| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health na 0.1; segurança HTTP na 0.2; OAuth na 0.7 |
+| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; OAuth na 0.7 |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
-| 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1; fragmento de cada integração chega com ela |
-| 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log na 0.1, Auth/OAuth; fragmento de cada integração chega com ela |
+| 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
 | 0.1 | `exceptions` | 3863 | 87 | (base) | thiserror, axum | base + HTTP genéricas + MessageCatalog/i18n na 0.1; as de domínio chegam com o módulo dono |
-| 0.1 | `core` | 2912 | 54 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings, `alerting`, `sentry` (`before_send` sem depender do crate `sentry`, D23). `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
+| 0.1 | `core` | 2912 | 54 | (base) | tracing, tracing-subscriber (JSON) | logging, request_id, redaction, layer timings, `alerting`, `sentry` (`before_send` sem depender do crate `sentry`, D23), trace_id/span_id e span do `Timed` (feature `otel`). `typed`/`strict_types`/`require_annotations` ficam fora: o compilador já faz |
 | 0.1 | `schemas` | 1479 | 23 | (base) | serde, chrono, uuid, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
 | 0.1 | `services` | 658 | 4 | (base) | — | BaseService |
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
@@ -48,7 +47,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.3 | `sse` | 1299 | 12 | (base) | axum::response::sse | — |
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
-| 0.3 | `flags` | 544 | 8 | (base) / cache | redis | — |
+| 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
 | 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
 | 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin, rdkafka, async-nats, redis | FastStream não tem par: contrato próprio por broker |
 | 0.4 | `eventsourcing` | 2617 | 23 | kurrentdb | sea-orm, kurrentdb | — |
@@ -119,6 +118,16 @@ módulo for portado:
 | `JWTUtils` | `JwtUtils` |
 | `InvalidSignedURLException` | `InvalidSignedUrlException` |
 | `ExpiredSignedURLException` | `ExpiredSignedUrlException` |
+| `GenAISettings` | `GenAiSettings` |
+| `HostedGenAISettings` | `HostedGenAiSettings` |
+| `MinIOSettings` | `MinioSettings` |
+| `HTTPClientKwargs` | `HttpClientKwargs` |
+| `OpenAIKwargs` | `OpenAiKwargs` |
+| `OpenAISpeechKwargs` | `OpenAiSpeechKwargs` |
+| `HostedGenAIKwargs` | `HostedGenAiKwargs` |
+| `LinkedInHTTPKwargs` | `LinkedInHttpKwargs` |
+| `GooglePlacesHTTPKwargs` | `GooglePlacesHttpKwargs` |
+| `GmapsScraperHTTPKwargs` | `GmapsScraperHttpKwargs` |
 
 ## Fábrica de dependência → extractor (D3, D15)
 
@@ -131,4 +140,5 @@ módulo for portado:
 | `Depends(get_<domínio>_controller)` | `Inject<T>` com `T: FromConnection` (D16) |
 | `Depends(make_csrf_token_dependency(**kw))` | `CsrfToken` (devolvido na resposta) + `Extension(CsrfTokenOptions { .. })` opcional (D17) |
 | `Depends(make_signed_path_dependency(secret=, purpose=))` | `SignedPath` + `Extension(SignedPathAuth::new(secret, purpose)?)` |
+| `dependencies=[Depends(make_flag_dependency(flags, name, **kw))]` | `.route_layer(make_flag_dependency(flags, name, FlagDependencyOptions { .. }))` (D32) |
 | `token_type_allowed(p, a, strict=, legacy_claims=)` | `token_type_allowed(p, a, TokenTypeOptions { strict, legacy_claims })` |

@@ -63,11 +63,10 @@ em `disabled_integrations()`.
 puro, HTML alternativo, `cc`, `bcc`, `reply_to` e anexos vão no
 `SendOptions`:
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::email::{EmailAttachment, EmailUtils, EmailUtilsOptions, SendOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() {
+# async fn run() {
 let mailer = EmailUtils::new("smtp.example.org", 587, "no-reply@example.org", EmailUtilsOptions::default());
 let invoice = EmailAttachment::new("fatura.pdf", b"%PDF-1.4".to_vec(), None).unwrap();
 
@@ -147,11 +146,10 @@ outro), em lotes de `batch_size` sobre uma conexão cada, com no máximo
 derruba a chamada: vai para o `BulkEmailReport`, `5xx` em `permanent`
 (remova o endereço) e `4xx` em `transient` (tente de novo).
 
-```rust,no_run
+```rust
 use tempest_rust_sdk::email::{BulkEmailReport, EmailUtils, EmailUtilsOptions, SendManyOptions};
 
-# #[tokio::main(flavor = "current_thread")]
-# async fn main() {
+# async fn run() {
 let mailer = EmailUtils::new("smtp.example.org", 587, "no-reply@example.org", EmailUtilsOptions::default());
 let report: BulkEmailReport = mailer
     .send_many(["ana@example.org", "bia@example.org"], "Novidades", "...", SendManyOptions::default())

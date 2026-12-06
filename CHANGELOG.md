@@ -143,6 +143,33 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Teste de contrato compara 92 builds, 26 arquivos `.env` e 10 listas de
   violação com o `tempest-fastapi-sdk` 0.385.0 (`pydantic-settings` 2.15.0,
   `python-dotenv` 1.2.3).
+- `settings`: a configuração das integrações, só ela (o cliente de cada uma
+  chega depois): `WebPushSettings`, `FirebaseSettings`, `PushSettings`,
+  `StorageSettings` (com `StorageBackend`, `StorageBucketCredential`, as
+  variáveis `MINIO_*` como alias depreciado e `MinioSettings`
+  `#[deprecated]`), `GenAiSettings`, `HostedGenAiSettings` (com
+  `HostedProvider`, `HostedGenAiError`, `GOOGLE_EFFORT_VALUES`),
+  `OpenPixSettings` (`OpenPixEnvironmentEnum`), `MercadoPagoSettings`,
+  `RevenueCatSettings`, `HostBridgeSettings`, `ApifySettings`,
+  `LinkedInSettings`, `ZapSettings`, `GoogleDriveSettings`,
+  `GooglePlacesSettings` e `GmapsScraperSettings`, com os validadores, o
+  guard de produção, o kill-switch (`disabled_integrations()`) e os
+  `*_kwargs()` de cada uma, que devolvem os `*Kwargs` do `settings/kwargs.py`
+  (`StorageKwargs`, `HttpClientKwargs`, `OpenAiKwargs`...).
+  `check_vapid_subject` / `is_valid_vapid_subject` portam a regra do
+  `py_vapid`. `SecretStr` mascara `HOST_BRIDGE_TOKEN` e o segredo de cada
+  bucket no `Debug`, no `Display` e no `model_dump()`. Teste de contrato com
+  80 builds (dump, erros, violações, integrações desligadas e todos os
+  `*_kwargs()`), 25 assuntos VAPID e 26 endpoints de storage contra o
+  `tempest-fastapi-sdk` 0.385.0; 12 mutações nas regras centrais, todas
+  reprovadas.
+- `#[derive(Settings)]`, por campo: `before = path`
+  (`field_validator(mode="before")`) e `allow_inf_nan = false`
+  (`finite_number`, também no `#[derive(Schema)]`). `FromInput` e
+  `SettingsField` para `IndexMap<String, T>` (o `dict[str, T]`) e
+  `From<&str>` / `From<String>` para `SecretStr` (D26, emenda à D24). Os
+  `model_validator` das integrações usam o mecanismo da D24, e o contrato
+  delas mede de novo a ordem dele.
 - `#[settings(validate = ...)]` e `schemas::input::value_error`: validador de
   campo com o `value_error` do Pydantic.
 - `settings`: fragmentos `AuthSettings` (os 73 campos `AUTH_*` dos fluxos de
@@ -292,6 +319,70 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   e-mails, 10 alertas de `5xx`, 6 filtros de status, 7 cenários do notifier
   (27 passos, 89 chamadas ao backend comparadas uma a uma), 13 builds de
   `AlertSettings`, 16 pares de severidade e 8 *fingerprints*.
+- `otel` (feature nova, liga `api`; D22): `setup_tracing` com
+  `TracingOptions` (resource com `service.name` e `service.instance.id`,
+  sampler `ParentBased(TraceIdRatioBased)`, exportador OTLP/gRPC ou
+  `ConsoleSpanExporter`), `OpenTelemetryMiddleware` (o span `SERVER` do
+  `FastAPIInstrumentor`, com os mesmos nome, escopo e atributos),
+  `extract_traceparent`, `ProviderHook` e `TracingConfigError`;
+  `opentelemetry` e `opentelemetry_sdk` reexportados em `api`.
+  `Timed::run` abre o span `"<camada>.<op>"` e o `JsonFormatter` grava
+  `trace_id`/`span_id` do span ativo. `run_server` põe `ServerAddress` em
+  cada requisição. Contrato com 13 requisições (spans e linhas de log), 1
+  chamada de `Timed` fora de requisição, 19 `traceparent`, 32 decisões de
+  sampler, 4 resources, 4 ratios inválidos, 8 endpoints OTLP e a saída do
+  exportador de console, gravados de um app FastAPI com `InMemorySpanExporter`.
+  Dependências novas: `opentelemetry`, `opentelemetry_sdk` e
+  `opentelemetry-otlp` (D9).
+- `Timed::run` passa a exigir `E: Display` (é o `exception.message` do
+  span).
+- `cache` (feature `cache`, sobre o crate `redis` 1.8): `AsyncRedisManager`
+  (`connect`, `disconnect`, `client`, `client_proxy`, `health_check`,
+  `with_config`), `RedisClient`, `CacheError`, `DEFAULT_CONNECTION_RETRIES`;
+  `cached` + `Cached::call`, `CachedOptions`, `CacheArgs`, `TagSpec`,
+  `default_key_builder`; `CacheInvalidator` (`invalidate_namespace`,
+  `invalidate_tag`, `invalidate_tags`, `invalidate_keys`),
+  `namespace_registry_key` e `tag_registry_key`. O crate `redis` sai
+  re-exportado em `cache::redis`. Página nova "Cache e stores Redis".
+- Stores Redis com `api` + `cache`: `RedisRateLimitStore` (o mesmo script Lua
+  do Python, no relógio do servidor), `RedisBanStore` e
+  `RedisIdempotencyStore`; e `RedisClient` como `ThrottleBackend` do
+  `AttemptThrottle`. Chaves, valores e TTLs iguais aos do Python: um Redis
+  serve as duas linguagens. Teste de contrato contra um Redis real nos dois
+  lados (`make fixtures` / `make test`): 8 chaves, 28 operações em 6 cenários
+  do `cached`, 6 hits do rate limit (mais o SHA-1 do script), 17 operações do
+  throttle, 6 do ban, 15 da idempotência e 10 de falha aberta.
+- `make test` e `make fixtures` sobem um Redis descartável
+  (`scripts/with_redis.sh`) e exportam `TEMPEST_TEST_REDIS_URL` (D27).
+- `flags` (D32): `coerce_flag`, o trait `FeatureFlagBackend` (`FlagFuture`),
+  `MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`
+  (`EnvFeatureFlagBackendOptions`), `CompositeFeatureFlagBackend`,
+  `FeatureFlags` (`FeatureFlagsOptions`, `IsEnabledOptions`) e
+  `FeatureFlagError`, sem feature; `RedisFeatureFlagBackend`
+  (`RedisFeatureFlagBackendOptions`) com `cache`, no mesmo hash
+  `feature_flags` (`"1"`/`"0"`, sem TTL) que o Python; e a guarda de rota
+  `make_flag_dependency` (`FlagDependency`, um `tower::Layer`,
+  `FlagDependencyOptions`) com `api`. Teste de contrato contra
+  `scripts/python_flags_fixtures.py`: 32 valores do `coerce_flag`, 114
+  operações em 17 cenários de backend (com o *dump* do Redis depois de cada
+  uma) e 19 requisições a rotas guardadas. Página nova "Feature flags".
+
+- `http` (feature, o extra `[http]` do Python, sobre `reqwest` + `rustls`):
+  `HttpClient` com retry, circuit breaker por host, propagação do request id,
+  `RequestBody` (JSON, form, multipart, bytes ou stream), `stream` /
+  `stream_bytes` e `HttpClientError`; `EgressGuard` (também como resolvedor
+  de DNS do cliente, contra DNS rebinding), `is_public_address` e
+  `is_public_ip`. Contrato contra o `HTTPClient` Python no mesmo servidor
+  HTTP falso: 32 cenários (tentativas, sleeps, breaker, cada requisição
+  recebida), 84 endereços e 54 URLs de egress.
+- `retry` (sempre compilado): `RetryPolicy`, `async_retry` com as linhas de
+  log do Python e o `Sleep` injetável.
+- `webhooks`: `WebhookSignatureVerifier` (HMAC SHA-1/SHA-2, hex ou base64,
+  prefixo), o extractor `VerifiedWebhook` com janela de timestamp (`api`) e
+  o `WebhookSender` com retry e guard de egress ligado (`http`). Contrato:
+  40 assinaturas (mais 48 de algoritmo que o Rust recusa), 60 requisições
+  contra o app FastAPI e 14 cenários do sender, byte a byte.
+- Páginas "Cliente HTTP" e "Webhooks".
 
 - `auth::service` e `auth::router` (features `auth` + `api` + `db` +
   `settings`): o fluxo de conta do Python. `UserAuthService<U>` sobre qualquer
@@ -321,6 +412,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Diferente do Python
 
+- `@cached` vira `cached(...)` + `Cached::call(nome, &args, || futuro)`; os
+  argumentos da chave são JSON. Tipo rico (UUID, data, `Decimal`) entra como
+  texto: a chave é a da chamada Python com `str(valor)`.
+- `AsyncRedisManager::disconnect` é síncrono; `rediss://` ainda
+  não é aceito (D28); duas tentativas de reconexão (~3,5 s até falhar) em vez
+  das do `redis-py` (~5 s).
+- O `Debug` do manager e do `RedisClient` não mostra a URL; o `repr` do
+  `client_proxy` do Python mostra a senha.
+- `flags`: `make_flag_dependency` é `Layer` e roda antes do corpo ser lido,
+  então JSON malformado numa rota com a flag desligada responde `404` (no
+  Python, `422`, que revela a rota); `all()` devolve `BTreeMap` (ordem
+  alfabética); variável de ambiente com nome que não é UTF-8 fica fora do
+  `all()`.
 - `GET /auth/me` com token válido cujo `sub` não é UUID responde `401`; o
   router do Python responde `500` (`UUID(sub)` sem tratamento).
 - `EmailStr` aceita endereço não ASCII como veio, sem NFC nem IDNA; `signup(fields)` com `null` deixa a coluna no default do banco;
@@ -356,7 +460,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   modelo (`\o` levanta erro, `\n` vira quebra de linha em parte do texto;
   tempest-fastapi-sdk#963).
 - `Timed` substitui `@timed` e `instrument_layer` (sem decorator de classe
-  em Rust) e ainda não abre span do OpenTelemetry.
+  em Rust); o span do OpenTelemetry vem com a feature `otel`.
+- OpenTelemetry: `setup_tracing` recebe e devolve o `Router` (processor
+  extra por `configure_provider`); sem os spans `http send` do ASGI; o span
+  da requisição termina quando a resposta volta, não no fim do corpo; só o
+  `traceparent` W3C é lido; o evento `exception` não tem stacktrace; o
+  `ConsoleSpanExporter` ordena os atributos do resource por chave.
 - `BodySizeLimitMiddleware`: corpo em streaming acima do limite não gera log
   de erro; no Python o `ClientDisconnect` sai como exceção não tratada
   (tempest-fastapi-sdk#973).
@@ -421,6 +530,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `(request, exc)`. `make_sentry_before_send` trabalha sobre
   `serde_json::Value`, sem o crate `sentry`. Ainda não: `app_error_alert` e
   `admin_recipients`. O `EmailUtils` (feature `email`) implementa `AdminMailer`.
+- `settings` das integrações: `LINKEDIN_API_VERSION` só aceita dígitos ASCII
+  (o Python aceita `２０２５０５`, que não cabe no header); `MinioSettings` é um
+  alias `#[deprecated]`, sem aviso no boot e sem os atributos `MINIO_*` de
+  leitura; os `*_kwargs()` devolvem structs, e o `ValueError` dos de IA é
+  `HostedGenAiError`.
+- HTTP: `max_attempts` é `NonZeroU32`; timeout de conexão é repetido e
+  conta no breaker; conexão derrubada conta no breaker; a chave do breaker
+  é o host da URL montada (no Python, `base_url + url` quebra com
+  `"health"`); `4xx` no `stream` não conta no breaker; `stream` é sempre
+  UTF-8; o cliente aceita um guard de egress, que o Python não tem.
+- Webhooks: só SHA-1/SHA-2; assinatura não ASCII responde `401` (no Python,
+  `500`); o sender tem guard de egress ligado, descarta header extra com
+  nome de header próprio em outra caixa (no Python vai junto, antes do
+  verdadeiro) e falha antes de tentar com header extra inválido. O
+  `RSAWebhookSignatureVerifier` e a caixa de entrada não foram portados.
 
 ### Adicionado (continuação)
 

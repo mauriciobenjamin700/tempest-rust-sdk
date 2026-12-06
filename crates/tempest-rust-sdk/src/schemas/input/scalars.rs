@@ -6,6 +6,7 @@
 
 use std::collections::BTreeSet;
 
+use indexmap::IndexMap;
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
@@ -407,5 +408,36 @@ impl<T: FromInput + Ord> FromInput for BTreeSet<T> {
             "Input should be a valid set",
         )
         .map(|parsed: Vec<T>| parsed.into_iter().collect())
+    }
+}
+
+impl<T: FromInput> FromInput for IndexMap<String, T> {
+    /// A `dict[str, T]`: every key stripped like a string field, every
+    /// value parsed at `loc + [key]`, insertion order kept (a repeated key
+    /// keeps its first position and its last value, as a Python `dict`).
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        let Value::Object(object) = input else {
+            errors.push(
+                loc,
+                "dict_type",
+                "Input should be a valid dictionary",
+                input,
+                None,
+            );
+            return None;
+        };
+        let mut parsed: Self = Self::with_capacity(object.len());
+        let mut failed: bool = false;
+        for (key, item) in object {
+            let mut item_loc: Vec<Loc> = loc.to_vec();
+            item_loc.push(Loc::from(key.as_str()));
+            match T::from_input(item, &item_loc, errors) {
+                Some(value) => {
+                    parsed.insert(key.trim().to_owned(), value);
+                }
+                None => failed = true,
+            }
+        }
+        (!failed).then_some(parsed)
     }
 }

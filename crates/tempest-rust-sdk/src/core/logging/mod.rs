@@ -163,7 +163,9 @@ pub fn format_timestamp(created: DateTime<Utc>) -> String {
 ///
 /// The keys are `timestamp`, `level`, `logger` and `message`, then
 /// `request_id` when [`get_request_id`](crate::core::get_request_id) has
-/// one, then every field of the record. A field whose name is already a
+/// one, then, with the `otel` feature, `trace_id` (32 hex chars) and
+/// `span_id` (16) when a valid, recording OpenTelemetry span is current,
+/// then every field of the record. A field whose name is already a
 /// key replaces that key's value **in place**, as Python's dict assignment
 /// does; a field starting with `_` or named like a Python `LogRecord`
 /// attribute is skipped.
@@ -222,6 +224,11 @@ impl JsonFormatter {
         payload.insert("message".to_owned(), Value::String(record.message.clone()));
         if let Some(request_id) = get_request_id() {
             payload.insert("request_id".to_owned(), Value::String(request_id));
+        }
+        #[cfg(feature = "otel")]
+        if let Some((trace_id, span_id)) = super::otel::active_trace_ids() {
+            payload.insert("trace_id".to_owned(), Value::String(trace_id));
+            payload.insert("span_id".to_owned(), Value::String(span_id));
         }
         for (key, value) in &record.fields {
             if is_extra_key(key) {

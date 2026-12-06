@@ -32,7 +32,11 @@ mod idempotency;
 #[cfg(feature = "db")]
 mod inject;
 mod locale;
+#[cfg(feature = "otel")]
+mod otel;
 mod rate_limit;
+#[cfg(feature = "cache")]
+mod redis_stores;
 mod request_id;
 mod server;
 mod signed_url;
@@ -80,6 +84,15 @@ pub use idempotency::{
 #[cfg(feature = "db")]
 pub use inject::{Db, FromConnection, Inject};
 pub use locale::{LocaleResolver, LocaleResolverOptions, RequestLocale, make_locale_resolver};
+#[cfg(feature = "otel")]
+pub use opentelemetry;
+#[cfg(feature = "otel")]
+pub use opentelemetry_sdk;
+#[cfg(feature = "otel")]
+pub use otel::{
+    ConsoleSpanExporter, OpenTelemetryMiddleware, OpenTelemetryService, ProviderHook,
+    REQUEST_TRACER, TracingConfigError, TracingOptions, extract_traceparent, setup_tracing,
+};
 pub use rate_limit::{
     BodyKeysFn, FailOpenRateLimitStore, HeadKeysFn, JwtDecoder, KeyByBodyFieldOptions,
     KeyByHeaderOptions, KeyByJwtClaimOptions, KeyByJwtSubjectOptions, MemoryRateLimitStore,
@@ -88,11 +101,16 @@ pub use rate_limit::{
     RateLimitOptions, RateLimitResult, RateLimitService, RateLimitStore, key_by_body_field,
     key_by_header, key_by_ip, key_by_jwt_claim, key_by_jwt_subject, make_rate_limit_dependency,
 };
+#[cfg(feature = "cache")]
+pub use redis_stores::{
+    RedisBanStore, RedisBanStoreOptions, RedisIdempotencyStore, RedisIdempotencyStoreOptions,
+    RedisRateLimitStore, RedisRateLimitStoreOptions,
+};
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
     get_request_id, is_valid_request_id,
 };
-pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerOptions, run_server};
+pub use server::{DEFAULT_HOST, DEFAULT_PORT, ServerAddress, ServerOptions, run_server};
 pub use signed_url::{
     SIGNED_URL_EXPIRES_PARAM, SIGNED_URL_SIGNATURE_PARAM, SignedPath, SignedPathAuth,
     SignedUrlError, VerifyPathError, sign_path, sign_path_at, verify_path, verify_path_at,

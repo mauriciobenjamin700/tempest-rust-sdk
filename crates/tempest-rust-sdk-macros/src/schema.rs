@@ -24,9 +24,15 @@ pub struct FieldArgs {
     min_length: Option<LitInt>,
     max_length: Option<LitInt>,
     default: FieldDefault,
+    /// `allow_inf_nan = false`: a float must be finite, checked before the
+    /// bounds (Pydantic's `finite_number`).
+    finite: bool,
     /// `#[settings(validate = path)]`: a `fn(T) -> Result<T, String>` run
     /// after the field parsed, as a Pydantic `field_validator`.
     pub validate: Option<Expr>,
+    /// `#[settings(before = path)]`: a `fn(&Value) -> Value` run on the raw
+    /// input before parsing, as a `field_validator(mode="before")`.
+    pub before: Option<Expr>,
 }
 
 impl FieldArgs {
@@ -42,7 +48,10 @@ impl FieldArgs {
                 return Ok(());
             }
         }
-        if meta.path.is_ident("min_length") {
+        if meta.path.is_ident("allow_inf_nan") {
+            let allowed: syn::LitBool = meta.value()?.parse()?;
+            self.finite = !allowed.value;
+        } else if meta.path.is_ident("min_length") {
             self.min_length = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("max_length") {
             self.max_length = Some(meta.value()?.parse()?);
@@ -54,7 +63,8 @@ impl FieldArgs {
             };
         } else {
             return Err(meta.error(
-                "expected `gt`, `ge`, `lt`, `le`, `min_length`, `max_length` or `default`",
+                "expected `gt`, `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length` or \
+                 `default`",
             ));
         }
         Ok(())
@@ -105,7 +115,16 @@ pub fn field_parse(
             }
         },
     };
-    let constrain: TokenStream2 = if checks.is_empty() {
+    let finite: TokenStream2 = if args.finite {
+        quote! {
+            if !#root::finite(*item, &field_loc, raw, errors) {
+                return false;
+            }
+        }
+    } else {
+        quote!()
+    };
+    let constrain: TokenStream2 = if checks.is_empty() && !args.finite {
         quote!(parsed)
     } else {
         quote! {
@@ -113,6 +132,7 @@ pub fn field_parse(
                 let ::core::option::Option::Some(item) = #root::Constrained::constrained(value) else {
                     return true;
                 };
+                #finite
                 let mut passed: bool = true;
                 #(passed &= #checks;)*
                 passed
@@ -134,12 +154,20 @@ pub fn field_parse(
             }
         },
     };
+    let before: TokenStream2 = match &args.before {
+        None => quote!(),
+        Some(hook) => quote! {
+            let transformed: ::tempest_rust_sdk::__private::serde_json::Value = (#hook)(raw);
+            let raw: &::tempest_rust_sdk::__private::serde_json::Value = &transformed;
+        },
+    };
     quote! {
         let #ident: ::core::option::Option<#ty> = {
             let field_loc = #root::field_loc(loc, #name);
             match object.get(#name) {
                 ::core::option::Option::None => #missing,
                 ::core::option::Option::Some(raw) => {
+                    #before
                     let parsed: ::core::option::Option<#ty> =
                         <#ty as #root::FromInput>::from_input(raw, &field_loc, errors);
                     let constrained: ::core::option::Option<#ty> = #constrain;

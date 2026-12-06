@@ -131,6 +131,12 @@ async fn run_times_the_future_and_names_the_error() {
     #[derive(Debug)]
     struct ValueError;
 
+    impl std::fmt::Display for ValueError {
+        fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("boom")
+        }
+    }
+
     let capture: Capture = Capture::default();
     let writer: Capture = capture.clone();
     let subscriber =

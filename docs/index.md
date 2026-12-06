@@ -40,3 +40,8 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
 - [Configuração](settings.md): `#[derive(Settings)]` lendo ambiente e
   `.env` como o `pydantic-settings`, os fragmentos de servidor, banco, CORS e
   log, o guard de produção e as variáveis renomeadas.
+- [Cache e stores Redis](cache.md): `cached` com invalidação por namespace e
+  tag, e os stores Redis do rate limit, do honeypot, da idempotência e do
+  throttle, com as mesmas chaves do Python.
+- [Feature flags](flags.md): `FeatureFlags` sobre backends em memória, de
+  ambiente, Redis e em camadas, e a guarda de rota `make_flag_dependency`.

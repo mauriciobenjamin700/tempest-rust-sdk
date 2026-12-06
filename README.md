@@ -32,14 +32,19 @@ the `TokenAuth` shared-secret gate,
 `GracefulShutdownMiddleware`,
 `RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
 the `AttemptThrottle` login/OTP throttle,
+OpenTelemetry tracing behind the `otel` feature (`setup_tracing`, the
+FastAPI instrumentation's request span, `Timed` spans and `trace_id`/`span_id`
+in the JSON log),
 critical-failure alerts (`AlertNotifier`, the e-mail channel over an
 `AdminMailer` trait, `on_server_error`) and the Sentry `before_send` that
 redacts by value,
 `#[derive(Settings)]` with the server, database, CORS, log, environment,
 alert, auth and OAuth fragments plus the infrastructure ones (Redis,
-RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket), with
-production guard, model validators and deprecated aliases, behind the
-`settings` feature,
+RabbitMQ, JWT, upload, X-Token, Kafka, TaskIQ, session, WebSocket) and the
+configuration of the integrations (push, storage, hosted AI, OpenPix,
+Mercado Pago, RevenueCat, host bridge, Apify, LinkedIn, zap-api, Google
+Drive/Places, Maps scraper), with production guard, model validators and
+deprecated aliases, behind the `settings` feature,
 TOTP (`TotpHelper`, codes equal to `pyotp`'s) behind the `mfa` feature and
 opaque tokens with `auth`, SMTP e-mail (`EmailUtils`, bulk sends with a
 report, attachments, Jinja templates rendered byte-identical) behind the
@@ -47,6 +52,16 @@ report, attachments, Jinja templates rendered byte-identical) behind the
 (`UserAuthService` over a `#[model(user)]` table and `make_auth_router`:
 signup, activation, login, rotated refresh, logout, `/me`, bearer or cookie
 delivery) with `auth` + `api` + `db` + `settings`,
+the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
+the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
+and the attempt throttle that share keys and values with the Python SDK,
+the retry policy (`RetryPolicy`, `async_retry`), the
+`HttpClient` (retries, per-host circuit breaker, request id propagation,
+streaming) and the `EgressGuard` against SSRF behind the `http` feature,
+webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
+extractor with `api`, the signed `WebhookSender` with `http`),
+feature flags (`FeatureFlags` over memory, environment, Redis and layered
+backends, and the `make_flag_dependency` route guard),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

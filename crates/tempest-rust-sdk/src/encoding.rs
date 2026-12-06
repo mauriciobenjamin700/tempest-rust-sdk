@@ -46,6 +46,26 @@ pub(crate) fn encode_base64(bytes: &[u8]) -> String {
     encoded
 }
 
+/// Standard base64 with `=` padding: Python's `base64.b64encode`.
+#[cfg(any(feature = "api", feature = "http"))]
+pub(crate) fn encode_base64_standard(bytes: &[u8]) -> String {
+    let mut encoded: String = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let block: u32 = chunk.iter().enumerate().fold(0, |acc, (index, byte)| {
+            acc | (u32::from(*byte) << (16 - 8 * index))
+        });
+        for position in 0..4 {
+            if position <= chunk.len() {
+                let sextet: usize = ((block >> (18 - 6 * position)) & 0x3f) as usize;
+                encoded.push(char::from(ALPHABET[sextet]));
+            } else {
+                encoded.push('=');
+            }
+        }
+    }
+    encoded
+}
+
 /// Decode base64 as `CPython`'s non-strict `binascii.a2b_base64` does.
 ///
 /// Characters outside the alphabet are skipped, enough `=` after two or
@@ -85,6 +105,25 @@ pub(crate) fn decode_base64_lenient(text: &[u8]) -> Option<Vec<u8>> {
         quad_position = (quad_position + 1) & 3;
     }
     (quad_position == 0).then_some(decoded)
+}
+
+/// Decode standard base64 as `base64.b64decode(text, validate=True)`
+/// does: only the alphabet, then at most the padding the length needs and
+/// nothing after it. `None` for anything Python refuses.
+#[cfg(feature = "settings")]
+pub(crate) fn decode_base64_validated(text: &str) -> Option<Vec<u8>> {
+    let data: &str = text.trim_end_matches('=');
+    let padding: usize = text.len() - data.len();
+    if !data
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'+' || byte == b'/')
+    {
+        return None;
+    }
+    if data.len() % 4 == 1 || padding != (4 - data.len() % 4) % 4 {
+        return None;
+    }
+    decode_base64_lenient(text.as_bytes())
 }
 
 /// Decode one JWS segment as `PyJWT` does: URL-safe alphabet only, at most

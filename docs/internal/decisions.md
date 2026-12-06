@@ -209,7 +209,7 @@ Rust e mostra o do Python.
 | WebSocket no `AccessLogMiddleware` | Escopo `websocket` não é logado. | Requisição com `Upgrade: websocket` não gera linha. |
 | `str(ValidationError)` de settings | Cada item termina com `For further information visit https://errors.pydantic.dev/...`. | O `Display` de `SettingsError` é o mesmo texto sem essa linha. O contrato compara com a linha removida. |
 | `BodySizeLimitMiddleware` com corpo em streaming acima do limite | O `receive` devolve `http.disconnect`; o handler que lê o corpo levanta `ClientDisconnect`, logado como exceção não tratada a cada requisição ([tempest-fastapi-sdk#973](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/973)). | O corpo termina em erro, a resposta do app é trocada pelo `413` e nada é logado como erro. O cliente vê o mesmo `413` (contrato). |
-| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; sem span até a camada de OTel (0.5). `error` é o nome do tipo do `Err`. |
+| `@timed` / `instrument_layer` | Decorator que envolve função ou todo método público de uma classe, com span do OpenTelemetry quando o extra `[otel]` existe. | `Timed::run` em volta de cada futuro (sem decorator de classe em Rust) e `Timed::record` para tempo medido fora; o span vem com a feature `otel` (D22), e `run` exige `E: Display` para o `exception.message`. `Timed::record` não abre span. `error` é o nome do tipo do `Err`. |
 | `CORS_ORIGIN_REGEX` inválido | O `re.compile` do Starlette falha quando monta a pilha de middleware. | `CorsLayer::new` devolve `InvalidOriginRegex`; o guard de produção ignora o padrão que não compila, como o Python. |
 | motor do `CORS_ORIGIN_REGEX` | `re`, no guard e no `CORSMiddleware`. | `fancy-regex`, no guard e no `CorsLayer`: look-around e backreference compilam. Um só motor para os dois, para o guard julgar o padrão que o layer usa. |
 | `make_rate_limit_dependency` e `Response` próprio | O handler que devolve `Response` descarta os `RateLimit-*` da dependência. | O layer escreve os headers em toda resposta que não é envelope de erro (`AppError` ou `422`). O teste de contrato fixa a troca (`/own-response`). |
@@ -253,6 +253,41 @@ Rust e mostra o do Python.
 | `AlertNotifier(window_seconds<0)` | `ValueError`. | `window_seconds: u64`: não compila; `0` dá `AlertConfigError` com a mensagem do Python. |
 | `AlertNotifier.dispatch` fora de loop | `RuntimeError`. | `Err(TryCurrentError)` fora de um runtime tokio. |
 | `make_sentry_before_send` | Genérico em `Mapping`; `tuple`, `set`, `bytes` mantêm o tipo. | Sobre `serde_json::Value`; `SentryBeforeSend::redact` faz a ida e volta por JSON de qualquer tipo `serde` (o `Event` do crate `sentry`) e devolve `Err` em vez de evento sem redação. |
+| `setup_tracing` | Recebe o `app`, instrumenta no lugar e devolve o `TracerProvider`; o chamador acrescenta processor depois (`add_span_processor`). Chamado do lifespan, emite `RuntimeWarning` e o app cai na telemetria própria do FastAPI. | `setup_tracing(Router, TracingOptions) -> (Router, SdkTracerProvider)`; o provider do Rust fecha ao ser montado, então o processor extra entra antes, por `configure_provider`. O router é um valor: não existe "tarde demais", nem o aviso. |
+| spans `<rota> http send` / `http receive` | A instrumentação ASGI abre um span `INTERNAL` por evento de envio (dois por resposta). | Não existem: o tower não tem eventos ASGI. A fixture conta os do Python (`asgi_event_spans`) e o contrato afirma que o Rust não os emite. |
+| fim do span da requisição | Depois do último pedaço do corpo. | Quando a resposta (cabeçalho) volta do serviço interno: corpo em streaming fica fora da duração. |
+| propagador da requisição | O global (`OTEL_PROPAGATORS`, padrão `tracecontext,baggage`). | Sempre o `traceparent` W3C com a regex e as recusas do propagador Python (`extract_traceparent`); `baggage` não é lido. O `TraceContextPropagator` do SDK Rust aceitaria id curto (`00-abc-...`), por isso a extração é nossa. |
+| evento `exception` | `exception.stacktrace`; `exception.type` com o módulo fora dos builtins. | Sem stacktrace; o tipo é o nome curto do tipo Rust. Pânico que atravessa o `OpenTelemetryMiddleware` vira `exception.type = "panic"` e continua desenrolando. |
+| `ConsoleSpanExporter` | Atributos do resource na ordem de inserção; `telemetry.sdk.language` `python`. | Em ordem de chave (o `Resource` do SDK Rust é mapa de hash); `rust`. A fixture dá o resource já em ordem de chave para comparar byte a byte. |
+| `LINKEDIN_API_VERSION` com dígito não ASCII | `\d` e `int()` aceitam qualquer dígito Unicode: `２０２５０５` carrega e vai no header `LinkedIn-Version`, que só leva ASCII. | Só dígitos ASCII; o resto é `must be in YYYYMM format`. `tests/settings_integ_contract.rs` fixa os dois. |
+| `MinIOSettings` | Classe filha de `StorageSettings` que emite `DeprecationWarning` ao ser composta ou instanciada, com os atributos `MINIO_*` de leitura. | `MinioSettings` é um `type` com `#[deprecated]`: aviso de compilação, sem atributos `MINIO_*` (leia `storage_*`). As variáveis `MINIO_*` continuam valendo nos dois. |
+| `*_kwargs()` das integrações | `TypedDict` para espalhar no construtor; `ValueError` quando falta o modelo. | Struct com os mesmos nomes de chave (`NotRequired` é `Option` omitido no JSON); o erro é `HostedGenAiError` com a mesma mensagem. `StorageKwargs` e afins existem antes do cliente. |
+| argumento da chave do `@cached` | Qualquer valor; UUID, data, `Decimal`, `bytes`, dataclass e model Pydantic viram objeto marcado (`{"__t__": "UUID", ...}`), e lista ou dict que os contém vira `{"__seq__"...}`/`{"__dict__"...}`; objeto sem codificação roda sem cache. | `CacheArgs` de `serde_json::Value`: a chave é a do Python para `str`/`int`/`float`/`bool`/`None`/`list`/`dict` (fixture `keys`); tipo rico entra como texto, e a chave é a da chamada Python com `str(valor)`. Sem receptor `self`/`cls`: os argumentos são os que o chamador passa. |
+| `serializer` / `deserializer` do `@cached` | Plugáveis. | `serde`, escrevendo o `json.dumps` do Python (`ensure_ascii`, `", "`/`": "`, `float.__repr__`); valor que não decodifica como `T` é recalculado, como o `ValueError` do Python. |
+| `AsyncRedisManager.disconnect`, `**client_kwargs` | `disconnect` `async` fecha o pool; `**client_kwargs` e `decode_responses` vão ao `redis-py`. | `disconnect` síncrono solta o cliente; `with_config(url, ConnectionManagerConfig)`. Leitura em bytes ou texto pelo tipo pedido. `connect` segue `async`: o cliente do `redis` faz `tokio::spawn`, que entra em pânico fora do runtime (a primeira versão síncrona quebrou os doctests assim). |
+| tentativas de reconexão | As do `redis-py`: ~5 s até o comando falhar contra Redis fora do ar. | `DEFAULT_CONNECTION_RETRIES = 2`: ~3,5 s. O padrão do crate `redis` (6) segurava 16,5 s cada requisição de um store *fail open*. |
+| `rediss://` | Suportado. | Recusado no `connect` (D28). |
+| `repr` do `client_proxy` | `<redis client proxy redis://:senha@host>`: a senha da URL vai para quem fizer `repr`/log. | `Debug` de `AsyncRedisManager`/`RedisClient` não mostra a URL. |
+| `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
+| `HTTPClient(max_attempts=0)` / `RetryPolicy(max_attempts=0)` | `AssertionError` no cliente, `ValueError` no `async_retry`. | `NonZeroU32`: não compila. |
+| `ConnectTimeout` no `HTTPClient` | Não é repetido nem conta no breaker: só `ConnectError` entra no `except`. Host que engole o SYN nunca abre o circuito. | `HttpClientError::Connect`: repetido e contado, como a conexão recusada. |
+| conexão derrubada sem resposta (`RemoteProtocolError`, `ReadError`, `WriteError`) | Não repetida, não conta no breaker. | Não repetida (o pedido pode ter chegado), mas conta no breaker como falha do host. Cenário `a_dropped_connection_is_not_retried_nor_counted`. |
+| chave do breaker | `httpx.URL(base_url + url).host`: `"health"` com base que tem porta levanta `InvalidURL`; sem porta a chave vira `api.x.comhealth`. | O host da URL já montada pelo merge do `httpx`. Cenário `relative_path_without_slash_and_a_port`. |
+| `stream` com `4xx` | Conta no breaker (o `request` não conta). | Não conta: só status de `retry_statuses` depois da última tentativa. Cenário `a_stream_client_error_trips_the_breaker`. |
+| corpo do `HTTPClient` | `json=`, `data=`, `files=`, `content=`; o `httpx` usa o primeiro. | `RequestBody`, um tipo por vez; `data=` com `files=` é `Multipart`. |
+| texto do `stream` | `charset` do `Content-Type`. | Sempre UTF-8 com substituição. |
+| classe do erro de transporte | As do `httpx`. | `Connect`, `ReadTimeout`, `Transport` (o resto do `TransportError`), `Status`, `InvalidUrl`. O contrato compara a classe, não o texto. |
+| `transport=` do `HTTPClient` | Parâmetro para injetar o transporte (teste). | Não existe: o contrato usa servidor HTTP falso em processo. |
+| host IDN no `CircuitOpenError` | `repr` do host do `httpx` (Unicode). | O host em punycode (`xn--caf-dma.test`), como o `Url` o guarda. |
+| algoritmo do `WebhookSignatureVerifier` | Qualquer nome do `hashlib`. | `WebhookAlgorithm`: SHA-1 e SHA-2. MD5, SHA-3 e BLAKE2 não fazem parse (`unsupported hashlib algorithm: ...`). |
+| assinatura de webhook não ASCII | `hmac.compare_digest` levanta `TypeError`: **500**. | Compara bytes: `401`. O contrato pula o caso e afirma o `401`. |
+| header extra do `WebhookSender` em outra caixa | `{**extra, **own}` é `dict` sensível à caixa: `x-webhook-event: spoofed` vai **junto** e antes do verdadeiro, e o mesmo vale para `content-type` e a assinatura. | O extra com nome de header do sender, em qualquer caixa, é descartado. Cenário `extra_headers_in_another_case_are_sent_too`. |
+| header extra inválido no `WebhookSender` | O `h11` recusa no envio com `LocalProtocolError`, que é `TransportError`: a entrega é repetida `max_attempts` vezes e termina com esse erro. | Falha antes de qualquer tentativa: `attempts == 0`, `error` `InvalidHeader: ...`. |
+| egress do `WebhookSender` | Nenhum: posta em qualquer endereço, e o cliente injetado pode seguir redirect. | Guard ligado por padrão (`allow_private_networks: false`), como resolvedor de DNS do cliente próprio; redirect nunca seguido. IP literal privado: `attempts == 0`. |
+| texto do erro de transporte do `WebhookSender` | `f"{type(exc).__name__}: {exc}"` do `httpx`. | `ConnectError: ...` / `ReadTimeout: ...` / `TransportError: ...` com o texto do `reqwest`. O contrato compara a classe. |
+| `make_flag_dependency` e JSON malformado | O FastAPI lê e decodifica o corpo antes de resolver a dependência: `POST` com `{not json` numa rota com a flag desligada responde `422`, e a rota que devia parecer ausente se revela. Com JSON válido (mesmo fora do schema), `404`. | A guarda é `Layer` (D32) e roda antes do handler: `404 FEATURE_DISABLED` sempre. `tests/flags_contract.rs` fixa a troca. |
+| ordem de `FeatureFlags.all()` | A do `dict`: inserção na memória, a do `os.environ`, a do `HGETALL`. | `BTreeMap`, ordem alfabética. Mesmo conteúdo; o contrato compara como mapa. |
+| `EnvFeatureFlagBackend` com nome de variável que não é UTF-8 | Entra no `all()` com *surrogate escape*. | Fica de fora do `all()` (o Rust não representa o nome como `String`). Valor que não é UTF-8 é `false` nos dois. |
 | `GET /me` com `sub` que não é UUID | O loader do `make_auth_router` roda `UUID(sub)` sem `try`: token bem assinado com `sub` `"not-a-uuid"` responde **500** (`ValueError: badly formed hexadecimal UUID string`). | `401`, como o token sem usuário. `tests/auth_flows_contract.rs::a_subject_that_is_not_a_uuid_is_declined`. |
 | e-mail não ASCII no cadastro (`EmailStr`) | O `email-validator` normaliza com NFC e checa o domínio por IDNA: `jose` + acento combinante vira `josé`. | Só o caminho ASCII do `email-validator`: endereço não ASCII fica como veio, sem NFC nem IDNA. Normalizar pediria `unicode-normalization` + `idna`. `schemas::input::email::a_non_ascii_address_is_not_normalized`. |
 | `null` em `signup(fields)` / `admin_create_user` | `setattr(user, key, None)`: grava `NULL` explícito, mesmo com default no servidor. | A coluna fica fora do `INSERT` e vale o default do banco; sem default, as duas dão `NULL`. `tests/auth_flows_contract.rs::a_null_signup_field_is_accepted`. |
@@ -354,10 +389,11 @@ inteiro, como o `pydantic-settings` faz para a classe composta.
 - O `production_violations` cooperativo (`super()` e depois `append`) é uma
   função `fn(&Self, Vec<String>) -> Vec<String>` declarada no atributo:
   recebe a lista dos fragmentos e pode acrescentar ou filtrar.
-- O guard de `EnvironmentSettings` roda no fim do build, no struct de cima,
-  porque um fragmento não enxerga os irmãos (no Python, `self` é a classe
-  composta). O campo marcado `#[settings(environment)]` liga o guard e a
-  regra de `ENV=test` sem `.env`.
+- O guard de `EnvironmentSettings` olha o struct de cima, porque um
+  fragmento não enxerga os irmãos (no Python, `self` é a classe composta). O
+  campo marcado `#[settings(environment)]` liga o guard e a regra de
+  `ENV=test` sem `.env`. **Revisto na D24:** o guard roda na posição do
+  `EnvironmentSettings` na cadeia de validadores de modelo, não no fim.
 - As fontes são injetáveis (`SettingsSources`): no Rust 2024
   `std::env::set_var` é `unsafe` e o crate proíbe `unsafe`, então teste
   nenhum mexe no ambiente do processo. `load()` lê o processo e `./.env`.
@@ -601,6 +637,57 @@ com o mesmo `U` disputam a mesma `Extension`; para isso, chame
 `mail-parser` (dev). `lettre` sem default features: `builder`,
 `smtp-transport`, `tokio1-rustls-tls`.
 
+## D22 — OpenTelemetry pelo `Context` do próprio OpenTelemetry, sem a ponte do `tracing` (2026-12-05)
+
+**Decisão:** a feature `otel` (que liga `api`) usa `opentelemetry` 0.33,
+`opentelemetry_sdk` e `opentelemetry-otlp` (gRPC/`tonic`, TLS por `rustls`
++ `ring` com as raízes do sistema). O span ativo vive no `Context` do
+OpenTelemetry, que `FutureExt::with_context` liga enquanto o futuro roda: o
+papel das `contextvars` do Python. O `JsonFormatter` lê o `trace_id` /
+`span_id` dali, e o `Timed::run` abre o span filho do `Context` atual. O span
+de requisição é o `OpenTelemetryMiddleware`, que porta os atributos do
+`FastAPIInstrumentor` no modo padrão (convenções HTTP antigas) e usa o mesmo
+escopo, `opentelemetry.instrumentation.fastapi`.
+
+**Por quê:**
+
+- O `tracing-opentelemetry` faz cada span do `tracing` virar span do
+  OpenTelemetry, mas o nome de span do `tracing` é estático (o nome dinâmico
+  vai num campo `otel.name`), e o id do span só existe nas extensões do
+  registry: o `JsonFormatterLayer` teria de exigir `LookupSpan` e, dentro do
+  `on_event`, o dispatcher atual não pode ser consultado de novo. O `Context`
+  do OpenTelemetry é um thread-local legível de qualquer ponto, como a
+  `contextvar` que o Python lê.
+- A instrumentação de axum disponível em crate grava outros atributos (as
+  convenções novas) e outro nome de escopo; a paridade é com o que o
+  `FastAPIInstrumentor` grava, então o middleware é nosso. A extração do
+  `traceparent` também, porque o `TraceContextPropagator` do Rust aceita id
+  mais curto que 32 hex.
+- O `ConsoleSpanExporter` é nosso (~400 linhas com o JSON indentado do
+  Python): o `opentelemetry-stdout` imprime outro formato e seria uma crate
+  só para depuração.
+- OTLP/gRPC é protocolo de verdade (`tonic`, `prost`): depender é o certo.
+  Custo medido: a árvore de dependências normais com `--features otel` tem
+  178 crates, contra 107 com `--features api`
+  (`cargo tree -p tempest-rust-sdk --features <f> -e normal --prefix none | sort -u | wc -l`).
+  Nenhuma das três crates tem teto de versão além do semver; MSRV do `tonic`
+  é 1.88, a do workspace.
+
+**Consequências:**
+
+- `setup_tracing` devolve o router embrulhado e o provider (D11). Um provider
+  por processo, guardado num `Mutex`: a segunda chamada reaproveita.
+- `run_server` passa a pôr `ServerAddress` (o `scope["server"]` do ASGI) em
+  cada requisição; sem ele, `http.host`/`net.host.port` são `0.0.0.0:80`,
+  o padrão do Python.
+- `Timed::run` exige `E: Display` em qualquer build, para a feature não
+  mudar a assinatura.
+- O exportador OTLP precisa de runtime Tokio; o lote só sai inteiro com
+  `provider.shutdown()`.
+- Fora: instrumentação do SeaORM (o Python instrumenta o SQLAlchemy) e de
+  cliente HTTP (o crate não tem). O `tracing-opentelemetry` segue em
+  `PLANNED_CRATES`, sem uso.
+
 ## D23 — Alertas e Sentry: canais sobre traits, `on_server_error` no handler, sem o crate `sentry` (2026-12-05)
 
 **Decisão:** o pacote `alerts` vira o módulo `alerts`, sempre compilado
@@ -708,6 +795,176 @@ fatias escrevem em paralelo.
   `disabled_integrations` também desliga a regra; no Python só o atributo
   `EMAIL_ENABLED` desliga (linha na tabela D11).
 - A lista é calculada uma vez por chamada, na struct de fora.
+
+## D26 — Settings: emenda à D24 para as integrações (2026-12-05)
+
+**Decisão:** as integrações usam o validador de modelo da D24 sem mudança. A
+emenda é por campo: `before = path` (o `field_validator(mode="before")`,
+`fn(&Value) -> Value`, no `GENAI_PROVIDER` em branco virando ausente) e
+`allow_inf_nan = false` (o `finite_number` de `Field(allow_inf_nan=False)`,
+nos timeouts de zap, Places e Maps), os dois também no `#[derive(Schema)]`.
+`SecretStr` é o da `values.rs` (D24), com `From<&str>` e `From<String>`.
+
+**Por quê:** a ordem da D24 foi medida de novo com os validadores das
+integrações (WebPush, HostBridge, Storage, RevenueCat no guard), em duas
+ordens de base e com validador próprio na struct de cima: o Pydantic sai
+pelo primeiro validador do MRO ao contrário, o guard na posição do
+`EnvironmentSettings`, o da struct por último. O contrato
+(`tests/settings_integ_contract.rs`, casos `ChainA`, `ChainB`, `OwnCheck`)
+fixa os três casos. O `before` e o `allow_inf_nan` não têm outra forma de
+dar o mesmo erro: sem o `before`, `GENAI_PROVIDER=""` seria `literal_error`;
+sem o `allow_inf_nan`, `inf` passaria no `gt = 0`.
+
+**Consequências:** nenhuma mudança na D24. O `mode="before"` de modelo
+continua sem par.
+
+## D27 — Redis nos testes: container descartável do `make` (2026-12-05)
+
+**Decisão:** o contrato do `cache` roda contra um Redis de verdade, o mesmo
+nos dois lados. `scripts/with_redis.sh` sobe `redis:7-alpine` num container
+próprio (`trs-redis-<worktree>`, porta aleatória em `127.0.0.1`), exporta
+`TEMPEST_TEST_REDIS_URL` e derruba o container no fim, passe ou falhe. O
+`make test` (e com ele o `make check`) e o `make fixtures` (o
+`python_fixtures.py`) passam por ele.
+
+**Por quê:** o que precisa ser igual ao Python é o que fica gravado no Redis
+(chave, tipo, valor, TTL) e o script Lua que o servidor executa. Um mock do
+protocolo provaria só que o Rust manda os comandos que o mock espera. O
+`fakeredis` não roda do lado Rust, e o rate limit lê o `TIME` do servidor.
+
+**Consequências:**
+
+- Teste que precisa de Redis **falha** sem a variável, em vez de pular: um
+  gate que pula em silêncio deixa de ser gate. Rodar `cargo test` fora do
+  `make` exige exportar a variável à mão.
+- O script nunca reaproveita um Redis que já roda na máquina, nem respeita
+  uma `TEMPEST_TEST_REDIS_URL` já exportada: os testes dão `FLUSHDB`.
+- Cada teste usa um banco próprio (`/1` a `/8`); os binários de teste rodam
+  em sequência, os testes de um binário em paralelo.
+- A fixture apaga o banco 0 antes de cada cenário e grava o *dump* (chaves em
+  ordem, tipo, `TTL`, valor ou membros). Membro e score do sorted set do rate
+  limit são aleatório e relógio do servidor: ficam só a contagem e o formato
+  (32 hex), e o SHA-1 do script, conferido com `SCRIPT EXISTS` depois de o
+  Rust rodá-lo.
+- Exige Docker no `make check`.
+
+## D28 — Cliente Redis: crate `redis`, sem TLS por enquanto (2026-12-05)
+
+**Decisão:** feature `cache` sobre o crate `redis` 1.8 (redis-rs), sem
+default features, com `aio`, `tokio-comp`, `connection-manager` e `script`.
+`AsyncRedisManager` guarda um `ConnectionManager` preguiçoso
+(`new_lazy_with_config`); `client_proxy()` devolve `RedisClient`, que resolve
+o cliente vivo a cada comando, o papel do `_LiveRedisClientProxy`. O
+`RedisClient` implementa `ThrottleBackend`, como o Python passa o cliente ao
+`AttemptThrottle`. Os stores do HTTP moram em `api/redis_stores.rs`, atrás de
+`api` + `cache`.
+
+**Por quê:** cliente Redis é protocolo (RESP, pipeline, `EVALSHA` com
+recarga do script, reconexão), a engenharia que a regra de dependência manda
+aceitar. Entre os dois candidatos, o `fred` não passa na D9 (última release
+em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
+1.88, a do workspace. A 2.0 ainda é RC e pede 1.96.
+
+**Consequências:**
+
+- `rediss://` é recusado no `connect` (`CacheError::Redis`, testado): TLS
+  pede `tokio-rustls-comp` e um provedor de cripto do `rustls`. Fica para
+  quando houver um Redis com TLS no gate para provar.
+- `@cached` vira `cached(&redis, CachedOptions) -> Cached` e
+  `Cached::call(nome, &CacheArgs, || futuro)`; `default_key_builder` é
+  público para o chamador calcular a chave do `invalidate_keys`.
+- O crate `redis` sai re-exportado em `tempest_rust_sdk::cache::redis`, para
+  o consumidor usar o `ConnectionManager` de `client()` na versão certa.
+- `DEFAULT_CONNECTION_RETRIES = 2` (D11).
+
+## D30 — Cliente HTTP sobre `reqwest`; sleep e relógio injetados; guard de egress como resolvedor de DNS (2026-12-05)
+
+**Decisão:**
+
+- Feature `http`, com o nome do extra `[http]` do Python, sobre o `reqwest`
+  0.13 (`rustls`, `stream`, sem default features). Pela regra depender ×
+  implementar (D9) o `reqwest` entra: pool de conexão, HTTP/1.1 com corpo em
+  chunks, TLS e resolução de nome são engenharia real, e o `hyper` direto
+  pediria reescrever o pool e o `connect`. O que o `httpx` faz com a
+  requisição (merge do `base_url`, `params=` que troca a query, JSON compacto,
+  form, multipart com o `mimetypes` do CPython, o `LineDecoder`) é escrito à
+  mão em `http_client/encode.rs`, porque é ali que o byte precisa bater.
+- `retry` é módulo sempre compilado, como o `utils/retry.py`. O sleep do
+  backoff é um tipo (`retry::Sleep`) injetável no `HttpClientOptions`, no
+  `AsyncRetryOptions` e no `WebhookSenderOptions`, e o relógio do breaker é
+  o `Clock` do `core`: o contrato roda os dois lados com sleep que só anota e
+  relógio falso, sem esperar backoff.
+- Contrato com servidor HTTP/1.1 falso em processo nos dois lados
+  (`scripts/python_http_fixtures.py` `FakeHttp` ↔ `tests/http/fake_http.rs`):
+  sequência de tentativas, sleeps, abertura/meia-abertura/fechamento do
+  breaker, cada requisição recebida (método, alvo, headers do SDK, corpo),
+  `Retry-After` ignorado, timeouts reais curtos. Sem rede externa.
+- `is_public_address` usa as tabelas do `ipaddress` do Python 3.13
+  **com as lacunas** (NAT64 `64:ff9b::/96`, IPv4-compatível, `fec0::/10`
+  passam como públicos), para a tabela de egress ser igual nos dois. A
+  correção é do Python e sai nos dois juntos.
+- `EgressGuard` é superfície nova: no Python a checagem
+  (`_pin_destination`) é privada e repetida em cada consumidor. Aqui ela é
+  pública e, como `reqwest::dns::Resolve`, vira o resolvedor do cliente:
+  a conexão usa o mesmo endereço validado (sem janela de DNS rebinding) e o
+  TLS continua validando o nome. IP literal, que o `reqwest` não resolve, é
+  checado antes. Com guard o cliente ignora proxy de ambiente.
+- `webhooks` na raiz do crate (`tempest_rust_sdk::webhooks`), compilado com
+  `api` ou `http`: o verificador serve aos dois lados; o extractor
+  (`VerifiedWebhook`, configuração em `Extension`, D15) pede `api`, o sender
+  pede `http`. O sender é dono do seu `reqwest::Client`, porque é nele que o
+  guard mora; o egress é ligado por padrão.
+- Fora desta fatia: `RSAWebhookSignatureVerifier` (o `rsa` tem a
+  RUSTSEC-2023-0071 sem correção, a mesma razão do JWT só HMAC), a caixa de
+  entrada (`db/webhook_inbox.py`, fase de banco) e o `transport=` do
+  `HTTPClient`.
+
+**Consequências:** dependência nova `reqwest` (opcional, já em
+`PLANNED_CRATES`); a `http` liga também `hmac` e `sha1`. O `mimetypes`
+saiu de `email/` para a raiz do crate, compartilhado pelo e-mail e pelo
+multipart. Os desvios estão na tabela da D11.
+
+## D32 — Feature flags: backend como trait de objeto, guarda como `Layer`, sem rollout (2026-12-05)
+
+**Decisão:** o `tempest_fastapi_sdk.flags` vira `tempest_rust_sdk::flags`,
+**sem feature própria**: o núcleo (`coerce_flag`, `FeatureFlagBackend`,
+`MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`,
+`CompositeFeatureFlagBackend`, `FeatureFlags`) é base, o
+`RedisFeatureFlagBackend` pede `cache` e a guarda `make_flag_dependency` pede
+`api`. `FeatureFlagBackend` é *dyn-compatible* (os métodos devolvem
+`FlagFuture`, um `BoxFuture`), como os stores da D18/D19, e
+`make_flag_dependency` devolve `FlagDependency`, um `tower::Layer` pendurado
+com `.route_layer(...)`. Os erros são `FeatureFlagError::ReadOnly(mensagem)`
+(o `NotImplementedError`, único que o `CompositeFeatureFlagBackend` pula) e
+`FeatureFlagError::Backend(BoxError)`; no `?` de um handler, `500` logado.
+
+**Por quê:**
+
+- No Python `flags` não é extra (`pyproject.toml` não tem `[flags]`), e a
+  regra 5 do `CLAUDE.md` dá a feature pelo nome do extra. O `parity-map.md`
+  já planejava `(base) / cache`.
+- A dependência do FastAPI não devolve valor ao handler: só barra. O lugar
+  dela é o `dependencies=[Depends(...)]` da rota ou do router, e o par no
+  axum é o `route_layer`, que vale para uma rota ou para um router inteiro
+  sem mudar a assinatura do handler. Um extractor (D15) obrigaria um
+  parâmetro inútil em cada handler e não serviria para o router.
+- O serviço segura `Arc<dyn FeatureFlagBackend>`: o composite empilha
+  backends de tipos diferentes, e o tipo do backend não vaza para cada
+  `Router`, como na D18.
+- **Sem rollout percentual nem regra por usuário/atributo**: o Python não
+  tem (`backends.py`, `service.py` e `dependencies.py`, 544 linhas, só
+  booleano por nome). Inventar o hash de rollout no Rust quebraria a regra 1
+  (a fonte da verdade é o Python) e não haveria fixture para provar.
+
+**Consequências:**
+
+- `all()` devolve `BTreeMap` (D11).
+- A guarda roda antes do corpo ser lido: JSON malformado dá `404` em vez de
+  `422` (D11).
+- `FlagDependency::check()` é público, para guarda fora do router.
+- O hash do Redis (`feature_flags`, `"1"`/`"0"`, sem TTL) é o do Python; o
+  contrato compara o *dump* depois de cada operação (`tests/redis_support`
+  passou a ler `hash`).
 
 ## D31 — Fluxo de conta: `UserAuthService<U>` genérico, sessão explícita, relógio injetado (2026-12-05)
 
