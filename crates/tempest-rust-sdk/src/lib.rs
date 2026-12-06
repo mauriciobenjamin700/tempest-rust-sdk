@@ -22,7 +22,9 @@
 //! client and the egress guard under `tempest_rust_sdk::http_client`, behind
 //! the `http` feature; and webhook signatures under
 //! `tempest_rust_sdk::webhooks`, with the verification extractor behind
-//! `api` and the signed sender behind `http`.
+//! `api` and the signed sender behind `http`. Feature flags
+//! (`tempest_rust_sdk::flags`) are always compiled; their Redis backend needs
+//! `cache` and their route guard `api`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -43,6 +45,7 @@ pub mod db;
 pub mod email;
 mod encoding;
 pub mod exceptions;
+pub mod flags;
 #[cfg(feature = "http")]
 pub mod http_client;
 #[cfg(any(feature = "email", feature = "http"))]
@@ -243,6 +246,13 @@ mod docs_examples {
     #[cfg(all(feature = "api", feature = "http"))]
     #[doc = include_str!("../../../docs/webhooks.en.md")]
     struct WebhooksEnUs;
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.md")]
+    struct FlagsPtBr;
+
+    #[cfg(all(feature = "cache", feature = "api"))]
+    #[doc = include_str!("../../../docs/flags.en.md")]
+    struct FlagsEnUs;
 }
 
 #[cfg(test)]

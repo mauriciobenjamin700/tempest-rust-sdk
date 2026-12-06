@@ -87,6 +87,9 @@ Writes these files:
   ``CacheInvalidator`` and the Redis stores against a real, disposable Redis
   (``scripts/python_cache_fixtures.py``). Needs ``TEMPEST_TEST_REDIS_URL``:
   run through ``make fixtures``.
+- ``crates/tempest-rust-sdk/tests/fixtures/flags.json``: ``coerce_flag``,
+  the flag backends and ``FeatureFlags`` (Redis included) and the
+  ``make_flag_dependency`` route guard (``scripts/python_flags_fixtures.py``).
 """
 
 import json
@@ -142,6 +145,7 @@ from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
+from python_flags_fixtures import record_flags
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
 from python_otel_fixtures import record_otel
@@ -441,6 +445,7 @@ def main() -> None:
     tests_dir.mkdir(parents=True, exist_ok=True)
     recorders: list[tuple[str, Callable[[], Any]]] = [
         ("cache.json", record_cache),
+        ("flags.json", record_flags),
         ("schemas.json", record_schemas),
         ("input.json", record_input),
         ("email.json", record_email),

@@ -354,6 +354,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   throttle, 6 do ban, 15 da idempotência e 10 de falha aberta.
 - `make test` e `make fixtures` sobem um Redis descartável
   (`scripts/with_redis.sh`) e exportam `TEMPEST_TEST_REDIS_URL` (D27).
+- `flags` (D32): `coerce_flag`, o trait `FeatureFlagBackend` (`FlagFuture`),
+  `MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`
+  (`EnvFeatureFlagBackendOptions`), `CompositeFeatureFlagBackend`,
+  `FeatureFlags` (`FeatureFlagsOptions`, `IsEnabledOptions`) e
+  `FeatureFlagError`, sem feature; `RedisFeatureFlagBackend`
+  (`RedisFeatureFlagBackendOptions`) com `cache`, no mesmo hash
+  `feature_flags` (`"1"`/`"0"`, sem TTL) que o Python; e a guarda de rota
+  `make_flag_dependency` (`FlagDependency`, um `tower::Layer`,
+  `FlagDependencyOptions`) com `api`. Teste de contrato contra
+  `scripts/python_flags_fixtures.py`: 32 valores do `coerce_flag`, 114
+  operações em 17 cenários de backend (com o *dump* do Redis depois de cada
+  uma) e 19 requisições a rotas guardadas. Página nova "Feature flags".
 
 - `http` (feature, o extra `[http]` do Python, sobre `reqwest` + `rustls`):
   `HttpClient` com retry, circuit breaker por host, propagação do request id,
@@ -382,6 +394,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   das do `redis-py` (~5 s).
 - O `Debug` do manager e do `RedisClient` não mostra a URL; o `repr` do
   `client_proxy` do Python mostra a senha.
+- `flags`: `make_flag_dependency` é `Layer` e roda antes do corpo ser lido,
+  então JSON malformado numa rota com a flag desligada responde `404` (no
+  Python, `422`, que revela a rota); `all()` devolve `BTreeMap` (ordem
+  alfabética); variável de ambiente com nome que não é UTF-8 fica fora do
+  `all()`.
 
 - `build_pagination_link_header` não codifica duas vezes o query da URL base
   (`q=a%20b` virava `q=a%2520b` no Python).

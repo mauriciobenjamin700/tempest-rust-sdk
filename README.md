@@ -57,6 +57,8 @@ the retry policy (`RetryPolicy`, `async_retry`), the
 streaming) and the `EgressGuard` against SSRF behind the `http` feature,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
+feature flags (`FeatureFlags` over memory, environment, Redis and layered
+backends, and the `make_flag_dependency` route guard),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

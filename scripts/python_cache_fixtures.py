@@ -18,8 +18,9 @@ first. Sections:
 - ``fail_open``: the stores against a closed port and an unconnected manager.
 
 A Redis dump lists every key in order with its type, ``TTL`` and value (a
-set's sorted members). The rate limit's sorted-set members are random and
-its scores are the server clock, so only their count and shape are kept.
+set's sorted members, a hash's fields in field order). The rate limit's
+sorted-set members are random and its scores are the server clock, so only
+their count and shape are kept.
 """
 
 import asyncio
@@ -105,6 +106,10 @@ def dump() -> list[dict[str, Any]]:
             entry["value"] = client.get(key).decode()
         elif kind == "set":
             entry["members"] = sorted(member.decode() for member in client.smembers(key))
+        elif kind == "hash":
+            entry["fields"] = {
+                field.decode(): value.decode() for field, value in sorted(client.hgetall(key).items())
+            }
         elif kind == "zset":
             members: list[bytes] = client.zrange(key, 0, -1)
             entry["card"] = len(members)

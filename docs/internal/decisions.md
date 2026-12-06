@@ -285,6 +285,9 @@ Rust e mostra o do Python.
 | header extra inválido no `WebhookSender` | O `h11` recusa no envio com `LocalProtocolError`, que é `TransportError`: a entrega é repetida `max_attempts` vezes e termina com esse erro. | Falha antes de qualquer tentativa: `attempts == 0`, `error` `InvalidHeader: ...`. |
 | egress do `WebhookSender` | Nenhum: posta em qualquer endereço, e o cliente injetado pode seguir redirect. | Guard ligado por padrão (`allow_private_networks: false`), como resolvedor de DNS do cliente próprio; redirect nunca seguido. IP literal privado: `attempts == 0`. |
 | texto do erro de transporte do `WebhookSender` | `f"{type(exc).__name__}: {exc}"` do `httpx`. | `ConnectError: ...` / `ReadTimeout: ...` / `TransportError: ...` com o texto do `reqwest`. O contrato compara a classe. |
+| `make_flag_dependency` e JSON malformado | O FastAPI lê e decodifica o corpo antes de resolver a dependência: `POST` com `{not json` numa rota com a flag desligada responde `422`, e a rota que devia parecer ausente se revela. Com JSON válido (mesmo fora do schema), `404`. | A guarda é `Layer` (D32) e roda antes do handler: `404 FEATURE_DISABLED` sempre. `tests/flags_contract.rs` fixa a troca. |
+| ordem de `FeatureFlags.all()` | A do `dict`: inserção na memória, a do `os.environ`, a do `HGETALL`. | `BTreeMap`, ordem alfabética. Mesmo conteúdo; o contrato compara como mapa. |
+| `EnvFeatureFlagBackend` com nome de variável que não é UTF-8 | Entra no `all()` com *surrogate escape*. | Fica de fora do `all()` (o Rust não representa o nome como `String`). Valor que não é UTF-8 é `false` nos dois. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -916,4 +919,46 @@ em 2025-02); o `redis` 1.8.3 passa (2026-11-23) e declara `rust-version`
 `PLANNED_CRATES`); a `http` liga também `hmac` e `sha1`. O `mimetypes`
 saiu de `email/` para a raiz do crate, compartilhado pelo e-mail e pelo
 multipart. Os desvios estão na tabela da D11.
+
+## D32 — Feature flags: backend como trait de objeto, guarda como `Layer`, sem rollout (2026-12-05)
+
+**Decisão:** o `tempest_fastapi_sdk.flags` vira `tempest_rust_sdk::flags`,
+**sem feature própria**: o núcleo (`coerce_flag`, `FeatureFlagBackend`,
+`MemoryFeatureFlagBackend`, `EnvFeatureFlagBackend`,
+`CompositeFeatureFlagBackend`, `FeatureFlags`) é base, o
+`RedisFeatureFlagBackend` pede `cache` e a guarda `make_flag_dependency` pede
+`api`. `FeatureFlagBackend` é *dyn-compatible* (os métodos devolvem
+`FlagFuture`, um `BoxFuture`), como os stores da D18/D19, e
+`make_flag_dependency` devolve `FlagDependency`, um `tower::Layer` pendurado
+com `.route_layer(...)`. Os erros são `FeatureFlagError::ReadOnly(mensagem)`
+(o `NotImplementedError`, único que o `CompositeFeatureFlagBackend` pula) e
+`FeatureFlagError::Backend(BoxError)`; no `?` de um handler, `500` logado.
+
+**Por quê:**
+
+- No Python `flags` não é extra (`pyproject.toml` não tem `[flags]`), e a
+  regra 5 do `CLAUDE.md` dá a feature pelo nome do extra. O `parity-map.md`
+  já planejava `(base) / cache`.
+- A dependência do FastAPI não devolve valor ao handler: só barra. O lugar
+  dela é o `dependencies=[Depends(...)]` da rota ou do router, e o par no
+  axum é o `route_layer`, que vale para uma rota ou para um router inteiro
+  sem mudar a assinatura do handler. Um extractor (D15) obrigaria um
+  parâmetro inútil em cada handler e não serviria para o router.
+- O serviço segura `Arc<dyn FeatureFlagBackend>`: o composite empilha
+  backends de tipos diferentes, e o tipo do backend não vaza para cada
+  `Router`, como na D18.
+- **Sem rollout percentual nem regra por usuário/atributo**: o Python não
+  tem (`backends.py`, `service.py` e `dependencies.py`, 544 linhas, só
+  booleano por nome). Inventar o hash de rollout no Rust quebraria a regra 1
+  (a fonte da verdade é o Python) e não haveria fixture para provar.
+
+**Consequências:**
+
+- `all()` devolve `BTreeMap` (D11).
+- A guarda roda antes do corpo ser lido: JSON malformado dá `404` em vez de
+  `422` (D11).
+- `FlagDependency::check()` é público, para guarda fora do router.
+- O hash do Redis (`feature_flags`, `"1"`/`"0"`, sem TTL) é o do Python; o
+  contrato compara o *dump* depois de cada operação (`tests/redis_support`
+  passou a ler `hash`).
 
