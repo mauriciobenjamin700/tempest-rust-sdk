@@ -53,7 +53,7 @@ struct NewUser<'a> {
 }
 
 /// A programming error Python raises as `ValueError`: logged, `500`.
-fn misuse(message: &str) -> AppError {
+pub(super) fn misuse(message: &str) -> AppError {
     tracing::error!("{message}");
     AppError::default()
 }

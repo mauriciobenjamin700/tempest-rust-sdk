@@ -9,14 +9,16 @@
 //!
 //! Every flow method takes an [`AuthSession`], the request's unit of work:
 //! the caller commits, as Python's `AsyncSession`. Methods are grouped by
-//! theme in the submodules; a later flow (password reset, e-mail change,
-//! MFA) adds an `impl` block in a module of its own, over the same
+//! theme in the submodules (the second factor in `mfa`); a later flow
+//! (password reset, e-mail change) adds an `impl` block in a module of its
+//! own, over the same
 //! primitives ([`UserAuthService::issue_token`],
 //! [`UserAuthService::consume_token`], [`UserAuthService::send_email`],
 //! [`UserAuthService::revoke_user_sessions`]).
 
 mod integrity;
 mod mail;
+mod mfa;
 mod record;
 mod session;
 mod signup;
@@ -50,6 +52,10 @@ use crate::exceptions::AppError;
 use crate::settings::{AuthSettings, JwtSettings};
 
 pub use mail::{BackgroundEmails, email_domain};
+pub use mfa::{
+    ChangePasswordWithMfaOptions, MFA_PENDING_PURPOSE, MfaConfirmOptions, MfaResetOptions,
+    MfaVerifyOptions, RECOVERY_CODE_BYTES, ReauthenticateOptions,
+};
 pub use record::{user_email, user_id, user_is_active, user_is_admin, user_text_column};
 pub use session::AuthSession;
 pub use signup::SIGNUP_PROTECTED_FIELDS;
@@ -66,6 +72,10 @@ pub type UuidFactory = Arc<dyn Fn() -> Uuid + Send + Sync>;
 /// Mints `(plaintext, digest)` of `nbytes` random bytes: Python's
 /// `generate_opaque_token`.
 pub type OpaqueTokenFactory = Arc<dyn Fn(usize) -> (String, String) + Send + Sync>;
+
+/// Draws the base32 secret of each MFA enrollment: `pyotp.random_base32`.
+#[cfg(feature = "mfa")]
+pub type TotpSecretFactory = Arc<dyn Fn() -> String + Send + Sync>;
 
 /// Ends every session of a user kept outside the refresh table and returns
 /// how many it ended: Python's `Callable[[UUID], Awaitable[int]]`.
@@ -183,9 +193,13 @@ pub struct UserAuthServiceOptions<M> {
     pub clock: AuthClock,
     /// Id of new rows and refresh families. Default: `Uuid::new_v4`.
     pub uuid_factory: UuidFactory,
-    /// Plaintext and digest of new tokens. Default:
+    /// Plaintext and digest of new tokens and recovery codes. Default:
     /// [`generate_opaque_token`].
     pub token_factory: OpaqueTokenFactory,
+    /// The secret of each MFA enrollment. Default:
+    /// [`TotpHelper::generate_secret`](crate::auth::TotpHelper::generate_secret).
+    #[cfg(feature = "mfa")]
+    pub totp_secret_factory: TotpSecretFactory,
 }
 
 impl<M> Default for UserAuthServiceOptions<M> {
@@ -202,6 +216,8 @@ impl<M> Default for UserAuthServiceOptions<M> {
             clock: Arc::new(utc_now),
             uuid_factory: Arc::new(Uuid::new_v4),
             token_factory: Arc::new(generate_opaque_token),
+            #[cfg(feature = "mfa")]
+            totp_secret_factory: Arc::new(|| crate::auth::TotpHelper::new("").generate_secret()),
         }
     }
 }
@@ -231,6 +247,8 @@ struct Inner<U: AuthUserModel> {
     clock: AuthClock,
     uuid_factory: UuidFactory,
     token_factory: OpaqueTokenFactory,
+    #[cfg(feature = "mfa")]
+    totp_secret_factory: TotpSecretFactory,
     session_revokers: RwLock<Vec<SessionRevoker>>,
     passkey_revokers: RwLock<Vec<SessionRevoker>>,
     user: PhantomData<U>,
@@ -296,6 +314,8 @@ impl<U: AuthUserModel> UserAuthService<U> {
                 clock: options.clock,
                 uuid_factory: options.uuid_factory,
                 token_factory: options.token_factory,
+                #[cfg(feature = "mfa")]
+                totp_secret_factory: options.totp_secret_factory,
                 session_revokers: RwLock::new(Vec::new()),
                 passkey_revokers: RwLock::new(Vec::new()),
                 user: PhantomData,

@@ -35,7 +35,7 @@ use crate::schemas::{Loc, Schema};
 use crate::throttle::ThrottleStatus;
 
 /// A refusal on its way out: a validation `422` or an [`AppError`].
-struct Reply(Response);
+pub(super) struct Reply(pub(super) Response);
 
 impl From<AppError> for Reply {
     fn from(error: AppError) -> Self {
@@ -43,7 +43,7 @@ impl From<AppError> for Reply {
     }
 }
 
-type Answer = Result<Response, Reply>;
+pub(super) type Answer = Result<Response, Reply>;
 
 /// A handler of the router: one request in, one response out.
 pub(super) trait AuthHandler:
@@ -58,7 +58,7 @@ impl<T> AuthHandler for T where
 
 /// Wrap `route` so each request runs with a background e-mail queue,
 /// spawned only once the handler answered successfully.
-fn handler<U, F>(state: &Arc<RouterState<U>>, route: F) -> impl AuthHandler
+pub(super) fn handler<U, F>(state: &Arc<RouterState<U>>, route: F) -> impl AuthHandler
 where
     U: AuthUserModel,
     F: Fn(Arc<RouterState<U>>, Request) -> BoxFuture<'static, Answer>
@@ -84,7 +84,7 @@ where
 }
 
 /// The JSON body, validated as Python's request model does.
-async fn body(request: Request) -> Result<(Parts, Value), Reply> {
+pub(super) async fn body(request: Request) -> Result<(Parts, Value), Reply> {
     let (parts, body) = request.into_parts();
     let bytes: Bytes = Bytes::from_request(Request::from_parts(parts.clone(), body), &())
         .await
@@ -93,11 +93,11 @@ async fn body(request: Request) -> Result<(Parts, Value), Reply> {
     Ok((parts, value))
 }
 
-fn parse<T: Schema>(value: &Value) -> Result<T, Reply> {
+pub(super) fn parse<T: Schema>(value: &Value) -> Result<T, Reply> {
     parse_input::<T>(value, &[Loc::from("body")]).map_err(|error| Reply(reject(error)))
 }
 
-fn json<T: Serialize>(status: StatusCode, headers: HeaderMap, body: &T) -> Response {
+pub(super) fn json<T: Serialize>(status: StatusCode, headers: HeaderMap, body: &T) -> Response {
     (status, headers, Json(body)).into_response()
 }
 
@@ -109,11 +109,11 @@ fn client_ip<U: AuthUserModel>(state: &RouterState<U>, parts: &Parts) -> String 
     )
 }
 
-fn amr(methods: &[&str]) -> Vec<String> {
+pub(super) fn amr(methods: &[&str]) -> Vec<String> {
     methods.iter().map(|method| (*method).to_owned()).collect()
 }
 
-fn service<U: AuthUserModel>(state: &RouterState<U>) -> &UserAuthService<U> {
+pub(super) fn service<U: AuthUserModel>(state: &RouterState<U>) -> &UserAuthService<U> {
     &state.service
 }
 
