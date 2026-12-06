@@ -163,6 +163,8 @@ from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
 from python_email_fixtures import record_email
+from python_events_fixtures import record_events
+from python_eventsourcing_fixtures import record_eventsourcing
 from python_flags_fixtures import record_flags
 from python_input_fixtures import record_input
 from python_openapi_fixtures import oauth2_redirect_page, record_openapi
@@ -501,6 +503,8 @@ def main() -> None:
         ("db.json", record_db),
         ("storage.json", record_storage),
         ("storage_s3.json", record_storage_s3),
+        ("events.json", record_events),
+        ("eventsourcing.json", record_eventsourcing),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

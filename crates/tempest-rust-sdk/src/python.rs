@@ -106,6 +106,13 @@ pub(crate) fn repr_value(value: &Value) -> String {
     }
 }
 
+/// A UTC datetime as Python's `datetime.isoformat()` writes an aware one:
+/// `+00:00`, and six fraction digits only when there is a fraction.
+pub(crate) fn isoformat(value: &chrono::DateTime<chrono::Utc>) -> String {
+    let formatted: String = crate::schemas::format_utc(value);
+    format!("{}+00:00", formatted.trim_end_matches('Z'))
+}
+
 /// Python's `json.dumps(value, ensure_ascii=False)` with the default
 /// separators: `", "` between items and `": "` after a key.
 ///
