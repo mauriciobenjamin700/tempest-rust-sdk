@@ -132,9 +132,10 @@ derivado do model, filtros, ações em lote, export/import, RBAC e trilha de
 auditoria. **Núcleo adiantado em 06/12/2026 (D51):** login com senha e TOTP,
 sessão em cookie assinado, dashboard, busca global, lista (busca, filtros,
 ordenação, paginação, ações em massa), detalhe, criação, edição com versão
-otimista, exclusão e política de acesso por model. Falta: escopo de linha,
-inlines, FK/M2M, upload, auditoria, impersonation, ações customizadas,
-export/import, filtro de data, métricas, SQL shell e as páginas de storage,
+otimista, exclusão e política de acesso por model; o export CSV/JSON da
+lista veio na segunda fatia. Falta: escopo de linha, inlines, FK/M2M,
+upload, auditoria, impersonation, ações customizadas, export XLSX (com a
+feature `spreadsheet`), import, filtro de data, métricas, SQL shell e as páginas de storage,
 tasks e logs.
 
 ## 0.7.0 — Identidade e notificação

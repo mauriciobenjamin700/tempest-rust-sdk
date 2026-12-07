@@ -413,12 +413,23 @@ Rust e mostra o do Python.
 | `refresh_tokens` em `tempest user` | Acha `src.db.models:UserRefreshTokenModel`; se não houver, segue sem revogar. | `UserCommandOptions::refresh_tokens` diz se a tabela existe; sem ela, `deactivate` avisa `NO_REFRESH_TOKENS_NOTE` no stderr. `user_needs_a_registered_entity_and_says_when_no_session_was_revoked`. |
 | healthcheck do `api` no compose | `python -c "urllib.request.urlopen(...)"`: a imagem `python:3.13-slim` não tem curl. | `curl -fsS http://127.0.0.1:<porta>/health/readiness`: a imagem de runtime do Dockerfile gerado instala o curl. O comentário do `.env.example` cita a feature `postgres` em vez do `asyncpg`. `compose_renders_as_python_but_the_healthcheck`. |
 | `tempest new` / `generate` | Projeto FastAPI (`pyproject.toml`, `src/`, Alembic). | Projeto Cargo com axum e o SDK, mesma árvore de camadas (D45); `generate --src` e `--standard` não existem. Fixado por snapshot (`tests/cli_scaffold.rs`). |
+| export do admin: coluna `Numeric` | `Decimal`: o CSV escreve o `str()` (`12.50`), o JSON escreve texto (`"12.50"`), e um negativo ganha o `'` do `_csv_cell` (`'-7.25`), virando texto na planilha. | O admin lê `Numeric` como `f64` (o crate não tem `rust_decimal`): `12.5` e `-7.25`, número nos dois formatos. `tests/admin_contract.rs` (`export_prices_*`) fixa os dois lados. |
+| `make_admin_router(export_max_rows=0)` | Aceito; toda exportação responde `500` (`ZeroDivisionError` no `paginate`). | `AdminRouterError` na construção (`export_max_rows must be >= 1`). |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
 ([tempest-fastapi-sdk#947](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/947)).
 O teste de contrato fixa o comportamento atual (`cursor` por `price`); a
 correção sai nos dois juntos, porque o cursor passa de um para o outro.
+
+O mesmo vale para o CSV do export do admin: o `_csv_cell` neutraliza só o
+começo da célula, e o `csv` do Python não põe aspas em `;`. O Excel com `;`
+como separador de lista (pt-BR, de-DE) abre o arquivo separando nos `;`, e o
+pedaço depois de `Fee;=1+1` vira a célula `=1+1`. O contrato fixa o
+comportamento atual (`Fee;=1+1` em `export_prices`); pôr aspas em `;` não
+basta (a aspa só conta no começo do campo, e o `;` de uma célula do meio da
+linha corta o campo antes dela), então a correção é de desenho e sai nos dois
+juntos.
 
 ## D12 — Filtros são o dicionário JSON do Python (2026-12-05)
 
@@ -2268,7 +2279,7 @@ e o que entrou:
 
 | Arquivo | Linhas | Nesta fatia |
 | --- | ---: | --- |
-| `router.py` | 8398 | Login, logout, MFA, dashboard (sem cartões, atividade e métricas), lista, busca global, detalhe, criação, edição, exclusão, ações em massa `activate`/`deactivate`/`delete`, `static` e `htmx.js`. Ficam: export/import, autocomplete, upload, inlines editáveis, duplicar, restaurar, impersonation, ações customizadas e edição em massa, métricas, mapas, logs, SQL, tasks, storage. |
+| `router.py` | 8398 | Login, logout, MFA, dashboard (sem cartões, atividade e métricas), lista, export CSV/JSON (segunda fatia), busca global, detalhe, criação, edição, exclusão, ações em massa `activate`/`deactivate`/`delete`, `static` e `htmx.js`. Ficam: export XLSX, import, autocomplete, upload, inlines editáveis, duplicar, restaurar, impersonation, ações customizadas e edição em massa, métricas, mapas, logs, SQL, tasks, storage. |
 | `config.py` | 1459 | `AdminModel` com `list_display`, `list_filter`, `search_fields`, `readonly_fields`, `ordering`, `page_size`, `identity_field`, `verbose_name(_plural)`, `can_*`, `exclude_fields`, `count_strategy`. Ficam: `scope`, `inlines`, `fk_*`, `m2m`, `upload_fields`, `password_fields`, `choices`, `actions`, `lenses`, `audit_model`, `create_handler`, `validate_edit`, `display_timezone`, `bulk_edit_fields`, `can_duplicate`, `readonly_fields_for`. |
 | `storage.py` | 1063 | Fica (navegador de storage). |
 | `i18n.py` | 950 | Inteiro: o catálogo é copiado pelo gravador para `assets/messages.json`. |
@@ -2351,13 +2362,41 @@ sessão.
   antes de fixar os tokens: o do Python sai de `secrets.token_urlsafe` e o
   do Rust não usa a fábrica de tokens.
 - O desvio da identidade que não é UUID está na D11.
-- Os botões de exportação aparecem na lista, como no template do Python,
-  mas a rota chega na próxima fatia.
-- Próxima fatia, pela ordem de valor: export/import CSV e JSON, escopo de
+- Próxima fatia, pela ordem de valor: import CSV e JSON, escopo de
   linha, FK com autocomplete e inlines, filtro de data e
   `display_timezone`, auditoria e restauração, ações customizadas e edição
   em massa, upload, impersonation; depois métricas, mapas, logs, tasks,
   storage e o SQL shell.
+
+**Segunda fatia: export (2026-12-06).** `GET {prefix}/m/{slug}/export.{fmt}`
+é o `export_view` da 0.385.0, em `src/admin/router/export.rs`: sessão,
+`404 unknown admin`, `404 unsupported format`, `View`, e então a busca, os
+filtros e a ordem da lista (`resolve_list_query` e `list_search`, os mesmos
+da página) numa leitura de até `export_max_rows` linhas
+(`AdminRouterOptions::export_max_rows`, `ADMIN_EXPORT_MAX_ROWS` = 5000). O
+CSV é o `csv.writer` do Python (dialeto `excel`, `QUOTE_MINIMAL`, `\r\n`,
+célula vazia sozinha como `""`) com o `_csv_cell`, que já neutraliza o
+começo de fórmula (`=`, `+`, `-`, `@`, tab, CR) com `'`; o JSON é o
+`json.dumps(ensure_ascii=False)`. Escopo de linha não entra porque o núcleo
+ainda não tem `scope`.
+
+- **XLSX: `303`, como o Python sem o extra.** O `rust_xlsxwriter` está no
+  `PLANNED_CRATES` para a feature `spreadsheet` (0.8, D9), que traz também o
+  import; adiantar só a escrita criaria a feature pela metade. Até lá,
+  `export.xlsx` responde o que o Python responde sem `[spreadsheet]`
+  (`303` para a lista, flash `export.error.xlsx_extra`) e a lista continua
+  com `xlsx_available = false`, byte a byte. A mensagem leva o
+  `pip install "tempest-fastapi-sdk[spreadsheet]"` do Python: é o texto do
+  catálogo copiado, e a rota só é alcançada por URL digitada à mão.
+- **Contrato:** `scripts/python_admin_export_fixtures.py` grava
+  `tests/fixtures/admin_export.json` com o `_run_scenario` do gravador do
+  admin (que passou a receber tabelas, seed, site e política): 22 passos
+  sobre duas tabelas próprias, `export_entries` (vírgula, aspas, quebra de
+  linha, CR, unicode, `None`, datetime com microssegundo, UUID, bool,
+  negativos, coluna JSON com texto, número e contêiner, e os seis começos
+  de fórmula) e `export_prices` (`Numeric`, desvio na D11). O
+  `admin_contract.rs` compara status, cabeçalhos (com
+  `content-disposition`) e corpo byte a byte.
 
 ## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
 

@@ -9,6 +9,10 @@
 //! (cookies included) and compares the status, the headers the panel sets,
 //! the `Set-Cookie` headers and the raw body byte for byte (the static
 //! files by SHA-256), and each scenario ends comparing every row.
+//!
+//! `tests/fixtures/admin_export.json` (`scripts/python_admin_export_fixtures.py`)
+//! is one more scenario of the same shape, over its own tables: the CSV
+//! and JSON export.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 use std::fmt::Write as _;
@@ -24,9 +28,10 @@ use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Schema};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
-    AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminModel, AdminModelOptions,
-    AdminPermission, AdminRouterOptions, AdminSite, AdminSiteOptions, AdminTheme, AdminThrottle,
-    AdminValue, ColumnKind, PageQuery, UserModelAuthBackend, make_admin_router,
+    ADMIN_EXPORT_MAX_ROWS, AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminModel,
+    AdminModelOptions, AdminPermission, AdminRouterOptions, AdminSite, AdminSiteOptions,
+    AdminTheme, AdminThrottle, AdminValue, ColumnKind, PageQuery, UserModelAuthBackend,
+    make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions, Filters};
 use tempest_rust_sdk::throttle::{
@@ -36,15 +41,31 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
+const EXPORT_FIXTURES: &str = include_str!("fixtures/admin_export.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
-const HEADERS: [&str; 6] = [
+const HEADERS: [&str; 7] = [
     "content-type",
     "location",
     "retry-after",
     "cache-control",
     "pragma",
     "referrer-policy",
+    "content-disposition",
+];
+
+/// The export steps of `export_prices`, where Rust differs from Python
+/// (D11): the `Numeric` column is a float in Rust, not a `Decimal`. Each
+/// pair is Python's text and Rust's.
+const PRICE_STEPS: [(&str, &[(&str, &str)]); 2] = [
+    (
+        "export_prices_csv",
+        &[("'-7.25", "-7.25"), ("12.50", "12.5")],
+    ),
+    (
+        "export_prices_json",
+        &[("\"-7.25\"", "-7.25"), ("\"12.50\"", "12.5")],
+    ),
 ];
 
 /// The step Python answers `500` and Rust `404 record not found` (D11):
@@ -109,10 +130,55 @@ mod categories {
     pub enum Relation {}
 }
 
+mod entries {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ContractEntry")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "export_entries")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(200))")]
+        pub label: String,
+        #[sea_orm(column_type = "Text", nullable)]
+        pub note: Option<String>,
+        pub reference: Option<Uuid>,
+        #[sea_orm(default_value = false)]
+        pub flag: bool,
+        pub happened_at: Option<DateTimeUtc>,
+        pub score: Option<f64>,
+        pub rank: Option<i32>,
+        pub meta: Option<Json>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod prices {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ContractPrice")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "export_prices")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(60))")]
+        pub label: String,
+        #[sea_orm(column_type = "Decimal(Some((10, 2)))", nullable)]
+        pub amount: Option<f64>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
 type User = users::Entity;
 
 fn fixtures() -> Value {
     serde_json::from_str(FIXTURES).expect("fixture is valid JSON")
+}
+
+fn export_fixtures() -> Value {
+    serde_json::from_str(EXPORT_FIXTURES).expect("fixture is valid JSON")
 }
 
 fn text(value: &Value) -> Option<String> {
@@ -153,6 +219,44 @@ fn site_options(site: &Value) -> AdminSiteOptions {
 
 fn strings(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| (*name).to_owned()).collect()
+}
+
+/// The models of the export scenario, as `_build_export_site` registers them.
+fn export_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<entries::Entity>(AdminModelOptions {
+            list_display: Some(strings(&[
+                "label",
+                "note",
+                "reference",
+                "flag",
+                "happened_at",
+                "score",
+                "rank",
+                "meta",
+                "created_at",
+                "id",
+            ])),
+            search_fields: strings(&["label", "note"]),
+            list_filter: strings(&["flag"]),
+            ..AdminModelOptions::default()
+        })
+        .expect("entries"),
+        AdminModel::new::<prices::Entity>(AdminModelOptions::default()).expect("prices"),
+    ]
+}
+
+/// The registered models of a scenario.
+fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
+    if scenario["name"] == "export" {
+        return export_models();
+    }
+    models(&text(&scenario["locale"]).expect("locale")).into()
 }
 
 /// The three registered models, as `_build_site` registers them.
@@ -200,6 +304,15 @@ fn deny_policy() -> AdminAccessPolicy<users::Model> {
         |_principal: &users::Model, admin: &AdminModel, action: AdminPermission| {
             let slug: String = admin.get_slug();
             slug != "categories" && !(slug == "products" && action == AdminPermission::Delete)
+        },
+    )
+}
+
+/// `_hide_users`: hide `admin_users`, allow everything else.
+fn hide_users() -> AdminAccessPolicy<users::Model> {
+    Arc::new(
+        |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+            admin.get_slug() != "admin_users"
         },
     )
 }
@@ -367,13 +480,14 @@ async fn build(scenario: &Value) -> Scenario {
         schema.create_table_from_entity(User::default()),
         schema.create_table_from_entity(products::Entity),
         schema.create_table_from_entity(categories::Entity),
+        schema.create_table_from_entity(entries::Entity),
+        schema.create_table_from_entity(prices::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
-    let locale: String = text(&scenario["locale"]).expect("locale");
     let title: String = text(&scenario["site"]["title"]).expect("title");
     let mut site: AdminSite = AdminSite::new(title, site_options(&scenario["site"])).expect("site");
-    for admin in models(&locale) {
+    for admin in scenario_models(scenario) {
         site.register(admin).expect("registers");
     }
     seed(&db, &site, &scenario["seed"]).await;
@@ -388,7 +502,14 @@ async fn build(scenario: &Value) -> Scenario {
     );
     options.cookie_secure = scenario["cookie_secure"].as_bool().expect("cookie_secure");
     if scenario["policy"].as_bool().expect("policy") {
-        options.access_policy = Some(deny_policy());
+        options.access_policy = Some(if scenario["name"] == "export" {
+            hide_users()
+        } else {
+            deny_policy()
+        });
+    }
+    if let Some(cap) = scenario["export_max_rows"].as_u64() {
+        options.export_max_rows = cap;
     }
     options.login_throttle = AdminThrottle::Custom(throttle(&clock, 3, 900));
     options.login_ip_throttle = if scenario["ip_throttle"].as_bool().expect("ip_throttle") {
@@ -488,6 +609,24 @@ async fn run(scenario: &Value) {
             continue;
         }
         let text: String = String::from_utf8_lossy(&answer.body).into_owned();
+        let deviations: &[(&str, &str)] = PRICE_STEPS
+            .iter()
+            .find(|(name, _)| step["name"] == *name)
+            .map_or(&[], |(_, pairs)| pairs);
+        if !deviations.is_empty() {
+            let expected: String = rust_price_export(step, deviations);
+            assert_eq!(text, expected, "{label}: D11 deviation");
+            assert_eq!(
+                u64::from(answer.status),
+                step["status"].as_u64().expect("status")
+            );
+            assert_eq!(
+                Value::Object(answer.headers),
+                step["headers"],
+                "{label}: headers"
+            );
+            continue;
+        }
         assert_eq!(
             u64::from(answer.status),
             step["status"].as_u64().expect("status"),
@@ -524,6 +663,17 @@ async fn run(scenario: &Value) {
     assert_eq!(rows, scenario["rows"], "{name}: rows");
 }
 
+/// Python's body of a `PRICE_STEPS` step with each Python text swapped for
+/// Rust's; every Python text must be in the recorded body.
+fn rust_price_export(step: &Value, deviations: &[(&str, &str)]) -> String {
+    let mut body: String = step["body"].as_str().expect("body").to_owned();
+    for (python, rust) in deviations {
+        assert!(body.contains(python), "{python} in {body}");
+        body = body.replacen(python, rust, 1);
+    }
+    body
+}
+
 #[tokio::test]
 async fn english_scenario_matches_python() {
     run(&fixtures()["scenarios"][0]).await;
@@ -537,6 +687,49 @@ async fn portuguese_scenario_with_policy_matches_python() {
 #[tokio::test]
 async fn ip_throttle_scenario_matches_python() {
     run(&fixtures()["scenarios"][2]).await;
+}
+
+#[tokio::test]
+async fn export_scenario_matches_python() {
+    run(&export_fixtures()["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn python_exports_a_decimal_as_text_and_leaves_semicolons_bare() {
+    let fixture: Value = export_fixtures();
+    let steps: &Vec<Value> = fixture["scenarios"][0]["steps"].as_array().expect("steps");
+    let body = |name: &str| -> String {
+        steps
+            .iter()
+            .find(|step| step["name"] == name)
+            .and_then(|step| text(&step["body"]))
+            .expect("recorded")
+    };
+    let csv: String = body("export_prices_csv");
+    assert!(csv.contains("\r\nFee;=1+1,12.50,"), "{csv}");
+    assert!(csv.contains("\r\nRefund,'-7.25,"), "{csv}");
+    assert!(body("export_prices_json").contains(r#""amount": "12.50""#));
+}
+
+#[tokio::test]
+async fn export_max_rows_zero_is_refused() {
+    let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+    manager.connect().await.expect("connects");
+    let mut options = AdminRouterOptions::new(
+        manager.connection().expect("connected"),
+        UserModelAuthBackend::<User>::new("Contract"),
+        fixtures()["secret_key"].as_str().expect("secret"),
+    );
+    assert_eq!(options.export_max_rows, ADMIN_EXPORT_MAX_ROWS);
+    assert_eq!(ADMIN_EXPORT_MAX_ROWS, 5000);
+    options.export_max_rows = 0;
+    let site: AdminSite =
+        AdminSite::new("Admin", site_options(&json!({"locale": "en"}))).expect("site");
+    let error = make_admin_router(site, options).expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "make_admin_router `export_max_rows` must be >= 1"
+    );
 }
 
 #[tokio::test]

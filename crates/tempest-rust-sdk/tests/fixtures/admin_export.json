@@ -1,0 +1,913 @@
+{
+  "secret_key": "contract-admin-secret-with-at-least-32-bytes",
+  "password": "Str0ng-pass!",
+  "mfa_secret": "JBSWY3DPEHPK3PXP",
+  "scenarios": [
+    {
+      "name": "export",
+      "locale": "en",
+      "site": {
+        "title": "Contract Admin",
+        "locale": "en",
+        "theme": null
+      },
+      "cookie_secure": false,
+      "policy": true,
+      "ip_throttle": false,
+      "export_max_rows": 9,
+      "seed": {
+        "admin_users": [
+          {
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": "Ana",
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "email": "ana@example.com",
+            "created_at": "2026-01-01T03:00:00+00:00"
+          },
+          {
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a2",
+            "email": "bob@example.com",
+            "created_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "is_active": false,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a3",
+            "email": "ina@example.com",
+            "created_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": "JBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2025-12-31T16:00:00+00:00",
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a4",
+            "email": "mia@example.com",
+            "created_at": "2026-01-01T06:00:00+00:00"
+          }
+        ],
+        "export_entries": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000e1",
+            "label": "Plain, with comma",
+            "note": "Say \"hi\"",
+            "reference": "00000000-0000-0000-0000-0000000000f1",
+            "flag": true,
+            "happened_at": "2025-06-01T08:30:00.123456+00:00",
+            "score": 0.1,
+            "rank": 3,
+            "meta": {
+              "a": [
+                1,
+                "b"
+              ],
+              "ü": null
+            },
+            "is_active": true,
+            "created_at": "2026-01-01T11:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e2",
+            "label": "=SUM(A1:A2)",
+            "note": "line one\nline two",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": -3.5,
+            "rank": -5,
+            "meta": "=HYPERLINK(\"http://evil\")",
+            "is_active": true,
+            "created_at": "2026-01-01T10:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e3",
+            "label": "+1 555",
+            "note": "\r\nCRLF",
+            "reference": null,
+            "flag": true,
+            "happened_at": "2024-02-29T23:59:59+00:00",
+            "score": 1e+16,
+            "rank": 0,
+            "meta": -4,
+            "is_active": true,
+            "created_at": "2026-01-01T09:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e4",
+            "label": "-2",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 2.0,
+            "rank": 7,
+            "meta": true,
+            "is_active": true,
+            "created_at": "2026-01-01T08:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e5",
+            "label": "@SUM(1)",
+            "note": "x,y",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": -0.0001,
+            "rank": 11,
+            "meta": [],
+            "is_active": true,
+            "created_at": "2026-01-01T07:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e6",
+            "label": "\tTabbed",
+            "note": "in tab",
+            "reference": null,
+            "flag": true,
+            "happened_at": null,
+            "score": 5.25,
+            "rank": 13,
+            "meta": 2.5,
+            "is_active": true,
+            "created_at": "2026-01-01T06:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e7",
+            "label": "\rCarriage",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 6.0,
+            "rank": 17,
+            "meta": "plain",
+            "is_active": true,
+            "created_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e8",
+            "label": "Café ☕ 日本",
+            "note": "ação, \"q\"",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 7.5,
+            "rank": 19,
+            "meta": {
+              "k": "=1+1"
+            },
+            "is_active": true,
+            "created_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e9",
+            "label": " =spaced",
+            "note": "",
+            "reference": null,
+            "flag": true,
+            "happened_at": null,
+            "score": 8.0,
+            "rank": 23,
+            "meta": null,
+            "is_active": true,
+            "created_at": "2026-01-01T03:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000ea",
+            "label": "Zed",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 9.0,
+            "rank": 29,
+            "meta": null,
+            "is_active": true,
+            "created_at": "2026-01-01T02:00:00+00:00"
+          }
+        ],
+        "export_prices": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000d1",
+            "label": "Refund",
+            "amount": -7.25,
+            "is_active": true,
+            "created_at": "2026-01-01T09:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000d2",
+            "label": "Fee;=1+1",
+            "amount": 12.5,
+            "is_active": true,
+            "created_at": "2026-01-01T10:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000d3",
+            "label": "Free",
+            "amount": null,
+            "is_active": true,
+            "created_at": "2026-01-01T11:00:00+00:00"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "name": "anonymous_export",
+          "now": "2026-01-01T12:00:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv",
+            "cookie": null,
+            "body": null
+          },
+          "status": 303,
+          "headers": {
+            "content-type": "application/json",
+            "location": "/admin/login"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"login required\"}",
+          "sha256": null,
+          "length": 27
+        },
+        {
+          "name": "login_form",
+          "now": "2026-01-01T12:01:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/login",
+            "cookie": null,
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [
+            "tempest_admin_login_csrf=t1x32.aVZh_A.SGaRmCr0qsrelfZj9-54rLqsGzA; HttpOnly; Max-Age=3600; Path=/admin; SameSite=lax"
+          ],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Sign in · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=53c6ce0ee4d7\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--guest\">\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-login\">\n  <div class=\"tempest-admin-login__brand\">\n    \n    <span class=\"tempest-admin-mark tempest-admin-mark--lg\" aria-hidden=\"true\">C</span>\n    <span>Contract Admin</span>\n    \n  </div>\n  <h1>Sign in</h1>\n  <p class=\"tempest-admin-login__subtitle\">Site administration</p>\n  \n  <form method=\"post\" action=\"http://testserver/admin/login\" class=\"tempest-admin-login__form\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t1x32\">\n    <label>\n      <span>Email</span>\n      <input type=\"email\" name=\"identifier\" autocomplete=\"username\" required autofocus>\n    </label>\n    <label>\n      <span>Password</span>\n      <input type=\"password\" name=\"password\" autocomplete=\"current-password\" required>\n    </label>\n    <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--block\">Sign in</button>\n  </form>\n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 2211
+        },
+        {
+          "name": "login_ok",
+          "now": "2026-01-01T12:02:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/login",
+            "form": [
+              [
+                "identifier",
+                "ana@example.com"
+              ],
+              [
+                "password",
+                "Str0ng-pass!"
+              ],
+              [
+                "csrf_token",
+                "t1x32"
+              ]
+            ],
+            "cookie": "tempest_admin_login_csrf=t1x32.aVZh_A.SGaRmCr0qsrelfZj9-54rLqsGzA",
+            "body": "identifier=ana%40example.com&password=Str0ng-pass%21&csrf_token=t1x32"
+          },
+          "status": 303,
+          "headers": {
+            "location": "/admin/"
+          },
+          "set_cookie": [
+            "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"; HttpOnly; Max-Age=28800; Path=/admin; SameSite=lax",
+            "tempest_admin_login_csrf=\"\"; expires=<now>; Max-Age=0; Path=/admin; SameSite=lax"
+          ],
+          "body": "",
+          "sha256": null,
+          "length": 0
+        },
+        {
+          "name": "list_with_query",
+          "now": "2026-01-01T12:03:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/?q=in&sort=score&dir=desc&filter_flag=true",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Contract Entries · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=53c6ce0ee4d7\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    <form method=\"get\" action=\"/admin/search\" class=\"tempest-admin-header__search\" role=\"search\">\n      <input type=\"search\" name=\"q\" value=\"\" placeholder=\"Search everything…\" aria-label=\"Search every model\">\n    </form>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/export_entries/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Contract Entries\n        </a>\n        \n        <a href=\"/admin/m/export_prices/\"\n           class=\"tempest-admin-sidebar__link\">\n          Contract Prices\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-list\">\n  <header class=\"tempest-admin-list__header\">\n    <div class=\"tempest-admin-page-title\">\n      <h1>Contract Entries</h1>\n      <span class=\"tempest-admin-count\">2 records</span>\n    </div>\n    <div class=\"tempest-admin-list__actions\">\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"http://testserver/admin/m/export_entries/export.csv?q=in&amp;filter_flag=true&amp;sort=score&amp;dir=desc\">Export CSV</a>\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"http://testserver/admin/m/export_entries/export.json?q=in&amp;filter_flag=true&amp;sort=score&amp;dir=desc\">Export JSON</a>\n      \n      \n      <a class=\"tempest-admin-btn tempest-admin-list__new\" href=\"/admin/m/export_entries/new\">+ New Contract Entry</a>\n    </div>\n  </header>\n  \n  <div class=\"tempest-admin-list__toolbar\">\n    <form method=\"get\" class=\"tempest-admin-list__filters\">\n      \n      <input type=\"search\" name=\"q\" value=\"in\" placeholder=\"Search…\" aria-label=\"Search\">\n      \n      \n      <label>\n        <span>Flag</span>\n        \n        <select name=\"filter_flag\">\n          <option value=\"\">— any —</option>\n          \n          <option value=\"true\" selected>\n            Yes\n          </option>\n          \n          <option value=\"false\" >\n            No\n          </option>\n          \n        </select>\n        \n      </label>\n      \n      \n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--secondary\">Apply</button>\n      \n    </form>\n  </div>\n  \n  \n  \n  \n  <form method=\"post\" action=\"/admin/m/export_entries/bulk\" class=\"tempest-admin-bulk\" onsubmit=\"var s = this.querySelector('select[name=action]'); return confirm(s.options[s.selectedIndex].dataset.confirm);\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n    <input type=\"hidden\" name=\"submission_nonce\" value=\"t4x32\">\n    <div class=\"tempest-admin-bulk__bar\">\n      <select name=\"action\" aria-label=\"Bulk action\">\n        \n        <option value=\"activate\" data-confirm=\"Apply the selected action to the checked rows?\">Activate</option>\n        \n        <option value=\"deactivate\" data-confirm=\"Apply the selected action to the checked rows?\">Deactivate</option>\n        \n        <option value=\"delete\" data-confirm=\"Run &#34;Delete&#34; on the checked rows? This cannot be undone.\">Delete</option>\n        \n      </select>\n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--secondary\">Apply to selected</button>\n    </div>\n  \n    <div class=\"tempest-admin-table-wrap\">\n      <table class=\"tempest-admin-list__table\">\n        <thead>\n          <tr>\n            <th class=\"tempest-admin-list__check\"><input type=\"checkbox\" data-select-all aria-label=\"Select all\"></th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=label&amp;dir=asc\">\n                <span>Label</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=note&amp;dir=asc\">\n                <span>Note</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=reference&amp;dir=asc\">\n                <span>Reference</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=flag&amp;dir=asc\">\n                <span>Flag</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=happened_at&amp;dir=asc\">\n                <span>Happened at</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort tempest-sort--active\" href=\"?q=in&amp;filter_flag=true&amp;sort=score&amp;dir=asc\">\n                <span>Score</span>\n                <span class=\"tempest-sort__arrow\" aria-hidden=\"true\">↓</span>\n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=rank&amp;dir=asc\">\n                <span>Rank</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=meta&amp;dir=asc\">\n                <span>Meta</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=created_at&amp;dir=asc\">\n                <span>Created at</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?q=in&amp;filter_flag=true&amp;sort=id&amp;dir=asc\">\n                <span>ID</span>\n                \n              </a>\n              \n            </th>\n            \n            \n            <th class=\"tempest-admin-list__rowaction\"><span class=\"tempest-admin-sr\">Actions</span></th>\n          </tr>\n        </thead>\n        <tbody>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-0000000000e6\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/export_entries/00000000-0000-0000-0000-0000000000e6\">\tTabbed</a></td><td>in tab</td><td><span class=\"tempest-admin-value tempest-admin-value--none\">—</span></td><td><span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span></td><td><span class=\"tempest-admin-value tempest-admin-value--none\">—</span></td><td><span class=\"tempest-admin-value tempest-admin-value--number\">5.25</span></td><td><span class=\"tempest-admin-value tempest-admin-value--number\">13</span></td><td><span class=\"tempest-admin-value tempest-admin-value--number\">2.5</span></td><td><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2026-01-01T06:00:00+00:00\" title=\"2026-01-01T06:00:00+00:00\">2026-01-01 06:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></td><td><code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-0000000000e6\">00000000</code></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/export_entries/00000000-0000-0000-0000-0000000000e6\">View</a>\n            </td>\n          </tr>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-0000000000e1\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/export_entries/00000000-0000-0000-0000-0000000000e1\">Plain, with comma</a></td><td>Say &#34;hi&#34;</td><td><code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-0000000000f1\">00000000</code></td><td><span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span></td><td><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-06-01T08:30:00.123456+00:00\" title=\"2025-06-01T08:30:00.123456+00:00\">2025-06-01 08:30 <small class=\"tempest-admin-value__tz\">UTC</small></time></td><td><span class=\"tempest-admin-value tempest-admin-value--number\">0.1</span></td><td><span class=\"tempest-admin-value tempest-admin-value--number\">3</span></td><td>{&#39;a&#39;: [1, &#39;b&#39;], &#39;ü&#39;: None}</td><td><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2026-01-01T11:00:00+00:00\" title=\"2026-01-01T11:00:00+00:00\">2026-01-01 11:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></td><td><code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-0000000000e1\">00000000</code></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/export_entries/00000000-0000-0000-0000-0000000000e1\">View</a>\n            </td>\n          </tr>\n          \n        </tbody>\n      </table>\n    </div>\n  \n  </form>\n  <script>\n    (function () {\n      var master = document.querySelector('[data-select-all]');\n      if (!master) return;\n      master.addEventListener('change', function () {\n        document.querySelectorAll('[data-row-check]').forEach(function (box) {\n          box.checked = master.checked;\n        });\n      });\n    })();\n  </script>\n  \n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 12384
+        },
+        {
+          "name": "export_csv",
+          "now": "2026-01-01T12:04:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n\"Plain, with comma\",\"Say \"\"hi\"\"\",00000000-0000-0000-0000-0000000000f1,True,2025-06-01T08:30:00.123456+00:00,0.1,3,\"{'a': [1, 'b'], 'ü': None}\",2026-01-01T11:00:00+00:00,00000000-0000-0000-0000-0000000000e1\r\n'=SUM(A1:A2),\"line one\nline two\",,False,,-3.5,-5,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-01-01T10:00:00+00:00,00000000-0000-0000-0000-0000000000e2\r\n'+1 555,\"'\r\nCRLF\",,True,2024-02-29T23:59:59+00:00,1e+16,0,-4,2026-01-01T09:00:00+00:00,00000000-0000-0000-0000-0000000000e3\r\n'-2,,,False,,2.0,7,True,2026-01-01T08:00:00+00:00,00000000-0000-0000-0000-0000000000e4\r\n'@SUM(1),\"x,y\",,False,,-0.0001,11,[],2026-01-01T07:00:00+00:00,00000000-0000-0000-0000-0000000000e5\r\n'\tTabbed,in tab,,True,,5.25,13,2.5,2026-01-01T06:00:00+00:00,00000000-0000-0000-0000-0000000000e6\r\n\"'\rCarriage\",,,False,,6.0,17,plain,2026-01-01T05:00:00+00:00,00000000-0000-0000-0000-0000000000e7\r\nCafé ☕ 日本,\"ação, \"\"q\"\"\",,False,,7.5,19,{'k': '=1+1'},2026-01-01T04:00:00+00:00,00000000-0000-0000-0000-0000000000e8\r\n =spaced,,,True,,8.0,23,,2026-01-01T03:00:00+00:00,00000000-0000-0000-0000-0000000000e9\r\n",
+          "sha256": null,
+          "length": 1148
+        },
+        {
+          "name": "export_json",
+          "now": "2026-01-01T12:05:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.json",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.json\""
+          },
+          "set_cookie": [],
+          "body": "[{\"label\": \"Plain, with comma\", \"note\": \"Say \\\"hi\\\"\", \"reference\": \"00000000-0000-0000-0000-0000000000f1\", \"flag\": true, \"happened_at\": \"2025-06-01T08:30:00.123456+00:00\", \"score\": 0.1, \"rank\": 3, \"meta\": \"{'a': [1, 'b'], 'ü': None}\", \"created_at\": \"2026-01-01T11:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e1\"}, {\"label\": \"=SUM(A1:A2)\", \"note\": \"line one\\nline two\", \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": -3.5, \"rank\": -5, \"meta\": \"=HYPERLINK(\\\"http://evil\\\")\", \"created_at\": \"2026-01-01T10:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e2\"}, {\"label\": \"+1 555\", \"note\": \"\\r\\nCRLF\", \"reference\": null, \"flag\": true, \"happened_at\": \"2024-02-29T23:59:59+00:00\", \"score\": 1e+16, \"rank\": 0, \"meta\": -4, \"created_at\": \"2026-01-01T09:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e3\"}, {\"label\": \"-2\", \"note\": null, \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": 2.0, \"rank\": 7, \"meta\": true, \"created_at\": \"2026-01-01T08:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e4\"}, {\"label\": \"@SUM(1)\", \"note\": \"x,y\", \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": -0.0001, \"rank\": 11, \"meta\": \"[]\", \"created_at\": \"2026-01-01T07:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e5\"}, {\"label\": \"\\tTabbed\", \"note\": \"in tab\", \"reference\": null, \"flag\": true, \"happened_at\": null, \"score\": 5.25, \"rank\": 13, \"meta\": 2.5, \"created_at\": \"2026-01-01T06:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e6\"}, {\"label\": \"\\rCarriage\", \"note\": null, \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": 6.0, \"rank\": 17, \"meta\": \"plain\", \"created_at\": \"2026-01-01T05:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e7\"}, {\"label\": \"Café ☕ 日本\", \"note\": \"ação, \\\"q\\\"\", \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": 7.5, \"rank\": 19, \"meta\": \"{'k': '=1+1'}\", \"created_at\": \"2026-01-01T04:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e8\"}, {\"label\": \" =spaced\", \"note\": \"\", \"reference\": null, \"flag\": true, \"happened_at\": null, \"score\": 8.0, \"rank\": 23, \"meta\": null, \"created_at\": \"2026-01-01T03:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e9\"}]",
+          "sha256": null,
+          "length": 2195
+        },
+        {
+          "name": "export_csv_search_sort",
+          "now": "2026-01-01T12:06:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv?q=in&sort=score&dir=desc",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n'\tTabbed,in tab,,True,,5.25,13,2.5,2026-01-01T06:00:00+00:00,00000000-0000-0000-0000-0000000000e6\r\n\"Plain, with comma\",\"Say \"\"hi\"\"\",00000000-0000-0000-0000-0000000000f1,True,2025-06-01T08:30:00.123456+00:00,0.1,3,\"{'a': [1, 'b'], 'ü': None}\",2026-01-01T11:00:00+00:00,00000000-0000-0000-0000-0000000000e1\r\n'=SUM(A1:A2),\"line one\nline two\",,False,,-3.5,-5,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-01-01T10:00:00+00:00,00000000-0000-0000-0000-0000000000e2\r\n",
+          "sha256": null,
+          "length": 520
+        },
+        {
+          "name": "export_json_search_sort",
+          "now": "2026-01-01T12:07:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.json?q=in&sort=score&dir=desc",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.json\""
+          },
+          "set_cookie": [],
+          "body": "[{\"label\": \"\\tTabbed\", \"note\": \"in tab\", \"reference\": null, \"flag\": true, \"happened_at\": null, \"score\": 5.25, \"rank\": 13, \"meta\": 2.5, \"created_at\": \"2026-01-01T06:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e6\"}, {\"label\": \"Plain, with comma\", \"note\": \"Say \\\"hi\\\"\", \"reference\": \"00000000-0000-0000-0000-0000000000f1\", \"flag\": true, \"happened_at\": \"2025-06-01T08:30:00.123456+00:00\", \"score\": 0.1, \"rank\": 3, \"meta\": \"{'a': [1, 'b'], 'ü': None}\", \"created_at\": \"2026-01-01T11:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e1\"}, {\"label\": \"=SUM(A1:A2)\", \"note\": \"line one\\nline two\", \"reference\": null, \"flag\": false, \"happened_at\": null, \"score\": -3.5, \"rank\": -5, \"meta\": \"=HYPERLINK(\\\"http://evil\\\")\", \"created_at\": \"2026-01-01T10:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e2\"}]",
+          "sha256": null,
+          "length": 815
+        },
+        {
+          "name": "export_csv_two_words",
+          "now": "2026-01-01T12:08:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv?q=LINE+two",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n'=SUM(A1:A2),\"line one\nline two\",,False,,-3.5,-5,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-01-01T10:00:00+00:00,00000000-0000-0000-0000-0000000000e2\r\n",
+          "sha256": null,
+          "length": 213
+        },
+        {
+          "name": "export_csv_rank",
+          "now": "2026-01-01T12:09:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv?sort=rank",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n'=SUM(A1:A2),\"line one\nline two\",,False,,-3.5,-5,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-01-01T10:00:00+00:00,00000000-0000-0000-0000-0000000000e2\r\n'+1 555,\"'\r\nCRLF\",,True,2024-02-29T23:59:59+00:00,1e+16,0,-4,2026-01-01T09:00:00+00:00,00000000-0000-0000-0000-0000000000e3\r\n\"Plain, with comma\",\"Say \"\"hi\"\"\",00000000-0000-0000-0000-0000000000f1,True,2025-06-01T08:30:00.123456+00:00,0.1,3,\"{'a': [1, 'b'], 'ü': None}\",2026-01-01T11:00:00+00:00,00000000-0000-0000-0000-0000000000e1\r\n'-2,,,False,,2.0,7,True,2026-01-01T08:00:00+00:00,00000000-0000-0000-0000-0000000000e4\r\n'@SUM(1),\"x,y\",,False,,-0.0001,11,[],2026-01-01T07:00:00+00:00,00000000-0000-0000-0000-0000000000e5\r\n'\tTabbed,in tab,,True,,5.25,13,2.5,2026-01-01T06:00:00+00:00,00000000-0000-0000-0000-0000000000e6\r\n\"'\rCarriage\",,,False,,6.0,17,plain,2026-01-01T05:00:00+00:00,00000000-0000-0000-0000-0000000000e7\r\nCafé ☕ 日本,\"ação, \"\"q\"\"\",,False,,7.5,19,{'k': '=1+1'},2026-01-01T04:00:00+00:00,00000000-0000-0000-0000-0000000000e8\r\n =spaced,,,True,,8.0,23,,2026-01-01T03:00:00+00:00,00000000-0000-0000-0000-0000000000e9\r\n",
+          "sha256": null,
+          "length": 1148
+        },
+        {
+          "name": "export_json_filtered",
+          "now": "2026-01-01T12:10:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.json?filter_flag=true&sort=label",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.json\""
+          },
+          "set_cookie": [],
+          "body": "[{\"label\": \"\\tTabbed\", \"note\": \"in tab\", \"reference\": null, \"flag\": true, \"happened_at\": null, \"score\": 5.25, \"rank\": 13, \"meta\": 2.5, \"created_at\": \"2026-01-01T06:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e6\"}, {\"label\": \" =spaced\", \"note\": \"\", \"reference\": null, \"flag\": true, \"happened_at\": null, \"score\": 8.0, \"rank\": 23, \"meta\": null, \"created_at\": \"2026-01-01T03:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e9\"}, {\"label\": \"+1 555\", \"note\": \"\\r\\nCRLF\", \"reference\": null, \"flag\": true, \"happened_at\": \"2024-02-29T23:59:59+00:00\", \"score\": 1e+16, \"rank\": 0, \"meta\": -4, \"created_at\": \"2026-01-01T09:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e3\"}, {\"label\": \"Plain, with comma\", \"note\": \"Say \\\"hi\\\"\", \"reference\": \"00000000-0000-0000-0000-0000000000f1\", \"flag\": true, \"happened_at\": \"2025-06-01T08:30:00.123456+00:00\", \"score\": 0.1, \"rank\": 3, \"meta\": \"{'a': [1, 'b'], 'ü': None}\", \"created_at\": \"2026-01-01T11:00:00+00:00\", \"id\": \"00000000-0000-0000-0000-0000000000e1\"}]",
+          "sha256": null,
+          "length": 1013
+        },
+        {
+          "name": "export_csv_sort_unknown",
+          "now": "2026-01-01T12:11:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv?sort=nope&dir=desc",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n\"Plain, with comma\",\"Say \"\"hi\"\"\",00000000-0000-0000-0000-0000000000f1,True,2025-06-01T08:30:00.123456+00:00,0.1,3,\"{'a': [1, 'b'], 'ü': None}\",2026-01-01T11:00:00+00:00,00000000-0000-0000-0000-0000000000e1\r\n'=SUM(A1:A2),\"line one\nline two\",,False,,-3.5,-5,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-01-01T10:00:00+00:00,00000000-0000-0000-0000-0000000000e2\r\n'+1 555,\"'\r\nCRLF\",,True,2024-02-29T23:59:59+00:00,1e+16,0,-4,2026-01-01T09:00:00+00:00,00000000-0000-0000-0000-0000000000e3\r\n'-2,,,False,,2.0,7,True,2026-01-01T08:00:00+00:00,00000000-0000-0000-0000-0000000000e4\r\n'@SUM(1),\"x,y\",,False,,-0.0001,11,[],2026-01-01T07:00:00+00:00,00000000-0000-0000-0000-0000000000e5\r\n'\tTabbed,in tab,,True,,5.25,13,2.5,2026-01-01T06:00:00+00:00,00000000-0000-0000-0000-0000000000e6\r\n\"'\rCarriage\",,,False,,6.0,17,plain,2026-01-01T05:00:00+00:00,00000000-0000-0000-0000-0000000000e7\r\nCafé ☕ 日本,\"ação, \"\"q\"\"\",,False,,7.5,19,{'k': '=1+1'},2026-01-01T04:00:00+00:00,00000000-0000-0000-0000-0000000000e8\r\n =spaced,,,True,,8.0,23,,2026-01-01T03:00:00+00:00,00000000-0000-0000-0000-0000000000e9\r\n",
+          "sha256": null,
+          "length": 1148
+        },
+        {
+          "name": "export_csv_empty",
+          "now": "2026-01-01T12:12:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.csv?q=zzz",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,note,reference,flag,happened_at,score,rank,meta,created_at,id\r\n",
+          "sha256": null,
+          "length": 69
+        },
+        {
+          "name": "export_json_empty",
+          "now": "2026-01-01T12:13:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.json?q=zzz",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_entries.json\""
+          },
+          "set_cookie": [],
+          "body": "[]",
+          "sha256": null,
+          "length": 2
+        },
+        {
+          "name": "export_xlsx",
+          "now": "2026-01-01T12:14:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.xlsx?q=in",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 303,
+          "headers": {
+            "location": "/admin/m/export_entries/?flash=Exporting+.xlsx+needs+the+spreadsheet+extra%3A+pip+install+%22tempest-fastapi-sdk%5Bspreadsheet%5D%22&flash_cat=error"
+          },
+          "set_cookie": [],
+          "body": "",
+          "sha256": null,
+          "length": 0
+        },
+        {
+          "name": "export_unsupported",
+          "now": "2026-01-01T12:15:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.pdf",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"unsupported format\"}",
+          "sha256": null,
+          "length": 31
+        },
+        {
+          "name": "export_upper_case",
+          "now": "2026-01-01T12:16:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_entries/export.CSV",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"unsupported format\"}",
+          "sha256": null,
+          "length": 31
+        },
+        {
+          "name": "export_unknown_admin",
+          "now": "2026-01-01T12:17:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/nope/export.csv",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"unknown admin\"}",
+          "sha256": null,
+          "length": 26
+        },
+        {
+          "name": "export_unknown_admin_bad_format",
+          "now": "2026-01-01T12:18:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/nope/export.pdf",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"unknown admin\"}",
+          "sha256": null,
+          "length": 26
+        },
+        {
+          "name": "export_denied",
+          "now": "2026-01-01T12:19:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/admin_users/export.csv",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 403,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"forbidden\"}",
+          "sha256": null,
+          "length": 22
+        },
+        {
+          "name": "export_prices_csv",
+          "now": "2026-01-01T12:20:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_prices/export.csv?q=zzz",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_prices.csv\""
+          },
+          "set_cookie": [],
+          "body": "label,amount,id,is_active,created_at,updated_at\r\nFree,,00000000-0000-0000-0000-0000000000d3,True,2026-01-01T11:00:00+00:00,2026-01-01T11:00:00+00:00\r\nFee;=1+1,12.50,00000000-0000-0000-0000-0000000000d2,True,2026-01-01T10:00:00+00:00,2026-01-01T10:00:00+00:00\r\nRefund,'-7.25,00000000-0000-0000-0000-0000000000d1,True,2026-01-01T09:00:00+00:00,2026-01-01T09:00:00+00:00\r\n",
+          "sha256": null,
+          "length": 369
+        },
+        {
+          "name": "export_prices_json",
+          "now": "2026-01-01T12:21:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/export_prices/export.json",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268920.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZiOA.cQxqsQZuleKq27L6d0URgoV5P6s\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-disposition": "attachment; filename=\"export_prices.json\""
+          },
+          "set_cookie": [],
+          "body": "[{\"label\": \"Free\", \"amount\": null, \"id\": \"00000000-0000-0000-0000-0000000000d3\", \"is_active\": true, \"created_at\": \"2026-01-01T11:00:00+00:00\", \"updated_at\": \"2026-01-01T11:00:00+00:00\"}, {\"label\": \"Fee;=1+1\", \"amount\": \"12.50\", \"id\": \"00000000-0000-0000-0000-0000000000d2\", \"is_active\": true, \"created_at\": \"2026-01-01T10:00:00+00:00\", \"updated_at\": \"2026-01-01T10:00:00+00:00\"}, {\"label\": \"Refund\", \"amount\": \"-7.25\", \"id\": \"00000000-0000-0000-0000-0000000000d1\", \"is_active\": true, \"created_at\": \"2026-01-01T09:00:00+00:00\", \"updated_at\": \"2026-01-01T09:00:00+00:00\"}]",
+          "sha256": null,
+          "length": 570
+        }
+      ],
+      "rows": {
+        "admin_users": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": "2026-01-01T12:02:00+00:00",
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T03:00:00+00:00",
+            "updated_at": "2026-01-01T12:02:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a2",
+            "email": "bob@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T04:00:00+00:00",
+            "updated_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a3",
+            "email": "ina@example.com",
+            "name": null,
+            "is_active": false,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T05:00:00+00:00",
+            "updated_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a4",
+            "email": "mia@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": "JBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2025-12-31T16:00:00+00:00",
+            "totp_last_step": null,
+            "created_at": "2026-01-01T06:00:00+00:00",
+            "updated_at": "2026-01-01T06:00:00+00:00"
+          }
+        ],
+        "export_entries": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000e1",
+            "label": "Plain, with comma",
+            "note": "Say \"hi\"",
+            "reference": "00000000-0000-0000-0000-0000000000f1",
+            "flag": true,
+            "happened_at": "2025-06-01T08:30:00.123456+00:00",
+            "score": 0.1,
+            "rank": 3,
+            "meta": {
+              "a": [
+                1,
+                "b"
+              ],
+              "ü": null
+            },
+            "is_active": true,
+            "created_at": "2026-01-01T11:00:00+00:00",
+            "updated_at": "2026-01-01T11:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e2",
+            "label": "=SUM(A1:A2)",
+            "note": "line one\nline two",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": -3.5,
+            "rank": -5,
+            "meta": "=HYPERLINK(\"http://evil\")",
+            "is_active": true,
+            "created_at": "2026-01-01T10:00:00+00:00",
+            "updated_at": "2026-01-01T10:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e3",
+            "label": "+1 555",
+            "note": "\r\nCRLF",
+            "reference": null,
+            "flag": true,
+            "happened_at": "2024-02-29T23:59:59+00:00",
+            "score": 1e+16,
+            "rank": 0,
+            "meta": -4,
+            "is_active": true,
+            "created_at": "2026-01-01T09:00:00+00:00",
+            "updated_at": "2026-01-01T09:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e4",
+            "label": "-2",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 2.0,
+            "rank": 7,
+            "meta": true,
+            "is_active": true,
+            "created_at": "2026-01-01T08:00:00+00:00",
+            "updated_at": "2026-01-01T08:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e5",
+            "label": "@SUM(1)",
+            "note": "x,y",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": -0.0001,
+            "rank": 11,
+            "meta": [],
+            "is_active": true,
+            "created_at": "2026-01-01T07:00:00+00:00",
+            "updated_at": "2026-01-01T07:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e6",
+            "label": "\tTabbed",
+            "note": "in tab",
+            "reference": null,
+            "flag": true,
+            "happened_at": null,
+            "score": 5.25,
+            "rank": 13,
+            "meta": 2.5,
+            "is_active": true,
+            "created_at": "2026-01-01T06:00:00+00:00",
+            "updated_at": "2026-01-01T06:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e7",
+            "label": "\rCarriage",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 6.0,
+            "rank": 17,
+            "meta": "plain",
+            "is_active": true,
+            "created_at": "2026-01-01T05:00:00+00:00",
+            "updated_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e8",
+            "label": "Café ☕ 日本",
+            "note": "ação, \"q\"",
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 7.5,
+            "rank": 19,
+            "meta": {
+              "k": "=1+1"
+            },
+            "is_active": true,
+            "created_at": "2026-01-01T04:00:00+00:00",
+            "updated_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000e9",
+            "label": " =spaced",
+            "note": "",
+            "reference": null,
+            "flag": true,
+            "happened_at": null,
+            "score": 8.0,
+            "rank": 23,
+            "meta": null,
+            "is_active": true,
+            "created_at": "2026-01-01T03:00:00+00:00",
+            "updated_at": "2026-01-01T03:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000ea",
+            "label": "Zed",
+            "note": null,
+            "reference": null,
+            "flag": false,
+            "happened_at": null,
+            "score": 9.0,
+            "rank": 29,
+            "meta": null,
+            "is_active": true,
+            "created_at": "2026-01-01T02:00:00+00:00",
+            "updated_at": "2026-01-01T02:00:00+00:00"
+          }
+        ],
+        "export_prices": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000d1",
+            "label": "Refund",
+            "amount": -7.25,
+            "is_active": true,
+            "created_at": "2026-01-01T09:00:00+00:00",
+            "updated_at": "2026-01-01T09:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000d2",
+            "label": "Fee;=1+1",
+            "amount": 12.5,
+            "is_active": true,
+            "created_at": "2026-01-01T10:00:00+00:00",
+            "updated_at": "2026-01-01T10:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000d3",
+            "label": "Free",
+            "amount": null,
+            "is_active": true,
+            "created_at": "2026-01-01T11:00:00+00:00",
+            "updated_at": "2026-01-01T11:00:00+00:00"
+          }
+        ]
+      }
+    }
+  ]
+}

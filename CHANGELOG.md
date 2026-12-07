@@ -820,6 +820,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   status, cabeçalhos, `Set-Cookie` e corpo byte a byte de 91 + 15 + 4 passos e
   as linhas finais das três tabelas (`tests/admin_contract.rs`). Página nova
   "Painel admin".
+- Painel admin, export (D51): `GET /admin/m/<slug>/export.csv` e
+  `.../export.json`, a rota dos botões "Export CSV/JSON" da lista, com a
+  busca, os filtros e a ordem da página, as colunas de `list_display`, o
+  `content-disposition` de anexo e o CSV do `csv` do Python com o começo de
+  fórmula (`=`, `+`, `-`, `@`, tab, CR) neutralizado por `'`.
+  `AdminRouterOptions::export_max_rows` e `ADMIN_EXPORT_MAX_ROWS` (5000).
+  `.xlsx` responde `303` para a lista, como o Python sem o extra
+  `[spreadsheet]`, até a feature `spreadsheet`. Contrato de 22 passos contra
+  o Python (`tests/fixtures/admin_export.json`).
 
 - `rooms` (feature `rooms`, D50): salas de jogo multijogador. `RoomPolicy`
   (com `check` e as mensagens do Python), `RoomRegistry` (`create`, `join`,
@@ -863,6 +872,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Página nova "CLI tempest".
 
 ### Diferente do Python
+
+- Export do admin (D11): coluna `Numeric` sai como número (`12.5`, `-7.25`),
+  não como o texto do `Decimal` do Python (`12.50`, `'-7.25` no CSV,
+  `"12.50"` no JSON); `export_max_rows` zero é `AdminRouterError`, onde o
+  Python aceita e responde `500` a toda exportação.
 
 - Painel admin (D51): identidade que não é UUID numa coluna UUID responde
   `404 record not found` (no Python, `500`); o backend é um trait e a
