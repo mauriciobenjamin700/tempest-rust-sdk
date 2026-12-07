@@ -87,6 +87,40 @@ impl CliIo<'_> {
         }
         Some(line.trim_end_matches(['\n', '\r']).to_owned())
     }
+
+    /// Prompt for a secret without terminal echo: Python's `getpass.getpass`.
+    ///
+    /// When [`stdin_interactive`](Self::stdin_interactive) is `true` and the
+    /// process stdin is a terminal, reads from the controlling terminal with
+    /// echo disabled via `rpassword` and prints no warning. Otherwise — or
+    /// when opening the terminal fails — prints Python's fallback warning on
+    /// stderr and falls back to [`prompt`](Self::prompt).
+    pub fn prompt_password(&mut self, prompt: &str) -> Option<String> {
+        self.prompt_password_with(prompt, |text| {
+            if std::io::stdin().is_terminal() {
+                rpassword::prompt_password(text)
+            } else {
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::NotConnected,
+                    "stdin is not a terminal",
+                ))
+            }
+        })
+    }
+
+    fn prompt_password_with(
+        &mut self,
+        prompt: &str,
+        read_tty: impl FnOnce(&str) -> std::io::Result<String>,
+    ) -> Option<String> {
+        if self.stdin_interactive
+            && let Ok(secret) = read_tty(prompt)
+        {
+            return Some(secret);
+        }
+        self.echo_err("Warning: Password input may be echoed.");
+        self.prompt(prompt)
+    }
 }
 
 /// Run `body` with a [`CliIo`] over the real process: its working
@@ -167,7 +201,11 @@ pub(super) fn anchor_sqlite(url: &str, cwd: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::read_dotenv_key;
+    use std::collections::BTreeMap;
+    use std::io::Cursor;
+    use std::path::PathBuf;
+
+    use super::{CliIo, read_dotenv_key};
 
     #[test]
     fn read_dotenv_key_reads_exported_and_quoted_values() {
@@ -181,5 +219,51 @@ mod tests {
         assert_eq!(read_dotenv_key(&path, "OTHER").as_deref(), Some("a"));
         assert_eq!(read_dotenv_key(&path, "MISSING"), None);
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn prompt_password_hides_without_warning_on_interactive_terminal() {
+        let mut input = Cursor::new(b"fallback\n".as_slice());
+        let (mut stdout, mut stderr): (Vec<u8>, Vec<u8>) = (Vec::new(), Vec::new());
+        let mut io: CliIo<'_> = CliIo {
+            cwd: PathBuf::from("."),
+            env: BTreeMap::new(),
+            stdin: &mut input,
+            stdin_interactive: true,
+            stdout: &mut stdout,
+            stderr: &mut stderr,
+        };
+        let secret: Option<String> =
+            io.prompt_password_with("Password: ", |prompt| Ok(format!("tty:{prompt}")));
+        assert_eq!(secret.as_deref(), Some("tty:Password: "));
+        assert!(stderr.is_empty());
+    }
+
+    #[test]
+    fn prompt_password_falls_back_with_warning_when_non_interactive_or_no_tty() {
+        for interactive in [false, true] {
+            let mut input = Cursor::new(b"Sup3rSecret!\n".as_slice());
+            let (mut stdout, mut stderr): (Vec<u8>, Vec<u8>) = (Vec::new(), Vec::new());
+            let mut io: CliIo<'_> = CliIo {
+                cwd: PathBuf::from("."),
+                env: BTreeMap::new(),
+                stdin: &mut input,
+                stdin_interactive: interactive,
+                stdout: &mut stdout,
+                stderr: &mut stderr,
+            };
+            let secret: Option<String> = io.prompt_password_with("Password: ", |_| {
+                assert!(interactive, "non-interactive prompt must not open the tty");
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::NotFound,
+                    "no controlling tty",
+                ))
+            });
+            assert_eq!(secret.as_deref(), Some("Sup3rSecret!"));
+            assert_eq!(
+                String::from_utf8(stderr).expect("utf-8"),
+                "Warning: Password input may be echoed.\nPassword: \n"
+            );
+        }
     }
 }
