@@ -217,6 +217,7 @@ from tempest_fastapi_sdk import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from python_admin_export_fixtures import record_admin_export
 from python_admin_fixtures import record_admin
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
@@ -620,6 +621,7 @@ def main() -> None:
         ("webpush.json", record_webpush),
         ("push.json", record_push),
         ("admin.json", record_admin),
+        ("admin_export.json", record_admin_export),
         ("cli.json", record_cli),
         ("sse.json", record_sse),
         ("websockets.json", record_websockets),

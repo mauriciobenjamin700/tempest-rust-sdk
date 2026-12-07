@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import decimal
 import hashlib
 import json
 import pathlib
@@ -174,6 +175,7 @@ HEADERS: tuple[str, ...] = (
     "cache-control",
     "pragma",
     "referrer-policy",
+    "content-disposition",
 )
 """Response headers the contract compares, besides ``Set-Cookie``."""
 
@@ -267,6 +269,8 @@ def _json_value(value: Any) -> Any:
         return aware.isoformat()
     if isinstance(value, datetime.date):
         return value.isoformat()
+    if isinstance(value, decimal.Decimal):
+        return float(value)
     return value
 
 
@@ -374,10 +378,14 @@ def _cookie_header(cookies: dict[str, str]) -> str:
     return "; ".join(f"{name}={value}" for name, value in cookies.items())
 
 
-async def _seed_rows(db: AsyncDatabaseManager, rows: dict[str, list[dict[str, Any]]]) -> None:
+Tables = tuple[tuple[str, type[BaseModel], tuple[str, ...]], ...]
+"""A scenario's tables: name, model and the columns its rows record."""
+
+
+async def _seed_rows(db: AsyncDatabaseManager, rows: dict[str, list[dict[str, Any]]], tables: Tables) -> None:
     """Insert the seed rows with their own ids and timestamps."""
     async with db.engine.begin() as connection:
-        for table, model, _columns in TABLES:
+        for table, model, _columns in tables:
             for row in rows[table]:
                 values = dict(row)
                 values["id"] = uuid.UUID(values["id"])
@@ -385,11 +393,11 @@ async def _seed_rows(db: AsyncDatabaseManager, rows: dict[str, list[dict[str, An
                 await connection.execute(model.__table__.insert().values(**values))
 
 
-async def _rows(db: AsyncDatabaseManager) -> dict[str, list[dict[str, Any]]]:
+async def _rows(db: AsyncDatabaseManager, tables_read: Tables) -> dict[str, list[dict[str, Any]]]:
     """Return the rows of every table, in id order."""
     tables: dict[str, list[dict[str, Any]]] = {}
     async with db.engine.connect() as connection:
-        for name, model, columns in TABLES:
+        for name, model, columns in tables_read:
             result = await connection.execute(select(model.__table__).order_by(model.__table__.c.id))
             tables[name] = [
                 {column: _json_value(getattr(row, column)) for column in columns} for row in result.fetchall()
@@ -441,30 +449,46 @@ def _deny_policy(_principal: Any, admin: AdminModel[Any], action: AdminPermissio
     return not (admin.get_slug() == "products" and action is AdminPermissionEnum.DELETE)
 
 
-async def _run_scenario(scenario: dict[str, Any], hashed: str) -> dict[str, Any]:
-    """Build the scenario's app, replay its steps and record everything."""
+async def _run_scenario(
+    scenario: dict[str, Any],
+    hashed: str,
+    *,
+    tables: Tables = TABLES,
+    seed_rows: Callable[[str], dict[str, list[dict[str, Any]]]] = _seed,
+    build_site: Callable[[dict[str, Any]], AdminSite] = _build_site,
+    policy: Callable[[Any, AdminModel[Any], AdminPermissionEnum], bool] = _deny_policy,
+) -> dict[str, Any]:
+    """Build the scenario's app, replay its steps and record everything.
+
+    ``tables``, ``seed_rows``, ``build_site`` and ``policy`` default to this
+    module's; the export recorder passes its own. ``export_max_rows`` goes to
+    ``make_admin_router`` when the scenario sets it.
+    """
     counter = Counter()
     clock = Clock()
     db = AsyncDatabaseManager("sqlite+aiosqlite://")
     await db.connect()
     async with db.engine.begin() as connection:
         await connection.run_sync(BaseModel.metadata.create_all)
-    seed = _seed(hashed)
-    await _seed_rows(db, seed)
+    seed = seed_rows(hashed)
+    await _seed_rows(db, seed, tables)
     throttle_clock: Callable[[], float] = clock.timestamp
     backend = UserModelAuthBackend(ContractUser, mfa_issuer="Contract")
     backend._password_utils = PasswordUtils()
     backend._password_utils.dummy_verify(PASSWORD)
+    extra: dict[str, Any] = {}
+    if "export_max_rows" in scenario:
+        extra["export_max_rows"] = scenario["export_max_rows"]
     app = FastAPI()
     app.include_router(
         make_admin_router(
-            _build_site(scenario),
+            build_site(scenario),
             db=db,
             auth_backend=backend,
             secret_key=SECRET_KEY,
             cookie_secure=scenario["cookie_secure"],
             show_metrics=False,
-            access_policy=_deny_policy if scenario["policy"] else None,
+            access_policy=policy if scenario["policy"] else None,
             login_throttle=AttemptThrottle(
                 InMemoryThrottleBackend(clock=throttle_clock), max_attempts=3, window_seconds=900
             ),
@@ -476,6 +500,7 @@ async def _run_scenario(scenario: dict[str, Any], hashed: str) -> dict[str, Any]
             mfa_throttle=AttemptThrottle(
                 InMemoryThrottleBackend(clock=throttle_clock), max_attempts=2, window_seconds=600
             ),
+            **extra,
         )
     )
 
@@ -554,7 +579,7 @@ async def _run_scenario(scenario: dict[str, Any], hashed: str) -> dict[str, Any]
                         "length": len(body_bytes),
                     }
                 )
-        rows = await _rows(db)
+        rows = await _rows(db, tables)
     finally:
         for patch in reversed(patches):
             patch.stop()
@@ -567,6 +592,7 @@ async def _run_scenario(scenario: dict[str, Any], hashed: str) -> dict[str, Any]
         "cookie_secure": scenario["cookie_secure"],
         "policy": scenario["policy"],
         "ip_throttle": scenario.get("ip_throttle", False),
+        **extra,
         "seed": _json_rows(seed),
         "steps": recorded,
         "rows": rows,

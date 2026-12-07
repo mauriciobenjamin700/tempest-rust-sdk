@@ -136,15 +136,15 @@ async fn dashboard<B: AdminAuthBackend>(
 }
 
 /// The list's filters and order: Python's `_resolve_filters_and_order`.
-struct ListQuery {
-    filters: Filters,
+pub(super) struct ListQuery {
+    pub(super) filters: Filters,
     active_filters: Vec<(String, String)>,
-    order: Option<(String, bool)>,
+    pub(super) order: Option<(String, bool)>,
     active_sort: String,
     active_ascending: bool,
 }
 
-fn resolve_list_query(
+pub(super) fn resolve_list_query(
     admin: &AdminModel,
     incoming: &Incoming,
     sort: &str,
@@ -178,6 +178,17 @@ fn resolve_list_query(
         active_sort: String::new(),
         active_ascending: true,
     }
+}
+
+/// The list's text search: Python's `_search_where`, `None` when the term
+/// is blank or the model has no `search_fields`.
+pub(super) fn list_search(admin: &AdminModel, q: &str) -> Result<Option<Condition>, AdminError> {
+    if admin.options.search_fields.is_empty() {
+        return Ok(None);
+    }
+    Ok(admin
+        .entity()
+        .search_condition(q, &admin.options.search_fields)?)
 }
 
 /// The list's filter inputs: Python's `_filter_specs`.
@@ -404,13 +415,7 @@ async fn list_view<B: AdminAuthBackend>(
     let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction);
     let page: u64 = u64::try_from(page.max(1)).unwrap_or(1);
     let size: u64 = u64::try_from(admin.options.page_size.max(1)).unwrap_or(1);
-    let search: Option<Condition> = if admin.options.search_fields.is_empty() {
-        None
-    } else {
-        admin
-            .entity()
-            .search_condition(&q, &admin.options.search_fields)?
-    };
+    let search: Option<Condition> = list_search(admin, &q)?;
     let fetched: ListPage = fetch_page(&state, admin, &query, search, page, size).await?;
     let columns: Vec<String> = admin.resolved_list_display();
     let rows: Vec<Value> = fetched

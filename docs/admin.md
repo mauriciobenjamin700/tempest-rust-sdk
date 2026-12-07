@@ -159,6 +159,36 @@ runtime.block_on(async {
   (`updated_at`) que abriu o formulário e responde `409` se outra gravação
   chegou antes.
 
+## Exportar a lista
+
+Os botões "Export CSV" e "Export JSON" da lista chamam
+`GET /admin/m/<slug>/export.csv` e `.../export.json`, com a mesma busca
+(`q`), os mesmos filtros (`filter_<campo>`) e a mesma ordenação
+(`sort`/`dir`) da página aberta. A resposta é um anexo
+(`content-disposition: attachment; filename="<slug>.csv"`) com as colunas de
+`list_display`, em `text/csv; charset=utf-8` ou
+`application/json; charset=utf-8`.
+
+- Exige sessão e a permissão `View` do model: sem sessão é `303` para o
+  login, sem permissão é `403`. Model desconhecido e formato fora de
+  `csv`/`json`/`xlsx` respondem `404`.
+- Uma exportação escreve no máximo `export_max_rows` linhas
+  (`ADMIN_EXPORT_MAX_ROWS`, 5000, como no Python); o resto é cortado sem
+  aviso, também como no Python. Zero é `AdminRouterError`.
+- O CSV é o do módulo `csv` do Python (`\r\n`, aspas só onde precisa).
+  Célula de texto que começa com `=`, `+`, `-`, `@`, tab ou `\r` sai com
+  um `'` na frente, para a planilha mostrar o texto em vez de executar a
+  fórmula; número negativo continua número. O JSON não muda nada: nenhuma
+  planilha o executa.
+- `None` é célula vazia no CSV e `null` no JSON; data e hora saem em ISO
+  8601 (`2025-06-01T08:30:00.123456+00:00`); UUID, data e coluna JSON com
+  objeto ou lista saem como texto (o `str()` do Python); booleano e número
+  mantêm o tipo no JSON.
+- `.xlsx` ainda não existe: chega com a feature `spreadsheet`
+  (`rust_xlsxwriter`, D9). Até lá o painel responde como o Python sem o
+  extra `[spreadsheet]`: `303` de volta para a lista com a mensagem de erro
+  do catálogo, e a lista não mostra o botão "Export XLSX".
+
 ## Quem pode o quê
 
 Sem `access_policy`, toda conta que entrou pode tudo. Com ela, cada página
@@ -227,13 +257,18 @@ Python byte a byte.
 - O backend é o trait `AdminAuthBackend`, e a política é síncrona: o
   principal já está carregado quando ela é chamada.
 - O dashboard não tem métricas, cartões nem atividade recente.
+- Coluna `Numeric` é lida como `f64`, não como `Decimal`: a exportação
+  escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
+  valor negativo sai como número, sem o `'` que o Python põe na frente
+  (D11).
+- `export_max_rows` zero é recusado na construção do router; o Python
+  aceita e responde `500` a toda exportação (D11).
 
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): escopo de linha por
 principal, inlines, chave estrangeira e muitos-para-muitos, upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
-edição em massa, exportação e importação CSV/XLSX, filtro por data,
+edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,
-tasks e logs. Os botões de exportação aparecem na lista, como no template
-do Python, mas a rota ainda não existe.
+tasks e logs.

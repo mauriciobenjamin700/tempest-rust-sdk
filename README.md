@@ -127,8 +127,8 @@ choosing the transport per device, `WebPushTransport` and, behind
 does),
 the core of the admin panel behind the `admin` feature (`make_admin_router`
 over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
-per model the list with search, filters, sorting, pagination and bulk
-actions, detail, create, edit and delete, rendering Python's Jinja templates
+per model the list with search, filters, sorting, pagination, bulk
+actions and CSV/JSON export, detail, create, edit and delete, rendering Python's Jinja templates
 byte for byte and sharing its signed session cookie),
 the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
 layered axum service that compiles and passes its own smoke test;

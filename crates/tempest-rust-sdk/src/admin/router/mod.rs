@@ -2,6 +2,7 @@
 //! `tempest_fastapi_sdk.admin.router.make_admin_router`.
 
 mod auth_routes;
+mod export;
 mod pages;
 mod records;
 
@@ -41,6 +42,8 @@ use crate::schemas::link_headers::unquote;
 use crate::throttle::{
     AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend, ThrottleBackend,
 };
+
+pub use export::ADMIN_EXPORT_MAX_ROWS;
 
 /// Password attempts one identifier may spend on `/login` per window.
 pub const ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS: i64 = 5;
@@ -102,6 +105,8 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub trusted_ip_header: Option<String>,
     /// Rows the global search lists per model.
     pub search_results_per_model: u64,
+    /// Most rows one CSV/JSON export writes; the rest is cut, as in Python.
+    pub export_max_rows: u64,
     /// The clock of sessions, timestamps and TOTP.
     pub clock: AdminClock,
     /// Mints the CSRF tokens and session ids.
@@ -137,6 +142,7 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             login_ip_throttle: AdminThrottle::Default,
             trusted_ip_header: None,
             search_results_per_model: ADMIN_SEARCH_RESULTS_PER_MODEL,
+            export_max_rows: ADMIN_EXPORT_MAX_ROWS,
             clock: Arc::new(crate::db::utc_now),
             token_factory: Arc::new(token_urlsafe),
             uuid_factory: Arc::new(uuid::Uuid::new_v4),
@@ -174,6 +180,7 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) login_ip_throttle: Option<AttemptThrottle>,
     pub(crate) trusted_ip_header: Option<String>,
     pub(crate) search_results_per_model: u64,
+    pub(crate) export_max_rows: u64,
     pub(crate) clock: AdminClock,
     pub(crate) token_factory: AdminTokenFactory,
     pub(crate) uuid_factory: UuidFactory,
@@ -706,12 +713,13 @@ fn static_file(content: &'static str, content_type: &'static str) -> Response {
 ///
 /// Serves sign-in (password, then TOTP when enrolled), the dashboard, the
 /// global search, and per model the list (search, filters, sort,
-/// pagination, bulk actions), detail, create, edit and delete pages.
+/// pagination, bulk actions), its CSV/JSON export, and the detail,
+/// create, edit and delete pages.
 ///
 /// # Errors
 ///
-/// [`AdminRouterError`] when `secret_key` is shorter than 32 bytes or
-/// `search_results_per_model` is 0.
+/// [`AdminRouterError`] when `secret_key` is shorter than 32 bytes, or
+/// `search_results_per_model` or `export_max_rows` is 0.
 pub fn make_admin_router<B: AdminAuthBackend>(
     site: AdminSite,
     options: AdminRouterOptions<B>,
@@ -719,6 +727,11 @@ pub fn make_admin_router<B: AdminAuthBackend>(
     if options.search_results_per_model < 1 {
         return Err(AdminRouterError(
             "make_admin_router `search_results_per_model` must be >= 1".to_owned(),
+        ));
+    }
+    if options.export_max_rows < 1 {
+        return Err(AdminRouterError(
+            "make_admin_router `export_max_rows` must be >= 1".to_owned(),
         ));
     }
     if options.secret_key.len() < 32 {
@@ -784,6 +797,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         login_ip_throttle,
         trusted_ip_header: options.trusted_ip_header,
         search_results_per_model: options.search_results_per_model,
+        export_max_rows: options.export_max_rows,
         clock,
         token_factory: options.token_factory,
         uuid_factory: options.uuid_factory,
@@ -808,6 +822,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         )
         .merge(auth_routes::routes(&prefix, &state))
         .merge(pages::routes(&prefix, &state))
+        .merge(export::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 
