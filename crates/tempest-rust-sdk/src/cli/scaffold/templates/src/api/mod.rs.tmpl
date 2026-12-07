@@ -1,0 +1,7 @@
+//! The HTTP layer: the app, its routers and how they get controllers.
+
+pub mod app;
+pub mod dependencies;
+pub mod routers;
+
+pub use app::build_app;

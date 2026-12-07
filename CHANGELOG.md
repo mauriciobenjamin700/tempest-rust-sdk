@@ -843,6 +843,24 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   (`tests/share_contract.rs`). Página nova "Prévia de links (share)".
 - `#[derive(Schema)]`: `#[schema(validate = path)]` e
   `#[schema(before = path)]`, o `field_validator` do Pydantic.
+- `cli` (feature `cli`, D45): o binário `tempest` (`cargo install
+  tempest-rust-sdk --features cli`) e o builder `Tempest` com que o serviço
+  monta o próprio `src/bin/tempest.rs` (`settings::<S>()`, `users::<U>()`,
+  `command`, `secret_source`, `run`, `run_with`), `CliIo`, `SecretSource` /
+  `OsSecretSource`, `UserCommandOptions`, `LoadedSettings`,
+  `SettingsLoader`, `ProjectCommandHandler`, `CheckOutcome`,
+  `read_dotenv_key`, `scaffold_files` / `ScaffoldOptions` / `ScaffoldFile` / `BASE_FEATURES`,
+  `generate_compose`, `env_block_for`, `parse_extras` e as constantes de
+  imagem e mensagem. Comandos: `new` e `generate` (serviço axum em camadas
+  com compose, Dockerfile, `sync-schema` e teste de fumaça), `secrets`
+  (`generate`, `init`, `rotate`, `vapid`), `check-config`, `doctor` e `user`
+  (`create`, `list`, `show`, `activate`, `deactivate`, `delete`,
+  `sessions`, `promote`, `revoke`). Contrato contra o `tempest` Python
+  (`tests/cli_contract.rs`: saída, código e arquivos de 25 casos de
+  `secrets`, 10 de `check-config`, 9 de `doctor` com Redis e RabbitMQ
+  descartáveis, 16 renders do compose e 27 passos de `user`); o scaffold é
+  fixado por snapshot e compilado de verdade (`tests/cli_scaffold.rs`).
+  Página nova "CLI tempest".
 
 ### Diferente do Python
 
@@ -1115,6 +1133,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `DuplicateTimeseries` lista os nomes em ordem alfabética; o check é
   registrado por `register_check(fn, &[tags])` em vez do decorator. O
   `TokenAuth` não põe `no-store` num `422` de query.
+- CLI: `secrets init` lê `export Y=2` como `Y` definido (no Python, `Y`
+  ganha uma linha duplicada); o binário do serviço registra settings,
+  entidade de usuário e comandos no builder `Tempest`, sem `--settings`,
+  `--model` e `--import`; o `doctor` não tem a linha `python` e o `sdk` é
+  `tempest-rust-sdk`; erro de uso sai pelo `clap`; o prompt de senha sempre
+  avisa que ecoa; sem tabela de refresh token, `deactivate` avisa no stderr;
+  o healthcheck do compose usa `curl`; `tempest new` gera um projeto Cargo
+  (D11, D45).
 
 - Tarefas: `cron_offset` só aceita `±HH:MM` (a chave IANA, que o Python
   resolve com `tzdata`, é recusada com a mensagem dele); `*/0` e passo zero
@@ -1149,6 +1175,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   expectation` em `DeliberateStatus`, e `auth` sem `mfa` não emite mais
   `unused import` em `auth::service::mfa` nem `dead_code` em `mfa_throttle`:
   nenhuma combinação do alvo `features` do `Makefile` emite aviso.
+- `queue`: `amqp://host/` conecta no vhost padrão `/`, como o `aiormq`; o
+  `lapin` pedia o vhost `""` e o broker recusava a conexão
+  (`NOT_ALLOWED - vhost  not found`).
 
 ### Adicionado (continuação)
 

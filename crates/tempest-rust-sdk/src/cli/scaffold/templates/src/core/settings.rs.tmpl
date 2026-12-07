@@ -1,0 +1,67 @@
+//! Application settings, composed from the SDK's fragments.
+
+use tempest_rust_sdk::settings::{
+    CorsSettings, DatabaseSettings, EnvironmentSettings, LogSettings, ServerSettings, Settings as DeriveSettings,
+    TokenSettings,
+};
+@@if auth@@
+use tempest_rust_sdk::settings::JwtSettings;
+@@endif@@
+@@if email@@
+use tempest_rust_sdk::settings::EmailSettings;
+@@endif@@
+@@if cache@@
+use tempest_rust_sdk::settings::RedisSettings;
+@@endif@@
+@@if queue@@
+use tempest_rust_sdk::settings::RabbitMqSettings;
+@@endif@@
+
+/// Every variable the service reads, from the environment and `.env`.
+#[derive(Debug, DeriveSettings)]
+pub struct Settings {
+    /// `ENV`: development, test or production.
+    #[settings(flatten)]
+    pub environment: EnvironmentSettings,
+    /// `SERVER_*`.
+    #[settings(flatten)]
+    pub server: ServerSettings,
+    /// `LOG_*`.
+    #[settings(flatten)]
+    pub log: LogSettings,
+    /// `DATABASE_*`.
+    #[settings(flatten)]
+    pub database: DatabaseSettings,
+@@if auth@@
+    /// `JWT_*`.
+    #[settings(flatten)]
+    pub jwt: JwtSettings,
+@@endif@@
+    /// `TOKEN_SECRET`.
+    #[settings(flatten)]
+    pub token: TokenSettings,
+    /// `CORS_*`.
+    #[settings(flatten)]
+    pub cors: CorsSettings,
+@@if email@@
+    /// `SMTP_*`.
+    #[settings(flatten)]
+    pub email: EmailSettings,
+@@endif@@
+@@if cache@@
+    /// `REDIS_URL`.
+    #[settings(flatten)]
+    pub redis: RedisSettings,
+@@endif@@
+@@if queue@@
+    /// `RABBITMQ_URL`.
+    #[settings(flatten)]
+    pub rabbitmq: RabbitMqSettings,
+@@endif@@
+    /// `TITLE`: the name the service runs under.
+    #[settings(default = "__PROJECT_NAME__")]
+    pub title: String,
+    /// `DATABASE_MIGRATE_ON_STARTUP`: sync the schema at boot.
+    #[settings(default = true)]
+    pub database_migrate_on_startup: bool,
+}

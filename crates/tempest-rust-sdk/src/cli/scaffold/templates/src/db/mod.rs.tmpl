@@ -1,0 +1,37 @@
+//! The connection, the schema and the models.
+
+pub mod models;
+
+use sea_orm::{DatabaseConnection, DbErr};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+
+use crate::core::Settings;
+
+/// Open the pool `DATABASE_URL` points at.
+///
+/// # Errors
+///
+/// The driver's error when the database cannot be opened.
+pub async fn connect(settings: &Settings) -> Result<AsyncDatabaseManager, DbErr> {
+    let manager: AsyncDatabaseManager = AsyncDatabaseManager::new(
+        &settings.database.database_url,
+        DatabaseOptions {
+            echo: settings.database.database_echo,
+            sqlite_wal: settings.database.database_sqlite_wal,
+            sqlite_foreign_keys: settings.database.database_sqlite_foreign_keys,
+            ..DatabaseOptions::default()
+        },
+    );
+    manager.connect().await?;
+    Ok(manager)
+}
+
+/// Create or alter the tables of every registered entity: `SeaORM`'s
+/// entity-first schema sync, which stands in for Alembic's migrations.
+///
+/// # Errors
+///
+/// The driver's error when a statement fails.
+pub async fn sync_schema(connection: &DatabaseConnection) -> Result<(), DbErr> {
+    models::register(connection.get_schema_builder()).sync(connection).await
+}

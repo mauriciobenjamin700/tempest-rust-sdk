@@ -1,0 +1,20 @@
+//! `GET /api/`: the placeholder root endpoint.
+
+use axum::extract::State;
+use axum::routing::get;
+use axum::{Json, Router};
+use tempest_rust_sdk::AppError;
+
+use crate::api::dependencies::AppState;
+use crate::controllers::ServiceInfoController;
+use crate::schemas::ServiceInfoSchema;
+
+async fn index(State(state): State<AppState>) -> Result<Json<ServiceInfoSchema>, AppError> {
+    let controller: ServiceInfoController = ServiceInfoController::new(state.title);
+    Ok(Json(controller.describe().await?))
+}
+
+/// The routes of the service description.
+pub fn service_info_router() -> Router<AppState> {
+    Router::new().route("/api/", get(index))
+}

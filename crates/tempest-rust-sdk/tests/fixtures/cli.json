@@ -1,0 +1,2467 @@
+{
+  "secrets": [
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate"
+      ],
+      "stdout": "tok1_48\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--count",
+        "3",
+        "--length",
+        "16"
+      ],
+      "stdout": "tok1_16\ntok2_16\ntok3_16\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--json",
+        "-c",
+        "2"
+      ],
+      "stdout": "[\n  \"tok1_48\",\n  \"tok2_48\"\n]\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--keys",
+        "A, B,,C"
+      ],
+      "stdout": "A=tok1_48\nB=tok2_48\nC=tok3_48\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--keys",
+        "A,B",
+        "--json"
+      ],
+      "stdout": "{\n  \"A\": \"tok1_48\",\n  \"B\": \"tok2_48\"\n}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--keys",
+        "A",
+        "--count",
+        "2"
+      ],
+      "stdout": "",
+      "stderr": "error: --count and --keys set the same thing. Pass one name per secret, or drop --keys.\n",
+      "exit_code": 2,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--keys",
+        "A,A"
+      ],
+      "stdout": "",
+      "stderr": "error: --keys repeats a name.\n",
+      "exit_code": 2,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "generate",
+        "--keys",
+        " , "
+      ],
+      "stdout": "",
+      "stderr": "error: --keys produced no names.\n",
+      "exit_code": 2,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "init"
+      ],
+      "stdout": "set JWT_SECRET (was missing)\nset TOKEN_SECRET (was missing)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "# app\nJWT_SECRET=change-me-change-me-change-me-32\nTOKEN_SECRET=\nOTHER=1\n"
+      },
+      "args": [
+        "secrets",
+        "init"
+      ],
+      "stdout": "set JWT_SECRET (was placeholder)\nset TOKEN_SECRET (was empty)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "# app\nJWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\nOTHER=1\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=real-secret-value\nTOKEN_SECRET=also-real\n"
+      },
+      "args": [
+        "secrets",
+        "init"
+      ],
+      "stdout": "kept JWT_SECRET (already set)\nkept TOKEN_SECRET (already set)\nNothing to do.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=real-secret-value\nTOKEN_SECRET=also-real\n",
+          "mode": "0o644"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=real-secret-value\nTOKEN_SECRET=TODO\n"
+      },
+      "args": [
+        "secrets",
+        "init",
+        "--force",
+        "-l",
+        "20"
+      ],
+      "stdout": "Backed up .env -> .env.bak\nset JWT_SECRET (replaced)\nset TOKEN_SECRET (replaced)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_20\nTOKEN_SECRET=tok2_20\n",
+          "mode": "0o600"
+        },
+        ".env.bak": {
+          "text": "JWT_SECRET=real-secret-value\nTOKEN_SECRET=TODO\n",
+          "mode": "0o600"
+        },
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=\n"
+      },
+      "args": [
+        "secrets",
+        "init",
+        "--force"
+      ],
+      "stdout": "set JWT_SECRET (replaced)\nset TOKEN_SECRET (was missing)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=ToDo-fill-me\nTOKEN_SECRET=Your-Secret\n"
+      },
+      "args": [
+        "secrets",
+        "init"
+      ],
+      "stdout": "set JWT_SECRET (was placeholder)\nset TOKEN_SECRET (was placeholder)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        "conf/app.env": "  X=1\nexport Y=2\n"
+      },
+      "args": [
+        "secrets",
+        "init",
+        "-k",
+        "X,Y,Z",
+        "-e",
+        "conf/app.env"
+      ],
+      "stdout": "set Y (was missing)\nset Z (was missing)\nkept X (already set)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": {
+          "text": "  X=1\nexport Y=2\nY=tok1_48\nZ=tok2_48\n",
+          "mode": "0o600"
+        },
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "A=placeholder-value\n"
+      },
+      "args": [
+        "secrets",
+        "init",
+        "--keys",
+        ","
+      ],
+      "stdout": "",
+      "stderr": "error: --keys produced no names.\n",
+      "exit_code": 2,
+      "files_after": {
+        ".env": {
+          "text": "A=placeholder-value\n",
+          "mode": "0o644"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=old\nKEEP=1\n"
+      },
+      "args": [
+        "secrets",
+        "rotate"
+      ],
+      "stdout": "Backed up .env -> .env.bak\nrotated JWT_SECRET\nadded TOKEN_SECRET\nDone. Rotating JWT_SECRET invalidates existing tokens — restart the service to load the new values.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_48\nKEEP=1\nTOKEN_SECRET=tok2_48\n",
+          "mode": "0o600"
+        },
+        ".env.bak": {
+          "text": "JWT_SECRET=old\nKEEP=1\n",
+          "mode": "0o600"
+        },
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=old\n"
+      },
+      "args": [
+        "secrets",
+        "rotate",
+        "--no-backup",
+        "-k",
+        "JWT_SECRET,NEW"
+      ],
+      "stdout": "rotated JWT_SECRET\nadded NEW\nDone. Rotating JWT_SECRET invalidates existing tokens — restart the service to load the new values.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=tok1_48\nNEW=tok2_48\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "JWT_SECRET=old\n"
+      },
+      "args": [
+        "secrets",
+        "rotate",
+        "--print"
+      ],
+      "stdout": "JWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "JWT_SECRET=old\n",
+          "mode": "0o644"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "rotate",
+        "-e",
+        "fresh.env"
+      ],
+      "stdout": "added JWT_SECRET\nadded TOKEN_SECRET\nDone. Rotating JWT_SECRET invalidates existing tokens — restart the service to load the new values.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": {
+          "text": "JWT_SECRET=tok1_48\nTOKEN_SECRET=tok2_48\n",
+          "mode": "0o600"
+        },
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "vapid",
+        "--print",
+        "--subject",
+        "mailto:a@b.c"
+      ],
+      "stdout": "VAPID_PUBLIC_KEY=PUBLICKEY\nVAPID_PRIVATE_KEY=PRIVATEKEY\nVAPID_SUBJECT=mailto:a@b.c\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": null,
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {},
+      "args": [
+        "secrets",
+        "vapid"
+      ],
+      "stdout": "set VAPID_PUBLIC_KEY\nset VAPID_PRIVATE_KEY\nDone. Serve VAPID_PUBLIC_KEY to the browser as applicationServerKey.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "VAPID_PUBLIC_KEY=PUBLICKEY\nVAPID_PRIVATE_KEY=PRIVATEKEY\n",
+          "mode": "0o600"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "VAPID_PUBLIC_KEY=abc\nVAPID_PRIVATE_KEY=\n"
+      },
+      "args": [
+        "secrets",
+        "vapid"
+      ],
+      "stdout": "",
+      "stderr": "error: .env already holds VAPID_PUBLIC_KEY. Replacing the pair invalidates every existing browser subscription — pass --force if that is what you want.\n",
+      "exit_code": 1,
+      "files_after": {
+        ".env": {
+          "text": "VAPID_PUBLIC_KEY=abc\nVAPID_PRIVATE_KEY=\n",
+          "mode": "0o644"
+        },
+        ".env.bak": null,
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "VAPID_PUBLIC_KEY=abc\nVAPID_PRIVATE_KEY=def\n"
+      },
+      "args": [
+        "secrets",
+        "vapid",
+        "--force",
+        "-s",
+        "https://x"
+      ],
+      "stdout": "Backed up .env -> .env.bak\nset VAPID_PUBLIC_KEY\nset VAPID_PRIVATE_KEY\nset VAPID_SUBJECT\nDone. Serve VAPID_PUBLIC_KEY to the browser as applicationServerKey.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "VAPID_PUBLIC_KEY=PUBLICKEY\nVAPID_PRIVATE_KEY=PRIVATEKEY\nVAPID_SUBJECT=https://x\n",
+          "mode": "0o600"
+        },
+        ".env.bak": {
+          "text": "VAPID_PUBLIC_KEY=abc\nVAPID_PRIVATE_KEY=def\n",
+          "mode": "0o600"
+        },
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    },
+    {
+      "files_before": {
+        ".env": "VAPID_PUBLIC_KEY=change-me\n"
+      },
+      "args": [
+        "secrets",
+        "vapid"
+      ],
+      "stdout": "Backed up .env -> .env.bak\nset VAPID_PUBLIC_KEY\nset VAPID_PRIVATE_KEY\nDone. Serve VAPID_PUBLIC_KEY to the browser as applicationServerKey.\n",
+      "stderr": "",
+      "exit_code": 0,
+      "files_after": {
+        ".env": {
+          "text": "VAPID_PUBLIC_KEY=PUBLICKEY\nVAPID_PRIVATE_KEY=PRIVATEKEY\n",
+          "mode": "0o600"
+        },
+        ".env.bak": {
+          "text": "VAPID_PUBLIC_KEY=change-me\n",
+          "mode": "0o600"
+        },
+        "conf/app.env": null,
+        "conf/app.env.bak": null,
+        "fresh.env": null,
+        "fresh.env.bak": null
+      }
+    }
+  ],
+  "check_config": [
+    {
+      "project": false,
+      "dotenv": null,
+      "args": [
+        "check-config"
+      ],
+      "stdout": "System check identified no issues.\n",
+      "stderr": "Could not auto-detect a settings object. Pass --settings module:attr.\n",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "JWT_SECRET=yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nTOKEN_SECRET=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n",
+      "args": [
+        "check-config"
+      ],
+      "stdout": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.\n1 message(s), 0 at/above ERROR.\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "args": [
+        "check-config"
+      ],
+      "stdout": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty).\nWARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.\n3 message(s), 0 at/above ERROR.\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "SERVER_DEBUG=true\nSERVER_HOST=0.0.0.0\nJWT_SECRET=yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nTOKEN_SECRET=short\nCORS_ORIGINS=[\"*\"]\nCORS_ALLOW_CREDENTIALS=true\n",
+      "args": [
+        "check-config"
+      ],
+      "stdout": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.\nINFO: (deployment.I001) SERVER_DEBUG is enabled.\n\tHINT: Ensure SERVER_DEBUG is off in production (it leaks internals).\nWARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back.\nINFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.\n4 message(s), 0 at/above ERROR.\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "args": [
+        "check-config",
+        "--fail-level",
+        "warning"
+      ],
+      "stdout": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty).\nWARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.\n3 message(s), 3 at/above WARNING.\n",
+      "stderr": "",
+      "exit_code": 1
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "args": [
+        "check-config",
+        "--fail-level",
+        "CRITICAL"
+      ],
+      "stdout": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty).\nWARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.\n3 message(s), 0 at/above CRITICAL.\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "args": [
+        "check-config",
+        "--fail-level",
+        "loud"
+      ],
+      "stdout": "                                                                                \n Usage: tempest check-config [OPTIONS]                                          \n                                                                                \n Run system checks against the project's settings.                              \n                                                                                \n Exits non-zero when any message reaches ``--fail-level`` (default              \n ``error``), so it doubles as a CI gate and a pre-deploy sanity check.          \n                                                                                \n The current working directory is put on ``sys.path`` so the project is         \n importable when the command is invoked from its root.                          \n                                                                                \n╭─ Options ────────────────────────────────────────────────────────────────────╮\n│ --settings    -s      <str>  Import path to the settings object              │\n│                              ('module:attr'). Auto-detected from             │\n│                              conventional locations when omitted.            │\n│ --import      -i      <str>  Extra module(s) to import so their @check       │\n│                              registrations load.                             │\n│ --tag         -t      <str>  Only run checks carrying one of these tags.     │\n│ --fail-level          <str>  Level that makes the command exit non-zero      │\n│                              (debug/info/warning/error/critical).            │\n│                              [default: error]                                │\n│ --help                       Show this message and exit.                     │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+      "stderr": "\n\nError: Invalid value: Unknown --fail-level 'loud'; expected one of debug/info/warning/error/critical.\n",
+      "exit_code": 2
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "args": [
+        "check-config",
+        "-t",
+        "deployment",
+        "--tag",
+        "database"
+      ],
+      "stdout": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.\n1 message(s), 0 at/above ERROR.\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "SERVER_HOST=0.0.0.0\n",
+      "args": [
+        "check-config",
+        "--tag",
+        "deployment",
+        "--fail-level",
+        "info"
+      ],
+      "stdout": "INFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.\n1 message(s), 1 at/above INFO.\n",
+      "stderr": "",
+      "exit_code": 1
+    },
+    {
+      "project": true,
+      "dotenv": "DATABASE_URL=postgresql+asyncpg://db/app\nTOKEN_SECRET=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\nJWT_SECRET=wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\n",
+      "args": [
+        "check-config",
+        "--fail-level",
+        "debug"
+      ],
+      "stdout": "System check identified no issues.\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  ],
+  "doctor": [
+    {
+      "project": false,
+      "dotenv": null,
+      "env": {},
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "skip",
+          "detail": "no <root>/core/settings.py here — run inside the project root"
+        },
+        {
+          "name": "database",
+          "status": "skip",
+          "detail": "no DATABASE_URL"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "no SMTP_HOST"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "skip",
+          "detail": "no settings to check"
+        }
+      ],
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": false,
+      "dotenv": null,
+      "env": {
+        "DATABASE_URL": "sqlite+aiosqlite:///./app.db"
+      },
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "skip",
+          "detail": "no <root>/core/settings.py here — run inside the project root"
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "detail": "sqlite+aiosqlite:///./app.db"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "no SMTP_HOST"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "skip",
+          "detail": "no settings to check"
+        }
+      ],
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": null,
+      "env": {},
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "ok",
+          "detail": "Settings"
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "detail": "sqlite+aiosqlite:///./app.db"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "SMTP_HOST is still the mixin default"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "ok",
+          "detail": "no error (2 warning(s))"
+        }
+      ],
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "DATABASE_URL=sqlite+aiosqlite:///./app.db\nSMTP_HOST=localhost\n",
+      "env": {},
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "ok",
+          "detail": "Settings"
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "detail": "sqlite+aiosqlite:///./app.db"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "SMTP_HOST is still the mixin default"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "ok",
+          "detail": "no error (2 warning(s))"
+        }
+      ],
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "EMAIL_ENABLED=false\n",
+      "env": {
+        "REDIS_URL": "<redis>/0"
+      },
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "ok",
+          "detail": "Settings"
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "detail": "sqlite+aiosqlite:///./app.db"
+        },
+        {
+          "name": "redis",
+          "status": "ok",
+          "detail": "<redis>/0"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "EMAIL_ENABLED=false"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "ok",
+          "detail": "no error (2 warning(s))"
+        }
+      ],
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "project": true,
+      "dotenv": "SMTP_HOST=127.0.0.1\nSMTP_PORT=1\n",
+      "env": {
+        "RABBITMQ_URL": "<amqp>/"
+      },
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "ok",
+          "detail": "Settings"
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "detail": "sqlite+aiosqlite:///./app.db"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "ok",
+          "detail": "<amqp>masked/"
+        },
+        {
+          "name": "smtp",
+          "status": "fail",
+          "detail": "127.0.0.1:1 — SMTPConnectTimeoutError: Timed out connecting to 127.0.0.1 on port 1"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "ok",
+          "detail": "no error (2 warning(s))"
+        }
+      ],
+      "stderr": "1 check(s) failed: smtp\n",
+      "exit_code": 1
+    },
+    {
+      "project": true,
+      "dotenv": "DATABASE_URL=postgresql+asyncpg://u:secret@127.0.0.1:1/app\n",
+      "env": {
+        "REDIS_URL": "redis://:pw@127.0.0.1:1/0",
+        "RABBITMQ_URL": "amqp://g:pw@127.0.0.1:1/"
+      },
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "ok",
+          "detail": "Settings"
+        },
+        {
+          "name": "database",
+          "status": "fail",
+          "detail": "postgresql+asyncpg://u:***@127.0.0.1:1/app did not answer SELECT 1"
+        },
+        {
+          "name": "redis",
+          "status": "fail",
+          "detail": "redis://:***@127.0.0.1:1/0"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "fail",
+          "detail": "AMQPConnectionError: [Errno 110] Connect call failed ('127.0.0.1', 1)"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "SMTP_HOST is still the mixin default"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "ok",
+          "detail": "no error (1 warning(s))"
+        }
+      ],
+      "stderr": "Redis health check failed: Timeout connecting to server\nerror when creating transport: <AMQPConnectionError: (110, \"Connect call failed ('127.0.0.1', 1)\")>\n3 check(s) failed: database, redis, rabbitmq\n",
+      "exit_code": 1
+    },
+    {
+      "project": true,
+      "dotenv": "JWT_SECRET=\nSERVER_DEBUG=true\n",
+      "env": {},
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "fail",
+          "detail": "importing src.core.settings failed: 1 validation error for Settings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short"
+        },
+        {
+          "name": "database",
+          "status": "skip",
+          "detail": "no DATABASE_URL"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "no SMTP_HOST"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "skip",
+          "detail": "no settings to check"
+        }
+      ],
+      "stderr": "1 check(s) failed: settings\n",
+      "exit_code": 1
+    },
+    {
+      "project": "broken",
+      "dotenv": null,
+      "env": {},
+      "report": [
+        {
+          "name": "python",
+          "status": "ok",
+          "detail": "<python>"
+        },
+        {
+          "name": "sdk",
+          "status": "ok",
+          "detail": "tempest-fastapi-sdk 0.385.0"
+        },
+        {
+          "name": "settings",
+          "status": "fail",
+          "detail": "importing src.core.settings failed: RuntimeError('boom')"
+        },
+        {
+          "name": "database",
+          "status": "skip",
+          "detail": "no DATABASE_URL"
+        },
+        {
+          "name": "redis",
+          "status": "skip",
+          "detail": "no REDIS_URL"
+        },
+        {
+          "name": "rabbitmq",
+          "status": "skip",
+          "detail": "no RABBITMQ_URL"
+        },
+        {
+          "name": "smtp",
+          "status": "skip",
+          "detail": "no SMTP_HOST"
+        },
+        {
+          "name": "minio",
+          "status": "skip",
+          "detail": "no STORAGE_ENDPOINT"
+        },
+        {
+          "name": "config checks",
+          "status": "skip",
+          "detail": "no settings to check"
+        }
+      ],
+      "stderr": "1 check(s) failed: settings\n",
+      "exit_code": 1
+    }
+  ],
+  "compose": [
+    {
+      "name": "shop",
+      "extras": "",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n"
+    },
+    {
+      "name": "shop",
+      "extras": "cache",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: shop-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      REDIS_URL: redis://redis:6379/0\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n"
+    },
+    {
+      "name": "shop",
+      "extras": "queue,email",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: shop-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  mailhog:\n    image: mailhog/mailhog:v1.0.1\n    container_name: shop-mailhog\n    restart: unless-stopped\n    ports:\n      - \"127.0.0.1:1025:1025\"   # SMTP\n      - \"127.0.0.1:8025:8025\"   # Web UI — http://localhost:8025\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  rabbitmq-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n\n# SMTP via MailHog (dev catch-all — UI at http://localhost:8025)\n# Names match EmailSettings; MailHog speaks plain SMTP, so both\n# TLS toggles are off (STARTTLS on a plain server would crash).\nSMTP_HOST=localhost\nSMTP_PORT=1025\nSMTP_FROM_ADDR=noreply@localhost\nSMTP_USE_TLS=false\nSMTP_USE_SSL=false\n"
+    },
+    {
+      "name": "shop",
+      "extras": "minio",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  minio:\n    image: quay.io/minio/minio:RELEASE.2024-12-13T22-19-12Z\n    container_name: shop-minio\n    restart: unless-stopped\n    command: server /data --console-address \":9001\"\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}\n      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}\n    ports:\n      - \"127.0.0.1:9000:9000\"   # S3 API\n      - \"127.0.0.1:9001:9001\"   # Web console — http://localhost:9001\n    volumes:\n      - minio-data:/data\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:9000/minio/health/live\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n\n  minio-bootstrap:\n    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z\n    container_name: shop-minio-bootstrap\n    depends_on:\n      minio:\n        condition: service_healthy\n    entrypoint: >\n      /bin/sh -c \"\n      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&\n      mc mb -p local/uploads &&\n      echo 'bucket ready'\n      \"\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      STORAGE_ENDPOINT: minio:9000\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      minio:\n        condition: service_healthy\n      minio-bootstrap:\n        condition: service_completed_successfully\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  minio-data:\n  postgres-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# MinIO container credentials — read by docker compose.\nMINIO_ROOT_USER=minioadmin\nMINIO_ROOT_PASSWORD=minioadmin\n# Connection settings consumed by the app (keys must match the\n# root credentials above for the bundled single-user setup)\nSTORAGE_ENDPOINT=localhost:9000\nSTORAGE_ACCESS_KEY=minioadmin\nSTORAGE_SECRET_KEY=minioadmin\nSTORAGE_SECURE=false\nSTORAGE_REGION=us-east-1\nSTORAGE_DEFAULT_BUCKET=uploads\n"
+    },
+    {
+      "name": "shop",
+      "extras": "cache,queue,minio,email",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: shop-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: shop-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  minio:\n    image: quay.io/minio/minio:RELEASE.2024-12-13T22-19-12Z\n    container_name: shop-minio\n    restart: unless-stopped\n    command: server /data --console-address \":9001\"\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}\n      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}\n    ports:\n      - \"127.0.0.1:9000:9000\"   # S3 API\n      - \"127.0.0.1:9001:9001\"   # Web console — http://localhost:9001\n    volumes:\n      - minio-data:/data\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:9000/minio/health/live\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n\n  minio-bootstrap:\n    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z\n    container_name: shop-minio-bootstrap\n    depends_on:\n      minio:\n        condition: service_healthy\n    entrypoint: >\n      /bin/sh -c \"\n      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&\n      mc mb -p local/uploads &&\n      echo 'bucket ready'\n      \"\n\n  mailhog:\n    image: mailhog/mailhog:v1.0.1\n    container_name: shop-mailhog\n    restart: unless-stopped\n    ports:\n      - \"127.0.0.1:1025:1025\"   # SMTP\n      - \"127.0.0.1:8025:8025\"   # Web UI — http://localhost:8025\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      REDIS_URL: redis://redis:6379/0\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      STORAGE_ENDPOINT: minio:9000\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n      minio:\n        condition: service_healthy\n      minio-bootstrap:\n        condition: service_completed_successfully\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  minio-data:\n  postgres-data:\n  rabbitmq-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n\n# MinIO container credentials — read by docker compose.\nMINIO_ROOT_USER=minioadmin\nMINIO_ROOT_PASSWORD=minioadmin\n# Connection settings consumed by the app (keys must match the\n# root credentials above for the bundled single-user setup)\nSTORAGE_ENDPOINT=localhost:9000\nSTORAGE_ACCESS_KEY=minioadmin\nSTORAGE_SECRET_KEY=minioadmin\nSTORAGE_SECURE=false\nSTORAGE_REGION=us-east-1\nSTORAGE_DEFAULT_BUCKET=uploads\n\n# SMTP via MailHog (dev catch-all — UI at http://localhost:8025)\n# Names match EmailSettings; MailHog speaks plain SMTP, so both\n# TLS toggles are off (STARTTLS on a plain server would crash).\nSMTP_HOST=localhost\nSMTP_PORT=1025\nSMTP_FROM_ADDR=noreply@localhost\nSMTP_USE_TLS=false\nSMTP_USE_SSL=false\n"
+    },
+    {
+      "name": "shop",
+      "extras": " Cache , tasks-redis ",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: shop-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      REDIS_URL: redis://redis:6379/0\n      TASKIQ_BROKER_URL: redis://redis:6379/0\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n\n# TaskIQ over Redis Streams ([tasks-redis]). Empty selects the\n# in-memory broker, which runs every task inside the web process.\nTASKIQ_BROKER_URL=redis://localhost:6379/0\n"
+    },
+    {
+      "name": "shop",
+      "extras": "tasks",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: shop-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  rabbitmq-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n"
+    },
+    {
+      "name": "shop",
+      "extras": "tasks-redis",
+      "port": 8000,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `shop`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: shop-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-shop}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: shop-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: shop-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"8000\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop}\n      TASKIQ_BROKER_URL: redis://redis:6379/0\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# TaskIQ over Redis Streams ([tasks-redis]). Empty selects the\n# in-memory broker, which runs every task inside the web process.\nTASKIQ_BROKER_URL=redis://localhost:6379/0\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "cache",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: my-api-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      REDIS_URL: redis://redis:6379/0\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "queue,email",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: my-api-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  mailhog:\n    image: mailhog/mailhog:v1.0.1\n    container_name: my-api-mailhog\n    restart: unless-stopped\n    ports:\n      - \"127.0.0.1:1025:1025\"   # SMTP\n      - \"127.0.0.1:8025:8025\"   # Web UI — http://localhost:8025\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  rabbitmq-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n\n# SMTP via MailHog (dev catch-all — UI at http://localhost:8025)\n# Names match EmailSettings; MailHog speaks plain SMTP, so both\n# TLS toggles are off (STARTTLS on a plain server would crash).\nSMTP_HOST=localhost\nSMTP_PORT=1025\nSMTP_FROM_ADDR=noreply@localhost\nSMTP_USE_TLS=false\nSMTP_USE_SSL=false\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "minio",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  minio:\n    image: quay.io/minio/minio:RELEASE.2024-12-13T22-19-12Z\n    container_name: my-api-minio\n    restart: unless-stopped\n    command: server /data --console-address \":9001\"\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}\n      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}\n    ports:\n      - \"127.0.0.1:9000:9000\"   # S3 API\n      - \"127.0.0.1:9001:9001\"   # Web console — http://localhost:9001\n    volumes:\n      - minio-data:/data\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:9000/minio/health/live\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n\n  minio-bootstrap:\n    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z\n    container_name: my-api-minio-bootstrap\n    depends_on:\n      minio:\n        condition: service_healthy\n    entrypoint: >\n      /bin/sh -c \"\n      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&\n      mc mb -p local/uploads &&\n      echo 'bucket ready'\n      \"\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      STORAGE_ENDPOINT: minio:9000\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      minio:\n        condition: service_healthy\n      minio-bootstrap:\n        condition: service_completed_successfully\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  minio-data:\n  postgres-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# MinIO container credentials — read by docker compose.\nMINIO_ROOT_USER=minioadmin\nMINIO_ROOT_PASSWORD=minioadmin\n# Connection settings consumed by the app (keys must match the\n# root credentials above for the bundled single-user setup)\nSTORAGE_ENDPOINT=localhost:9000\nSTORAGE_ACCESS_KEY=minioadmin\nSTORAGE_SECRET_KEY=minioadmin\nSTORAGE_SECURE=false\nSTORAGE_REGION=us-east-1\nSTORAGE_DEFAULT_BUCKET=uploads\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "cache,queue,minio,email",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: my-api-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: my-api-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  minio:\n    image: quay.io/minio/minio:RELEASE.2024-12-13T22-19-12Z\n    container_name: my-api-minio\n    restart: unless-stopped\n    command: server /data --console-address \":9001\"\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}\n      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}\n    ports:\n      - \"127.0.0.1:9000:9000\"   # S3 API\n      - \"127.0.0.1:9001:9001\"   # Web console — http://localhost:9001\n    volumes:\n      - minio-data:/data\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:9000/minio/health/live\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n\n  minio-bootstrap:\n    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z\n    container_name: my-api-minio-bootstrap\n    depends_on:\n      minio:\n        condition: service_healthy\n    entrypoint: >\n      /bin/sh -c \"\n      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&\n      mc mb -p local/uploads &&\n      echo 'bucket ready'\n      \"\n\n  mailhog:\n    image: mailhog/mailhog:v1.0.1\n    container_name: my-api-mailhog\n    restart: unless-stopped\n    ports:\n      - \"127.0.0.1:1025:1025\"   # SMTP\n      - \"127.0.0.1:8025:8025\"   # Web UI — http://localhost:8025\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      REDIS_URL: redis://redis:6379/0\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      STORAGE_ENDPOINT: minio:9000\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n      minio:\n        condition: service_healthy\n      minio-bootstrap:\n        condition: service_completed_successfully\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  minio-data:\n  postgres-data:\n  rabbitmq-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n\n# MinIO container credentials — read by docker compose.\nMINIO_ROOT_USER=minioadmin\nMINIO_ROOT_PASSWORD=minioadmin\n# Connection settings consumed by the app (keys must match the\n# root credentials above for the bundled single-user setup)\nSTORAGE_ENDPOINT=localhost:9000\nSTORAGE_ACCESS_KEY=minioadmin\nSTORAGE_SECRET_KEY=minioadmin\nSTORAGE_SECURE=false\nSTORAGE_REGION=us-east-1\nSTORAGE_DEFAULT_BUCKET=uploads\n\n# SMTP via MailHog (dev catch-all — UI at http://localhost:8025)\n# Names match EmailSettings; MailHog speaks plain SMTP, so both\n# TLS toggles are off (STARTTLS on a plain server would crash).\nSMTP_HOST=localhost\nSMTP_PORT=1025\nSMTP_FROM_ADDR=noreply@localhost\nSMTP_USE_TLS=false\nSMTP_USE_SSL=false\n"
+    },
+    {
+      "name": "my-api",
+      "extras": " Cache , tasks-redis ",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: my-api-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      REDIS_URL: redis://redis:6379/0\n      TASKIQ_BROKER_URL: redis://redis:6379/0\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# Redis (cache + IdempotencyMiddleware Redis store)\nREDIS_URL=redis://localhost:6379/0\n\n# TaskIQ over Redis Streams ([tasks-redis]). Empty selects the\n# in-memory broker, which runs every task inside the web process.\nTASKIQ_BROKER_URL=redis://localhost:6379/0\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "tasks",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  rabbitmq:\n    image: rabbitmq:4-management-alpine\n    container_name: my-api-rabbitmq\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); :-default keeps dev bootable.\n      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}\n      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}\n      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}\n    ports:\n      - \"127.0.0.1:5672:5672\"     # AMQP\n      - \"127.0.0.1:15672:15672\"   # Management UI — http://localhost:15672 (guest/guest)\n    volumes:\n      - rabbitmq-data:/var/lib/rabbitmq\n    healthcheck:\n      test: [\"CMD\", \"rabbitmq-diagnostics\", \"-q\", \"ping\"]\n      interval: 10s\n      timeout: 10s\n      retries: 6\n      start_period: 30s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      rabbitmq:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  rabbitmq-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# RabbitMQ container credentials — read by docker compose.\nRABBITMQ_DEFAULT_USER=guest\nRABBITMQ_DEFAULT_PASS=guest\nRABBITMQ_DEFAULT_VHOST=/\n# Connection URLs consumed by the app (must match the creds above)\nRABBITMQ_URL=amqp://guest:guest@localhost:5672/\nTASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/\n"
+    },
+    {
+      "name": "my-api",
+      "extras": "tasks-redis",
+      "port": 9100,
+      "compose": "# docker-compose.yaml — generated by `tempest new` for `my-api`.\n#\n# Dev  (infra only, app on the host): docker compose up -d\n# Prod (infra + app in containers):   docker compose --profile prod up -d --build\n# Tear it down (keep data): docker compose --profile prod down\n# Tear it down (wipe data): docker compose --profile prod down -v\n#\n# Infra ports are published on 127.0.0.1 only: the host's dev\n# loop reaches them, nothing outside the host does. The api\n# service talks to them over the compose network by name.\n#\n# Only services backing the SDK extras you chose are wired\n# in here. Add others manually as the service grows.\n#\n# Credentials are NOT hardcoded — they resolve from the .env\n# file next to this compose (see .env.example). The :-default\n# in each ${VAR:-default} keeps the stack bootable before you\n# copy .env.example to .env; set real secrets in .env for any\n# non-throwaway deploy.\n\nservices:\n  postgres:\n    image: postgres:18-alpine\n    container_name: my-api-postgres\n    restart: unless-stopped\n    environment:\n      # Read from .env (see .env.example); the :-default keeps the\n      # stack bootable even before you copy .env.example to .env.\n      POSTGRES_USER: ${POSTGRES_USER:-app}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}\n      POSTGRES_DB: ${POSTGRES_DB:-my_api}\n      # Postgres 14+ defaults to scram-sha-256 — leave the explicit\n      # method off so the cluster picks the secure default.\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18+ requires the mount at /var/lib/postgresql\n      # (not /var/lib/postgresql/data). Wipe the old volume with\n      # `docker compose down -v` when upgrading from 16.\n      - postgres-data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-my_api}\"]\n      interval: 5s\n      timeout: 5s\n      retries: 10\n      start_period: 10s\n\n  redis:\n    image: redis:8-alpine\n    container_name: my-api-redis\n    restart: unless-stopped\n    command: [\"redis-server\", \"--appendonly\", \"yes\"]\n    ports:\n      - \"127.0.0.1:6379:6379\"\n    volumes:\n      - redis-data:/data\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n      start_period: 5s\n\n  api:\n    # Only under `docker compose --profile prod up -d --build`;\n    # plain `docker compose up -d` keeps running just the infra.\n    profiles: [\"prod\"]\n    build: .\n    container_name: my-api-api\n    restart: unless-stopped\n    env_file: .env\n    environment:\n      # environment: wins over env_file. .env points every backend\n      # at localhost (right for the host, wrong in a container), so\n      # the hosts are re-pointed at the compose service names here.\n      # SMTP_* is left to .env on purpose: MailHog is dev-only and\n      # production mail goes through the real SMTP server.\n      SERVER_HOST: 0.0.0.0\n      SERVER_PORT: \"9100\"\n      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-my_api}\n      TASKIQ_BROKER_URL: redis://redis:6379/0\n    ports:\n      - \"9100:9100\"\n    depends_on:\n      postgres:\n        condition: service_healthy\n      redis:\n        condition: service_healthy\n    healthcheck:\n      # python:3.13-slim has no curl; readiness is 503 until the DB answers.\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health/readiness', timeout=3)\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n      start_period: 20s\n\nvolumes:\n  postgres-data:\n  redis-data:\n",
+      "env_block": "\n# Postgres container credentials — read by docker compose.\n# Change these before exposing port 5432 outside the host.\nPOSTGRES_USER=app\nPOSTGRES_PASSWORD=app\n# POSTGRES_DB defaults to the project name; uncomment to override.\n# POSTGRES_DB=app\n# Uncomment to switch the host-run app from the default SQLite URL\n# (host/port/db must match the credentials above; asyncpg is\n# already a dependency). The prod profile's api service overrides\n# this with the in-network postgres host on its own.\n# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app\n\n# TaskIQ over Redis Streams ([tasks-redis]). Empty selects the\n# in-memory broker, which runs every task inside the web process.\nTASKIQ_BROKER_URL=redis://localhost:6379/0\n"
+    }
+  ],
+  "user": [
+    {
+      "args": [
+        "user",
+        "list"
+      ],
+      "stdin": null,
+      "stdout": "(no users)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "--email",
+        "Ana@Example.com",
+        "--password",
+        "Sup3r-secret",
+        "--admin"
+      ],
+      "stdin": null,
+      "stdout": "Created admin: Ana@Example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "bob@example.com",
+        "-p",
+        "Sup3r-secret"
+      ],
+      "stdin": null,
+      "stdout": "Created user: bob@example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "carl@example.com",
+        "-p",
+        "short"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: password must be at least 8 characters.\n",
+      "exit_code": 2,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "carl@example.com"
+      ],
+      "stdin": "Sup3r-secret\nSup3r-secret\n",
+      "stdout": "Created user: carl@example.com (id=<uuid>)\n",
+      "stderr": "Warning: Password input may be echoed.\nPassword: \nWarning: Password input may be echoed.\nConfirm: \n",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "dan@example.com"
+      ],
+      "stdin": "Sup3r-secret\nother-secret1\n",
+      "stdout": "",
+      "stderr": "Warning: Password input may be echoed.\nPassword: \nWarning: Password input may be echoed.\nConfirm: \nerror: passwords do not match.\n",
+      "exit_code": 2,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "ana@example.com",
+        "-p",
+        "Sup3r-secret"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: could not insert user: (sqlite3.IntegrityError) UNIQUE constraint failed: users.email\n[SQL: INSERT INTO users (email, hashed_password, is_admin, last_login_at, email_verified_at, id, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "create",
+        "-e",
+        "x@example.com",
+        "-p",
+        "Sup3r-secret",
+        "--event",
+        "x"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: --event needs --audit-model.\n",
+      "exit_code": 2,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "list"
+      ],
+      "stdin": null,
+      "stdout": "<uuid>  ana@example.com  +admin  active\n<uuid>  bob@example.com          active\n<uuid>  carl@example.com          active\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "list",
+        "--admin"
+      ],
+      "stdin": null,
+      "stdout": "<uuid>  ana@example.com  +admin  active\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "promote",
+        "-e",
+        "BOB@example.com"
+      ],
+      "stdin": null,
+      "stdout": "Promoted bob@example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "revoke",
+        "--email",
+        "ana@example.com"
+      ],
+      "stdin": null,
+      "stdout": "Revoked admin from ana@example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "promote",
+        "-e",
+        "nobody@example.com"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: no user found with email 'nobody@example.com'.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "show",
+        "-e",
+        "bob@example.com",
+        "--json"
+      ],
+      "stdin": null,
+      "stdout": "{\n  \"email\": \"bob@example.com\",\n  \"hashed_password\": \"(redacted)\",\n  \"is_admin\": true,\n  \"last_login_at\": null,\n  \"email_verified_at\": null,\n  \"id\": \"<uuid>\",\n  \"is_active\": true,\n  \"created_at\": \"<timestamp>\",\n  \"updated_at\": \"<timestamp>\"\n}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "show",
+        "-e",
+        "bob@example.com"
+      ],
+      "stdin": null,
+      "stdout": "email              bob@example.com\nhashed_password    (redacted)\nis_admin           True\nlast_login_at      None\nemail_verified_at  None\nid                 <uuid>\nis_active          True\ncreated_at         <timestamp>\nupdated_at         <timestamp>\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "show",
+        "-e",
+        "nobody@example.com"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: no user found with email 'nobody@example.com'.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "sessions",
+        "-e",
+        "carl@example.com"
+      ],
+      "stdin": null,
+      "stdout": "ID  FAMILY  CREATED  EXPIRES  STATE\n<uuid>  <uuid>  <timestamp>  <timestamp>  revoked\n<uuid>  <uuid>  <timestamp>  <timestamp>  active\n<uuid>  <uuid>  <timestamp>  <timestamp>  active\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": false
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "deactivate",
+        "-e",
+        "carl@example.com"
+      ],
+      "stdin": null,
+      "stdout": "Deactivated carl@example.com (id=<uuid>)\nRevoked 2 active refresh token(s).\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": false,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "sessions",
+        "-e",
+        "carl@example.com"
+      ],
+      "stdin": null,
+      "stdout": "ID  FAMILY  CREATED  EXPIRES  STATE\n<uuid>  <uuid>  <timestamp>  <timestamp>  revoked\n<uuid>  <uuid>  <timestamp>  <timestamp>  revoked\n<uuid>  <uuid>  <timestamp>  <timestamp>  revoked\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": false,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "sessions",
+        "-e",
+        "carl@example.com",
+        "--revoke"
+      ],
+      "stdin": null,
+      "stdout": "Revoked 0 active refresh token(s).\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": false,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "activate",
+        "-e",
+        "Carl@example.com"
+      ],
+      "stdin": null,
+      "stdout": "Activated carl@example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "deactivate",
+        "-e",
+        "nobody@example.com"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: no user found with email 'nobody@example.com'.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "sessions",
+        "-e",
+        "nobody@example.com"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: no user found with email 'nobody@example.com'.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "delete",
+        "-e",
+        "carl@example.com"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: deleting a user is irreversible. Pass --yes to confirm.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "carl@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": [
+          {
+            "token_hash": "hash-1",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-2",
+            "revoked": true
+          },
+          {
+            "token_hash": "hash-3",
+            "revoked": true
+          }
+        ]
+      }
+    },
+    {
+      "args": [
+        "user",
+        "delete",
+        "-e",
+        "carl@example.com",
+        "--yes"
+      ],
+      "stdin": null,
+      "stdout": "Deleted carl@example.com (id=<uuid>)\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "delete",
+        "-e",
+        "carl@example.com",
+        "-y"
+      ],
+      "stdin": null,
+      "stdout": "",
+      "stderr": "error: no user found with email 'carl@example.com'.\n",
+      "exit_code": 1,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    },
+    {
+      "args": [
+        "user",
+        "list"
+      ],
+      "stdin": null,
+      "stdout": "<uuid>  ana@example.com          active\n<uuid>  bob@example.com  +admin  active\n",
+      "stderr": "",
+      "exit_code": 0,
+      "rows": {
+        "users": [
+          {
+            "email": "ana@example.com",
+            "is_admin": false,
+            "is_active": true,
+            "bcrypt": true
+          },
+          {
+            "email": "bob@example.com",
+            "is_admin": true,
+            "is_active": true,
+            "bcrypt": true
+          }
+        ],
+        "tokens": []
+      }
+    }
+  ]
+}

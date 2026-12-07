@@ -50,6 +50,7 @@ unicode-normalization = { version = "0.1.26", default-features = false }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 lapin = { version = "4.12.3", default-features = false, features = ["tokio"], optional = true }
 futures-core = { version = "0.3.31", default-features = false, optional = true }
+clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
 
 [features]
 default = []
@@ -80,6 +81,12 @@ queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
 tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
 tasks-redis = ["tasks", "cache"]
 admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
+cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
+
+[[bin]]
+name = "tempest"
+path = "src/bin/tempest.rs"
+required-features = ["cli"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

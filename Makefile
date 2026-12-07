@@ -46,6 +46,8 @@ features:
 	cargo check -p tempest-rust-sdk --features sessions,email,sqlite
 	cargo check -p tempest-rust-sdk --features api,db,settings,email
 	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
+	cargo check -p tempest-rust-sdk --features cli
+	cargo check -p tempest-rust-sdk --features cli,auth,api,sqlite
 	cargo check -p tempest-rust-sdk --features sessions
 	cargo check -p tempest-rust-sdk --features rooms
 	cargo check -p tempest-rust-sdk --features share

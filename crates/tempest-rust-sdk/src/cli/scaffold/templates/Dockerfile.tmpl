@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+# Build: docker build -t __PROJECT_NAME__ .
+FROM rust:1-bookworm AS build
+WORKDIR /app
+COPY . .
+RUN cargo build --release --bins
+
+# The runtime image ships curl for the compose health check.
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --home-dir /app --create-home app
+WORKDIR /app
+COPY --from=build /app/target/release/__PROJECT_NAME__ /usr/local/bin/__PROJECT_NAME__
+COPY --from=build /app/target/release/tempest /usr/local/bin/tempest
+USER app
+ENV SERVER_HOST=0.0.0.0
+EXPOSE __PORT__
+CMD ["__PROJECT_NAME__"]

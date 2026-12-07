@@ -1,0 +1,30 @@
+//! Boot: settings, database, schema, then the HTTP server.
+
+use std::sync::Arc;
+
+use tempest_rust_sdk::api::{ServerOptions, run_server};
+use tempest_rust_sdk::settings::BaseAppSettings;
+
+use crate::api::build_app;
+use crate::core::Settings;
+use crate::db::{connect, sync_schema};
+
+/// Load the settings, connect, sync the schema and serve until `SIGTERM`.
+///
+/// # Errors
+///
+/// The settings, database or bind error that stopped the boot.
+pub async fn run() -> std::io::Result<()> {
+    let settings: Settings = Settings::load().map_err(std::io::Error::other)?;
+    let manager = Arc::new(connect(&settings).await.map_err(std::io::Error::other)?);
+    if settings.database_migrate_on_startup {
+        sync_schema(&manager.connection().map_err(std::io::Error::other)?)
+            .await
+            .map_err(std::io::Error::other)?;
+    }
+    let options: ServerOptions = ServerOptions {
+        host: Some(settings.server.server_host.clone()),
+        port: u16::try_from(settings.server.server_port).ok(),
+    };
+    run_server(build_app(&settings, manager), &options).await
+}

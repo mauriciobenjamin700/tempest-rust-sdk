@@ -130,6 +130,10 @@ over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
 per model the list with search, filters, sorting, pagination and bulk
 actions, detail, create, edit and delete, rendering Python's Jinja templates
 byte for byte and sharing its signed session cookie),
+the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
+layered axum service that compiles and passes its own smoke test;
+`secrets`, `check-config`, `doctor` and `user` answer as Python's, with a
+`Tempest` builder for the service's own binary),
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

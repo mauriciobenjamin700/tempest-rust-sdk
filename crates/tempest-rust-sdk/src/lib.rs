@@ -37,8 +37,7 @@
 //! comments and ratings live under `tempest_rust_sdk::reviews`, behind
 //! `db` (their router behind `api` too). Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
-//! behind `db`, the per-subject object storage behind `storage`.
-//! `tempest_rust_sdk::api`, behind the `prometheus` feature. Multiplayer
+//! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
 //! feature, and link previews under `tempest_rust_sdk::share`, behind the
 //! `share` feature.
@@ -56,6 +55,8 @@ pub mod authz;
 #[cfg(feature = "cache")]
 pub mod cache;
 pub mod checks;
+#[cfg(feature = "cli")]
+pub mod cli;
 #[cfg(all(
     feature = "auth",
     feature = "api",
@@ -112,6 +113,11 @@ pub mod tasks;
 pub mod testing;
 pub mod text;
 pub mod throttle;
+#[cfg(any(
+    feature = "db",
+    all(feature = "cli", any(feature = "cache", feature = "queue"))
+))]
+mod urls;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
 #[cfg(feature = "webpush")]
@@ -469,6 +475,14 @@ mod docs_examples {
     #[cfg(all(feature = "prometheus", feature = "settings"))]
     #[doc = include_str!("../../../docs/observability.en.md")]
     struct ObservabilityEnUs;
+
+    #[cfg(feature = "cli")]
+    #[doc = include_str!("../../../docs/cli.md")]
+    struct CliPtBr;
+
+    #[cfg(feature = "cli")]
+    #[doc = include_str!("../../../docs/cli.en.md")]
+    struct CliEnUs;
 
     #[cfg(all(feature = "cache", feature = "api"))]
     #[doc = include_str!("../../../docs/flags.md")]

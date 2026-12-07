@@ -229,6 +229,7 @@ from python_authz_fixtures import record_authz
 from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
 from python_checks_fixtures import record_checks
+from python_cli_fixtures import record_cli
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
@@ -613,6 +614,7 @@ def main() -> None:
         ("webpush.json", record_webpush),
         ("push.json", record_push),
         ("admin.json", record_admin),
+        ("cli.json", record_cli),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

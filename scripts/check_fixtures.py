@@ -66,6 +66,7 @@ def main() -> int:
         ],
         cwd=ROOT,
         capture_output=True,
+        start_new_session=True,
         check=False,
     )
     if recorded.returncode != 0:

@@ -377,8 +377,13 @@ impl MessageBroker {
         if live.connection.is_some() {
             return Ok(());
         }
-        let connection: Arc<Connection> =
-            Arc::new(Connection::connect(&self.inner.url, ConnectionProperties::default()).await?);
+        let connection: Arc<Connection> = Arc::new(
+            Connection::connect(
+                &default_vhost_url(&self.inner.url),
+                ConnectionProperties::default(),
+            )
+            .await?,
+        );
         let started: Result<(lapin::Channel, Vec<JoinHandle<()>>), QueueError> =
             self.start(&connection).await;
         match started {
@@ -606,6 +611,30 @@ fn properties(
     properties
 }
 
+/// `url` with an empty vhost path (`amqp://host/`, `amqp://host//`)
+/// dropped, so `lapin` connects to the default vhost `/`: `aiormq` reads
+/// `path.strip("/") or "/"`, while `lapin` takes the `/` alone as the vhost
+/// named `""`, which the broker refuses.
+fn default_vhost_url(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let (location, query): (&str, Option<&str>) = match rest.split_once('?') {
+        Some((location, query)) => (location, Some(query)),
+        None => (rest, None),
+    };
+    let Some((authority, path)) = location.split_once('/') else {
+        return url.to_owned();
+    };
+    if !path.trim_matches('/').is_empty() {
+        return url.to_owned();
+    }
+    match query {
+        Some(query) => format!("{scheme}://{authority}?{query}"),
+        None => format!("{scheme}://{authority}"),
+    }
+}
+
 fn now_seconds() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -636,4 +665,27 @@ fn subscriber_ack_policy(
 
 pub(crate) fn empty_table() -> FieldTable {
     FieldTable::default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::default_vhost_url;
+
+    #[test]
+    fn an_empty_vhost_path_is_the_default_vhost() {
+        assert_eq!(
+            default_vhost_url("amqp://g:pw@host:5672/"),
+            "amqp://g:pw@host:5672"
+        );
+        assert_eq!(
+            default_vhost_url("amqp://host//?heartbeat=10"),
+            "amqp://host?heartbeat=10"
+        );
+        assert_eq!(default_vhost_url("amqp://host"), "amqp://host");
+        assert_eq!(default_vhost_url("amqp://host/%2f"), "amqp://host/%2f");
+        assert_eq!(
+            default_vhost_url("amqp://host/tenant"),
+            "amqp://host/tenant"
+        );
+    }
 }

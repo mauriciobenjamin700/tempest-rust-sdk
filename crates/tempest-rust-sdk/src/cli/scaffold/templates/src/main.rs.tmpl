@@ -1,0 +1,6 @@
+//! The entry point: run the server.
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    __CRATE__::server::run().await
+}

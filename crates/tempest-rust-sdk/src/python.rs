@@ -144,9 +144,10 @@ pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     rendered
 }
 
-/// Python's `json.dumps(value, indent=indent, ensure_ascii=ensure_ascii)`:
-/// one item per line, `","` after each but the last, `": "` after a key,
-/// and `[]` / `{}` for an empty container.
+/// Python's `json.dumps(value, indent=indent, ensure_ascii=...)`: one
+/// item per line, `","` after each but the last, `": "` after a key, and
+/// `[]` / `{}` for an empty container. With `ensure_ascii` (Python's
+/// default), every non-ASCII character is written `\uXXXX`.
 pub(crate) fn dumps_indent(value: &Value, indent: usize, ensure_ascii: bool) -> String {
     let style: JsonStyle = JsonStyle {
         ensure_ascii,
