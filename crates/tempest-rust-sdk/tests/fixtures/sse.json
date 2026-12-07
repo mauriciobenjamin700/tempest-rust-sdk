@@ -1,0 +1,1508 @@
+{
+  "encode": [
+    {
+      "input": {},
+      "encoded": "data: \n\n"
+    },
+    {
+      "input": {
+        "data": "hello"
+      },
+      "encoded": "data: hello\n\n"
+    },
+    {
+      "input": {
+        "data": "a\nb\r\nc\rd"
+      },
+      "encoded": "data: a\ndata: b\ndata: c\ndata: d\n\n"
+    },
+    {
+      "input": {
+        "data": "trailing\n"
+      },
+      "encoded": "data: trailing\n\n"
+    },
+    {
+      "input": {
+        "data": "\n"
+      },
+      "encoded": "data: \n\n"
+    },
+    {
+      "input": {
+        "data": "\n\nx"
+      },
+      "encoded": "data: \ndata: \ndata: x\n\n"
+    },
+    {
+      "input": {
+        "data": "a bc\u001cd\u000be\ff\u001dg\u001eh i"
+      },
+      "encoded": "data: a\ndata: b\ndata: c\ndata: d\ndata: e\ndata: f\ndata: g\ndata: h\ndata: i\n\n"
+    },
+    {
+      "input": {
+        "data": "  spaced  "
+      },
+      "encoded": "data:   spaced  \n\n"
+    },
+    {
+      "input": {
+        "data": "ação ✓"
+      },
+      "encoded": "data: ação ✓\n\n"
+    },
+    {
+      "input": {
+        "data": "",
+        "json": true
+      },
+      "encoded": "data: \n\n"
+    },
+    {
+      "input": {
+        "data": {
+          "a": 1,
+          "é": "ç",
+          "n": null,
+          "f": 1.5,
+          "l": [
+            1,
+            2.0,
+            true
+          ],
+          "s": "x\ny"
+        },
+        "json": true
+      },
+      "encoded": "data: {\"a\": 1, \"\\u00e9\": \"\\u00e7\", \"n\": null, \"f\": 1.5, \"l\": [1, 2.0, true], \"s\": \"x\\ny\"}\n\n"
+    },
+    {
+      "input": {
+        "data": [
+          1,
+          "two",
+          {
+            "three": 3
+          }
+        ],
+        "json": true
+      },
+      "encoded": "data: [1, \"two\", {\"three\": 3}]\n\n"
+    },
+    {
+      "input": {
+        "data": 0,
+        "json": true
+      },
+      "encoded": "data: 0\n\n"
+    },
+    {
+      "input": {
+        "data": -7.25,
+        "json": true
+      },
+      "encoded": "data: -7.25\n\n"
+    },
+    {
+      "input": {
+        "data": 1e+20,
+        "json": true
+      },
+      "encoded": "data: 1e+20\n\n"
+    },
+    {
+      "input": {
+        "data": true,
+        "json": true
+      },
+      "encoded": "data: true\n\n"
+    },
+    {
+      "input": {
+        "data": null,
+        "json": true
+      },
+      "encoded": "data: null\n\n"
+    },
+    {
+      "input": {
+        "data": {
+          "emoji": "😀",
+          "ctl": "\u0001"
+        },
+        "json": true
+      },
+      "encoded": "data: {\"emoji\": \"\\ud83d\\ude00\", \"ctl\": \"\\u0001\\u007f\"}\n\n"
+    },
+    {
+      "input": {
+        "event": "update"
+      },
+      "encoded": "event: update\ndata: \n\n"
+    },
+    {
+      "input": {
+        "event": ""
+      },
+      "encoded": "event: \ndata: \n\n"
+    },
+    {
+      "input": {
+        "comment": "keepalive"
+      },
+      "encoded": ": keepalive\n\n"
+    },
+    {
+      "input": {
+        "comment": ""
+      },
+      "encoded": ": \n\n"
+    },
+    {
+      "input": {
+        "id": "42"
+      },
+      "encoded": "id: 42\n\n"
+    },
+    {
+      "input": {
+        "id": ""
+      },
+      "encoded": "id: \n\n"
+    },
+    {
+      "input": {
+        "retry": 3000
+      },
+      "encoded": "retry: 3000\n\n"
+    },
+    {
+      "input": {
+        "retry": 0
+      },
+      "encoded": "retry: 0\n\n"
+    },
+    {
+      "input": {
+        "comment": "c",
+        "id": "1",
+        "retry": 10
+      },
+      "encoded": ": c\nid: 1\nretry: 10\n\n"
+    },
+    {
+      "input": {
+        "comment": "c",
+        "event": "e"
+      },
+      "encoded": ": c\nevent: e\ndata: \n\n"
+    },
+    {
+      "input": {
+        "data": "payload",
+        "event": "update",
+        "id": "7",
+        "retry": 1500,
+        "comment": "note"
+      },
+      "encoded": ": note\nevent: update\nid: 7\nretry: 1500\ndata: payload\n\n"
+    },
+    {
+      "input": {
+        "data": "x",
+        "id": "9"
+      },
+      "encoded": "id: 9\ndata: x\n\n"
+    },
+    {
+      "input": {
+        "data": "",
+        "id": "9"
+      },
+      "encoded": "id: 9\n\n"
+    },
+    {
+      "input": {
+        "data": "",
+        "comment": "c",
+        "event": "e"
+      },
+      "encoded": ": c\nevent: e\ndata: \n\n"
+    }
+  ],
+  "injection": [
+    {
+      "input": {
+        "event": "a\ndata: injected"
+      },
+      "encoded": "event: a\ndata: injected\ndata: \n\n"
+    },
+    {
+      "input": {
+        "id": "1\r\nevent: evil"
+      },
+      "encoded": "id: 1\r\nevent: evil\n\n"
+    },
+    {
+      "input": {
+        "comment": "line one\nline two"
+      },
+      "encoded": ": line one\nline two\n\n"
+    }
+  ],
+  "streams": [
+    {
+      "name": "fifo",
+      "options": {},
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        },
+        {
+          "data": "e3",
+          "id": "3"
+        },
+        {
+          "data": "e4",
+          "id": "4"
+        }
+      ],
+      "frames": [
+        "id: 0\ndata: e0\n\n",
+        "id: 1\ndata: e1\n\n",
+        "id: 2\ndata: e2\n\n",
+        "id: 3\ndata: e3\n\n",
+        "id: 4\ndata: e4\n\n"
+      ],
+      "dropped_events": 0
+    },
+    {
+      "name": "drop_oldest",
+      "options": {
+        "max_queue": 2,
+        "overflow": "drop_oldest"
+      },
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        },
+        {
+          "data": "e3",
+          "id": "3"
+        },
+        {
+          "data": "e4",
+          "id": "4"
+        }
+      ],
+      "frames": [
+        "id: 3\ndata: e3\n\n",
+        "id: 4\ndata: e4\n\n"
+      ],
+      "dropped_events": 3
+    },
+    {
+      "name": "drop_newest",
+      "options": {
+        "max_queue": 2,
+        "overflow": "drop_newest"
+      },
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        },
+        {
+          "data": "e3",
+          "id": "3"
+        },
+        {
+          "data": "e4",
+          "id": "4"
+        }
+      ],
+      "frames": [
+        "id: 0\ndata: e0\n\n",
+        "id: 1\ndata: e1\n\n"
+      ],
+      "dropped_events": 3
+    },
+    {
+      "name": "unbounded",
+      "options": {
+        "max_queue": 0,
+        "overflow": "drop_newest"
+      },
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        },
+        {
+          "data": "e3",
+          "id": "3"
+        },
+        {
+          "data": "e4",
+          "id": "4"
+        }
+      ],
+      "frames": [
+        "id: 0\ndata: e0\n\n",
+        "id: 1\ndata: e1\n\n",
+        "id: 2\ndata: e2\n\n",
+        "id: 3\ndata: e3\n\n",
+        "id: 4\ndata: e4\n\n"
+      ],
+      "dropped_events": 0
+    },
+    {
+      "name": "close_when_full",
+      "options": {
+        "max_queue": 1,
+        "overflow": "drop_newest"
+      },
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        }
+      ],
+      "frames": [
+        "id: 0\ndata: e0\n\n"
+      ],
+      "dropped_events": 2
+    },
+    {
+      "name": "block_under_bound",
+      "options": {
+        "max_queue": 10,
+        "overflow": "block"
+      },
+      "events": [
+        {
+          "data": "e0",
+          "id": "0"
+        },
+        {
+          "data": "e1",
+          "id": "1"
+        },
+        {
+          "data": "e2",
+          "id": "2"
+        },
+        {
+          "data": "e3",
+          "id": "3"
+        },
+        {
+          "data": "e4",
+          "id": "4"
+        }
+      ],
+      "frames": [
+        "id: 0\ndata: e0\n\n",
+        "id: 1\ndata: e1\n\n",
+        "id: 2\ndata: e2\n\n",
+        "id: 3\ndata: e3\n\n",
+        "id: 4\ndata: e4\n\n"
+      ],
+      "dropped_events": 0
+    },
+    {
+      "name": "mixed",
+      "options": {},
+      "events": [
+        {
+          "data": {
+            "k": [
+              1,
+              2
+            ]
+          },
+          "json": true,
+          "event": "obj"
+        },
+        {
+          "data": "",
+          "retry": 5
+        },
+        {
+          "data": "z"
+        }
+      ],
+      "frames": [
+        "event: obj\ndata: {\"k\": [1, 2]}\n\n",
+        "retry: 5\n\n",
+        "data: z\n\n"
+      ],
+      "dropped_events": 0
+    },
+    {
+      "name": "heartbeat_comment",
+      "options": {},
+      "beats": 2,
+      "frames": [
+        ": keepalive\n\n",
+        ": keepalive\n\n",
+        "data: after\n\n"
+      ]
+    },
+    {
+      "name": "heartbeat_event",
+      "options": {
+        "heartbeat_event": {
+          "event": "ping",
+          "data": {
+            "ok": true
+          }
+        }
+      },
+      "beats": 2,
+      "frames": [
+        "event: ping\ndata: {\"ok\": true}\n\n",
+        "event: ping\ndata: {\"ok\": true}\n\n",
+        "data: after\n\n"
+      ]
+    },
+    {
+      "name": "heartbeat_callable",
+      "options": {
+        "callable": true
+      },
+      "beats": 3,
+      "frames": [
+        "event: beat\ndata: {\"n\": 1}\n\n",
+        "event: beat\ndata: {\"n\": 2}\n\n",
+        "event: beat\ndata: {\"n\": 3}\n\n",
+        "data: after\n\n"
+      ]
+    },
+    {
+      "name": "block_full",
+      "options": {
+        "max_queue": 2,
+        "overflow": "block"
+      },
+      "blocked": true,
+      "frames": [
+        "data: b0\n\n",
+        "data: b1\n\n"
+      ],
+      "dropped_events": 0
+    }
+  ],
+  "http": [
+    {
+      "path": "/events",
+      "status": 200,
+      "headers": [
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "connection",
+          "keep-alive"
+        ],
+        [
+          "x-accel-buffering",
+          "no"
+        ],
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ]
+      ],
+      "body": "event: greeting\nid: 1\ndata: {\"hello\": \"world\"}\n\ndata: bye\n\n",
+      "disconnects": [
+        "events"
+      ]
+    },
+    {
+      "path": "/custom",
+      "status": 201,
+      "headers": [
+        [
+          "x-extra",
+          "1"
+        ],
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "x-accel-buffering",
+          "no"
+        ],
+        [
+          "connection",
+          "keep-alive"
+        ],
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ]
+      ],
+      "body": "data: x\n\n",
+      "disconnects": []
+    },
+    {
+      "path": "/lowercase",
+      "status": 200,
+      "headers": [
+        [
+          "cache-control",
+          "max-age=5"
+        ],
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "connection",
+          "keep-alive"
+        ],
+        [
+          "x-accel-buffering",
+          "no"
+        ],
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ]
+      ],
+      "body": "",
+      "disconnects": []
+    },
+    {
+      "path": "/async-disconnect",
+      "status": 200,
+      "headers": [
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "connection",
+          "keep-alive"
+        ],
+        [
+          "x-accel-buffering",
+          "no"
+        ],
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ]
+      ],
+      "body": "data: only\n\n",
+      "disconnects": [
+        "async"
+      ]
+    }
+  ],
+  "broker": {
+    "broadcast_channel": "__broadcast__",
+    "counts_before": {
+      "a": 2,
+      "b": 1,
+      "c": 0
+    },
+    "channels_before": [
+      "a",
+      "b"
+    ],
+    "channels_after": [
+      "a"
+    ],
+    "fanout": {
+      "a1": [
+        "event: msg\nid: 1\ndata: to-a\n\n",
+        "event: system\ndata: {\"notice\": \"maintenance\"}\n\n",
+        "data: after-unregister\n\n"
+      ],
+      "a2": [
+        "event: msg\nid: 1\ndata: to-a\n\n",
+        "event: system\ndata: {\"notice\": \"maintenance\"}\n\n",
+        "data: after-unregister\n\n"
+      ],
+      "b1": [
+        "event: system\ndata: {\"notice\": \"maintenance\"}\n\n"
+      ]
+    },
+    "reserved": {
+      "register": "'__broadcast__' is reserved for SSEBroker.broadcast(); use broadcast() to reach every channel.",
+      "publish": "'__broadcast__' is reserved for SSEBroker.broadcast(); use broadcast() to reach every channel."
+    },
+    "envelopes": [
+      {
+        "input": {
+          "data": "text"
+        },
+        "envelope": "{\"data\": \"text\", \"event\": null, \"id\": null, \"retry\": null, \"prefix\": \"app\"}"
+      },
+      {
+        "input": {
+          "data": "",
+          "event": "e",
+          "id": "1",
+          "retry": 10
+        },
+        "envelope": "{\"data\": \"\", \"event\": \"e\", \"id\": \"1\", \"retry\": 10, \"prefix\": \"app\"}"
+      },
+      {
+        "input": {
+          "data": {
+            "é": [
+              1,
+              2.5,
+              null,
+              true
+            ]
+          }
+        },
+        "envelope": "{\"data\": {\"\\u00e9\": [1, 2.5, null, true]}, \"event\": null, \"id\": null, \"retry\": null, \"prefix\": \"app\"}"
+      },
+      {
+        "input": {
+          "data": null
+        },
+        "envelope": "{\"data\": null, \"event\": null, \"id\": null, \"retry\": null, \"prefix\": \"app\"}"
+      },
+      {
+        "input": {
+          "data": "😀\n"
+        },
+        "envelope": "{\"data\": \"\\ud83d\\ude00\\n\", \"event\": null, \"id\": null, \"retry\": null, \"prefix\": \"app\"}"
+      }
+    ],
+    "dispatch": [
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"hi\", \"event\": \"m\", \"id\": \"1\", \"retry\": 5, \"prefix\": \"app\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "event: m\nid: 1\nretry: 5\ndata: hi\n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": {\"x\": 1}}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "data: {\"x\": 1}\n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"legacy\", \"prefix\": null}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "data: legacy\n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"event\": \"noisy\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "event: noisy\ndata: \n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"nested\", \"prefix\": \"app:chat\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"prefix\": 7}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:__broadcast__",
+        "raw": "{\"data\": \"all\", \"prefix\": \"app\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "data: all\n\n"
+          ],
+          "odd key": [
+            "data: all\n\n"
+          ],
+          "lobby": [
+            "data: all\n\n"
+          ]
+        }
+      },
+      {
+        "channel_key": "app:nobody",
+        "raw": "{\"data\": \"lost\", \"prefix\": \"app\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "other:room",
+        "raw": "{\"data\": \"odd key\", \"prefix\": \"app\"}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [],
+          "odd key": [
+            "data: odd key\n\n"
+          ],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "not json",
+        "bytes": false,
+        "error": "JSONDecodeError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "[1, 2]",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "\"text\"",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"event\": 5}",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"id\": 1}",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"retry\": true}",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"retry\": 1.5}",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"x\", \"retry\": \"5\"}",
+        "bytes": false,
+        "error": "ValueError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"bytes\"}",
+        "bytes": true,
+        "error": null,
+        "delivered": {
+          "room": [
+            "data: bytes\n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": \"ÿ\"}",
+        "bytes": true,
+        "error": "UnicodeDecodeError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:ÿroom",
+        "raw": "{\"data\": \"x\"}",
+        "bytes": true,
+        "error": "UnicodeDecodeError",
+        "delivered": {
+          "room": [],
+          "odd key": [],
+          "lobby": []
+        }
+      },
+      {
+        "channel_key": "app:room",
+        "raw": "{\"data\": NaN}",
+        "bytes": false,
+        "error": null,
+        "delivered": {
+          "room": [
+            "data: NaN\n\n"
+          ],
+          "odd key": [],
+          "lobby": []
+        }
+      }
+    ]
+  },
+  "router": {
+    "secret": "s3cret-key-with-at-least-32-bytes!!",
+    "default_ticket_ttl": 60,
+    "channel_claim": "ch",
+    "ticket_error": "SSE ticket is missing or invalid",
+    "configurations": {
+      "defaults": {},
+      "custom": {
+        "prefix": "/events",
+        "ticket_param": "t",
+        "ticket_ttl_seconds": 120,
+        "fallback": true,
+        "channel_prefix": "user:"
+      }
+    },
+    "cases": [
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "POST",
+          "path": "/sse/ticket",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "POST",
+          "path": "/sse/ticket",
+          "headers": {
+            "X-User": "u-7"
+          }
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"ticket\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InUtNyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI1NjYwfQ.O3KQhoYP0VlR3hDkYqkhpbC-iPdBMncLmIwCKX9rP8w\",\"expires_in\":60}",
+        "claims": {
+          "typ": "stream",
+          "ch": "u-7",
+          "iat": 1767225600,
+          "exp": 1767225660
+        }
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=garbage",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMH0.nRC2R48ruAkKHztZsV-FOeI003UZ8kIOY_vjm3_1cYc",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.ugRex11SfRnC823uvHXPZRTKf6UIeFpnPAWx4sA-JDo",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.anbW3_68jpG08YKTaBOrcPpNWuGWNAC9buThlB-9rX0",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6NywiZXhwIjoxMDAwMDAwMDAwMH0.qa7VjmS0KUK-Moqrr6QdRSoG9PUeAA2f0jZhYxRmpsE",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJleHAiOjEwMDAwMDAwMDAwfQ.8O2euODSZer1sWrTO6qag8EDvaGORgSP6PdoMRklAjs",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6IiIsImV4cCI6MTAwMDAwMDAwMDB9.zU_dlHCMr7u2GGwfDhO526gH6hDuRy8eVpn6cQb_KbA",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: \n\n"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=garbage&ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=garbage",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "defaults",
+        "request": {
+          "method": "GET",
+          "path": "/sse/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "POST",
+          "path": "/events/ticket",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "POST",
+          "path": "/events/ticket",
+          "headers": {
+            "X-User": "u-7"
+          }
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"ticket\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InVzZXI6dS03IiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjE3NjcyMjU3MjB9.6lwQw3dy6YFvj9_1WookFBGtcC3Yk9-1UVDms3hNruo\",\"expires_in\":120}",
+        "claims": {
+          "typ": "stream",
+          "ch": "user:u-7",
+          "iat": 1767225600,
+          "exp": 1767225720
+        }
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=garbage",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMH0.nRC2R48ruAkKHztZsV-FOeI003UZ8kIOY_vjm3_1cYc",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJhY2Nlc3MiLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.ugRex11SfRnC823uvHXPZRTKf6UIeFpnPAWx4sA-JDo",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.anbW3_68jpG08YKTaBOrcPpNWuGWNAC9buThlB-9rX0",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6NywiZXhwIjoxMDAwMDAwMDAwMH0.qa7VjmS0KUK-Moqrr6QdRSoG9PUeAA2f0jZhYxRmpsE",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJleHAiOjEwMDAwMDAwMDAwfQ.8O2euODSZer1sWrTO6qag8EDvaGORgSP6PdoMRklAjs",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6IiIsImV4cCI6MTAwMDAwMDAwMDB9.zU_dlHCMr7u2GGwfDhO526gH6hDuRy8eVpn6cQb_KbA",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: \n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=garbage&t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: user:u-9\n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=garbage",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?t=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {
+            "X-Fallback": "u-9"
+          }
+        },
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no"
+        },
+        "body": "event: channel\ndata: room-1\n\n"
+      },
+      {
+        "configuration": "custom",
+        "request": {
+          "method": "GET",
+          "path": "/events/stream?ticket=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXAiOiJzdHJlYW0iLCJjaCI6InJvb20tMSIsImV4cCI6MTAwMDAwMDAwMDB9.eu9wCjNGhuBvv-ubshAf13udebTOuTi_iDDDZ71o7y0",
+          "headers": {}
+        },
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"detail\":\"SSE ticket is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      }
+    ],
+    "ttl_errors": [
+      {
+        "seconds": 0.5,
+        "error": "ticket_ttl must be at least one second."
+      },
+      {
+        "seconds": 0,
+        "error": "ticket_ttl must be at least one second."
+      },
+      {
+        "seconds": -5,
+        "error": "ticket_ttl must be at least one second."
+      },
+      {
+        "seconds": 1,
+        "error": null
+      },
+      {
+        "seconds": 1.9,
+        "error": null
+      }
+    ]
+  }
+}

@@ -134,6 +134,11 @@ the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
 layered axum service that compiles and passes its own smoke test;
 `secrets`, `check-config`, `doctor` and `user` answer as Python's, with a
 `Tempest` builder for the service's own binary),
+Server-Sent Events (`ServerSentEvent`, `EventStream`, `SseBroker` over an
+in-memory or Redis pub/sub, the ticket-authenticated `make_sse_router`) behind the
+`sse` feature, WebSockets (`heartbeat`, `WebSocketHub`,
+`make_websocket_router`, `make_jwt_bearer_resolver`) behind the `websocket`
+feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
