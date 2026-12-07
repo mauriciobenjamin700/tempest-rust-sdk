@@ -409,7 +409,6 @@ Rust e mostra o do Python.
 | `tempest` sem projeto | Acha os settings por import (`src.core.settings`) e o model por caminho pontuado; `--settings`, `--model`, `--import`. | O binário do serviço registra os tipos no builder `Tempest` (`settings::<S>()`, `users::<U>()`, `command`); as opções de caminho não existem. No binário global, `check-config` avisa `NO_SETTINGS_HINT`, `doctor` diz `NO_SETTINGS_DETAIL` e `user` sai `2` com `NO_USER_ENTITY`. `tests/cli_contract.rs` fixa os três textos. |
 | `tempest doctor` | Primeira linha `python` (versão e caminho do interpretador); `sdk` é `tempest-fastapi-sdk X`. | Sem a linha `python`; `sdk` é `tempest-rust-sdk X`. Sonda de feature desligada vira `skip`. O detalhe de `fail` é o erro do driver Rust. `doctor_drops_the_interpreter_line_and_names_the_crate`. |
 | erro de uso (valor inválido, faixa) | Painel Rich do Typer, ajuda no stdout e `Error: ...` no stderr, saída `2`. | Erro do `clap` no stderr, saída `2`. O `--fail-level` desconhecido repete a última linha do Python. `secrets_reject_out_of_range_values_before_running`. |
-| senha do `tempest user create` | `getpass`: sem eco num terminal; fora dele avisa `Password input may be echoed`. | Sempre lê a linha com eco e avisa, porque desligar o eco pede `unsafe` ou crate de terminal. Fora de terminal, igual ao Python (cenário `user`). |
 | `refresh_tokens` em `tempest user` | Acha `src.db.models:UserRefreshTokenModel`; se não houver, segue sem revogar. | `UserCommandOptions::refresh_tokens` diz se a tabela existe; sem ela, `deactivate` avisa `NO_REFRESH_TOKENS_NOTE` no stderr. `user_needs_a_registered_entity_and_says_when_no_session_was_revoked`. |
 | healthcheck do `api` no compose | `python -c "urllib.request.urlopen(...)"`: a imagem `python:3.13-slim` não tem curl. | `curl -fsS http://127.0.0.1:<porta>/health/readiness`: a imagem de runtime do Dockerfile gerado instala o curl. O comentário do `.env.example` cita a feature `postgres` em vez do `asyncpg`. `compose_renders_as_python_but_the_healthcheck`. |
 | `tempest new` / `generate` | Projeto FastAPI (`pyproject.toml`, `src/`, Alembic). | Projeto Cargo com axum e o SDK, mesma árvore de camadas (D45); `generate --src` e `--standard` não existem. Fixado por snapshot (`tests/cli_scaffold.rs`). |
@@ -2372,10 +2371,12 @@ sessão.
   `tempest-cli` separado teria de reexportar o SDK inteiro para o binário do
   serviço montar o seu `tempest`, e o par de versões teria de andar junto. A
   feature liga `settings`, `clap` (sem `color`/`suggestions`), `getrandom`,
-  `p256` e o `tokio` de rede; `cli` com `db`/`auth`/`api` liga `user`, e cada
+  `p256`, `rpassword` (aprovada na D9 pelo `make audit-crates`, para esconder
+  a senha no prompt de `user create` num terminal interativo, com queda para
+  stdin e o mesmo aviso do `getpass` fora de terminal) e o `tokio` de rede;
+  `cli` com `db`/`auth`/`api` liga `user`, e cada
   sonda do `doctor` depende da feature do cliente (`db`, `cache`, `queue`,
-  `minio`). Nenhum crate novo: `clap` e `p256` já estavam em
-  `PLANNED_CRATES`. `cli::clap` é reexportado para o comando de projeto usar
+  `minio`). `cli::clap` é reexportado para o comando de projeto usar
   a mesma versão.
 - **Builder no lugar do import.** O Python importa `src.core.settings`,
   `src.db.models:UserModel` e os comandos do projeto em tempo de execução.

@@ -1137,10 +1137,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   ganha uma linha duplicada); o binário do serviço registra settings,
   entidade de usuário e comandos no builder `Tempest`, sem `--settings`,
   `--model` e `--import`; o `doctor` não tem a linha `python` e o `sdk` é
-  `tempest-rust-sdk`; erro de uso sai pelo `clap`; o prompt de senha sempre
-  avisa que ecoa; sem tabela de refresh token, `deactivate` avisa no stderr;
-  o healthcheck do compose usa `curl`; `tempest new` gera um projeto Cargo
-  (D11, D45).
+  `tempest-rust-sdk`; erro de uso sai pelo `clap`; sem tabela de refresh
+  token, `deactivate` avisa no stderr; o healthcheck do compose usa `curl`;
+  `tempest new` gera um projeto Cargo (D11, D45).
 
 - Tarefas: `cron_offset` só aceita `±HH:MM` (a chave IANA, que o Python
   resolve com `tzdata`, é recusada com a mensagem dele); `*/0` e passo zero

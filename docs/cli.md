@@ -141,15 +141,10 @@ cargo run --bin tempest -- user deactivate -e ana@example.com
 cargo run --bin tempest -- user delete -e ana@example.com --yes
 ```
 
-Sem `--password`, a senha é pedida duas vezes no terminal e passa pela
-mesma política de senha do login (`AUTH_PASSWORD_*`). `deactivate` revoga
-os refresh tokens ativos.
-
-!!! warning "A senha aparece no terminal"
-    O crate não usa `unsafe` nem um crate de terminal, então o prompt não
-    desliga o eco: ele avisa, como o `getpass` do Python faz quando não
-    consegue. Em máquina compartilhada, mande a senha pelo stdin (pipe):
-    `--password` fica no histórico do shell.
+Sem `--password`, a senha é pedida duas vezes no terminal com o eco
+desligado (`rpassword`, como o `getpass` do Python — fora de um terminal,
+lê pelo stdin com o mesmo aviso) e passa pela mesma política de senha do
+login (`AUTH_PASSWORD_*`). `deactivate` revoga os refresh tokens ativos.
 
 ## O binário do serviço
 

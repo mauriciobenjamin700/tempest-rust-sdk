@@ -51,6 +51,7 @@ redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio
 lapin = { version = "4.12.3", default-features = false, features = ["tokio"], optional = true }
 futures-core = { version = "0.3.31", default-features = false, optional = true }
 clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
+rpassword = { version = "7.5.5", optional = true }
 
 [features]
 default = []
@@ -81,7 +82,7 @@ queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
 tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
 tasks-redis = ["tasks", "cache"]
 admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
-cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
+cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "dep:rpassword", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
 
 [[bin]]
 name = "tempest"

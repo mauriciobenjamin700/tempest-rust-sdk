@@ -28,6 +28,7 @@ PLANNED_CRATES: list[str] = [
     "speedate", "strum", "utoipa-gen", "fancy-regex", "regex", "hmac", "getrandom",
     "http-body", "sha1", "mail-parser", "opentelemetry_sdk", "opentelemetry-otlp",
     "md-5", "multer", "quick-xml", "unicode-normalization", "futures-core",
+    "rpassword",
 ]
 
 

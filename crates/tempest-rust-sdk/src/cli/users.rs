@@ -76,8 +76,8 @@ pub(super) struct CreateArgs {
     /// Email, normalized to lowercase, must be unique.
     #[arg(short = 'e', long = "email")]
     email: String,
-    /// Password. Omit to read it from stdin (avoids leaving the secret in
-    /// shell history).
+    /// Password. Omit to prompt without echo on a terminal (avoids leaving
+    /// the secret in shell history).
     #[arg(short = 'p', long = "password")]
     password: Option<String>,
     /// Make the user an administrator.
@@ -212,11 +212,9 @@ fn settings_policy(settings: Option<&SettingsLoader>, io: &CliIo<'_>) -> Passwor
     }
 }
 
-/// The plaintext of `--password`, or two lines read from stdin, checked
-/// against the policy: Python's `_read_password`.
-///
-/// The prompt cannot switch the terminal echo off (no `unsafe`, no
-/// terminal crate), so it warns as Python's `getpass` fallback does (D11).
+/// The plaintext of `--password`, or two hidden prompts from the terminal
+/// (falling back to stdin when non-interactive), checked against the policy:
+/// Python's `_read_password`.
 fn read_password(
     password: Option<&str>,
     policy: &PasswordPolicy,
@@ -225,10 +223,8 @@ fn read_password(
     let plain: String = if let Some(password) = password.filter(|password| !password.is_empty()) {
         password.to_owned()
     } else {
-        io.echo_err("Warning: Password input may be echoed.");
-        let first: String = io.prompt("Password: ").unwrap_or_default();
-        io.echo_err("Warning: Password input may be echoed.");
-        let confirm: String = io.prompt("Confirm: ").unwrap_or_default();
+        let first: String = io.prompt_password("Password: ").unwrap_or_default();
+        let confirm: String = io.prompt_password("Confirm: ").unwrap_or_default();
         if first != confirm {
             io.echo_err("error: passwords do not match.");
             return Err(2);
