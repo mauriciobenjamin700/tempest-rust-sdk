@@ -141,15 +141,11 @@ cargo run --bin tempest -- user deactivate -e ana@example.com
 cargo run --bin tempest -- user delete -e ana@example.com --yes
 ```
 
-Without `--password`, the password is asked twice on the terminal and goes
-through the login's password policy (`AUTH_PASSWORD_*`). `deactivate`
+Without `--password`, the password is asked twice on the terminal with
+echo turned off (`rpassword`, matching Python's `getpass` — outside a
+terminal it falls back to stdin with the same warning) and checked
+against the login's password policy (`AUTH_PASSWORD_*`). `deactivate`
 revokes the active refresh tokens.
-
-!!! warning "The password shows on the terminal"
-    The crate uses neither `unsafe` nor a terminal crate, so the prompt
-    cannot turn echo off: it warns, as Python's `getpass` does when it
-    cannot. On a shared machine, send the password through stdin (a pipe):
-    `--password` stays in the shell history.
 
 ## The service's binary
 
