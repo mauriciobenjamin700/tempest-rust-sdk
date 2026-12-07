@@ -27,6 +27,9 @@ GENERATED: tuple[pathlib.Path, ...] = (
     CRATE / "src" / "openapi" / "swagger_oauth2_redirect.html",
     CRATE / "src" / "exceptions" / "builtin_translations.json",
     CRATE / "src" / "auth" / "webauthn" / "public_suffix_list.dat",
+    CRATE / "src" / "text" / "unicode_tables.json",
+    CRATE / "src" / "email" / "templates",
+    CRATE / "src" / "admin" / "assets",
 )
 """Every file or directory ``python_fixtures.py`` writes."""
 
@@ -57,11 +60,13 @@ def main() -> int:
         [
             "scripts/with_redis.sh",
             "scripts/with_minio.sh",
+            "scripts/with_rabbitmq.sh",
             "scripts/python_sdk.sh",
             "scripts/python_fixtures.py",
         ],
         cwd=ROOT,
         capture_output=True,
+        start_new_session=True,
         check=False,
     )
     if recorded.returncode != 0:

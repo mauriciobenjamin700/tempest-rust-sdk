@@ -16,7 +16,7 @@ axum = { version = "0.8.9", default-features = false }
 chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"], optional = true }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
@@ -46,9 +46,12 @@ quick-xml = { version = "0.42.0", default-features = false, optional = true }
 p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "std"], optional = true }
 ed25519-dalek = { version = "3.0.0", default-features = false, optional = true }
 rsa = { version = "0.10.0", default-features = false, features = ["std", "pkcs1v15"], optional = true }
-unicode-normalization = { version = "0.1.26", default-features = false, optional = true }
+unicode-normalization = { version = "0.1.26", default-features = false }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
+lapin = { version = "4.12.3", default-features = false, features = ["tokio"], optional = true }
+futures-core = { version = "0.3.31", default-features = false, optional = true }
 futures-util = { version = "0.3.34", default-features = false, optional = true }
+clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
 
 [features]
 default = []
@@ -66,12 +69,27 @@ otel = ["api", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-
 cache = ["dep:redis"]
 http = ["dep:reqwest", "dep:hmac", "dep:sha1", "tokio/net", "tokio/sync"]
 sessions = ["api", "auth", "cache", "settings", "dep:sha1", "tokio/rt"]
-storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "dep:unicode-normalization", "tokio/fs", "tokio/sync", "tokio/io-util", "axum/multipart"]
+storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "tokio/fs", "tokio/sync", "tokio/io-util", "axum/multipart"]
 storage-encryption = ["storage"]
 webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
+prometheus = ["api"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
+share = ["api"]
+rooms = ["dep:getrandom", "tokio/net", "tokio/sync", "tokio/time", "tokio/io-util", "tokio/rt", "tokio/macros"]
+webpush = ["api", "db", "http", "settings", "dep:p256", "p256/ecdh", "p256/pkcs8", "dep:aes-gcm", "dep:getrandom", "dep:hmac", "tokio/sync"]
+firebase = ["auth", "api", "http", "dep:rsa", "rsa/encoding", "sha2/oid"]
+queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
+tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
+tasks-redis = ["tasks", "cache"]
+admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
+cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
 sse = ["api", "tokio/macros", "dep:futures-util"]
 websocket = ["api", "axum/ws", "tokio/macros"]
+
+[[bin]]
+name = "tempest"
+path = "src/bin/tempest.rs"
+required-features = ["cli"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }

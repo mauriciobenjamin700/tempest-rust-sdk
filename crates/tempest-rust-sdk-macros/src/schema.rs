@@ -27,11 +27,11 @@ pub struct FieldArgs {
     /// `allow_inf_nan = false`: a float must be finite, checked before the
     /// bounds (Pydantic's `finite_number`).
     finite: bool,
-    /// `#[settings(validate = path)]`: a `fn(T) -> Result<T, String>` run
-    /// after the field parsed, as a Pydantic `field_validator`.
+    /// `validate = path`: a `fn(T) -> Result<T, String>` run after the
+    /// field parsed, as a Pydantic `field_validator`.
     pub validate: Option<Expr>,
-    /// `#[settings(before = path)]`: a `fn(&Value) -> Value` run on the raw
-    /// input before parsing, as a `field_validator(mode="before")`.
+    /// `before = path`: a `fn(&Value) -> Value` run on the raw input before
+    /// parsing, as a `field_validator(mode="before")`.
     pub before: Option<Expr>,
 }
 
@@ -55,6 +55,10 @@ impl FieldArgs {
             self.min_length = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("max_length") {
             self.max_length = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("validate") {
+            self.validate = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("before") {
+            self.before = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("default") {
             self.default = if meta.input.peek(syn::Token![=]) {
                 FieldDefault::Expr(meta.value()?.parse()?)
@@ -63,8 +67,8 @@ impl FieldArgs {
             };
         } else {
             return Err(meta.error(
-                "expected `gt`, `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length` or \
-                 `default`",
+                "expected `gt`, `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length`, \
+                 `validate`, `before` or `default`",
             ));
         }
         Ok(())

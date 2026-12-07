@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  {% if site.theme.favicon_url %}
+  <link rel="icon" href="{{ site.theme.favicon_url }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ static_url }}/admin.css?v={{ stylesheet_version }}">
+  <style>{{ site.theme.to_css() }}</style>
+  {% if site.theme.custom_css_url %}
+  <link rel="stylesheet" href="{{ site.theme.custom_css_url }}">
+  {% endif %}
+  <script src="{{ htmx_url }}" defer></script>
+</head>
+<body class="{% if user %}tempest-admin--app{% else %}tempest-admin--guest{% endif %}">
+  {% if user %}
+  <input type="checkbox" id="tempest-nav-toggle" class="tempest-admin-navtoggle" hidden>
+  {% endif %}
+  <header class="tempest-admin-header">
+    <div class="tempest-admin-header__left">
+      {% if user %}
+      <label for="tempest-nav-toggle" class="tempest-admin-burger" aria-label="{{ t('nav.toggle') }}">
+        <span></span><span></span><span></span>
+      </label>
+      {% endif %}
+      <div class="tempest-admin-header__brand">
+        <a href="{{ url_for('admin_index') }}">
+          {% if site.theme.logo_url %}
+          <img src="{{ site.theme.logo_url }}" alt="{{ site.theme.logo_alt }}"
+               class="tempest-admin-header__logo">
+          {% else %}
+          <span class="tempest-admin-mark" aria-hidden="true">{{ site.brand_text[:1] }}</span>
+          <span class="tempest-admin-header__brandtext">{{ site.brand_text }}</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+    {% if user and nav_search_url %}
+    <form method="get" action="{{ nav_search_url }}" class="tempest-admin-header__search" role="search">
+      <input type="search" name="q" value="{{ request.query_params.get('q', '') if request.url.path == nav_search_url else '' }}" placeholder="{{ t('search.placeholder') }}" aria-label="{{ t('search.label') }}">
+    </form>
+    {% endif %}
+    {% if user %}
+    <nav class="tempest-admin-header__nav">
+      <span class="tempest-admin-header__user">
+        <span class="tempest-admin-avatar" aria-hidden="true">{{ (user_display or '?')[:1] | upper }}</span>
+        <span class="tempest-admin-header__username">{{ user_display }}</span>
+      </span>
+      {% if site.site_url %}<a href="{{ site.site_url }}">{{ t("nav.view_site") }}</a>{% endif %}
+      <form method="post" action="{{ url_for('admin_logout') }}" class="tempest-admin-header__logout">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit" class="tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm">{{ t("nav.logout") }}</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <div class="tempest-admin-layout">
+    {% if user %}
+    {% set path = request.url.path %}
+    <label for="tempest-nav-toggle" class="tempest-admin-scrim" aria-hidden="true"></label>
+    <aside class="tempest-admin-sidebar">
+      <nav class="tempest-admin-sidebar__nav" aria-label="{{ t('nav.label') }}">
+        <a href="{{ nav_index_url }}"
+           class="tempest-admin-sidebar__link{% if path == nav_index_url %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ t("nav.dashboard") }}
+        </a>
+        {% if nav_models %}
+        <span class="tempest-admin-sidebar__heading">{{ t("nav.models") }}</span>
+        {% for entry in nav_models %}
+        <a href="{{ entry.url }}"
+           class="tempest-admin-sidebar__link{% if path.startswith(entry.url) %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ entry.label }}
+        </a>
+        {% endfor %}
+        {% endif %}
+        {% if nav_metrics_areas %}
+        <span class="tempest-admin-sidebar__heading">{{ t("nav.metrics") }}</span>
+        {% for entry in nav_metrics_areas %}
+        <a href="{{ entry.url }}"
+           class="tempest-admin-sidebar__link{% if path == entry.url %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ entry.title }}
+        </a>
+        {% endfor %}
+        {% endif %}
+        {% if nav_location_maps %}
+        <span class="tempest-admin-sidebar__heading">{{ t("nav.maps") }}</span>
+        {% for entry in nav_location_maps %}
+        <a href="{{ entry.url }}"
+           class="tempest-admin-sidebar__link{% if path == entry.url %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ entry.title }}
+        </a>
+        {% endfor %}
+        {% endif %}
+        {% if nav_logs_url or nav_sql_url or nav_tasks_url or nav_storage_url %}
+        <span class="tempest-admin-sidebar__heading">{{ t("nav.system") }}</span>
+        {% endif %}
+        {% if nav_logs_url %}
+        <a href="{{ nav_logs_url }}"
+           class="tempest-admin-sidebar__link{% if path == nav_logs_url %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ t("nav.logs") }}
+        </a>
+        {% endif %}
+        {% if nav_sql_url %}
+        <a href="{{ nav_sql_url }}"
+           class="tempest-admin-sidebar__link{% if path == nav_sql_url %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ t("nav.sql") }}
+        </a>
+        {% endif %}
+        {% if nav_tasks_url %}
+        <a href="{{ nav_tasks_url }}"
+           class="tempest-admin-sidebar__link{% if path.startswith(nav_tasks_url) %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ t("nav.tasks") }}
+        </a>
+        {% endif %}
+        {% if nav_storage_url %}
+        <a href="{{ nav_storage_url }}"
+           class="tempest-admin-sidebar__link{% if path.startswith(nav_storage_url) %} tempest-admin-sidebar__link--active{% endif %}">
+          {{ t("nav.storage") }}
+        </a>
+        {% endif %}
+      </nav>
+    </aside>
+    {% endif %}
+    <main class="tempest-admin-main">
+      {% if messages %}
+      <ul class="tempest-admin-messages">
+        {% for message in messages %}
+        <li class="tempest-admin-messages__item tempest-admin-messages__item--{{ message.level }}">
+          {{ message.text }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+      <footer class="tempest-admin-footer">
+        <small>{{ site.theme.footer_text }}</small>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

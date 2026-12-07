@@ -31,7 +31,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | Fase | Módulo Python | Linhas | Exports | Feature Rust | Crates | Nota |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | 0.1 | `db` | 19042 | 143 | sqlite / postgres | sea-orm, sea-orm-migration | DatabaseManager, mixins, BaseRepository (CRUD, filtros, paginate, transaction/savepoint, soft delete) na 0.1; audit e outbox entregues (D39), inbox na 0.4; explain/backup/enum sync na 0.5 |
-| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
+| 0.1 | `api` | 17345 | 133 | (base) / http / prometheus / otel / oidc | axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp | app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; Prometheus (`prometheus`, texto do `prometheus_client` escrito à mão) e router de logs entregues (D43); clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), sem o `token_verifier` offline |
 | 0.1 | `utils` | 12297 | 0 | (base) | — | porta sob demanda, junto com quem usa |
 | 0.1 | `settings` | 9099 | 81 | settings | serde, fancy-regex (parser `.env` próprio, D5; D14) | BaseAppSettings, Environment/Server/Database/CORS/Log e os de infraestrutura (Redis, RabbitMQ, JWT, Upload, Token, Kafka, TaskIQ, Session, WebSocket) na 0.1, Auth/OAuth e a configuração das integrações (push, storage, genai, pagamentos, hostbridge, scraping); o cliente de cada integração chega com ela |
 | 0.1 | `testing` | 6714 | 28 | tests | sea-orm (sqlite memory) | test database + ModelFactory na 0.1; fakes de integração chegam com a integração |
@@ -40,7 +40,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.1 | `schemas` | 1479 | 23 | (base) | serde, chrono, uuid, utoipa | BaseSchema, 4 paginações, busca, mixins de resposta, Link header, cursor |
 | 0.1 | `services` | 658 | 4 | (base) | — | BaseService |
 | 0.1 | `controllers` | 272 | 2 | (base) | — | BaseController |
-| 0.2 | `auth` | 14293 | 96 | auth / mfa / webauthn | jsonwebtoken, argon2/bcrypt, totp-rs, p256, ed25519-dalek, rsa | JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37), passkeys WebAuthn (CBOR/COSE do `fido2` portados, D41) |
+| 0.2 | `auth` | 14293 | 96 | auth / mfa / webauthn / firebase | jsonwebtoken, argon2/bcrypt, totp-rs, p256, ed25519-dalek, rsa | JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37), passkeys WebAuthn (CBOR/COSE do `fido2` portados, D41), páginas HTML, `FormCsrf`, introspecção e Firebase (JWKS, D48) |
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
 | 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38) | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus (`LocalTusStore`, `S3TusStore`, `make_tus_router`) entregue (D40) |
 | 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |
@@ -48,25 +48,25 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.3 | `websockets` | 1033 | 8 | websocket | axum ws, tokio-tungstenite (dev) | heartbeat, hub, router, resolver JWT; opções com From<&WebSocketSettings> (D29) |
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
 | 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
-| 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |
-| 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin, rdkafka, async-nats, redis | FastStream não tem par: contrato próprio por broker |
+| 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | lapin, redis (já no crate; sem crate de cron, D44) | TaskQueue compatível com o TaskIQ byte a byte (memória, RabbitMQ sobre o `lapin`, Redis Streams), cron (porte do `pycron`, D44), agendador com lease do `redis-py`, retentativa, dead-letter, cancelamento, progresso e heartbeat entregues (D44); `JobStore`, estágios, `TaskDef`, `TaskMetrics`, hooks de ciclo de vida e as fachadas legadas fora (D44) |
+| 0.4 | `queue` | 4309 | 31 | queue / queue-kafka / queue-nats / queue-redis | lapin (sem TLS, D42), futures-core | RabbitMQ entregue: publish, topologia, retry com atraso, dead-letter, dedup (memória e Redis), trace e replay, contrato contra RabbitMQ descartável (D42); transportes Redis, Kafka e NATS e `QueueMetrics` fora (D42) |
 | 0.4 | `eventsourcing` | 2617 | 23 | db (SQL) / kurrentdb | sea-orm | store SQL, agregados, projeções e snapshots entregues (D39); KurrentDB fora: cliente gRPC, contrato sem servidor impossível (D39) |
-| 0.5 | `cli` | 21990 | 0 | cli | clap | `tempest new/db/user/check` |
-| 0.5 | `checks` | 718 | 16 | (base) | — | checks de boot |
-| 0.6 | `admin` | 19286 | 116 | admin | askama, axum | painel server-rendered; o maior bloco depois de integrations |
-| 0.7 | `push` | 1431 | 14 | firebase | reqwest | FCM |
-| 0.7 | `privacy` | 1325 | 6 | (base) | — | LGPD/GDPR export + erasure |
+| 0.5 | `cli` | 21990 | 0 | cli | clap, p256 | entregue (D45): `new`/`generate` (serviço axum em camadas), `secrets`, `check-config`, `doctor` e `user` no builder `Tempest`; fora: `db` (Alembic; o schema vem do `sync-schema`), `permissions` (D20), `lint`, `openapi`, `serve`, `routes`, `shell` |
+| 0.5 | `checks` | 718 | 16 | (base) | — | entregue (D43): registry, os cinco checks embutidos e `run_system_checks` sobre o trait `CheckContext` (settings ou objeto JSON); o `tempest check-config` entregue com a CLI (D45) |
+| 0.6 | `admin` | 19286 | 116 | admin | minijinja, hmac, sha1, axum | núcleo entregue (D51): login com senha e TOTP, sessão em cookie assinado (`itsdangerous` byte a byte), dashboard, busca global, lista (busca, filtros, ordenação, paginação, ações em massa), detalhe, criação, edição com versão otimista e exclusão, com os templates Jinja do Python no minijinja; escopo, inlines, FK/M2M, upload, auditoria, impersonation, ações custom, export/import, filtro de data, métricas, SQL shell, storage, tasks e logs ficam para a próxima fatia (D51) |
+| 0.7 | `webpush` | 1866 | 11 | webpush | p256, aes-gcm, hmac (VAPID e `aes128gcm` próprios, D47) | reaberto e adiantado (D47): o `web-push` reprova na D9, VAPID ES256 e RFC 8291 escritos sobre RustCrypto; dispatcher com guard de egress, service, model e router |
+| 0.7 | `push` | 1431 | 14 | webpush / firebase | rsa (RS256 do FCM), `HttpClient` | adiantado (D47): `DeviceService`, `make_push_router`, `WebPushTransport` e `FcmTransport` (FCM HTTP v1 sem SDK do Google, token OAuth RS256 próprio); APNs direto fora, como no Python |
+| 0.7 | `privacy` | 1325 | 6 | db / storage | — | adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient` |
 | 0.7 | `app_errors` | 967 | 16 | (base) | — | — |
 | 0.7 | `alerts` | 959 | 23 | (base) | — | adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
-| 0.8 | `share` | 2066 | 19 | image | image | — |
-| 0.8 | `rooms` | 2061 | 43 | websocket | — | — |
-| 0.8 | `asyncapi` | 1346 | 11 | (base) | — | — |
-| 0.8 | `reviews` | 774 | 11 | (base) | — | — |
+| 0.8 | `share` | 2066 | 19 | share | — | adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora |
+| 0.8 | `rooms` | 2061 | 43 | rooms | — | adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets` |
+| 0.8 | `reviews` | 774 | 11 | db / api | — | adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo) |
 | 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
-| 0.8 | `text` | 466 | 10 | (base) | — | — |
+| 0.8 | `text` | 466 | 10 | (base) | unicode-normalization | adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex` |
 | 0.9 | `integrations` | 57075 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
 | 0.10 | `genai` | 32032 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |
 | 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | — |
@@ -79,9 +79,21 @@ o núcleo, e o resto chega na fase citada na nota.
 | removido | `pdf` | 3039 | 56 | — | — | sem crate madura de HTML → PDF (D9) |
 | removido | `hostbridge` | 2908 | 51 | — | — | sem caso de uso que justifique (D9) |
 | removido | `ssr` | 2356 | 23 | — | — | idem `ui` (D9) |
-| removido | `webpush` | 1866 | 11 | — | — | `web-push` sem release há mais de 12 meses (D9) |
 | removido | `faces` | 1382 | 24 | — | — | `ort` sem versão estável (D9) |
+| removido | `asyncapi` | 1346 | 11 | — | — | codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49) |
 | removido | `vision` | 773 | 14 | — | — | `ort` sem versão estável (D9) |
+
+- 0.1: 10 módulos, 73681 linhas
+- 0.2: 2 módulos, 15744 linhas
+- 0.3: 6 módulos, 13134 linhas
+- 0.4: 3 módulos, 14213 linhas
+- 0.5: 2 módulos, 22708 linhas
+- 0.6: 1 módulos, 19286 linhas
+- 0.7: 5 módulos, 6548 linhas
+- 0.8: 8 módulos, 15368 linhas
+- 0.9: 1 módulos, 57075 linhas
+- 0.10: 4 módulos, 60106 linhas
+- removido: 10 módulos, 37074 linhas
 
 ## Peso por fase
 
@@ -91,11 +103,11 @@ o núcleo, e o resto chega na fase citada na nota.
 - 0.4: 3 módulos, 14213 linhas
 - 0.5: 2 módulos, 22708 linhas
 - 0.6: 1 módulos, 19286 linhas
-- 0.7: 4 módulos, 4682 linhas
-- 0.8: 9 módulos, 16714 linhas
+- 0.7: 5 módulos, 6548 linhas
+- 0.8: 8 módulos, 15368 linhas
 - 0.9: 1 módulos, 57075 linhas
 - 0.10: 4 módulos, 60106 linhas
-- removido: 10 módulos, 37594 linhas
+- removido: 10 módulos, 37074 linhas
 
 A fase `removido` não está no roadmap: os motivos estão em
 [`decisions.md`](./decisions.md) (D9).
@@ -128,6 +140,7 @@ módulo for portado:
 | `LinkedInHTTPKwargs` | `LinkedInHttpKwargs` |
 | `GooglePlacesHTTPKwargs` | `GooglePlacesHttpKwargs` |
 | `GmapsScraperHTTPKwargs` | `GmapsScraperHttpKwargs` |
+| `TCPRoomPeer` | `TcpRoomPeer` |
 
 ## Fábrica de dependência → extractor (D3, D15)
 

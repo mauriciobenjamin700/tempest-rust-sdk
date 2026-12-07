@@ -89,13 +89,18 @@ As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
 remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
 entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
 como no Python.
+As páginas de login no servidor (login, MFA, cadastro, ativação, reenvio e
+logout em HTML, mais as páginas dos links do e-mail com
+`AUTH_BACKEND_LINKS`), o `FormCsrf`, a introspecção (`IntrospectionAuth`) e
+o Firebase (`FirebaseAuth`, ID token RS256 contra o JWKS do Google)
+entraram em 06/12/2026 (D48); `check_revoked` do Firebase ficou de fora.
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request
 
 `cache` (adiantado em 05/12/2026: `AsyncRedisManager`, `cached`,
 `CacheInvalidator` e os stores Redis, D27/D28), `sessions` (adiantado em
-05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
+05/12/2026, D33), `sse` (adiantado em 06/12/2026: `ServerSentEvent`, `EventStream`, `SseBroker` e `make_sse_router`, D29), `websockets` (adiantado em 06/12/2026: `heartbeat`, `WebSocketHub`, `make_websocket_router` e `make_jwt_bearer_resolver`, D29), `flags` (adiantado em 05/12/2026: backends,
 `FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
 criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; S3/MinIO
 com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; tus com
@@ -104,25 +109,38 @@ com retry e circuit breaker, e webhooks (sender, verifier, inbox).
 
 ## 0.4.0 — Mensageria e consistência
 
-`queue` (RabbitMQ, Kafka, NATS, Redis), `tasks` (apalis), outbox + relay,
+`queue` (RabbitMQ, Kafka, NATS, Redis; RabbitMQ adiantado em 06/12/2026, D42; os
+transportes Redis, Kafka e NATS ficaram de fora, D42), `tasks` (TaskIQ byte a byte;
+memória, RabbitMQ e Redis Streams, cron e agendador com lease adiantados em 06/12/2026,
+D44; `JobStore`, estágios e `TaskMetrics` ficaram de fora, D44), outbox + relay,
 audit log, `eventsourcing` (outbox + relay, audit log e `eventsourcing` SQL
 adiantados em 06/12/2026, D39; o KurrentDB ficou de fora, D39).
 
 ## 0.5.0 — Operação
 
-Prometheus (`prometheus-client`), OpenTelemetry, router de logs, `checks`, explain, slow query,
-backup, sync de enum nas migrations e a CLI `tempest` (`new`, `db`, `user`,
-`check`).
+Prometheus (adiantado em 06/12/2026, feature `prometheus`, formato do
+`prometheus_client` escrito à mão, D43), OpenTelemetry, router de logs e
+`checks` (adiantados em 06/12/2026, D43), explain, slow query,
+backup, sync de enum nas migrations e a CLI `tempest` (adiantada em
+06/12/2026, D45: `new`, `generate`, `secrets`, `check-config`, `doctor` e
+`user`; `db` ficou de fora, o schema vem do `sync-schema`).
 
 ## 0.6.0 — Admin
 
-Painel server-rendered (askama): CRUD derivado do model, filtros, ações em
-lote, export/import, RBAC e trilha de auditoria.
+Painel server-rendered (`minijinja` sobre os templates do Python): CRUD
+derivado do model, filtros, ações em lote, export/import, RBAC e trilha de
+auditoria. **Núcleo adiantado em 06/12/2026 (D51):** login com senha e TOTP,
+sessão em cookie assinado, dashboard, busca global, lista (busca, filtros,
+ordenação, paginação, ações em massa), detalhe, criação, edição com versão
+otimista, exclusão e política de acesso por model. Falta: escopo de linha,
+inlines, FK/M2M, upload, auditoria, impersonation, ações customizadas,
+export/import, filtro de data, métricas, SQL shell e as páginas de storage,
+tasks e logs.
 
 ## 0.7.0 — Identidade e notificação
 
-OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` (FCM),
-`privacy` (LGPD/GDPR), `app_errors` e `alerts`.
+OAuth2/OIDC (Google, GitHub, OIDC genérico; adiantado em 06/12/2026, D37), WebAuthn (adiantado em 06/12/2026, D41), `push` e `webpush` (Web Push e FCM; adiantados em 06/12/2026, D47),
+`privacy` (LGPD/GDPR; adiantado em 06/12/2026, D46), `app_errors` e `alerts`.
 
 **Adiantado em 05/12/2026:** `alerts` (D23): `AlertNotifier` (deduplicação
 por *fingerprint* e teto por origem sobre o `ThrottleBackend`, com queda para
@@ -135,8 +153,19 @@ model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
 ## 0.8.0 — Módulos de domínio
 
-`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts`,
-`spreadsheet` e `asyncapi`.
+`chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts` e
+`spreadsheet`.
+
+**Adiantado em 06/12/2026 (D49):** `text` (normalização com a tabela
+Unicode do Python, Levenshtein OSA, `FuzzyIndex`) e `reviews` (tabelas por
+`#[model]`, `ReviewService`, `make_reviews_router`). `asyncapi` saiu do
+roadmap: o módulo Python gera código de cliente WebSocket Python, como o
+`openapi` (D9, D49).
+
+**Adiantado em 06/12/2026:** `rooms` e `share` (D50). `rooms` com o
+registry, o protocolo e o servidor TCP; o endpoint WebSocket chega com o
+porte de `websockets`. `share` com schemas, página e router; o desenho do
+Pillow (cartão, moldura, QR) ficou de fora.
 
 ## 0.9.0 — Integrações
 

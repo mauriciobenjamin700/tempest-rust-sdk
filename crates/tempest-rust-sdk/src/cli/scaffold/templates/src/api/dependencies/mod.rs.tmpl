@@ -1,0 +1,20 @@
+//! How a route receives its controller: built per request from the state,
+//! never inside the handler.
+
+use axum::extract::FromRef;
+use sea_orm::DatabaseConnection;
+
+/// What every router shares.
+#[derive(Debug, Clone)]
+pub struct AppState {
+    /// The service title, read from `TITLE`.
+    pub title: String,
+    /// The connection pool; `Inject<T>` builds a controller from it.
+    pub connection: DatabaseConnection,
+}
+
+impl FromRef<AppState> for DatabaseConnection {
+    fn from_ref(state: &AppState) -> Self {
+        state.connection.clone()
+    }
+}

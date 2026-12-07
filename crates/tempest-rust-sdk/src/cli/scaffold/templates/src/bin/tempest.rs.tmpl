@@ -1,0 +1,57 @@
+//! This service's `tempest`: the SDK's commands over its own settings,
+//! plus `sync-schema`, which stands in for Python's `tempest db upgrade`.
+
+use std::process::ExitCode;
+
+use tempest_rust_sdk::cli::{CliIo, Tempest, clap};
+@@if auth@@
+use tempest_rust_sdk::cli::UserCommandOptions;
+@@endif@@
+use tempest_rust_sdk::settings::BaseAppSettings;
+
+use __CRATE__::core::Settings;
+use __CRATE__::db::{connect, sync_schema};
+
+/// Create or alter every table of `src/db/models`, as the server does on
+/// boot when `DATABASE_MIGRATE_ON_STARTUP` is on.
+fn sync_schema_command(_matches: &clap::ArgMatches, io: &mut CliIo<'_>) -> i32 {
+    let runtime: tokio::runtime::Runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            io.echo_err(&format!("error: {error}"));
+            return 1;
+        }
+    };
+    let outcome: Result<(), String> = runtime.block_on(async {
+        let settings: Settings = Settings::load().map_err(|error| error.to_string())?;
+        let manager = connect(&settings).await.map_err(|error| error.to_string())?;
+        let connection = manager.connection().map_err(|error| error.to_string())?;
+        sync_schema(&connection).await.map_err(|error| error.to_string())
+    });
+    match outcome {
+        Ok(()) => {
+            io.echo("Schema in sync.");
+            0
+        }
+        Err(error) => {
+            io.echo_err(&format!("error: {error}"));
+            1
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    Tempest::new()
+        .settings::<Settings>()
+@@if auth@@
+        .users::<__CRATE__::db::models::user::Entity>(UserCommandOptions {
+            refresh_tokens: true,
+            ..UserCommandOptions::default()
+        })
+@@endif@@
+        .command(
+            clap::Command::new("sync-schema").about("Create or alter the tables of every registered entity."),
+            sync_schema_command,
+        )
+        .run()
+}

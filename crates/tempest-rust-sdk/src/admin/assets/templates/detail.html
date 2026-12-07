@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cell %}
+{% block title %}{{ admin.get_verbose_name() }} · {{ identity | short_identity }}{% endblock %}
+{% block content %}
+<section class="tempest-admin-detail">
+  <header class="tempest-admin-detail__header">
+    <div class="tempest-admin-page-title">
+      <a class="tempest-admin-crumb" href="{{ url_for('admin_list', slug=admin.get_slug()) }}">← {{ admin.get_verbose_name_plural() }}</a>
+      <h1>{{ admin.get_verbose_name() }} <code class="tempest-admin-value--uuid" title="{{ identity }}">{{ identity | short_identity }}</code></h1>
+    </div>
+    <div class="tempest-admin-detail__actions">
+      {% if impersonate_url %}<a class="tempest-admin-btn tempest-admin-btn--ghost" href="{{ impersonate_url }}">{{ t("impersonate.button") }}</a>{% endif %}
+      {% if can_edit %}<a class="tempest-admin-btn" href="{{ edit_url }}">{{ t("common.edit") }}</a>{% endif %}
+      {% if duplicate_url %}<a class="tempest-admin-btn tempest-admin-btn--ghost" href="{{ duplicate_url }}">{{ t("detail.duplicate") }}</a>{% endif %}
+      {% if can_delete %}
+      <form method="post" action="{{ delete_url }}" class="tempest-admin-detail__delete" data-confirm="{{ t('detail.delete_confirm') }}" onsubmit="return confirm(this.dataset.confirm);">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit" class="tempest-admin-btn tempest-admin-btn--danger">{{ t("common.delete") }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  <dl class="tempest-admin-detail__fields">
+    {% for column, value in fields %}
+    <dt>{{ column | field_label }}</dt>
+    <dd>
+      {% if value is not none and column in json_columns %}<pre class="tempest-admin-detail__json">{{ value }}</pre>{% elif column in upload_urls %}<a href="{{ upload_urls[column] }}" download>{{ t("common.download") }}</a> <code class="tempest-admin-form__hint">{{ value }}</code>{% else %}{{ cell(value, full=true) }}{% endif %}
+    </dd>
+    {% endfor %}
+    {% for link in links %}
+    <dt>{{ link.name | field_label }}</dt>
+    <dd>
+      {% if link["items"] %}<ul class="tempest-admin-detail__links">{% for item in link["items"] %}<li>{% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</li>{% endfor %}</ul>{% else %}<em>—</em>{% endif %}
+    </dd>
+    {% endfor %}
+  </dl>
+  {% macro inline_cell(f) %}
+    {% if f.widget == 'checkbox' %}
+    <input type="checkbox" name="{{ f.name }}" value="true" {% if f.checked %}checked{% endif %}>
+    {% elif f.widget == 'textarea' or f.widget == 'json' %}
+    <textarea name="{{ f.name }}" rows="2" {% if f.required %}required{% endif %}>{{ f.value }}</textarea>
+    {% elif f.widget == 'select' %}
+    <select name="{{ f.name }}" {% if f.required %}required{% endif %}>
+      {% if not f.required %}<option value="">{{ t("form.none") }}</option>{% endif %}
+      {% for val, lbl in f.options %}<option value="{{ val }}" {% if (f.value | string) == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    {% elif f.widget == 'number' %}
+    <input type="number" name="{{ f.name }}" value="{{ f.value }}" {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.required %}required{% endif %}>
+    {% elif f.widget == 'datetime' %}
+    <input type="datetime-local" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+    {% elif f.widget == 'date' %}
+    <input type="date" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+    {% elif f.widget == 'time' %}
+    <input type="time" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+    {% else %}
+    <input type="text" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+    {% endif %}
+    {% if f.error %}<small class="tempest-admin-form__field-error">{{ f.error }}</small>{% endif %}
+  {% endmacro %}
+  {% for inline in inlines %}
+  <section class="tempest-admin-inline">
+    <header class="tempest-admin-inline__header">
+      <h2>{{ inline.label }}{% if inline.total %} <span class="tempest-admin-inline__count">({{ inline.total }})</span>{% endif %}</h2>
+      {% if inline.add_url %}<a class="tempest-admin-btn" href="{{ inline.add_url }}">{{ t("detail.inline_add") }}</a>{% endif %}
+    </header>
+    {% if inline.editable %}
+    {% if inline_error %}<p class="tempest-admin-form__error">{{ inline_error }}</p>{% endif %}
+    <form method="post" action="{{ inline.form_action }}" class="tempest-admin-inline__form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="tempest-admin-inline__scroll">
+        <table class="tempest-admin-inline__table">
+          <thead>
+            <tr>{% for col in inline.columns %}<th>{{ col }}</th>{% endfor %}{% if inline.can_delete %}<th>{{ t("common.delete") }}</th>{% endif %}</tr>
+          </thead>
+          <tbody>
+            {% for row in inline.rows %}
+            <tr>
+              {% for f in row.fields %}<td>{{ inline_cell(f) }}</td>{% endfor %}
+              {% if inline.can_delete %}<td class="tempest-admin-inline__del"><input type="checkbox" name="row.{{ row.key }}.__delete" value="true"></td>{% endif %}
+            </tr>
+            {% endfor %}
+            {% if inline.new_row %}
+            <tr class="tempest-admin-inline__new">
+              {% for f in inline.new_row.fields %}<td>{{ inline_cell(f) }}</td>{% endfor %}
+              {% if inline.can_delete %}<td></td>{% endif %}
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <div class="tempest-admin-form__actions">
+        <button type="submit">{{ t("detail.inline_save", label=inline.label) }}</button>
+      </div>
+    </form>
+    {% if inline.truncated %}<p class="tempest-admin-inline__more"><em>{{ t("detail.inline_editing_first", shown=inline.rows | length, total=inline.total) }}</em></p>{% endif %}
+    {% elif inline.rows %}
+    <div class="tempest-admin-inline__scroll">
+      <table class="tempest-admin-inline__table">
+        <thead>
+          <tr>{% for col in inline.columns %}<th>{{ col | field_label }}</th>{% endfor %}<th></th></tr>
+        </thead>
+        <tbody>
+          {% for row in inline.rows %}
+          <tr>
+            {% for col, value in row.cells %}
+            <td>{{ cell(value) }}</td>
+            {% endfor %}
+            <td>{% if row.url %}<a href="{{ row.url }}">{{ t("common.view") }}</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if inline.truncated %}<p class="tempest-admin-inline__more"><em>{{ t("detail.inline_showing_first", shown=inline.rows | length, total=inline.total) }}</em></p>{% endif %}
+    {% else %}
+    <p class="tempest-admin-inline__empty"><em>{{ t("detail.inline_empty") }}</em></p>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if audit %}
+  <h2 class="tempest-admin-detail__audit-title">{{ t("detail.audit") }}</h2>
+  <dl class="tempest-admin-detail__fields tempest-admin-detail__audit">
+    <dt>{{ t("detail.created_at") }}</dt>
+    <dd>{{ cell(audit.created_at) }}</dd>
+    {% if audit.has_actors %}
+    <dt>{{ t("detail.created_by") }}</dt>
+    <dd>{% if audit.created_by %}{{ audit.created_by }}{% else %}<em>—</em>{% endif %}</dd>
+    {% endif %}
+    <dt>{{ t("detail.updated_at") }}</dt>
+    <dd>{{ cell(audit.updated_at) }}</dd>
+    {% if audit.has_actors %}
+    <dt>{{ t("detail.updated_by") }}</dt>
+    <dd>{% if audit.updated_by %}{{ audit.updated_by }}{% else %}<em>—</em>{% endif %}</dd>
+    {% endif %}
+  </dl>
+  {% endif %}
+  {% if admin.audit_model is not none %}
+  <h2 class="tempest-admin-detail__audit-title">{{ t("detail.history") }}</h2>
+  {% if history %}
+  <ol class="tempest-admin-history">
+    {% for entry in history %}
+    <li class="tempest-admin-history__item tempest-admin-history__item--{{ entry.action }}">
+      <div class="tempest-admin-history__head">
+        <span class="tempest-admin-history__action">{% if entry.action == "create" %}{{ t("detail.history.create") }}{% elif entry.action == "update" %}{{ t("detail.history.update") }}{% elif entry.action == "delete" %}{{ t("detail.history.delete") }}{% elif entry.impersonation %}{{ t("detail.history.impersonate") }}{% elif entry.impersonation_failed %}{{ t("detail.history.impersonate_failed") }}{% elif entry.event %}{{ entry.event }}{% else %}{{ entry.action }}{% endif %}</span>
+        <span class="tempest-admin-history__meta">
+          {{ cell(entry.at) }}{% if entry.actor %} · {{ entry.actor }}{% endif %}
+        </span>
+        {% if entry.restore_url %}<a class="tempest-admin-history__restore" href="{{ entry.restore_url }}" title="{{ t('detail.history.restore_hint') }}">{{ t("detail.history.restore") }}</a>{% endif %}
+      </div>
+      {% if entry.changes %}
+      <table class="tempest-admin-history__changes">
+        <thead><tr><th>{{ t("detail.history.field") }}</th><th>{{ t("detail.history.before") }}</th><th>{{ t("detail.history.after") }}</th></tr></thead>
+        <tbody>
+          {% for change in entry.changes %}
+          <tr>
+            <td>{{ change.field | field_label }}</td>
+            <td>{% if change.before is none %}<em>—</em>{% else %}{{ change.before }}{% endif %}</td>
+            <td>{% if change.after is none %}<em>—</em>{% else %}{{ change.after }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="tempest-admin-history__empty"><em>{{ t("detail.history_empty") }}</em></p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

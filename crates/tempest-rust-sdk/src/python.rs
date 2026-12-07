@@ -129,7 +129,7 @@ pub(crate) fn dumps(value: &Value) -> String {
 ///
 /// With `ensure_ascii`, every non-ASCII character is written `\uXXXX`,
 /// a character outside the BMP as its UTF-16 surrogate pair.
-#[cfg(feature = "http")]
+#[cfg(any(feature = "http", feature = "api", feature = "rooms"))]
 pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
     let mut rendered: String = String::new();
     write_json(
@@ -142,6 +142,80 @@ pub(crate) fn dumps_compact(value: &Value, ensure_ascii: bool) -> String {
         },
     );
     rendered
+}
+
+/// Python's `json.dumps(value, indent=indent, ensure_ascii=...)`: one
+/// item per line, `","` after each but the last, `": "` after a key, and
+/// `[]` / `{}` for an empty container. With `ensure_ascii` (Python's
+/// default), every non-ASCII character is written `\uXXXX`.
+pub(crate) fn dumps_indent(value: &Value, indent: usize, ensure_ascii: bool) -> String {
+    let style: JsonStyle = JsonStyle {
+        ensure_ascii,
+        ..JsonStyle::DEFAULT
+    };
+    let mut rendered: String = String::new();
+    write_indented(&mut rendered, value, indent, 0, style);
+    rendered
+}
+
+fn write_indented(
+    rendered: &mut String,
+    value: &Value,
+    indent: usize,
+    depth: usize,
+    style: JsonStyle,
+) {
+    let inner: String = " ".repeat(indent * (depth + 1));
+    match value {
+        Value::Array(items) if !items.is_empty() => {
+            rendered.push_str("[\n");
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(",\n");
+                }
+                rendered.push_str(&inner);
+                write_indented(rendered, item, indent, depth + 1, style);
+            }
+            rendered.push('\n');
+            rendered.push_str(&" ".repeat(indent * depth));
+            rendered.push(']');
+        }
+        Value::Object(entries) if !entries.is_empty() => {
+            rendered.push_str("{\n");
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    rendered.push_str(",\n");
+                }
+                rendered.push_str(&inner);
+                write_string(rendered, key, style);
+                rendered.push_str(": ");
+                write_indented(rendered, item, indent, depth + 1, style);
+            }
+            rendered.push('\n');
+            rendered.push_str(&" ".repeat(indent * depth));
+            rendered.push('}');
+        }
+        other => write_json(rendered, other, style),
+    }
+}
+
+/// `value` with every object's keys sorted, as `json.dumps(sort_keys=True)`
+/// writes them.
+#[cfg(feature = "admin")]
+pub(crate) fn sort_keys(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.iter().map(sort_keys).collect()),
+        Value::Object(entries) => {
+            let mut keys: Vec<&String> = entries.keys().collect();
+            keys.sort();
+            Value::Object(
+                keys.into_iter()
+                    .map(|key| (key.clone(), sort_keys(&entries[key])))
+                    .collect(),
+            )
+        }
+        other => other.clone(),
+    }
 }
 
 /// The knobs of `json.dumps` the port uses.
@@ -207,7 +281,7 @@ fn write_json(rendered: &mut String, value: &Value, style: JsonStyle) {
 
 /// Python's `float(text)`: surrounding whitespace, a sign, `inf`,
 /// `infinity` and `nan` in any case, and `_` between two digits.
-#[cfg(feature = "api")]
+#[cfg(any(feature = "api", feature = "tasks"))]
 pub(crate) fn parse_float(text: &str) -> Option<f64> {
     let trimmed: &str = strip(text);
     let unsigned: String = trimmed
@@ -255,7 +329,13 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// every other character outside printable ASCII (`DEL` included) as
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
-#[cfg(any(feature = "cache", feature = "storage", feature = "sse"))]
+#[cfg(any(
+    feature = "cache",
+    feature = "storage",
+    feature = "tasks",
+    feature = "webpush",
+    feature = "sse"
+))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();
@@ -358,7 +438,7 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
 
 /// Python's `hmac.compare_digest` on bytes: equality in time that depends
 /// only on the lengths, never on where the first difference is.
-#[cfg(any(feature = "api", feature = "http"))]
+#[cfg(any(feature = "api", feature = "http", feature = "rooms"))]
 pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     if left.len() != right.len() {
         return false;
@@ -370,7 +450,12 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     std::hint::black_box(difference) == 0
 }
 
-#[cfg(any(feature = "mfa", feature = "sessions", feature = "minio"))]
+#[cfg(any(
+    feature = "mfa",
+    feature = "sessions",
+    feature = "minio",
+    feature = "share"
+))]
 /// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
 /// byte outside letters, digits, `_.-~` and `safe`.
 pub(crate) fn quote(value: &str, safe: &[u8]) -> String {
@@ -453,10 +538,46 @@ fn unquote_cookie(value: &str) -> String {
     unquoted
 }
 
+/// Python's `uuid.UUID(text)`, `None` where it raises `ValueError`.
+///
+/// `urn:` and `uuid:` are removed wherever they appear, braces are
+/// stripped from both ends and every hyphen is dropped; what is left must
+/// be 32 characters that `int(text, 16)` reads: surrounding blanks, a `+`,
+/// a `0x` prefix and single underscores between digits included. A `-`
+/// sign never reaches `int`, since the hyphens are gone by then.
+#[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+pub(crate) fn parse_uuid(text: &str) -> Option<uuid::Uuid> {
+    let unwrapped: String = text.replace("urn:", "").replace("uuid:", "");
+    let hex: String = unwrapped
+        .trim_matches(|character: char| character == '{' || character == '}')
+        .replace('-', "");
+    if hex.chars().count() != 32 {
+        return None;
+    }
+    let body: &str = strip(&hex);
+    let unsigned: &str = body.strip_prefix('+').unwrap_or(body);
+    let digits: &str = unsigned
+        .strip_prefix("0x")
+        .or_else(|| unsigned.strip_prefix("0X"))
+        .map_or(unsigned, |rest| rest.strip_prefix('_').unwrap_or(rest));
+    if digits.is_empty()
+        || digits.starts_with('_')
+        || digits.ends_with('_')
+        || digits.contains("__")
+    {
+        return None;
+    }
+    u128::from_str_radix(&digits.replace('_', ""), 16)
+        .ok()
+        .map(uuid::Uuid::from_u128)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
+    #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+    use super::parse_uuid;
     use super::{dumps, is_truthy, repr_float, repr_str, repr_value, str_value, strip};
 
     #[test]
@@ -521,5 +642,45 @@ mod tests {
     fn strip_matches_python() {
         assert_eq!(strip("\u{1c} a \u{a0}\n"), "a");
         assert_eq!(strip("   "), "");
+    }
+
+    #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
+    #[test]
+    fn uuid_parsing_matches_python() {
+        let expected: Option<uuid::Uuid> =
+            uuid::Uuid::parse_str("12345678-1234-5678-1234-567812345678").ok();
+        for text in [
+            "12345678-1234-5678-1234-567812345678",
+            "12345678123456781234567812345678",
+            "{12345678-1234-5678-1234-567812345678}",
+            "urn:uuid:12345678-1234-5678-1234-567812345678",
+            "1-2345678123456781234567812345678",
+            "}{12345678123456781234567812345678{",
+        ] {
+            assert_eq!(parse_uuid(text), expected, "{text}");
+        }
+        for (text, value) in [
+            ("000_0000000000000000000000000001", 1),
+            ("0x_0000000000000000000000000000a", 10),
+            ("0x00000000000000000000000000000a", 10),
+            (" 000000000000000000000000000000f", 15),
+            ("+0000000000000000000000000000001", 1),
+        ] {
+            assert_eq!(
+                parse_uuid(text),
+                Some(uuid::Uuid::from_u128(value)),
+                "{text}"
+            );
+        }
+        for text in [
+            "",
+            "None",
+            "-0000000000000000000000000000000",
+            "000__000000000000000000000000001",
+            "0_00000000000000000000000000000_",
+            "g2345678123456781234567812345678",
+        ] {
+            assert_eq!(parse_uuid(text), None, "{text}");
+        }
     }
 }

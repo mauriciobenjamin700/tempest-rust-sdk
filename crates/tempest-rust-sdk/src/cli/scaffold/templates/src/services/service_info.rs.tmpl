@@ -1,0 +1,28 @@
+//! `ServiceInfoService`: what the service says about itself.
+
+use tempest_rust_sdk::AppError;
+
+use crate::schemas::ServiceInfoSchema;
+
+/// Builds the description of the service.
+#[derive(Debug)]
+pub struct ServiceInfoService {
+    title: String,
+}
+
+impl ServiceInfoService {
+    /// A service for the title `title`.
+    #[must_use]
+    pub fn new(title: String) -> Self {
+        Self { title }
+    }
+
+    /// The description: the title the service runs under.
+    ///
+    /// # Errors
+    ///
+    /// None today.
+    pub async fn describe(&self) -> Result<ServiceInfoSchema, AppError> {
+        Ok(ServiceInfoSchema { service: self.title.clone() })
+    }
+}

@@ -1,0 +1,1877 @@
+{
+  "contexts": [
+    {
+      "kind": "namespace",
+      "attributes": null,
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {},
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "JWT_SECRET": "",
+        "SECRET_KEY": "short",
+        "TOKEN_SECRET": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "JWT_SECRET_KEY": 12345
+      },
+      "builtins": {
+        "check_secrets": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "JWT_SECRET is empty — token verification is effectively disabled.",
+            "hint": "Set a random secret in production (dev-only when empty).",
+            "id": "security.W001",
+            "text": "WARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "JWT_SECRET_KEY is only 5 chars; use at least 32.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W002",
+            "text": "WARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "SECRET_KEY is only 5 chars; use at least 32.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W002",
+            "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+          }
+        ],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty).\nWARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) JWT_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "JWT_SECRET": "ççççççççççççççççççççççççççççççç",
+        "SECRET_KEY": [
+          "a"
+        ],
+        "TOKEN_SECRET": null
+      },
+      "builtins": {
+        "check_secrets": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "JWT_SECRET is only 31 chars; use at least 32.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W002",
+            "text": "WARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "SECRET_KEY is only 5 chars; use at least 32.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W002",
+            "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+          }
+        ],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is only 31 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is only 31 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is only 31 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET is only 31 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) JWT_SECRET is only 31 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "SECRET_KEY is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) SECRET_KEY is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "DEBUG": true,
+        "SERVER_DEBUG": null
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "DEBUG is enabled.",
+            "hint": "Ensure DEBUG is off in production (it leaks internals).",
+            "id": "deployment.I001",
+            "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+          }
+        ],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "SERVER_DEBUG": false,
+        "DEBUG": true
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "DEBUG": 1,
+        "DATABASE_URL": "sqlite:///x.db"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "DEBUG is enabled.",
+            "hint": "Ensure DEBUG is off in production (it leaks internals).",
+            "id": "deployment.I001",
+            "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+          }
+        ],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "DEBUG is enabled.",
+              "hint": "Ensure DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) DEBUG is enabled.\n\tHINT: Ensure DEBUG is off in production (it leaks internals)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "DB_URL": "sqlite+aiosqlite:///./app.db"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "DATABASE_URL points at SQLite while debug is off.",
+            "hint": "Use PostgreSQL in production; SQLite is for development.",
+            "id": "database.W001",
+            "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+          }
+        ],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "database_url": "postgresql://db/app",
+        "DEBUG": false
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "CORS_ORIGINS": "*",
+        "ALLOW_CREDENTIALS": "yes"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "CORS allows all origins ('*') with credentials enabled.",
+            "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+            "id": "security.W003",
+            "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+          }
+        ],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "ALLOW_ORIGINS": [
+          "https://a.example",
+          "*"
+        ],
+        "CORS_ALLOW_CREDENTIALS": true
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "CORS allows all origins ('*') with credentials enabled.",
+            "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+            "id": "security.W003",
+            "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+          }
+        ],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "CORS_ORIGINS": [
+          "https://a.example"
+        ],
+        "CORS_ALLOW_CREDENTIALS": true
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "CORS_ORIGINS": "*",
+        "CORS_ALLOW_CREDENTIALS": 0
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "HOST": "0.0.0.0"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": [
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "HOST binds to 0.0.0.0 (all interfaces).",
+            "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+            "id": "deployment.I002",
+            "text": "INFO: (deployment.I002) HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+          }
+        ]
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "namespace",
+      "attributes": {
+        "SERVER_HOST": "127.0.0.1",
+        "HOST": "0.0.0.0"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    },
+    {
+      "kind": "settings",
+      "env": {},
+      "builtins": {
+        "check_secrets": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W004",
+            "text": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`."
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "TOKEN_SECRET is empty — token verification is effectively disabled.",
+            "hint": "Set a random secret in production (dev-only when empty).",
+            "id": "security.W001",
+            "text": "WARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+          }
+        ],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "DATABASE_URL points at SQLite while debug is off.",
+            "hint": "Use PostgreSQL in production; SQLite is for development.",
+            "id": "database.W001",
+            "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+          }
+        ],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W004",
+              "text": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W004",
+              "text": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty).\nWARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W004",
+              "text": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W004",
+              "text": "WARNING: (security.W004) JWT_SECRET still holds the default declared by its settings field — a deployment that never set it signs tokens with a value that lives in source control.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is empty — token verification is effectively disabled.",
+              "hint": "Set a random secret in production (dev-only when empty).",
+              "id": "security.W001",
+              "text": "WARNING: (security.W001) TOKEN_SECRET is empty — token verification is effectively disabled.\n\tHINT: Set a random secret in production (dev-only when empty)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "DATABASE_URL points at SQLite while debug is off.",
+              "hint": "Use PostgreSQL in production; SQLite is for development.",
+              "id": "database.W001",
+              "text": "WARNING: (database.W001) DATABASE_URL points at SQLite while debug is off.\n\tHINT: Use PostgreSQL in production; SQLite is for development."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "settings",
+      "env": {
+        "SERVER_DEBUG": "true",
+        "SERVER_HOST": "0.0.0.0",
+        "JWT_SECRET": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "TOKEN_SECRET": "short",
+        "CORS_ORIGINS": "[\"*\"]",
+        "CORS_ALLOW_CREDENTIALS": "true"
+      },
+      "builtins": {
+        "check_secrets": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "TOKEN_SECRET is only 5 chars; use at least 32.",
+            "hint": "Generate one with `tempest secrets rotate`.",
+            "id": "security.W002",
+            "text": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+          }
+        ],
+        "check_debug": [
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "SERVER_DEBUG is enabled.",
+            "hint": "Ensure SERVER_DEBUG is off in production (it leaks internals).",
+            "id": "deployment.I001",
+            "text": "INFO: (deployment.I001) SERVER_DEBUG is enabled.\n\tHINT: Ensure SERVER_DEBUG is off in production (it leaks internals)."
+          }
+        ],
+        "check_cors": [
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "CORS allows all origins ('*') with credentials enabled.",
+            "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+            "id": "security.W003",
+            "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+          }
+        ],
+        "check_database": [],
+        "check_bind_host": [
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "SERVER_HOST binds to 0.0.0.0 (all interfaces).",
+            "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+            "id": "deployment.I002",
+            "text": "INFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+          }
+        ]
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_DEBUG is enabled.",
+              "hint": "Ensure SERVER_DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) SERVER_DEBUG is enabled.\n\tHINT: Ensure SERVER_DEBUG is off in production (it leaks internals)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            },
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": [
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_DEBUG is enabled.",
+              "hint": "Ensure SERVER_DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) SERVER_DEBUG is enabled.\n\tHINT: Ensure SERVER_DEBUG is off in production (it leaks internals)."
+            },
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "error": "System checks failed:\nWARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`.\nWARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back.",
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            }
+          ]
+        },
+        "ERROR": {
+          "messages": [
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "TOKEN_SECRET is only 5 chars; use at least 32.",
+              "hint": "Generate one with `tempest secrets rotate`.",
+              "id": "security.W002",
+              "text": "WARNING: (security.W002) TOKEN_SECRET is only 5 chars; use at least 32.\n\tHINT: Generate one with `tempest secrets rotate`."
+            },
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_DEBUG is enabled.",
+              "hint": "Ensure SERVER_DEBUG is off in production (it leaks internals).",
+              "id": "deployment.I001",
+              "text": "INFO: (deployment.I001) SERVER_DEBUG is enabled.\n\tHINT: Ensure SERVER_DEBUG is off in production (it leaks internals)."
+            },
+            {
+              "level": 30,
+              "name": "WARNING",
+              "message": "CORS allows all origins ('*') with credentials enabled.",
+              "hint": "List explicit origins; with credentials, '*' echoes every request Origin back.",
+              "id": "security.W003",
+              "text": "WARNING: (security.W003) CORS allows all origins ('*') with credentials enabled.\n\tHINT: List explicit origins; with credentials, '*' echoes every request Origin back."
+            },
+            {
+              "level": 20,
+              "name": "INFO",
+              "message": "SERVER_HOST binds to 0.0.0.0 (all interfaces).",
+              "hint": "Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it.",
+              "id": "deployment.I002",
+              "text": "INFO: (deployment.I002) SERVER_HOST binds to 0.0.0.0 (all interfaces).\n\tHINT: Prefer 127.0.0.1 for internal services; 0.0.0.0 only when a separate origin must reach it."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "settings",
+      "env": {
+        "DATABASE_URL": "postgresql+asyncpg://db/app",
+        "TOKEN_SECRET": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "JWT_SECRET": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      },
+      "builtins": {
+        "check_secrets": [],
+        "check_debug": [],
+        "check_cors": [],
+        "check_database": [],
+        "check_bind_host": []
+      },
+      "by_tags": [
+        {
+          "tags": null,
+          "messages": []
+        },
+        {
+          "tags": [
+            "security"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [
+            "deployment",
+            "database"
+          ],
+          "messages": []
+        },
+        {
+          "tags": [],
+          "messages": []
+        }
+      ],
+      "system": {
+        "WARNING": {
+          "messages": []
+        },
+        "ERROR": {
+          "messages": []
+        }
+      }
+    }
+  ],
+  "registry": {
+    "by_tags": [
+      {
+        "tags": null,
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 10,
+            "name": "DEBUG",
+            "message": "noise",
+            "hint": null,
+            "id": "",
+            "text": "DEBUG: noise"
+          },
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "plain",
+            "hint": "",
+            "id": null,
+            "text": "INFO: plain"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      {
+        "tags": [
+          "a"
+        ],
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      {
+        "tags": [
+          "b",
+          "c"
+        ],
+        "messages": [
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 10,
+            "name": "DEBUG",
+            "message": "noise",
+            "hint": null,
+            "id": "",
+            "text": "DEBUG: noise"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      {
+        "tags": [
+          "c"
+        ],
+        "messages": [
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 10,
+            "name": "DEBUG",
+            "message": "noise",
+            "hint": null,
+            "id": "",
+            "text": "DEBUG: noise"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      {
+        "tags": [],
+        "messages": []
+      },
+      {
+        "tags": [
+          "missing"
+        ],
+        "messages": []
+      }
+    ],
+    "system": {
+      "DEBUG": {
+        "error": "System checks failed:\nERROR: (custom.E001) boom\n\tHINT: restart it\nCRITICAL: bad\nDEBUG: noise\nINFO: plain\nWARNING: (custom.W001) careful",
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 10,
+            "name": "DEBUG",
+            "message": "noise",
+            "hint": null,
+            "id": "",
+            "text": "DEBUG: noise"
+          },
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "plain",
+            "hint": "",
+            "id": null,
+            "text": "INFO: plain"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      "INFO": {
+        "error": "System checks failed:\nERROR: (custom.E001) boom\n\tHINT: restart it\nCRITICAL: bad\nINFO: plain\nWARNING: (custom.W001) careful",
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 20,
+            "name": "INFO",
+            "message": "plain",
+            "hint": "",
+            "id": null,
+            "text": "INFO: plain"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      "WARNING": {
+        "error": "System checks failed:\nERROR: (custom.E001) boom\n\tHINT: restart it\nCRITICAL: bad\nWARNING: (custom.W001) careful",
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          },
+          {
+            "level": 30,
+            "name": "WARNING",
+            "message": "careful",
+            "hint": null,
+            "id": "custom.W001",
+            "text": "WARNING: (custom.W001) careful"
+          }
+        ]
+      },
+      "ERROR": {
+        "error": "System checks failed:\nERROR: (custom.E001) boom\n\tHINT: restart it\nCRITICAL: bad",
+        "messages": [
+          {
+            "level": 40,
+            "name": "ERROR",
+            "message": "boom",
+            "hint": "restart it",
+            "id": "custom.E001",
+            "text": "ERROR: (custom.E001) boom\n\tHINT: restart it"
+          },
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          }
+        ]
+      },
+      "CRITICAL": {
+        "error": "System checks failed:\nCRITICAL: bad",
+        "messages": [
+          {
+            "level": 50,
+            "name": "CRITICAL",
+            "message": "bad",
+            "hint": null,
+            "id": null,
+            "text": "CRITICAL: bad"
+          }
+        ]
+      }
+    }
+  }
+}

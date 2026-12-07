@@ -108,8 +108,8 @@ struct TokenInner {
 /// every response the route answers itself carries `Cache-Control:
 /// no-store`, so a response cache in front of the app never serves a gated
 /// response to a request that did not show the secret; an error envelope
-/// (the gate's `401`, a handler's `AppError`) goes out without it, as in
-/// Python.
+/// (the gate's `401`, a handler's `AppError`, a `422` of query validation)
+/// goes out without it, as in Python.
 ///
 /// ```
 /// use axum::{Router, routing::get};
@@ -229,7 +229,12 @@ where
         let future: S::Future = self.inner.call(request);
         Box::pin(async move {
             let mut response: Response = future.await?;
-            if response.extensions().get::<AppError>().is_none() {
+            let raised: bool = response.extensions().get::<AppError>().is_some()
+                || response
+                    .extensions()
+                    .get::<super::extract::RequestValidationError>()
+                    .is_some();
+            if !raised {
                 response
                     .headers_mut()
                     .append(CACHE_CONTROL, HeaderValue::from_static("no-store"));

@@ -1,0 +1,2924 @@
+/* Design tokens. AdminTheme overrides the accent, chrome, radius, font and
+   page background through an inline <style> after this file; dark mode
+   overrides the surface tokens. Derived tones use color-mix() so a themed
+   accent or danger color carries into its soft variants. */
+:root {
+  --tempest-bg: #ffffff;
+  --tempest-bg-soft: #ffffff;
+  --tempest-chrome-fg: #0f172a;
+  --tempest-chrome-fg-soft: #475569;
+  --tempest-sidebar-fg: #0f172a;
+  --tempest-sidebar-fg-soft: #475569;
+  --tempest-bg-row: #f8fafc;
+  --tempest-bg-row-alt: #f1f5f9;
+  --tempest-fg: #0f172a;
+  --tempest-fg-soft: #64748b;
+  --tempest-accent: #2563eb;
+  --tempest-accent-hover: #1d4ed8;
+  --tempest-accent-soft: color-mix(in srgb, var(--tempest-accent) 12%, transparent);
+  --tempest-danger: #b91c1c;
+  --tempest-danger-soft: color-mix(in srgb, var(--tempest-danger) 10%, transparent);
+  --tempest-success: #15803d;
+  --tempest-success-soft: color-mix(in srgb, var(--tempest-success) 12%, transparent);
+  --tempest-warning: #b45309;
+  --tempest-warning-soft: color-mix(in srgb, var(--tempest-warning) 12%, transparent);
+  --tempest-surface: #ffffff;
+  --tempest-surface-muted: #f8fafc;
+  --tempest-border: #e5e7eb;
+  --tempest-border-strong: #d1d5db;
+  --tempest-radius: 8px;
+  --tempest-radius-lg: calc(var(--tempest-radius) + 4px);
+  --tempest-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --tempest-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --tempest-header-h: 56px;
+  --tempest-sidebar-w: 240px;
+  --tempest-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--tempest-font, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tempest-fg);
+  background: var(--tempest-page-bg, #f6f7f9);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--tempest-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--tempest-accent-hover);
+}
+
+code,
+pre {
+  font-family: var(--tempest-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tempest-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Buttons ---- */
+button,
+.tempest-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 36px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--tempest-accent);
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+button:hover,
+.tempest-admin-btn:hover {
+  background: var(--tempest-accent-hover);
+  border-color: var(--tempest-accent-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.tempest-admin-btn--ghost,
+.tempest-admin-btn--secondary {
+  background: var(--tempest-surface);
+  border-color: var(--tempest-border-strong);
+  color: var(--tempest-fg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-btn--ghost:hover,
+.tempest-admin-btn--secondary:hover {
+  background: var(--tempest-surface-muted);
+  border-color: var(--tempest-border-strong);
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-btn--danger {
+  background: var(--tempest-danger);
+  border-color: var(--tempest-danger);
+  color: #fff;
+}
+
+.tempest-admin-btn--danger:hover {
+  background: color-mix(in srgb, var(--tempest-danger) 85%, #000);
+  border-color: color-mix(in srgb, var(--tempest-danger) 85%, #000);
+}
+
+.tempest-admin-btn--sm {
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.tempest-admin-btn--block {
+  width: 100%;
+}
+
+/* ---- Inputs ---- */
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--tempest-fg);
+  min-height: 36px;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--tempest-radius);
+  border: 1px solid var(--tempest-border-strong);
+  background: var(--tempest-surface);
+  box-shadow: var(--tempest-shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--tempest-accent);
+  box-shadow: 0 0 0 3px var(--tempest-accent-soft);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+  box-shadow: none;
+  accent-color: var(--tempest-accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+input[type="file"] {
+  padding: 0.3rem;
+}
+
+/* ---- Header ---- */
+.tempest-admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--tempest-header-h);
+  background: var(--tempest-bg);
+  color: var(--tempest-chrome-fg);
+  border-bottom: 1px solid var(--tempest-border);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tempest-admin-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.tempest-admin-header__brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--tempest-chrome-fg);
+  font-weight: 600;
+  font-size: 0.975rem;
+  white-space: nowrap;
+}
+
+.tempest-admin-header__brand a:hover {
+  color: var(--tempest-chrome-fg);
+}
+
+.tempest-admin-header__logo {
+  display: block;
+  max-height: 32px;
+  width: auto;
+}
+
+.tempest-admin-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tempest-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  flex: none;
+}
+
+.tempest-admin-mark--lg {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 1.125rem;
+}
+
+.tempest-admin-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--tempest-chrome-fg-soft);
+  font-size: 0.875rem;
+}
+
+.tempest-admin-header__nav a {
+  color: var(--tempest-chrome-fg-soft);
+}
+
+.tempest-admin-header__nav a:hover {
+  color: var(--tempest-chrome-fg);
+}
+
+.tempest-admin-header__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tempest-chrome-fg);
+  font-weight: 500;
+  min-width: 0;
+}
+
+.tempest-admin-header__username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+}
+
+.tempest-admin-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--tempest-accent-soft);
+  color: var(--tempest-accent);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  flex: none;
+}
+
+.tempest-admin-header__logout {
+  margin: 0;
+}
+
+.tempest-admin-header__logout .tempest-admin-btn--ghost {
+  background: transparent;
+  color: var(--tempest-chrome-fg);
+  border-color: color-mix(in srgb, var(--tempest-chrome-fg) 22%, transparent);
+  box-shadow: none;
+}
+
+.tempest-admin-header__logout .tempest-admin-btn--ghost:hover {
+  background: color-mix(in srgb, var(--tempest-chrome-fg) 8%, transparent);
+}
+
+/* Burger toggle (CSS-only, via the hidden checkbox) — tablet and mobile. */
+.tempest-admin-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: var(--tempest-radius);
+  cursor: pointer;
+}
+
+.tempest-admin-burger:hover {
+  background: color-mix(in srgb, var(--tempest-chrome-fg) 8%, transparent);
+}
+
+.tempest-admin-burger span {
+  display: block;
+  height: 2px;
+  background: var(--tempest-chrome-fg);
+  border-radius: 2px;
+}
+
+.tempest-admin-scrim {
+  display: none;
+}
+
+/* ---- Layout: sidebar + content ---- */
+.tempest-admin-layout {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+}
+
+.tempest-admin-sidebar {
+  flex: 0 0 var(--tempest-sidebar-w);
+  width: var(--tempest-sidebar-w);
+  background: var(--tempest-bg-soft);
+  color: var(--tempest-sidebar-fg-soft);
+  border-right: 1px solid var(--tempest-border);
+  padding: 1rem 0.75rem;
+}
+
+.tempest-admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tempest-admin-sidebar__heading {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tempest-sidebar-fg-soft);
+  opacity: 0.75;
+  margin: 1.25rem 0.75rem 0.4rem;
+}
+
+.tempest-admin-sidebar__link {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--tempest-radius);
+  color: var(--tempest-sidebar-fg-soft);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tempest-admin-sidebar__link:hover {
+  background: color-mix(in srgb, var(--tempest-sidebar-fg) 7%, transparent);
+  color: var(--tempest-sidebar-fg);
+}
+
+.tempest-admin-sidebar__link--active,
+.tempest-admin-sidebar__link--active:hover {
+  background: var(--tempest-accent-soft);
+  color: var(--tempest-accent);
+  font-weight: 600;
+}
+
+.tempest-admin-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.tempest-admin-main > section {
+  flex: 1 0 auto;
+}
+
+.tempest-admin-footer {
+  margin-top: 3rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--tempest-border);
+  color: var(--tempest-fg-soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.tempest-admin-sr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Page headers ---- */
+.tempest-admin-page-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tempest-admin-page-title h1,
+.tempest-admin-dashboard__header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tempest-admin-page-title h1 code {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.tempest-admin-crumb {
+  color: var(--tempest-fg-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.tempest-admin-crumb:hover {
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-count {
+  color: var(--tempest-fg-soft);
+  font-size: 0.875rem;
+}
+
+.tempest-admin-list__header,
+.tempest-admin-detail__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.tempest-admin-list__header > h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.tempest-admin-list__header > p {
+  margin: 0;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-list__actions,
+.tempest-admin-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tempest-admin-detail__delete {
+  margin: 0;
+}
+
+/* ---- Messages ---- */
+.tempest-admin-messages {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tempest-admin-messages__item {
+  padding: 0.75rem 1rem;
+  border-radius: var(--tempest-radius);
+  border: 1px solid color-mix(in srgb, var(--tempest-accent) 25%, transparent);
+  background: var(--tempest-accent-soft);
+}
+
+.tempest-admin-messages__item--error {
+  border-color: color-mix(in srgb, var(--tempest-danger) 25%, transparent);
+  background: var(--tempest-danger-soft);
+  color: var(--tempest-danger);
+}
+
+/* ---- Login / MFA ---- */
+.tempest-admin--guest .tempest-admin-header {
+  display: none;
+}
+
+.tempest-admin--guest .tempest-admin-main {
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.tempest-admin--guest .tempest-admin-main > section {
+  flex: 0 0 auto;
+}
+
+.tempest-admin--guest .tempest-admin-footer {
+  border-top: 0;
+  margin-top: 1.5rem;
+}
+
+.tempest-admin-login {
+  width: 100%;
+  max-width: 400px;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: calc(var(--tempest-radius) + 8px);
+  padding: 2rem;
+  box-shadow: var(--tempest-shadow-lg);
+}
+
+.tempest-admin-login__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 1.75rem;
+}
+
+.tempest-admin-login__logo {
+  max-height: 40px;
+  width: auto;
+}
+
+.tempest-admin-login h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.tempest-admin-login > p {
+  margin: 0 0 1.5rem;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tempest-admin-login__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.tempest-admin-login__form input {
+  width: 100%;
+  min-height: 40px;
+}
+
+.tempest-admin-login__form button {
+  min-height: 40px;
+  margin-top: 0.5rem;
+}
+
+.tempest-admin-login__error {
+  background: var(--tempest-danger-soft);
+  color: var(--tempest-danger);
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--tempest-radius);
+  margin: 0 0 1rem;
+}
+
+/* ---- Tables ---- */
+.tempest-admin-table-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-dashboard__table,
+.tempest-admin-list__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tempest-surface);
+  border-radius: var(--tempest-radius-lg);
+  overflow: hidden;
+}
+
+.tempest-admin-table-wrap .tempest-admin-list__table,
+.tempest-admin-table-wrap .tempest-admin-dashboard__table {
+  border-radius: 0;
+  overflow: visible;
+}
+
+.tempest-admin-dashboard__table th,
+.tempest-admin-list__table th {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  background: var(--tempest-surface-muted);
+  border-bottom: 1px solid var(--tempest-border);
+  color: var(--tempest-fg-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tempest-admin-dashboard__table td,
+.tempest-admin-list__table td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--tempest-border);
+  vertical-align: middle;
+  white-space: nowrap;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-list__table tbody tr:last-child td,
+.tempest-admin-dashboard__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tempest-admin-list__table tbody tr:hover td {
+  background: var(--tempest-surface-muted);
+}
+
+.tempest-admin-list__primary {
+  color: var(--tempest-fg);
+  font-weight: 500;
+}
+
+.tempest-admin-list__primary:hover {
+  color: var(--tempest-accent);
+}
+
+.tempest-admin-list__rowaction {
+  width: 1%;
+  text-align: right !important;
+}
+
+.tempest-admin-list__rowaction a {
+  font-weight: 500;
+}
+
+.tempest-admin-list__check {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.tempest-admin-list__check input {
+  width: 1rem;
+}
+
+.tempest-admin-empty {
+  padding: 3rem 1rem !important;
+  text-align: center !important;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-list__table th a.tempest-sort {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.tempest-admin-list__table th a.tempest-sort:hover {
+  color: var(--tempest-fg);
+}
+
+.tempest-sort__arrow {
+  font-size: 0.85em;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-sort--active,
+.tempest-sort--active .tempest-sort__arrow {
+  color: var(--tempest-accent) !important;
+}
+
+/* ---- Cell values ---- */
+.tempest-admin-value--none {
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-value--uuid {
+  font-family: var(--tempest-mono);
+  font-size: 0.8125rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: var(--tempest-surface-muted);
+  border: 1px solid var(--tempest-border);
+  color: var(--tempest-fg);
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-value__tz {
+  color: var(--tempest-fg-soft);
+  font-size: 0.75em;
+}
+
+.tempest-admin-value--datetime,
+.tempest-admin-value--number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tempest-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  background: var(--tempest-surface-muted);
+  border: 1px solid var(--tempest-border);
+  color: var(--tempest-fg);
+  white-space: nowrap;
+}
+
+.tempest-admin-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.tempest-admin-badge--yes {
+  background: var(--tempest-success-soft);
+  border-color: transparent;
+  color: var(--tempest-success);
+}
+
+.tempest-admin-badge--no {
+  color: var(--tempest-fg-soft);
+}
+
+/* ---- List toolbar, lenses, bulk bar, pagination ---- */
+.tempest-admin-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.tempest-admin-list__toolbar:empty {
+  display: none;
+}
+
+.tempest-admin-list__filters {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.tempest-admin-list__filters input[type="search"] {
+  min-width: 18rem;
+}
+
+.tempest-admin-list__filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-list__daterange {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.tempest-admin-list__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.tempest-admin-list__shortcut {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--tempest-border);
+  border-radius: 999px;
+  color: var(--tempest-fg-soft);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tempest-admin-list__shortcut:hover {
+  color: var(--tempest-fg);
+  border-color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-list__shortcut--active,
+.tempest-admin-list__shortcut--active:hover {
+  color: var(--tempest-accent);
+  border-color: var(--tempest-accent);
+}
+
+.tempest-admin-lenses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--tempest-border);
+}
+
+.tempest-admin-lens {
+  padding: 0.5rem 0.85rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--tempest-fg-soft);
+  font-weight: 500;
+}
+
+.tempest-admin-lens:hover {
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-lens--active,
+.tempest-admin-lens--active:hover {
+  color: var(--tempest-accent);
+  border-bottom-color: var(--tempest-accent);
+}
+
+.tempest-admin-bulk {
+  margin: 0;
+}
+
+.tempest-admin-bulk__bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.tempest-admin-list__pagination {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  color: var(--tempest-fg-soft);
+  font-size: 0.875rem;
+}
+
+.tempest-admin-list__pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--tempest-border-strong);
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-surface);
+  color: var(--tempest-fg);
+  font-weight: 500;
+}
+
+.tempest-admin-list__pagination a:hover {
+  background: var(--tempest-surface-muted);
+}
+
+/* ---- Detail ---- */
+.tempest-admin-detail__fields {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) 1fr;
+  margin: 0;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+  overflow: hidden;
+}
+
+.tempest-admin-detail__fields dt,
+.tempest-admin-detail__fields dd {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--tempest-border);
+}
+
+.tempest-admin-detail__fields dt:nth-last-of-type(1),
+.tempest-admin-detail__fields dd:nth-last-of-type(1) {
+  border-bottom: 0;
+}
+
+.tempest-admin-detail__fields dt {
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: var(--tempest-fg-soft);
+  background: var(--tempest-surface-muted);
+}
+
+.tempest-admin-detail__fields dd {
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-detail__audit-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 2rem 0 0.75rem;
+}
+
+.tempest-admin-detail__json {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--tempest-surface-muted);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius);
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+
+.tempest-admin-history {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.25rem;
+  border-left: 2px solid var(--tempest-border);
+}
+
+.tempest-admin-history__item {
+  position: relative;
+  padding: 0.5rem 0 1rem 1.1rem;
+}
+
+.tempest-admin-history__item::before {
+  content: "";
+  position: absolute;
+  left: -0.45rem;
+  top: 0.85rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--tempest-page-bg, #f6f7f9);
+  box-sizing: content-box;
+  background: var(--tempest-fg-soft);
+}
+
+.tempest-admin-history__item--create::before { background: #16a34a; }
+.tempest-admin-history__item--update::before { background: #d97706; }
+.tempest-admin-history__item--delete::before { background: #dc2626; }
+
+.tempest-admin-history__head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.tempest-admin-history__action {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+
+.tempest-admin-history__meta {
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+}
+
+.tempest-admin-history__changes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius);
+}
+
+.tempest-admin-history__changes th,
+.tempest-admin-history__changes td {
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--tempest-border);
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.tempest-admin-history__changes th {
+  color: var(--tempest-fg-soft);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.tempest-admin-history__empty {
+  color: var(--tempest-fg-soft);
+}
+
+/* ---- Inlines (related rows on the detail page) ---- */
+.tempest-admin-inline {
+  margin-top: 2rem;
+}
+
+.tempest-admin-inline__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.tempest-admin-inline__header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.tempest-admin-inline__count {
+  font-weight: 400;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-inline__scroll {
+  overflow-x: auto;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+}
+
+.tempest-admin-inline__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tempest-admin-inline__table th,
+.tempest-admin-inline__table td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--tempest-border);
+  white-space: nowrap;
+}
+
+.tempest-admin-inline__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tempest-admin-inline__table th {
+  color: var(--tempest-fg-soft);
+  font-weight: 600;
+  font-size: 0.75rem;
+  background: var(--tempest-surface-muted);
+}
+
+.tempest-admin-inline__form .tempest-admin-form__actions {
+  margin-top: 0.75rem;
+}
+
+.tempest-admin-inline__empty,
+.tempest-admin-inline__more {
+  color: var(--tempest-fg-soft);
+}
+
+/* ---- Autocomplete ---- */
+.tempest-admin-ac {
+  position: relative;
+}
+
+.tempest-admin-ac__search {
+  width: 100%;
+}
+
+.tempest-admin-ac__results {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius);
+  max-height: 12rem;
+  overflow-y: auto;
+  background: var(--tempest-surface);
+  box-shadow: var(--tempest-shadow-lg);
+}
+
+.tempest-admin-ac__results:empty {
+  display: none;
+}
+
+.tempest-admin-ac__option {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--tempest-radius) - 2px);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.tempest-admin-ac__option:hover,
+.tempest-admin-ac__option:focus {
+  background: var(--tempest-accent-soft);
+  color: inherit;
+}
+
+.tempest-admin-ac__empty {
+  padding: 0.4rem 0.6rem;
+  color: var(--tempest-fg-soft);
+}
+
+/* ---- Dashboard ---- */
+.tempest-admin-dashboard__header {
+  margin-bottom: 1.5rem;
+}
+
+.tempest-admin-dashboard__header p {
+  margin: 0.25rem 0 0;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-stats,
+.tempest-admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.tempest-admin-stat,
+.tempest-admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-stat__label,
+.tempest-admin-card__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-stat__value,
+.tempest-admin-card__value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-card__value small {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-stat__sub,
+.tempest-admin-card__help {
+  font-size: 0.8125rem;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-card__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-card__trend small {
+  font-weight: 400;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-card__trend--up {
+  color: var(--tempest-success);
+  background: var(--tempest-success-soft);
+}
+
+.tempest-admin-card__trend--down {
+  color: var(--tempest-danger-text, var(--tempest-danger));
+  background: var(--tempest-danger-soft);
+}
+
+.tempest-admin-card__trend--flat {
+  color: var(--tempest-fg-soft);
+  background: var(--tempest-surface-muted);
+}
+
+.tempest-admin-card--level-green {
+  border-left: 4px solid var(--tempest-success);
+}
+
+.tempest-admin-card--level-yellow {
+  border-left: 4px solid var(--tempest-warning);
+}
+
+.tempest-admin-card--level-red {
+  border-left: 4px solid var(--tempest-danger);
+}
+
+.tempest-admin-card__level {
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tempest-admin-card--level-green .tempest-admin-card__level {
+  color: var(--tempest-success);
+  background: var(--tempest-success-soft);
+}
+
+.tempest-admin-card--level-yellow .tempest-admin-card__level {
+  color: var(--tempest-warning);
+  background: var(--tempest-warning-soft);
+}
+
+.tempest-admin-card--level-red .tempest-admin-card__level {
+  color: var(--tempest-danger-text, var(--tempest-danger));
+  background: var(--tempest-danger-soft);
+}
+
+.tempest-admin-card__parts {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tempest-admin-card__parts li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.tempest-admin-card__part-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-card__part-bar {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--tempest-surface-muted);
+  border: 1px solid var(--tempest-border);
+  overflow: hidden;
+}
+
+.tempest-admin-card__part-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tempest-accent);
+}
+
+.tempest-admin-card__part-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-models {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.tempest-admin-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tempest-admin-model-card:hover {
+  border-color: color-mix(in srgb, var(--tempest-accent) 40%, var(--tempest-border));
+  box-shadow: var(--tempest-shadow-lg);
+}
+
+.tempest-admin-model-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tempest-admin-model-card__head h2 {
+  margin: 0;
+  font-size: 0.975rem;
+  font-weight: 600;
+}
+
+.tempest-admin-model-card__count {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-model-card__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---- CSV import ---- */
+.tempest-admin-import__result {
+  margin: 1rem 0;
+}
+
+.tempest-admin-import__ok {
+  color: var(--tempest-success);
+  font-weight: 600;
+}
+
+.tempest-admin-import__failed {
+  color: var(--tempest-warning);
+  font-weight: 600;
+}
+
+.tempest-admin-import__errors {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.tempest-admin-import__errors th,
+.tempest-admin-import__errors td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--tempest-border);
+  vertical-align: top;
+}
+
+.tempest-admin-import__form label {
+  display: block;
+  margin: 1rem 0 0.5rem;
+}
+
+.tempest-admin-import__preview caption {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-import__confirm {
+  margin: 1rem 0 0;
+}
+
+.tempest-admin-import__confirm .tempest-admin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Create / edit form ---- */
+.tempest-admin-form__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.25rem;
+  max-width: 820px;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  padding: 1.5rem;
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.tempest-admin-form__field--textarea,
+.tempest-admin-form__field--json,
+.tempest-admin-form__field--file,
+.tempest-admin-form__field--checkbox,
+.tempest-admin-form__actions {
+  grid-column: 1 / -1;
+}
+
+.tempest-admin-form__field > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tempest-admin-form__field > label > span,
+.tempest-admin-form__label {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-form__req {
+  color: var(--tempest-danger);
+  text-decoration: none;
+  margin-left: 0.1rem;
+}
+
+.tempest-admin-form__field input,
+.tempest-admin-form__field select,
+.tempest-admin-form__field textarea {
+  width: 100%;
+}
+
+.tempest-admin-form__hint {
+  color: var(--tempest-fg-soft);
+  font-size: 0.8125rem;
+}
+
+.tempest-admin-form__json {
+  font-family: var(--tempest-mono);
+  font-size: 0.85rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+.tempest-admin-form__check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.tempest-admin-form__check > span {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--tempest-fg) !important;
+}
+
+.tempest-admin-form__field .tempest-admin-form__check input {
+  width: auto;
+}
+
+/* A form checkbox draws as a switch; it stays a real checkbox, so keyboard
+   and form submission are unchanged. */
+.tempest-admin-switch input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px !important;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tempest-border-strong);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.tempest-admin-switch input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.tempest-admin-switch input[type="checkbox"]:checked {
+  background: var(--tempest-accent);
+}
+
+.tempest-admin-switch input[type="checkbox"]:checked::before {
+  transform: translateX(16px);
+}
+
+.tempest-admin-form__field--error input,
+.tempest-admin-form__field--error select,
+.tempest-admin-form__field--error textarea {
+  border-color: var(--tempest-danger);
+}
+
+.tempest-admin-form__field-error {
+  color: var(--tempest-danger);
+  font-size: 0.8125rem;
+}
+
+.tempest-admin-form__error {
+  background: var(--tempest-danger-soft);
+  color: var(--tempest-danger);
+  padding: 0.75rem 1rem;
+  border-radius: var(--tempest-radius);
+  margin: 0 0 1rem;
+}
+
+.tempest-admin-form__actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--tempest-border);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1023px) {
+  .tempest-admin-main {
+    padding: 1.5rem 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .tempest-admin-form__form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .tempest-admin-header {
+    padding: 0 0.75rem;
+  }
+
+  .tempest-admin-header__nav {
+    gap: 0.5rem;
+  }
+
+  .tempest-admin-header__username,
+  .tempest-admin-header__nav > a {
+    display: none;
+  }
+
+  .tempest-admin-main {
+    padding: 1rem 0.75rem;
+  }
+
+  .tempest-admin-page-title h1,
+  .tempest-admin-list__header > h1,
+  .tempest-admin-dashboard__header h1 {
+    font-size: 1.25rem;
+  }
+
+  .tempest-admin-list__header,
+  .tempest-admin-detail__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .tempest-admin-list__toolbar,
+  .tempest-admin-list__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tempest-admin-list__filters input,
+  .tempest-admin-list__filters select,
+  .tempest-admin-list__filters button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tempest-admin-list__actions .tempest-admin-btn,
+  .tempest-admin-detail__actions .tempest-admin-btn,
+  .tempest-admin-detail__actions form {
+    flex: 1 1 auto;
+  }
+
+  .tempest-admin-detail__actions form button {
+    width: 100%;
+  }
+
+  .tempest-admin-detail__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .tempest-admin-detail__fields dt {
+    border-bottom: 0;
+    padding-bottom: 0.15rem;
+    background: transparent;
+  }
+
+  .tempest-admin-detail__fields dd {
+    padding-top: 0;
+  }
+
+  .tempest-admin-login {
+    padding: 1.5rem;
+  }
+
+  .tempest-admin-form__form {
+    padding: 1rem;
+  }
+
+  .tempest-admin-form__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .tempest-admin-form__actions button,
+  .tempest-admin-form__actions .tempest-admin-btn {
+    width: 100%;
+  }
+
+  .tempest-admin-bulk__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tempest-admin-bulk__bar select,
+  .tempest-admin-bulk__bar button {
+    width: 100%;
+  }
+
+  /* The logs table becomes stacked cards. Horizontal scroll is fine for a
+     list view you skim, but the logs table's fourth column carries the
+     message, the request context and the traceback — everything you came to
+     read — so at this width it sat off-screen behind a sideways drag, and an
+     opened traceback showed up only as a tall blank row. Labels come from
+     each cell's data-label, so the header can be dropped without losing
+     which value is which. Scoped to this table: the other list views keep
+     the scroll treatment. */
+  .tempest-admin-logs .tempest-admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  .tempest-admin-logs__table thead {
+    display: none;
+  }
+
+  .tempest-admin-logs__table,
+  .tempest-admin-logs__table tbody,
+  .tempest-admin-logs__table tr,
+  .tempest-admin-logs__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .tempest-admin-logs__table tr {
+    padding: 0.85rem 0.9rem;
+    border-bottom: 1px solid var(--tempest-border);
+  }
+
+  .tempest-admin-logs__table tr:last-child {
+    border-bottom: none;
+  }
+
+  .tempest-admin-logs__table td {
+    padding: 0.1rem 0;
+    border: none;
+  }
+
+  .tempest-admin-logs__table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--tempest-fg-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.64rem;
+    font-weight: 600;
+  }
+
+  /* The message is the card's body, not another labelled field. */
+  .tempest-admin-logs__table td.tempest-admin-logs__msg {
+    margin-top: 0.5rem;
+  }
+
+  .tempest-admin-logs__table td.tempest-admin-logs__msg::before {
+    display: none;
+  }
+
+  .tempest-admin-logs__logger {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---- Application logs page ---- */
+.tempest-log-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.tempest-log-badge--debug {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.tempest-log-badge--info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.tempest-log-badge--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tempest-log-badge--error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tempest-log-badge--critical {
+  background: #7f1d1d;
+  color: #fff;
+}
+
+.tempest-admin-logs__ts {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-logs__logger {
+  color: var(--tempest-fg-soft);
+  white-space: nowrap;
+}
+
+.tempest-admin-logs__msg {
+  word-break: break-word;
+}
+
+.tempest-admin-logs__empty {
+  color: var(--tempest-fg-soft);
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  padding: 1.5rem;
+  border-radius: var(--tempest-radius);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-logs__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tempest-admin-logs__export {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--tempest-radius);
+  border: 1px solid var(--tempest-border-strong);
+  background: var(--tempest-surface);
+  color: var(--tempest-fg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tempest-admin-logs__export:hover {
+  background: var(--tempest-surface-muted);
+  text-decoration: none;
+}
+
+.tempest-admin-logs__refresh {
+  border-color: var(--tempest-accent);
+  color: var(--tempest-accent);
+}
+
+.tempest-admin-logs__refresh:hover {
+  background: var(--tempest-accent-soft);
+}
+
+.tempest-admin-logs__read-at {
+  color: var(--tempest-fg-soft);
+  font-size: 0.8rem;
+  margin: -0.25rem 0 0.75rem;
+}
+
+.tempest-admin-logs__meta {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+/* The gap is layout only — it does not survive a copy, and an operator copying a
+   row to paste into an issue would get "status_code404". The template keeps a
+   real space between the label and the value for that; this widens the visual
+   separation on top of it, since an uppercase micro-label sitting against a
+   monospace value reads as one token. */
+.tempest-admin-logs__meta li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.tempest-admin-logs__meta span {
+  color: var(--tempest-fg-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.68rem;
+}
+
+.tempest-admin-logs__meta code {
+  word-break: break-all;
+}
+
+/* Collapsed by default so a page full of 500s stays scannable; details/summary
+   keeps that working with no JavaScript, which the admin does not ship. */
+.tempest-admin-logs__trace {
+  margin-top: 0.5rem;
+}
+
+/* The summary carries the record's own message, so the whole item is the click
+   target instead of a separate link. It must therefore read as body text, not
+   as a control — the affordance is the marker plus the hint chip. */
+.tempest-admin-logs__trace summary {
+  cursor: pointer;
+  list-style: none;
+  display: block;
+}
+
+.tempest-admin-logs__trace summary::-webkit-details-marker {
+  display: none;
+}
+
+.tempest-admin-logs__msg-text::before {
+  content: "▸";
+  display: inline-block;
+  width: 0.9rem;
+  color: #991b1b;
+  font-size: 0.7rem;
+}
+
+.tempest-admin-logs__trace[open] .tempest-admin-logs__msg-text::before {
+  content: "▾";
+}
+
+.tempest-admin-logs__trace-hint {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #991b1b;
+}
+
+.tempest-admin-logs__trace[open] .tempest-admin-logs__trace-hint {
+  opacity: 0.55;
+}
+
+/* Lines wrap instead of extending. A <pre> is sized by its longest line and it
+   sits in a table cell, which sizes to content, so `overflow-x` on the <pre>
+   cannot shrink it: the table grew past its scroll container (measured 1364px
+   against a 1012px wrap) and the trace could only be read by dragging the table
+   sideways. Wrapping keeps the table at its container width. It costs the
+   alignment of the caret markers on screen; the markdown export carries the
+   exact unwrapped text for real analysis. */
+.tempest-admin-logs__trace pre {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  max-height: 24rem;
+  overflow-y: auto;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--tempest-radius);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.tempest-admin-logs__note {
+  color: var(--tempest-fg-soft);
+  font-size: 0.8rem;
+  margin-top: 0.75rem;
+}
+
+/* ---- Sidebar off-canvas on tablet/mobile, burger reveals it ---- */
+@media (max-width: 768px) {
+  .tempest-admin-burger {
+    display: flex;
+  }
+
+  .tempest-admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 272px;
+    flex-basis: 272px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    overflow-y: auto;
+    box-shadow: var(--tempest-shadow-lg);
+  }
+
+  .tempest-admin-navtoggle:checked ~ .tempest-admin-layout .tempest-admin-sidebar {
+    transform: translateX(0);
+  }
+
+  .tempest-admin-navtoggle:checked ~ .tempest-admin-layout .tempest-admin-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.45);
+  }
+}
+
+/* ---- Desktop: sidebar pinned under the header ---- */
+@media (min-width: 769px) {
+  .tempest-admin-sidebar {
+    position: sticky;
+    top: var(--tempest-header-h);
+    height: calc(100vh - var(--tempest-header-h));
+    overflow-y: auto;
+  }
+}
+
+/* Flash banner shown after a custom bulk action runs. */
+.tempest-admin-flash {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--tempest-radius);
+  border: 1px solid var(--tempest-border);
+  border-left: 4px solid var(--tempest-accent);
+  background: var(--tempest-surface);
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-flash--error {
+  border-left-color: var(--tempest-danger);
+}
+
+.tempest-admin-flash--warning {
+  border-left-color: #d97706;
+}
+
+/* Task panel — declared schedule and persisted runs. */
+.tempest-admin-tasks__scope {
+  margin: 0 0 1.25rem;
+  color: var(--tempest-fg-soft);
+  font-size: 0.9rem;
+}
+
+.tempest-admin-tasks__heading {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.tempest-admin-tasks__empty {
+  padding: 1rem;
+  border: 1px dashed var(--tempest-border);
+  border-radius: var(--tempest-radius);
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-tasks__trigger + .tempest-admin-tasks__trigger {
+  margin-top: 0.35rem;
+}
+
+.tempest-admin-tasks__offset {
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tempest-admin-tasks__status {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--tempest-border);
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-tasks__status--running {
+  border-color: var(--tempest-accent);
+  color: var(--tempest-accent);
+}
+
+.tempest-admin-tasks__status--done {
+  border-color: #15803d;
+  color: #15803d;
+}
+
+.tempest-admin-tasks__status--failed {
+  border-color: var(--tempest-danger);
+  color: var(--tempest-danger);
+}
+
+/* Cancelled is terminal but not a failure, so it stays neutral: an
+   operator scanning for red should find only what went wrong. */
+.tempest-admin-tasks__status--cancelled {
+  border-color: var(--tempest-border);
+  color: var(--tempest-fg-soft);
+}
+
+/* The track uses the border token, not a row background: the list stripes
+   rows with --tempest-bg-row-alt, so a track painted in it vanished on
+   every other row — an empty progress cell reads as "no data", not as 0%. */
+.tempest-admin-tasks__bar {
+  display: inline-block;
+  width: 90px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tempest-border);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.tempest-admin-tasks__bar--wide {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 0 0 1.25rem;
+}
+
+.tempest-admin-tasks__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--tempest-accent);
+}
+
+.tempest-admin-tasks__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.tempest-admin-tasks__facts dt {
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+}
+
+.tempest-admin-tasks__facts dd {
+  margin: 0;
+}
+
+.tempest-admin-tasks__error pre {
+  padding: 0.85rem;
+  border-radius: var(--tempest-radius);
+  border-left: 4px solid var(--tempest-danger);
+  background: var(--tempest-bg-row-alt);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.tempest-admin-tasks__cancel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.5rem;
+}
+
+.tempest-admin-tasks__hint {
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .tempest-admin-tasks__facts {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .tempest-admin-tasks__facts dd {
+    margin: 0 0 0.6rem;
+  }
+}
+
+/* ---- SQL console ---- */
+
+.tempest-admin-sql {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tempest-admin-sql .tempest-admin-list__header {
+  margin-bottom: 0;
+}
+
+.tempest-admin-sql__policy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tempest-admin-sql__policy-item {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-surface);
+  color: var(--tempest-fg-soft);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-sql__policy-item strong {
+  color: var(--tempest-fg);
+  font-weight: 600;
+}
+
+.tempest-admin-sql__warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--tempest-radius);
+  border-left: 4px solid var(--tempest-danger);
+  background: var(--tempest-danger-soft);
+  color: var(--tempest-danger);
+}
+
+.tempest-admin-sql__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-surface);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-sql__label {
+  font-weight: 600;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-sql__editor {
+  width: 100%;
+  min-height: 10rem;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  background: var(--tempest-bg-row);
+  color: var(--tempest-fg);
+}
+
+.tempest-admin-sql__editor:focus {
+  outline: none;
+  border-color: var(--tempest-accent);
+  box-shadow: 0 0 0 3px var(--tempest-accent-soft);
+}
+
+.tempest-admin-sql__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tempest-admin-sql__run {
+  min-width: 6rem;
+  font-weight: 600;
+}
+
+.tempest-admin-sql__run:focus-visible {
+  outline: 2px solid var(--tempest-accent);
+  outline-offset: 2px;
+}
+
+.tempest-admin-sql__error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--tempest-radius);
+  border-left: 4px solid var(--tempest-danger);
+  background: var(--tempest-danger-soft);
+  color: var(--tempest-danger);
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-sql__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-sql__meta span:first-child {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-accent-soft);
+  color: var(--tempest-accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.75rem;
+}
+
+.tempest-admin-sql__truncated {
+  color: var(--tempest-danger);
+  font-weight: 600;
+}
+
+.tempest-admin-sql__grid-wrap {
+  max-height: 60vh;
+  overflow-y: auto;
+  border: 1px solid var(--tempest-border);
+}
+
+.tempest-admin-sql__grid {
+  box-shadow: none;
+  border-radius: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.tempest-admin-sql__grid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--tempest-surface);
+  box-shadow: inset 0 -1px 0 var(--tempest-border);
+  white-space: nowrap;
+}
+
+.tempest-admin-sql__grid td {
+  white-space: nowrap;
+}
+
+.tempest-admin-sql__grid em {
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-sql__empty {
+  margin: 0;
+  padding: 1.5rem;
+  border-radius: var(--tempest-radius);
+  background: var(--tempest-surface);
+  color: var(--tempest-fg-soft);
+  box-shadow: var(--tempest-shadow);
+}
+
+@media (max-width: 600px) {
+  .tempest-admin-sql__form {
+    padding: 1rem;
+  }
+
+  .tempest-admin-sql__actions {
+    justify-content: stretch;
+  }
+
+  .tempest-admin-sql__run {
+    width: 100%;
+  }
+
+  .tempest-admin-sql__grid-wrap {
+    max-height: 50vh;
+  }
+}
+
+/* Storage browser — one bucket of an object store. */
+.tempest-admin-storage__badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--tempest-border-strong);
+  color: var(--tempest-fg-soft);
+  font-size: 0.8rem;
+}
+
+.tempest-admin-storage__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--tempest-fg-soft);
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-storage__crumbs [aria-current="page"] {
+  color: var(--tempest-fg);
+  font-weight: 600;
+}
+
+.tempest-admin-storage__sep {
+  color: var(--tempest-border-strong);
+}
+
+.tempest-admin-storage__upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-storage__upload .tempest-admin-form__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tempest-admin-storage__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tempest-admin-storage__field small {
+  font-weight: 400;
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-storage__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.55rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tempest-admin-storage__num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-storage__name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The admin list table clips cells with nowrap + ellipsis; a storage key is
+   the one value an operator must read whole, so its cell wraps instead. */
+.tempest-admin-storage__table td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-storage__name--folder::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.6em;
+  margin-right: 0.45em;
+  border: 2px solid currentColor;
+  border-radius: 2px 2px 3px 3px;
+  vertical-align: -0.05em;
+}
+
+.tempest-admin-storage__title {
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-storage__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.tempest-admin-storage__preview {
+  min-width: 0;
+  padding: 1rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+/* A checkerboard behind images, so a transparent PNG does not read as a
+   blank box on the surface colour. */
+.tempest-admin-storage__preview--image {
+  display: flex;
+  justify-content: center;
+  background-color: var(--tempest-surface-muted);
+  background-image:
+    linear-gradient(45deg, var(--tempest-border) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--tempest-border) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--tempest-border) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--tempest-border) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.tempest-admin-storage__preview img,
+.tempest-admin-storage__preview video {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  height: auto;
+}
+
+.tempest-admin-storage__preview audio {
+  width: 100%;
+}
+
+.tempest-admin-storage__preview iframe {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  border: 0;
+  border-radius: var(--tempest-radius);
+}
+
+.tempest-admin-storage__text,
+.tempest-admin-storage__editor textarea {
+  width: 100%;
+  margin: 0;
+  font-family: var(--tempest-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  tab-size: 4;
+}
+
+.tempest-admin-storage__text {
+  max-height: 70vh;
+  overflow: auto;
+  white-space: pre;
+}
+
+.tempest-admin-storage__editor textarea {
+  min-height: 50vh;
+  resize: vertical;
+  white-space: pre;
+}
+
+.tempest-admin-storage__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.tempest-admin-storage__row .tempest-admin-form__hint {
+  margin: 0;
+}
+
+.tempest-admin-storage__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.tempest-admin-storage__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  font-size: 0.85rem;
+}
+
+.tempest-admin-storage__facts dt {
+  color: var(--tempest-fg-soft);
+}
+
+.tempest-admin-storage__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-storage__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+}
+
+.tempest-admin-storage__form .tempest-admin-btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 1023px) {
+  .tempest-admin-storage__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .tempest-admin-storage__upload {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .tempest-admin-storage__check {
+    padding-bottom: 0;
+  }
+
+  .tempest-admin-storage__upload .tempest-admin-btn,
+  .tempest-admin-storage__form .tempest-admin-btn {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .tempest-admin-storage__preview iframe {
+    height: 60vh;
+  }
+}
+
+/* On a phone the table keeps Name and Size only, and the name column wraps:
+   with table-layout: auto a long key sized the column to its max-content
+   and pushed Size, Type and Modified behind a horizontal scroll. */
+@media (max-width: 640px) {
+  .tempest-admin-storage__wide {
+    display: none;
+  }
+
+  .tempest-admin-storage__table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .tempest-admin-storage__table .tempest-admin-storage__num {
+    width: 6.5rem;
+  }
+}
+
+/* ---- One-time secrets (AdminActionResult.secrets) ---- */
+.tempest-admin-secrets__list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tempest-admin-secrets__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.tempest-admin-secrets__value {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 0.5rem 0.75rem;
+}
+
+/* ---- Location map (BRLocationMap) ---- */
+.tempest-admin-geo__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+.tempest-admin-geo__map {
+  margin: 0;
+  padding: 1rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+}
+.tempest-br-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tempest-br-map__state {
+  stroke: var(--tempest-surface);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.tempest-br-map__state:hover {
+  stroke: var(--tempest-fg);
+  stroke-width: 2;
+}
+.tempest-br-map__state--l0 { fill: var(--tempest-surface-muted); }
+.tempest-br-map__state--l1 { fill: color-mix(in srgb, var(--tempest-accent) 18%, var(--tempest-surface)); }
+.tempest-br-map__state--l2 { fill: color-mix(in srgb, var(--tempest-accent) 36%, var(--tempest-surface)); }
+.tempest-br-map__state--l3 { fill: color-mix(in srgb, var(--tempest-accent) 54%, var(--tempest-surface)); }
+.tempest-br-map__state--l4 { fill: color-mix(in srgb, var(--tempest-accent) 72%, var(--tempest-surface)); }
+.tempest-br-map__state--l5 { fill: color-mix(in srgb, var(--tempest-accent) 90%, var(--tempest-surface)); }
+.tempest-br-map__point {
+  fill: color-mix(in srgb, var(--tempest-warning) 70%, transparent);
+  stroke: var(--tempest-surface);
+  stroke-width: 1;
+}
+.tempest-br-map__point:hover { fill: var(--tempest-warning); }
+.tempest-admin-geo__legend {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--tempest-fg-soft);
+}
+.tempest-admin-geo__legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tempest-admin-geo__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tempest-admin-geo__legend-title { font-weight: 600; }
+.tempest-admin-geo__swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  border: 1px solid var(--tempest-border);
+}
+.tempest-admin-geo__swatch.tempest-br-map__state--l1 { background: color-mix(in srgb, var(--tempest-accent) 18%, var(--tempest-surface)); }
+.tempest-admin-geo__swatch.tempest-br-map__state--l2 { background: color-mix(in srgb, var(--tempest-accent) 36%, var(--tempest-surface)); }
+.tempest-admin-geo__swatch.tempest-br-map__state--l3 { background: color-mix(in srgb, var(--tempest-accent) 54%, var(--tempest-surface)); }
+.tempest-admin-geo__swatch.tempest-br-map__state--l4 { background: color-mix(in srgb, var(--tempest-accent) 72%, var(--tempest-surface)); }
+.tempest-admin-geo__swatch.tempest-br-map__state--l5 { background: color-mix(in srgb, var(--tempest-accent) 90%, var(--tempest-surface)); }
+.tempest-admin-geo__swatch--point {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tempest-warning) 70%, transparent);
+}
+.tempest-admin-geo__tables {
+  display: grid;
+  gap: 1rem;
+}
+.tempest-admin-geo__tables caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+}
+.tempest-admin-geo .tempest-admin-list__table .tempest-admin-geo__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tempest-admin-geo__tables .tempest-admin-table-wrap {
+  max-height: 26rem;
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .tempest-admin-geo__layout { grid-template-columns: minmax(0, 1fr); }
+}
+.tempest-admin-geo__tables .tempest-admin-list__table td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .tempest-admin-geo__tables .tempest-admin-list__table th,
+  .tempest-admin-geo__tables .tempest-admin-list__table td {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+}
+
+.tempest-admin-list__table .tempest-admin-list__count {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempest-admin-list__parent-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.tempest-admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--tempest-border);
+  border-radius: 999px;
+  background: var(--tempest-accent-soft);
+  color: var(--tempest-fg);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-chip a {
+  color: var(--tempest-accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tempest-admin-form__multiselect {
+  min-height: 6rem;
+}
+
+.tempest-admin-detail__links {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.tempest-admin-detail__links li + li {
+  margin-top: 0.15rem;
+}
+
+.tempest-admin-activity {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  box-shadow: var(--tempest-shadow);
+}
+
+.tempest-admin-activity h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.tempest-admin-activity__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tempest-admin-activity__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--tempest-border);
+  min-width: 0;
+}
+
+.tempest-admin-activity__item:first-child {
+  border-top: 0;
+}
+
+.tempest-admin-activity__action {
+  min-width: 5.75rem;
+}
+
+.tempest-admin-activity__action--create { color: var(--tempest-success); }
+.tempest-admin-activity__action--update { color: var(--tempest-warning); }
+.tempest-admin-activity__action--delete { color: var(--tempest-danger); }
+
+.tempest-admin-activity__what {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-activity__meta {
+  color: var(--tempest-fg-soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.tempest-admin-activity__empty {
+  margin: 0;
+  color: var(--tempest-fg-soft);
+}
+
+/* ---- Global search ---- */
+.tempest-admin-header__search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 28rem;
+  margin: 0;
+}
+.tempest-admin-header__search input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.tempest-admin-search__group {
+  background: var(--tempest-surface);
+  border: 1px solid var(--tempest-border);
+  border-radius: var(--tempest-radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.tempest-admin-search__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.tempest-admin-search__head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.tempest-admin-search__results {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.tempest-admin-search__results li {
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--tempest-border);
+  overflow-wrap: anywhere;
+}
+.tempest-admin-search__results li:first-child {
+  border-top: 0;
+}
+
+/* ---- History restore + impersonation ---- */
+.tempest-admin-history__restore {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+.tempest-admin-impersonate__note {
+  color: var(--tempest-fg-soft);
+  font-size: 0.875rem;
+}
+@media (max-width: 600px) {
+  .tempest-admin-header {
+    gap: 0.5rem;
+  }
+  .tempest-admin-header__brandtext {
+    display: none;
+  }
+}

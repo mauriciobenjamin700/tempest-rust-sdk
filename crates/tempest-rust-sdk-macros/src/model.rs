@@ -35,17 +35,21 @@ enum TableKind {
     EventStream,
     EventSnapshot,
     ProjectionCheckpoint,
+    Comment,
+    Rating,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 6] = [
+    const KEYWORDS: [(&'static str, Self); 8] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
         ("event_stream", Self::EventStream),
         ("event_snapshot", Self::EventSnapshot),
         ("projection_checkpoint", Self::ProjectionCheckpoint),
+        ("comment", Self::Comment),
+        ("rating", Self::Rating),
     ];
 }
 
@@ -91,12 +95,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot or projection_checkpoint"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot or projection_checkpoint",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating",
             ));
         }
         Ok(())
@@ -150,6 +154,7 @@ fn table_fields(
 ) -> syn::Result<Vec<Field>> {
     let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
     let json = quote!(#sea_orm::prelude::Json);
+    let uuid = quote!(#sea_orm::prelude::Uuid);
     let mut fields: Vec<Field> = Vec::new();
     if audit_request {
         fields.extend([
@@ -201,6 +206,19 @@ fn table_fields(
             field(quote! { #[doc = "The projection name."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub name: String })?,
             field(quote! { #[doc = "Last `$all` position processed."] pub position: i64 })?,
         ]),
+        TableKind::Comment => fields.extend([
+            field(quote! { #[doc = "The kind of target commented on (`\"product\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub target_type: String })?,
+            field(quote! { #[doc = "The id of the target within its type."] #[sea_orm(indexed)] pub target_id: #uuid })?,
+            field(quote! { #[doc = "The comment author; the service declares the FK."] #[sea_orm(indexed)] pub author_id: #uuid })?,
+            field(quote! { #[doc = "The comment text."] #[sea_orm(column_type = "Text")] pub body: String })?,
+            field(quote! { #[doc = "Parent comment id for a threaded reply, or `None`."] #[sea_orm(indexed, nullable)] pub parent_id: Option<#uuid> })?,
+        ]),
+        TableKind::Rating => fields.extend([
+            field(quote! { #[doc = "The kind of target rated (`\"product\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub target_type: String })?,
+            field(quote! { #[doc = "The id of the target within its type."] #[sea_orm(indexed)] pub target_id: #uuid })?,
+            field(quote! { #[doc = "The rating user; the service declares the FK."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "Star score, an integer in `0..=5`."] pub stars: i16 })?,
+        ]),
     }
     Ok(fields)
 }
@@ -221,6 +239,8 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::ProjectionCheckpoint) => {
             quote!(::tempest_rust_sdk::eventsourcing::BaseProjectionCheckpointModel)
         }
+        Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
+        Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
     };
     quote! {
         impl #path for Entity {}
@@ -324,6 +344,44 @@ fn injected_fields(
     Ok(injected)
 }
 
+/// The column names in the order Python's mapper lists them
+/// (`inspect(model).mapper.column_attrs`) for the class the model ports:
+/// the model's own columns, then `BaseUserModel`'s, then `BaseModel`'s,
+/// then `MFAMixin`'s and the SDK table kind's, as
+/// `class X(BaseUserModel, MFAMixin)` resolves them.
+fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
+    const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
+    const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
+    let name = |field: &Field| {
+        field
+            .ident
+            .as_ref()
+            .map(ToString::to_string)
+            .unwrap_or_default()
+    };
+    let injected_named = |keep: &dyn Fn(&str) -> bool| -> Vec<String> {
+        injected
+            .iter()
+            .map(name)
+            .filter(|column| keep(column))
+            .collect()
+    };
+    let mut order: Vec<String> = own.iter().map(name).collect();
+    if parsed.user {
+        order.extend(injected_named(&|column| {
+            !BASE.contains(&column) && !MFA.contains(&column)
+        }));
+    }
+    order.extend(injected_named(&|column| BASE.contains(&column)));
+    order.extend(injected_named(&|column| {
+        !BASE.contains(&column) && (!parsed.user || MFA.contains(&column))
+    }));
+    order
+        .iter()
+        .map(|column| LitStr::new(column, proc_macro2::Span::call_site()))
+        .collect()
+}
+
 /// Refuse an `audit_redact` name that is not a column of the model.
 fn check_audit_redact(
     redact: &[LitStr],
@@ -342,6 +400,26 @@ fn check_audit_redact(
                     "audit_redact names a column the model does not have: {}",
                     redacted.value()
                 ),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Refuse a struct that declares a column `#[model]` injects.
+fn check_no_redeclared<'a>(
+    declared: impl IntoIterator<Item = &'a Field>,
+    injected: &[Field],
+) -> syn::Result<()> {
+    for existing in declared {
+        if let Some(ident) = &existing.ident
+            && injected
+                .iter()
+                .any(|added| added.ident.as_ref() == Some(ident))
+        {
+            return Err(syn::Error::new_spanned(
+                ident,
+                "#[model] already declares this column",
             ));
         }
     }
@@ -367,19 +445,9 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     };
     let sea_orm = quote!(::tempest_rust_sdk::__private::sea_orm);
     let injected: Vec<Field> = injected_fields(&parsed, &sea_orm, &model.ident)?;
-    for existing in &named.named {
-        if let Some(ident) = &existing.ident
-            && injected
-                .iter()
-                .any(|added| added.ident.as_ref() == Some(ident))
-        {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model] already declares this column",
-            ));
-        }
-    }
+    check_no_redeclared(&named.named, &injected)?;
     let own: Vec<Field> = std::mem::take(&mut named.named).into_iter().collect();
+    let column_order: Vec<LitStr> = python_column_order(&own, &injected, &parsed);
     named.named.extend(injected);
     named.named.extend(own);
     check_audit_redact(&parsed.audit_redact, &named.named)?;
@@ -430,6 +498,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
             const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
             const SECRET_COLUMNS: &'static [&'static str] = &[#(#secret_columns),*];
             const AUDIT_REDACT: &'static [&'static str] = &[#(#audit_redact),*];
+            const COLUMN_ORDER: &'static [&'static str] = &[#(#column_order),*];
 
             fn id_column() -> Column {
                 Column::Id

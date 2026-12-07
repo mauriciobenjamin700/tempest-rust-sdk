@@ -11,6 +11,7 @@ mod datetime;
 mod errors;
 pub mod input;
 pub(crate) mod link_headers;
+mod logs;
 mod pagination;
 mod response;
 mod search;
@@ -22,6 +23,7 @@ pub use datetime::{format_utc, parse_utc, utc_datetime};
 pub use errors::ErrorResponseSchema;
 pub use input::{EmailStr, FromInput, Schema, parse_input, parse_query};
 pub use link_headers::{LinkHeaderOptions, build_pagination_link_header};
+pub use logs::{LogEntrySchema, LogFilesClearedSchema};
 pub use pagination::{
     BasePaginationFilterSchema, BasePaginationSchema, CompactPaginationFilterSchema,
     CompactPaginationSchema, CursorPaginationConditions, CursorPaginationFilter,

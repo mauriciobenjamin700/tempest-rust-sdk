@@ -33,18 +33,38 @@ features:
 	cargo check -p tempest-rust-sdk --features api,cache
 	cargo check -p tempest-rust-sdk --features http
 	cargo check -p tempest-rust-sdk --features api,http
+	cargo check -p tempest-rust-sdk --features prometheus
+	cargo check -p tempest-rust-sdk --features prometheus,settings
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,mfa
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,http
 	cargo check -p tempest-rust-sdk --features webauthn
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,webauthn
 	cargo check -p tempest-rust-sdk --features auth,api,sqlite,settings,mfa,cache,webauthn
+	cargo check -p tempest-rust-sdk --features auth,api,http
+	cargo check -p tempest-rust-sdk --features firebase
+	cargo check -p tempest-rust-sdk --features sessions,email,sqlite
+	cargo check -p tempest-rust-sdk --features api,db,settings,email
 	cargo check -p tempest-rust-sdk --features auth,api,postgres,settings,email
+	cargo check -p tempest-rust-sdk --features cli
+	cargo check -p tempest-rust-sdk --features cli,auth,api,sqlite
 	cargo check -p tempest-rust-sdk --features sessions
+	cargo check -p tempest-rust-sdk --features rooms
+	cargo check -p tempest-rust-sdk --features share
 	cargo check -p tempest-rust-sdk --features storage
 	cargo check -p tempest-rust-sdk --features storage,settings
 	cargo check -p tempest-rust-sdk --features minio
 	cargo check -p tempest-rust-sdk --features minio,settings
+	cargo check -p tempest-rust-sdk --features queue
+	cargo check -p tempest-rust-sdk --features queue,cache
+	cargo check -p tempest-rust-sdk --features queue,otel
+	cargo check -p tempest-rust-sdk --features tasks
+	cargo check -p tempest-rust-sdk --features tasks,cache
+	cargo check -p tempest-rust-sdk --features tasks,settings
+	cargo check -p tempest-rust-sdk --features tasks-redis,settings
+	cargo check -p tempest-rust-sdk --features webpush
+	cargo check -p tempest-rust-sdk --features firebase,webpush
+	cargo check -p tempest-rust-sdk --features admin
 	cargo check -p tempest-rust-sdk --features sse
 	cargo check -p tempest-rust-sdk --features sse,auth
 	cargo check -p tempest-rust-sdk --features sse,cache
@@ -53,10 +73,10 @@ features:
 	cargo check -p tempest-rust-sdk --features websocket,settings
 
 test:
-	scripts/with_redis.sh scripts/with_minio.sh cargo test --workspace --all-features
+	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh cargo test --workspace --all-features
 
 fixtures:
-	scripts/with_redis.sh scripts/with_minio.sh scripts/python_sdk.sh scripts/python_fixtures.py
+	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh scripts/python_sdk.sh scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps

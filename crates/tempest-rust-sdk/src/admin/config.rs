@@ -1,0 +1,440 @@
+//! Per-model panel configuration: the port of
+//! `tempest_fastapi_sdk.admin.config.AdminModel`.
+
+use std::collections::BTreeSet;
+use std::fmt;
+use std::sync::Arc;
+
+use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
+
+use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
+use crate::db::TempestModel;
+
+/// How a list counts its rows: Python's `AdminCountStrategyEnum`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AdminCountStrategy {
+    /// `SELECT COUNT(*)` on every page.
+    #[default]
+    Exact,
+    /// The planner's estimate on PostgreSQL, exact elsewhere.
+    Estimate,
+    /// No count: the list fetches one extra row to know a next page exists.
+    None,
+}
+
+/// A misconfigured [`AdminModel`]: Python's `ValueError` from the
+/// constructor, with its message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdminConfigError(pub String);
+
+impl fmt::Display for AdminConfigError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for AdminConfigError {}
+
+/// The options of [`AdminModel::new`]: Python's keyword arguments.
+#[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Python's keyword arguments, one flag per permission"
+)]
+pub struct AdminModelOptions {
+    /// Columns of the list, in order; `None` lists every visible column.
+    pub list_display: Option<Vec<String>>,
+    /// Columns the list filters on.
+    pub list_filter: Vec<String>,
+    /// Columns the search box matches.
+    pub search_fields: Vec<String>,
+    /// Columns shown but never edited.
+    pub readonly_fields: Vec<String>,
+    /// Default order, `-` prefixed for descending; `None` is newest first.
+    pub ordering: Option<String>,
+    /// Rows per list page; below 1 reads as 1.
+    pub page_size: i64,
+    /// The column that names a row in URLs.
+    pub identity_field: String,
+    /// Singular label; derived from the model name when `None`.
+    pub verbose_name: Option<String>,
+    /// Plural label; derived from the singular when `None`.
+    pub verbose_name_plural: Option<String>,
+    /// Whether the "+ New" form exists.
+    pub can_create: bool,
+    /// Whether rows can be edited.
+    pub can_edit: bool,
+    /// Whether rows can be deleted.
+    pub can_delete: bool,
+    /// Whether the bulk activate/deactivate actions exist.
+    pub can_toggle_active: bool,
+    /// Columns never shown nor edited.
+    pub exclude_fields: Vec<String>,
+    /// How the list counts its rows.
+    pub count_strategy: AdminCountStrategy,
+}
+
+impl Default for AdminModelOptions {
+    fn default() -> Self {
+        Self {
+            list_display: None,
+            list_filter: Vec::new(),
+            search_fields: Vec::new(),
+            readonly_fields: Vec::new(),
+            ordering: None,
+            page_size: 25,
+            identity_field: "id".to_owned(),
+            verbose_name: None,
+            verbose_name_plural: None,
+            can_create: true,
+            can_edit: true,
+            can_delete: true,
+            can_toggle_active: true,
+            exclude_fields: Vec::new(),
+            count_strategy: AdminCountStrategy::Exact,
+        }
+    }
+}
+
+/// One model registered in the panel: Python's `AdminModel`.
+///
+/// ```
+/// # mod product {
+/// #     use sea_orm::entity::prelude::*;
+/// #     #[tempest_rust_sdk::db::model(name = "ProductModel")]
+/// #     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+/// #     #[sea_orm(table_name = "products")]
+/// #     pub struct Model { pub name: String }
+/// #     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+/// #     pub enum Relation {}
+/// # }
+/// use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+///
+/// let admin = AdminModel::new::<product::Entity>(AdminModelOptions {
+///     search_fields: vec!["name".to_owned()],
+///     ..AdminModelOptions::default()
+/// })
+/// .expect("valid options");
+/// assert_eq!(admin.get_verbose_name_plural(), "Products");
+/// assert_eq!(admin.get_slug(), "products");
+/// ```
+#[derive(Clone)]
+pub struct AdminModel {
+    entity: Arc<dyn AdminEntity>,
+    /// The options it was built with.
+    pub options: AdminModelOptions,
+    order_key: Option<String>,
+    order_ascending: bool,
+}
+
+impl fmt::Debug for AdminModel {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AdminModel")
+            .field("model", &self.entity.model_name())
+            .field("options", &self.options)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `CamelCase` to `Title Case`: Python's `_humanize`.
+fn humanize_class(value: &str) -> String {
+    let mut out: String = String::with_capacity(value.len() + 4);
+    let mut last: Option<char> = None;
+    for character in value.replace('_', " ").chars() {
+        if character.is_uppercase()
+            && last.is_some_and(|previous| !previous.is_whitespace() && !previous.is_uppercase())
+        {
+            out.push(' ');
+        }
+        out.push(character);
+        last = Some(character);
+    }
+    python_title(out.trim())
+}
+
+/// Python's `str.title()`: each run of letters starts upper, the rest lower.
+pub(crate) fn python_title(value: &str) -> String {
+    let mut out: String = String::with_capacity(value.len());
+    let mut previous_cased: bool = false;
+    for character in value.chars() {
+        if previous_cased {
+            out.extend(character.to_lowercase());
+        } else {
+            out.extend(character.to_uppercase());
+        }
+        previous_cased = character.is_alphabetic();
+    }
+    out
+}
+
+/// The English plural of a label: Python's `_pluralize_name`.
+fn pluralize_name(name: &str) -> String {
+    let lower: String = name.to_lowercase();
+    let mut letters = lower.chars().rev();
+    let last: Option<char> = letters.next();
+    let before: Option<char> = letters.next();
+    if last == Some('y') && before.is_some_and(|letter| !"aeiou".contains(letter)) {
+        let mut stem: String = name.to_owned();
+        stem.pop();
+        return format!("{stem}ies");
+    }
+    if ["s", "x", "z", "ch", "sh"]
+        .iter()
+        .any(|end| lower.ends_with(end))
+    {
+        return format!("{name}es");
+    }
+    format!("{name}s")
+}
+
+impl AdminModel {
+    /// Register the `SeaORM` entity `E` with `options`.
+    ///
+    /// # Errors
+    ///
+    /// [`AdminConfigError`] when `list_filter` or `search_fields` name a
+    /// field `E` cannot filter on, `exclude_fields` a column it does not
+    /// have.
+    pub fn new<E>(options: AdminModelOptions) -> Result<Self, AdminConfigError>
+    where
+        E: TempestModel + 'static,
+        E::Model: IntoActiveModel<E::ActiveModel> + Send + Sync,
+        E::ActiveModel: ActiveModelTrait<Entity = E> + ActiveModelBehavior + Send,
+    {
+        Self::from_entity(Arc::new(EntityAdapter::<E>::new()), options)
+    }
+
+    /// Register any [`AdminEntity`] with `options`.
+    ///
+    /// # Errors
+    ///
+    /// As [`new`](Self::new).
+    pub fn from_entity(
+        entity: Arc<dyn AdminEntity>,
+        options: AdminModelOptions,
+    ) -> Result<Self, AdminConfigError> {
+        let known: BTreeSet<&str> = entity
+            .columns()
+            .iter()
+            .map(|column| column.name.as_str())
+            .collect();
+        let name: &str = entity.model_name();
+        for (option, fields) in [
+            ("list_filter", &options.list_filter),
+            ("search_fields", &options.search_fields),
+        ] {
+            let mut unknown: Vec<&str> = fields
+                .iter()
+                .map(String::as_str)
+                .filter(|field| !known.contains(field))
+                .collect();
+            unknown.sort_unstable();
+            if !unknown.is_empty() {
+                return Err(AdminConfigError(format!(
+                    "AdminModel `{option}` names fields {name} cannot filter on: {}",
+                    unknown.join(", ")
+                )));
+            }
+        }
+        let mut unknown: Vec<&str> = options
+            .exclude_fields
+            .iter()
+            .map(String::as_str)
+            .filter(|field| !known.contains(field))
+            .collect();
+        unknown.sort_unstable();
+        if !unknown.is_empty() {
+            return Err(AdminConfigError(format!(
+                "AdminModel `exclude_fields` names columns {name} does not have: {}",
+                unknown.join(", ")
+            )));
+        }
+        let (order_key, order_ascending) = match options.ordering.as_deref() {
+            None => (None, true),
+            Some(descending) if descending.starts_with('-') => {
+                (Some(descending[1..].to_owned()), false)
+            }
+            Some(ascending) => (Some(ascending.to_owned()), true),
+        };
+        Ok(Self {
+            entity,
+            options,
+            order_key,
+            order_ascending,
+        })
+    }
+
+    /// The reads and writes of the model.
+    #[must_use]
+    pub fn entity(&self) -> &dyn AdminEntity {
+        self.entity.as_ref()
+    }
+
+    /// The default order column, `None` for newest first.
+    #[must_use]
+    pub fn order_key(&self) -> Option<&str> {
+        self.order_key.as_deref()
+    }
+
+    /// Direction of [`order_key`](Self::order_key).
+    #[must_use]
+    pub const fn order_ascending(&self) -> bool {
+        self.order_ascending
+    }
+
+    /// Singular label: Python's `get_verbose_name`.
+    #[must_use]
+    pub fn get_verbose_name(&self) -> String {
+        self.options
+            .verbose_name
+            .clone()
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| {
+                let class: &str = self.entity.model_name();
+                humanize_class(class.strip_suffix("Model").unwrap_or(class))
+            })
+    }
+
+    /// Plural label: Python's `get_verbose_name_plural`.
+    #[must_use]
+    pub fn get_verbose_name_plural(&self) -> String {
+        self.options
+            .verbose_name_plural
+            .clone()
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| pluralize_name(&self.get_verbose_name()))
+    }
+
+    /// The URL slug, the table name: Python's `get_slug`.
+    #[must_use]
+    pub fn get_slug(&self) -> String {
+        self.entity.table_name()
+    }
+
+    /// Every column name, in Python's mapper order.
+    #[must_use]
+    pub fn column_names(&self) -> Vec<String> {
+        self.entity
+            .columns()
+            .iter()
+            .map(|column| column.name.clone())
+            .collect()
+    }
+
+    /// The column `name`.
+    #[must_use]
+    pub fn column(&self, name: &str) -> Option<&AdminColumn> {
+        self.entity
+            .columns()
+            .iter()
+            .find(|column| column.name == name)
+    }
+
+    /// Columns never shown: Python's `hidden_field_names`.
+    #[must_use]
+    pub fn hidden_field_names(&self) -> BTreeSet<String> {
+        let mut hidden: BTreeSet<String> = BTreeSet::from(["hashed_password".to_owned()]);
+        hidden.extend(
+            self.entity
+                .secret_columns()
+                .iter()
+                .map(|name| (*name).to_owned()),
+        );
+        hidden.extend(self.options.exclude_fields.iter().cloned());
+        hidden
+    }
+
+    /// The list's columns: Python's `resolved_list_display`.
+    #[must_use]
+    pub fn resolved_list_display(&self) -> Vec<String> {
+        let hidden: BTreeSet<String> = self.hidden_field_names();
+        self.options
+            .list_display
+            .clone()
+            .unwrap_or_else(|| self.column_names())
+            .into_iter()
+            .filter(|name| !hidden.contains(name))
+            .collect()
+    }
+
+    /// Secret columns a create form must still fill (not null, no
+    /// default): Python's `insertable_secret_names`.
+    fn insertable_secret_names(&self) -> BTreeSet<String> {
+        self.entity
+            .secret_columns()
+            .iter()
+            .filter(|name| {
+                !self
+                    .options
+                    .exclude_fields
+                    .iter()
+                    .any(|excluded| excluded == *name)
+            })
+            .filter(|name| {
+                self.column(name)
+                    .is_some_and(|column| !column.is_optional())
+            })
+            .map(|name| (*name).to_owned())
+            .collect()
+    }
+
+    /// The columns a form edits: Python's `editable_field_names`. A create
+    /// form (`creating`) also fills the secrets the row cannot go without.
+    #[must_use]
+    pub fn editable_field_names(&self, creating: bool) -> Vec<String> {
+        let mut secrets: BTreeSet<String> = self
+            .entity
+            .secret_columns()
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect();
+        if creating {
+            for insertable in self.insertable_secret_names() {
+                secrets.remove(&insertable);
+            }
+        }
+        let mut skip: BTreeSet<String> = self.options.readonly_fields.iter().cloned().collect();
+        skip.extend(
+            ["id", "created_at", "updated_at", "hashed_password"]
+                .iter()
+                .map(|name| (*name).to_owned()),
+        );
+        skip.extend(secrets);
+        skip.extend(self.options.exclude_fields.iter().cloned());
+        self.column_names()
+            .into_iter()
+            .filter(|name| !skip.contains(name))
+            .collect()
+    }
+
+    /// The columns the list sorts by: Python's `_sortable_columns`.
+    #[must_use]
+    pub fn sortable_columns(&self) -> Vec<String> {
+        let real: Vec<String> = self.column_names();
+        self.resolved_list_display()
+            .into_iter()
+            .filter(|name| real.contains(name))
+            .collect()
+    }
+
+    /// Whether the "+ New" form exists: Python's `creates`.
+    #[must_use]
+    pub const fn creates(&self) -> bool {
+        self.options.can_create
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{humanize_class, pluralize_name};
+
+    #[test]
+    fn class_names_read_as_python_labels() {
+        assert_eq!(humanize_class("ContractProduct"), "Contract Product");
+        assert_eq!(humanize_class("HTTPLog"), "Httplog");
+        assert_eq!(pluralize_name("Category"), "Categories");
+        assert_eq!(pluralize_name("Day"), "Days");
+        assert_eq!(pluralize_name("Box"), "Boxes");
+    }
+}

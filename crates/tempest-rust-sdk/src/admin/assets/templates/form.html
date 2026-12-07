@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{% if form_title %}{{ form_title }}{% elif mode == 'create' %}{{ t("form.title.create", model=admin.get_verbose_name()) }}{% else %}{{ t("form.title.edit", model=admin.get_verbose_name()) }}{% endif %} · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="tempest-admin-form">
+  <header class="tempest-admin-detail__header">
+    <div class="tempest-admin-page-title">
+      <a class="tempest-admin-crumb" href="{{ back_url }}">← {{ t("form.back") }}</a>
+      <h1>{% if form_title %}{{ form_title }}{% elif mode == 'create' %}{{ t("form.title.create", model=admin.get_verbose_name()) }}{% else %}{{ t("form.title.edit", model=admin.get_verbose_name()) }}{% endif %}</h1>
+    </div>
+  </header>
+  {% if form_intro %}
+  <p class="tempest-admin-form__intro">{{ form_intro }}</p>
+  {% endif %}
+  {% if form_error %}
+  <p class="tempest-admin-form__error">{{ form_error }}</p>
+  {% endif %}
+  <form method="post" action="{{ action_url }}" class="tempest-admin-form__form"{% if admin.upload_fields %} enctype="multipart/form-data"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    {% if submission_nonce %}<input type="hidden" name="submission_nonce" value="{{ submission_nonce }}">{% endif %}
+    {% if version_token %}<input type="hidden" name="{{ version_field }}" value="{{ version_token }}">{% endif %}
+    {% for hidden_name, hidden_value in hidden_inputs or [] %}<input type="hidden" name="{{ hidden_name }}" value="{{ hidden_value }}">
+    {% endfor %}
+    {% for f in form_fields %}
+    <div class="tempest-admin-form__field tempest-admin-form__field--{{ f.widget }}{% if f.error %} tempest-admin-form__field--error{% endif %}">
+      {% if f.widget == 'checkbox' %}
+      <label class="tempest-admin-form__check tempest-admin-switch">
+        <input type="checkbox" name="{{ f.name }}" value="true" {% if f.checked %}checked{% endif %}>
+        <span>{{ f.label }}</span>
+      </label>
+      {% else %}
+      <label>
+        <span class="tempest-admin-form__label">{{ f.label }}{% if f.required %} <abbr class="tempest-admin-form__req" title="{{ t('form.required') }}">*</abbr>{% endif %}</span>
+        {% if f.widget == 'textarea' %}
+        <textarea name="{{ f.name }}" rows="4" {% if f.required %}required{% endif %}>{{ f.value }}</textarea>
+        {% elif f.widget == 'json' %}
+        <textarea name="{{ f.name }}" rows="6" class="tempest-admin-form__json" spellcheck="false" {% if f.required %}required{% endif %}>{{ f.value }}</textarea>
+        <small class="tempest-admin-form__hint">{{ t("form.json_hint") }} <code>{}</code>, <code>[]</code>, <code>"text"</code>).</small>
+        {% elif f.widget == 'time' %}
+        <input type="time" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+        {% elif f.widget == 'select' %}
+        <select name="{{ f.name }}" {% if f.required %}required{% endif %}>
+          {% if not f.required %}<option value="">{{ t("form.none") }}</option>{% endif %}
+          {% for val, lbl in f.options %}
+          <option value="{{ val }}" {% if (f.value | string) == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+        {% elif f.widget == 'multiselect' %}
+        <select name="{{ f.name }}" multiple size="{{ [[f.options | length, 3] | max, 8] | min }}" class="tempest-admin-form__multiselect">
+          {% for val, lbl in f.options %}
+          <option value="{{ val }}" {% if val in f.value %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+        <small class="tempest-admin-form__hint">{% if f.options %}{{ t("form.multiselect_hint") }}{% else %}{{ t("form.multiselect_empty") }}{% endif %}</small>
+        {% elif f.widget == 'number' %}
+        <input type="number" name="{{ f.name }}" value="{{ f.value }}" {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.required %}required{% endif %}>
+        {% elif f.widget == 'datetime' %}
+        <input type="datetime-local" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+        {% if f.timezone %}<small class="tempest-admin-form__hint">{{ t("form.timezone_hint", zone=f.timezone) }}</small>{% endif %}
+        {% elif f.widget == 'date' %}
+        <input type="date" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+        {% elif f.widget == 'autocomplete' %}
+        <div class="tempest-admin-ac" data-field="{{ f.name }}">
+          <input type="text" class="tempest-admin-ac__search" name="q"
+                 value="{{ f.display_label }}" placeholder="{{ t('common.search_placeholder') }}"
+                 autocomplete="off"
+                 hx-get="{{ f.autocomplete_url }}"
+                 hx-trigger="keyup changed delay:250ms, focus"
+                 hx-target="#ac-results-{{ f.name }}"
+                 hx-swap="innerHTML">
+          <input type="hidden" name="{{ f.name }}" value="{{ f.value }}"
+                 class="tempest-admin-ac__value" {% if f.required %}required{% endif %}>
+          <ul id="ac-results-{{ f.name }}" class="tempest-admin-ac__results"></ul>
+        </div>
+        {% elif f.widget == 'password' %}
+        <input type="password" name="{{ f.name }}" value="" autocomplete="new-password" {% if f.required %}required{% endif %}>
+        {% if mode == 'edit' %}<small class="tempest-admin-form__hint">{{ t("form.password_keep") }}</small>{% endif %}
+        {% elif f.widget == 'file' %}
+        <input type="file" name="{{ f.name }}" {% if f.accept %}accept="{{ f.accept }}" {% endif %}{% if f.required %}required{% endif %}>
+        {% if f.value %}<small class="tempest-admin-form__hint">{{ t("form.file_current", value=f.value) }}</small>{% endif %}
+        {% else %}
+        <input type="text" name="{{ f.name }}" value="{{ f.value }}" {% if f.required %}required{% endif %}>
+        {% endif %}
+      </label>
+      {% endif %}
+      {% if f.error %}<small class="tempest-admin-form__field-error">{{ f.error }}</small>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="tempest-admin-form__actions">
+      <a href="{{ back_url }}" class="tempest-admin-btn tempest-admin-btn--ghost tempest-admin-form__cancel">{{ t("form.cancel") }}</a>
+      <button type="submit" class="tempest-admin-btn">{% if submit_label %}{{ submit_label }}{% elif mode == 'create' %}{{ t("form.create") }}{% else %}{{ t("form.save") }}{% endif %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

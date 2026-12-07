@@ -1,0 +1,20 @@
+//! The entities of the service. Add each one to [`register`].
+
+@@if auth@@
+pub mod user;
+
+@@endif@@
+use sea_orm::SchemaBuilder;
+
+/// Register every entity whose table the schema sync owns.
+#[must_use]
+pub fn register(schema: SchemaBuilder) -> SchemaBuilder {
+@@if auth@@
+    schema
+        .register(user::Entity)
+        .register(tempest_rust_sdk::db::user_refresh_token_model::Entity)
+@@endif@@
+@@if !auth@@
+    schema
+@@endif@@
+}

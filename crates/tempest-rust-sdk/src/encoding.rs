@@ -47,7 +47,7 @@ pub(crate) fn encode_base64(bytes: &[u8]) -> String {
 }
 
 /// Standard base64 with `=` padding: Python's `base64.b64encode`.
-#[cfg(any(feature = "api", feature = "http"))]
+#[cfg(any(feature = "api", feature = "http", feature = "db", feature = "tasks"))]
 pub(crate) fn encode_base64_standard(bytes: &[u8]) -> String {
     let mut encoded: String = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
@@ -159,10 +159,14 @@ pub(crate) fn decode_base64url_strict(segment: &str) -> Option<Vec<u8>> {
 /// `hashlib.sha256(text.encode("utf-8")).hexdigest()`.
 pub(crate) fn sha256_hex(text: &str) -> String {
     use sha2::Digest;
-    let digest = sha2::Sha256::digest(text.as_bytes());
-    let mut hex: String = String::with_capacity(64);
-    for byte in digest {
-        let _ = write!(hex, "{byte:02x}");
+    hex(&sha2::Sha256::digest(text.as_bytes()))
+}
+
+/// The lowercase hex of `bytes`, Python's `bytes.hex()` and `hexdigest()`.
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    let mut text: String = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        let _ = write!(text, "{byte:02x}");
     }
-    hex
+    text
 }

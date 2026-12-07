@@ -1,0 +1,33 @@
+//! `ServiceInfoController`: the placeholder root endpoint's use case.
+
+use tempest_rust_sdk::AppError;
+
+use crate::schemas::ServiceInfoSchema;
+use crate::services::ServiceInfoService;
+
+/// Describe the running service.
+///
+/// The smallest controller that shows the wiring every domain follows: the
+/// route receives it built and calls one method; the rule lives in the
+/// service. Replace it, with its route, once the first real endpoint lands.
+#[derive(Debug)]
+pub struct ServiceInfoController {
+    service: ServiceInfoService,
+}
+
+impl ServiceInfoController {
+    /// A controller for the service called `title`.
+    #[must_use]
+    pub fn new(title: String) -> Self {
+        Self { service: ServiceInfoService::new(title) }
+    }
+
+    /// The service description.
+    ///
+    /// # Errors
+    ///
+    /// None today; a domain controller forwards its service's errors.
+    pub async fn describe(&self) -> Result<ServiceInfoSchema, AppError> {
+        self.service.describe().await
+    }
+}

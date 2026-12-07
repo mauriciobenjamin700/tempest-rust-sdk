@@ -1,0 +1,804 @@
+=== Cargo.toml ===
+[package]
+name = "shop-api"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tempest-rust-sdk = { version = "0.0.0", features = ["api", "auth", "cache", "cli", "email", "minio", "postgres", "queue", "settings", "sqlite"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+sea-orm = { version = "2", default-features = false, features = ["macros", "schema-sync", "with-chrono", "with-uuid"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+[dev-dependencies]
+serde_json = "1"
+tower = { version = "0.5", features = ["util"] }
+=== README.md ===
+# shop-api
+
+An axum service on [tempest-rust-sdk](https://github.com/mauriciobenjamin700/tempest-rust-sdk),
+scaffolded by `tempest new`.
+
+## Run
+
+```bash
+cp .env.example .env
+cargo run --bin tempest -- secrets init
+cargo run --bin tempest -- check-config
+docker compose up -d
+cargo run
+```
+
+## Layout
+
+The request flows router → controller → service → repository:
+
+- `src/api/routers/`: one router per domain; no business rule.
+- `src/api/dependencies/`: how a route gets its controller (`FromConnection` + `Inject`).
+- `src/controllers/`: the use case a route calls.
+- `src/services/`: the domain rules; data goes through a repository.
+- `src/schemas/`: request and response bodies. A route never returns a model.
+- `src/db/`: the connection, the schema sync and the models.
+- `src/core/settings.rs`: the settings, composed from the SDK's fragments.
+- `src/bin/tempest.rs`: this service's `tempest` (`check-config`, `doctor`,
+  `secrets` and, with `auth`, `user`).
+
+## Test
+
+```bash
+cargo test
+```
+=== .env.example ===
+# API metadata
+TITLE=shop-api
+
+# Environment: development | test | production. production refuses to
+# boot while any value below is still a development default.
+ENV=development
+
+# Server
+SERVER_HOST=127.0.0.1
+SERVER_PORT=8000
+SERVER_DEBUG=false
+
+# Logging
+LOG_LEVEL=INFO
+LOG_JSON=true
+
+# Database (SQLite by default — switch to PostgreSQL in production)
+DATABASE_URL=sqlite+aiosqlite:///./app.db
+# The tables of the registered entities are created or altered when the
+# app starts. Set false when a separate job owns the schema.
+DATABASE_MIGRATE_ON_STARTUP=true
+
+# Auth (override before running in production)
+JWT_SECRET=change-me-change-me-change-me-32
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TTL_SECONDS=3600
+JWT_REFRESH_TTL_SECONDS=604800
+
+# Shared-secret token; fill it with `cargo run --bin tempest -- secrets init`.
+TOKEN_SECRET=
+
+# CORS — never ship ["*"] to production
+CORS_ORIGINS=["http://localhost:3000"]
+CORS_ALLOW_CREDENTIALS=true
+
+# Postgres container credentials — read by docker compose.
+# Change these before exposing port 5432 outside the host.
+POSTGRES_USER=app
+POSTGRES_PASSWORD=app
+# POSTGRES_DB defaults to the project name; uncomment to override.
+# POSTGRES_DB=app
+# Uncomment to switch the host-run app from the default SQLite URL
+# (host/port/db must match the credentials above; the postgres
+# feature is already enabled). The prod profile's api service overrides
+# this with the in-network postgres host on its own.
+# DATABASE_URL=postgresql+asyncpg://app:app@localhost:5432/app
+
+# Redis (cache + IdempotencyMiddleware Redis store)
+REDIS_URL=redis://localhost:6379/0
+
+# RabbitMQ container credentials — read by docker compose.
+RABBITMQ_DEFAULT_USER=guest
+RABBITMQ_DEFAULT_PASS=guest
+RABBITMQ_DEFAULT_VHOST=/
+# Connection URLs consumed by the app (must match the creds above)
+RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+TASKIQ_BROKER_URL=amqp://guest:guest@localhost:5672/
+
+# MinIO container credentials — read by docker compose.
+MINIO_ROOT_USER=minioadmin
+MINIO_ROOT_PASSWORD=minioadmin
+# Connection settings consumed by the app (keys must match the
+# root credentials above for the bundled single-user setup)
+STORAGE_ENDPOINT=localhost:9000
+STORAGE_ACCESS_KEY=minioadmin
+STORAGE_SECRET_KEY=minioadmin
+STORAGE_SECURE=false
+STORAGE_REGION=us-east-1
+STORAGE_DEFAULT_BUCKET=uploads
+
+# SMTP via MailHog (dev catch-all — UI at http://localhost:8025)
+# Names match EmailSettings; MailHog speaks plain SMTP, so both
+# TLS toggles are off (STARTTLS on a plain server would crash).
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_FROM_ADDR=noreply@localhost
+SMTP_USE_TLS=false
+SMTP_USE_SSL=false
+=== .gitignore ===
+/target
+.env
+*.db
+*.db-shm
+*.db-wal
+logs/
+=== .dockerignore ===
+target
+.git
+.env
+*.db
+logs
+=== Dockerfile ===
+# syntax=docker/dockerfile:1
+# Build: docker build -t shop-api .
+FROM rust:1-bookworm AS build
+WORKDIR /app
+COPY . .
+RUN cargo build --release --bins
+
+# The runtime image ships curl for the compose health check.
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --home-dir /app --create-home app
+WORKDIR /app
+COPY --from=build /app/target/release/shop-api /usr/local/bin/shop-api
+COPY --from=build /app/target/release/tempest /usr/local/bin/tempest
+USER app
+ENV SERVER_HOST=0.0.0.0
+EXPOSE 8000
+CMD ["shop-api"]
+=== src/main.rs ===
+//! The entry point: run the server.
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    shop_api::server::run().await
+}
+=== src/lib.rs ===
+//! shop-api: an axum service on tempest-rust-sdk.
+
+pub mod api;
+pub mod controllers;
+pub mod core;
+pub mod db;
+pub mod schemas;
+pub mod server;
+pub mod services;
+=== src/server.rs ===
+//! Boot: settings, database, schema, then the HTTP server.
+
+use std::sync::Arc;
+
+use tempest_rust_sdk::api::{ServerOptions, run_server};
+use tempest_rust_sdk::settings::BaseAppSettings;
+
+use crate::api::build_app;
+use crate::core::Settings;
+use crate::db::{connect, sync_schema};
+
+/// Load the settings, connect, sync the schema and serve until `SIGTERM`.
+///
+/// # Errors
+///
+/// The settings, database or bind error that stopped the boot.
+pub async fn run() -> std::io::Result<()> {
+    let settings: Settings = Settings::load().map_err(std::io::Error::other)?;
+    let manager = Arc::new(connect(&settings).await.map_err(std::io::Error::other)?);
+    if settings.database_migrate_on_startup {
+        sync_schema(&manager.connection().map_err(std::io::Error::other)?)
+            .await
+            .map_err(std::io::Error::other)?;
+    }
+    let options: ServerOptions = ServerOptions {
+        host: Some(settings.server.server_host.clone()),
+        port: u16::try_from(settings.server.server_port).ok(),
+    };
+    run_server(build_app(&settings, manager), &options).await
+}
+=== src/core/mod.rs ===
+//! Settings and cross-cutting definitions.
+
+pub mod settings;
+
+pub use settings::Settings;
+=== src/core/settings.rs ===
+//! Application settings, composed from the SDK's fragments.
+
+use tempest_rust_sdk::settings::{
+    CorsSettings, DatabaseSettings, EnvironmentSettings, LogSettings, ServerSettings, Settings as DeriveSettings,
+    TokenSettings,
+};
+use tempest_rust_sdk::settings::JwtSettings;
+use tempest_rust_sdk::settings::EmailSettings;
+use tempest_rust_sdk::settings::RedisSettings;
+use tempest_rust_sdk::settings::RabbitMqSettings;
+
+/// Every variable the service reads, from the environment and `.env`.
+#[derive(Debug, DeriveSettings)]
+pub struct Settings {
+    /// `ENV`: development, test or production.
+    #[settings(flatten)]
+    pub environment: EnvironmentSettings,
+    /// `SERVER_*`.
+    #[settings(flatten)]
+    pub server: ServerSettings,
+    /// `LOG_*`.
+    #[settings(flatten)]
+    pub log: LogSettings,
+    /// `DATABASE_*`.
+    #[settings(flatten)]
+    pub database: DatabaseSettings,
+    /// `JWT_*`.
+    #[settings(flatten)]
+    pub jwt: JwtSettings,
+    /// `TOKEN_SECRET`.
+    #[settings(flatten)]
+    pub token: TokenSettings,
+    /// `CORS_*`.
+    #[settings(flatten)]
+    pub cors: CorsSettings,
+    /// `SMTP_*`.
+    #[settings(flatten)]
+    pub email: EmailSettings,
+    /// `REDIS_URL`.
+    #[settings(flatten)]
+    pub redis: RedisSettings,
+    /// `RABBITMQ_URL`.
+    #[settings(flatten)]
+    pub rabbitmq: RabbitMqSettings,
+    /// `TITLE`: the name the service runs under.
+    #[settings(default = "shop-api")]
+    pub title: String,
+    /// `DATABASE_MIGRATE_ON_STARTUP`: sync the schema at boot.
+    #[settings(default = true)]
+    pub database_migrate_on_startup: bool,
+}
+=== src/api/mod.rs ===
+//! The HTTP layer: the app, its routers and how they get controllers.
+
+pub mod app;
+pub mod dependencies;
+pub mod routers;
+
+pub use app::build_app;
+=== src/api/app.rs ===
+//! The application: routers, error envelope, request id and CORS.
+
+use std::sync::Arc;
+
+use axum::Router;
+use tempest_rust_sdk::api::{
+    CorsLayer, CorsOptions, ExceptionHandlerOptions, HealthRouterOptions, RequestIdMiddleware,
+    make_health_router, register_exception_handlers,
+};
+use tempest_rust_sdk::db::AsyncDatabaseManager;
+
+use crate::api::dependencies::AppState;
+use crate::api::routers::service_info_router;
+use crate::core::Settings;
+
+/// Build the app over a connected database.
+///
+/// The layers wrap from the inside out as in the Python SDK: the error
+/// handlers, then the request id, then CORS.
+///
+/// # Panics
+///
+/// When the health router or the CORS origins are misconfigured.
+pub fn build_app(settings: &Settings, manager: Arc<AsyncDatabaseManager>) -> Router {
+    let state: AppState = AppState {
+        title: settings.title.clone(),
+        connection: manager.connection().expect("connected database"),
+    };
+    let health: Router = make_health_router(HealthRouterOptions {
+        db: Some(manager),
+        ..HealthRouterOptions::default()
+    })
+    .expect("health router");
+    let routes: Router = service_info_router().with_state(state).merge(health);
+    let cors: CorsOptions = CorsOptions {
+        origins: settings.cors.cors_origins.clone(),
+        allow_credentials: settings.cors.cors_allow_credentials,
+        ..CorsOptions::default()
+    };
+    register_exception_handlers(routes, ExceptionHandlerOptions::default())
+        .layer(RequestIdMiddleware::default())
+        .layer(CorsLayer::new(cors).expect("CORS origins"))
+}
+=== src/api/dependencies/mod.rs ===
+//! How a route receives its controller: built per request from the state,
+//! never inside the handler.
+
+use axum::extract::FromRef;
+use sea_orm::DatabaseConnection;
+
+/// What every router shares.
+#[derive(Debug, Clone)]
+pub struct AppState {
+    /// The service title, read from `TITLE`.
+    pub title: String,
+    /// The connection pool; `Inject<T>` builds a controller from it.
+    pub connection: DatabaseConnection,
+}
+
+impl FromRef<AppState> for DatabaseConnection {
+    fn from_ref(state: &AppState) -> Self {
+        state.connection.clone()
+    }
+}
+=== src/api/routers/mod.rs ===
+//! One router per domain.
+
+pub mod service_info;
+
+pub use service_info::service_info_router;
+=== src/api/routers/service_info.rs ===
+//! `GET /api/`: the placeholder root endpoint.
+
+use axum::extract::State;
+use axum::routing::get;
+use axum::{Json, Router};
+use tempest_rust_sdk::AppError;
+
+use crate::api::dependencies::AppState;
+use crate::controllers::ServiceInfoController;
+use crate::schemas::ServiceInfoSchema;
+
+async fn index(State(state): State<AppState>) -> Result<Json<ServiceInfoSchema>, AppError> {
+    let controller: ServiceInfoController = ServiceInfoController::new(state.title);
+    Ok(Json(controller.describe().await?))
+}
+
+/// The routes of the service description.
+pub fn service_info_router() -> Router<AppState> {
+    Router::new().route("/api/", get(index))
+}
+=== src/controllers/mod.rs ===
+//! The use cases the routes call.
+
+pub mod service_info;
+
+pub use service_info::ServiceInfoController;
+=== src/controllers/service_info.rs ===
+//! `ServiceInfoController`: the placeholder root endpoint's use case.
+
+use tempest_rust_sdk::AppError;
+
+use crate::schemas::ServiceInfoSchema;
+use crate::services::ServiceInfoService;
+
+/// Describe the running service.
+///
+/// The smallest controller that shows the wiring every domain follows: the
+/// route receives it built and calls one method; the rule lives in the
+/// service. Replace it, with its route, once the first real endpoint lands.
+#[derive(Debug)]
+pub struct ServiceInfoController {
+    service: ServiceInfoService,
+}
+
+impl ServiceInfoController {
+    /// A controller for the service called `title`.
+    #[must_use]
+    pub fn new(title: String) -> Self {
+        Self { service: ServiceInfoService::new(title) }
+    }
+
+    /// The service description.
+    ///
+    /// # Errors
+    ///
+    /// None today; a domain controller forwards its service's errors.
+    pub async fn describe(&self) -> Result<ServiceInfoSchema, AppError> {
+        self.service.describe().await
+    }
+}
+=== src/services/mod.rs ===
+//! The domain rules. A service reads and writes through a repository,
+//! never through the connection directly.
+
+pub mod service_info;
+
+pub use service_info::ServiceInfoService;
+=== src/services/service_info.rs ===
+//! `ServiceInfoService`: what the service says about itself.
+
+use tempest_rust_sdk::AppError;
+
+use crate::schemas::ServiceInfoSchema;
+
+/// Builds the description of the service.
+#[derive(Debug)]
+pub struct ServiceInfoService {
+    title: String,
+}
+
+impl ServiceInfoService {
+    /// A service for the title `title`.
+    #[must_use]
+    pub fn new(title: String) -> Self {
+        Self { title }
+    }
+
+    /// The description: the title the service runs under.
+    ///
+    /// # Errors
+    ///
+    /// None today.
+    pub async fn describe(&self) -> Result<ServiceInfoSchema, AppError> {
+        Ok(ServiceInfoSchema { service: self.title.clone() })
+    }
+}
+=== src/schemas/mod.rs ===
+//! Request and response bodies.
+
+pub mod service_info;
+
+pub use service_info::ServiceInfoSchema;
+=== src/schemas/service_info.rs ===
+//! `ServiceInfoSchema`: the payload of the placeholder root endpoint.
+
+use serde::Serialize;
+
+/// What `GET /api/` answers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ServiceInfoSchema {
+    /// The service title, read from the `TITLE` setting.
+    pub service: String,
+}
+=== src/db/mod.rs ===
+//! The connection, the schema and the models.
+
+pub mod models;
+
+use sea_orm::{DatabaseConnection, DbErr};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+
+use crate::core::Settings;
+
+/// Open the pool `DATABASE_URL` points at.
+///
+/// # Errors
+///
+/// The driver's error when the database cannot be opened.
+pub async fn connect(settings: &Settings) -> Result<AsyncDatabaseManager, DbErr> {
+    let manager: AsyncDatabaseManager = AsyncDatabaseManager::new(
+        &settings.database.database_url,
+        DatabaseOptions {
+            echo: settings.database.database_echo,
+            sqlite_wal: settings.database.database_sqlite_wal,
+            sqlite_foreign_keys: settings.database.database_sqlite_foreign_keys,
+            ..DatabaseOptions::default()
+        },
+    );
+    manager.connect().await?;
+    Ok(manager)
+}
+
+/// Create or alter the tables of every registered entity: `SeaORM`'s
+/// entity-first schema sync, which stands in for Alembic's migrations.
+///
+/// # Errors
+///
+/// The driver's error when a statement fails.
+pub async fn sync_schema(connection: &DatabaseConnection) -> Result<(), DbErr> {
+    models::register(connection.get_schema_builder()).sync(connection).await
+}
+=== src/db/models/mod.rs ===
+//! The entities of the service. Add each one to [`register`].
+
+pub mod user;
+
+use sea_orm::SchemaBuilder;
+
+/// Register every entity whose table the schema sync owns.
+#[must_use]
+pub fn register(schema: SchemaBuilder) -> SchemaBuilder {
+    schema
+        .register(user::Entity)
+        .register(tempest_rust_sdk::db::user_refresh_token_model::Entity)
+}
+=== src/db/models/user.rs ===
+//! The user table: the SDK's `BaseUserModel` columns plus your own.
+
+use sea_orm::entity::prelude::*;
+
+/// One account.
+#[tempest_rust_sdk::db::model(name = "UserModel", user)]
+#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
+#[sea_orm(table_name = "users")]
+pub struct Model {}
+
+/// No relation yet.
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}
+=== src/bin/tempest.rs ===
+//! This service's `tempest`: the SDK's commands over its own settings,
+//! plus `sync-schema`, which stands in for Python's `tempest db upgrade`.
+
+use std::process::ExitCode;
+
+use tempest_rust_sdk::cli::{CliIo, Tempest, clap};
+use tempest_rust_sdk::cli::UserCommandOptions;
+use tempest_rust_sdk::settings::BaseAppSettings;
+
+use shop_api::core::Settings;
+use shop_api::db::{connect, sync_schema};
+
+/// Create or alter every table of `src/db/models`, as the server does on
+/// boot when `DATABASE_MIGRATE_ON_STARTUP` is on.
+fn sync_schema_command(_matches: &clap::ArgMatches, io: &mut CliIo<'_>) -> i32 {
+    let runtime: tokio::runtime::Runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            io.echo_err(&format!("error: {error}"));
+            return 1;
+        }
+    };
+    let outcome: Result<(), String> = runtime.block_on(async {
+        let settings: Settings = Settings::load().map_err(|error| error.to_string())?;
+        let manager = connect(&settings).await.map_err(|error| error.to_string())?;
+        let connection = manager.connection().map_err(|error| error.to_string())?;
+        sync_schema(&connection).await.map_err(|error| error.to_string())
+    });
+    match outcome {
+        Ok(()) => {
+            io.echo("Schema in sync.");
+            0
+        }
+        Err(error) => {
+            io.echo_err(&format!("error: {error}"));
+            1
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    Tempest::new()
+        .settings::<Settings>()
+        .users::<shop_api::db::models::user::Entity>(UserCommandOptions {
+            refresh_tokens: true,
+            ..UserCommandOptions::default()
+        })
+        .command(
+            clap::Command::new("sync-schema").about("Create or alter the tables of every registered entity."),
+            sync_schema_command,
+        )
+        .run()
+}
+=== tests/smoke.rs ===
+//! The whole app, in memory: the health check and the root endpoint.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+use tempest_rust_sdk::settings::{BaseAppSettings, SettingsSources};
+use tower::ServiceExt;
+
+use shop_api::api::build_app;
+use shop_api::core::Settings;
+use shop_api::db::sync_schema;
+
+async fn get(app: &Router, uri: &str) -> (StatusCode, serde_json::Value) {
+    let response = app
+        .clone()
+        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status: StatusCode = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null))
+}
+
+#[tokio::test]
+async fn the_app_answers() {
+    let settings: Settings = Settings::load_from(
+        SettingsSources::new()
+            .with_env("ENV", "test")
+            .with_env("DATABASE_URL", "sqlite+aiosqlite:///:memory:"),
+    )
+    .unwrap();
+    let manager = AsyncDatabaseManager::new(&settings.database.database_url, DatabaseOptions::default());
+    manager.connect().await.unwrap();
+    sync_schema(&manager.connection().unwrap()).await.unwrap();
+    let app: Router = build_app(&settings, Arc::new(manager));
+
+    let (status, _) = get(&app, "/health/readiness").await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, body) = get(&app, "/api/").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["service"], "shop-api");
+}
+=== docker-compose.yaml ===
+# docker-compose.yaml — generated by `tempest new` for `shop-api`.
+#
+# Dev  (infra only, app on the host): docker compose up -d
+# Prod (infra + app in containers):   docker compose --profile prod up -d --build
+# Tear it down (keep data): docker compose --profile prod down
+# Tear it down (wipe data): docker compose --profile prod down -v
+#
+# Infra ports are published on 127.0.0.1 only: the host's dev
+# loop reaches them, nothing outside the host does. The api
+# service talks to them over the compose network by name.
+#
+# Only services backing the SDK extras you chose are wired
+# in here. Add others manually as the service grows.
+#
+# Credentials are NOT hardcoded — they resolve from the .env
+# file next to this compose (see .env.example). The :-default
+# in each ${VAR:-default} keeps the stack bootable before you
+# copy .env.example to .env; set real secrets in .env for any
+# non-throwaway deploy.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: shop-api-postgres
+    restart: unless-stopped
+    environment:
+      # Read from .env (see .env.example); the :-default keeps the
+      # stack bootable even before you copy .env.example to .env.
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      POSTGRES_DB: ${POSTGRES_DB:-shop_api}
+      # Postgres 14+ defaults to scram-sha-256 — leave the explicit
+      # method off so the cluster picks the secure default.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18+ requires the mount at /var/lib/postgresql
+      # (not /var/lib/postgresql/data). Wipe the old volume with
+      # `docker compose down -v` when upgrading from 16.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop_api}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:8-alpine
+    container_name: shop-api-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: shop-api-rabbitmq
+    restart: unless-stopped
+    environment:
+      # Read from .env (see .env.example); :-default keeps dev bootable.
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # Management UI — http://localhost:15672 (guest/guest)
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2024-12-13T22-19-12Z
+    container_name: shop-api-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      # Read from .env (see .env.example); :-default keeps dev bootable.
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "127.0.0.1:9000:9000"   # S3 API
+      - "127.0.0.1:9001:9001"   # Web console — http://localhost:9001
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-bootstrap:
+    image: quay.io/minio/mc:RELEASE.2024-11-21T17-21-54Z
+    container_name: shop-api-minio-bootstrap
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&
+      mc mb -p local/uploads &&
+      echo 'bucket ready'
+      "
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: shop-api-mailhog
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # Web UI — http://localhost:8025
+
+  api:
+    # Only under `docker compose --profile prod up -d --build`;
+    # plain `docker compose up -d` keeps running just the infra.
+    profiles: ["prod"]
+    build: .
+    container_name: shop-api-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # environment: wins over env_file. .env points every backend
+      # at localhost (right for the host, wrong in a container), so
+      # the hosts are re-pointed at the compose service names here.
+      # SMTP_* is left to .env on purpose: MailHog is dev-only and
+      # production mail goes through the real SMTP server.
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-shop_api}
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/
+      TASKIQ_BROKER_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/
+      STORAGE_ENDPOINT: minio:9000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      # The runtime image ships curl; readiness is 503 until the DB answers.
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  minio-data:
+  postgres-data:
+  rabbitmq-data:
+  redis-data:

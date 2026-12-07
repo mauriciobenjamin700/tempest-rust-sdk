@@ -1,0 +1,10 @@
+//! `ServiceInfoSchema`: the payload of the placeholder root endpoint.
+
+use serde::Serialize;
+
+/// What `GET /api/` answers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ServiceInfoSchema {
+    /// The service title, read from the `TITLE` setting.
+    pub service: String,
+}

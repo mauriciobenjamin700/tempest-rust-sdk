@@ -57,6 +57,11 @@ and reauthentication; with `http`, social login through Google, GitHub and
 generic OIDC clients, linked identities and the token-in-hand route; with
 `webauthn`, passkey registration and passwordless login whose stored
 credentials verify on both SDKs) with `auth` + `api` + `db` + `settings`,
+server-rendered login, MFA, signup and activation pages byte-identical to
+the Python ones (`make_auth_pages_router`, `FormCsrf`) with `sessions` +
+`email` + `db`, opaque-token introspection (`IntrospectionAuth`) with
+`auth` + `api` + `http`, Firebase ID token verification (`FirebaseAuth`,
+RS256 against Google's JWKS) behind the `firebase` feature,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,
@@ -84,6 +89,51 @@ the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
 or `S3TusStore`, with creation, termination, expiration and
 `Idempotency-Key`) answering every request and storing every file as Python's,
+the RabbitMQ message broker (`MessageBroker` over `lapin`: typed publish and
+consume, `QueueSpec` topology with dead-letter queues, delayed retry,
+deduplication, tracing and dead-letter replay) behind the `queue` feature,
+publishing and declaring what the Python SDK publishes and declares,
+the TaskIQ-compatible task queue (`TaskQueue` over memory, RabbitMQ or
+Redis Streams: tasks, `enqueue_by_name`, the worker with retries and dead
+letters, cron and interval schedules with a Redis-held scheduler lease,
+cancellation, progress and heartbeat files) behind the `tasks` and
+`tasks-redis` features, writing the bytes a TaskIQ worker reads,
+the boot checks (`run_system_checks`, the five built-in checks over any
+settings struct) in every build, Prometheus metrics (`PrometheusMiddleware`,
+`make_prometheus_router`, `BusinessMetrics`) whose text exposition equals
+`prometheus_client`'s byte for byte behind the `prometheus` feature, the
+log reader and `make_logs_router` (`/logs` filtered by level, text and date,
+Markdown/JSON export, `DELETE`) answering as Python's,
+text matching (`normalize_text`, `levenshtein`, `FuzzyIndex`) that
+normalizes every code point as Python's `text` does, comments and star
+ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
+and `api`,
+data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
+entities' cascading foreign keys: export without secrets, erase with a
+per-table proof, `violations` as a CI guard, behind `db`; and
+`SubjectObjectStorage`, a per-subject prefix erased in batch, behind
+`storage`) exporting the rows and keys the Python SDK exports,
+multiplayer game rooms (`RoomRegistry`, `RoomSession` and the framed TCP
+server `serve_game_rooms_tcp`) behind the `rooms` feature, sending every
+frame Python's server sends, link previews (`make_share_router`: the Open
+Graph page and the cached `og.png` of a `ShareCardRenderer`) behind the
+`share` feature, writing Python's page byte for byte,
+browser Web Push (`WebPushDispatcher`: VAPID ES256 and `aes128gcm`
+encryption byte for byte equal to `pywebpush`'s, the egress guard on every
+endpoint, `WebPushSubscriptionService` and `make_web_push_router`) behind the
+`webpush` feature, unified push (`DeviceService` and `make_push_router`
+choosing the transport per device, `WebPushTransport` and, behind
+`firebase`, `FcmTransport` speaking the FCM HTTP v1 API as `firebase-admin`
+does),
+the core of the admin panel behind the `admin` feature (`make_admin_router`
+over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
+per model the list with search, filters, sorting, pagination and bulk
+actions, detail, create, edit and delete, rendering Python's Jinja templates
+byte for byte and sharing its signed session cookie),
+the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
+layered axum service that compiles and passes its own smoke test;
+`secrets`, `check-config`, `doctor` and `user` answer as Python's, with a
+`Tempest` builder for the service's own binary),
 Server-Sent Events (`ServerSentEvent`, `EventStream`, `SseBroker` over an
 in-memory or Redis pub/sub, the ticket-authenticated `make_sse_router`) behind the
 `sse` feature, WebSockets (`heartbeat`, `WebSocketHub`,

@@ -144,7 +144,7 @@ implementação própria seja pequena. A checagem é
 | Crate | Motivo | Destino |
 | --- | --- | --- |
 | `ort` | só versão RC | `vision` e `faces` removidos |
-| `web-push` | última release em 2025-02 | `webpush` removido |
+| `web-push` | última release em 2025-02 | `webpush` removido; reaberto com VAPID e `aes128gcm` próprios (D47) |
 | `prometheus` | última release em 2025-03 | trocada por `prometheus-client` (org prometheus) |
 | `dotenvy` | última release em 2023-03 | parser `.env` próprio (D5) |
 | `figment` | última release em 2024-05 | settings próprio (D5) |
@@ -341,6 +341,78 @@ Rust e mostra o do Python.
 | `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
 | relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
 | `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
+| `app_id` da mensagem publicada | `faststream-0.7.5`. | `tempest-rust-sdk-<versão>` (`queue::APP_ID`). O contrato troca só esse campo; `the_app_id_names_the_rust_sdk`. |
+| orçamento de retentativa esgotado (`retry_queues` + `dead_letter`) | O middleware chama o *sink* e relança: a mensagem volta à retry e gira para sempre, e o *sink* roda a cada entrega a partir da última tentativa. Nada publica na `dead_exchange` (repro no relatório da D42). | O *sink* roda uma vez, a mensagem é publicada na `dead_exchange` da cadeia (registrada pelo `declare_retry_topology`) e confirmada. `the_retry_budget_matches_python_then_dead_letters_once`: as três primeiras entregas são as do Python, a quarta não existe. |
+| `DeadLetter.kwargs["body"]` | `bytes`. | Texto quando o corpo é UTF-8; senão a lista de bytes. `a_failed_message_is_dead_lettered_as_python`. |
+| `AckPolicy.MANUAL` | Existe; a recusa numa fila com dead-letter sugere `REJECT_ON_ERROR (the default) or MANUAL`. | Não portado (o handler não recebe a mensagem para confirmar); a recusa termina em `(the default).`. `the_ack_policy_checks_match_python`, `the_ack_policy_has_no_manual_member`. |
+| `register` sem assinatura | `declares no @subscribe method and no channel — pass channel=...`. | `<Tipo> declares no subscription; return at least one from Consumer::subscriptions.`: o Rust tem uma forma só (`Consumer::subscriptions`). `registering_a_consumer_without_subscriptions_is_refused`. |
+| `declare_topology`/`declare_retry_topology` antes do `connect` | O erro que o FastStream levantar. | `QueueError::Runtime("MessageBroker.connect() must be called before declaring.")`. `declaring_before_connect_is_a_runtime_error`. |
+| `schema=` do `Publisher` / `publisher_for` | Conferido a cada `publish` (`TypeError`). | `Publisher<M>`: outro tipo não compila. |
+| `health_check(timeout=)` | Espera até `timeout`. | Sem timeout: lê o estado da conexão do `lapin`. `health_follows_the_connection`. |
+| `headers` que não é mapeamento em `message_key` | Ignorado. | Impossível: headers AMQP são tabela (`QueueMessage::headers` é `Map`). `the_message_key_ignores_headers_that_are_not_a_mapping_by_construction`. |
+| `cron_offset` com chave IANA | `ZoneInfo(chave)`: segue o horário de verão, se a imagem tiver `tzdata`. | Recusa com a mensagem do Python (`normalize_cron_offset`); só `±HH:MM` e `CronOffsetEnum` (D44). `cron_offsets_normalize_as_python_except_time_zone_keys`. |
+| cron com passo zero (`*/0`) | `ZeroDivisionError` no `pycron`, que o `SchedulerLoop` não pega: o loop morre e nenhuma tarefa agenda mais. | `CronValueError`: o agendador loga e pula a expressão; as outras seguem. `broken_expressions_are_refused_and_zero_steps_too`. |
+| `TimeoutError` guardado | `exc_context` com o `CancelledError` do scope do anyio. | `exc_context: null`; tipo, argumentos e módulo iguais. `a_rabbitmq_worker_stores_retries_and_dead_letters_as_taskiq` troca só esse trecho. |
+| nome de tarefa | `module:function` por padrão; registrar o mesmo nome de novo sobrescreve calado. | Obrigatório; vazio ou repetido é `TaskQueueError::Value`. `task_names_are_explicit_and_unique`. |
+| parâmetros da tarefa | O TaskIQ converte `args`/`kwargs` pela anotação da função. | O corpo recebe o JSON (`TaskCall`) e converte ele mesmo. |
+| `result_serializer="pickle"` | Opt-in. | Não portado: ler pickle executa código. |
+| `XAUTOCLAIM` do Redis Streams | Sob o lock `autoclaim:<grupo>:<stream>`. | Sem o lock: o comando já é atômico, e o lock nem fica no Redis (a dump do Python não o mostra). |
+| token do lease | `uuid1().hex`. | `uuid4` em hex: mesmo formato de 32 dígitos. `the_scheduler_lease_is_redis_pys_lock`. |
+| registro do `/logs` que não cabe no `LogEntrySchema` | Sem `logger`, ou `level` que não é texto: `ValidationError` no meio do handler, **500** para a página inteira. | Pulado, como linha malformada; `total` não o conta. `tests/logs_contract.rs::lines_python_answers_500_for_are_skipped`. |
+| timestamp sem fuso no `/logs` com `start`/`end` | Comparar `datetime` ingênuo com consciente levanta `TypeError`: **500**. | Lido como UTC, como o `_as_aware` já faz com o `start`/`end`. Mesmo teste. |
+| linha que não é UTF-8 num arquivo de log | `UnicodeDecodeError` ao ler o arquivo: **500**. | A linha é pulada; as outras do arquivo continuam. Mesmo teste. |
+| `make_logs_router(dependencies=...)` | Dependências do FastAPI (`Depends`, `Security`). | `Vec<RouteDependency>`: `Fn(&Parts)` que devolve futuro de `Result<(), AppError>`, rodadas em ordem depois do token. `tag` e `docs_locale` não portados: o router não entra no OpenAPI. |
+| `make_prometheus_router(dependencies=...)` | Lista de dependências; recusa `require_x_token` com `TypeError`. | Sem o parâmetro: o gate é um `route_layer` no router devolvido (`TokenAuth` ou outro). Não existe o erro de tipo a recusar. |
+| `/metrics` atrás do token | O `Cache-Control: no-store` do `make_token_dependency` se perde: o endpoint devolve o próprio `Response`. | O `TokenAuth` põe `no-store` na resposta. `tests/metrics_contract.rs::the_gated_router_answers_as_python_plus_no_store`. |
+| `BusinessMetrics` com nome de outro tipo | `metrics.gauge("x")` depois de `counter("x")` devolve o `Counter` do cache (o `cast` mente), e o `.set()` levanta `AttributeError`. | `MetricError` `x is already registered as a counter, not a gauge`. `a_name_of_another_kind_is_refused_where_python_hands_back_the_wrong_metric`. |
+| `DuplicateTimeseries` com vários nomes | `{...}` na ordem do `set` (sal de hash por processo). | Os nomes em ordem alfabética. |
+| check registrado | Decorator `@check(*tags)`, e a função volta do `register`. | `register_check(fn, &[tags])` / `CheckRegistry::register`, sem retorno; o contexto é `Option<&dyn CheckContext>`. |
+| `_declared_default` de campo com `default_factory` | Não há default a comparar. | O derive não distingue fábrica de valor: o default é o valor que o campo assume sem a variável. Nenhum segredo do SDK usa fábrica. |
+| `page_size` abaixo de 1 no `list_comments` do `make_reviews_router` (e no `paginate` por baixo) | `0`: `ZeroDivisionError` no cálculo de `pages`, **500**. Negativo: o SQLite lê `LIMIT -1` como "sem limite" e devolve todas as linhas com `pages` negativo; o PostgreSQL recusa o `LIMIT` (500). Repro no relatório da D49. | Página vazia, `pages` `0` (o `page_size` volta como veio). `tests/reviews_contract.rs::page_sizes_below_one_answer_an_empty_page_where_python_breaks`. |
+| `make_reviews_router(tags=, docs_locale=)` | Documentam as rotas no OpenAPI. | Não portados: as rotas ainda não entram no OpenAPI, como as do `make_session_router`. |
+| `SubjectGraph.export` de `DateTime(timezone=True)` no SQLite | O SQLite devolve a data sem fuso e o `isoformat()` sai sem offset (`"2026-01-02T03:04:05.123456"`); no PostgreSQL sai com `+00:00`. | Sempre `+00:00`, como os dois no PostgreSQL. O contrato acrescenta o offset ao valor do Python; `tests/privacy_contract.rs::a_zoned_timestamp_keeps_its_offset_where_python_on_sqlite_drops_it`. |
+| `value_matches` na tabela raiz | `violations()` aceita; `export`/`count` ignoram (a raiz casa só pela chave primária), mas `erase` apaga toda linha raiz cujo valor coincide, com a cascata: `erase(1, values={"email": <e-mail do usuário 2>})` apaga o usuário 2 e devolve prova zerada (reproduzido contra a 0.385.0). | `violations()` relata `<tabela.coluna>: listed in value_matches but '<raiz>' is the root, matched by its primary key only`, e `erase` pula a raiz. `a_value_match_on_the_root_never_erases_another_subject`. |
+| `SubjectGraph(metadata, root=...)` | `root` por nome ou `Table`; raiz ausente é `KeyError('nope')`. | `root` por nome; `SubjectGraphError::UnknownTable("table 'nope' is not in the metadata")`; tabela repetida na lista é `Invalid`. `construction_and_lookup_errors_match_python`. |
+| `SubjectObjectStorage.presign*` / `put` | `async`; `put` aceita bytes ou arquivo com `length`. | Síncronos (assinar não faz I/O); `put` só bytes (`impl Into<Bytes>`), como o `put_object` do storage local. `the_steps_on_a_local_store_match_python`. |
+| `rooms`: `allowed_message_types` com `data.type` não-texto | `data.get("type") not in allowed`: uma lista ou um objeto levanta `TypeError: unhashable type`, que o `RoomSession` não pega; a conexão cai sem resposta e o lugar vai para a janela de reconexão. | `message_not_allowed`, a conexão continua. `a_non_string_type_is_not_allowed_where_python_drops_the_connection`. |
+| `rooms`: `NaN`/`Infinity` num frame | O `json.loads` aceita; o `echo` devolve `NaN`, que nenhum parser JSON lê. | `bad_request` (`invalid JSON`). `nan_in_a_frame_is_refused_where_python_echoes_it` e o passo de NaN do cenário de contrato. |
+| `rooms`: inteiro além de 64 bits no `data` | Repassado exato. | Repassado como float (`serde_json` sem `arbitrary_precision`). `an_integer_beyond_64_bits_is_relayed_as_a_float`. |
+| `rooms`: `reconnect_grace_seconds` / `grace_seconds` | Sai como veio na política: `0` se recebeu inteiro. | Sempre float (`0.0`): o campo é `f64`. `the_grace_window_is_always_a_float_on_the_wire`. |
+| `rooms`: erros de sala | Uma classe por erro (`RoomFullError`, …), todas com `code`. | Um `RoomError` com `RoomErrorKind`; `code()` é o mesmo texto. |
+| `rooms`: `FRAME_HEADER` | `struct.Struct(">IB")`. | `FRAME_HEADER_SIZE` (`5`) e `encode_frame` / `read_frame`. |
+| `rooms`: `serve_game_rooms_tcp` | Devolve o `asyncio.Server`. | Devolve `TcpRoomServer` (`local_addr`, `close`, aborta no `Drop`). |
+| `rooms`: aviso aos outros jogadores | `asyncio.gather` de `_send_quietly`. | Envio sequencial; o erro de um peer é ignorado, como no `_send_quietly` do Python, e a ordem das mensagens por peer é a mesma. |
+| `share`: id com `%2F` | `404`: o Starlette casa a rota antes de decodificar. | Servido como `a/b` (o axum decodifica o segmento). `%FF` é `400`, onde o Python lê `U+FFFD`. `an_id_with_an_encoded_slash_is_served_where_python_answers_404`. |
+| `share`: prévia montada sem validar | `SharePreviewSchema.model_construct` com URL ruim é escrita na página. | O fallback é recusado em `make_share_router` (`ShareRouterError::Fallback`); a prévia do resolvedor vira `500`. `a_fallback_built_as_a_literal_with_a_bad_url_is_refused` e `a_resolver_preview_with_a_bad_url_is_a_server_error`. |
+| `share`: `make_share_router(tags=, dependencies=, include_in_schema=)` | Parâmetros do `APIRouter`. | Sem os parâmetros: `route_layer` no `Router` devolvido. |
+| campos do formulário de cadastro (`make_auth_pages_router`) | Lidos do `model_fields` do `signup_schema`: tipo, obrigatório e rótulo de cada campo. | O Rust não introspecta struct: `AuthPagesOptions::signup_fields` (padrão `SignupFormField::base()`, `email`/`password`/`name`) lista os campos; o mesmo HTML para o schema base. `tests/auth_pages_contract.rs`. |
+| formulário `multipart/form-data` nas páginas | `request.form()` lê os dois formatos. | Só `application/x-www-form-urlencoded`; o multipart chega sem campos (o CSRF falha com `403`). `auth::page_support::tests::a_multipart_form_carries_no_field`. |
+| `IntrospectionAuth`, *claim* de app em texto | `required_app in claims[app_claim]`: com texto, teste de substring; `"superadmin"` concede `"admin"`. | Texto vale como um nome só, comparado por igualdade. `tests/auth_introspection_contract.rs::deviations_from_python_are_pinned` e `introspection::tests::a_string_app_claim_is_one_name_not_a_substring`. |
+| `IntrospectionAuth`, `200` sem objeto JSON | Sem `audiences` nem `required_app`, uma lista volta como *claims* (`200`); com eles, `AttributeError`: **500**. | Sempre `500`: as *claims* são um objeto. Mesmo teste. |
+| `FirebaseAuth`, chaves do Google | `firebase_admin` baixa os certificados X.509 de `robot/v1/metadata/x509/securetoken@...`. | Lê o JWKS das mesmas chaves (`FIREBASE_JWKS_URL`), sem *parser* de X.509 (D48). Mesmos tokens aceitos e recusados: `tests/auth_firebase_contract.rs`. |
+| `FirebaseAuth` sem projeto ou com `clock_skew_seconds` fora de `0..=60` | O construtor passa; cada `verify_id_token` levanta `ValueError`, e toda requisição responde `401 FIREBASE_TOKEN_INVALID`. | `FirebaseAuth::new` devolve `FirebaseCredentialError`. `firebase::tests::construction_refuses_what_python_refuses_per_request`. |
+| `FirebaseAuth(check_revoked=True)` e o emulador | Uma chamada autenticada ao backend do Firebase por requisição; `FIREBASE_AUTH_EMULATOR_HOST` desliga a assinatura. | Não portados: `FirebaseTokenRevokedError` e `FirebaseUserDisabledError` ficam sem caminho e não existem. |
+| chave VAPID inválida ou `exp` não inteiro | O `pywebpush` só descobre no primeiro envio (`ValueError` / `TypeError`). | `WebPushDispatcher::new` devolve `WebPushConfigurationError`. `a_bad_key_or_exp_fails_at_construction` em `tests/webpush_contract.rs`. |
+| endpoint com IPv6 literal | Passa no `subscribe`; no envio o `aud` (`https://[::1]`) não assina e sai `WebPushConfigurationError`, que o `send_many` relança: **um** inscrito derruba o fan-out inteiro. | O `aud` leva o host entre colchetes e é assinado; o envio segue. `an_ipv6_literal_endpoint_is_signed_with_its_bracketed_origin` e o caso `/s/34`. |
+| chave do navegador inutilizável (`p256dh` fora da curva, `auth` que não é base64) | `ValueError` / `binascii.Error` escapam do `send` sem tipo e abortam `send_many` / `notify_*`. | `WebPushErrorKind::Delivery` `"... (HTTP None)"` daquela inscrição; as outras seguem. `unusable_subscription_keys_are_a_delivery_error_not_a_crash` e os casos `/s/32`, `/s/33`. |
+| assinatura ECDSA do JWT VAPID | Aleatória (`cryptography`). | Determinística (RFC 6979, `p256`). O contrato verifica a assinatura com a chave pública e compara o resto byte a byte. |
+| `notify_all(page_size=...)` | `int`; `0` ou negativo não é checado. | `NonZeroU64`: o tipo recusa. |
+| `make_web_push_router` / `make_push_router` | `service_factory` / `session_factory` do FastAPI. | Recebem `DatabaseConnection` mais o dispatcher (ou os transportes) e montam o service por requisição; as rotas não entram no OpenAPI. |
+| falha do endpoint de token do Google no FCM | `google.auth.exceptions.RefreshError` escapa do `FCMTransport` (que só pega `FirebaseError`/`ValueError`), e o `asyncio.gather` do `DeviceService.notify_user` aborta **todos** os aparelhos, web inclusive. | `PushError` `"FCM delivery failed for <mask>: RefreshError"` daquele aparelho. Cenário `token_refused` em `tests/push_contract.rs`. |
+| `X-FIREBASE-CLIENT` e `x-goog-api-client` | Nomeiam `firebase-admin`, `google-auth` e a versão do Python. | Nomeiam `tempest-rust-sdk/<versão>` (`gl-rust` no segundo). `assert_rust_client` no mesmo teste; o resto da requisição é igual byte a byte. |
+| `FCMTransport` sem credencial configurada | Cai na credencial padrão do ambiente (ADC). | `FcmTransport::from_settings` devolve `FcmConfigError`: não há ADC aqui. `from_settings_has_no_application_default_credential`. |
+| `FCMTransport.send` com a integração desligada | Levanta `IntegrationDisabledException`. | `PushError` com `PushErrorKind::Disabled` e a mesma mensagem; o `DeviceService` nem chega a chamar, porque o transporte não atende plataforma. `a_disabled_fcm_transport_serves_nothing`. |
+| FCM `2xx` sem `name` no corpo | `KeyError` dentro do `firebase-admin`. | Entregue. `a_success_without_a_message_name_is_delivered`. |
+| conexão recusada pelo FCM | O `urllib3` tenta de novo uma vez (`connect=1`) antes do `UnavailableError`. | `UnavailableError` sem nova tentativa de conexão: a política de retry do `HttpClient` cobre só `500`/`503`. Mesmo resultado no cenário `fcm_unreachable`. |
+| `/admin/m/{slug}/{identity}` com identidade que não é UUID | `_identity_value` devolve a string, que vai para a coluna UUID: `StatementError`, **500**. | `404 record not found`: o lookup numa coluna UUID com valor que não é UUID não acha a linha. `tests/admin_contract.rs` (passo `detail_not_uuid` e `python_answers_500_for_an_identity_that_is_not_a_uuid`). |
+| `tempest secrets init` com `export Y=2` | `_read_env_values` guarda a chave `export Y`: `Y` conta como ausente e ganha outra linha `Y=` no fim do arquivo, com `set Y (was missing)`. | `export ` é prefixo: `Y` está definido (`kept Y (already set)`) e a reescrita mantém o prefixo. `tests/cli_contract.rs::secrets_init_reads_an_exported_key_as_set`. |
+| `tempest` sem projeto | Acha os settings por import (`src.core.settings`) e o model por caminho pontuado; `--settings`, `--model`, `--import`. | O binário do serviço registra os tipos no builder `Tempest` (`settings::<S>()`, `users::<U>()`, `command`); as opções de caminho não existem. No binário global, `check-config` avisa `NO_SETTINGS_HINT`, `doctor` diz `NO_SETTINGS_DETAIL` e `user` sai `2` com `NO_USER_ENTITY`. `tests/cli_contract.rs` fixa os três textos. |
+| `tempest doctor` | Primeira linha `python` (versão e caminho do interpretador); `sdk` é `tempest-fastapi-sdk X`. | Sem a linha `python`; `sdk` é `tempest-rust-sdk X`. Sonda de feature desligada vira `skip`. O detalhe de `fail` é o erro do driver Rust. `doctor_drops_the_interpreter_line_and_names_the_crate`. |
+| erro de uso (valor inválido, faixa) | Painel Rich do Typer, ajuda no stdout e `Error: ...` no stderr, saída `2`. | Erro do `clap` no stderr, saída `2`. O `--fail-level` desconhecido repete a última linha do Python. `secrets_reject_out_of_range_values_before_running`. |
+| senha do `tempest user create` | `getpass`: sem eco num terminal; fora dele avisa `Password input may be echoed`. | Sempre lê a linha com eco e avisa, porque desligar o eco pede `unsafe` ou crate de terminal. Fora de terminal, igual ao Python (cenário `user`). |
+| `refresh_tokens` em `tempest user` | Acha `src.db.models:UserRefreshTokenModel`; se não houver, segue sem revogar. | `UserCommandOptions::refresh_tokens` diz se a tabela existe; sem ela, `deactivate` avisa `NO_REFRESH_TOKENS_NOTE` no stderr. `user_needs_a_registered_entity_and_says_when_no_session_was_revoked`. |
+| healthcheck do `api` no compose | `python -c "urllib.request.urlopen(...)"`: a imagem `python:3.13-slim` não tem curl. | `curl -fsS http://127.0.0.1:<porta>/health/readiness`: a imagem de runtime do Dockerfile gerado instala o curl. O comentário do `.env.example` cita a feature `postgres` em vez do `asyncpg`. `compose_renders_as_python_but_the_healthcheck`. |
+| `tempest new` / `generate` | Projeto FastAPI (`pyproject.toml`, `src/`, Alembic). | Projeto Cargo com axum e o SDK, mesma árvore de camadas (D45); `generate --src` e `--standard` não existem. Fixado por snapshot (`tests/cli_scaffold.rs`). |
 | `ServerSentEvent` com quebra de linha em `event`, `id` ou `comment` | Vai para o fio: `event="a\ndata: x"` injeta uma linha `data:`; `id="1\r\nevent: x"` injeta um campo. | O comentário vira uma linha `: ` por linha; CR e LF saem de `event` e `id`. `tests/sse_contract.rs` (`a_line_break_cannot_inject_a_field`) fixa os dois. |
 | `EventStream.close()` com a fila `block` cheia | `await queue.put(None)` espera vaga: com o cliente parado, o `close` nunca volta, embora a docstring diga que o sentinela sempre entra. | O sentinela sempre entra. Teste `close_gets_in_even_when_a_blocking_queue_is_full`. |
 | `sse_response` com header em minúsculas | `{**headers, **_SSE_HEADERS}` é `dict` sensível a caixa: `cache-control` do chamador sai junto com o `Cache-Control: no-cache`. | `HeaderMap` não diferencia caixa: só o `no-cache`. O contrato (`/lowercase`) tira o header a mais do Python. |
@@ -1201,7 +1273,6 @@ lado vale no outro.
   a próxima fatia; o contrato do S3 roda contra `minio/minio` descartável, no
   padrão da D27.
 
-
 ## D35 — Senha e e-mail: módulos próprios, `SecondFactor` como costura do MFA (2026-12-06)
 
 **Decisão:** a redefinição e a troca de senha, a troca, a nova verificação e
@@ -1392,7 +1463,6 @@ lados.
   porque muda a sequência de ids que o contrato compara.
 - Fora: o `token_verifier` offline, as páginas HTML e o PKCE (que o Python
   também não tem).
-
 
 ## D38 — S3/MinIO: SigV4 próprio, `quick-xml`, MinIO descartável do Chainguard (2026-12-06)
 
@@ -1658,6 +1728,705 @@ garante. A cripto vem de crates auditados; o resto é formato.
   chamadores do serviço passam a sessão que já tinham.
 - Fora: atestação (o Python usa `attestation=None` do `fido2`, que não
   checa o `attStmt`), extensões e as páginas HTML de passkey.
+
+## D42 — Fila: RabbitMQ sobre o `lapin`, sem TLS, RabbitMQ descartável com a management API (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.queue` (0.385.0) entra na
+feature `queue` com o transporte RabbitMQ só, sobre o `lapin` 4.12.3
+(`default-features = false`, `features = ["tokio"]`). `futures-core`
+(sem default) entra para ler o `Consumer` do `lapin`, que é `Stream`.
+
+- **`lapin` contra `amqprs`.** O `amqprs` 2.1.5 é menor (~19 crates contra
+  ~57 do `lapin`, que traz `url`/`idna`/`icu`) e nativo de tokio, mas a
+  confirmação do publisher é só por *callback*, e tem ~105 mil downloads
+  recentes contra 2,6 milhões. O
+  `lapin` dá `PublisherConfirm` aguardável, `basic_get`, `Confirmation` com
+  a mensagem devolvida (`mandatory`) e é o cliente AMQP de referência. AMQP
+  0-9-1 é protocolo: engenharia real, não *wrapper*. O resolver escolheu a
+  4.12.3 porque a 4.13 pede Rust 1.89 e o workspace mira 1.88.
+- **Sem TLS.** Os backends TLS do `lapin` trazem `rustls`/`native-tls` com
+  as próprias features; `amqps://` fica para quando houver necessidade,
+  como o `rediss://` (D28).
+- **`MessageBroker` concreto**, não trait: um transporte só. Consumidor é
+  `on` (closure tipada) ou o trait `Consumer` (uma forma, no lugar das duas
+  do Python). Middlewares são trait de objeto (`ConsumeMiddleware` com
+  `Next`), primeiro adicionado por fora, como no FastStream.
+- **O contrato é o broker, não o FastStream.** O que importa para dois
+  serviços conversarem é o que fica no RabbitMQ: corpo, headers,
+  propriedades, filas com argumentos, exchanges, bindings, `x-death`.
+  `scripts/with_rabbitmq.sh` sobe `rabbitmq:4-management-alpine` (4.4.1,
+  fixado por digest) com nome `trs-rabbitmq-<worktree>`, portas aleatórias
+  no loopback, e o remove no fim; nunca usa um RabbitMQ que já esteja
+  rodando. A management API lê de volta topologia e mensagens; cada cenário
+  roda num vhost próprio, criado e apagado (o gravador usa `<cenário>`, o
+  teste `rust.<cenário>`).
+- **Fora:** os transportes Redis, Kafka e NATS do FastStream (cada um é um
+  cliente e um contrato próprios, sem demanda hoje), os botões de Kafka
+  (`group_id`, `auto_offset_reset`, `key`, `OffsetResetEnum`,
+  `kafka_from_settings`), `QueueMetrics`/`enable_metrics` (chega com o
+  Prometheus, 0.5), `publisher()` (devolve o objeto do FastStream),
+  `lifespan`/`broker_dependency` e `AsyncQueueManager`/`AsyncBrokerManager`
+  (o ciclo de vida é `connect`/`disconnect` do serviço). `TransportEnum` e
+  `unsupported_fields`/`require_supported` existem para um spec ser
+  conferido contra os outros transportes com as mensagens do Python.
+
+**Por quê:** um evento publicado pelo serviço FastAPI precisa ser consumido
+pelo Rust e vice-versa, na mesma fila, com o mesmo dead-letter e o mesmo
+orçamento de retentativa.
+
+**Consequências:**
+
+- Contrato: `scripts/python_queue_fixtures.py` grava `tests/fixtures/queue.json`
+  (131 casos sem broker e 10 passos do `RedisDedupStore` com o Redis depois
+  de cada um) e `scripts/python_queue_rabbitmq_fixtures.py` grava
+  `tests/fixtures/queue_rabbitmq.json` (15 publicações, 5 topologias, 9
+  consumos, dedup, dead-letter, retentativa e replay) contra o RabbitMQ
+  descartável. UUID, hora do `x-death` e `timestamp` recente viram
+  marcadores; duas gravações seguidas saem iguais (`cmp`).
+- Defeito do Python achado no porte: o orçamento de retentativa nunca
+  termina (D11). O Rust move a mensagem para `<canal>.dead`.
+- `app_id` difere (D11), então um consumidor que filtre por ele vê a origem.
+
+## D43 — Operação: checks por `CheckContext`, formato Prometheus à mão, router de logs sobre funções públicas (2026-12-06)
+
+**Decisão:** a fatia de operação da 0.5 é porte de `checks/` (`builtins`,
+`messages`, `registry`), de `api/routers/metrics.py` e de
+`api/routers/logs.py` da 0.385.0.
+
+- **`checks`** (sem feature, como no Python) em `src/checks/`. O contexto é o
+  trait `CheckContext` (`attribute`, `declared_default`), implementado para
+  todo `BaseAppSettings` (feature `settings`) e para `serde_json::Map`. O
+  `declared_default` de um struct de settings refaz o parse a partir do
+  próprio `model_dump` sem a variável: é o default que o derive aplicaria.
+  `default_registry()` registra os cinco checks embutidos na primeira vez.
+- **Prometheus à mão, sem o crate `prometheus-client`.** O 0.26 (o mais
+  novo) só escreve OpenMetrics: `# EOF` no fim, contador inteiro como `1`,
+  float pelo `dtoa`, `_created` só quando pedido. O `prometheus` (tikv)
+  escreve o texto 0.0.4, mas ordena as famílias por nome e formata `1` sem
+  `.0`. O contrato é o `generate_latest` do `prometheus_client` byte a byte
+  (`repr` do Python, `floatToGoString`, séries `_created` em gauge à parte,
+  escape de label e de HELP, nome fora do conjunto clássico trocado por
+  `_`). Pelas perguntas da regra de dependência: o que o crate faria (três
+  tipos de métrica e o texto) é menor que o pós-processamento para desfazer
+  o formato dele. São três tipos (`Counter`, `Gauge`, `Histogram`), o
+  registry e o texto, em `src/api/metrics/`, feature `prometheus` (o nome do
+  extra) sobre `api`. `prometheus-client` saiu do `PLANNED_CRATES`.
+- **Relógios injetáveis.** O `_created` lê o relógio do registry
+  (`CollectorRegistry::with_clock`), o `time.time()` do Python; a latência
+  lê `PrometheusMiddlewareOptions::clock`, o `time.perf_counter`. Os dois
+  são lidos nos mesmos pontos e na mesma ordem do Python, e o contrato
+  repete os relógios roteirizados da fixture.
+- **`path` pelo `MatchedPath`.** O middleware vai em `Router::layer`, depois
+  das rotas: vê o template e também o fallback (`<unmatched>`). Resposta
+  abandonada conta como `500`, como o `finally` do Python.
+- **Logs.** As funções de arquivo (`read_log_entries`, `clear_log_files`,
+  `resolve_log_files`, `rotated_log_files`, os dois exportadores) ficam no
+  `core` (sem feature); o router (`make_logs_router`) e o
+  `RouteDependency` no `api`; `LogEntrySchema` e `LogFilesClearedSchema` no
+  `schemas`. A leitura repete o modo texto do Python (`\n`, `\r\n` e `\r`
+  terminam linha), o teto por arquivo com os backups e a ordem dos backups
+  (mtime, número, data invertida).
+- **Ajustes no que já existia.** `literal` / `enum_member` saíram de
+  `settings::values` para `schemas::input` (o `LogSource` precisa deles sem
+  a feature `settings`); `dumps_compact` vale também com `api`; o
+  `python::dumps_indent` é o `json.dumps(indent=2)`; o `TokenAuth` não põe
+  mais `no-store` num `422` de validação de query, que no Python é erro
+  levantado.
+
+**Por quê:** a métrica e o log são lidos por ferramentas (Prometheus,
+Grafana, scripts) que já leem o serviço Python. O formato tem de ser o
+mesmo para o painel e o alerta não mudarem na troca de backend.
+
+**Consequências:**
+
+- Contrato: `scripts/python_checks_fixtures.py`,
+  `scripts/python_metrics_fixtures.py` e `scripts/python_logs_fixtures.py`
+  gravam `tests/fixtures/checks.json`, `metrics.json` e `logs.json`;
+  `tests/checks_contract.rs`, `tests/metrics_contract.rs` e
+  `tests/logs_contract.rs` comparam mensagem, exposição, status, cabeçalho,
+  corpo e o diretório depois de cada `DELETE`.
+- Os quatro casos em que o `/logs` do Python responde `500` e o Rust pula a
+  linha entram na D11.
+- Fora: a CLI (`tempest check-config`, `doctor`), que é outra fatia; as
+  métricas de `genai`, `modelops` e `tasks`, que chegam com os módulos; os
+  tipos `Summary`, `Info` e `Enum` e os exemplares do `prometheus_client`,
+  que o SDK não expõe; o modo multiprocesso.
+
+## D44 — Tarefas: TaskIQ byte a byte sobre o `lapin` e o `redis`, `pycron` portado (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.tasks` (0.385.0) entra nas
+features `tasks` (memória e RabbitMQ, sobre o `lapin` da D42) e
+`tasks-redis` (`tasks` + `cache`: Redis Streams, resultados no Redis e o
+lease). Nenhum crate novo.
+
+- **O contrato é o do TaskIQ, não o do apalis.** O plano antigo dizia
+  "TaskIQ ≈ apalis"; o apalis tem formato de job próprio, e um worker
+  Python não leria o que ele grava. O que dois serviços precisam combinar
+  é o que fica no broker: a mensagem (`json.dumps` do `TaskiqMessage`,
+  `ensure_ascii`, separadores padrão, labels como texto mais
+  `labels_types`), a topologia e os headers do `taskiq-aio-pika` 0.6.0
+  (exchange topic `taskiq`, fila quorum `taskiq` com dead-letter em
+  `taskiq.dead_letter`, `delivery_mode` 2, `priority` da label), a entrada
+  `XADD taskiq * data <corpo>` do `taskiq-redis` 1.2.3, o resultado
+  (`TaskiqResult` do `JSONSerializer`, chave `tempest:results:<id>`,
+  `EX 86400`) e o lease (`SET NX PX` e os scripts Lua de renovar e soltar
+  do `redis-py`). O receptor segue o `Receiver.callback` do TaskIQ 0.12.6:
+  mensagem ilegível ou de tarefa desconhecida fica sem ack, as labels
+  registradas entram sob as da mensagem, `timeout`, `ack_type`, o
+  `SimpleRetryMiddleware` (mesmo id, `_retries` somado, sem resultado
+  enquanto houver retentativa) e o dead-letter de `_is_terminal_failure`.
+- **Cron: porte do `pycron` 3.2.0, não `cron` nem `croner`.** Os dois
+  crates têm semântica de Quartz/Vixie diferente da do `pycron`: dia do
+  mês e dia da semana em OU só quando nenhum é `*`, `a-b/n` contando de
+  `a`, faixa de dia que dá a volta (`SAT-MON`), nomes, `*/n` pelo módulo
+  do Python e cinco campos separados por espaço único. O que o agendador
+  precisa é responder "dispara neste minuto?" igual ao Python (o teste
+  confere 391 casos), e `next_runs` é o mesmo laço minuto a minuto. Um crate
+  traria a semântica errada e um `upper bound` a mais.
+- **Offset fixo só.** `cron_offset` aceita `±HH:MM` e `CronOffsetEnum`;
+  chave IANA exigiria o `chrono-tz` (base de fusos embutida) para um uso
+  que o Python já condiciona ao `tzdata`. Fica para quando houver pedido
+  (D11).
+- **`TaskQueue` concreto com transporte em `enum`.** Três transportes
+  fixos (memória, `AmqpTransport`, `StreamTransport`), sem trait público de
+  broker; `ResultBackend`, `DeadLetterSink`, `SchedulerLock` e
+  `ProgressSink` são traits de objeto, porque é ali que o serviço pluga o
+  que é dele. O corpo da tarefa é `Fn(TaskCall) -> Future<Result<Value,
+  TaskError>>`: sem a conversão de parâmetros pela anotação do TaskIQ
+  (D11).
+- **`serde_json` com `float_roundtrip`.** O parser padrão do `serde_json`
+  erra o último dígito de alguns `float` (`0.9805068226120859` lia como
+  `0.980506822612086`); o `json.loads` arredonda certo. Como `args` e
+  `kwargs` cruzam a fronteira, a feature vale para o crate inteiro.
+- **Fora (ficam para quando houver demanda):** `JobStore` e os estágios
+  (`jobs.py`/`stages.py`, sobre SeaORM), o modelo e o admin de dead-letter
+  (`dead_letter.py`), `TaskDef`/`task_method` (`oop.py`), `TaskMetrics`
+  (Prometheus, agora possível com a D43), os hooks
+  `on_startup`/`on_shutdown`/`use`, `lifespan`, as fachadas
+  `AsyncTaskBrokerManager`/`AsyncTaskScheduler` (`manager.py`,
+  `scheduler.py`), as chaves de progresso no Redis, o serializador `pickle`,
+  a fila de atraso do RabbitMQ (`delay` sem fila configurada é
+  `TaskQueueError::Send`, como no Python) e o módulo
+  `python -m ...heartbeat` (o healthcheck chama `is_heartbeat_fresh`).
+
+**Por quê:** a API enfileira em Rust e o worker roda em Python, ou o
+contrário, durante a migração; os dois precisam ler o broker um do outro,
+e só uma réplica, de qualquer dos dois, pode agendar.
+
+**Consequências:**
+
+- Contrato: `scripts/python_tasks_fixtures.py` grava
+  `tests/fixtures/tasks.json` (labels, mensagens, decodificação, cron,
+  `SchedulerLoop`, resultados, retentativa, progresso, heartbeat) e
+  `scripts/python_tasks_broker_fixtures.py` grava
+  `tests/fixtures/tasks_broker.json` contra o RabbitMQ e o Redis
+  descartáveis (bancos 12, 13 e 14). Ids de tarefa vêm de um contador,
+  `message_id`, `execution_time`, o scope do anyio e o token do lease
+  viram marcadores; duas gravações seguidas saem iguais (`cmp`).
+- Defeitos do Python achados no porte: `*/0` derruba o agendador inteiro
+  (D11) e mensagem de tarefa desconhecida nunca recebe ack, voltando à fila
+  a cada reconexão (o Rust faz igual, por compatibilidade).
+
+## D49 — `text` e `reviews` portados; `asyncapi` removido (2026-12-06)
+
+**Decisão:** da 0.8 entram adiantados `text` (sem feature) e `reviews`
+(feature `db`, router com `api`), portados da 0.385.0. `asyncapi` sai do
+roadmap, pelo mesmo motivo do `openapi`.
+
+- **`asyncapi` não gera documento.** O módulo Python
+  (`asyncapi/{loader,parse,ir,emit_stream,generate}.py`) lê um documento
+  AsyncAPI 3 e **escreve código Python**: um cliente `websockets` tipado
+  (`stream.py`), os payloads Pydantic (`schemas.py`, pelo
+  `openapi.emit_schemas`) e o barrel, para o `tempest asyncapi-client`. A
+  metade dos schemas é o parser do `openapi` (`_Parser`, 2.082 linhas) e a
+  nomeação de classe Python. Não há no SDK Python nada que gere o documento
+  a partir da fila, do SSE ou do WebSocket (`grep -rn asyncapi` na 0.385.0:
+  só o módulo, a CLI, a menção ao AsyncAPI do FastStream em
+  `queue/broker.py` e o cliente gerado do `zap_ws`). Quem gera documento é o
+  `tempest-express-sdk` (`src/asyncapi/registry.ts`, `mount.ts`). Gerar
+  código Python a partir do Rust não tem par no escopo do crate (D9, o
+  mesmo motivo do `openapi`), e um gerador de documento a partir do
+  `queue` não teria referência Python para o contrato. Se um gerador de
+  documento AsyncAPI for desejado, é uma decisão nova, com o
+  `tempest-express-sdk` como referência, e o ponto de extensão natural é o
+  `QueueSpec` do `queue` (D42) mais o router de SSE/WebSocket que ainda não
+  está na `main`.
+- **`text`: tabela Unicode do Python, não a do Rust.** O Python fixado traz
+  o Unicode 15.1; o `std` do Rust 1.96, um mais novo. O
+  `scripts/python_text_fixtures.py` grava em
+  `src/text/unicode_tables.json` (lido uma vez, por `LazyLock`) os pontos
+  atribuídos, os `str.isalnum` (o `[^\W_]` do tokenizador) e as 297
+  exceções em que `casefold` difere de `lower`. Ponto que o Python não
+  conhece passa sem mudança. A decomposição NFKD e a classe combinatória
+  vêm do `unicode-normalization` (já na árvore desde a D40), que deixou de
+  ser opcional: o `text` é base no Python. Pela política de estabilidade do
+  Unicode, decomposição e classe de um ponto já atribuído não mudam; o
+  contrato prova isso nos 1.112.064 pontos de código (SHA-256 de
+  `strip_accents` e `normalize_text` de cada um).
+- **`text`: posições em caracteres.** `Token::start`/`end`, comprimentos e
+  distância contam *code points*, como o Python; `Token::original` evita o
+  recorte. `levenshtein(left, right, limit: Option<usize>)` leva o único
+  *kwarg* como `Option`, sem struct; `FuzzyIndex::search` leva
+  `SearchOptions { limit, cutoff }` (D3) e devolve `CutoffError` com a
+  mensagem do `ValueError`. `trigrams` devolve `BTreeSet` (o `frozenset`
+  em ordem).
+- **`reviews`: tabelas pelo `#[model]`, como a D39.** `#[model(comment)]` e
+  `#[model(rating)]` injetam as colunas, tipos e índices do Python e
+  implementam `BaseCommentModel` / `BaseRatingModel`; o serviço lê e grava
+  as colunas pelo nome. `make_comment_model` / `make_rating_model` não têm
+  par (criam classe em runtime): a FK para o usuário é `Relation` do
+  serviço, e `rating_unique_index` monta o `uq_rating_target_user`.
+  `ReviewService<'c, Cm, Rm, C>` embute os dois `BaseRepository` (D13).
+- **`reviews`: o router valida como o FastAPI.** O `current_user_id`
+  (`ReviewsCurrentUserId`, como o do tus) roda antes de qualquer validação:
+  anônimo leva `401` mesmo com caminho e corpo inválidos. Depois os erros de
+  caminho (`target_id` UUID), query (`page`, `page_size`) e corpo voltam
+  juntos num `422`, nessa ordem. O `service_factory` é
+  `Fn() -> ReviewService<'static, ...>` sobre o pool (o `session_factory`
+  do Python some: o `DatabaseConnection` já é o pool).
+- **Ajuste no que já existia.** `json_invalid` de um literal mal escrito
+  (`not json`, `trux`) reportava a posição do caractere que quebrou
+  o literal (`1`); agora reporta onde o valor começa (`0`), como o `json`
+  do Python (`api::extract::literal_start`). O texto de `ctx.error`
+  continua o do `serde_json` (D11).
+
+**Por quê:** o `text` e o `reviews` são lógica de domínio sem dependência
+nova que pesa, e o contrato prova os dois contra o Python. O `asyncapi`
+seria um gerador de código Python dentro de um crate Rust.
+
+**Consequências:**
+
+- Contrato: `scripts/python_text_fixtures.py` grava
+  `tests/fixtures/text.json` (o hash dos 1.112.064 pontos, 18 textos, 315
+  pares de distância com 6 limites cada, 132 `max_edits`, 20 buscas e 6
+  consultas exatas sobre 17 entradas no `FuzzyIndex`;
+  `tests/text_contract.rs`) e a tabela
+  `src/text/unicode_tables.json`; `scripts/python_reviews_fixtures.py`
+  grava `tests/fixtures/reviews.json` (40 requisições ao router num app
+  FastAPI sobre SQLite, com status e corpo; 5 chamadas ao serviço; colunas
+  e constraints; `tests/reviews_contract.rs`). Ids gerados e instantes
+  viram marcadores (`<id:N>`, `<ts:FORMA>`) dos dois lados.
+- `asyncapi` vai para `removido` no `MAPPING` do `parity_table.py`.
+- Bug do Python registrado no relatório: `page_size=0` no
+  `list_comments` responde `500` (`ZeroDivisionError`), e negativo devolve
+  todas as linhas no SQLite.
+
+## D46 — Privacidade: esquema como `TableMetadata`, consultas sobre `sea_query`, storage por trait de objeto (2026-12-06)
+
+**Decisão:** o porte do `tempest_fastapi_sdk.privacy` (0.385.0) vira o módulo
+`privacy`, sem feature própria (o Python não tem extra): o `SubjectGraph` e o
+esquema ficam atrás de `db`, o `SubjectObjectStorage` atrás de `storage`.
+
+- **`MetaData` vira `Vec<TableMetadata>`.** O `SeaORM` não guarda registro de
+  todas as entidades. `TableMetadata::of::<E>()` lê da entidade as colunas
+  (tipo, nulidade, chave primária) e toda relação que o próprio `SeaORM`
+  transforma em `FOREIGN KEY` no DDL (`!is_owner && !skip_fk`), com o
+  `on_delete`. As tabelas do SDK não declaram relação (a chave fica na
+  migration, D31), então `with_foreign_key` acrescenta a chave à mão. O
+  `info={"secret": True}` do Python vira `ColumnMetadata::secret`
+  (`with_secret`); `SECRET_INFO_KEY` não tem equivalente.
+- **`OnDeleteAction` próprio.** O `ForeignKeyAction` do `sea_query` não é
+  `PartialEq` e é `non_exhaustive`; o enum do crate fecha as cinco ações com
+  a grafia do `_ondelete` do Python.
+- **Consulta sobre `sea_query`, conversão por tipo de coluna.** A condição é
+  a do Python (`IN (SELECT ...)` aninhado, tupla para chave composta, ciclo
+  cortado pelo caminho, `value_matches` como `OR`), sobre qualquer
+  `ConnectionTrait` (pool ou transação). Cada coluna é lida pelo
+  `ColumnType` e escrita pelo `python_json` do `db` (o `_jsonable` do
+  Python); decimal sai com a escala da coluna (`"19.90"`), bytes em base64.
+  O `python_json` passou a escrever hora com seis casas de fração, como o
+  `str(time)` do Python (o `Display` do `chrono` escrevia `.250`).
+- **Sem *flush* nem *commit*.** `erase` executa os `DELETE` na conexão
+  recebida e devolve o `count`; quem quer desfazer passa uma transação.
+- **Storage por trait de objeto.** `SubjectStorageClient` repete as nove
+  chamadas do protocolo do Python com as assinaturas dos clientes Rust e é
+  implementado, por uma macro, para `LocalObjectStorageClient` e
+  `AsyncMinioClient`. O `TusObjectClient` (D40) é outro protocolo, com
+  outras chamadas, e continua separado. `SubjectErasureError` é uma
+  variante nova de `StorageError` (`SubjectErasure`), que já fecha os erros
+  do storage num enum.
+- **Opções por método (D3):** `SubjectGraphOptions`, `SubjectValues` (o
+  `values=`), `SubjectObjectStorageOptions`, `SubjectPutOptions`,
+  `SubjectPresignOptions`, `SubjectPresignPutOptions`,
+  `SubjectPresignPostOptions` e `SubjectReadOptions`.
+
+**Por quê:** exportação e exclusão do titular são obrigação legal, e a prova
+de que a exclusão alcançou tudo é a contagem por tabela. Ler o esquema das
+entidades mantém a regra do Python: tabela nova com cascata até a raiz entra
+na exportação sem configuração.
+
+**Consequências:**
+
+- Contrato: `scripts/python_privacy_fixtures.py` grava
+  `tests/fixtures/privacy.json`: o esquema de 11 tabelas (tipos de coluna
+  do `_jsonable`, chave composta, auto-referência, `SET NULL` retido,
+  convite por valor, chave `NO ACTION` dentro do fecho), a semente, 2 grafos × 13 cenários de `export`,
+  `count` e `erase` com as linhas inteiras de toda tabela depois de cada
+  `erase`, 2 casos de `violations` (6 e 10 problemas), 5 erros, e 30 passos
+  do `SubjectObjectStorage` sobre o storage local (links assinados no mesmo
+  instante, arquivos deixados no disco) mais o erro de exclusão recusada.
+  `tests/privacy_contract.rs` compara também `TableMetadata::of` com o que
+  o SQLAlchemy lê da tabela; `tests/privacy_storage_contract.rs` cobre o
+  storage.
+- Desvios na D11: offset de `DateTime(timezone=True)` no SQLite,
+  `value_matches` na raiz, `root` só por nome e `presign*` síncronos.
+- O `FakeObjectStorageClient` do `testing` do Python não foi portado: o
+  `LocalObjectStorageClient` num diretório temporário faz o papel.
+- `app_errors` (967 linhas: model, schemas, service, router e o
+  `app_error_alert` que a D23 deixou pendente) fica para uma fatia própria: a
+  prioridade desta foi a exportação e a exclusão do titular.
+
+## D50 — Salas multiplayer e prévia de links: tempo real atrás de `RoomPeer`, desenho atrás de `ShareCardRenderer` (2026-12-06)
+
+**Decisão:** `rooms` e `share` da 0.385.0 são portados como núcleo de
+domínio, com o transporte e o desenho atrás de trait.
+
+- **`rooms`** (feature `rooms`) em `src/rooms/`: `RoomPolicy`,
+  `RoomRegistry` (salas em memória, `Arc<Mutex>`, a janela de reconexão
+  numa task tokio), `RoomSession` (o protocolo JSON + binário) e o servidor
+  TCP (`serve_game_rooms_tcp`, `TcpRoomPeer`, `encode_frame`/`read_frame`).
+  O transporte é o trait `RoomPeer` (`send_json`, `send_bytes`, `close`):
+  o TCP o implementa aqui.
+- **O endpoint WebSocket fica para o porte de `websockets`.**
+  `make_game_room_router`, `WebSocketRoomPeer`,
+  `make_jwt_room_identity_resolver`, `UNAUTHORIZED_CLOSE_CODE` e
+  `DEFAULT_GAME_ROOM_PATH` dependem do heartbeat e do resolvedor de bearer
+  do `websockets`, portado em paralelo por outro agente. Quando ele entrar,
+  o `WebSocketRoomPeer` é um `RoomPeer` e o laço do endpoint é o mesmo do
+  TCP; nada no registry muda.
+- **`share`** (feature `share`, sobre `api`) em `src/share/`: schemas
+  (`urlsplit` do Python reimplementado, NFKC pelo `unicode-normalization`),
+  `render_share_page` (o `html.escape` byte a byte) e `make_share_router`
+  (página, `HEAD`, `og.png` com `ETag` fraco e `304`). O desenho é o trait
+  `ShareCardRenderer` (`fingerprint`, `render`), chamado em
+  `spawn_blocking`.
+- **O desenho do Pillow não foi portado.** O `ShareCardRenderer` concreto,
+  `ShareFrameRenderer`, `render_qr`, `LAYOUTS`, `MAX_PHOTO_PIXELS` e as
+  constantes de QR pedem crates de imagem, fonte e QR, e pixel não se
+  compara byte a byte com o Pillow: o contrato seria outro. Entram como
+  fatia própria se um serviço pedir.
+- **Ajustes no que já existia.** `http_cache` saiu de `storage` para
+  `api` (o `share` lê o `If-None-Match` sem a feature `storage`);
+  `enum_member` vale também com `share`; `dumps_compact` e
+  `compare_digest` com `rooms`; `quote` com `share`. O
+  `#[derive(Schema)]` ganhou `#[schema(validate = path)]` e
+  `#[schema(before = path)]`, o `field_validator` do Pydantic.
+
+**Por quê:** o valor dos dois módulos está no protocolo (o que o cliente de
+jogo e o robô do mensageiro leem), e esse é comparável byte a byte. O
+transporte WebSocket é de outra fatia em andamento; o desenho é pixel.
+
+**Consequências:**
+
+- Contrato: `scripts/python_rooms_fixtures.py` grava
+  `tests/fixtures/rooms.json` com 10 cenários sobre TCP real (cada frame
+  dos clientes, com `$code0`, `$player0` e `$token0` no lugar dos valores
+  aleatórios), os frames, as mensagens de política e de servidor;
+  `scripts/python_share_fixtures.py` grava `tests/fixtures/share.json` com
+  URLs, schemas, páginas, ETags e as respostas dos routers, com um renderer
+  stub nos dois lados (`fingerprint` fixo, `PNG:<title>`).
+- `tests/rooms_contract.rs` e `tests/share_contract.rs` comparam.
+- Bug do Python achado: `allowed_message_types` com `data.type` não
+  hasheável derruba a conexão (`TypeError` não pego); a linha está na D11.
+
+## D48 — Páginas de auth, introspecção e Firebase: templates do Python, `HttpClient` e JWKS (2026-12-06)
+
+**Decisão:** o resto do `auth` da 0.385.0 (`auth/pages.py`,
+`auth/page_renderer.py`, `auth/form_csrf.py`, `auth/introspection.py`,
+`auth/firebase.py` e `auth/templates/`) vira, no Rust:
+
+- **Páginas** em `auth::pages` (`make_auth_pages_router`, features
+  `sessions` + `email` + `db`) e as páginas dos links do e-mail em
+  `auth/router/backend_links.rs`, montadas pelo `make_auth_router` com
+  `AUTH_BACKEND_LINKS` (pede `email`; sem ela o router entra em pânico na
+  montagem, como a configuração impossível da D36). O HTML é o do Python
+  byte a byte: os 31 templates (`_auth_layout.html` e 15 páginas por
+  idioma) são **os arquivos do Python**, copiados pelo `make fixtures` para
+  `src/email/templates/` e vigiados pelo `make fixtures-check`;
+  `email/bundled.rs` os embute.
+- **`render_auth_page` não ganha função.** É o `EmailTemplates::render` com
+  o idioma da página: mesma busca (`template_dir`, depois o embutido, por
+  idioma). O que o Jinja2 faz e o minijinja não, o `dict.get(chave,
+  padrão)` que os templates chamam, entrou como *unknown method callback* do
+  ambiente, não como template reescrito.
+- **`FormCSRF` vira `auth::form_csrf::FormCsrf`** (feature `api`): o
+  *double-submit* do Python, com o prefixo `__Host-` quando o cookie é
+  `Secure`, comparação em tempo constante e o token injetável
+  (`with_token_factory`) que o contrato fixa.
+- **Introspecção** em `auth::introspection` (`auth` + `api` + `http`),
+  sobre o `HttpClient` da D30 com uma tentativa, *breaker* desligado e sem
+  `X-Request-ID`: é o `httpx.AsyncClient` cru do Python. Cache por instância
+  num relógio monotônico injetável. Extractors `IntrospectionClaims` e
+  `IntrospectionUser` com a configuração em `Extension` (D15).
+- **Firebase** em `auth::firebase`, feature nova `firebase` (`auth` + `api`
+  + `http` + `rsa`). O `firebase_admin` não tem par em Rust; as checagens
+  do `verify_id_token` (as do `_JWTVerifier` e as do
+  `google.auth.jwt.decode`) foram portadas na ordem em que rodam, porque a
+  ordem decide a resposta (um token malformado com o endpoint fora do ar é
+  `INVALID`, não `UNAVAILABLE`). A assinatura é RS256 no `rsa` 0.10 que a
+  D41 já trouxe (só verificação: a RUSTSEC-2023-0071 é sobre a chave
+  privada). As chaves vêm do **JWKS** do Google, não dos certificados X.509
+  do Python: o JWKS dá `n`/`e` direto, e o X.509 pediria um *parser* DER
+  (`x509-cert` e família) só para tirar a mesma chave. Cache pelo
+  `max-age` da resposta, como o `cachecontrol` do Python.
+
+**Por quê:** o contrato é o HTML byte a byte e as respostas das
+dependências. Copiar os templates (em vez de reescrever) e repetir a ordem
+das checagens é o que torna isso verificável; depender do JWKS é o que
+evita uma árvore de crates de ASN.1 para ler duas chaves.
+
+**Consequências:**
+
+- Contrato: `scripts/python_auth_pages_fixtures.py`,
+  `scripts/python_auth_introspection_fixtures.py` e
+  `scripts/python_auth_firebase_fixtures.py` gravam
+  `tests/fixtures/auth_pages.json`, `auth_introspection.json` e
+  `auth_firebase.json`. O do Firebase roda o `firebase_admin` de verdade
+  com duas chaves RSA derivadas de um gerador com semente (nenhuma chave
+  no repositório) e o relógio do `google.auth` fixo; o lado Rust serve o
+  JWKS das mesmas chaves num servidor local. Nenhum teste sai para a rede.
+- `bearer_credentials` passou a `pub(crate)`; `python::parse_uuid` é o
+  `uuid.UUID(texto)` do Python, que a introspecção usa no `sub`.
+- `DeliberateStatus` (o marcador que impede o handler de exceções de trocar
+  um `403` sem corpo) vale também para as páginas.
+- Fora: página de passkey (o Python não tem), `check_revoked` e o
+  emulador do Firebase, o registro global de apps (`app_name`, `app`) e o
+  `FCMTransport` que o usa (D11).
+
+## D47 — Push: Web Push com VAPID e `aes128gcm` próprios, FCM direto na API HTTP v1 (2026-12-06)
+
+**Decisão:** a fatia de notificação é porte de `webpush/` e `push/` da
+0.385.0. O `webpush` sai do "removido" da D9.
+
+- **Sem o crate `web-push`.** Ele reprova na D9 (última release em 2025-02),
+  e o que ele faz é pequeno diante do que já temos: o JWT VAPID é ES256 sobre
+  o `p256` (já no grafo pela D41) e a cifra é a RFC 8291 sobre o `aes-gcm`
+  (D34), com o HKDF escrito sobre o `hmac` (vinte linhas, sem o crate
+  `hkdf`). O teste de contrato fixa a chave efêmera e o *salt* pelo
+  `Entropy` injetável e compara o corpo cifrado com o `http_ece` byte a
+  byte, registro por registro (4096 bytes, delimitador `0x01`/`0x02`).
+- **O JWT é o do `py_vapid` `Vapid02`:** header literal
+  `{"typ":"JWT","alg":"ES256"}`, claims ordenados em JSON compacto ASCII,
+  `aud` do `scheme://netloc` do endpoint, `exp` doze horas à frente salvo
+  `exp` configurado ainda válido. ECDSA é determinística aqui (RFC 6979); o
+  contrato verifica a assinatura e compara o resto.
+- **Egress pelo guard do `HttpClient` (D30).** Todo envio passa pelo
+  `pin_destination`: só `https`, só endereço público, sem redirect, e a
+  sessão padrão (`ReqwestWebPushSession`) conecta no IP resolvido. Recusa
+  por esquema ou IP literal é permanente; recusa decidida pelo DNS só vira
+  poda depois de `prune_after_dns_refusals` vezes espalhadas pela janela,
+  num LRU de 10 000 endpoints, como no Python.
+- **FCM sem SDK do Google.** O `firebase-admin` é token OAuth (asserção
+  RS256 da conta de serviço) mais um `POST` na API HTTP v1. A asserção é
+  assinada com o `rsa` 0.10 (já aprovado na D41; a feature `firebase` da
+  D48, a mesma do `FirebaseAuth`, liga `rsa/encoding` e `sha2/oid`, e o
+  `FcmTransport` aparece com `firebase` + `webpush`), o envio passa pelo `HttpClient` com retry em
+  `500`/`503` (cinco tentativas) e o `401` renova o token até duas vezes,
+  como o `google-auth`. Corpo, headers e formulário do token são iguais ao
+  `firebase-admin` 7.5 byte a byte, salvo os dois headers que identificam o
+  cliente (D11).
+- **Transporte como trait de objeto.** `PushDispatcher` (`platforms`,
+  `send` devolvendo `BoxFuture`) é o protocolo Python;
+  `web_push_dispatcher()` deixa o `DeviceService::register` conferir o
+  endpoint web sem *downcast*. `DeviceService` aceita `&[Arc<dyn
+  PushDispatcher>]`, e o primeiro que atende a plataforma fica com ela.
+- **Features.** `webpush` (`api`, `db`, `http`, `settings`, `p256` com
+  `ecdh`/`pkcs8`, `aes-gcm`, `hmac`, `getrandom`) traz os dois módulos e o
+  transporte web; `firebase` acrescenta o `FcmTransport`. Nenhuma crate nova
+  no `PLANNED_CRATES`.
+- **Ajustes no que já existia.** `PushEndpointNotPublicException` (`422
+  PUSH_ENDPOINT_NOT_PUBLIC`) nas exceções; o envelope de
+  `RequestValidationError` passa a renderizar `ctx.error` de `value_error` /
+  `assertion_error` como `{}`, como o `jsonable_encoder` do FastAPI faz com a
+  exceção; `python::dumps_ascii` vale também com `webpush`; o módulo
+  `http_client::egress` ficou `pub(crate)` para o dispatcher.
+
+**Por quê:** o front (`tempest-react-sdk`, `WebPushClient`) e os apps
+móveis já falam com o serviço Python. A troca de backend não pode mudar a
+rota, o JSON nem o que chega no push service e no Google.
+
+**Consequências:**
+
+- Contrato: `scripts/python_webpush_fixtures.py`,
+  `scripts/python_webpush_service_steps.py`, `scripts/python_push_fixtures.py`
+  e `scripts/python_push_service_fixtures.py` gravam
+  `tests/fixtures/webpush.json` e `push.json` contra um servidor HTTP em
+  processo (`tests/push_support`), sem rede real; `tests/webpush_contract.rs`
+  e `tests/push_contract.rs` comparam chave, schema, cifra, headers, poda,
+  rotas, linhas do banco e cada requisição ao Google.
+- Três defeitos do Python (IPv6 literal, chave do navegador inutilizável e
+  `RefreshError`) e os desvios de forma entram na D11.
+- Fora: APNs direto (o Python também não tem); a credencial padrão do
+  ambiente (ADC) no `FcmTransport::from_settings`; o `send_each` em lote do
+  `firebase-admin`, que o Python não usa.
+
+## D51 — Painel admin: núcleo sobre os templates do Python, entidade como trait de objeto (2026-12-06)
+
+**Decisão:** o `admin` da 0.385.0 (19.286 linhas, 24 arquivos) entra em
+fatias. A primeira é o núcleo que dá valor sozinho: registro de models,
+login, as páginas de lista, detalhe, criação, edição e exclusão, a busca
+global e a política de acesso. Feature `admin` (sobre `api`, `auth`, `mfa`,
+`db` e `settings`), em `src/admin/`.
+
+Mapa do módulo Python (`wc -l target/python-sdk/v0.385.0/tempest_fastapi_sdk/admin/*.py`)
+e o que entrou:
+
+| Arquivo | Linhas | Nesta fatia |
+| --- | ---: | --- |
+| `router.py` | 8398 | Login, logout, MFA, dashboard (sem cartões, atividade e métricas), lista, busca global, detalhe, criação, edição, exclusão, ações em massa `activate`/`deactivate`/`delete`, `static` e `htmx.js`. Ficam: export/import, autocomplete, upload, inlines editáveis, duplicar, restaurar, impersonation, ações customizadas e edição em massa, métricas, mapas, logs, SQL, tasks, storage. |
+| `config.py` | 1459 | `AdminModel` com `list_display`, `list_filter`, `search_fields`, `readonly_fields`, `ordering`, `page_size`, `identity_field`, `verbose_name(_plural)`, `can_*`, `exclude_fields`, `count_strategy`. Ficam: `scope`, `inlines`, `fk_*`, `m2m`, `upload_fields`, `password_fields`, `choices`, `actions`, `lenses`, `audit_model`, `create_handler`, `validate_edit`, `display_timezone`, `bulk_edit_fields`, `can_duplicate`, `readonly_fields_for`. |
+| `storage.py` | 1063 | Fica (navegador de storage). |
+| `i18n.py` | 950 | Inteiro: o catálogo é copiado pelo gravador para `assets/messages.json`. |
+| `forms.py` | 908 | Widgets, valores do formulário e `parse_submission` das colunas escalares. Ficam: senha, upload, `choices`, FK, M2M, schema de ação. |
+| `sql_shell.py` | 902 | Fica (fora do escopo pedido). |
+| `session.py` | 679 | Inteiro: `TimestampSigner` do `itsdangerous` byte a byte, `AdminSession`, `SignedCookieSessionStore`, CSRF do login, revogação e digest da credencial. O nonce de submissão é emitido; o consumo chega com as ações customizadas. |
+| `auth.py` | 645 | `AdminAuthBackend` e `UserModelAuthBackend` (senha, `is_admin`, `is_active`, `require_mfa`, claim do passo TOTP). |
+| `spreadsheet_io.py` | 432 | Fica (XLSX). |
+| `manual_payout.py` | 408 | Fica (extra de pagamentos). |
+| `tasks.py` | 395 | Fica (página de tasks). |
+| `site.py` | 377 | `AdminSite` com título, marca, subtítulo, `site_url`, tema e locale. Ficam: mapas e áreas de métrica. |
+| `__init__.py` | 347 | Os re-exports da fatia. |
+| `metrics.py` | 306 | Fica. |
+| `csv_import.py` | 290 | Fica (importação). |
+| `actions.py` | 288 | Fica (ações customizadas). |
+| `theme.py` | 238 | Inteiro. |
+| `display.py` | 212 | Inteiro. |
+| `dashboard.py` | 211 | Fica (cartões e atividade). |
+| `mercado_pago_simulation.py` | 194 | Fica (extra de pagamentos). |
+| `location_map.py` | 161 | Fica. |
+| `impersonation.py` | 158 | Fica. |
+| `permissions.py` | 137 | `AdminPermission` e a política; `AdminSurfaceEnum` fica com as superfícies. |
+| `discovery.py` | 128 | Fica (registro automático). |
+
+Templates: entram os 9 que as rotas portadas renderizam (`_macros`,
+`base`, `dashboard`, `detail`, `form`, `list`, `login`, `mfa`, `search`),
+copiados do pacote Python pelo gravador para `src/admin/assets/`, com o
+`admin.css`, o `htmx.min.js` e o catálogo. Rust: 5.567 linhas em
+`src/admin/` (`wc -l crates/tempest-rust-sdk/src/admin/*.rs crates/tempest-rust-sdk/src/admin/router/*.rs`).
+
+- **Templates do Python no `minijinja`, não `askama`.** O contrato é o HTML
+  byte a byte; reescrever os templates num motor compilado criaria uma
+  segunda fonte. O `minijinja` já estava na árvore (e-mail) e roda os
+  mesmos arquivos. As diferenças de motor são resolvidas em
+  `admin::templates`: objeto com atributos e métodos (`admin.get_slug()`,
+  `pagination.query_for(n)`), `str.startswith` e `dict.get` pelo callback
+  de método desconhecido, `url_for` absoluto como o `request.url_for` do
+  Starlette, e nenhum `None`/`True` impresso (o `minijinja` escreve
+  `none`/`true`). O escape é o `markupsafe`, extraído do e-mail para
+  `src/jinja.rs`.
+- **Entidade como trait de objeto.** `AdminEntity` (implementado para todo
+  `#[model]` por `AdminModel::new::<E>`) lê e escreve linhas como
+  `AdminRow` (`IndexMap<String, AdminValue>`), com a ordem de colunas do
+  mapper do Python (`TempestModel::COLUMN_ORDER`, emitido pelo `#[model]`).
+  Assim o site guarda models de tipos diferentes e o router não é genérico
+  sobre eles; só é genérico sobre o backend de login. A escrita passa pelo
+  `BaseRepository`, com a mensagem de conflito do Python.
+- **JSON `None` é `null` JSON.** Como o `JSON` do SQLAlchemy
+  (`none_as_null=False`), `None` numa coluna JSON grava o texto `null`, e um
+  `null` gravado volta como `None`. A ordenação por coluna JSON depende disso.
+- **Edição sem mudança não grava.** Como o `setattr` do SQLAlchemy, que não
+  emite `UPDATE` quando o valor é o mesmo: `updated_at` só anda com mudança
+  real. A versão otimista é o `UPDATE ... WHERE updated_at = ?` do Python.
+- **Política síncrona.** `AdminAccessPolicy<P>` é um `Fn(&P, &AdminModel,
+  AdminPermission) -> bool`; o principal já vem carregado. O Python aceita
+  função `async`.
+- **Relógio, tokens e ids injetáveis** (`AdminRouterOptions::clock`,
+  `token_factory`, `uuid_factory`): é o que torna o contrato determinístico.
+- **Reuso.** `urlencode`/`quote_plus` estavam copiados em três módulos e
+  ficaram em `schemas::link_headers`; o hex em `encoding::hex`; a
+  luminância de cor em `src/color.rs` (e-mail e tema); o
+  `python::dumps_indent` ganhou `ensure_ascii`.
+
+**Por quê:** o painel é a parte mais visível do SDK para quem opera o
+serviço. Com o HTML e o cookie iguais, um serviço Rust e um Python atrás do
+mesmo domínio e da mesma chave mostram o mesmo painel e aceitam a mesma
+sessão.
+
+**Consequências:**
+
+- Contrato: `scripts/python_admin_fixtures.py` grava
+  `tests/fixtures/admin.json` (três cenários: 91 passos em inglês, 15 em
+  PT-BR com tema escuro e política de acesso, e 4 com limite por IP) e copia
+  os assets;
+  `tests/admin_contract.rs` compara status, cabeçalhos, `Set-Cookie`, corpo
+  byte a byte (static por SHA-256) e as linhas finais das três tabelas. A
+  tabela de usuários do gravador é `admin_users`, porque `users` já existe
+  no `MetaData` dos outros gravadores.
+- O gravador constrói o hash descartável do login de conta desconhecida
+  antes de fixar os tokens: o do Python sai de `secrets.token_urlsafe` e o
+  do Rust não usa a fábrica de tokens.
+- O desvio da identidade que não é UUID está na D11.
+- Os botões de exportação aparecem na lista, como no template do Python,
+  mas a rota chega na próxima fatia.
+- Próxima fatia, pela ordem de valor: export/import CSV e JSON, escopo de
+  linha, FK com autocomplete e inlines, filtro de data e
+  `display_timezone`, auditoria e restauração, ações customizadas e edição
+  em massa, upload, impersonation; depois métricas, mapas, logs, tasks,
+  storage e o SQL shell.
+
+## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
+
+**Decisão:** a CLI da fase 0.5 é o porte de `cli/main.py`, `commands`,
+`config`, `project`, `check_config`/`doctor`, `secrets`, `user`,
+`docker_compose`, `new`, `generate` e `_templates` da 0.385.0, no módulo
+`tempest_rust_sdk::cli`, atrás da feature `cli`.
+
+- **Feature, não crate.** O binário `tempest` é um `[[bin]]` do próprio
+  `tempest-rust-sdk` com `required-features = ["cli"]`
+  (`cargo install tempest-rust-sdk --features cli`). Um crate
+  `tempest-cli` separado teria de reexportar o SDK inteiro para o binário do
+  serviço montar o seu `tempest`, e o par de versões teria de andar junto. A
+  feature liga `settings`, `clap` (sem `color`/`suggestions`), `getrandom`,
+  `p256` e o `tokio` de rede; `cli` com `db`/`auth`/`api` liga `user`, e cada
+  sonda do `doctor` depende da feature do cliente (`db`, `cache`, `queue`,
+  `minio`). Nenhum crate novo: `clap` e `p256` já estavam em
+  `PLANNED_CRATES`. `cli::clap` é reexportado para o comando de projeto usar
+  a mesma versão.
+- **Builder no lugar do import.** O Python importa `src.core.settings`,
+  `src.db.models:UserModel` e os comandos do projeto em tempo de execução.
+  Em Rust, o serviço compila o próprio `src/bin/tempest.rs` com
+  `Tempest::new().settings::<Settings>().users::<UserEntity>(..)
+  .command(..)`. O binário global não conhece tipo de projeto e diz isso
+  (`NO_SETTINGS_HINT`, `NO_USER_ENTITY`).
+- **`CliIo`.** Diretório, ambiente, stdin e as duas saídas entram por
+  parâmetro: o contrato roda cada caso em paralelo, sem `chdir` nem
+  variável de processo. Caminho SQLite relativo resolve contra
+  `CliIo::cwd`.
+- **Projeto gerado.** `tempest new` escreve um serviço axum com a árvore do
+  Python: `core/settings.rs`, `api/{app,dependencies,routers}`,
+  `controllers`, `services`, `schemas`, `db/{models}`, `server.rs` e
+  `main.rs` de uma linha. O exemplo `service_info` passa pelas camadas. O
+  compose e o bloco do `.env.example` são os geradores do Python portados
+  byte a byte, menos o healthcheck (curl) e um comentário (D11). O schema é o
+  *schema sync* do SeaORM (`sync-schema` e o boot com
+  `DATABASE_MIGRATE_ON_STARTUP`), não Alembic.
+- **Segredos.** `SecretSource` separa a aleatoriedade (`OsSecretSource`:
+  `getrandom` + base64url, par P-256 pelo `p256`); o contrato instala o
+  contador da fixture.
+
+**Por quê:** a CLI é o primeiro contato de quem cria um serviço, e o
+`check-config`/`doctor` são o gate de deploy. As mensagens e os códigos de
+saída iguais aos do Python deixam o mesmo script de CI servir aos dois
+backends.
+
+**Consequências:**
+
+- Contrato: `scripts/python_cli_fixtures.py` grava `tests/fixtures/cli.json`
+  (25 casos de `secrets`, 10 de `check-config`, 9 de `doctor` com Redis e
+  RabbitMQ descartáveis, 16 renders do compose e 27 passos de `user`);
+  `tests/cli_contract.rs` compara saída, código e arquivos. O scaffold é
+  fixado por snapshot e compilado de verdade (`tests/cli_scaffold.rs`:
+  `cargo test --offline` do projeto gerado contra o SDK por `path`, mais
+  `sync-schema` e `user create` no binário dele).
+- O `MessageBroker` passou a tratar `amqp://host/` como o vhost padrão `/`,
+  como o `aiormq`; antes o `lapin` pedia o vhost `""`, e o `RABBITMQ_URL` do
+  `.env.example` gerado não conectava.
+- Fora: `tempest db` (Alembic), `permissions` (lê `@requires` pela AST do
+  Python, D20), `lint`, `openapi`, `serve`, `routes`, `shell`; em `user`,
+  `set-password`, `mfa-reset`, `--set`, `--require-mfa` e `--audit-model`;
+  `generate --src`/`--standard`; agents, voice, pdf, mercado_pago,
+  hostbridge, integrations, pr_prompt, queue, tasks, storage, email, flags,
+  cache e model, que pedem os módulos de cada um.
 
 ## D29 — SSE e WebSocket: frames próprios, socket com dono, barramento como trait (2026-12-05)
 
