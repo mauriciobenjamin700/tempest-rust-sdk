@@ -84,6 +84,11 @@ the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 the tus 1.0 resumable-upload server (`make_tus_router` over `LocalTusStore`
 or `S3TusStore`, with creation, termination, expiration and
 `Idempotency-Key`) answering every request and storing every file as Python's,
+Server-Sent Events (`ServerSentEvent`, `EventStream`, `SseBroker` over an
+in-memory or Redis pub/sub, the ticket-authenticated `make_sse_router`) behind the
+`sse` feature, WebSockets (`heartbeat`, `WebSocketHub`,
+`make_websocket_router`, `make_jwt_bearer_resolver`) behind the `websocket`
+feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

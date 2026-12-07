@@ -341,6 +341,11 @@ Rust e mostra o do Python.
 | `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
 | relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
 | `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
+| `ServerSentEvent` com quebra de linha em `event`, `id` ou `comment` | Vai para o fio: `event="a\ndata: x"` injeta uma linha `data:`; `id="1\r\nevent: x"` injeta um campo. | O comentário vira uma linha `: ` por linha; CR e LF saem de `event` e `id`. `tests/sse_contract.rs` (`a_line_break_cannot_inject_a_field`) fixa os dois. |
+| `EventStream.close()` com a fila `block` cheia | `await queue.put(None)` espera vaga: com o cliente parado, o `close` nunca volta, embora a docstring diga que o sentinela sempre entra. | O sentinela sempre entra. Teste `close_gets_in_even_when_a_blocking_queue_is_full`. |
+| `sse_response` com header em minúsculas | `{**headers, **_SSE_HEADERS}` é `dict` sensível a caixa: `cache-control` do chamador sai junto com o `Cache-Control: no-cache`. | `HeaderMap` não diferencia caixa: só o `no-cache`. O contrato (`/lowercase`) tira o header a mais do Python. |
+| `NaN` no envelope do `SSEBroker` | `json.loads` aceita; o frame sai `data: NaN`. | `serde_json` recusa: `SseDispatchError::InvalidJson`, mensagem pulada. |
+| prazo do `heartbeat` WebSocket | `time.monotonic()` quando o `sleep` acorda: com `timeout` múltiplo do intervalo (30 / 60), o atraso do timer fecha o cliente mudo na 2ª batida; num relógio exato, na 3ª. | Silêncio medido no instante agendado da batida: sempre a 3ª, como a fixture de relógio controlado. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -1653,3 +1658,56 @@ garante. A cripto vem de crates auditados; o resto é formato.
   chamadores do serviço passam a sessão que já tinham.
 - Fora: atestação (o Python usa `attestation=None` do `fido2`, que não
   checa o `attStmt`), extensões e as páginas HTML de passkey.
+
+## D29 — SSE e WebSocket: frames próprios, socket com dono, barramento como trait (2026-12-05)
+
+**Decisão:**
+
+- Features `sse` (o Python não tem extra: o módulo é base, mas aqui depende
+  de `api`) e `websocket`, o nome do extra `[websocket]` do Python (regra
+  "feature por extra"). Módulos `sse` e `websockets`, os do Python. O router
+  SSE e o resolver JWT pedem também `auth`.
+- **SSE sem `axum::response::sse`.** O `Event` do axum entra em pânico com
+  quebra de linha em `event`/`id`, quebra o `data` em `\r` e `\n`
+  separados (o `\r\n` vira uma linha vazia a mais), não conhece o frame de
+  controle sem `data:` e escreve os campos na ordem das chamadas. O contrato
+  é byte a byte com o Python, então `ServerSentEvent::encode` escreve o
+  frame (com o `str.splitlines` e o `json.dumps` do Python em `python.rs`) e
+  o corpo é um `http_body::Body` próprio sobre `EventStream::next_frame`.
+- `EventStream` é um handle clonável (`Arc`) sobre `VecDeque` + `Notify`; o
+  heartbeat é um `tokio::time::timeout` em volta da leitura. `on_disconnect`
+  roda no `Drop` do corpo, que o hyper solta quando o stream acaba ou o
+  cliente sai: callback síncrono.
+- **Barramento do `SSEBroker` como trait.** `SsePubSub` são os dois comandos
+  que o Python chama no Redis (`PUBLISH`, `PSUBSCRIBE` com o padrão
+  `<prefix>:*`); `MemoryPubSub` é o de processo e, com `cache`, o
+  `AsyncRedisManager` (D28) implementa o trait: `PUBLISH` pela conexão do
+  manager, `PSUBSCRIBE` numa conexão própria (`get_async_pubsub`), como o
+  `redis.pubsub()` do Python. O envelope e a decodificação
+  (`SseBroker::dispatch`, o `_dispatch_raw`) são do broker e têm contrato
+  sem Redis; `tests/sse_redis_contract.rs` prova no Redis descartável (D27)
+  que o envelope no fio é o do Python e que dois brokers se alcançam.
+- **WebSocket com o socket num task.** `heartbeat(socket, opções)` devolve
+  um `LiveSocket`: uma task é dona do `WebSocket` do axum e faz `select!`
+  entre o que o handler manda, o que chega (com a reserva de vaga no canal de
+  entrada, para não parar o ping quando o handler não lê) e a batida. É o
+  único jeito de pingar enquanto o handler está ocupado sem `split` do
+  socket. O hub guarda um `WsSender` (fila limitada) por conexão.
+- O prazo do heartbeat é medido no instante agendado da batida (D11). O
+  contrato roda no relógio real com batida de 1 s: o `paused` do tokio com
+  socket TCP de verdade avança o relógio enquanto o frame ainda está no
+  kernel, e a ordem dos eventos deixa de ser a do script.
+- O router, o hub e o `heartbeat` recebem `WebSocketRouterOptions`,
+  `WebSocketHubOptions` e `HeartbeatOptions`, não o `WebSocketSettings`:
+  cada um tem `From<&WebSocketSettings>` (feature `settings`), e o serviço
+  sem settings monta as opções à mão.
+
+**Consequências:** dev-dependencies `tokio-tungstenite` 0.29 (a versão do
+axum `ws`) e `futures-util` 0.3, na lista do `audit_crates.py`;
+`futures-util` também entra opcional na feature `sse` (o `StreamExt` do
+`PSUBSCRIBE`), sem crate novo na árvore: o axum e o `redis` já o puxam. As rotas SSE
+e WebSocket não entram no OpenAPI (`tag`, `tags`, `docs_locale` não existem).
+`channel_for` do router SSE é obrigatório: o padrão do Python é
+`str(user.id)`, e um `U` genérico não tem `id`. `make_sse_router` recebe
+`current_user` / `fallback_user` como `UserGetter<U>` (D20), e `Ok(None)` no
+`current_user` vira `401`.

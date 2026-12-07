@@ -45,6 +45,12 @@ features:
 	cargo check -p tempest-rust-sdk --features storage,settings
 	cargo check -p tempest-rust-sdk --features minio
 	cargo check -p tempest-rust-sdk --features minio,settings
+	cargo check -p tempest-rust-sdk --features sse
+	cargo check -p tempest-rust-sdk --features sse,auth
+	cargo check -p tempest-rust-sdk --features sse,cache
+	cargo check -p tempest-rust-sdk --features websocket
+	cargo check -p tempest-rust-sdk --features websocket,auth
+	cargo check -p tempest-rust-sdk --features websocket,settings
 
 test:
 	scripts/with_redis.sh scripts/with_minio.sh cargo test --workspace --all-features

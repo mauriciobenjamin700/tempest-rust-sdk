@@ -67,6 +67,10 @@ Writes these files:
   ``RetryPolicy``/``async_retry``, the egress check, ``HTTPClient`` and the
   webhook verifier, dependency and sender against a scripted HTTP server
   (see ``python_http_fixtures.py`` and ``python_webhooks_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/sse.json`` and ``websockets.json``:
+  SSE frames, streams, broker and ticket router, and WebSocket sessions on a
+  scripted clock (see ``python_sse_fixtures.py`` and
+  ``python_websockets_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/settings.json``: ``.env`` parsing,
   settings builds and production violations of
   ``scripts/python_settings_fixtures.py``.
@@ -184,15 +188,17 @@ from python_rotation_fixtures import record_rotation_time
 from python_rate_limit_fixtures import record_rate_limit
 from python_settings_auth_fixtures import record_settings_auth
 from python_settings_fixtures import record_settings
-from python_settings_infra_fixtures import record_settings_infra
 from python_sessions_fixtures import record_sessions
+from python_settings_infra_fixtures import record_settings_infra
 from python_settings_integ_fixtures import record_settings_integ
+from python_sse_fixtures import record_sse
 from python_storage_fixtures import record_storage
 from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
+from python_websockets_fixtures import record_websockets
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -519,6 +525,8 @@ def main() -> None:
         ("events.json", record_events),
         ("eventsourcing.json", record_eventsourcing),
         ("storage_tus.json", record_storage_tus),
+        ("sse.json", record_sse),
+        ("websockets.json", record_websockets),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

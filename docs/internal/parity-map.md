@@ -44,8 +44,8 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.2 | `authz` | 1451 | 18 | (base) | — | autorização por objeto |
 | 0.3 | `storage` | 7271 | 35 | storage (+ alias storage-encryption) / minio | aes-gcm, md-5, multer (via axum); S3: SigV4 próprio + quick-xml (D38) | local + criptografia em repouso + `local_router` entregues (D34); S3/MinIO com presign SigV4 byte a byte e `bucket_router` entregues (D38); tus (`LocalTusStore`, `S3TusStore`, `make_tus_router`) entregue (D40) |
 | 0.3 | `sessions` | 2114 | 19 | sessions | redis | adiantado (D33): stores em memória e Redis (chave, valor e TTL do Python), `SessionAuth`, middleware, extractors e router; o usuário vem por `SessionUserLoader` |
-| 0.3 | `sse` | 1299 | 12 | (base) | axum::response::sse | — |
-| 0.3 | `websockets` | 1033 | 8 | websocket | axum ws | — |
+| 0.3 | `sse` | 1299 | 12 | sse | axum (frames próprios, D29) | EventStream, SseBroker (memória ou AsyncRedisManager via trait SsePubSub), make_sse_router |
+| 0.3 | `websockets` | 1033 | 8 | websocket | axum ws, tokio-tungstenite (dev) | heartbeat, hub, router, resolver JWT; opções com From<&WebSocketSettings> (D29) |
 | 0.3 | `cache` | 873 | 5 | cache | redis | — |
 | 0.3 | `flags` | 544 | 8 | (base) / cache / api | redis | adiantado (D32): backends em memória, ambiente, Redis e em camadas, `FeatureFlags`, guarda `make_flag_dependency` como `Layer`; sem rollout, como no Python |
 | 0.4 | `tasks` | 7287 | 84 | tasks / tasks-redis | apalis | TaskIQ ≈ apalis |

@@ -255,7 +255,7 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// every other character outside printable ASCII (`DEL` included) as
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
-#[cfg(any(feature = "cache", feature = "storage"))]
+#[cfg(any(feature = "cache", feature = "storage", feature = "sse"))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
     let (item, key): (&'static str, &'static str) = if compact { (",", ":") } else { (", ", ": ") };
     let mut rendered: String = String::new();
@@ -295,6 +295,44 @@ fn write_ascii_string(rendered: &mut String, text: &str) {
         }
     }
     rendered.push('"');
+}
+
+/// Python's `str.splitlines()`: the lines of `value` without their
+/// terminators. A terminator is `\r\n` or any of `\n`, `\r`, `\x0b`,
+/// `\x0c`, `\x1c`, `\x1d`, `\x1e`, `\x85`, U+2028 and U+2029; a trailing
+/// one opens no empty line, and the empty string has no lines.
+#[cfg(feature = "sse")]
+pub(crate) fn splitlines(value: &str) -> Vec<&str> {
+    let mut lines: Vec<&str> = Vec::new();
+    let mut start: usize = 0;
+    let mut characters = value.char_indices().peekable();
+    while let Some((index, character)) = characters.next() {
+        let is_break: bool = matches!(
+            character,
+            '\n' | '\r'
+                | '\x0b'
+                | '\x0c'
+                | '\x1c'
+                | '\x1d'
+                | '\x1e'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
+        );
+        if !is_break {
+            continue;
+        }
+        lines.push(&value[start..index]);
+        start = index + character.len_utf8();
+        if character == '\r' && characters.peek().is_some_and(|(_, next)| *next == '\n') {
+            characters.next();
+            start += 1;
+        }
+    }
+    if start < value.len() {
+        lines.push(&value[start..]);
+    }
+    lines
 }
 
 /// Python's `str()` of a JSON-decoded value: the text itself for a

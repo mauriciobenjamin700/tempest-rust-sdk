@@ -48,6 +48,7 @@ ed25519-dalek = { version = "3.0.0", default-features = false, optional = true }
 rsa = { version = "0.10.0", default-features = false, features = ["std", "pkcs1v15"], optional = true }
 unicode-normalization = { version = "0.1.26", default-features = false, optional = true }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
+futures-util = { version = "0.3.34", default-features = false, optional = true }
 
 [features]
 default = []
@@ -69,6 +70,8 @@ storage = ["api", "dep:aes-gcm", "dep:md-5", "dep:getrandom", "dep:unicode-norma
 storage-encryption = ["storage"]
 webauthn = ["auth", "dep:p256", "dep:ed25519-dalek", "dep:rsa", "sha2/oid"]
 minio = ["storage", "dep:reqwest", "dep:hmac", "dep:quick-xml", "tokio/net", "tokio/io-util"]
+sse = ["api", "tokio/macros", "dep:futures-util"]
+websocket = ["api", "axum/ws", "tokio/macros"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
@@ -78,6 +81,8 @@ sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "
 utoipa = { version = "6.0.0", features = ["macros", "preserve_order"] }
 mail-parser = "0.11.9"
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "testing"] }
+tokio-tungstenite = "0.29.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
 
 [lints]
 workspace = true
