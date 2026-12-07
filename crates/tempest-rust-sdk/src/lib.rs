@@ -105,6 +105,8 @@ pub mod sessions;
 pub mod settings;
 #[cfg(feature = "share")]
 pub mod share;
+#[cfg(feature = "sse")]
+pub mod sse;
 #[cfg(feature = "storage")]
 pub mod storage;
 #[cfg(feature = "tasks")]
@@ -122,6 +124,8 @@ mod urls;
 pub mod webhooks;
 #[cfg(feature = "webpush")]
 pub mod webpush;
+#[cfg(feature = "websocket")]
+pub mod websockets;
 
 pub use crate::core::*;
 pub use exceptions::*;
@@ -559,6 +563,22 @@ mod docs_examples {
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/reviews.en.md")]
     struct ReviewsEnUs;
+
+    #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
+    #[doc = include_str!("../../../docs/sse.md")]
+    struct SsePtBr;
+
+    #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
+    #[doc = include_str!("../../../docs/sse.en.md")]
+    struct SseEnUs;
+
+    #[cfg(all(feature = "websocket", feature = "auth", feature = "settings"))]
+    #[doc = include_str!("../../../docs/websockets.md")]
+    struct WebSocketsPtBr;
+
+    #[cfg(all(feature = "websocket", feature = "auth", feature = "settings"))]
+    #[doc = include_str!("../../../docs/websockets.en.md")]
+    struct WebSocketsEnUs;
 }
 
 #[cfg(test)]

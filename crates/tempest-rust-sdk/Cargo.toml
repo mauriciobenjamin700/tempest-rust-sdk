@@ -50,6 +50,7 @@ unicode-normalization = { version = "0.1.26", default-features = false }
 redis = { version = "1.8.3", default-features = false, features = ["aio", "tokio-comp", "connection-manager", "script"], optional = true }
 lapin = { version = "4.12.3", default-features = false, features = ["tokio"], optional = true }
 futures-core = { version = "0.3.31", default-features = false, optional = true }
+futures-util = { version = "0.3.34", default-features = false, optional = true }
 clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
 
 [features]
@@ -82,6 +83,8 @@ tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
 tasks-redis = ["tasks", "cache"]
 admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
 cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
+sse = ["api", "tokio/macros", "dep:futures-util"]
+websocket = ["api", "axum/ws", "tokio/macros"]
 
 [[bin]]
 name = "tempest"
@@ -96,6 +99,8 @@ sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "
 utoipa = { version = "6.0.0", features = ["macros", "preserve_order"] }
 mail-parser = "0.11.9"
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "testing"] }
+tokio-tungstenite = "0.29.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
 
 [lints]
 workspace = true

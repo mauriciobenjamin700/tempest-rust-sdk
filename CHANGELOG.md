@@ -861,6 +861,27 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   descartáveis, 16 renders do compose e 27 passos de `user`); o scaffold é
   fixado por snapshot e compilado de verdade (`tests/cli_scaffold.rs`).
   Página nova "CLI tempest".
+- `sse` (feature `sse`): `ServerSentEvent` e `SseData` com os bytes do
+  `json.dumps`/`splitlines` do Python, `EventStream` (heartbeat, fila
+  limitada com `OverflowPolicy`, `close`), `sse_response` com os headers
+  `Cache-Control`/`X-Accel-Buffering`, `SseBroker` (canais, `broadcast`,
+  `run` sobre o trait `SsePubSub`, `MemoryPubSub` em processo e, com
+  `cache`, o `AsyncRedisManager` como barramento) e, com `auth`,
+  `make_sse_router` (ticket JWT `typ="stream"` com o canal na claim `ch`).
+  Contrato contra 32 frames, 3 injeções, 11 cenários de stream, 4 respostas
+  do Starlette, envelopes e 21 mensagens de pub/sub e 34 requisições do
+  router gravados do Python; no Redis descartável, os envelopes no fio e
+  dois brokers no mesmo Redis.
+- `websockets` (feature `websocket`, o nome do extra do Python): `WsEnvelope`,
+  `heartbeat` (`4408` por silêncio, `1009` por frame grande), `LiveSocket`,
+  `WebSocketHub` (`4429` ao passar de `max_per_user`),
+  `make_websocket_router` (bearer no subprotocolo ou no `?token=`, `4401`
+  depois do accept, frame `hello`) e, com `auth`, `make_jwt_bearer_resolver`.
+  Com `settings`, `From<&WebSocketSettings>` para as três opções.
+  Contrato contra 18 sessões gravadas do Python com relógio controlado,
+  repetidas num servidor axum real, e 60 casos do resolver.
+- Páginas "Server-Sent Events" e "WebSockets". Dependências de teste novas:
+  `tokio-tungstenite` e `futures-util`.
 
 ### Diferente do Python
 
@@ -1089,6 +1110,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ERROR`, não `WARNING`; o tipo do anexo vem só da tabela embutida, sem
   `/etc/mime.types`; `batch_size`/`max_concurrency` são `NonZeroUsize`; anexo
   é sempre bytes (`EmailAttachment::from_path` lê o arquivo).
+- SSE: quebra de linha em `event`, `id` ou comentário não injeta campo (no
+  Python, `event="a\ndata: x"` abre uma linha `data:`); `close` entra mesmo
+  com a fila `Block` cheia (no Python, trava); header repetido em minúsculas
+  não duplica o `Cache-Control`; `NaN` no envelope do pub/sub é recusado;
+  `on_disconnect` é síncrono; `channel_for` é obrigatório; o barramento é
+  o trait `SsePubSub` (o `AsyncRedisManager` com `cache`); as rotas não
+  entram no OpenAPI.
+- WebSockets: o prazo do heartbeat é medido no instante agendado da batida
+  (no Python, o atraso do timer fecha uma batida antes); o handler recebe um
+  `LiveSocket`; opções próprias (`WebSocketRouterOptions`,
+  `WebSocketHubOptions`, `HeartbeatOptions`, com `From<&WebSocketSettings>`)
+  no lugar do `settings=`; rota fora do OpenAPI.
 
 - `alerts`: o `kind` de um `5xx` é `"panic"`, o `code` do `AppError` ou
   `"HTTPException"` (no Python, o nome da classe da exceção), então o
