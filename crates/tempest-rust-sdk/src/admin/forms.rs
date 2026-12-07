@@ -1,0 +1,283 @@
+//! The create and edit forms: which inputs they draw and how a posted
+//! form becomes column values. The port of
+//! `tempest_fastapi_sdk.admin.forms`.
+
+use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use indexmap::IndexMap;
+use serde::Serialize;
+use uuid::Uuid;
+
+use super::config::AdminModel;
+use super::display::humanize_field;
+use super::entity::{AdminColumn, AdminRow, ColumnKind};
+use super::i18n::admin_text;
+use super::value::AdminValue;
+use crate::python::{dumps_indent, parse_float, sort_keys, strip};
+
+/// A posted form, last value of a repeated name winning: Starlette's
+/// `FormData` as `form.get` reads it.
+pub type FormValues = IndexMap<String, String>;
+
+/// One input of a form: Python's `FormField`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FormField {
+    /// The input name, the column.
+    pub name: String,
+    /// The label.
+    pub label: String,
+    /// `text`, `textarea`, `number`, `checkbox`, `date`, `datetime`,
+    /// `time` or `json`.
+    pub widget: &'static str,
+    /// The value drawn in the input.
+    pub value: String,
+    /// Whether the input is required.
+    pub required: bool,
+    /// Whether a checkbox is ticked.
+    pub checked: bool,
+    /// The `step` of a number input.
+    pub step: Option<&'static str>,
+    /// `(value, label)` of a select.
+    pub options: Vec<(String, String)>,
+    /// The error shown under the input.
+    pub error: Option<String>,
+}
+
+/// The widget and `step` of a column: Python's `_widget_for`.
+fn widget_for(column: &AdminColumn) -> (&'static str, Option<&'static str>) {
+    match column.kind {
+        ColumnKind::Json => ("json", None),
+        ColumnKind::Bool => ("checkbox", None),
+        ColumnKind::Int => ("number", Some("1")),
+        ColumnKind::Float => ("number", Some("any")),
+        ColumnKind::DateTime => ("datetime", None),
+        ColumnKind::Date => ("date", None),
+        ColumnKind::Time => ("time", None),
+        ColumnKind::Text(Some(length)) if length <= 255 => ("text", None),
+        ColumnKind::Text(_) => ("textarea", None),
+        ColumnKind::Uuid | ColumnKind::Other => ("text", None),
+    }
+}
+
+/// Python's `_truthy`: anything but `""`, `false`, `off`, `0`, `no`.
+fn truthy(raw: Option<&String>) -> bool {
+    raw.is_some_and(|raw| {
+        !matches!(
+            raw.to_lowercase().as_str(),
+            "" | "false" | "off" | "0" | "no"
+        )
+    })
+}
+
+/// The value an edit form shows for a stored value.
+fn instance_value(widget: &str, current: &AdminValue) -> String {
+    match (widget, current) {
+        (_, AdminValue::None) => String::new(),
+        ("datetime", AdminValue::DateTime(instant)) => {
+            crate::python::isoformat(instant).chars().take(16).collect()
+        }
+        ("time", AdminValue::Time(time)) => time.format("%H:%M").to_string(),
+        ("json", AdminValue::Json(document)) => dumps_indent(&sort_keys(document), 2, true),
+        (_, other) => other.python_str(),
+    }
+}
+
+/// The inputs of a create (`creating`) or edit form: Python's
+/// `build_form_fields`.
+///
+/// A re-drawn form (`submitted`) shows what was posted; an edit form
+/// (`instance`) the stored values; a blank create form nothing.
+#[must_use]
+pub fn build_form_fields(
+    admin: &AdminModel,
+    instance: Option<&AdminRow>,
+    submitted: Option<&FormValues>,
+    errors: &IndexMap<String, String>,
+    creating: bool,
+) -> Vec<FormField> {
+    admin
+        .editable_field_names(creating)
+        .into_iter()
+        .filter_map(|name| {
+            let column: &AdminColumn = admin.column(&name)?;
+            let (widget, step) = widget_for(column);
+            let mut value: String = String::new();
+            let mut checked: bool = false;
+            if let Some(form) = submitted {
+                if widget == "checkbox" {
+                    checked = truthy(form.get(&name));
+                } else {
+                    value = form.get(&name).cloned().unwrap_or_default();
+                }
+            } else if let Some(row) = instance {
+                let current: &AdminValue = row.get(&name).unwrap_or(&AdminValue::None);
+                if widget == "checkbox" {
+                    checked = current.is_truthy();
+                } else {
+                    value = instance_value(widget, current);
+                }
+            }
+            Some(FormField {
+                label: humanize_field(&name),
+                widget,
+                value,
+                required: !column.is_optional(),
+                checked,
+                step,
+                options: Vec::new(),
+                error: errors.get(&name).cloned(),
+                name,
+            })
+        })
+        .collect()
+}
+
+/// Python's `int(text)`: optional sign, digits with single `_` between.
+fn python_int(text: &str) -> Option<i64> {
+    let (negative, digits) = match text.as_bytes().first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    let bytes: &[u8] = digits.as_bytes();
+    if bytes.is_empty()
+        || bytes.first() == Some(&b'_')
+        || bytes.last() == Some(&b'_')
+        || digits.contains("__")
+        || !bytes
+            .iter()
+            .all(|byte| byte.is_ascii_digit() || *byte == b'_')
+    {
+        return None;
+    }
+    let value: i64 = digits.replace('_', "").parse().ok()?;
+    Some(if negative { -value } else { value })
+}
+
+/// Python's `datetime.fromisoformat` for the shapes a browser posts:
+/// `YYYY-MM-DD[THH:MM[:SS[.ffffff]]][Z|±HH:MM]`. A naive value is UTC.
+fn python_datetime(text: &str) -> Option<DateTime<Utc>> {
+    if let Ok(aware) = DateTime::parse_from_rfc3339(&text.replacen(' ', "T", 1)) {
+        return Some(aware.with_timezone(&Utc));
+    }
+    for format in [
+        "%Y-%m-%dT%H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+        "%Y-%m-%dT%H:%M:%S%.f",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+    ] {
+        if let Ok(naive) = NaiveDateTime::parse_from_str(text, format) {
+            return Some(naive.and_utc());
+        }
+    }
+    NaiveDate::parse_from_str(text, "%Y-%m-%d")
+        .ok()
+        .and_then(|day| day.and_hms_opt(0, 0, 0))
+        .map(|naive| naive.and_utc())
+}
+
+/// Python's `date.fromisoformat`: `YYYY-MM-DD` or `YYYYMMDD`.
+fn python_date(text: &str) -> Option<NaiveDate> {
+    if text.len() == 10 {
+        return NaiveDate::parse_from_str(text, "%Y-%m-%d").ok();
+    }
+    if text.len() == 8 && text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return NaiveDate::parse_from_str(text, "%Y%m%d").ok();
+    }
+    None
+}
+
+/// Python's `time.fromisoformat`: `HH:MM[:SS[.ffffff]]`.
+fn python_time(text: &str) -> Option<NaiveTime> {
+    ["%H:%M", "%H:%M:%S", "%H:%M:%S%.f"]
+        .iter()
+        .find_map(|format| NaiveTime::parse_from_str(text, format).ok())
+}
+
+/// The typed value of a posted string: Python's `_coerce_scalar`.
+fn coerce(kind: ColumnKind, raw: &str) -> Option<AdminValue> {
+    match kind {
+        ColumnKind::Int => python_int(raw).map(AdminValue::Int),
+        ColumnKind::Float => parse_float(raw).map(AdminValue::Float),
+        ColumnKind::DateTime => python_datetime(raw).map(AdminValue::DateTime),
+        ColumnKind::Date => python_date(raw).map(AdminValue::Date),
+        ColumnKind::Time => python_time(raw).map(AdminValue::Time),
+        ColumnKind::Uuid => Uuid::parse_str(raw).ok().map(AdminValue::Uuid),
+        ColumnKind::Bool | ColumnKind::Json | ColumnKind::Text(_) | ColumnKind::Other => {
+            Some(AdminValue::Text(raw.to_owned()))
+        }
+    }
+}
+
+/// The column values and the per-field errors of a posted form: Python's
+/// `parse_submission`.
+#[must_use]
+pub fn parse_submission(
+    admin: &AdminModel,
+    form: &FormValues,
+    creating: bool,
+    locale: &str,
+) -> (Vec<(String, AdminValue)>, IndexMap<String, String>) {
+    let mut data: Vec<(String, AdminValue)> = Vec::new();
+    let mut errors: IndexMap<String, String> = IndexMap::new();
+    for name in admin.editable_field_names(creating) {
+        let Some(column) = admin.column(&name) else {
+            continue;
+        };
+        let (widget, _) = widget_for(column);
+        let label = || vec![("label", humanize_field(&name))];
+        if widget == "checkbox" {
+            data.push((name.clone(), AdminValue::Bool(truthy(form.get(&name)))));
+            continue;
+        }
+        let raw: &str = form.get(&name).map_or("", |raw| strip(raw));
+        if raw.is_empty() {
+            if !column.is_optional() {
+                errors.insert(name.clone(), admin_text(locale, "form.error.required", &[]));
+            } else if column.nullable {
+                data.push((name.clone(), AdminValue::None));
+            }
+            continue;
+        }
+        if widget == "json" {
+            match serde_json::from_str::<serde_json::Value>(raw) {
+                Ok(document) => data.push((name.clone(), AdminValue::Json(document))),
+                Err(_) => {
+                    errors.insert(
+                        name.clone(),
+                        admin_text(locale, "form.error.json", &label()),
+                    );
+                }
+            }
+            continue;
+        }
+        match coerce(column.kind, raw) {
+            Some(value) => data.push((name.clone(), value)),
+            None => {
+                errors.insert(
+                    name.clone(),
+                    admin_text(locale, "form.error.invalid", &label()),
+                );
+            }
+        }
+    }
+    (data, errors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{python_date, python_int};
+
+    #[test]
+    fn integers_parse_as_python_int() {
+        assert_eq!(python_int("+1_000"), Some(1000));
+        assert_eq!(python_int("1.5"), None);
+        assert_eq!(python_int("_1"), None);
+    }
+
+    #[test]
+    fn a_month_thirteen_is_refused() {
+        assert_eq!(python_date("2026-13-01"), None);
+        assert!(python_date("20260203").is_some());
+    }
+}

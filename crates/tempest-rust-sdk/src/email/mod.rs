@@ -15,6 +15,7 @@
 //! before building anything.
 
 mod attachment;
+mod bundled;
 mod message;
 mod smtp;
 mod templates;

@@ -85,5 +85,5 @@ pub use tus::{
 };
 pub use validation::{
     InvalidFilterValueException, OrderByNotAllowedException, PageSizeTooLargeException,
-    UnknownFilterKeyException, VALUE_RENDER_CAP,
+    PushEndpointNotPublicException, UnknownFilterKeyException, VALUE_RENDER_CAP,
 };

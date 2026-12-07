@@ -1,0 +1,611 @@
+//! The bridge between a `SeaORM` entity and the panel: column metadata,
+//! and the reads and writes the routes run, over typed [`AdminValue`]s.
+
+use std::fmt;
+use std::marker::PhantomData;
+
+use chrono::{DateTime, Utc};
+use indexmap::IndexMap;
+use sea_orm::sea_query::{ColumnType, Expr, StringLen};
+use sea_orm::{
+    ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, DatabaseConnection, EntityTrait,
+    IntoActiveModel, Iterable, ModelTrait, Order, PaginatorTrait, QueryFilter, QueryOrder,
+    QuerySelect, Value,
+};
+use uuid::Uuid;
+
+use super::value::AdminValue;
+use crate::core::BoxFuture;
+use crate::db::{BaseRepository, Filters, TempestModel, TokenMatchEnum, filters_condition};
+use crate::exceptions::AppError;
+
+/// Columns the SDK mixins give a default, so a form never requires them:
+/// `BaseModel`'s and `BaseUserModel.is_admin`.
+const MIXIN_DEFAULTS: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "is_admin"];
+
+/// What a column holds, as Python's `column.type.python_type` tells it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColumnKind {
+    /// `bool`.
+    Bool,
+    /// `int`.
+    Int,
+    /// `float`.
+    Float,
+    /// `str`, with the declared length (`None` for unbounded).
+    Text(Option<u32>),
+    /// `uuid.UUID`.
+    Uuid,
+    /// `datetime.datetime`.
+    DateTime,
+    /// `datetime.date`.
+    Date,
+    /// `datetime.time`.
+    Time,
+    /// A `JSON` column.
+    Json,
+    /// Anything else, edited as text.
+    Other,
+}
+
+impl ColumnKind {
+    fn of(column_type: &ColumnType) -> Self {
+        match column_type {
+            ColumnType::Boolean => Self::Bool,
+            ColumnType::TinyInteger
+            | ColumnType::SmallInteger
+            | ColumnType::Integer
+            | ColumnType::BigInteger
+            | ColumnType::TinyUnsigned
+            | ColumnType::SmallUnsigned
+            | ColumnType::Unsigned
+            | ColumnType::BigUnsigned => Self::Int,
+            ColumnType::Float | ColumnType::Double | ColumnType::Decimal(_) => Self::Float,
+            ColumnType::String(StringLen::N(length)) => Self::Text(Some(*length)),
+            ColumnType::Char(length) => Self::Text(*length),
+            ColumnType::String(_) | ColumnType::Text => Self::Text(None),
+            ColumnType::Uuid => Self::Uuid,
+            ColumnType::DateTime | ColumnType::Timestamp | ColumnType::TimestampWithTimeZone => {
+                Self::DateTime
+            }
+            ColumnType::Date => Self::Date,
+            ColumnType::Time => Self::Time,
+            ColumnType::Json | ColumnType::JsonBinary => Self::Json,
+            _ => Self::Other,
+        }
+    }
+}
+
+/// One column as the panel sees it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdminColumn {
+    /// The attribute name.
+    pub name: String,
+    /// What it holds.
+    pub kind: ColumnKind,
+    /// Whether it accepts `NULL`.
+    pub nullable: bool,
+    /// Whether the model fills it when left out.
+    pub has_default: bool,
+}
+
+impl AdminColumn {
+    /// Python's `_is_optional`: nullable or defaulted.
+    #[must_use]
+    pub const fn is_optional(&self) -> bool {
+        self.nullable || self.has_default
+    }
+}
+
+/// One row: every column's value, in the model's column order.
+pub type AdminRow = IndexMap<String, AdminValue>;
+
+/// A page of rows to read.
+#[derive(Debug, Clone)]
+pub struct PageQuery {
+    /// Equality filters, as [`BaseRepository`] reads them.
+    pub filters: Filters,
+    /// An extra condition, the text search.
+    pub condition: Option<Condition>,
+    /// Column and direction; `None` is `created_at` descending.
+    pub order: Option<(String, bool)>,
+    /// Rows skipped.
+    pub offset: u64,
+    /// Most rows returned.
+    pub limit: u64,
+}
+
+/// The reads and writes the panel runs on one model, object safe so a
+/// site holds models of different types.
+///
+/// Implemented for every [`TempestModel`] by [`AdminModel::new`](super::AdminModel::new).
+pub trait AdminEntity: Send + Sync {
+    /// The Python class name (`ProductModel`).
+    fn model_name(&self) -> &'static str;
+    /// The table name, the model's URL slug.
+    fn table_name(&self) -> String;
+    /// Every column, in Python's mapper order.
+    fn columns(&self) -> &[AdminColumn];
+    /// Columns never shown: Python's `get_secret_columns()`.
+    fn secret_columns(&self) -> &'static [&'static str];
+    /// The text search over `fields`, `None` for a blank term.
+    ///
+    /// # Errors
+    ///
+    /// A `422` when a field is not a searchable column.
+    fn search_condition(
+        &self,
+        term: &str,
+        fields: &[String],
+    ) -> Result<Option<Condition>, AppError>;
+    /// How many rows match.
+    fn count<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        filters: &'a Filters,
+        condition: Option<Condition>,
+    ) -> BoxFuture<'a, Result<u64, AppError>>;
+    /// One page of rows.
+    fn page<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        query: PageQuery,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>>;
+    /// The row whose `column` equals `value`.
+    fn find<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        column: &'a str,
+        value: AdminValue,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
+    /// Insert a row; `values` include `id` and both timestamps.
+    fn insert<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        values: Vec<(String, AdminValue)>,
+    ) -> BoxFuture<'a, Result<AdminRow, AppError>>;
+    /// Update the row `id`; `Ok(None)` when `expected_updated_at` no
+    /// longer matches (another save landed first).
+    fn update<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        id: AdminValue,
+        values: Vec<(String, AdminValue)>,
+        expected_updated_at: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
+    /// Delete the rows `ids` and return how many went.
+    fn delete<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+    ) -> BoxFuture<'a, Result<u64, AppError>>;
+    /// Set `is_active` on the rows `ids`, bumping `updated_at`.
+    fn set_active<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+        active: bool,
+        now: DateTime<Utc>,
+    ) -> BoxFuture<'a, Result<u64, AppError>>;
+}
+
+/// The [`AdminEntity`] of a [`TempestModel`].
+pub(crate) struct EntityAdapter<E: TempestModel> {
+    columns: Vec<AdminColumn>,
+    entity: PhantomData<fn() -> E>,
+}
+
+impl<E: TempestModel> fmt::Debug for EntityAdapter<E> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("EntityAdapter")
+            .field("model", &E::MODEL_NAME)
+            .finish_non_exhaustive()
+    }
+}
+
+fn column_of<E: EntityTrait>(name: &str) -> Option<E::Column> {
+    E::Column::iter().find(|column| sea_orm::IdenStatic::as_str(column) == name)
+}
+
+/// Read a stored value as the Python attribute holds it.
+pub(crate) fn admin_value(value: Value) -> AdminValue {
+    match value {
+        Value::Bool(Some(flag)) => AdminValue::Bool(flag),
+        Value::TinyInt(Some(number)) => AdminValue::Int(number.into()),
+        Value::SmallInt(Some(number)) => AdminValue::Int(number.into()),
+        Value::Int(Some(number)) => AdminValue::Int(number.into()),
+        Value::BigInt(Some(number)) => AdminValue::Int(number),
+        Value::TinyUnsigned(Some(number)) => AdminValue::Int(number.into()),
+        Value::SmallUnsigned(Some(number)) => AdminValue::Int(number.into()),
+        Value::Unsigned(Some(number)) => AdminValue::Int(number.into()),
+        Value::BigUnsigned(Some(number)) => {
+            i64::try_from(number).map_or(AdminValue::Text(number.to_string()), AdminValue::Int)
+        }
+        Value::Float(Some(number)) => AdminValue::Float(number.into()),
+        Value::Double(Some(number)) => AdminValue::Float(number),
+        Value::String(Some(text)) => AdminValue::Text(text),
+        Value::Char(Some(character)) => AdminValue::Text(character.to_string()),
+        Value::Uuid(Some(id)) => AdminValue::Uuid(id),
+        Value::Json(Some(document)) if !document.is_null() => AdminValue::Json(*document),
+        Value::ChronoDate(Some(day)) => AdminValue::Date(day),
+        Value::ChronoTime(Some(time)) => AdminValue::Time(time),
+        Value::ChronoDateTime(Some(naive)) => AdminValue::DateTime(naive.and_utc()),
+        Value::ChronoDateTimeUtc(Some(instant)) => AdminValue::DateTime(instant),
+        Value::ChronoDateTimeWithTimeZone(Some(instant)) => {
+            AdminValue::DateTime(instant.with_timezone(&Utc))
+        }
+        Value::ChronoDateTimeLocal(Some(instant)) => {
+            AdminValue::DateTime(instant.with_timezone(&Utc))
+        }
+        _ => AdminValue::None,
+    }
+}
+
+/// The `SeaORM` values `value` may bind as, most likely first: the field
+/// type decides which one [`ActiveModelTrait::try_set`] takes.
+///
+/// `None` in a JSON column is the JSON `null`, not SQL `NULL`, as
+/// SQLAlchemy's `JSON` stores it by default (`none_as_null=False`); a
+/// stored JSON `null` reads back as `None`.
+fn candidates(value: &AdminValue, kind: ColumnKind) -> Vec<Value> {
+    match value {
+        AdminValue::None => match kind {
+            ColumnKind::Bool => vec![Value::Bool(None)],
+            ColumnKind::Int => vec![
+                Value::Int(None),
+                Value::BigInt(None),
+                Value::SmallInt(None),
+                Value::TinyInt(None),
+                Value::Unsigned(None),
+                Value::BigUnsigned(None),
+            ],
+            ColumnKind::Float => vec![Value::Double(None), Value::Float(None)],
+            ColumnKind::Uuid => vec![Value::Uuid(None)],
+            ColumnKind::DateTime => vec![
+                Value::ChronoDateTimeUtc(None),
+                Value::ChronoDateTimeWithTimeZone(None),
+                Value::ChronoDateTime(None),
+            ],
+            ColumnKind::Date => vec![Value::ChronoDate(None)],
+            ColumnKind::Time => vec![Value::ChronoTime(None)],
+            ColumnKind::Json => vec![
+                Value::Json(Some(Box::new(serde_json::Value::Null))),
+                Value::Json(None),
+            ],
+            ColumnKind::Text(_) | ColumnKind::Other => vec![Value::String(None)],
+        },
+        AdminValue::Bool(flag) => vec![Value::Bool(Some(*flag))],
+        AdminValue::Int(number) => {
+            let mut values: Vec<Value> = vec![Value::BigInt(Some(*number))];
+            if let Ok(small) = i32::try_from(*number) {
+                values.push(Value::Int(Some(small)));
+            }
+            if let Ok(small) = i16::try_from(*number) {
+                values.push(Value::SmallInt(Some(small)));
+            }
+            if let Ok(unsigned) = u32::try_from(*number) {
+                values.push(Value::Unsigned(Some(unsigned)));
+            }
+            if let Ok(unsigned) = u64::try_from(*number) {
+                values.push(Value::BigUnsigned(Some(unsigned)));
+            }
+            #[expect(
+                clippy::cast_precision_loss,
+                reason = "Python stores an int in a float column as is"
+            )]
+            values.push(Value::Double(Some(*number as f64)));
+            values
+        }
+        AdminValue::Float(number) => {
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "a REAL column narrows as SQLAlchemy does"
+            )]
+            let narrow: f32 = *number as f32;
+            vec![Value::Double(Some(*number)), Value::Float(Some(narrow))]
+        }
+        AdminValue::Text(text) => vec![Value::String(Some(text.clone()))],
+        AdminValue::Uuid(id) => vec![Value::Uuid(Some(*id)), Value::String(Some(id.to_string()))],
+        AdminValue::DateTime(instant) => vec![
+            Value::ChronoDateTimeUtc(Some(*instant)),
+            Value::ChronoDateTimeWithTimeZone(Some(instant.fixed_offset())),
+            Value::ChronoDateTime(Some(instant.naive_utc())),
+        ],
+        AdminValue::Date(day) => vec![Value::ChronoDate(Some(*day))],
+        AdminValue::Time(time) => vec![Value::ChronoTime(Some(*time))],
+        AdminValue::Json(document) => vec![Value::Json(Some(Box::new(document.clone())))],
+    }
+}
+
+/// A `500` for a model the panel cannot drive: a bug, never user input.
+fn misuse(message: &str) -> AppError {
+    tracing::error!(%message, "admin model misuse");
+    AppError::default()
+}
+
+impl<E> EntityAdapter<E>
+where
+    E: TempestModel,
+    E::Model: IntoActiveModel<E::ActiveModel> + Send + Sync,
+    E::ActiveModel: ActiveModelTrait<Entity = E> + ActiveModelBehavior + Send,
+{
+    /// The adapter of `E`, its columns read once.
+    pub(crate) fn new() -> Self {
+        let mut names: Vec<String> = E::COLUMN_ORDER
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect();
+        for column in E::Column::iter() {
+            let name: &str = sea_orm::IdenStatic::as_str(&column);
+            if !names.iter().any(|known| known == name) {
+                names.push(name.to_owned());
+            }
+        }
+        let columns: Vec<AdminColumn> = names
+            .into_iter()
+            .filter_map(|name| {
+                let column: E::Column = column_of::<E>(&name)?;
+                let definition = column.def();
+                Some(AdminColumn {
+                    kind: ColumnKind::of(definition.get_column_type()),
+                    nullable: definition.is_null(),
+                    has_default: definition.get_column_default().is_some()
+                        || MIXIN_DEFAULTS.contains(&name.as_str()),
+                    name,
+                })
+            })
+            .collect();
+        Self {
+            columns,
+            entity: PhantomData,
+        }
+    }
+
+    fn row(&self, model: &E::Model) -> AdminRow {
+        self.columns
+            .iter()
+            .filter_map(|column| {
+                let found: E::Column = column_of::<E>(&column.name)?;
+                Some((column.name.clone(), admin_value(model.get(found))))
+            })
+            .collect()
+    }
+
+    fn column(&self, name: &str) -> Result<(E::Column, ColumnKind), AppError> {
+        let kind: ColumnKind = self
+            .columns
+            .iter()
+            .find(|column| column.name == name)
+            .map_or(ColumnKind::Other, |column| column.kind);
+        column_of::<E>(name)
+            .map(|column| (column, kind))
+            .ok_or_else(|| misuse(&format!("{} has no column {name}", E::MODEL_NAME)))
+    }
+
+    fn assign(
+        &self,
+        active: &mut E::ActiveModel,
+        name: &str,
+        value: &AdminValue,
+    ) -> Result<(), AppError> {
+        let (column, kind) = self.column(name)?;
+        for candidate in candidates(value, kind) {
+            if active.try_set(column, candidate).is_ok() {
+                return Ok(());
+            }
+        }
+        Err(misuse(&format!(
+            "{}.{name} does not accept {value:?}",
+            E::MODEL_NAME
+        )))
+    }
+
+    fn sea_value(&self, name: &str, value: &AdminValue) -> Result<Value, AppError> {
+        let (_, kind) = self.column(name)?;
+        candidates(value, kind)
+            .into_iter()
+            .next()
+            .ok_or_else(|| misuse(&format!("{}.{name} takes no value", E::MODEL_NAME)))
+    }
+
+    fn ids_condition(&self, ids: &[AdminValue]) -> Result<Condition, AppError> {
+        let values: Vec<Value> = ids
+            .iter()
+            .map(|id| self.sea_value("id", id))
+            .collect::<Result<_, _>>()?;
+        Ok(Condition::all().add(E::id_column().is_in(values)))
+    }
+}
+
+impl<E> AdminEntity for EntityAdapter<E>
+where
+    E: TempestModel,
+    E::Model: IntoActiveModel<E::ActiveModel> + Send + Sync,
+    E::ActiveModel: ActiveModelTrait<Entity = E> + ActiveModelBehavior + Send,
+{
+    fn model_name(&self) -> &'static str {
+        E::MODEL_NAME
+    }
+
+    fn table_name(&self) -> String {
+        E::default().table_name().to_owned()
+    }
+
+    fn columns(&self) -> &[AdminColumn] {
+        &self.columns
+    }
+
+    fn secret_columns(&self) -> &'static [&'static str] {
+        E::SECRET_COLUMNS
+    }
+
+    fn search_condition(
+        &self,
+        term: &str,
+        fields: &[String],
+    ) -> Result<Option<Condition>, AppError> {
+        let names: Vec<&str> = fields.iter().map(String::as_str).collect();
+        crate::db::like_search_condition::<E>(term, &names, TokenMatchEnum::All, None)
+    }
+
+    fn count<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        filters: &'a Filters,
+        condition: Option<Condition>,
+    ) -> BoxFuture<'a, Result<u64, AppError>> {
+        Box::pin(async move {
+            let mut filter: Condition = filters_condition::<E>(filters)?;
+            if let Some(extra) = condition {
+                filter = filter.add(extra);
+            }
+            Ok(E::find().filter(filter).count(db).await?)
+        })
+    }
+
+    fn page<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        query: PageQuery,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>> {
+        Box::pin(async move {
+            let mut filter: Condition = filters_condition::<E>(&query.filters)?;
+            if let Some(extra) = query.condition {
+                filter = filter.add(extra);
+            }
+            let (column, order) = match &query.order {
+                None => (E::created_at_column(), Order::Desc),
+                Some((name, ascending)) => (
+                    self.column(name)?.0,
+                    if *ascending { Order::Asc } else { Order::Desc },
+                ),
+            };
+            let models: Vec<E::Model> = E::find()
+                .filter(filter)
+                .order_by(column, order)
+                .offset(query.offset)
+                .limit(query.limit)
+                .all(db)
+                .await?;
+            Ok(models.iter().map(|model| self.row(model)).collect())
+        })
+    }
+
+    fn find<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        column: &'a str,
+        value: AdminValue,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
+        Box::pin(async move {
+            let (found, kind) = self.column(column)?;
+            if kind == ColumnKind::Uuid && !matches!(value, AdminValue::Uuid(_)) {
+                return Ok(None);
+            }
+            let bound: Value = self.sea_value(column, &value)?;
+            let model: Option<E::Model> = E::find().filter(found.eq(bound)).one(db).await?;
+            Ok(model.map(|model| self.row(&model)))
+        })
+    }
+
+    fn insert<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        values: Vec<(String, AdminValue)>,
+    ) -> BoxFuture<'a, Result<AdminRow, AppError>> {
+        Box::pin(async move {
+            let mut active: E::ActiveModel = E::ActiveModel::default();
+            for (name, value) in &values {
+                self.assign(&mut active, name, value)?;
+            }
+            let stored: E::Model = BaseRepository::<E>::new(db).add(active).await?;
+            Ok(self.row(&stored))
+        })
+    }
+
+    fn update<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        id: AdminValue,
+        values: Vec<(String, AdminValue)>,
+        expected_updated_at: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
+        Box::pin(async move {
+            let key: Value = self.sea_value("id", &id)?;
+            if let Some(expected) = expected_updated_at {
+                let claimed: u64 = E::update_many()
+                    .col_expr(E::updated_at_column(), Expr::col(E::updated_at_column()))
+                    .filter(E::id_column().eq(key.clone()))
+                    .filter(E::updated_at_column().eq(expected))
+                    .exec(db)
+                    .await?
+                    .rows_affected;
+                if claimed == 0 {
+                    return Ok(None);
+                }
+            }
+            let Some(current) = E::find().filter(E::id_column().eq(key)).one(db).await? else {
+                return Err(BaseRepository::<E>::new(db).not_found());
+            };
+            let mut active: E::ActiveModel = current.clone().into_active_model();
+            let mut changed: bool = false;
+            for (name, value) in &values {
+                let (column, _) = self.column(name)?;
+                if admin_value(current.get(column)) != *value {
+                    self.assign(&mut active, name, value)?;
+                    changed = true;
+                }
+            }
+            if !changed {
+                return Ok(Some(self.row(&current)));
+            }
+            self.assign(&mut active, "updated_at", &AdminValue::DateTime(now))?;
+            let stored: E::Model = BaseRepository::<E>::new(db).update(active).await?;
+            Ok(Some(self.row(&stored)))
+        })
+    }
+
+    fn delete<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+    ) -> BoxFuture<'a, Result<u64, AppError>> {
+        Box::pin(async move {
+            let condition: Condition = self.ids_condition(&ids)?;
+            Ok(E::delete_many()
+                .filter(condition)
+                .exec(db)
+                .await?
+                .rows_affected)
+        })
+    }
+
+    fn set_active<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+        active: bool,
+        now: DateTime<Utc>,
+    ) -> BoxFuture<'a, Result<u64, AppError>> {
+        Box::pin(async move {
+            let condition: Condition = self.ids_condition(&ids)?;
+            Ok(E::update_many()
+                .col_expr(E::is_active_column(), Expr::value(active))
+                .col_expr(E::updated_at_column(), Expr::value(now))
+                .filter(condition)
+                .exec(db)
+                .await?
+                .rows_affected)
+        })
+    }
+}
+
+/// `true` when `identity` reads as a UUID: the lookup Python's
+/// `_identity_value` builds.
+pub(crate) fn identity_value(identity: &str) -> AdminValue {
+    Uuid::parse_str(identity)
+        .map_or_else(|_| AdminValue::Text(identity.to_owned()), AdminValue::Uuid)
+}

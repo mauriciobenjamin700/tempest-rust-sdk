@@ -14,11 +14,11 @@ use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 
 use super::error::StorageError;
-use super::http_cache::{
-    ByteRange, format_http_date, if_range_allows, is_not_modified, resolve_byte_range,
-};
 use super::stream::ObjectStream;
 use crate::api::DeliberateStatus;
+use crate::api::http_cache::{
+    ByteRange, format_http_date, if_range_allows, is_not_modified, resolve_byte_range,
+};
 use crate::core::BoxFuture;
 
 /// Headers stamped on every response that serves a stored file: Python's

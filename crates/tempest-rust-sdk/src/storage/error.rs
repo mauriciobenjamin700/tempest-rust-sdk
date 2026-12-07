@@ -1,7 +1,8 @@
 //! What a storage call fails with: Python's `ValueError`,
 //! `LocalObjectNotFoundError`, `minio`'s `S3Error`,
 //! `StorageIntegrityException`, `IntegrationDisabledException`,
-//! `FileTooLargeException` and `OSError`, closed in one enum.
+//! `FileTooLargeException`, `OSError` and the privacy module's
+//! `SubjectErasureError`, closed in one enum.
 
 use crate::exceptions::{
     AppError, AppException, FileTooLargeException, IntegrationDisabledException,
@@ -112,6 +113,9 @@ pub enum StorageError {
     /// The filesystem refused (disk full, permissions, a key that needs a
     /// directory where a file is).
     Io(std::io::Error),
+    /// The store refused to delete some of a data subject's objects
+    /// ([`SubjectObjectStorage::delete_all`](crate::privacy::SubjectObjectStorage::delete_all)).
+    SubjectErasure(crate::privacy::SubjectErasureError),
 }
 
 impl StorageError {
@@ -143,6 +147,7 @@ impl std::fmt::Display for StorageError {
             Self::Disabled(error) => write!(formatter, "503: {}", error.message()),
             Self::TooLarge(error) => write!(formatter, "413: {}", error.message()),
             Self::Io(error) => error.fmt(formatter),
+            Self::SubjectErasure(error) => error.fmt(formatter),
         }
     }
 }

@@ -44,6 +44,17 @@ pub(crate) fn quote_plus(value: &str) -> String {
     quoted
 }
 
+/// Python's `urllib.parse.urlencode(pairs)`: `quote_plus` on both sides of
+/// each `name=value`, joined by `&`.
+#[cfg(any(feature = "http", feature = "storage", feature = "admin"))]
+pub(crate) fn urlencode(pairs: &[(String, String)]) -> String {
+    pairs
+        .iter()
+        .map(|(name, value)| format!("{}={}", quote_plus(name), quote_plus(value)))
+        .collect::<Vec<String>>()
+        .join("&")
+}
+
 /// The value of one hex digit.
 fn hex_value(digit: u8) -> Option<u8> {
     char::from(digit)

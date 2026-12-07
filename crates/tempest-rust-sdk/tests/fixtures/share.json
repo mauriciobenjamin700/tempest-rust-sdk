@@ -1,0 +1,1273 @@
+{
+  "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "previews": {
+    "1": {
+      "title": "Carona Teresina → Fortaleza",
+      "description": "Sexta, 18h · R$ 80 por vaga",
+      "redirect_url": "https://app.example.com/caronas/1",
+      "version": "v1",
+      "card": {
+        "title": "Teresina → Fortaleza",
+        "brand": "BusCar",
+        "kicker": "Carona disponível",
+        "lines": [
+          {
+            "text": "Sai sexta, 18h",
+            "icon": "→"
+          },
+          {
+            "text": "3 vagas"
+          }
+        ],
+        "chips": [
+          "R$ 80 por vaga",
+          "3 vagas"
+        ],
+        "footer": "Motorista: Ana (4,9)"
+      }
+    },
+    "2": {
+      "title": "Sem versão",
+      "description": "O hash vem do card",
+      "redirect_url": "https://app.example.com/caronas/2",
+      "card": {
+        "title": "Card <2>",
+        "chips": [
+          "a"
+        ],
+        "lines": [
+          {
+            "text": "ação",
+            "icon": "✓"
+          }
+        ]
+      }
+    },
+    "3": {
+      "title": "Imagem própria",
+      "description": "Com image_url",
+      "redirect_url": "https://app.example.com/caronas/3",
+      "canonical_url": "https://app.example.com/c/3",
+      "image_url": "https://cdn.example.com/3.png",
+      "card": {
+        "title": "ignored for the page"
+      },
+      "version": "v3"
+    },
+    "4": {
+      "title": "Sem card",
+      "description": "Nada a desenhar",
+      "redirect_url": "https://app.example.com/caronas/4"
+    },
+    "ação 5": {
+      "title": "Id com acento e espaço",
+      "description": "Percent-encoded",
+      "redirect_url": "https://app.example.com/caronas/5",
+      "card": {
+        "title": "Cinco"
+      },
+      "version": "5"
+    }
+  },
+  "fallback": {
+    "title": "BusCar",
+    "description": "Caronas entre cidades",
+    "redirect_url": "https://app.example.com",
+    "image_url": "https://cdn.example.com/brand.png",
+    "card": {
+      "title": "ignored"
+    },
+    "version": "ignored"
+  },
+  "fallback_no_image": {
+    "title": "BusCar",
+    "description": "Caronas",
+    "redirect_url": "https://app.example.com"
+  },
+  "urls": [
+    {
+      "input": "https://app.example.com/p/1",
+      "ok": "https://app.example.com/p/1"
+    },
+    {
+      "input": "http://app.example.com",
+      "ok": "http://app.example.com"
+    },
+    {
+      "input": "HTTPS://APP.EXAMPLE.COM/x",
+      "ok": "HTTPS://APP.EXAMPLE.COM/x"
+    },
+    {
+      "input": "https://user:pw@host:8080/a?b#c",
+      "ok": "https://user:pw@host:8080/a?b#c"
+    },
+    {
+      "input": "  https://app.example.com/lead",
+      "ok": "  https://app.example.com/lead"
+    },
+    {
+      "input": "\u0000\u001fhttps://app.example.com/control",
+      "ok": "\u0000\u001fhttps://app.example.com/control"
+    },
+    {
+      "input": "ht\ttps://app.example.com/tab",
+      "ok": "ht\ttps://app.example.com/tab"
+    },
+    {
+      "input": "https://app.exa\nmple.com/newline",
+      "ok": "https://app.exa\nmple.com/newline"
+    },
+    {
+      "input": "https://[::1]/v6",
+      "ok": "https://[::1]/v6"
+    },
+    {
+      "input": "https://[::1/v6",
+      "error": "Invalid IPv6 URL"
+    },
+    {
+      "input": "https://::1]/v6",
+      "error": "Invalid IPv6 URL"
+    },
+    {
+      "input": "javascript:alert(1)",
+      "error": "must be an absolute http(s) URL with a host, got 'javascript:alert(1)'"
+    },
+    {
+      "input": "data:text/html,<b>x</b>",
+      "error": "must be an absolute http(s) URL with a host, got 'data:text/html,<b>x</b>'"
+    },
+    {
+      "input": "/relative/path",
+      "error": "must be an absolute http(s) URL with a host, got '/relative/path'"
+    },
+    {
+      "input": "//app.example.com/no-scheme",
+      "error": "must be an absolute http(s) URL with a host, got '//app.example.com/no-scheme'"
+    },
+    {
+      "input": "https:///no-host",
+      "error": "must be an absolute http(s) URL with a host, got 'https:///no-host'"
+    },
+    {
+      "input": "https:/one-slash",
+      "error": "must be an absolute http(s) URL with a host, got 'https:/one-slash'"
+    },
+    {
+      "input": "https:",
+      "error": "must be an absolute http(s) URL with a host, got 'https:'"
+    },
+    {
+      "input": "ftp://files.example.com",
+      "error": "must be an absolute http(s) URL with a host, got 'ftp://files.example.com'"
+    },
+    {
+      "input": "1https://x.com",
+      "error": "must be an absolute http(s) URL with a host, got '1https://x.com'"
+    },
+    {
+      "input": "h-t.t+p://x.com",
+      "error": "must be an absolute http(s) URL with a host, got 'h-t.t+p://x.com'"
+    },
+    {
+      "input": "",
+      "error": "must be an absolute http(s) URL with a host, got ''"
+    },
+    {
+      "input": "https://ação.com/ç",
+      "ok": "https://ação.com/ç"
+    },
+    {
+      "input": "https://host?q=1",
+      "ok": "https://host?q=1"
+    },
+    {
+      "input": "https://host#frag",
+      "ok": "https://host#frag"
+    }
+  ],
+  "collapse": [
+    {
+      "input": "a  b",
+      "output": "a b"
+    },
+    {
+      "input": "  lead and trail  ",
+      "output": "lead and trail"
+    },
+    {
+      "input": "line\nbreak\r\nand\ttab",
+      "output": "line break and tab"
+    },
+    {
+      "input": "\u001c\u001d\u001e\u001fsep",
+      "output": "sep"
+    },
+    {
+      "input": "nbsp here em",
+      "output": "nbsp here em"
+    },
+    {
+      "input": "zero​width",
+      "output": "zero​width"
+    },
+    {
+      "input": "",
+      "output": ""
+    },
+    {
+      "input": "   ",
+      "output": ""
+    },
+    {
+      "input": "next line",
+      "output": "next line"
+    }
+  ],
+  "validate": [
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://app.example.com/1"
+      },
+      "result": {
+        "ok": {
+          "title": "T",
+          "description": "D",
+          "redirect_url": "https://app.example.com/1",
+          "canonical_url": null,
+          "image_url": null,
+          "image_alt": null,
+          "version": null,
+          "card": null
+        }
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "  Carona  ",
+        "description": " Sexta ",
+        "redirect_url": "https://app.example.com/1",
+        "canonical_url": "https://app.example.com/c",
+        "image_url": "https://cdn.example.com/i.png",
+        "image_alt": "alt",
+        "version": "2026-11-23T10:00:00+00:00",
+        "card": {
+          "title": "Teresina → Fortaleza",
+          "brand": "BusCar",
+          "kicker": "Carona disponível",
+          "lines": [
+            {
+              "text": "Sai sexta, 18h",
+              "icon": "→"
+            },
+            {
+              "text": "3 vagas"
+            }
+          ],
+          "chips": [
+            "R$ 80 por vaga",
+            "3 vagas"
+          ],
+          "footer": "Motorista: Ana (4,9)"
+        }
+      },
+      "result": {
+        "ok": {
+          "title": "Carona",
+          "description": "Sexta",
+          "redirect_url": "https://app.example.com/1",
+          "canonical_url": "https://app.example.com/c",
+          "image_url": "https://cdn.example.com/i.png",
+          "image_alt": "alt",
+          "version": "2026-11-23T10:00:00+00:00",
+          "card": {
+            "title": "Teresina → Fortaleza",
+            "brand": "BusCar",
+            "kicker": "Carona disponível",
+            "lines": [
+              {
+                "text": "Sai sexta, 18h",
+                "icon": "→"
+              },
+              {
+                "text": "3 vagas",
+                "icon": null
+              }
+            ],
+            "chips": [
+              "R$ 80 por vaga",
+              "3 vagas"
+            ],
+            "footer": "Motorista: Ana (4,9)"
+          }
+        }
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "javascript:alert(1)"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "value_error",
+            "loc": [
+              "redirect_url"
+            ],
+            "msg": "Value error, must be an absolute http(s) URL with a host, got 'javascript:alert(1)'",
+            "input": "javascript:alert(1)",
+            "ctx": {
+              "error": "must be an absolute http(s) URL with a host, got 'javascript:alert(1)'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "/relative"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "value_error",
+            "loc": [
+              "redirect_url"
+            ],
+            "msg": "Value error, must be an absolute http(s) URL with a host, got '/relative'",
+            "input": "/relative",
+            "ctx": {
+              "error": "must be an absolute http(s) URL with a host, got '/relative'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://ok.example.com",
+        "canonical_url": "ftp://x",
+        "image_url": "data:image/png;base64,AA"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "value_error",
+            "loc": [
+              "canonical_url"
+            ],
+            "msg": "Value error, must be an absolute http(s) URL with a host, got 'ftp://x'",
+            "input": "ftp://x",
+            "ctx": {
+              "error": "must be an absolute http(s) URL with a host, got 'ftp://x'"
+            }
+          },
+          {
+            "type": "value_error",
+            "loc": [
+              "image_url"
+            ],
+            "msg": "Value error, must be an absolute http(s) URL with a host, got 'data:image/png;base64,AA'",
+            "input": "data:image/png;base64,AA",
+            "ctx": {
+              "error": "must be an absolute http(s) URL with a host, got 'data:image/png;base64,AA'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://[::1/x"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "value_error",
+            "loc": [
+              "redirect_url"
+            ],
+            "msg": "Value error, Invalid IPv6 URL",
+            "input": "https://[::1/x",
+            "ctx": {
+              "error": "Invalid IPv6 URL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "description": "D"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "title"
+            ],
+            "msg": "Field required",
+            "input": {
+              "description": "D"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "redirect_url"
+            ],
+            "msg": "Field required",
+            "input": {
+              "description": "D"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": 1,
+        "description": null,
+        "redirect_url": [
+          "x"
+        ]
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_type",
+            "loc": [
+              "title"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 1
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "description"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "redirect_url"
+            ],
+            "msg": "Input should be a valid string",
+            "input": [
+              "x"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://ok.example.com",
+        "card": {
+          "title": "C",
+          "chips": "x"
+        }
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "list_type",
+            "loc": [
+              "card",
+              "chips"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "x"
+          }
+        ]
+      }
+    },
+    {
+      "schema": "preview",
+      "input": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://ok.example.com",
+        "extra": 1
+      },
+      "result": {
+        "ok": {
+          "title": "T",
+          "description": "D",
+          "redirect_url": "https://ok.example.com",
+          "canonical_url": null,
+          "image_url": null,
+          "image_alt": null,
+          "version": null,
+          "card": null
+        }
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "Teresina → Fortaleza",
+        "brand": "BusCar",
+        "kicker": "Carona disponível",
+        "lines": [
+          {
+            "text": "Sai sexta, 18h",
+            "icon": "→"
+          },
+          {
+            "text": "3 vagas"
+          }
+        ],
+        "chips": [
+          "R$ 80 por vaga",
+          "3 vagas"
+        ],
+        "footer": "Motorista: Ana (4,9)"
+      },
+      "result": {
+        "ok": {
+          "title": "Teresina → Fortaleza",
+          "brand": "BusCar",
+          "kicker": "Carona disponível",
+          "lines": [
+            {
+              "text": "Sai sexta, 18h",
+              "icon": "→"
+            },
+            {
+              "text": "3 vagas",
+              "icon": null
+            }
+          ],
+          "chips": [
+            "R$ 80 por vaga",
+            "3 vagas"
+          ],
+          "footer": "Motorista: Ana (4,9)"
+        }
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "  multi\n line\ttitle  ",
+        "brand": "a\n\nb",
+        "chips": [
+          "  ",
+          "x  y",
+          "",
+          "\n"
+        ],
+        "footer": null
+      },
+      "result": {
+        "ok": {
+          "title": "multi line title",
+          "brand": "a b",
+          "kicker": null,
+          "lines": [],
+          "chips": [
+            "x y"
+          ],
+          "footer": null
+        }
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "T",
+        "lines": [
+          {
+            "text": "a\nb",
+            "icon": "★"
+          },
+          {
+            "text": " ",
+            "icon": "  "
+          }
+        ]
+      },
+      "result": {
+        "ok": {
+          "title": "T",
+          "brand": null,
+          "kicker": null,
+          "lines": [
+            {
+              "text": "a b",
+              "icon": "★"
+            },
+            {
+              "text": "",
+              "icon": ""
+            }
+          ],
+          "chips": [],
+          "footer": null
+        }
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "T",
+        "lines": [
+          {
+            "text": "a",
+            "icon": "12345"
+          }
+        ]
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "lines",
+              0,
+              "icon"
+            ],
+            "msg": "String should have at most 4 characters",
+            "input": "12345",
+            "ctx": {
+              "max_length": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "T",
+        "lines": [
+          {
+            "text": "a",
+            "icon": " a b c "
+          }
+        ]
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "lines",
+              0,
+              "icon"
+            ],
+            "msg": "String should have at most 4 characters",
+            "input": " a b c ",
+            "ctx": {
+              "max_length": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "card",
+      "input": {
+        "title": "T",
+        "lines": [
+          {
+            "icon": "→"
+          }
+        ],
+        "chips": [
+          1
+        ]
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "lines",
+              0,
+              "text"
+            ],
+            "msg": "Field required",
+            "input": {
+              "icon": "→"
+            }
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "chips",
+              0
+            ],
+            "msg": "Input should be a valid string",
+            "input": 1
+          }
+        ]
+      }
+    },
+    {
+      "schema": "card",
+      "input": {},
+      "result": {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "title"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "schema": "card",
+      "input": "not an object",
+      "result": {
+        "errors": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "not an object"
+          }
+        ]
+      }
+    },
+    {
+      "schema": "frame",
+      "input": {
+        "url": "https://app.example.com/s/42",
+        "title": "Ana Souza"
+      },
+      "result": {
+        "ok": {
+          "url": "https://app.example.com/s/42",
+          "title": "Ana Souza",
+          "subtitle": null,
+          "brand": null,
+          "caption": null,
+          "show_url": true
+        }
+      }
+    },
+    {
+      "schema": "frame",
+      "input": {
+        "url": "https://app.example.com/s/42",
+        "title": " Ana\nSouza ",
+        "subtitle": "Teresina →  Fortaleza",
+        "brand": "BusCar",
+        "caption": "Escaneie",
+        "show_url": false
+      },
+      "result": {
+        "ok": {
+          "url": "https://app.example.com/s/42",
+          "title": "Ana Souza",
+          "subtitle": "Teresina → Fortaleza",
+          "brand": "BusCar",
+          "caption": "Escaneie",
+          "show_url": false
+        }
+      }
+    },
+    {
+      "schema": "frame",
+      "input": {
+        "url": "mailto:x@y.com",
+        "title": "T"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "value_error",
+            "loc": [
+              "url"
+            ],
+            "msg": "Value error, must be an absolute http(s) URL with a host, got 'mailto:x@y.com'",
+            "input": "mailto:x@y.com",
+            "ctx": {
+              "error": "must be an absolute http(s) URL with a host, got 'mailto:x@y.com'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "frame",
+      "input": {
+        "url": "https://x.com",
+        "title": "T",
+        "show_url": "no"
+      },
+      "result": {
+        "ok": {
+          "url": "https://x.com",
+          "title": "T",
+          "subtitle": null,
+          "brand": null,
+          "caption": null,
+          "show_url": false
+        }
+      }
+    },
+    {
+      "schema": "frame",
+      "input": {
+        "url": "https://x.com"
+      },
+      "result": {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "title"
+            ],
+            "msg": "Field required",
+            "input": {
+              "url": "https://x.com"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "preview": {
+        "title": "<b>Promo</b>",
+        "description": "Hoje",
+        "redirect_url": "https://app.example.com/p/1"
+      },
+      "url": "https://api.example.com/s/1",
+      "image_url": null,
+      "html": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>&lt;b&gt;Promo&lt;/b&gt;</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/1\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"&lt;b&gt;Promo&lt;/b&gt;\">\n    <meta property=\"og:description\" content=\"Hoje\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/1\">\n    <meta name=\"twitter:card\" content=\"summary\">\n    <meta name=\"twitter:title\" content=\"&lt;b&gt;Promo&lt;/b&gt;\">\n    <meta name=\"twitter:description\" content=\"Hoje\">\n    <meta name=\"description\" content=\"Hoje\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/p/1\">\n  </head>\n  <body>\n    <h1>&lt;b&gt;Promo&lt;/b&gt;</h1>\n    <p>Hoje</p>\n    <p><a href=\"https://app.example.com/p/1\">Open</a></p>\n  </body>\n</html>\n"
+    },
+    {
+      "preview": {
+        "title": "Carona \"Teresina\" → 'Fortaleza' & cia",
+        "description": "Sexta, 18h · R$ 80 <por> vaga",
+        "redirect_url": "https://app.example.com/caronas/42?a=1&b=\"2\"",
+        "image_alt": "Mapa & rota"
+      },
+      "url": "https://api.example.com/s/42?x=<y>",
+      "image_url": "https://cdn.example.com/og.png?v=1&w=2",
+      "image_width": 1200,
+      "image_height": 630,
+      "site_name": "Bus & Car",
+      "locale": "pt_BR",
+      "link_text": "Abrir <app>",
+      "html": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Carona &quot;Teresina&quot; → &#x27;Fortaleza&#x27; &amp; cia</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/42?x=&lt;y&gt;\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Carona &quot;Teresina&quot; → &#x27;Fortaleza&#x27; &amp; cia\">\n    <meta property=\"og:description\" content=\"Sexta, 18h · R$ 80 &lt;por&gt; vaga\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/42?x=&lt;y&gt;\">\n    <meta property=\"og:site_name\" content=\"Bus &amp; Car\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/og.png?v=1&amp;w=2\">\n    <meta property=\"og:image:width\" content=\"1200\">\n    <meta property=\"og:image:height\" content=\"630\">\n    <meta property=\"og:image:alt\" content=\"Mapa &amp; rota\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/og.png?v=1&amp;w=2\">\n    <meta name=\"twitter:title\" content=\"Carona &quot;Teresina&quot; → &#x27;Fortaleza&#x27; &amp; cia\">\n    <meta name=\"twitter:description\" content=\"Sexta, 18h · R$ 80 &lt;por&gt; vaga\">\n    <meta name=\"description\" content=\"Sexta, 18h · R$ 80 &lt;por&gt; vaga\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/42?a=1&amp;b=&quot;2&quot;\">\n  </head>\n  <body>\n    <h1>Carona &quot;Teresina&quot; → &#x27;Fortaleza&#x27; &amp; cia</h1>\n    <p>Sexta, 18h · R$ 80 &lt;por&gt; vaga</p>\n    <p><a href=\"https://app.example.com/caronas/42?a=1&amp;b=&quot;2&quot;\">Abrir &lt;app&gt;</a></p>\n  </body>\n</html>\n"
+    },
+    {
+      "preview": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://a.example.com"
+      },
+      "url": "https://api.example.com/s/2",
+      "image_url": "https://cdn.example.com/i.png",
+      "image_width": 1200,
+      "locale": "en-US",
+      "html": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>T</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/2\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"T\">\n    <meta property=\"og:description\" content=\"D\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/2\">\n    <meta property=\"og:locale\" content=\"en-US\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/i.png\">\n    <meta property=\"og:image:alt\" content=\"T\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/i.png\">\n    <meta name=\"twitter:title\" content=\"T\">\n    <meta name=\"twitter:description\" content=\"D\">\n    <meta name=\"description\" content=\"D\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://a.example.com\">\n  </head>\n  <body>\n    <h1>T</h1>\n    <p>D</p>\n    <p><a href=\"https://a.example.com\">Open</a></p>\n  </body>\n</html>\n"
+    },
+    {
+      "preview": {
+        "title": "T",
+        "description": "D",
+        "redirect_url": "https://a.example.com",
+        "image_alt": ""
+      },
+      "url": "https://api.example.com/s/3",
+      "image_url": "https://cdn.example.com/i.png",
+      "locale": "\"x_Y",
+      "site_name": "",
+      "html": "<!doctype html>\n<html lang=\"&quot;x\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>T</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/3\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"T\">\n    <meta property=\"og:description\" content=\"D\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/3\">\n    <meta property=\"og:site_name\" content=\"\">\n    <meta property=\"og:locale\" content=\"&quot;x_Y\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/i.png\">\n    <meta property=\"og:image:alt\" content=\"T\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/i.png\">\n    <meta name=\"twitter:title\" content=\"T\">\n    <meta name=\"twitter:description\" content=\"D\">\n    <meta name=\"description\" content=\"D\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://a.example.com\">\n  </head>\n  <body>\n    <h1>T</h1>\n    <p>D</p>\n    <p><a href=\"https://a.example.com\">Open</a></p>\n  </body>\n</html>\n"
+    }
+  ],
+  "etags": [
+    {
+      "version": "abc",
+      "item_id": "1",
+      "etag": "W/\"8add58c2342c72c792ddb0c626f8e9bf\""
+    },
+    {
+      "version": "ção/é",
+      "item_id": "2026-11-23T10:00:00+00:00",
+      "etag": "W/\"7a8cc609eacf65e34fd40a257b47e0e5\""
+    },
+    {
+      "version": "",
+      "item_id": "",
+      "etag": "W/\"0fe841737fdcf231de1bb58c1458b73b\""
+    }
+  ],
+  "router_errors": [
+    {
+      "public_url": "api.example.com",
+      "prefix": "/s",
+      "error": "must be an absolute http(s) URL with a host, got 'api.example.com'"
+    },
+    {
+      "public_url": "javascript:x",
+      "prefix": "/s",
+      "error": "must be an absolute http(s) URL with a host, got 'javascript:x'"
+    },
+    {
+      "public_url": "https://api.example.com",
+      "prefix": "s",
+      "error": "prefix must start with '/', got 's'"
+    },
+    {
+      "public_url": "https://api.example.com",
+      "prefix": "/",
+      "error": "prefix must start with '/', got '/'"
+    },
+    {
+      "public_url": "https://api.example.com",
+      "prefix": "",
+      "error": "prefix must start with '/', got ''"
+    }
+  ],
+  "routers": [
+    {
+      "name": "full",
+      "options": {
+        "public_url": "https://api.example.com/",
+        "fallback": "FALLBACK",
+        "renderer": true,
+        "site_name": "BusCar",
+        "locale": "pt_BR",
+        "link_text": "Abrir"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/s/1",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1532",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Carona Teresina → Fortaleza</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/1\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta property=\"og:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/1\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://api.example.com/s/1/og.png?v=f067aeeac6450fc5\">\n    <meta property=\"og:image:width\" content=\"1200\">\n    <meta property=\"og:image:height\" content=\"630\">\n    <meta property=\"og:image:alt\" content=\"Carona Teresina → Fortaleza\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://api.example.com/s/1/og.png?v=f067aeeac6450fc5\">\n    <meta name=\"twitter:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta name=\"twitter:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta name=\"description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/1\">\n  </head>\n  <body>\n    <h1>Carona Teresina → Fortaleza</h1>\n    <p>Sexta, 18h · R$ 80 por vaga</p>\n    <p><a href=\"https://app.example.com/caronas/1\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "HEAD",
+          "url": "/s/1",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1532",
+            "cache-control": "public, max-age=600"
+          },
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/2",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1402",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Sem versão</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/2\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Sem versão\">\n    <meta property=\"og:description\" content=\"O hash vem do card\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/2\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://api.example.com/s/2/og.png?v=c15c68380832a43c\">\n    <meta property=\"og:image:width\" content=\"1200\">\n    <meta property=\"og:image:height\" content=\"630\">\n    <meta property=\"og:image:alt\" content=\"Sem versão\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://api.example.com/s/2/og.png?v=c15c68380832a43c\">\n    <meta name=\"twitter:title\" content=\"Sem versão\">\n    <meta name=\"twitter:description\" content=\"O hash vem do card\">\n    <meta name=\"description\" content=\"O hash vem do card\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/2\">\n  </head>\n  <body>\n    <h1>Sem versão</h1>\n    <p>O hash vem do card</p>\n    <p><a href=\"https://app.example.com/caronas/2\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/s/3",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1250",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Imagem própria</title>\n    <link rel=\"canonical\" href=\"https://app.example.com/c/3\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Imagem própria\">\n    <meta property=\"og:description\" content=\"Com image_url\">\n    <meta property=\"og:url\" content=\"https://app.example.com/c/3\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/3.png\">\n    <meta property=\"og:image:alt\" content=\"Imagem própria\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/3.png\">\n    <meta name=\"twitter:title\" content=\"Imagem própria\">\n    <meta name=\"twitter:description\" content=\"Com image_url\">\n    <meta name=\"description\" content=\"Com image_url\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/3\">\n  </head>\n  <body>\n    <h1>Imagem própria</h1>\n    <p>Com image_url</p>\n    <p><a href=\"https://app.example.com/caronas/3\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/s/4",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1014",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Sem card</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/4\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Sem card\">\n    <meta property=\"og:description\" content=\"Nada a desenhar\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/4\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta name=\"twitter:card\" content=\"summary\">\n    <meta name=\"twitter:title\" content=\"Sem card\">\n    <meta name=\"twitter:description\" content=\"Nada a desenhar\">\n    <meta name=\"description\" content=\"Nada a desenhar\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/4\">\n  </head>\n  <body>\n    <h1>Sem card</h1>\n    <p>Nada a desenhar</p>\n    <p><a href=\"https://app.example.com/caronas/4\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/s/missing",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1237",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>BusCar</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/missing\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"BusCar\">\n    <meta property=\"og:description\" content=\"Caronas entre cidades\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/missing\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/brand.png\">\n    <meta property=\"og:image:alt\" content=\"BusCar\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/brand.png\">\n    <meta name=\"twitter:title\" content=\"BusCar\">\n    <meta name=\"twitter:description\" content=\"Caronas entre cidades\">\n    <meta name=\"description\" content=\"Caronas entre cidades\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com\">\n  </head>\n  <body>\n    <h1>BusCar</h1>\n    <p>Caronas entre cidades</p>\n    <p><a href=\"https://app.example.com\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/s/a%C3%A7%C3%A3o%205",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1518",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Id com acento e espaço</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/a%C3%A7%C3%A3o%205\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Id com acento e espaço\">\n    <meta property=\"og:description\" content=\"Percent-encoded\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/a%C3%A7%C3%A3o%205\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://api.example.com/s/a%C3%A7%C3%A3o%205/og.png?v=5ba17b311e46c7f7\">\n    <meta property=\"og:image:width\" content=\"1200\">\n    <meta property=\"og:image:height\" content=\"630\">\n    <meta property=\"og:image:alt\" content=\"Id com acento e espaço\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://api.example.com/s/a%C3%A7%C3%A3o%205/og.png?v=5ba17b311e46c7f7\">\n    <meta name=\"twitter:title\" content=\"Id com acento e espaço\">\n    <meta name=\"twitter:description\" content=\"Percent-encoded\">\n    <meta name=\"description\" content=\"Percent-encoded\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/5\">\n  </head>\n  <body>\n    <h1>Id com acento e espaço</h1>\n    <p>Percent-encoded</p>\n    <p><a href=\"https://app.example.com/caronas/5\">Abrir</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "26",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": "504e473a5465726573696e6120e2869220466f7274616c657a61"
+        },
+        {
+          "method": "HEAD",
+          "url": "/s/1/og.png",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "26",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/2/og.png",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "12",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"dea0eb807b651800f1475272532c37f7\""
+          },
+          "body_hex": "504e473a43617264203c323e"
+        },
+        {
+          "method": "GET",
+          "url": "/s/3/og.png",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "24",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"38d5ea67b2ac9fc9bfd579d1a585b828\""
+          },
+          "body_hex": "504e473a69676e6f72656420666f72207468652070616765"
+        },
+        {
+          "method": "GET",
+          "url": "/s/4/og.png",
+          "status": 404,
+          "response_headers": {
+            "content-length": "0",
+            "cache-control": "public, max-age=600"
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/missing/og.png",
+          "status": 404,
+          "response_headers": {
+            "content-length": "0",
+            "cache-control": "public, max-age=600"
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/a%C3%A7%C3%A3o%205/og.png",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "9",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f9dab162f9df45b0b856fe3919e4b12a\""
+          },
+          "body_hex": "504e473a43696e636f"
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png",
+          "headers": {
+            "If-None-Match": "ETAG:1"
+          },
+          "status": 304,
+          "response_headers": {
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png",
+          "headers": {
+            "If-None-Match": "W/\"nope\", ETAG:1"
+          },
+          "status": 304,
+          "response_headers": {
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png",
+          "headers": {
+            "If-None-Match": "*"
+          },
+          "status": 304,
+          "response_headers": {
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": ""
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png",
+          "headers": {
+            "If-None-Match": "\"other\""
+          },
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "26",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": "504e473a5465726573696e6120e2869220466f7274616c657a61"
+        },
+        {
+          "method": "GET",
+          "url": "/s/1/og.png?v=anything",
+          "status": 200,
+          "response_headers": {
+            "content-type": "image/png",
+            "content-length": "26",
+            "cache-control": "public, max-age=600",
+            "etag": "W/\"f1fd6f0c9940c0f05e47d5039738cc8e\""
+          },
+          "body_hex": "504e473a5465726573696e6120e2869220466f7274616c657a61"
+        },
+        {
+          "method": "GET",
+          "url": "/s/1?utm_source=x",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1532",
+            "cache-control": "public, max-age=600"
+          },
+          "body": "<!doctype html>\n<html lang=\"pt\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Carona Teresina → Fortaleza</title>\n    <link rel=\"canonical\" href=\"https://api.example.com/s/1\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta property=\"og:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta property=\"og:url\" content=\"https://api.example.com/s/1\">\n    <meta property=\"og:site_name\" content=\"BusCar\">\n    <meta property=\"og:locale\" content=\"pt_BR\">\n    <meta property=\"og:image\" content=\"https://api.example.com/s/1/og.png?v=f067aeeac6450fc5\">\n    <meta property=\"og:image:width\" content=\"1200\">\n    <meta property=\"og:image:height\" content=\"630\">\n    <meta property=\"og:image:alt\" content=\"Carona Teresina → Fortaleza\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://api.example.com/s/1/og.png?v=f067aeeac6450fc5\">\n    <meta name=\"twitter:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta name=\"twitter:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta name=\"description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/1\">\n  </head>\n  <body>\n    <h1>Carona Teresina → Fortaleza</h1>\n    <p>Sexta, 18h · R$ 80 por vaga</p>\n    <p><a href=\"https://app.example.com/caronas/1\">Abrir</a></p>\n  </body>\n</html>\n"
+        }
+      ]
+    },
+    {
+      "name": "plain",
+      "options": {
+        "public_url": "http://localhost:8000",
+        "fallback": "FALLBACK_NO_IMAGE",
+        "prefix": "/share/",
+        "cache_control": "no-cache"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/share/1",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1053",
+            "cache-control": "no-cache"
+          },
+          "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Carona Teresina → Fortaleza</title>\n    <link rel=\"canonical\" href=\"http://localhost:8000/share/1\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta property=\"og:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta property=\"og:url\" content=\"http://localhost:8000/share/1\">\n    <meta name=\"twitter:card\" content=\"summary\">\n    <meta name=\"twitter:title\" content=\"Carona Teresina → Fortaleza\">\n    <meta name=\"twitter:description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta name=\"description\" content=\"Sexta, 18h · R$ 80 por vaga\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/1\">\n  </head>\n  <body>\n    <h1>Carona Teresina → Fortaleza</h1>\n    <p>Sexta, 18h · R$ 80 por vaga</p>\n    <p><a href=\"https://app.example.com/caronas/1\">Open</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/share/3",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "1149",
+            "cache-control": "no-cache"
+          },
+          "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Imagem própria</title>\n    <link rel=\"canonical\" href=\"https://app.example.com/c/3\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"Imagem própria\">\n    <meta property=\"og:description\" content=\"Com image_url\">\n    <meta property=\"og:url\" content=\"https://app.example.com/c/3\">\n    <meta property=\"og:image\" content=\"https://cdn.example.com/3.png\">\n    <meta property=\"og:image:alt\" content=\"Imagem própria\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n    <meta name=\"twitter:image\" content=\"https://cdn.example.com/3.png\">\n    <meta name=\"twitter:title\" content=\"Imagem própria\">\n    <meta name=\"twitter:description\" content=\"Com image_url\">\n    <meta name=\"description\" content=\"Com image_url\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com/caronas/3\">\n  </head>\n  <body>\n    <h1>Imagem própria</h1>\n    <p>Com image_url</p>\n    <p><a href=\"https://app.example.com/caronas/3\">Open</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "GET",
+          "url": "/share/nope",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "863",
+            "cache-control": "no-cache"
+          },
+          "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>BusCar</title>\n    <link rel=\"canonical\" href=\"http://localhost:8000/share/nope\">\n    <meta property=\"og:type\" content=\"website\">\n    <meta property=\"og:title\" content=\"BusCar\">\n    <meta property=\"og:description\" content=\"Caronas\">\n    <meta property=\"og:url\" content=\"http://localhost:8000/share/nope\">\n    <meta name=\"twitter:card\" content=\"summary\">\n    <meta name=\"twitter:title\" content=\"BusCar\">\n    <meta name=\"twitter:description\" content=\"Caronas\">\n    <meta name=\"description\" content=\"Caronas\">\n    <meta http-equiv=\"refresh\" content=\"0; url=https://app.example.com\">\n  </head>\n  <body>\n    <h1>BusCar</h1>\n    <p>Caronas</p>\n    <p><a href=\"https://app.example.com\">Open</a></p>\n  </body>\n</html>\n"
+        },
+        {
+          "method": "HEAD",
+          "url": "/share/nope",
+          "status": 200,
+          "response_headers": {
+            "content-type": "text/html; charset=utf-8",
+            "content-length": "863",
+            "cache-control": "no-cache"
+          },
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "/share/1/og.png",
+          "status": 404,
+          "response_headers": {
+            "content-type": "application/json",
+            "content-length": "22"
+          },
+          "body_hex": "7b2264657461696c223a224e6f7420466f756e64227d"
+        }
+      ]
+    }
+  ]
+}

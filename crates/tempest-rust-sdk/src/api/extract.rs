@@ -19,6 +19,11 @@ use crate::schemas::{Loc, ValidateError, ValidationErrorItem};
 /// handler. With `envelope_validation_errors` (or `envelope_client_errors`),
 /// [`register_exception_handlers`](super::register_exception_handlers)
 /// turns it into the SDK envelope.
+///
+/// A `value_error` or `assertion_error` item answers `"ctx": {"error":
+/// {}}`: Pydantic keeps the raised exception there, and FastAPI's
+/// `jsonable_encoder` writes an exception as an empty object. The items
+/// themselves keep the message.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestValidationError {
     /// The error items, in the order Pydantic reports them.
@@ -30,12 +35,23 @@ struct DefaultBody<'a> {
     detail: &'a [ValidationErrorItem],
 }
 
+/// The item as FastAPI encodes it: an exception in `ctx.error` is `{}`.
+fn encoded(item: &ValidationErrorItem) -> ValidationErrorItem {
+    let mut item: ValidationErrorItem = item.clone();
+    if matches!(item.error_type.as_str(), "value_error" | "assertion_error")
+        && let Some(context) = item.ctx.as_mut()
+        && let Some(error) = context.get_mut("error")
+    {
+        *error = Value::Object(Map::new());
+    }
+    item
+}
+
 impl IntoResponse for RequestValidationError {
     fn into_response(self) -> Response {
-        let body: String = serde_json::to_string(&DefaultBody {
-            detail: &self.errors,
-        })
-        .unwrap_or_else(|_| String::from(r#"{"detail":[]}"#));
+        let detail: Vec<ValidationErrorItem> = self.errors.iter().map(encoded).collect();
+        let body: String = serde_json::to_string(&DefaultBody { detail: &detail })
+            .unwrap_or_else(|_| String::from(r#"{"detail":[]}"#));
         let mut response: Response = (
             StatusCode::UNPROCESSABLE_ENTITY,
             [(CONTENT_TYPE, "application/json")],
@@ -84,6 +100,21 @@ fn char_position(text: &str, line: usize, column: usize) -> usize {
     before + column.saturating_sub(1)
 }
 
+/// Where a misspelled `null` / `true` / `false` starts.
+///
+/// `serde_json` reports the first character that breaks the literal
+/// (`"not"` at 1); Python's `json` reports `Expecting value` where the
+/// value starts (0). The literal began at the nearest `n`, `t` or `f`
+/// before the reported character.
+fn literal_start(text: &str, position: usize) -> usize {
+    let characters: Vec<char> = text.chars().take(position).collect();
+    characters
+        .iter()
+        .rposition(|character| matches!(character, 'n' | 't' | 'f'))
+        .filter(|start| position - start <= 4)
+        .unwrap_or(position)
+}
+
 pub(crate) fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, ValidateError> {
     if bytes.is_empty() {
         return Err(ValidateError::Fields(vec![ValidationErrorItem {
@@ -101,12 +132,13 @@ pub(crate) fn body_value(headers: &HeaderMap, bytes: &Bytes) -> Result<Value, Va
         let text: String = String::from_utf8_lossy(bytes).into_owned();
         let reason: String = error.to_string();
         let reason: &str = reason.split(" at line ").next().unwrap_or(reason.as_str());
+        let mut position: usize = char_position(&text, error.line(), error.column());
+        if reason == "expected ident" {
+            position = literal_start(&text, position);
+        }
         ValidateError::Fields(vec![ValidationErrorItem {
             error_type: "json_invalid".to_owned(),
-            loc: vec![
-                Loc::from("body"),
-                Loc::from(char_position(&text, error.line(), error.column())),
-            ],
+            loc: vec![Loc::from("body"), Loc::from(position)],
             msg: "JSON decode error".to_owned(),
             input: Value::Object(Map::new()),
             ctx: Some(Map::from_iter([("error".to_owned(), Value::from(reason))])),

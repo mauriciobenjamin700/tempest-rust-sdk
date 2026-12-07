@@ -1,0 +1,39 @@
+{% macro cell(value, full=false) -%}
+{%- set view = value | cell -%}
+{%- if view.kind == 'none' -%}<span class="tempest-admin-value tempest-admin-value--none">{{ view.text }}</span>
+{%- elif view.kind == 'bool' -%}<span class="tempest-admin-badge tempest-admin-badge--{{ view.state }}">{{ view.text }}</span>
+{%- elif view.kind == 'enum' -%}<span class="tempest-admin-badge">{{ view.text }}</span>
+{%- elif view.kind == 'uuid' -%}<code class="tempest-admin-value tempest-admin-value--uuid" title="{{ view.title }}">{{ view.title if full else view.text }}</code>
+{%- elif view.kind == 'datetime' -%}<time class="tempest-admin-value tempest-admin-value--datetime"{% if view.title %} datetime="{{ view.title }}" title="{{ view.title }}"{% endif %}>{{ view.text }}{% if view.suffix %} <small class="tempest-admin-value__tz">{{ view.suffix }}</small>{% endif %}</time>
+{%- elif view.kind == 'number' -%}<span class="tempest-admin-value tempest-admin-value--number">{{ view.text }}</span>
+{%- else -%}{{ view.text }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro metric_card(card) %}
+  <article class="tempest-admin-card tempest-admin-card--{{ card.kind }}{% if card.level %} tempest-admin-card--level-{{ card.level }}{% endif %}"{% if card.level %} data-level="{{ card.level }}"{% endif %}>
+    <span class="tempest-admin-card__label">{{ card.label }}</span>
+    {% if card.level %}<span class="tempest-admin-card__level">{% if card.level == "green" %}{{ t("card.level.green") }}{% elif card.level == "yellow" %}{{ t("card.level.yellow") }}{% else %}{{ t("card.level.red") }}{% endif %}</span>{% endif %}
+    {% if card.kind == 'value' %}
+    <span class="tempest-admin-card__value">{{ card.value | number }}{% if card.unit %} <small>{{ card.unit }}</small>{% endif %}</span>
+    {% elif card.kind == 'trend' %}
+    <span class="tempest-admin-card__value">{{ card.value | number }}{% if card.unit %} <small>{{ card.unit }}</small>{% endif %}</span>
+    <span class="tempest-admin-card__trend tempest-admin-card__trend--{{ card.direction }}">
+      {% if card.direction == 'up' %}↑{% elif card.direction == 'down' %}↓{% else %}→{% endif %}
+      {% if card.pct is not none %}{{ '%+.1f' | format(card.pct) }}%{% else %}—{% endif %}
+      <small>{{ t("card.vs_before", previous=(card.previous | number) if card.previous is defined else '') }}</small>
+    </span>
+    {% else %}
+    <ul class="tempest-admin-card__parts">
+      {% for seg in card.segments %}
+      <li>
+        <span class="tempest-admin-card__part-label">{{ seg.label }}</span>
+        <span class="tempest-admin-card__part-bar"><span style="width: {{ '%.0f' | format(seg.pct) }}%"></span></span>
+        <span class="tempest-admin-card__part-value">{{ seg.value | number }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if card.help %}<span class="tempest-admin-card__help">{{ card.help }}</span>{% endif %}
+  </article>
+{% endmacro %}

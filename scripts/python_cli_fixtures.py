@@ -25,6 +25,7 @@ left behind:
 """
 
 import contextlib
+import getpass
 import importlib
 import json
 import os
@@ -33,6 +34,7 @@ import re
 import sqlite3
 import stat
 import sys
+import unittest.mock
 import tempfile
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -187,7 +189,13 @@ def invoke(args: list[str], stdin: str | None = None) -> dict[str, Any]:
     Returns:
         dict[str, Any]: The arguments, ``stdout``, ``stderr`` and exit code.
     """
-    result = CliRunner().invoke(app, args, input=stdin)
+    patcher: contextlib.AbstractContextManager[Any] = (
+        unittest.mock.patch("getpass.getpass", getpass.fallback_getpass)
+        if stdin is not None
+        else contextlib.nullcontext()
+    )
+    with patcher:
+        result = CliRunner().invoke(app, args, input=stdin)
     if result.exception is not None and not isinstance(result.exception, SystemExit):
         raise result.exception
     return {"args": args, "stdout": result.stdout, "stderr": result.stderr, "exit_code": result.exit_code}

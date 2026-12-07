@@ -11,10 +11,17 @@
 //! `mfa` feature, `POST /mfa/enroll`, `/mfa/confirm`, `/mfa/disable` and
 //! `/mfa/verify`; with `AUTH_OAUTH_ENABLED` and the `http` feature, the
 //! social-login routes under `/oauth`; with `AUTH_WEBAUTHN_ENABLED` and the
-//! `webauthn` feature, the passkey routes under `/webauthn`. The HTML pages
-//! are another router that merges with this one.
+//! `webauthn` feature, the passkey routes under `/webauthn`; with
+//! `AUTH_BACKEND_LINKS` and the `email` feature, the HTML link pages
+//! (`GET /activate/{token}`, `GET`/`POST /password-reset/{token}`,
+//! `GET /email-change/{token}`, `GET /email-verify/{token}`). The login,
+//! signup and second-factor pages are another router,
+//! [`make_auth_pages_router`](crate::auth::pages::make_auth_pages_router),
+//! that merges with this one.
 
 mod account;
+#[cfg(feature = "email")]
+mod backend_links;
 mod handlers;
 mod mfa;
 #[cfg(feature = "http")]
@@ -27,6 +34,7 @@ pub use mfa::{MFA_THROTTLE_MAX_ATTEMPTS, MFA_THROTTLE_WINDOW_SECONDS};
 #[cfg(feature = "http")]
 use std::collections::BTreeMap;
 use std::fmt;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Router;
@@ -46,6 +54,8 @@ use crate::api::oauth::OAuthClient;
 #[cfg(feature = "webauthn")]
 use crate::auth::webauthn::{WebAuthnService, WebAuthnServiceOptions};
 use crate::core::BoxFuture;
+#[cfg(feature = "email")]
+use crate::email::EmailTemplates;
 use crate::exceptions::AppError;
 use crate::schemas::input::parse_input;
 use crate::schemas::{Loc, Schema, ValidateError};
@@ -164,6 +174,10 @@ pub struct AuthRouterOptions<M> {
     /// the credential table. Required when `AUTH_WEBAUTHN_ENABLED`.
     #[cfg(feature = "webauthn")]
     pub webauthn: Option<WebAuthnServiceOptions>,
+    /// Project folder overriding the bundled templates of the
+    /// `AUTH_BACKEND_LINKS` pages, by file name (per-locale subfolder
+    /// first): Python's `template_dir`.
+    pub template_dir: Option<PathBuf>,
 }
 
 impl<M> Default for AuthRouterOptions<M> {
@@ -188,6 +202,7 @@ impl<M> Default for AuthRouterOptions<M> {
             oauth_clients: BTreeMap::new(),
             #[cfg(feature = "webauthn")]
             webauthn: None,
+            template_dir: None,
         }
     }
 }
@@ -228,6 +243,10 @@ struct RouterState<U: AuthUserModel> {
     oauth: Option<oauth::OAuthState>,
     #[cfg(feature = "webauthn")]
     webauthn: Option<WebAuthnService<U>>,
+    #[cfg(feature = "email")]
+    prefix: String,
+    #[cfg(feature = "email")]
+    templates: EmailTemplates,
 }
 
 /// The cookie configuration Python builds from the settings.
@@ -295,7 +314,8 @@ fn login_throttle(option: LoginThrottleOption) -> Option<Arc<AttemptThrottle>> {
 /// at router construction. With `AUTH_WEBAUTHN_ENABLED`, when no
 /// `webauthn` is given or the `webauthn` feature is off; and whenever
 /// `webauthn` is given with an empty `AUTH_WEBAUTHN_RP_ID` (Python's
-/// `ValueError` from `WebAuthnService`).
+/// `ValueError` from `WebAuthnService`). With `AUTH_BACKEND_LINKS` and the
+/// `email` feature off (Python's `RuntimeError` when Jinja2 is missing).
 pub fn make_auth_router<U: AuthUserModel>(
     service: UserAuthService<U>,
     db: DatabaseConnection,
@@ -363,6 +383,10 @@ pub fn make_auth_router<U: AuthUserModel>(
         oauth: oauth_state,
         #[cfg(feature = "webauthn")]
         webauthn: passkeys,
+        #[cfg(feature = "email")]
+        prefix: prefix.clone(),
+        #[cfg(feature = "email")]
+        templates: EmailTemplates::new(options.template_dir.as_deref()),
     });
     let mut router: Router = Router::new();
     if signup_enabled {
@@ -379,6 +403,10 @@ pub fn make_auth_router<U: AuthUserModel>(
         )
         .route(&format!("{prefix}/me"), get(handlers::me(&state)));
     router = account::mount(router, &state, &prefix);
+    #[cfg(feature = "email")]
+    if settings.auth_backend_links {
+        router = backend_links::mount(router, &state, &prefix);
+    }
     if mount_bearer {
         router = mount_bearer_routes(router, &state, &prefix, refresh_tokens);
     }
@@ -396,6 +424,12 @@ fn require_features(settings: &AuthSettings) {
         !settings.auth_oauth_enabled,
         "AUTH_OAUTH_ENABLED=True requires the `http` feature: the provider clients live in \
          tempest_rust_sdk::api::oauth."
+    );
+    #[cfg(not(feature = "email"))]
+    assert!(
+        !settings.auth_backend_links,
+        "AUTH_BACKEND_LINKS=True renders HTML pages with the bundled templates, which need the \
+         `email` feature."
     );
     #[cfg(not(feature = "webauthn"))]
     assert!(

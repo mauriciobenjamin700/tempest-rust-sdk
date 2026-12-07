@@ -1,0 +1,59 @@
+//! The server-rendered admin panel: Python's `tempest_fastapi_sdk.admin`.
+//!
+//! Register models on an [`AdminSite`] with [`AdminModel`] and mount
+//! [`make_admin_router`]: the panel signs principals in (password, then a
+//! TOTP second factor when enabled) through an [`AdminAuthBackend`], lists
+//! each model with search, filters, sorting and pagination, and creates,
+//! shows, edits (with an optimistic version check) and deletes single
+//! rows, plus bulk activate, deactivate and delete. Pages are the Python
+//! Jinja templates, rendered byte for byte by `minijinja`.
+//!
+//! This is the core slice of a 19 300-line Python module. Row scopes,
+//! inlines, foreign-key widgets, many-to-many, uploads, the audit log,
+//! impersonation, custom and bulk-edit actions, CSV/XLSX export and
+//! import, date filters, metrics, the SQL shell and the storage, tasks
+//! and logs pages are not ported yet: see D51 in
+//! `docs/internal/decisions.md` for the full map.
+
+mod auth;
+mod config;
+mod display;
+mod entity;
+mod forms;
+mod i18n;
+mod router;
+mod session;
+mod site;
+mod templates;
+mod theme;
+mod value;
+
+pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
+pub use config::{AdminConfigError, AdminCountStrategy, AdminModel, AdminModelOptions};
+pub use display::{
+    ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
+    short_identity,
+};
+pub use entity::{AdminColumn, AdminEntity, AdminRow, ColumnKind, PageQuery};
+pub use forms::{FormField, FormValues, build_form_fields, parse_submission};
+pub use i18n::{
+    ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
+};
+pub use router::{
+    ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS, ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS,
+    ADMIN_LOGIN_THROTTLE_WINDOW_SECONDS, ADMIN_MFA_THROTTLE_MAX_ATTEMPTS,
+    ADMIN_MFA_THROTTLE_WINDOW_SECONDS, ADMIN_SEARCH_MAX_QUERY_LENGTH, ADMIN_SEARCH_MAX_TERMS,
+    ADMIN_SEARCH_RESULTS_PER_MODEL, AdminRouterError, AdminRouterOptions, AdminThrottle,
+    STYLESHEET_VERSION_LENGTH, make_admin_router,
+};
+pub use session::{
+    ADMIN_CREDENTIAL_DIGEST_SALT, ADMIN_LOGIN_CSRF_COOKIE, ADMIN_LOGIN_CSRF_MAX_AGE_SECONDS,
+    ADMIN_LOGIN_CSRF_SALT, ADMIN_SESSION_MAX_AGE_SECONDS, ADMIN_SESSION_REVOKED_PREFIX,
+    ADMIN_SESSION_SALT, ADMIN_SUBMISSION_NONCE_PREFIX, AdminClock, AdminSession, AdminTokenFactory,
+    SignedCookieSessionStore, admin_credential_digest, token_urlsafe,
+};
+pub use site::{AdminAccessPolicy, AdminPermission, AdminSite, AdminSiteError, AdminSiteOptions};
+pub use theme::{
+    AdminTheme, AdminThemeError, DARK_CHROME_BG, DARK_TEXT, DEFAULT_HEADER_BG, LIGHT_TEXT,
+};
+pub use value::AdminValue;
