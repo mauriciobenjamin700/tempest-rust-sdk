@@ -65,6 +65,12 @@ features:
 	cargo check -p tempest-rust-sdk --features webpush
 	cargo check -p tempest-rust-sdk --features firebase,webpush
 	cargo check -p tempest-rust-sdk --features admin
+	cargo check -p tempest-rust-sdk --features sse
+	cargo check -p tempest-rust-sdk --features sse,auth
+	cargo check -p tempest-rust-sdk --features sse,cache
+	cargo check -p tempest-rust-sdk --features websocket
+	cargo check -p tempest-rust-sdk --features websocket,auth
+	cargo check -p tempest-rust-sdk --features websocket,settings
 
 test:
 	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh cargo test --workspace --all-features

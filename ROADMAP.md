@@ -100,7 +100,7 @@ Falta o resto da lista acima.
 
 `cache` (adiantado em 05/12/2026: `AsyncRedisManager`, `cached`,
 `CacheInvalidator` e os stores Redis, D27/D28), `sessions` (adiantado em
-05/12/2026, D33), `sse`, `websockets`, `flags` (adiantado em 05/12/2026: backends,
+05/12/2026, D33), `sse` (adiantado em 06/12/2026: `ServerSentEvent`, `EventStream`, `SseBroker` e `make_sse_router`, D29), `websockets` (adiantado em 06/12/2026: `heartbeat`, `WebSocketHub`, `make_websocket_router` e `make_jwt_bearer_resolver`, D29), `flags` (adiantado em 05/12/2026: backends,
 `FeatureFlags` e `make_flag_dependency`, D32), `storage` (local,
 criptografia em repouso e `local_router` adiantados em 05/12/2026, D34; S3/MinIO
 com presign SigV4 e `bucket_router` adiantados em 06/12/2026, D38; tus com
