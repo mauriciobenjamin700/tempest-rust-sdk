@@ -5,6 +5,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-08
+
+Primeira versão publicada no crates.io (`tempest-rust-sdk` e
+`tempest-rust-sdk-macros`), com base no `tempest-fastapi-sdk` v0.385.0.
+
 ### Adicionado
 
 - `core`: rotação de log por tempo (`LoggingOptions.rotate_when` /

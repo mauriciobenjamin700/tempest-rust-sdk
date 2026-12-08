@@ -3,9 +3,22 @@
 Shared **axum + SeaORM** building blocks: the Rust port of the conventions in
 [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 
-!!! warning "Under construction"
-    The crate is not published yet. What exists is documented here; the rest
-    follows the 0.1 roadmap.
+## Installation
+
+```bash
+cargo add tempest-rust-sdk --features api,sqlite
+```
+
+Or straight in `Cargo.toml`:
+
+```toml
+[dependencies]
+tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+```
+
+Every Cargo feature has the name of the Python extra it ports (`auth`,
+`cache`, `email`, ...), and the base crate pulls none of them. The API
+reference lives on [docs.rs](https://docs.rs/tempest-rust-sdk).
 
 ## The promise
 

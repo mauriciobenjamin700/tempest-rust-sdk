@@ -50,8 +50,8 @@ GHP_IMPORT: str = "ghp-import>=2.1.0"
 """The requirement ``mkdocs`` itself pins for ``gh-deploy``."""
 
 
-class DeployError(Exception):
-    """A check refused the deploy; the message says why."""
+class RefusedError(Exception):
+    """A check refused the deploy or the release; the message says why."""
 
 
 def run(argv: Sequence[str], *, capture: bool = False) -> str:
@@ -65,14 +65,14 @@ def run(argv: Sequence[str], *, capture: bool = False) -> str:
         str: The stripped standard output when captured, else ``""``.
 
     Raises:
-        DeployError: If the command exits non-zero.
+        RefusedError: If the command exits non-zero.
     """
     print(f"$ {shlex.join(argv)}", flush=True)
     completed: subprocess.CompletedProcess[str] = subprocess.run(
         list(argv), cwd=ROOT, capture_output=capture, text=True, check=False
     )
     if completed.returncode != 0:
-        raise DeployError(f"`{shlex.join(argv)}` exited {completed.returncode}.")
+        raise RefusedError(f"`{shlex.join(argv)}` exited {completed.returncode}.")
     return completed.stdout.strip() if capture else ""
 
 
@@ -95,15 +95,15 @@ def require_main() -> str:
         str: The ``HEAD`` commit, used in the ``gh-pages`` commit message.
 
     Raises:
-        DeployError: If the tree is dirty or ``HEAD`` is not ``origin/main``.
+        RefusedError: If the tree is dirty or ``HEAD`` is not ``origin/main``.
     """
     if run(["git", "status", "--porcelain"], capture=True):
-        raise DeployError("Working tree dirty. Deploy from a clean checkout of main.")
+        raise RefusedError("Working tree dirty. Deploy from a clean checkout of main.")
     run(["git", "fetch", "--quiet", "origin", "main"])
     head: str = run(["git", "rev-parse", "HEAD"], capture=True)
     main: str = run(["git", "rev-parse", "FETCH_HEAD"], capture=True)
     if head != main:
-        raise DeployError(
+        raise RefusedError(
             f"HEAD is {head[:12]} but origin/main is {main[:12]}. "
             "The site publishes what is on main: push or pull first."
         )
@@ -117,7 +117,7 @@ def deploy(*, dry_run: bool) -> None:
         dry_run (bool): Build and check; skip the push.
 
     Raises:
-        DeployError: If a check refuses or a command fails.
+        RefusedError: If a check refuses or a command fails.
     """
     head: str = require_main()
     with tempfile.TemporaryDirectory(prefix="tempest-rust-docs-site-") as scratch:
@@ -125,7 +125,7 @@ def deploy(*, dry_run: bool) -> None:
         run([*DOCS_ENV, "mkdocs", "build", "--strict", "--site-dir", str(site)])
         missing: list[str] = missing_locales(site)
         if missing:
-            raise DeployError(f"The build has no {missing}: a locale did not build.")
+            raise RefusedError(f"The build has no {missing}: a locale did not build.")
         pages: int = sum(1 for _ in site.rglob("*.html"))
         print(f"  built {pages} HTML pages, both locales")
         if dry_run:
@@ -169,7 +169,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     try:
         deploy(dry_run=args.dry_run)
-    except DeployError as error:
+    except RefusedError as error:
         print(f"\nREFUSED: {error}", file=sys.stderr)
         return 1
     return 0
