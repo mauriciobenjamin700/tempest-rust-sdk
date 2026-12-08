@@ -2,6 +2,7 @@
 name = "tempest-rust-sdk"
 description = "Shared axum + SeaORM building blocks: a Rust port of the conventions in tempest-fastapi-sdk."
 readme = "../../README.md"
+exclude = ["tests/"]
 keywords = ["axum", "sea-orm", "sdk", "repository", "pagination"]
 categories = ["web-programming::http-server", "database"]
 version.workspace = true
@@ -25,7 +26,7 @@ fancy-regex = { version = "0.21.0", default-features = false, features = ["std",
 tokio = { version = "1.54.1", default-features = false, features = ["rt", "time"] }
 tower = { version = "0.5.3", default-features = false, optional = true }
 http-body = { version = "1.1.0", optional = true }
-tempest-rust-sdk-macros = { version = "=0.0.0", path = "../tempest-rust-sdk-macros" }
+tempest-rust-sdk-macros = { version = "=0.1.0", path = "../tempest-rust-sdk-macros" }
 speedate = "0.18.0"
 strum = { version = "0.28", default-features = false }
 utoipa = { version = "6.0.0", features = ["preserve_order"], optional = true }

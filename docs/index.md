@@ -3,9 +3,22 @@
 Blocos compartilhados **axum + SeaORM**: o porte Rust das convenções do
 [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
 
-!!! warning "Em construção"
-    O crate ainda não foi publicado. O que já existe está documentado aqui; o
-    resto segue o roadmap da 0.1.
+## Instalação
+
+```bash
+cargo add tempest-rust-sdk --features api,sqlite
+```
+
+Ou direto no `Cargo.toml`:
+
+```toml
+[dependencies]
+tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+```
+
+Cada feature do Cargo tem o nome do extra do Python que ela porta (`auth`,
+`cache`, `email`, ...), e o crate base não puxa nenhuma. A referência da API
+fica no [docs.rs](https://docs.rs/tempest-rust-sdk).
 
 ## A promessa
 

@@ -60,7 +60,12 @@ ou não determinístico, que nenhum teste Rust nota.
   e no módulo `docs_examples` do `lib.rs`. É ele que compila e roda os blocos
   Rust da página como doctest.
 
-Publicar é `cargo publish` local, por target do `Makefile` (entra na 0.1).
+Publicar é `make publish` (`DRY_RUN=1` empacota e compila sem enviar): exige
+árvore limpa em `origin/main`, entrada `## [X.Y.Z] — data` no `CHANGELOG.md`,
+tag nova e `make check` verde; depois `cargo publish --workspace` (macros
+primeiro) e o push da tag `vX.Y.Z`. Versão no crates.io não se apaga, só se
+dá *yank*: subir a versão é editar `workspace.package.version` e o `=X.Y.Z`
+da dependência dos macros.
 
 Site: `make docs-deploy` (`DRY_RUN=1` só builda e checa). Builda uma vez,
 confere as duas línguas e empurra o build para `gh-pages` com `ghp-import`.

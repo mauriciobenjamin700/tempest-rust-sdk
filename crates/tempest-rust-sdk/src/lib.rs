@@ -587,6 +587,6 @@ mod tests {
 
     #[test]
     fn version_matches_manifest() {
-        assert_eq!(VERSION, "0.0.0");
+        assert_eq!(VERSION, "0.1.0");
     }
 }

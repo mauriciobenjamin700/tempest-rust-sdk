@@ -1,4 +1,4 @@
-.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve docs-deploy size-check fixtures-check
+.PHONY: check fmt fmt-check lint features test fixtures doc audit-crates docs docs-serve docs-deploy publish size-check fixtures-check
 
 check: fmt-check size-check lint features test doc docs fixtures-check
 
@@ -99,3 +99,6 @@ docs-serve:
 
 docs-deploy:
 	python3 scripts/deploy_docs.py $(if $(DRY_RUN),--dry-run)
+
+publish:
+	python3 scripts/publish.py $(if $(DRY_RUN),--dry-run)
