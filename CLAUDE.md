@@ -65,7 +65,9 @@ Publicar é `make publish` (`DRY_RUN=1` empacota e compila sem enviar): exige
 tag nova e `make check` verde; depois `cargo publish --workspace` (macros
 primeiro) e o push da tag `vX.Y.Z`. Versão no crates.io não se apaga, só se
 dá *yank*: subir a versão é editar `workspace.package.version` e o `=X.Y.Z`
-da dependência dos macros.
+da dependência dos macros, e regenerar os snapshots do scaffold
+(`TEMPEST_UPDATE_SNAPSHOTS=1 cargo test --all-features --test cli_scaffold`),
+que fixam a versão no `Cargo.toml` gerado.
 
 Site: `make docs-deploy` (`DRY_RUN=1` só builda e checa). Builda uma vez,
 confere as duas línguas e empurra o build para `gh-pages` com `ghp-import`.
