@@ -1,0 +1,3217 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+      
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-rust-sdk/en/settings/">
+      
+      
+        <link rel="prev" href="../authz/">
+      
+      
+        <link rel="next" href="../idempotency/">
+      
+      
+        
+          <link rel="alternate" href="../../settings/" hreflang="pt">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Settings - tempest-rust-sdk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#settings" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../" title="tempest-rust-sdk" class="md-header__button md-logo" aria-label="tempest-rust-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-rust-sdk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Settings
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Alternar para o modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="deep-orange"  aria-label="Alternar para o modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="deep-orange"  aria-label="Alternar para o modo automático"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo automático" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../settings/" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-rust-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-rust-sdk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../" title="tempest-rust-sdk" class="md-nav__button md-logo" aria-label="tempest-rust-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-rust-sdk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-rust-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-rust-sdk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core: logging and redaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exceptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit, outbox and event sourcing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and controllers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rate-limit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rate limit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../openapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Passwords and tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signup, activation and login
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-account/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Password and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authz/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authorization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#first-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-each-value-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where each value comes from
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Where each value comes from">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#envtest-does-not-read-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ENV=test does not read .env
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-and-maps-are-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists and maps are JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fragments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fragments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kill-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kill-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Secrets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-validators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model validators
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Production">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-rule-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rule of your own
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-validator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model validator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#auth-and-oauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auth and OAuth
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Auth and OAuth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#e-mailed-links-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E-mailed links in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-constraints-and-validators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field constraints and validators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#renamed-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renamed variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-env-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The .env file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#different-from-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Different from Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recap
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../idempotency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Idempotency, signed URLs and cookies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mfa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MFA and opaque tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-mfa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Second factor (MFA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-oauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Social login (OAuth/OIDC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-webauthn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Passkeys (WebAuthn)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server-side login pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-external/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party tokens: introspection and Firebase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../email/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../otel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tracing (OpenTelemetry)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cache and Redis stores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webpush/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Web Push
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../push/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unified push (browser and phone)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sessions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server-side sessions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage-s3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 and MinIO storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage-tus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resumable upload (tus)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Message queue (RabbitMQ)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rooms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Online game rooms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../share/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Link previews (share)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations: checks, metrics and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background tasks (TaskIQ)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text: normalization and typo-tolerant lookup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reviews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviews: comments and stars
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy: exporting and erasing a data subject
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin panel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tempest CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server-Sent Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../websockets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSockets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#first-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-each-value-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where each value comes from
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Where each value comes from">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#envtest-does-not-read-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ENV=test does not read .env
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-and-maps-are-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists and maps are JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fragments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fragments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kill-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kill-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Secrets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-validators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model validators
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Production">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-rule-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rule of your own
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-validator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model validator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#auth-and-oauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auth and OAuth
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Auth and OAuth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#e-mailed-links-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E-mailed links in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-constraints-and-validators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field constraints and validators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#renamed-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renamed variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-env-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The .env file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#different-from-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Different from Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recap
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h1>
+<p>Service configuration lives behind the <code>settings</code> feature:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.1"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"settings"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>It ports <code>BaseAppSettings</code> from <code>tempest-fastapi-sdk</code> and the fragments
+<code>EnvironmentSettings</code>, <code>ServerSettings</code>, <code>DatabaseSettings</code>, <code>CORSSettings</code>
+(here <code>CorsSettings</code>) and <code>LogSettings</code>, plus the infrastructure ones:
+<code>RedisSettings</code>, <code>RabbitMQSettings</code> (here <code>RabbitMqSettings</code>),
+<code>JWTSettings</code> (<code>JwtSettings</code>), <code>UploadSettings</code>, <code>TokenSettings</code>,
+<code>KafkaSettings</code>, <code>TaskIQSettings</code> (<code>TaskIqSettings</code>), <code>SessionSettings</code> and
+<code>WebSocketSettings</code>, the authentication ones: <code>AuthSettings</code> and
+<code>OAuthSettings</code>, and the configuration of the integrations (push, storage,
+AI, payments, host bridge, scraping, LinkedIn, zap-api, Google). The
+behavior is that of the <code>pydantic-settings</code> the
+Python SDK uses: the same variable names, the same priority between the
+environment and <code>.env</code>, the same type coercion and the same errors. A
+contract test compares 92 builds, 26 <code>.env</code> files and 10 production
+violation lists with fixtures recorded from Python; another compares 57
+builds, 9 violation lists and 3 sets of mappings of the infrastructure
+fragments; a third compares 94 builds, 10 violation lists, 89 e-mailed
+links and 7 OAuth callbacks of <code>AuthSettings</code> and <code>OAuthSettings</code>; a fourth
+compares 80 builds of the integrations, with every <code>*_kwargs()</code> of each
+(<code>cargo test --features settings --test settings_integ_contract</code>).</p>
+<h2 id="first-settings">First settings<a class="headerlink" href="#first-settings" title="Permanent link">&para;</a></h2>
+<p>A service declares <strong>one</strong> struct with the fragments it uses and its own
+fields, and derives <code>Settings</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">DatabaseSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">ServerSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">};</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ServerSettings</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="n">database</span><span class="p">:</span><span class="w"> </span><span class="nc">DatabaseSettings</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="n">app_name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="cp">#[settings(default = 4, ge = 1)]</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="n">workers</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="p">,</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="kd">let</span><span class="w"> </span><span class="n">sources</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsSources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">    </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">)</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"APP_NAME"</span><span class="p">,</span><span class="w"> </span><span class="s">" shop "</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"SERVER_PORT"</span><span class="p">,</span><span class="w"> </span><span class="s">"9000"</span><span class="p">);</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">sources</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">app_name</span><span class="p">,</span><span class="w"> </span><span class="s">"shop"</span><span class="p">);</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">server</span><span class="p">.</span><span class="n">server_port</span><span class="p">,</span><span class="w"> </span><span class="mi">9000</span><span class="p">);</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">server</span><span class="p">.</span><span class="n">server_host</span><span class="p">,</span><span class="w"> </span><span class="s">"127.0.0.1"</span><span class="p">);</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">workers</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</code></pre></div>
+<p>What happened:</p>
+<ol>
+<li>Each field reads the variable with <strong>its name in upper case</strong>:
+   <code>app_name</code> reads <code>APP_NAME</code>. No prefix, case-sensitive, as
+   <code>BaseAppSettings</code> (<code>case_sensitive=True</code>).</li>
+<li><code>#[settings(flatten)]</code> is the Rust way of listing the mixin as a base
+   class: the fragment's variables are read at the same level.</li>
+<li>The text <code>"9000"</code> became the integer <code>9000</code> and <code>" shop "</code> lost its
+   spaces: Pydantic's lax rules, the same as
+   <a href="../schemas/"><code>#[derive(Schema)]</code></a>.</li>
+<li><code>workers</code> was not set and kept its default.</li>
+</ol>
+<p>At boot, use <code>load()</code> instead of <code>load_from</code>: it reads the process
+environment and the <code>.env</code> of the working directory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">ServerSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">};</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ServerSettings</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">fn</span><span class="w"> </span><span class="nf">boot</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">AppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load</span><span class="p">()</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Test without touching the process environment</p>
+<p><code>SettingsSources::new()</code> starts empty and without <code>.env</code>. The test builds
+the environment with <code>with_env</code> and does not depend on the machine, nor
+on <code>std::env::set_var</code>, which is <code>unsafe</code> in Rust 2024.</p>
+</div>
+<h2 id="where-each-value-comes-from">Where each value comes from<a class="headerlink" href="#where-each-value-comes-from" title="Permanent link">&para;</a></h2>
+<p>The priority is Python's, highest first:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>How it arrives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constructor value</td>
+<td><code>with_value("SERVER_PORT", 9000)</code>, Python's <code>Settings(SERVER_PORT=9000)</code></td>
+</tr>
+<tr>
+<td>Process environment</td>
+<td><code>with_env</code>, or the process in <code>load()</code></td>
+</tr>
+<tr>
+<td><code>.env</code> file</td>
+<td><code>with_env_file(path)</code>, or <code>./.env</code> in <code>load()</code></td>
+</tr>
+<tr>
+<td>Renamed variable</td>
+<td><code>deprecated_env_aliases</code> (see below)</td>
+</tr>
+<tr>
+<td>Field default</td>
+<td><code>#[settings(default = ...)]</code></td>
+</tr>
+</tbody>
+</table>
+<p>A variable no field declares is ignored (<code>extra="ignore"</code>).</p>
+<h3 id="envtest-does-not-read-env"><code>ENV=test</code> does not read <code>.env</code><a class="headerlink" href="#envtest-does-not-read-env" title="Permanent link">&para;</a></h3>
+<p>With <code>EnvironmentSettings</code> in the struct, <code>ENV=test</code> coming from the process
+environment (or from <code>with_value</code>) makes the build <strong>skip <code>.env</code></strong>. The test
+suite does not inherit the developer's real <code>DATABASE_URL</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">DatabaseSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">};</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="n">database</span><span class="p">:</span><span class="w"> </span><span class="nc">DatabaseSettings</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="kd">let</span><span class="w"> </span><span class="n">env_file</span><span class="p">:</span><span class="w"> </span><span class="nc">std</span><span class="p">::</span><span class="n">path</span><span class="p">::</span><span class="n">PathBuf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">env</span><span class="p">::</span><span class="n">temp_dir</span><span class="p">().</span><span class="n">join</span><span class="p">(</span><span class="s">"tempest-docs-settings-en.env"</span><span class="p">);</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">std</span><span class="p">::</span><span class="n">fs</span><span class="p">::</span><span class="n">write</span><span class="p">(</span><span class="o">&amp;</span><span class="n">env_file</span><span class="p">,</span><span class="w"> </span><span class="s">"DATABASE_URL=postgresql://real/app</span><span class="se">\n</span><span class="s">"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"test"</span><span class="p">)</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env_file</span><span class="p">(</span><span class="o">&amp;</span><span class="n">env_file</span><span class="p">),</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="p">)</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">database</span><span class="p">.</span><span class="n">database_url</span><span class="p">,</span><span class="w"> </span><span class="s">"sqlite+aiosqlite:///./app.db"</span><span class="p">);</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">std</span><span class="p">::</span><span class="n">fs</span><span class="p">::</span><span class="n">remove_file</span><span class="p">(</span><span class="o">&amp;</span><span class="n">env_file</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+</code></pre></div>
+<p><code>ENV=test</code> written <strong>inside</strong> <code>.env</code> is an ordinary value, and the file is
+read.</p>
+<h2 id="lists-and-maps-are-json">Lists and maps are JSON<a class="headerlink" href="#lists-and-maps-are-json" title="Permanent link">&para;</a></h2>
+<p>A <code>Vec</code> or map field reads its variable as JSON, as <code>pydantic-settings</code>
+does:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">CorsSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">};</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="n">cors</span><span class="p">:</span><span class="w"> </span><span class="nc">CorsSettings</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"CORS_ORIGINS"</span><span class="p">,</span><span class="w"> </span><span class="s">r#"["https://app.example.com"]"#</span><span class="p">),</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">)</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">cors</span><span class="p">.</span><span class="n">cors_origins</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"https://app.example.com"</span><span class="p">]);</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"CORS_ORIGINS"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://a.com,https://b.com"</span><span class="p">),</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="p">)</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="p">.</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">    </span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">    </span><span class="s">r#"error parsing value for field "CORS_ORIGINS" from source "EnvSettingsSource""#</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="p">);</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">A comma-separated list does not work</p>
+<p><code>CORS_ORIGINS=a,b</code> refuses to boot, here and in Python. Write the list as
+JSON.</p>
+</div>
+<p>An <code>Option&lt;Vec&lt;_&gt;&gt;</code> accepts text that is not JSON and hands it to parsing,
+which then answers <code>list_type</code>.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>Everything that fails is reported at once, in Pydantic's format. <code>Display</code>
+is Python's <code>str(ValidationError)</code> with <code>hide_input_in_errors</code>: the value
+never shows, because it is often a secret.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">ServerSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">};</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ServerSettings</span><span class="p">,</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">}</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"SERVER_PORT"</span><span class="p">,</span><span class="w"> </span><span class="s">"abc"</span><span class="p">)).</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="s">"2 validation errors for AppSettings</span><span class="se">\n</span><span class="s">\</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="s">     SERVER_PORT</span><span class="se">\n</span><span class="s">  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]</span><span class="se">\n</span><span class="s">\</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="s">     ENV</span><span class="se">\n</span><span class="s">  Field required [type=missing]"</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="p">);</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="kd">let</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">::</span><span class="n">Validation</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">errors</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">    </span><span class="fm">panic!</span><span class="p">(</span><span class="s">"validation error expected"</span><span class="p">);</span>
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="p">};</span>
+<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">errors</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">error_type</span><span class="p">,</span><span class="w"> </span><span class="s">"int_parsing"</span><span class="p">);</span>
+<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">errors</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">error_type</span><span class="p">,</span><span class="w"> </span><span class="s">"missing"</span><span class="p">);</span>
+</code></pre></div>
+<p>Errors come in field declaration order. Python collects fields in the
+reverse order of the bases (<code>class Settings(A, B, BaseAppSettings)</code> reads
+<code>B</code> before <code>A</code>); for the same order, declare the fragments in the reverse
+of the base list.</p>
+<p><code>SettingsError::Source</code> is <code>pydantic-settings</code>' <code>SettingsError</code>: malformed
+JSON, conflicting renamed variables, strict mode, an unreadable <code>.env</code>.</p>
+<h2 id="the-fragments">The fragments<a class="headerlink" href="#the-fragments" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Variables (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EnvironmentSettings</code></td>
+<td><code>ENV</code> (required: <code>development</code>, <code>test</code> or <code>production</code>)</td>
+</tr>
+<tr>
+<td><code>ServerSettings</code></td>
+<td><code>SERVER_HOST</code> (<code>127.0.0.1</code>), <code>SERVER_PORT</code> (<code>8000</code>, 1 to 65535), <code>SERVER_RELOAD</code> (<code>false</code>), <code>SERVER_DEBUG</code> (<code>false</code>), <code>TRUSTED_IP_HEADER</code> (none), <code>SERVER_PUBLIC_SCHEME</code> (<code>""</code>), <code>API_DOCS_LOCALE</code> (<code>en-US</code>)</td>
+</tr>
+<tr>
+<td><code>DatabaseSettings</code></td>
+<td><code>DATABASE_URL</code> (<code>sqlite+aiosqlite:///./app.db</code>), <code>DATABASE_ECHO</code> (<code>false</code>), <code>DATABASE_POOL_SIZE</code> (<code>10</code>), <code>DATABASE_MAX_OVERFLOW</code> (<code>20</code>), <code>DATABASE_POOL_RECYCLE</code> (<code>3600</code>), <code>DATABASE_SQLITE_WAL</code> (<code>true</code>), <code>DATABASE_SQLITE_BUSY_TIMEOUT</code> (<code>30.0</code>), <code>DATABASE_SQLITE_FOREIGN_KEYS</code> (<code>true</code>)</td>
+</tr>
+<tr>
+<td><code>CorsSettings</code></td>
+<td><code>CORS_ORIGINS</code> (<code>["*"]</code>), <code>CORS_ORIGIN_REGEX</code> (<code>""</code>), <code>CORS_ALLOW_CREDENTIALS</code> (<code>false</code>), <code>CORS_ALLOW_METHODS</code> (<code>["*"]</code>), <code>CORS_ALLOW_HEADERS</code> (<code>["*"]</code>), <code>CORS_EXPOSE_HEADERS</code> (<code>["X-Request-ID"]</code>), <code>CORS_MAX_AGE</code> (<code>600</code>)</td>
+</tr>
+<tr>
+<td><code>AuthSettings</code></td>
+<td>73 <code>AUTH_*</code> variables: signup, activation, reset, e-mail change, pages, MFA, WebAuthn, OAuth and cookies (see <a href="#auth-and-oauth">Auth and OAuth</a>)</td>
+</tr>
+<tr>
+<td><code>OAuthSettings</code></td>
+<td><code>OAUTH_REDIRECT_BASE_URL</code> (<code>""</code>), <code>OAUTH_GOOGLE_CLIENT_ID</code> (<code>""</code>), <code>OAUTH_GOOGLE_CLIENT_SECRET</code> (<code>""</code>), <code>OAUTH_GOOGLE_EXTRA_AUDIENCES</code> (<code>[]</code>), <code>OAUTH_GITHUB_CLIENT_ID</code> (<code>""</code>), <code>OAUTH_GITHUB_CLIENT_SECRET</code> (<code>""</code>)</td>
+</tr>
+<tr>
+<td><code>AlertSettings</code></td>
+<td><code>ALERT_ENABLED</code> (<code>false</code>), <code>ALERT_EMAILS</code> (<code>[]</code>), <code>ALERT_WINDOW_SECONDS</code> (<code>900</code>, <code>&gt; 0</code>), <code>ALERT_MAX_PER_WINDOW</code> (<code>20</code>, <code>&gt;= 1</code>), <code>ALERT_SUBJECT_PREFIX</code> (<code>[ALERT]</code>), <code>ALERT_APP_MIN_SEVERITY</code> (<code>fatal</code>); see <a href="../alerts/#configuration">Alerts</a></td>
+</tr>
+<tr>
+<td><code>LogSettings</code></td>
+<td><code>LOG_LEVEL</code> (<code>INFO</code>), <code>LOG_JSON</code> (<code>true</code>), <code>LOG_DIR</code> (<code>logs</code>), <code>LOG_MAX_BYTES</code> (<code>10000000</code>), <code>LOG_BACKUP_COUNT</code> (<code>5</code>), <code>LOG_ROTATE_WHEN</code> (<code>""</code>), <code>LOG_ROTATE_INTERVAL</code> (<code>1</code>), <code>LOG_REDACT</code> (<code>false</code>)</td>
+</tr>
+<tr>
+<td><code>RedisSettings</code></td>
+<td><code>REDIS_URL</code> (<code>redis://localhost:6379/0</code>), <code>REDIS_DECODE_RESPONSES</code> (<code>true</code>)</td>
+</tr>
+<tr>
+<td><code>RabbitMqSettings</code></td>
+<td><code>RABBITMQ_URL</code> (<code>amqp://guest:guest@localhost:5672/</code>), <code>RABBITMQ_PREFETCH_COUNT</code> (<code>10</code>, at least 1)</td>
+</tr>
+<tr>
+<td><code>JwtSettings</code></td>
+<td><code>JWT_SECRET</code> (<code>change-me-change-me-change-me-32</code>, at least 32 characters), <code>JWT_ALGORITHM</code> (<code>HS256</code>), <code>JWT_ACCESS_TTL_SECONDS</code> (<code>3600</code>), <code>JWT_REFRESH_TTL_SECONDS</code> (<code>604800</code>), <code>JWT_ISSUER</code> (none)</td>
+</tr>
+<tr>
+<td><code>UploadSettings</code></td>
+<td><code>UPLOAD_DIR</code> (<code>./var/uploads</code>), <code>UPLOAD_MAX_SIZE_BYTES</code> (<code>10485760</code>, <code>0</code> turns it off), <code>UPLOAD_ALLOWED_EXTENSIONS</code> (empty), <code>UPLOAD_ALLOWED_MIMETYPES</code> (empty)</td>
+</tr>
+<tr>
+<td><code>TokenSettings</code></td>
+<td><code>TOKEN_SECRET</code> (<code>""</code>)</td>
+</tr>
+<tr>
+<td><code>KafkaSettings</code></td>
+<td><code>KAFKA_BOOTSTRAP_SERVERS</code> (<code>["localhost:9092"]</code>, at least one), <code>KAFKA_CLIENT_ID</code> (none), <code>KAFKA_SECURITY_PROTOCOL</code> (<code>PLAINTEXT</code>), <code>KAFKA_SASL_MECHANISM</code> (<code>PLAIN</code>), <code>KAFKA_SASL_USERNAME</code> (<code>""</code>), <code>KAFKA_SASL_PASSWORD</code> (empty, <code>SecretStr</code>), <code>KAFKA_SSL_CAFILE</code>, <code>KAFKA_SSL_CERTFILE</code>, <code>KAFKA_SSL_KEYFILE</code> (none), <code>KAFKA_SSL_KEY_PASSWORD</code> (empty, <code>SecretStr</code>)</td>
+</tr>
+<tr>
+<td><code>TaskIqSettings</code></td>
+<td><code>TASKIQ_BROKER_URL</code> (<code>amqp://guest:guest@localhost:5672/</code>), <code>TASKIQ_RESULT_BACKEND_URL</code> (none), <code>TASKIQ_STORE_RESULTS</code> (<code>true</code>), <code>TASKIQ_RESULT_TTL_SECONDS</code> (<code>86400</code>, <code>0</code> keeps forever), <code>TASKIQ_WORKER_HEARTBEAT_FILE</code> (<code>""</code>), <code>TASKIQ_SCHEDULER_HEARTBEAT_FILE</code> (<code>""</code>), <code>TASKIQ_HEARTBEAT_SECONDS</code> (<code>30</code>)</td>
+</tr>
+<tr>
+<td><code>SessionSettings</code></td>
+<td><code>SESSION_TTL_SECONDS</code> (<code>86400</code>, at least 60), <code>SESSION_SLIDING</code> (<code>true</code>), <code>SESSION_COOKIE_NAME</code> (<code>tempest_session</code>), <code>SESSION_COOKIE_DOMAIN</code> (none), <code>SESSION_COOKIE_PATH</code> (<code>/</code>), <code>SESSION_COOKIE_SECURE</code> (<code>true</code>), <code>SESSION_COOKIE_HTTPONLY</code> (<code>true</code>), <code>SESSION_COOKIE_SAMESITE</code> (<code>lax</code>), <code>SESSION_ROTATE_ON_LOGIN</code> (<code>true</code>)</td>
+</tr>
+<tr>
+<td><code>WebSocketSettings</code></td>
+<td><code>WS_HEARTBEAT_SECONDS</code> (<code>30</code>), <code>WS_HEARTBEAT_TIMEOUT_SECONDS</code> (<code>60</code>), <code>WS_MAX_CONNECTIONS_PER_USER</code> (<code>5</code>), <code>WS_MAX_MESSAGE_BYTES</code> (<code>65536</code>), all at least 1</td>
+</tr>
+</tbody>
+</table>
+<p>Python's validators come along:</p>
+<ul>
+<li><code>TRUSTED_IP_HEADER</code> is lowercased, empty becomes <code>None</code>, and
+  <code>X-Forwarded-For</code> and <code>Forwarded</code> are refused: the proxy appends to them
+  instead of overwriting, so their content is the client's.</li>
+<li><code>API_DOCS_LOCALE</code> accepts <code>pt_br</code>, <code>PT-BR</code> and <code>pt</code>; a language without a
+  catalog (<code>pt-PT</code>, <code>es-MX</code>) is refused instead of falling back to English.</li>
+<li><code>LOG_ROTATE_WHEN</code> accepts <code>midnight</code>, <code>H</code>, <code>D</code>, <code>W0</code>-<code>W6</code>, <code>S</code> or <code>M</code>, in
+  any case.</li>
+<li><code>UPLOAD_ALLOWED_EXTENSIONS</code> and <code>UPLOAD_ALLOWED_MIMETYPES</code> are Python's
+  <code>set[str]</code>: a JSON list, duplicates dropped (<code>BTreeSet&lt;String&gt;</code>).</li>
+<li><code>SESSION_COOKIE_SAMESITE</code> accepts <code>lax</code>, <code>strict</code> or <code>none</code> with
+  surrounding whitespace, but not <code>Lax</code>.</li>
+<li><code>KAFKA_SECURITY_PROTOCOL</code> and <code>KAFKA_SASL_MECHANISM</code> are Python enums
+  (<code>KafkaSecurityProtocolEnum</code>, <code>KafkaSaslMechanismEnum</code>): the exact value,
+  no case folding, no stripping.</li>
+<li><code>KAFKA_SASL_PASSWORD</code> and <code>KAFKA_SSL_KEY_PASSWORD</code> are <code>SecretStr</code>:
+  <code>Debug</code> and <code>model_dump()</code> show <code>**********</code>, and the value comes from
+  <code>get_secret_value()</code>.</li>
+</ul>
+<p>Python's <code>*_kwargs()</code> become conversions to the Rust type that consumes the
+value, when it exists:</p>
+<ul>
+<li>With the <code>db</code> feature, <code>DatabaseSettings::database_options()</code> returns the
+  <code>AsyncDatabaseManager</code>'s <code>DatabaseOptions</code> (<code>database_kwargs()</code>).</li>
+<li>With the <code>auth</code> feature, <code>JwtSettings::jwt_options()</code> returns the
+  <code>JwtUtils</code>' <code>JwtOptions</code> (<code>jwt_kwargs()</code> without the secret, which
+  <code>JwtUtils::new</code> takes on its own).</li>
+<li><code>SessionSettings::session_cookie_kwargs()</code> and
+  <code>session_cookie_delete_kwargs()</code> return <code>SessionCookieKwargs</code> and
+  <code>SessionCookieDeleteKwargs</code>, with Python's fields. With the <code>api</code> feature,
+  <code>SetCookieOptions::from(&amp;kwargs)</code> and <code>ClearCookieOptions::from(&amp;kwargs)</code>
+  lead to <code>set_cookie</code> and <code>clear_cookie</code>.</li>
+</ul>
+<h2 id="the-integrations">The integrations<a class="headerlink" href="#the-integrations" title="Permanent link">&para;</a></h2>
+<p>Each Python integration has its fragment. Only the <strong>configuration</strong> comes
+here: reading, validation, refusing development values in production, and
+building the client's options (<code>*_kwargs()</code>). Each integration's client comes
+later, in its own phase.</p>
+<table>
+<thead>
+<tr>
+<th>Fragment (Python)</th>
+<th>Variables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WebPushSettings</code></td>
+<td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code>, <code>VAPID_SUBJECT</code>, <code>WEBPUSH_DEFAULT_TTL_SECONDS</code></td>
+</tr>
+<tr>
+<td><code>FirebaseSettings</code></td>
+<td><code>FIREBASE_ENABLED</code>, <code>FIREBASE_PROJECT_ID</code>, <code>FIREBASE_CREDENTIALS_PATH</code>, <code>FIREBASE_CREDENTIALS_JSON</code></td>
+</tr>
+<tr>
+<td><code>PushSettings</code></td>
+<td>both of the above, with <code>web_enabled()</code>, <code>mobile_enabled()</code> and <code>enabled()</code></td>
+</tr>
+<tr>
+<td><code>StorageSettings</code> (and the old name <code>MinioSettings</code>)</td>
+<td><code>STORAGE_*</code>; the eight that were <code>MINIO_*</code> still read the old name</td>
+</tr>
+<tr>
+<td><code>GenAiSettings</code> (<code>GenAISettings</code>)</td>
+<td><code>GENAI_CACHE_DIR</code>, <code>GENAI_OFFLINE</code>, <code>GENAI_HF_TOKEN</code></td>
+</tr>
+<tr>
+<td><code>HostedGenAiSettings</code> (<code>HostedGenAISettings</code>)</td>
+<td><code>GENAI_PROVIDER</code>, <code>GENAI_API_KEY</code>, <code>GENAI_BASE_URL</code> and <code>&lt;PROVIDER&gt;_API_KEY</code>/<code>_BASE_URL</code>/<code>_MODEL</code> of Anthropic, OpenAI, DeepSeek and Google</td>
+</tr>
+<tr>
+<td><code>OpenPixSettings</code></td>
+<td><code>OPENPIX_APP_ID</code>, <code>OPENPIX_ENVIRONMENT</code> (<code>sandbox</code>)</td>
+</tr>
+<tr>
+<td><code>MercadoPagoSettings</code></td>
+<td><code>MERCADOPAGO_ACCESS_TOKEN</code>, <code>MERCADOPAGO_WEBHOOK_SECRET</code>, <code>MERCADOPAGO_BASE_URL</code></td>
+</tr>
+<tr>
+<td><code>RevenueCatSettings</code></td>
+<td><code>REVENUECAT_ENABLED</code>, <code>REVENUECAT_WEBHOOK_SECRET</code>, <code>REVENUECAT_WEBHOOK_SIGNING_SECRET</code>, <code>REVENUECAT_API_KEY</code></td>
+</tr>
+<tr>
+<td><code>HostBridgeSettings</code></td>
+<td><code>HOST_ALLOWED_BASE_PATHS</code> (<code>[]</code> denies everything), <code>HOST_*_BINARY</code>, <code>HOST_COMMAND_TIMEOUT</code>, <code>HOST_MAX_FILE_READ_BYTES</code>, <code>HOST_BRIDGE_URL</code>, <code>HOST_BRIDGE_TOKEN</code></td>
+</tr>
+<tr>
+<td><code>ApifySettings</code>, <code>LinkedInSettings</code>, <code>ZapSettings</code>, <code>GoogleDriveSettings</code>, <code>GooglePlacesSettings</code>, <code>GmapsScraperSettings</code></td>
+<td><code>APIFY_*</code>, <code>LINKEDIN_*</code>, <code>ZAP_*</code>, <code>GOOGLE_DRIVE_*</code>, <code>GOOGLE_PLACES_*</code>, <code>GMAPS_SCRAPER_*</code></td>
+</tr>
+</tbody>
+</table>
+<p>The defaults are Python's; each field's rustdoc states its own.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">HostedGenAiSettings</span><span class="p">,</span><span class="w"> </span><span class="n">HostedProvider</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">,</span><span class="w"> </span><span class="n">StorageSettings</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">};</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="n">storage</span><span class="p">:</span><span class="w"> </span><span class="nc">StorageSettings</span><span class="p">,</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="n">genai</span><span class="p">:</span><span class="w"> </span><span class="nc">HostedGenAiSettings</span><span class="p">,</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">}</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_envs</span><span class="p">([</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">    </span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">),</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="p">(</span><span class="s">"MINIO_ENDPOINT"</span><span class="p">,</span><span class="w"> </span><span class="s">"minio:9000"</span><span class="p">),</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">    </span><span class="p">(</span><span class="s">"GENAI_PROVIDER"</span><span class="p">,</span><span class="w"> </span><span class="s">" openai "</span><span class="p">),</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="p">(</span><span class="s">"OPENAI_API_KEY"</span><span class="p">,</span><span class="w"> </span><span class="s">"sk-test"</span><span class="p">),</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="p">]))</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">storage</span><span class="p">.</span><span class="n">storage_kwargs</span><span class="p">().</span><span class="n">endpoint</span><span class="p">,</span><span class="w"> </span><span class="s">"minio:9000"</span><span class="p">);</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">genai</span><span class="p">.</span><span class="n">genai_provider</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">HostedProvider</span><span class="p">::</span><span class="n">Openai</span><span class="p">));</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="kd">let</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">settings</span><span class="p">.</span><span class="n">genai</span><span class="p">.</span><span class="n">hosted_kwargs</span><span class="p">(</span><span class="s">"gpt-5"</span><span class="p">,</span><span class="w"> </span><span class="nb">None</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">options</span><span class="p">.</span><span class="n">api_key</span><span class="p">,</span><span class="w"> </span><span class="s">"sk-test"</span><span class="p">);</span>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">genai</span><span class="p">.</span><span class="n">hosted_kwargs</span><span class="p">(</span><span class="s">"claude-haiku-5-5"</span><span class="p">,</span><span class="w"> </span><span class="nb">None</span><span class="p">).</span><span class="n">is_err</span><span class="p">());</span>
+</code></pre></div>
+<h3 id="kill-switch">Kill-switch<a class="headerlink" href="#kill-switch" title="Permanent link">&para;</a></h3>
+<p>The integrations with a <code>&lt;NAME&gt;_ENABLED</code> flag (<code>FIREBASE</code>, <code>STORAGE</code>,
+<code>REVENUECAT</code>, <code>APIFY</code>, <code>LINKEDIN</code>, <code>ZAP</code>, <code>GOOGLE_PLACES</code>, <code>GMAPS_SCRAPER</code>)
+skip the production guard when switched off and show up in
+<code>disabled_integrations()</code>, in fragment order. <code>GMAPS_SCRAPER_ENABLED</code> is
+<code>false</code> by default: the scraper is an optional sidecar.</p>
+<h3 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h3>
+<p><code>HOST_BRIDGE_TOKEN</code> and the <code>secret_key</code> of each <code>STORAGE_BUCKET_CREDENTIALS</code>
+entry are <code>SecretStr</code>, as in Python: <code>Debug</code>, <code>Display</code> and <code>model_dump()</code>
+print <code>**********</code> (or nothing when empty). Read the value with
+<code>get_secret_value()</code>. The other secrets (<code>VAPID_PRIVATE_KEY</code>, the API keys)
+are <code>str</code> in Python and stay <code>String</code> here.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">HostBridgeSettings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">};</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">HostBridgeSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HostBridgeSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"HOST_BRIDGE_URL"</span><span class="p">,</span><span class="w"> </span><span class="s">"http://host.docker.internal:8765"</span><span class="p">)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"HOST_BRIDGE_TOKEN"</span><span class="p">,</span><span class="w"> </span><span class="s">"s3cr3t"</span><span class="p">),</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p">)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="fm">format!</span><span class="p">(</span><span class="s">"{settings:?}"</span><span class="p">).</span><span class="n">contains</span><span class="p">(</span><span class="s">"s3cr3t"</span><span class="p">));</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">remote_hostbridge_kwargs</span><span class="p">().</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="s">"s3cr3t"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="model-validators">Model validators<a class="headerlink" href="#model-validators" title="Permanent link">&para;</a></h3>
+<p>Two rules look at more than one field and refuse the build outside
+production too: <code>VAPID_SUBJECT</code> must be <code>mailto:&lt;email&gt;</code> or <code>https://&lt;host&gt;</code>
+when <code>VAPID_PRIVATE_KEY</code> is set (the <code>py_vapid</code> rule, in
+<code>check_vapid_subject</code>), and <code>HOST_BRIDGE_URL</code> needs <code>HOST_BRIDGE_TOKEN</code>. They
+are Python's <code>model_validator(mode="after")</code> and run in the order described
+in <a href="#model-validator">Model validator</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span><span class="w"> </span><span class="n">WebPushSettings</span><span class="p">};</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WebPushSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"VAPID_PRIVATE_KEY"</span><span class="p">,</span><span class="w"> </span><span class="s">"key"</span><span class="p">)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"VAPID_SUBJECT"</span><span class="p">,</span><span class="w"> </span><span class="s">"admin@example.com"</span><span class="p">),</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">)</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">.</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">().</span><span class="n">contains</span><span class="p">(</span><span class="s">"got a bare e-mail; prefix it with 'mailto:'"</span><span class="p">));</span>
+</code></pre></div>
+<h2 id="production">Production<a class="headerlink" href="#production" title="Permanent link">&para;</a></h2>
+<p>With <code>ENV=production</code>, the build refuses <strong>every</strong> development value the
+fragments still hold, listed at once and in alphabetical order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">CorsSettings</span><span class="p">,</span><span class="w"> </span><span class="n">DatabaseSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="n">SettingsError</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">};</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="n">cors</span><span class="p">:</span><span class="w"> </span><span class="nc">CorsSettings</span><span class="p">,</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="n">database</span><span class="p">:</span><span class="w"> </span><span class="nc">DatabaseSettings</span><span class="p">,</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="p">}</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"production"</span><span class="p">)).</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="w">    </span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="w">    </span><span class="s">"1 validation error for AppSettings</span><span class="se">\n</span><span class="s">  Value error, ENV=production refuses development values:</span><span class="se">\n</span><span class="s">\</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="s">     - CORS_ORIGINS: contains </span><span class="se">\"</span><span class="s">*</span><span class="se">\"</span><span class="s"> (list the trusted frontend origins)</span><span class="se">\n</span><span class="s">\</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="s">     - DATABASE_URL: points at SQLite (the development default) [type=value_error]"</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="p">);</span>
+</code></pre></div>
+<p>Each fragment declares its own rules, so the guard only checks what the
+struct lists:</p>
+<table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Refused in production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ServerSettings</code></td>
+<td><code>SERVER_DEBUG</code> or <code>SERVER_RELOAD</code> on</td>
+</tr>
+<tr>
+<td><code>DatabaseSettings</code></td>
+<td>a SQLite <code>DATABASE_URL</code></td>
+</tr>
+<tr>
+<td><code>CorsSettings</code></td>
+<td><code>"*"</code> in <code>CORS_ORIGINS</code>; with <code>CORS_ALLOW_CREDENTIALS=true</code>, also <code>"*"</code>, the <code>"null"</code> origin or a <code>CORS_ORIGIN_REGEX</code> that accepts any origin</td>
+</tr>
+<tr>
+<td><code>AuthSettings</code></td>
+<td><code>AUTH_AUTO_ACTIVATE</code> or <code>AUTH_RETURN_TOKEN_IN_RESPONSE</code> on; an e-mailed link without <code>https</code> or with a local/reserved host, unless the <code>email</code> integration is off</td>
+</tr>
+<tr>
+<td><code>JwtSettings</code></td>
+<td><code>JWT_SECRET</code> still equal to the public default</td>
+</tr>
+<tr>
+<td><code>TokenSettings</code></td>
+<td>an empty <code>TOKEN_SECRET</code></td>
+</tr>
+<tr>
+<td><code>KafkaSettings</code></td>
+<td><code>SASL_PLAINTEXT</code> with <code>PLAIN</code> (the password travels in clear); an empty <code>KAFKA_SASL_PASSWORD</code> under <code>SASL_*</code></td>
+</tr>
+<tr>
+<td><code>TaskIqSettings</code></td>
+<td>an empty <code>TASKIQ_BROKER_URL</code> (the in-memory broker runs the task in the web process)</td>
+</tr>
+<tr>
+<td><code>StorageSettings</code></td>
+<td>the <code>minioadmin</code> credential (per bucket too) and plain HTTP, unless a private bucket sits behind an HTTPS public endpoint; with <code>STORAGE_BACKEND=local</code>, the development secret, a public URL without <code>https</code> and a relative directory</td>
+</tr>
+<tr>
+<td><code>HostedGenAiSettings</code></td>
+<td><code>GENAI_PROVIDER</code> with no key at all</td>
+</tr>
+<tr>
+<td><code>MercadoPagoSettings</code></td>
+<td>a <code>MERCADOPAGO_BASE_URL</code> that is not Mercado Pago's host</td>
+</tr>
+<tr>
+<td><code>RevenueCatSettings</code></td>
+<td>both webhook secrets empty</td>
+</tr>
+<tr>
+<td><code>ApifySettings</code>, <code>LinkedInSettings</code>, <code>ZapSettings</code>, <code>GooglePlacesSettings</code>, <code>GmapsScraperSettings</code></td>
+<td>enabled without the credential or the URL</td>
+</tr>
+</tbody>
+</table>
+<p>The message names the field and the reason, never the value.</p>
+<h3 id="a-rule-of-your-own">A rule of your own<a class="headerlink" href="#a-rule-of-your-own" title="Permanent link">&para;</a></h3>
+<p>Python's <code>production_violations</code> is overridden with <code>super()</code>. Here the
+struct points at a function that receives the fragments' list and returns
+the final one, free to append or filter:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="p">};</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="cp">#[settings(production_violations = Self::checks)]</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="cp">#[settings(default)]</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="n">api_key</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="p">}</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="k">impl</span><span class="w"> </span><span class="n">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">checks</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">violations</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">api_key</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">            </span><span class="n">violations</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="s">"API_KEY: empty"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">());</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">        </span><span class="n">violations</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="p">}</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">)).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">production_violations</span><span class="p">(),</span><span class="w"> </span><span class="p">[</span><span class="s">"API_KEY: empty"</span><span class="p">]);</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="fm">assert!</span><span class="p">(</span>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"production"</span><span class="p">)).</span><span class="n">is_err</span><span class="p">()</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="p">);</span>
+</code></pre></div>
+<h2 id="model-validator">Model validator<a class="headerlink" href="#model-validator" title="Permanent link">&para;</a></h2>
+<p>A rule across fields is Python's <code>@model_validator(mode="after")</code>: it runs
+after <strong>every</strong> field passed, and the first <code>Err</code> becomes a <code>value_error</code> at
+the root. <code>KafkaSettings</code> ships one: a <code>SASL_*</code> protocol without
+<code>KAFKA_SASL_USERNAME</code>, a <code>KAFKA_SSL_*</code> file under a protocol without TLS,
+and <code>KAFKA_SSL_KEYFILE</code> without <code>KAFKA_SSL_CERTFILE</code> stop the boot. The
+struct declares its own with <code>model_validator</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">KafkaSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">};</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="cp">#[settings(model_validator = Self::named_client)]</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">    </span><span class="n">kafka</span><span class="p">:</span><span class="w"> </span><span class="nc">KafkaSettings</span><span class="p">,</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="p">}</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="k">impl</span><span class="w"> </span><span class="n">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">named_client</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">kafka</span><span class="p">.</span><span class="n">kafka_client_id</span><span class="p">.</span><span class="n">is_none</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="s">"KAFKA_CLIENT_ID: required by this service"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">());</span>
+<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="p">}</span>
+<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>
+<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a><span class="kd">let</span><span class="w"> </span><span class="n">sasl</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_envs</span><span class="p">([</span>
+<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a><span class="w">    </span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">),</span>
+<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a><span class="w">    </span><span class="p">(</span><span class="s">"KAFKA_SECURITY_PROTOCOL"</span><span class="p">,</span><span class="w"> </span><span class="s">"SASL_SSL"</span><span class="p">),</span>
+<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a><span class="p">]))</span>
+<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a><span class="p">.</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a><span class="w">    </span><span class="n">sasl</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a><span class="w">    </span><span class="s">"1 validation error for AppSettings</span><span class="se">\n</span><span class="s">  Value error, KAFKA_SECURITY_PROTOCOL=SASL_SSL \</span>
+<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a><span class="s">     authenticates with SASL; set KAFKA_SASL_USERNAME (and KAFKA_SASL_PASSWORD). \</span>
+<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a><span class="s">     [type=value_error]"</span>
+<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a><span class="p">);</span>
+<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>
+<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a><span class="kd">let</span><span class="w"> </span><span class="n">own</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">)).</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">own</span><span class="p">.</span><span class="n">to_string</span><span class="p">().</span><span class="n">contains</span><span class="p">(</span><span class="s">"KAFKA_CLIENT_ID: required by this service"</span><span class="p">));</span>
+</code></pre></div>
+<p>The order is Pydantic's, which runs the validator of the most basic class
+first: the fragments in the order the struct declares them, the production
+guard where <code>EnvironmentSettings</code> sits, and the struct's own last.
+Declaring <code>EnvironmentSettings</code> after the other fragments (Python with
+<code>EnvironmentSettings</code> first in the base list), an inconsistent Kafka setup
+is refused before the guard.</p>
+<h2 id="auth-and-oauth">Auth and OAuth<a class="headerlink" href="#auth-and-oauth" title="Permanent link">&para;</a></h2>
+<p><code>AuthSettings</code> configures the auth flows the SDK ships: signup, activation,
+password reset, e-mail change, server-side pages, MFA, WebAuthn, social login
+and cookies. It holds 73 <code>AUTH_*</code> variables with Python's production
+defaults; each is documented on its struct field. <code>OAuthSettings</code> holds
+<strong>who the service is</strong> at each provider (Google, GitHub) and derives the
+callback URL, which must match the one registered in the provider's console
+byte for byte:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span><span class="n">AuthLocale</span><span class="p">,</span><span class="w"> </span><span class="n">AuthSettings</span><span class="p">,</span><span class="w"> </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">GoogleOAuthKwargs</span><span class="p">,</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span><span class="n">OAuthRedirectOptions</span><span class="p">,</span><span class="w"> </span><span class="n">OAuthSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span><span class="w"> </span><span class="n">TokenDelivery</span><span class="p">,</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="p">};</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">    </span><span class="n">oauth</span><span class="p">:</span><span class="w"> </span><span class="nc">OAuthSettings</span><span class="p">,</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span><span class="n">auth</span><span class="p">:</span><span class="w"> </span><span class="nc">AuthSettings</span><span class="p">,</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="p">}</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"development"</span><span class="p">)</span>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"AUTH_DEFAULT_LOCALE"</span><span class="p">,</span><span class="w"> </span><span class="s">"en_us"</span><span class="p">)</span>
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"AUTH_TOKEN_DELIVERY"</span><span class="p">,</span><span class="w"> </span><span class="s">"cookie"</span><span class="p">)</span>
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"OAUTH_REDIRECT_BASE_URL"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://api.acme.io/"</span><span class="p">)</span>
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"OAUTH_GOOGLE_CLIENT_ID"</span><span class="p">,</span><span class="w"> </span><span class="s">"g-id"</span><span class="p">)</span>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"OAUTH_GOOGLE_EXTRA_AUDIENCES"</span><span class="p">,</span><span class="w"> </span><span class="s">"[</span><span class="se">\"</span><span class="s">android-id</span><span class="se">\"</span><span class="s">]"</span><span class="p">),</span>
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="p">)</span>
+<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>
+<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">auth</span><span class="p">.</span><span class="n">auth_default_locale</span><span class="p">,</span><span class="w"> </span><span class="n">AuthLocale</span><span class="p">::</span><span class="n">EnUs</span><span class="p">);</span>
+<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">auth</span><span class="p">.</span><span class="n">auth_token_delivery</span><span class="p">,</span><span class="w"> </span><span class="n">TokenDelivery</span><span class="p">::</span><span class="n">Cookie</span><span class="p">);</span>
+<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">auth</span><span class="p">.</span><span class="n">auth_password_min_length</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>
+<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a><span class="kd">let</span><span class="w"> </span><span class="n">google</span><span class="p">:</span><span class="w"> </span><span class="nc">GoogleOAuthKwargs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">settings</span><span class="p">.</span><span class="n">oauth</span><span class="p">.</span><span class="n">google_kwargs</span><span class="p">(</span><span class="o">&amp;</span><span class="n">OAuthRedirectOptions</span><span class="p">::</span><span class="n">default</span><span class="p">());</span>
+<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">google</span><span class="p">.</span><span class="n">redirect_uri</span><span class="p">,</span><span class="w"> </span><span class="s">"https://api.acme.io/auth/oauth/google/callback"</span><span class="p">);</span>
+<a id="__codelineno-12-33" name="__codelineno-12-33" href="#__codelineno-12-33"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">google</span><span class="p">.</span><span class="n">extra_audiences</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"android-id"</span><span class="p">]);</span>
+</code></pre></div>
+<ol>
+<li><code>AUTH_DEFAULT_LOCALE</code> takes any case and separator (<code>PT_br</code>, <code>ptbr</code>,
+   <code>en</code>); anything it does not recognize becomes <code>pt-BR</code>, with no error, as
+   in Python.</li>
+<li><code>AUTH_TOKEN_DELIVERY</code>, <code>AUTH_COOKIE_SAMESITE</code> and the two
+   <code>AUTH_WEBAUTHN_*</code> are enums: the value must be exact (Pydantic's
+   <code>literal_error</code>).</li>
+<li><code>oauth_redirect_uri</code> drops the base's trailing slashes and appends
+   <code>{prefix}/oauth/{provider}/callback</code>; the default <code>prefix</code> is <code>/auth</code>,
+   <code>make_auth_router</code>'s.</li>
+</ol>
+<p>Python's validators come along: <code>AUTH_EMAIL_BRAND_COLOR</code> only takes
+<code>#rgb</code>/<code>#rrggbb</code>, <code>AUTH_EMAIL_BRAND_LOGO_URL</code> only an absolute <code>http(s)</code> URL,
+<code>AUTH_PAGES_PREFIX</code> empty or <code>/path</code> with no trailing slash, and the
+<code>AUTH_PAGES_*_REDIRECT</code> only a path on this site (<code>//host</code>, <code>/\host</code> and an
+absolute URL are refused).</p>
+<h3 id="e-mailed-links-in-production">E-mailed links in production<a class="headerlink" href="#e-mailed-links-in-production" title="Permanent link">&para;</a></h3>
+<p>With <code>ENV=production</code>, <code>AuthSettings</code> refuses <code>AUTH_AUTO_ACTIVATE</code> and
+<code>AUTH_RETURN_TOKEN_IN_RESPONSE</code> turned on, and every e-mailed link template
+(<code>AUTH_ACTIVATION_URL_TEMPLATE</code>, <code>AUTH_PASSWORD_RESET_URL_TEMPLATE</code>,
+<code>AUTH_EMAIL_CHANGE_URL_TEMPLATE</code>, <code>AUTH_EMAIL_VERIFICATION_URL_TEMPLATE</code>)
+that is not <code>https</code> or whose host nobody outside can reach: <code>localhost</code>,
+loopback, <code>0.0.0.0</code>, <code>example.com</code> and the <code>.test</code>, <code>.example</code>, <code>.invalid</code>
+and <code>.localhost</code> domains. The default <code>http://localhost:3000/...</code> fails
+both.</p>
+<p>The link rule does not apply when the e-mail integration is off, because the
+link then never leaves the process. In Python the mixin reads the
+<code>EMAIL_ENABLED</code> of the sibling <code>EmailSettings</code>; here the fragment receives
+the integrations the whole struct switched off (<code>disabled_integrations()</code>),
+and <code>"email"</code> in that list skips the links:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span><span class="n">AuthSettings</span><span class="p">,</span><span class="w"> </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">EnvironmentSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="p">};</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="cp">#[settings(disabled_integrations = Self::email_switch)]</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="n">auth</span><span class="p">:</span><span class="w"> </span><span class="nc">AuthSettings</span><span class="p">,</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">    </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">EnvironmentSettings</span><span class="p">,</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">    </span><span class="cp">#[settings(default = true)]</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">    </span><span class="n">email_enabled</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="p">}</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="k">impl</span><span class="w"> </span><span class="n">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">email_switch</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">disabled</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="bp">self</span><span class="p">.</span><span class="n">email_enabled</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="w">            </span><span class="n">disabled</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="s">"email"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">());</span>
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">        </span><span class="n">disabled</span>
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="p">}</span>
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="kd">let</span><span class="w"> </span><span class="n">sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">email</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"ENV"</span><span class="p">,</span><span class="w"> </span><span class="s">"production"</span><span class="p">)</span>
+<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"EMAIL_ENABLED"</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">)</span>
+<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a><span class="p">};</span>
+<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">sources</span><span class="p">(</span><span class="s">"true"</span><span class="p">)).</span><span class="n">is_err</span><span class="p">());</span>
+<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">sources</span><span class="p">(</span><span class="s">"false"</span><span class="p">)).</span><span class="n">is_ok</span><span class="p">());</span>
+</code></pre></div>
+<p>A rule of your own that depends on another fragment takes the same path:
+<code>#[settings(production_violations_with_disabled = Self::rule)]</code> points at a
+<code>fn(&amp;Self, Vec&lt;String&gt;, &amp;[String]) -&gt; Vec&lt;String&gt;</code>, which also receives the
+list of switched-off integrations.</p>
+<h2 id="field-constraints-and-validators">Field constraints and validators<a class="headerlink" href="#field-constraints-and-validators" title="Permanent link">&para;</a></h2>
+<p>The constraints are those of Pydantic's <code>Field</code>: <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code>,
+<code>min_length</code>, <code>max_length</code>. <code>validate</code> points at a function that receives
+the converted value; its <code>Err</code> becomes a <code>value_error</code>, like a
+<code>field_validator</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">};</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="cp">#[settings(default = </span><span class="s">"pt-BR"</span><span class="cp">, validate = Self::known_region)]</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="n">region</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="p">}</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="k">impl</span><span class="w"> </span><span class="n">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">known_region</span><span class="p">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"pt-BR"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"en-US"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"unknown region {value}"</span><span class="p">))</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="p">}</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="w">    </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"REGION"</span><span class="p">,</span><span class="w"> </span><span class="s">"fr"</span><span class="p">)).</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="w">    </span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="w">    </span><span class="s">"1 validation error for AppSettings</span><span class="se">\n</span><span class="s">REGION</span><span class="se">\n</span><span class="s">  Value error, unknown region fr [type=value_error]"</span>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="p">);</span>
+</code></pre></div>
+<p><code>#[settings(env = "NAME")]</code> changes the variable name of a field.
+<code>#[settings(before = Self::f)]</code> runs a <code>fn(&amp;Value) -&gt; Value</code> on the raw value
+before conversion (the <code>field_validator(mode="before")</code>), and
+<code>allow_inf_nan = false</code> refuses <code>inf</code> and <code>nan</code> in an <code>f64</code> with Pydantic's
+<code>finite_number</code>.</p>
+<h2 id="renamed-variables">Renamed variables<a class="headerlink" href="#renamed-variables" title="Permanent link">&para;</a></h2>
+<p>Renaming a variable breaks every deploy still using the old name. Python's
+<code>DEPRECATED_ENV_ALIASES</code> reads the old name as a fallback, warns and refuses
+conflicts. Here it is a struct attribute:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">DatabaseSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsError</span><span class="p">,</span><span class="w"> </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="p">};</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="cp">#[settings(deprecated_env_aliases = &amp;[(</span><span class="s">"DB_URL"</span><span class="cp">, </span><span class="s">"DATABASE_URL"</span><span class="cp">)])]</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">    </span><span class="n">database</span><span class="p">:</span><span class="w"> </span><span class="nc">DatabaseSettings</span><span class="p">,</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="p">}</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">warnings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_with_warnings</span><span class="p">(</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"DB_URL"</span><span class="p">,</span><span class="w"> </span><span class="s">"postgresql://db/app"</span><span class="p">),</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="p">);</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">unwrap</span><span class="p">().</span><span class="n">database</span><span class="p">.</span><span class="n">database_url</span><span class="p">,</span><span class="w"> </span><span class="s">"postgresql://db/app"</span><span class="p">);</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="fm">assert_eq!</span><span class="p">(</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">    </span><span class="n">warnings</span><span class="p">,</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">    </span><span class="p">[</span><span class="s">"Environment variable 'DB_URL' is deprecated; migrate to 'DATABASE_URL'."</span><span class="p">]</span>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="p">);</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="kd">let</span><span class="w"> </span><span class="n">error</span><span class="p">:</span><span class="w"> </span><span class="nc">SettingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"DB_URL"</span><span class="p">,</span><span class="w"> </span><span class="s">"postgresql://old/app"</span><span class="p">)</span>
+<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a><span class="w">        </span><span class="p">.</span><span class="n">with_env</span><span class="p">(</span><span class="s">"DATABASE_URL"</span><span class="p">,</span><span class="w"> </span><span class="s">"postgresql://new/app"</span><span class="p">),</span>
+<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="p">)</span>
+<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a><span class="p">.</span><span class="n">unwrap_err</span><span class="p">();</span>
+<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">error</span><span class="p">.</span><span class="n">to_string</span><span class="p">().</span><span class="n">starts_with</span><span class="p">(</span>
+<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a><span class="w">    </span><span class="s">"Conflicting environment variables: DATABASE_URL and DB_URL."</span>
+<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a><span class="p">));</span>
+</code></pre></div>
+<ul>
+<li>The old name only fills the field when the new one is not set.</li>
+<li>Both names with the <strong>same</strong> value pass, for the migration window.</li>
+<li>With different values the build is refused: both would look configured,
+  but only one would reach the code.</li>
+<li>Each use of an old name is logged with <code>tracing::warn!</code>;
+  <code>load_with_warnings</code> also returns the texts.</li>
+<li><code>ENV_ALIASES_STRICT=1</code> (or <code>true</code>, <code>yes</code>, <code>on</code>) refuses any old name,
+  listing the migration of each.</li>
+</ul>
+<p>A migration that is not 1:1 (days to seconds, <code>HOST</code> and <code>PORT</code> becoming a
+URL) uses a converter, which reads the environment and returns the new
+value:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::{</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span><span class="n">BaseAppSettings</span><span class="p">,</span><span class="w"> </span><span class="n">DeprecatedEnv</span><span class="p">,</span><span class="w"> </span><span class="n">DeprecatedEnvConverter</span><span class="p">,</span><span class="w"> </span><span class="n">ServerSettings</span><span class="p">,</span><span class="w"> </span><span class="n">Settings</span><span class="p">,</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">,</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="p">};</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="k">fn</span><span class="w"> </span><span class="nf">port_from_hostport</span><span class="p">(</span><span class="n">env</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">DeprecatedEnv</span><span class="o">&lt;'</span><span class="nb">_</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">raw</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"LEGACY_HOSTPORT"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span><span class="n">raw</span><span class="p">.</span><span class="n">rsplit</span><span class="p">(</span><span class="sc">':'</span><span class="p">).</span><span class="n">next</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="kt">str</span><span class="p">::</span><span class="n">to_owned</span><span class="p">)</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="p">}</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="cp">#[derive(Debug, Settings)]</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="cp">#[settings(deprecated_env_converters = &amp;[DeprecatedEnvConverter {</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="cp">    canonical: </span><span class="s">"SERVER_PORT"</span><span class="cp">,</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="cp">    name: </span><span class="s">"port_from_hostport"</span><span class="cp">,</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="cp">    convert: port_from_hostport,</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="cp">}])]</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="k">struct</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="w">    </span><span class="cp">#[settings(flatten)]</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="w">    </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ServerSettings</span><span class="p">,</span>
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a><span class="p">}</span>
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="kd">let</span><span class="w"> </span><span class="n">settings</span><span class="p">:</span><span class="w"> </span><span class="nc">AppSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AppSettings</span><span class="p">::</span><span class="n">load_from</span><span class="p">(</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="w">    </span><span class="n">SettingsSources</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">with_env</span><span class="p">(</span><span class="s">"LEGACY_HOSTPORT"</span><span class="p">,</span><span class="w"> </span><span class="s">"db:9100"</span><span class="p">),</span>
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="p">)</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">server</span><span class="p">.</span><span class="n">server_port</span><span class="p">,</span><span class="w"> </span><span class="mi">9100</span><span class="p">);</span>
+</code></pre></div>
+<p><code>DeprecatedEnv</code> records the variables the converter found, and the warning
+and the conflict are named after them.</p>
+<h2 id="the-env-file">The <code>.env</code> file<a class="headerlink" href="#the-env-file" title="Permanent link">&para;</a></h2>
+<p>The parser is <code>python-dotenv</code>'s, which <code>pydantic-settings</code> uses:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">use</span><span class="w"> </span><span class="n">indexmap</span><span class="p">::</span><span class="n">IndexMap</span><span class="p">;</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">settings</span><span class="p">::</span><span class="n">parse_dotenv</span><span class="p">;</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"\</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="s"># comment</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="s">export SERVER_HOST=0.0.0.0</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="s">DATABASE_URL='postgresql://app@db/app'</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="s">LOG_LEVEL=debug # trailing comment</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="s">SMTP_FROM=</span><span class="se">\"</span><span class="s">Shop &lt;shop@example.com&gt;</span><span class="se">\"</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="s">BASE=https://app.example.com</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="s">LOGIN_URL=${BASE}/login</span>
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="s">"</span><span class="p">;</span>
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="kd">let</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">IndexMap</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_dotenv</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">IndexMap</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>
+<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s">"SERVER_HOST"</span><span class="p">].</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"0.0.0.0"</span><span class="p">));</span>
+<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s">"DATABASE_URL"</span><span class="p">].</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"postgresql://app@db/app"</span><span class="p">));</span>
+<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s">"LOG_LEVEL"</span><span class="p">].</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"debug"</span><span class="p">));</span>
+<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s">"SMTP_FROM"</span><span class="p">].</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Shop &lt;shop@example.com&gt;"</span><span class="p">));</span>
+<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s">"LOGIN_URL"</span><span class="p">].</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"https://app.example.com/login"</span><span class="p">));</span>
+</code></pre></div>
+<ul>
+<li>A quoted value may span lines. Inside double quotes, <code>\n</code>, <code>\t</code>, <code>\"</code> and
+  <code>\\</code> are escapes; inside single quotes, only <code>\'</code> and <code>\\</code>.</li>
+<li>Unquoted, <code>#</code> only starts a comment after a space: <code>a#b</code> is the value.</li>
+<li><code>${NAME}</code> and <code>${NAME:-default}</code> expand from the lines above and from the
+  process environment, <strong>even inside single quotes</strong>, as <code>python-dotenv</code>
+  does. <code>$NAME</code> without braces stays literal.</li>
+<li>A line that does not parse (an unclosed quote, garbage after the value) is
+  skipped.</li>
+</ul>
+<h2 id="different-from-python">Different from Python<a class="headerlink" href="#different-from-python" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>Display</code> does not carry the <code>For further information visit ...</code> link
+  Pydantic appends to each error.</li>
+<li>JSON with <code>NaN</code> or <code>Infinity</code> is refused: <code>serde_json</code> follows RFC 8259,
+  Python's <code>json</code> accepts them.</li>
+<li>A <code>.env</code> that is not UTF-8 is a <code>SettingsError::Source</code>; in Python it is a
+  <code>UnicodeDecodeError</code> outside <code>SettingsError</code>.</li>
+<li>Integers are <code>i64</code>: <code>SERVER_PORT</code> is not <code>u16</code>, so that <code>65536</code> answers
+  Python's <code>less_than_equal</code>.</li>
+<li><code>set[str]</code> leaves <code>model_dump()</code> in alphabetical order (<code>BTreeSet</code>); in
+  Python a <code>set</code>'s order changes with every process.</li>
+<li><code>JwtSettings::jwt_options()</code> refuses a <code>JWT_ALGORITHM</code> other than
+  <code>HS256</code>, <code>HS384</code> and <code>HS512</code> with <code>UnsupportedAlgorithmError</code>: the Rust
+  <code>JwtUtils</code> signs only with HMAC. The build accepts any text, as Python
+  does.</li>
+<li>No counterpart yet: <code>redis_kwargs()</code>, <code>upload_kwargs()</code>, <code>kafka_kwargs()</code>
+  and <code>kafka_ssl_context()</code>. The fields are here; the conversion arrives
+  with the Rust Redis client, upload and Kafka broker.</li>
+<li>An e-mailed link template Python's <code>urlsplit</code> cannot read (<code>https://[::1</code>)
+  joins the guard's list as an unreachable host. In Python the <code>ValueError</code>
+  aborts the guard with that message alone.</li>
+<li>A non-ASCII netloc skips <code>urlsplit</code>'s NFKC check: the host is judged as
+  written.</li>
+<li><code>AuthSettings</code>' link rule is skipped with <code>"email"</code> in
+  <code>disabled_integrations()</code>; in Python, with a false <code>EMAIL_ENABLED</code>
+  attribute.</li>
+<li><code>LINKEDIN_API_VERSION</code> takes ASCII digits only. Python takes any Unicode
+  digit (<code>２０２５０５</code>), which then does not fit the header.</li>
+<li><code>MinioSettings</code> is a <code>#[deprecated]</code> type alias: the warning comes at
+  compile time, not at boot, and the <code>MINIO_*</code> read attributes do not exist
+  (read <code>storage_*</code>). The <code>MINIO_*</code> variables keep working.</li>
+<li>The <code>*_kwargs()</code> return structs (<code>StorageKwargs</code>, <code>HttpClientKwargs</code>...)
+  with Python's key names; the <code>ValueError</code> of <code>openai_kwargs</code>,
+  <code>openai_speech_kwargs</code>, <code>gemini_kwargs</code> and <code>hosted_kwargs</code> is a
+  <code>HostedGenAiError</code> with the same message.</li>
+<li>Python's <code>firebase_enabled</code> is both a field (<code>FIREBASE_ENABLED</code>) and a
+  property; here the field is <code>firebase_enabled</code> and the property is the
+  method <code>firebase_enabled()</code>.</li>
+</ul>
+<h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One struct with <code>#[derive(Settings)]</code>, the fragments under
+  <code>#[settings(flatten)]</code> and your own fields; the variable name is the field
+  name in upper case.</li>
+<li><code>load()</code> at boot, <code>load_from(SettingsSources::new()...)</code> in tests.</li>
+<li>The environment beats <code>.env</code>, which beats the default; lists and maps are
+  JSON.</li>
+<li><code>ENV=production</code> refuses development values; <code>ENV=test</code> does not read
+  <code>.env</code>.</li>
+<li>A rule across fields is <code>#[settings(model_validator = ...)]</code>, in
+  Pydantic's order.</li>
+<li>Renamed variables are declared on the struct, with warning, conflict and
+  strict mode.</li>
+<li><code>AuthSettings</code> refuses in production an e-mailed link without <code>https</code> or
+  with a local host, unless <code>"email"</code> is off; <code>OAuthSettings</code> derives the
+  callback.</li>
+<li>Each integration has its fragment, with production guard, kill-switch and
+  <code>*_kwargs()</code>; secrets are <code>SecretStr</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

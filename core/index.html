@@ -1,0 +1,2496 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+      
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-rust-sdk/core/">
+      
+      
+        <link rel="prev" href="../tutorial/">
+      
+      
+        <link rel="next" href="../exceptions/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="pt">
+        
+          <link rel="alternate" href="../en/core/" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Core: logging e redação - tempest-rust-sdk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#core-logging-redacao-e-request-id" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="tempest-rust-sdk" class="md-header__button md-logo" aria-label="tempest-rust-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-rust-sdk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Core: logging e redação
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Alternar para o modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="deep-orange"  aria-label="Alternar para o modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="deep-orange"  aria-label="Alternar para o modo automático"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Alternar para o modo automático" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Selecione o idioma">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/core/" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-rust-sdk" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-rust-sdk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="tempest-rust-sdk" class="md-nav__button md-logo" aria-label="tempest-rust-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-rust-sdk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-rust-sdk" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-rust-sdk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeiro serviço
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core: logging e redação
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core: logging e redação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#primeiro-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primeiro log
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Primeiro log">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#as-opcoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As opções
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-request-id-em-toda-linha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O request id em toda linha
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#escondendo-segredos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Escondendo segredos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Escondendo segredos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ajustando-ao-seu-dominio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ajustando ao seu domínio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fora-do-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fora do log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#urls-de-capacidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        URLs de capacidade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usando-so-o-formatter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usando só o formatter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempo-por-camada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tempo por camada
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotacao-por-tempo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotação por tempo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sentry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sentry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diferente-do-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diferente do Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-que-ainda-nao-veio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que ainda não veio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recapitulando" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recapitulando
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exceções
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Banco de dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auditoria, outbox e event sourcing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services e controllers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rate-limit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limite de requisições
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../openapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Senhas e tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastro, ativação e login
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-account/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Senha e e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authz/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autorização
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../idempotency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Idempotência, URL assinada e cookies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mfa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MFA e tokens opacos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-mfa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segundo fator (MFA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-oauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Login social (OAuth/OIDC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-webauthn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Passkeys (WebAuthn)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Páginas de login no servidor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth-external/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens de terceiros: introspecção e Firebase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../email/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alertas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../otel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rastreamento (OpenTelemetry)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cache e stores Redis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliente HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webpush/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web Push no navegador
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../push/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Push unificado (navegador e celular)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sessions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sessões no servidor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armazenamento local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage-s3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armazenamento S3 e MinIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage-tus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upload resumível (tus)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila de mensagens (RabbitMQ)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rooms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Salas de jogo online
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../share/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prévia de links (share)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operação: checks, métricas e logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tarefas em segundo plano (TaskIQ)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Texto: normalização e busca tolerante a erro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reviews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avaliações: comentários e estrelas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacidade: exportar e apagar o titular
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Painel admin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI tempest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server-Sent Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../websockets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSockets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#primeiro-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primeiro log
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Primeiro log">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#as-opcoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As opções
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-request-id-em-toda-linha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O request id em toda linha
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#escondendo-segredos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Escondendo segredos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Escondendo segredos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ajustando-ao-seu-dominio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ajustando ao seu domínio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fora-do-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fora do log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#urls-de-capacidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        URLs de capacidade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usando-so-o-formatter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usando só o formatter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempo-por-camada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tempo por camada
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotacao-por-tempo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotação por tempo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sentry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sentry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diferente-do-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diferente do Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-que-ainda-nao-veio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que ainda não veio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recapitulando" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recapitulando
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="core-logging-redacao-e-request-id">Core: logging, redação e request id<a class="headerlink" href="#core-logging-redacao-e-request-id" title="Permanent link">&para;</a></h1>
+<p>O módulo <code>core</code> vem sempre compilado, sem feature, como o pacote <code>core</code> do
+Python vem sempre instalado. Ele traz quatro coisas:</p>
+<ul>
+<li><strong>logging JSON</strong> sobre <code>tracing</code>, com a mesma linha do <code>JSONFormatter</code>
+  Python: mesmas chaves, mesma ordem, mesmo timestamp, mesmos separadores;</li>
+<li><strong>redação</strong> de e-mail, token, JWT e credenciais de URL antes que cheguem
+  ao log;</li>
+<li>o <strong>request id</strong> do request em andamento, que toda linha de log carrega;</li>
+<li>o <code>before_send</code> do <strong>Sentry</strong>, que esconde credencial pelo valor.</li>
+</ul>
+<p>Um teste de contrato compara cada linha com a que o Python grava, byte a
+byte.</p>
+<h2 id="primeiro-log">Primeiro log<a class="headerlink" href="#primeiro-log" title="Permanent link">&para;</a></h2>
+<p>Chame <code>configure_logging</code> uma vez, no início do <code>main</code>, e use as macros do
+<code>tracing</code> normalmente:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">LoggingOptions</span><span class="p">,</span><span class="w"> </span><span class="n">configure_logging</span><span class="p">};</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">configure_logging</span><span class="p">(</span><span class="n">LoggingOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="n">file_output</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="o">..</span><span class="n">LoggingOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">})</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">tracing</span><span class="p">::</span><span class="n">info</span><span class="o">!</span><span class="p">(</span><span class="n">order_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="s">"Pedido criado"</span><span class="p">);</span>
+</code></pre></div>
+<p>A saída no stdout:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T20:09:57.280555Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"level"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INFO"</span><span class="p">,</span><span class="w"> </span><span class="nt">"logger"</span><span class="p">:</span><span class="w"> </span><span class="s2">"meu_servico"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pedido criado"</span><span class="p">,</span><span class="w"> </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>logger</code> é o <em>target</em> do evento: o caminho do módulo, ou o que você passar
+  em <code>target: "..."</code>.</li>
+<li>Cada campo do evento (<code>order_id = 7</code>) vira uma chave no topo do JSON, como
+  o <code>extra=</code> do Python.</li>
+<li>Os separadores são os do <code>json.dumps</code> do Python (<code>", "</code> e <code>": "</code>), e um
+  float sai como o <code>repr</code> do Python (<code>1e-05</code>, <code>2.0</code>).</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">Mesmos padrões do Python</p>
+<p>Sem <code>file_output: false</code>, a chamada também grava em <code>logs/</code>: um arquivo
+por nível (<code>debug.log</code> … <code>critical.log</code>, cada um só com o seu nível) e
+<code>500.log</code> só com as falhas que o handler de 500 marca com o campo
+<code>http_500</code>. Os arquivos giram a cada ~10 MB e guardam 5 cópias
+(<code>DEFAULT_LOG_MAX_BYTES</code>, <code>DEFAULT_LOG_BACKUP_COUNT</code>), na mesma regra do
+<code>RotatingFileHandler</code>.</p>
+</div>
+<h3 id="as-opcoes">As opções<a class="headerlink" href="#as-opcoes" title="Permanent link">&para;</a></h3>
+<p><code>LoggingOptions</code> tem os mesmos nomes dos kwargs do Python:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Padrão</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>level</code></td>
+<td><code>LogLevel::Info</code></td>
+<td>Nível mínimo.</td>
+</tr>
+<tr>
+<td><code>json_output</code></td>
+<td><code>true</code></td>
+<td><code>false</code> troca o stdout por <code>"&lt;hora&gt; &lt;NÍVEL&gt; &lt;logger&gt; &lt;mensagem&gt;"</code>. Os arquivos continuam JSON.</td>
+</tr>
+<tr>
+<td><code>logger_name</code></td>
+<td><code>None</code></td>
+<td>Configura só os eventos daquele target e dos filhos (<code>nome.filho</code>, <code>nome::filho</code>).</td>
+</tr>
+<tr>
+<td><code>log_dir</code></td>
+<td><code>Some("logs")</code></td>
+<td>Onde ficam os arquivos.</td>
+</tr>
+<tr>
+<td><code>stdout</code> / <code>file_output</code></td>
+<td><code>true</code> / <code>true</code></td>
+<td>Os dois desligados é erro: o serviço ficaria cego.</td>
+</tr>
+<tr>
+<td><code>max_bytes</code> / <code>backup_count</code></td>
+<td><code>10_000_000</code> / <code>5</code></td>
+<td>Rotação por tamanho; <code>max_bytes: 0</code> desliga.</td>
+</tr>
+<tr>
+<td><code>rotate_when</code> / <code>rotate_interval</code></td>
+<td><code>None</code> / <code>1</code></td>
+<td>Rotação por tempo, no lugar da de tamanho.</td>
+</tr>
+<tr>
+<td><code>redact</code></td>
+<td><code>None</code></td>
+<td>Uma <code>RedactionPolicy</code> aplicada a todo evento.</td>
+</tr>
+</tbody>
+</table>
+<p>Chamar de novo para o mesmo <code>logger_name</code> <strong>substitui</strong> a configuração
+anterior e fecha os arquivos dela. <code>configure_root_once</code> só configura na
+primeira vez; <code>reinitialize_logging</code> zera essa trava.</p>
+<div class="admonition warning">
+<p class="admonition-title">Uma pasta que não abre não derruba o boot</p>
+<p>Se <code>log_dir</code> não pode ser criada (disco somente leitura, container
+endurecido), os arquivos ficam de fora, um aviso sai no stdout e o
+serviço segue. É o comportamento do Python.</p>
+</div>
+<h2 id="o-request-id-em-toda-linha">O request id em toda linha<a class="headerlink" href="#o-request-id-em-toda-linha" title="Permanent link">&para;</a></h2>
+<p>Dentro de um request que passou pelo
+<a href="../api/#request-id"><code>RequestIdMiddleware</code></a>, toda linha ganha <code>request_id</code>
+logo depois de <code>message</code>, sem você passar nada. Fora do middleware, use
+<code>with_request_id</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">get_request_id</span><span class="p">,</span><span class="w"> </span><span class="n">with_request_id</span><span class="p">};</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Builder</span><span class="p">::</span><span class="n">new_current_thread</span><span class="p">().</span><span class="n">build</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">with_request_id</span><span class="p">(</span><span class="s">"req-42"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="n">tracing</span><span class="p">::</span><span class="n">info</span><span class="o">!</span><span class="p">(</span><span class="s">"dentro do escopo"</span><span class="p">);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">get_request_id</span><span class="p">()</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">})</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">.</span><span class="k">await</span><span class="p">;</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">id</span><span class="p">.</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"req-42"</span><span class="p">));</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Tarefa nova não herda o id</p>
+<p>O id mora num task-local do tokio. Um <code>tokio::spawn</code> começa sem ele:
+embrulhe o futuro do spawn em <code>with_request_id</code>.</p>
+</div>
+<h2 id="escondendo-segredos">Escondendo segredos<a class="headerlink" href="#escondendo-segredos" title="Permanent link">&para;</a></h2>
+<p>Um serviço que lida com dado pessoal não pode deixar e-mail, token ou código
+de verificação no log, inclusive nos logs que ele não escreveu. Ligue a
+redação com a política padrão:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">LoggingOptions</span><span class="p">,</span><span class="w"> </span><span class="n">RedactionPolicy</span><span class="p">,</span><span class="w"> </span><span class="n">configure_logging</span><span class="p">};</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">configure_logging</span><span class="p">(</span><span class="n">LoggingOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">file_output</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">redact</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">RedactionPolicy</span><span class="p">::</span><span class="n">default</span><span class="p">()),</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="o">..</span><span class="n">LoggingOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">})</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">tracing</span><span class="p">::</span><span class="n">info</span><span class="o">!</span><span class="p">(</span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hunter2"</span><span class="p">,</span><span class="w"> </span><span class="s">"Login de a@b.com"</span><span class="p">);</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"level"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INFO"</span><span class="p">,</span><span class="w"> </span><span class="nt">"logger"</span><span class="p">:</span><span class="w"> </span><span class="s2">"meu_servico"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Login de [REDACTED]"</span><span class="p">,</span><span class="w"> </span><span class="nt">"password"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[REDACTED]"</span><span class="p">}</span>
+</code></pre></div>
+<p>A política faz duas coisas juntas:</p>
+<ul>
+<li><strong>Chaves sensíveis.</strong> Campo cujo nome, em minúsculas e com <code>-</code> virando
+  <code>_</code>, <em>contém</em> um fragmento de <code>DEFAULT_REDACT_KEYS</code> (<code>password</code>, <code>token</code>,
+  <code>secret</code>, <code>authorization</code>, <code>email</code>…) tem o valor trocado inteiro. As
+  mesmas chaves valem no texto livre: <code>password=hunter2</code> vira
+  <code>password=[REDACTED]</code>.</li>
+<li><strong>Padrões de texto.</strong> JWT, <code>Bearer &lt;credencial&gt;</code>, e-mail e o token das
+  rotas de capacidade do SDK (<code>/password-reset/&lt;token&gt;</code>) somem de qualquer
+  string.</li>
+</ul>
+<h3 id="ajustando-ao-seu-dominio">Ajustando ao seu domínio<a class="headerlink" href="#ajustando-ao-seu-dominio" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">use</span><span class="w"> </span><span class="n">fancy_regex</span><span class="p">::</span><span class="n">Regex</span><span class="p">;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">RedactionPolicy</span><span class="p">,</span><span class="w"> </span><span class="n">RedactionPolicyOptions</span><span class="p">};</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">policy</span><span class="p">:</span><span class="w"> </span><span class="nc">RedactionPolicy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RedactionPolicy</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">RedactionPolicyOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="n">extra_keys</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="s">"cpf"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()],</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="n">exact_keys</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="s">"code"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()],</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="n">extra_patterns</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Regex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">r"\d{3}\.\d{3}\.\d{3}-\d{2}"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">()],</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="o">..</span><span class="n">RedactionPolicyOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">});</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">redact_text</span><span class="p">(</span><span class="s">"cpf 123.456.789-01"</span><span class="p">),</span><span class="w"> </span><span class="s">"cpf [REDACTED]"</span><span class="p">);</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">redact_text</span><span class="p">(</span><span class="s">"code=9 status_code=200"</span><span class="p">),</span><span class="w"> </span><span class="s">"code=[REDACTED] status_code=200"</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li><code>extra_keys</code> e <code>extra_patterns</code> <strong>somam</strong> aos padrões; <code>keys</code> e <code>patterns</code>
+  os substituem.</li>
+<li><code>exact_keys</code> compara por igualdade: <code>code</code> esconde <code>code</code>, mas não
+  <code>status_code</code>. Use para nome curto que um fragmento pegaria demais.</li>
+<li>Os padrões são <code>fancy_regex::Regex</code> (o crate é reexportado em
+  <code>tempest_rust_sdk::core::fancy_regex</code>), então aceitam <em>lookaround</em> como o
+  <code>re</code> do Python.</li>
+</ul>
+<h3 id="fora-do-log">Fora do log<a class="headerlink" href="#fora-do-log" title="Permanent link">&para;</a></h3>
+<p>A política também serve para um payload que vai sair do processo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">use</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::{</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="p">};</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::</span><span class="n">RedactionPolicy</span><span class="p">;</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">policy</span><span class="p">:</span><span class="w"> </span><span class="nc">RedactionPolicy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RedactionPolicy</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kd">let</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"user"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"email"</span><span class="p">:</span><span class="w"> </span><span class="s">"a@b.com"</span><span class="p">,</span><span class="w"> </span><span class="s">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}});</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">redact_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">),</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"user"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"email"</span><span class="p">:</span><span class="w"> </span><span class="s">"[REDACTED]"</span><span class="p">,</span><span class="w"> </span><span class="s">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}}));</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">payload</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"Authorization"</span><span class="p">:</span><span class="w"> </span><span class="s">"Bearer abc"</span><span class="p">}});</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">policy</span><span class="p">.</span><span class="n">redact_in_place</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">payload</span><span class="p">);</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"Authorization"</span><span class="p">:</span><span class="w"> </span><span class="s">"[REDACTED]"</span><span class="p">}}));</span>
+</code></pre></div>
+<p><code>redact_value</code> devolve uma cópia e, abaixo de oito níveis, redige o resto
+como texto. <code>redact_in_place</code> altera o valor e não tem limite de
+profundidade.</p>
+<h3 id="urls-de-capacidade">URLs de capacidade<a class="headerlink" href="#urls-de-capacidade" title="Permanent link">&para;</a></h3>
+<p><code>redact_capability_url</code> esconde só o que o próprio SDK põe em URL: o token de
+<code>/activate/{token}</code>, <code>/password-reset/{token}</code>, <code>/email-change/{token}</code> e
+<code>/email-verify/{token}</code>, e o valor de <code>signature=</code> e <code>*token=</code> na query.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">RedactCapabilityUrlOptions</span><span class="p">,</span><span class="w"> </span><span class="n">redact_capability_url</span><span class="p">};</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kd">let</span><span class="w"> </span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="nc">RedactCapabilityUrlOptions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RedactCapabilityUrlOptions</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">redact_capability_url</span><span class="p">(</span><span class="s">"/auth/password-reset/abc123"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">options</span><span class="p">),</span><span class="w"> </span><span class="s">"/auth/password-reset/[REDACTED]"</span><span class="p">);</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">redact_capability_url</span><span class="p">(</span><span class="s">"/auth/password-reset/request"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">options</span><span class="p">),</span><span class="w"> </span><span class="s">"/auth/password-reset/request"</span><span class="p">);</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">redact_capability_url</span><span class="p">(</span><span class="s">"expires=60&amp;signature=deadbeef"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">options</span><span class="p">),</span><span class="w"> </span><span class="s">"expires=60&amp;signature=[REDACTED]"</span><span class="p">);</span>
+</code></pre></div>
+<p>O <a href="../api/#access-log"><code>AccessLogMiddleware</code></a> aplica essa função ao path e à
+query de todo request.</p>
+<h2 id="usando-so-o-formatter">Usando só o formatter<a class="headerlink" href="#usando-so-o-formatter" title="Permanent link">&para;</a></h2>
+<p><code>JsonFormatter</code> também funciona sem <code>configure_logging</code>, como um layer do
+<code>tracing_subscriber</code>, para quem já monta o próprio subscriber:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tracing_subscriber</span><span class="p">::</span><span class="n">Registry</span><span class="p">;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tracing_subscriber</span><span class="p">::</span><span class="n">layer</span><span class="p">::</span><span class="n">SubscriberExt</span><span class="p">;</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">JsonFormatter</span><span class="p">,</span><span class="w"> </span><span class="n">RedactionFilter</span><span class="p">};</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="kd">let</span><span class="w"> </span><span class="n">layer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">JsonFormatter</span><span class="p">::</span><span class="n">with_redaction</span><span class="p">(</span><span class="n">RedactionFilter</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">layer</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::</span><span class="n">stdout</span><span class="p">);</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="kd">let</span><span class="w"> </span><span class="n">subscriber</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Registry</span><span class="p">::</span><span class="n">default</span><span class="p">().</span><span class="n">with</span><span class="p">(</span><span class="n">layer</span><span class="p">);</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">tracing</span><span class="p">::</span><span class="n">subscriber</span><span class="p">::</span><span class="n">with_default</span><span class="p">(</span><span class="n">subscriber</span><span class="p">,</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="n">tracing</span><span class="p">::</span><span class="n">warn</span><span class="o">!</span><span class="p">(</span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="s">"Cuidado"</span><span class="p">);</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">});</span>
+</code></pre></div>
+<h2 id="tempo-por-camada">Tempo por camada<a class="headerlink" href="#tempo-por-camada" title="Permanent link">&para;</a></h2>
+<p><code>Timed</code> é o <code>@timed</code> do Python: mede uma operação de uma camada, soma a
+duração no acumulador da requisição e loga
+<code>"&lt;camada&gt;.&lt;op&gt; &lt;resultado&gt; &lt;ms&gt;ms"</code> com os campos <code>layer</code>, <code>op</code>,
+<code>duration_ms</code> (3 casas), <code>outcome</code> (<code>"ok"</code> ou <code>"error"</code>) e, no erro,
+<code>error</code> com o nome do tipo do erro. Sucesso abaixo do <code>threshold_ms</code> é
+somado mas não logado; erro sempre é.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">Timed</span><span class="p">,</span><span class="w"> </span><span class="n">with_layer_timings</span><span class="p">};</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Builder</span><span class="p">::</span><span class="n">new_current_thread</span><span class="p">().</span><span class="n">build</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">service</span><span class="p">:</span><span class="w"> </span><span class="nc">Timed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Timed</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"service"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">().</span><span class="n">threshold_ms</span><span class="p">(</span><span class="mf">5.0</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="kd">let</span><span class="w"> </span><span class="p">((),</span><span class="w"> </span><span class="n">timings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">with_layer_timings</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::</span><span class="n">Error</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">service</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="s">"count"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">}).</span><span class="k">await</span><span class="p">;</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">total</span><span class="p">.</span><span class="n">unwrap</span><span class="p">(),</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="p">})</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">.</span><span class="k">await</span><span class="p">;</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">timings</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"service"</span><span class="p">);</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p>Com a feature <code>otel</code>, cada <code>run</code> abre também um span <code>"&lt;camada&gt;.&lt;op&gt;"</code> do
+OpenTelemetry, e a linha do log leva o <code>trace_id</code> e o <code>span_id</code> dele: veja
+<a href="../otel/">Rastreamento</a>.</p>
+<p>Com <code>AccessLogOptions { include_layer_timings: true, .. }</code>, o access log
+liga o acumulador em cada requisição e acrescenta à linha
+<code>"layers": {"service_ms": 2.5, "repository_ms": 0.375}</code>. Um teste de
+contrato compara as linhas com as do Python, com o relógio fixo nos dois
+lados.</p>
+<div class="admonition tip">
+<p class="admonition-title">Campo JSON aninhado</p>
+<p>Campo do <code>tracing</code> é escalar. Um campo <code>&lt;chave&gt;_json</code> com um documento
+JSON válido sai aninhado em <code>&lt;chave&gt;</code>: é assim que o <code>layers</code> chega ao
+JSON. Use o mesmo sufixo para um <code>extra=</code> estruturado seu.</p>
+</div>
+<h2 id="rotacao-por-tempo">Rotação por tempo<a class="headerlink" href="#rotacao-por-tempo" title="Permanent link">&para;</a></h2>
+<p><code>rotate_when</code> troca a rotação por tamanho pela de tempo, como o
+<code>TimedRotatingFileHandler</code> do Python com <code>utc=True</code>: <code>S</code>, <code>M</code>, <code>H</code>, <code>D</code>,
+<code>midnight</code> ou <code>W0</code>–<code>W6</code> (<code>W0</code> é segunda), em qualquer caixa, a cada
+<code>rotate_interval</code> unidades. O arquivo girado leva o início do intervalo no
+nome (<code>info.log.2026-12-05</code>) e só os <code>backup_count</code> mais novos ficam.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">LoggingOptions</span><span class="p">,</span><span class="w"> </span><span class="n">validate_rotate_when</span><span class="p">};</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kd">let</span><span class="w"> </span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="nc">LoggingOptions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LoggingOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="n">rotate_when</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"midnight"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()),</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="n">rotate_interval</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="o">..</span><span class="n">LoggingOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">};</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">options</span><span class="p">.</span><span class="n">max_bytes</span><span class="p">,</span><span class="w"> </span><span class="mi">10_000_000</span><span class="p">);</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">validate_rotate_when</span><span class="p">(</span><span class="s">"w7"</span><span class="p">).</span><span class="n">is_err</span><span class="p">());</span>
+</code></pre></div>
+<p>Valor fora da lista faz o <code>configure_logging</code> devolver
+<code>LoggingConfigError::InvalidRotateWhen</code> antes de abrir arquivo. Um teste de
+contrato gira os arquivos com o relógio fixo e compara nomes e conteúdo com
+os que o Python deixa no disco, em dez cenários.</p>
+<h2 id="sentry">Sentry<a class="headerlink" href="#sentry" title="Permanent link">&para;</a></h2>
+<p>O scrubber do Sentry esconde um valor pelo <strong>nome da chave</strong>. Credencial sem
+chave própria passa: com as variáveis de frame ligadas, os headers de um
+request aparecem nos <code>vars</code> como lista de pares, e o token chega ao Sentry
+em texto claro. <code>make_sentry_before_send</code> monta um <code>before_send</code> que passa
+uma <code>RedactionPolicy</code> por <strong>toda string</strong> do evento, em qualquer
+profundidade, sem mudar o formato do evento:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">use</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::{</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="p">};</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">core</span><span class="p">::{</span><span class="n">SENTRY_FILTERED</span><span class="p">,</span><span class="w"> </span><span class="n">make_sentry_before_send</span><span class="p">};</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">before_send</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_sentry_before_send</span><span class="p">(</span><span class="nb">None</span><span class="p">);</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="kd">let</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before_send</span><span class="p">.</span><span class="n">call</span><span class="p">(</span><span class="n">json</span><span class="o">!</span><span class="p">({</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="s">"message"</span><span class="p">:</span><span class="w"> </span><span class="s">"Authorization: Bearer abc123"</span><span class="p">,</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span><span class="s">"exception"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="s">"stacktrace"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"frames"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="s">"vars"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">        </span><span class="s">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="s">"b'authorization'"</span><span class="p">,</span><span class="w"> </span><span class="s">"b'Bearer eyJ0eXAi.eyJzdWIi.c2ln'"</span><span class="p">]],</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">        </span><span class="s">"token"</span><span class="p">:</span><span class="w"> </span><span class="s">"abc"</span><span class="p">,</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">    </span><span class="p">}}]}}]},</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="s">"_meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"token"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">""</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"rem"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="s">"!limit"</span><span class="p">,</span><span class="w"> </span><span class="s">"x"</span><span class="p">]]}}},</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="p">}));</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s">"message"</span><span class="p">],</span><span class="w"> </span><span class="s">"Authorization: [Filtered]"</span><span class="p">);</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="kd">let</span><span class="w"> </span><span class="n">vars</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">event</span><span class="p">[</span><span class="s">"exception"</span><span class="p">][</span><span class="s">"values"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"stacktrace"</span><span class="p">][</span><span class="s">"frames"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"vars"</span><span class="p">];</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">vars</span><span class="p">[</span><span class="s">"headers"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="s">"b'Bearer [Filtered]'"</span><span class="p">);</span>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">vars</span><span class="p">[</span><span class="s">"token"</span><span class="p">],</span><span class="w"> </span><span class="n">SENTRY_FILTERED</span><span class="p">);</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s">"_meta"</span><span class="p">][</span><span class="s">"token"</span><span class="p">][</span><span class="s">""</span><span class="p">][</span><span class="s">"rem"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="s">"!limit"</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>O padrão é a política default (e-mail, <code>Bearer</code>, JWT, URL de capacidade)
+  mais o <code>SECRET_KEY_PATTERN</code> (<code>sk_live_...</code>), escrita como <code>[Filtered]</code>, o
+  mesmo texto do scrubber do Sentry. Passe <code>Some(policy)</code> para trocar.</li>
+<li>O <code>_meta</code> do topo (as anotações do SDK do Sentry) fica intocado e volta
+  por último, como no Python.</li>
+<li><code>call</code> recebe e devolve o evento em JSON. Para um tipo <code>serde</code>, como o
+  <code>Event</code> do crate <code>sentry</code>, use <code>redact</code>, que serializa, redige e lê de
+  volta; no <code>before_send</code>, descarte o evento quando ele falhar, em vez de
+  mandar sem redação: <code>before_send.redact(event).ok()</code>.</li>
+</ul>
+<p>O crate não depende do <code>sentry</code>, assim como o Python não importa o
+<code>sentry_sdk</code>: o callback só precisa do formato do evento. Um teste de
+contrato compara onze eventos, com a ordem das chaves, com a saída do
+Python.</p>
+<p><code>AppErrorSeverityEnum</code> (<code>info</code> &lt; <code>warning</code> &lt; <code>error</code> &lt; <code>fatal</code>) e os
+defaults <code>DEFAULT_ALERT_*</code> também moram no <code>core</code>; quem os usa é a página
+<a href="../alerts/">Alertas</a>.</p>
+<h2 id="diferente-do-python">Diferente do Python<a class="headerlink" href="#diferente-do-python" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Onde</th>
+<th>Python</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Níveis</td>
+<td><code>CRITICAL</code>; sem <code>TRACE</code>.</td>
+<td>O <code>tracing</code> não tem <code>CRITICAL</code> e tem <code>TRACE</code>. <code>WARN</code> sai como <code>"WARNING"</code>, <code>TRACE</code> como <code>"TRACE"</code>; <code>LogLevel::Critical</code> existe para um <code>LogRecord</code> montado à mão.</td>
+</tr>
+<tr>
+<td><code>replacement</code> da redação</td>
+<td>Passa pelo <code>re.sub</code> como modelo: <code>\o</code> derruba a chamada e <code>\n</code> vira quebra de linha em parte do texto.</td>
+<td>Literal: <code>$</code> e <code>\</code> não significam nada.</td>
+</tr>
+<tr>
+<td><code>set_request_id</code> / <code>clear_request_id</code></td>
+<td>Liga e desliga uma <code>ContextVar</code>.</td>
+<td><code>with_request_id(id, futuro)</code>: o task-local só existe num escopo.</td>
+</tr>
+<tr>
+<td><code>\w</code>, <code>\s</code> e <code>\b</code> dos padrões</td>
+<td>Os do <code>re</code> do Python.</td>
+<td>Os padrões do SDK escrevem as classes do Python por extenso (letra, número ou <code>_</code>; espaço Unicode mais <code>\x1c</code>–<code>\x1f</code>). Num padrão seu, valem as classes do <code>fancy-regex</code>.</td>
+</tr>
+<tr>
+<td>Padrão que estoura o <em>backtracking</em></td>
+<td>Trava a thread.</td>
+<td>O <code>fancy-regex</code> desiste, e o texto inteiro vira <code>[REDACTED]</code>.</td>
+</tr>
+<tr>
+<td><code>@timed</code> / <code>instrument_layer</code></td>
+<td>Decorator de função e de classe (envolve todo método público, inclusive os herdados).</td>
+<td><code>Timed::run</code> em volta de cada futuro; Rust não tem decorator de classe. O span do OpenTelemetry vem com a feature <code>otel</code> (<a href="../otel/">Rastreamento</a>); o erro precisa de <code>Display</code>.</td>
+</tr>
+<tr>
+<td><code>error</code> do <code>@timed</code></td>
+<td>Nome da classe da exceção.</td>
+<td>Nome do tipo do <code>Err</code>.</td>
+</tr>
+<tr>
+<td><code>make_sentry_before_send</code></td>
+<td>Genérico em qualquer <code>Mapping</code>; <code>tuple</code>, <code>set</code> e <code>bytes</code> mantêm o tipo.</td>
+<td>Recebe <code>serde_json::Value</code>; <code>redact</code> cobre qualquer tipo <code>serde</code> pelo JSON.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="o-que-ainda-nao-veio">O que ainda não veio<a class="headerlink" href="#o-que-ainda-nao-veio" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A chave <code>exception</code> com o traceback: chega com a camada de operação
+  (0.5). O <code>trace_id</code> / <code>span_id</code> do OpenTelemetry já vêm com a feature
+  <code>otel</code> (<a href="../otel/">Rastreamento</a>).</li>
+<li><code>enums</code>, <code>docs_locale</code> e <code>typed</code>.</li>
+</ul>
+<h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>configure_logging(LoggingOptions::default())</code> no início do <code>main</code>: stdout
+  JSON, um arquivo por nível, <code>500.log</code> e rotação.</li>
+<li>Campo do evento vira chave do JSON; <code>request_id</code> entra sozinho dentro de um
+  request.</li>
+<li><code>redact: Some(RedactionPolicy::default())</code> esconde e-mail, token, JWT e
+  chave sensível de toda linha.</li>
+<li><code>Timed</code> mede uma camada; <code>include_layer_timings</code> põe o resumo no access log.</li>
+<li><code>RedactionPolicy</code> também redige um <code>serde_json::Value</code> fora do log.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
