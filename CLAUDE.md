@@ -61,3 +61,8 @@ ou não determinístico, que nenhum teste Rust nota.
   Rust da página como doctest.
 
 Publicar é `cargo publish` local, por target do `Makefile` (entra na 0.1).
+
+Site: `make docs-deploy` (`DRY_RUN=1` só builda e checa). Builda uma vez,
+confere as duas línguas e empurra o build para `gh-pages` com `ghp-import`.
+Recusa árvore suja ou `HEAD` diferente de `origin/main`. O Pages serve a
+branch; o Actions do repo fica restrito a actions da GitHub só para isso.
