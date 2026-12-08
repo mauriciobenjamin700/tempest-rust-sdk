@@ -6,7 +6,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "auth", "cache", "cli", "email", "minio", "postgres", "queue", "settings", "sqlite"] }
+tempest-rust-sdk = { version = "0.1.0", features = ["api", "auth", "cache", "cli", "email", "minio", "postgres", "queue", "settings", "sqlite"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 sea-orm = { version = "2", default-features = false, features = ["macros", "schema-sync", "with-chrono", "with-uuid"] }
 serde = { version = "1", features = ["derive"] }
