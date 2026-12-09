@@ -47,6 +47,17 @@ from tempest_fastapi_sdk.cli import secrets as secrets_module
 from tempest_fastapi_sdk.cli.main import app
 from tempest_fastapi_sdk.utils._url import mask_url_password
 
+TERMINAL_ENV: dict[str, str] = {"COLUMNS": "80"}
+"""Environment every recorded command runs under.
+
+Rich sizes Typer's help panels from ``COLUMNS`` or, without it, from the
+terminal attached to the recorder. ``workdir`` clears ``os.environ`` per
+case, so an inherited ``COLUMNS`` never reaches the command: from a 59-column
+terminal ``check-config --help`` wrapped at 59 and failed ``fixtures-check``.
+``CliRunner`` applies this after the clear, so the recording no longer
+depends on who runs it.
+"""
+
 CHECKS_SETTINGS: str = '''\
 from tempest_fastapi_sdk.settings import BaseAppSettings
 from tempest_fastapi_sdk.settings.mixins import (
@@ -195,7 +206,7 @@ def invoke(args: list[str], stdin: str | None = None) -> dict[str, Any]:
         else contextlib.nullcontext()
     )
     with patcher:
-        result = CliRunner().invoke(app, args, input=stdin)
+        result = CliRunner().invoke(app, args, input=stdin, env=TERMINAL_ENV)
     if result.exception is not None and not isinstance(result.exception, SystemExit):
         raise result.exception
     return {"args": args, "stdout": result.stdout, "stderr": result.stderr, "exit_code": result.exit_code}
