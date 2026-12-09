@@ -37,7 +37,9 @@
 //! comments and ratings live under `tempest_rust_sdk::reviews`, behind
 //! `db` (their router behind `api` too); client app error reports live
 //! under `tempest_rust_sdk::app_errors`, the schemas always compiled, the
-//! service behind `db` and the router behind `api` too. Data-subject
+//! service behind `db` and the router behind `api` too; the versioned
+//! artifact registry lives under `tempest_rust_sdk::artifacts`, behind `db`
+//! (its file digest always compiled). Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
@@ -52,6 +54,7 @@ pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
 pub mod app_errors;
+pub mod artifacts;
 #[cfg(feature = "auth")]
 pub mod auth;
 pub mod authz;
@@ -574,6 +577,14 @@ mod docs_examples {
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/app-errors.en.md")]
     struct AppErrorsEnUs;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/artifacts.md")]
+    struct ArtifactsPtBr;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/artifacts.en.md")]
+    struct ArtifactsEnUs;
 
     #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
     #[doc = include_str!("../../../docs/sse.md")]

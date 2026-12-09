@@ -65,7 +65,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `share` | 2066 | 19 | share | — | adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora |
 | 0.8 | `rooms` | 2061 | 43 | rooms | — | adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets` |
 | 0.8 | `reviews` | 774 | 11 | db / api | — | adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo) |
-| 0.8 | `artifacts` | 535 | 7 | (base) | sha2 | — |
+| 0.8 | `artifacts` | 535 | 7 | db / minio | sha2 | feito (D53): `#[model(artifact_version)]`, `ArtifactRegistry`, manifesto e digests; `make_activate_artifact_action` chega com as ações customizadas do admin |
 | 0.8 | `text` | 466 | 10 | (base) | unicode-normalization | adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex` |
 | 0.9 | `integrations` | 57075 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
 | 0.10 | `genai` | 32032 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |

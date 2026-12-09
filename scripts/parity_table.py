@@ -54,7 +54,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "wallet": ("0.8", "(base)", "—", "—"),
     "share": ("0.8", "share", "—", "adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora"),
     "text": ("0.8", "(base)", "unicode-normalization", "adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex`"),
-    "artifacts": ("0.8", "(base)", "sha2", "—"),
+    "artifacts": ("0.8", "db / minio", "sha2", "feito (D53): `#[model(artifact_version)]`, `ArtifactRegistry`, manifesto e digests; `make_activate_artifact_action` chega com as ações customizadas do admin"),
     "spreadsheet": ("0.8", "spreadsheet", "rust_xlsxwriter, calamine", "—"),
     "pdf": ("removido", "—", "—", "sem crate madura de HTML → PDF (D9)"),
     "asyncapi": ("removido", "—", "—", "codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49)"),

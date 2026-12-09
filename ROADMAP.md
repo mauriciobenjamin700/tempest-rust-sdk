@@ -172,6 +172,10 @@ registry, o protocolo e o servidor TCP; o endpoint WebSocket chega com o
 porte de `websockets`. `share` com schemas, página e router; o desenho do
 Pillow (cartão, moldura, QR) ficou de fora.
 
+**Em 09/12/2026:** `artifacts` (D53): tabela por `#[model(artifact_version)]`,
+`ArtifactRegistry`, manifesto e digests memorizados. A ação de admin
+`make_activate_artifact_action` chega com as ações customizadas do painel.
+
 ## 0.9.0 — Integrações
 
 Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment

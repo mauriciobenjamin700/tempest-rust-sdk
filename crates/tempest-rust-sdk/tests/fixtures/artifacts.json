@@ -1,0 +1,236 @@
+{
+  "calls": [
+    {
+      "call": "current",
+      "arg": "detect",
+      "row": null,
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": false,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "list_current",
+      "rows": [],
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": false,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "activate",
+      "arg": "00000000-0000-4000-8000-0000000000a1",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "detect",
+        "version": "1.0.0",
+        "file_key": "models/detect/1.0.0.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": true,
+        "00000000-0000-4000-8000-0000000000a2": false,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "current",
+      "arg": "detect",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "detect",
+        "version": "1.0.0",
+        "file_key": "models/detect/1.0.0.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": true,
+        "00000000-0000-4000-8000-0000000000a2": false,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "activate",
+      "arg": "00000000-0000-4000-8000-0000000000a2",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000a2",
+        "name": "detect",
+        "version": "1.1.0",
+        "file_key": "models/detect/1.1.0.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "current",
+      "arg": "detect",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000a2",
+        "name": "detect",
+        "version": "1.1.0",
+        "file_key": "models/detect/1.1.0.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "activate",
+      "arg": "00000000-0000-4000-8000-0000000000a2",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000a2",
+        "name": "detect",
+        "version": "1.1.0",
+        "file_key": "models/detect/1.1.0.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": false
+      }
+    },
+    {
+      "call": "activate",
+      "arg": "00000000-0000-4000-8000-0000000000b1",
+      "row": {
+        "id": "00000000-0000-4000-8000-0000000000b1",
+        "name": "classify",
+        "version": "",
+        "file_key": "models/classify/x.onnx",
+        "is_current": true
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": true
+      }
+    },
+    {
+      "call": "list_current",
+      "rows": [
+        {
+          "id": "00000000-0000-4000-8000-0000000000b1",
+          "name": "classify",
+          "version": "",
+          "file_key": "models/classify/x.onnx",
+          "is_current": true
+        },
+        {
+          "id": "00000000-0000-4000-8000-0000000000a2",
+          "name": "detect",
+          "version": "1.1.0",
+          "file_key": "models/detect/1.1.0.onnx",
+          "is_current": true
+        }
+      ],
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": true
+      }
+    },
+    {
+      "call": "current",
+      "arg": "nothing",
+      "row": null,
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": true
+      }
+    },
+    {
+      "call": "activate",
+      "arg": "00000000-0000-4000-8000-0000000000ff",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ArtifactModel not found"
+      },
+      "flags": {
+        "00000000-0000-4000-8000-0000000000a1": false,
+        "00000000-0000-4000-8000-0000000000a2": true,
+        "00000000-0000-4000-8000-0000000000b1": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "name": "classify",
+      "version": "",
+      "file_key": "models/classify/x.onnx",
+      "sha256": "446435657f8c09626b2094c2a5f1e3f3039018bdfb9c8fd2f1910f799027bbd8",
+      "size": 22
+    },
+    {
+      "name": "detect",
+      "version": "1.1.0",
+      "file_key": "models/detect/1.1.0.onnx",
+      "sha256": "f84577e1f60902b136e2f3dd896f493ec7202812932b1f12c25f4bdd56c1ed46",
+      "size": 24
+    }
+  ],
+  "digests": [
+    {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reported": 0
+    },
+    {
+      "size": 3,
+      "sha256": "ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
+      "reported": 3
+    },
+    {
+      "size": 1048576,
+      "sha256": "631b84027d6b9e52b539c4e8373622d23032dfadc64d60af87339c9037e4f769",
+      "reported": 1048576
+    },
+    {
+      "size": 1048577,
+      "sha256": "5769f52bc3eef28afa39c6fc68cadb7d0bd69812ae3a3d71452f519ec3c7aa56",
+      "reported": 1048577
+    },
+    {
+      "size": 3145735,
+      "sha256": "f578a61853ca2f4272dba551bd868420e22302fbb6d6dfc0cc80da1d2c7b779f",
+      "reported": 3145735
+    }
+  ],
+  "columns": [
+    {
+      "name": "name",
+      "type": "VARCHAR(128)",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "name": "version",
+      "type": "VARCHAR(64)",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "name": "file_key",
+      "type": "VARCHAR(512)",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "name": "is_current",
+      "type": "BOOLEAN",
+      "nullable": false,
+      "index": false
+    }
+  ]
+}

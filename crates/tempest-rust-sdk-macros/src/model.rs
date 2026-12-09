@@ -38,11 +38,12 @@ enum TableKind {
     Comment,
     Rating,
     AppError,
+    ArtifactVersion,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 9] = [
+    const KEYWORDS: [(&'static str, Self); 10] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
@@ -52,6 +53,7 @@ impl TableKind {
         ("comment", Self::Comment),
         ("rating", Self::Rating),
         ("app_error", Self::AppError),
+        ("artifact_version", Self::ArtifactVersion),
     ];
 }
 
@@ -97,12 +99,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating or app_error"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error or artifact_version"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating or app_error",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error or artifact_version",
             ));
         }
         Ok(())
@@ -232,6 +234,12 @@ fn table_fields(
             field(quote! { #[doc = "An anonymous device identifier."] #[sea_orm(nullable, column_type = "String(StringLen::N(200))")] pub device_id: Option<String> })?,
             field(quote! { #[doc = "The user authenticated at the moment of the error; the service declares the FK (`ON DELETE SET NULL`)."] #[sea_orm(indexed, nullable)] pub user_id: Option<#uuid> })?,
         ]),
+        TableKind::ArtifactVersion => fields.extend([
+            field(quote! { #[doc = "Logical artifact key; many versions share one name."] #[sea_orm(indexed, column_type = "String(StringLen::N(128))")] pub name: String })?,
+            field(quote! { #[doc = "Opaque version label for this upload."] #[sea_orm(column_type = "String(StringLen::N(64))")] pub version: String })?,
+            field(quote! { #[doc = "Object-storage key of the uploaded bytes (immutable)."] #[sea_orm(column_type = "String(StringLen::N(512))")] pub file_key: String })?,
+            field(quote! { #[doc = "Whether this version is the one currently served for its name."] pub is_current: bool })?,
+        ]),
     }
     Ok(fields)
 }
@@ -255,6 +263,19 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
         Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
         Some(TableKind::AppError) => quote!(::tempest_rust_sdk::app_errors::BaseAppErrorModel),
+        Some(TableKind::ArtifactVersion) => {
+            return quote! {
+                impl ::tempest_rust_sdk::artifacts::ArtifactVersionMixin for Entity {
+                    fn name_column() -> Column {
+                        Column::Name
+                    }
+
+                    fn is_current_column() -> Column {
+                        Column::IsCurrent
+                    }
+                }
+            };
+        }
     };
     quote! {
         impl #path for Entity {}

@@ -20,6 +20,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `alerts`: `app_error_alert` (com `AppErrorAlertOptions`) e
   `admin_recipients`, os admins ativos da tabela de usuários seguidos dos
   endereços fixos (feature `db`).
+- `artifacts` (D53): `#[model(..., artifact_version)]` com o trait
+  `ArtifactVersionMixin`, `ArtifactRegistry` (`current`, `list_current`,
+  `activate`) e `ArtifactRegistryOptions`, `build_manifest_entries` com
+  `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
+  `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
+  Página nova "Artefatos versionados".
 - `schemas::input`: `NaiveDate` implementa `FromInput` com as regras do
   pydantic-core (data, datetime à meia-noite exata, número Unix).
 
