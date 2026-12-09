@@ -152,6 +152,10 @@ a memória), `EmailAlertChannel` sobre o trait `AdminMailer`,
 depois: `app_error_alert` (com o `app_errors`), `admin_recipients` (com o
 model de usuário) e o `EmailUtils` concreto que implementa o `AdminMailer`.
 
+**Fechado em 09/12/2026 (D52):** `app_errors` (schemas, `#[model(app_error)]`,
+`AppErrorService`, `make_app_error_router`), `app_error_alert` e
+`admin_recipients`. Com isso a 0.7 está completa.
+
 ## 0.8.0 — Módulos de domínio
 
 `chat`, `rooms`, `reviews`, `wallet`, `share`, `text`, `artifacts` e

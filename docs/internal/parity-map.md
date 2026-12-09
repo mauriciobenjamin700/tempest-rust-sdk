@@ -57,8 +57,8 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.7 | `webpush` | 1866 | 11 | webpush | p256, aes-gcm, hmac (VAPID e `aes128gcm` próprios, D47) | reaberto e adiantado (D47): o `web-push` reprova na D9, VAPID ES256 e RFC 8291 escritos sobre RustCrypto; dispatcher com guard de egress, service, model e router |
 | 0.7 | `push` | 1431 | 14 | webpush / firebase | rsa (RS256 do FCM), `HttpClient` | adiantado (D47): `DeviceService`, `make_push_router`, `WebPushTransport` e `FcmTransport` (FCM HTTP v1 sem SDK do Google, token OAuth RS256 próprio); APNs direto fora, como no Python |
 | 0.7 | `privacy` | 1325 | 6 | db / storage | — | adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient` |
-| 0.7 | `app_errors` | 967 | 16 | (base) | — | — |
-| 0.7 | `alerts` | 959 | 23 | (base) | — | adiantado (D23): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, alerta de 5xx via `on_server_error`; `app_error_alert` e `admin_recipients` chegam com `app_errors` e o model de usuário |
+| 0.7 | `app_errors` | 967 | 16 | db / api | — | feito (D52): schemas em todo build, tabela por `#[model(app_error)]`, `AppErrorService` e `make_app_error_router`; sem `make_app_error_model` (a entidade é um tipo) |
+| 0.7 | `alerts` | 959 | 23 | (base) | — | feito (D23, D52): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, `admin_recipients`, alerta de 5xx via `on_server_error` e `app_error_alert` |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
 | 0.8 | `wallet` | 2456 | 34 | (base) | — | — |

@@ -37,11 +37,12 @@ enum TableKind {
     ProjectionCheckpoint,
     Comment,
     Rating,
+    AppError,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 8] = [
+    const KEYWORDS: [(&'static str, Self); 9] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
@@ -50,6 +51,7 @@ impl TableKind {
         ("projection_checkpoint", Self::ProjectionCheckpoint),
         ("comment", Self::Comment),
         ("rating", Self::Rating),
+        ("app_error", Self::AppError),
     ];
 }
 
@@ -95,12 +97,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating or app_error"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment or rating",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating or app_error",
             ));
         }
         Ok(())
@@ -219,6 +221,17 @@ fn table_fields(
             field(quote! { #[doc = "The rating user; the service declares the FK."] #[sea_orm(indexed)] pub user_id: #uuid })?,
             field(quote! { #[doc = "Star score, an integer in `0..=5`."] pub stars: i16 })?,
         ]),
+        TableKind::AppError => fields.extend([
+            field(quote! { #[doc = "The error code the app emits, at most 120 characters."] #[sea_orm(indexed, column_type = "String(StringLen::N(120))")] pub code: String })?,
+            field(quote! { #[doc = "The message or stack trace."] #[sea_orm(column_type = "Text")] pub message: String })?,
+            field(quote! { #[doc = "An `AppErrorSeverityEnum` value; the column defaults to `error`."] #[sea_orm(indexed, nullable, default_value = "error", column_type = "String(StringLen::N(20))")] pub severity: Option<String> })?,
+            field(quote! { #[doc = "An `AppPlatformEnum` value."] #[sea_orm(indexed, column_type = "String(StringLen::N(20))")] pub platform: String })?,
+            field(quote! { #[doc = "The device's operating system version."] #[sea_orm(nullable, column_type = "String(StringLen::N(200))")] pub os_version: Option<String> })?,
+            field(quote! { #[doc = "The application version or build."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(200))")] pub app_version: Option<String> })?,
+            field(quote! { #[doc = "The device model."] #[sea_orm(nullable, column_type = "String(StringLen::N(200))")] pub device_model: Option<String> })?,
+            field(quote! { #[doc = "An anonymous device identifier."] #[sea_orm(nullable, column_type = "String(StringLen::N(200))")] pub device_id: Option<String> })?,
+            field(quote! { #[doc = "The user authenticated at the moment of the error; the service declares the FK (`ON DELETE SET NULL`)."] #[sea_orm(indexed, nullable)] pub user_id: Option<#uuid> })?,
+        ]),
     }
     Ok(fields)
 }
@@ -241,6 +254,7 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         }
         Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
         Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
+        Some(TableKind::AppError) => quote!(::tempest_rust_sdk::app_errors::BaseAppErrorModel),
     };
     quote! {
         impl #path for Entity {}

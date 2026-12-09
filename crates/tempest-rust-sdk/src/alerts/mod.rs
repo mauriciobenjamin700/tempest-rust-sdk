@@ -25,7 +25,10 @@ mod protocols;
 mod recipients;
 mod schemas;
 
-pub use builders::{ALERT_SUMMARY_MAX_LENGTH, UNMATCHED_ROUTE, fingerprint_of};
+pub use builders::{
+    ALERT_SUMMARY_MAX_LENGTH, AppErrorAlertOptions, UNMATCHED_ROUTE, app_error_alert,
+    fingerprint_of,
+};
 #[cfg(feature = "api")]
 pub use builders::{
     MakeServerErrorAlertOptions, ServerErrorAlertOptions, make_server_error_alert,
@@ -36,6 +39,8 @@ pub use notifier::{
     AlertConfigError, AlertNotifier, AlertNotifierOptions, SUPPRESSED_COUNT_TTL_SECONDS,
 };
 pub use protocols::{AdminMailer, AlertChannel, AlertRecipientsProvider};
+#[cfg(feature = "db")]
+pub use recipients::admin_recipients;
 pub use recipients::static_recipients;
 pub use schemas::{AlertSchema, AlertSourceEnum};
 

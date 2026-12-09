@@ -19,7 +19,6 @@ pub(crate) fn literal<T: Copy>(
 
 /// Parse a Python string `Enum` member by value: the exact string, or
 /// Pydantic's `enum` error listing every value.
-#[cfg(any(feature = "settings", feature = "share"))]
 pub(crate) fn enum_member<T: Copy>(
     input: &Value,
     choices: &[(&str, T)],
