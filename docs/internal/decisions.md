@@ -2437,6 +2437,32 @@ Schemas e constantes compilam em todo build (o `alerts`, que é base, usa o
 `settings`/`share`. `tags` e `docs_locale` do router não existem, como nos
 outros routers fora do OpenAPI.
 
+## D53 — `artifacts`: mixin como tipo de tabela, digest no pool de bloqueio (2026-12-09)
+
+**Decisão:** o `artifacts` da 0.385.0 (535 linhas) entra sem a ação de
+admin. `#[model(..., artifact_version)]` põe as colunas do
+`ArtifactVersionMixin` e implementa o trait de mesmo nome, que expõe
+`name_column()` e `is_current_column()` para o `activate` montar o
+`UPDATE` tipado. Registro e manifesto pedem `db`; `file_digest`, só o
+`sha2` da base; `object_digest`, `minio`.
+
+- **`activate` em uma transação, com `updated_at`.** Dois `UPDATE`: limpa o
+  nome, marca o id. Os dois carimbam `updated_at`, como o `onupdate` do
+  SQLAlchemy faz no `update()` do Core e no flush. Depois do commit a linha
+  é lida de novo (o `refresh` do Python).
+- **`build_manifest_entries` devolve `BoxError`.** O `digest_source` do
+  serviço erra com I/O ou com o storage; o erro do registro (`AppError`)
+  entra na mesma caixa.
+- **Cache do digest no processo**, como o dict de módulo do Python: um
+  `LazyLock<Mutex<HashMap>>`. Falha não é memorizada.
+- **`make_activate_artifact_action` fica** até o painel ter ações
+  customizadas (D51 deixou essa parte do `router.py` de fora).
+
+**Consequências:** sem crate novo. O contrato
+(`tests/artifacts_contract.rs`) refaz os 11 passos do Python sobre SQLite e
+compara as linhas devolvidas e o `is_current` de todas depois de cada um,
+o 404 de id inexistente, o manifesto e o digest em volta do bloco de 1 MiB.
+
 ## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
 
 **Decisão:** a CLI da fase 0.5 é o porte de `cli/main.py`, `commands`,

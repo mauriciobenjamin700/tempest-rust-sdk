@@ -131,7 +131,9 @@ ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
 and `api`, client app error reports (`AppErrorService`,
 `make_app_error_router`: a public write that truncates instead of refusing,
 an admin-gated listing, and `app_error_alert` / `admin_recipients` for the
-alert) behind `db` and `api`,
+alert) behind `db` and `api`, a versioned artifact registry
+(`ArtifactRegistry`: one current version per name, a manifest with
+streamed, memoized SHA-256 digests) behind `db`,
 data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
 entities' cascading foreign keys: export without secrets, erase with a
 per-table proof, `violations` as a CI guard, behind `db`; and
