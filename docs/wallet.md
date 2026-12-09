@@ -151,6 +151,111 @@ débito como `WITHDRAW_REFUND` e responde `502 WALLET_PAYOUT_REJECTED`.
 Qualquer outra falha mantém o débito, loga para conciliação e responde
 `502 WALLET_PAYOUT_UNCERTAIN`.
 
+## O payout manual
+
+Quando o provedor não tem saque automático liberado para a conta,
+`ManualPayoutProvider` cumpre o mesmo `PayoutProvider` mandando e-mail aos
+administradores com o Pix a fazer à mão. O saque continua debitando antes;
+o resultado é sempre `pending` com `provider_status = "manual_review"`.
+
+Com uma conexão, cada pedido também vira uma linha `pending` de
+`#[model(..., manual_payout)]` **antes** do e-mail, com a chave mascarada
+(`mask_pix_key`). Linha que não grava recusa o saque sem mandar e-mail;
+e-mail que não entrega (`EmailDeliveryException`,
+`IntegrationDisabledException`) marca a linha `canceled` e devolve o
+débito; qualquer outra falha mantém o débito (`502
+WALLET_PAYOUT_UNCERTAIN`).
+
+`ManualPayoutService` fecha a linha: `mark_paid` (`completed`, com o
+end-to-end id e quem pagou) ou `reject` (`rejected` e o estorno
+`WITHDRAW_REFUND` na carteira). As duas saem de `pending` com um `UPDATE`
+condicional: dois administradores agindo juntos movem a linha uma vez, e o
+segundo recebe `409 WALLET_MANUAL_PAYOUT_NOT_PENDING`.
+
+```rust
+# mod user {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "UserModel", user, wallet_balance)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "users")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# mod entry {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "WalletEntryModel", wallet_entry)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "wallet_entries")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+mod payout {
+    use sea_orm::entity::prelude::*;
+    use tempest_rust_sdk::db::model;
+
+    #[model(name = "ManualPayoutModel", manual_payout)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "manual_payouts")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use std::sync::Arc;
+
+use sea_orm::DatabaseConnection;
+use tempest_rust_sdk::alerts::AdminMailer;
+use tempest_rust_sdk::db::BaseRepository;
+use tempest_rust_sdk::wallet::{
+    ManualPayoutProvider, ManualPayoutProviderOptions, ManualPayoutService,
+    ManualPayoutServiceOptions, MarkPaidOptions, WalletError,
+};
+use uuid::Uuid;
+
+fn provider(
+    mailer: Arc<dyn AdminMailer>,
+    db: &DatabaseConnection,
+) -> Result<ManualPayoutProvider<payout::Entity>, WalletError> {
+    ManualPayoutProvider::new(
+        mailer,
+        ["financeiro@example.com"],
+        Some(db.clone()),
+        ManualPayoutProviderOptions {
+            record_url: Some("https://api.example.com/admin/m/manual_payouts/{id}".to_owned()),
+            ..ManualPayoutProviderOptions::default()
+        },
+    )
+}
+
+async fn settle(db: &DatabaseConnection, paid: Uuid, refused: Uuid) -> Result<(), WalletError> {
+    let service = ManualPayoutService::new(
+        BaseRepository::<payout::Entity>::new(db),
+        ManualPayoutServiceOptions::default(),
+    );
+    service
+        .mark_paid(
+            paid,
+            MarkPaidOptions {
+                end_to_end_id: Some("E123".to_owned()),
+                actor: Some("admin-1".to_owned()),
+                require_receipt: false,
+            },
+        )
+        .await?;
+    service
+        .reject::<user::Entity, entry::Entity>(refused, "chave inválida", Some("admin-1".to_owned()))
+        .await?;
+    Ok(())
+}
+```
+
+`ManualPayoutHooks` (`on_requested`, `on_canceled`, `on_paid`,
+`on_rejected`) roda na transação de cada transição: o que o hook grava
+comita junto, e um `Err` desfaz a transição inteira.
+
 ## O router
 
 `make_wallet_router` monta, para o usuário autenticado,
@@ -167,11 +272,16 @@ nunca cadastrou.
   `balance`...) não existem: chame `service.ledger`.
 - O `UPDATE ... RETURNING` vira `UPDATE` com guarda seguido de `SELECT` na
   mesma transação: o SeaORM recusa `RETURNING` em `UPDATE` no SQLite.
-- O payout manual (`ManualPayoutProvider`, `ManualPayoutService`) chega
-  numa fatia seguinte.
+- `ManualPayoutService::reject` recebe os tipos da carteira
+  (`reject::<User, Entry>`) e monta o ledger sobre a própria transação: o
+  estorno e a mudança de status não têm como comitar separados.
+- As ações do painel (`manual_payout_admin`) chegam com as ações
+  customizadas do admin.
 
 ## Recapitulando
 
 - Dinheiro em centavos inteiros, divisão em basis points.
 - Todo movimento é um `UPDATE` com o extrato na mesma transação.
 - O saque debita antes, devolve só na recusa definitiva.
+- O payout manual grava a linha antes do e-mail e fecha com um `UPDATE`
+  condicional.

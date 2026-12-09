@@ -136,7 +136,8 @@ alert) behind `db` and `api`, a versioned artifact registry
 streamed, memoized SHA-256 digests) behind `db`, a wallet in integer
 cents (`WalletLedger`: atomic credits, debits with holds in the `WHERE`,
 reversals; `WalletService::withdraw` to Pix through a `PayoutProvider`;
-`make_wallet_router`) behind `db` and `api`,
+`make_wallet_router`; `ManualPayoutProvider` and `ManualPayoutService`
+for payouts an administrator sends by hand) behind `db` and `api`,
 data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
 entities' cascading foreign keys: export without secrets, erase with a
 per-table proof, `violations` as a CI guard, behind `db`; and

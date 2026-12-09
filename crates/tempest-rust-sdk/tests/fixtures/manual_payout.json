@@ -1,0 +1,853 @@
+{
+  "brl": [
+    [
+      0,
+      "R$ 0,00"
+    ],
+    [
+      5,
+      "R$ 0,05"
+    ],
+    [
+      99,
+      "R$ 0,99"
+    ],
+    [
+      100,
+      "R$ 1,00"
+    ],
+    [
+      123456,
+      "R$ 1.234,56"
+    ],
+    [
+      100000000,
+      "R$ 1.000.000,00"
+    ],
+    [
+      1234567890,
+      "R$ 12.345.678,90"
+    ],
+    [
+      -1234,
+      "-R$ 12,34"
+    ],
+    [
+      -5,
+      "-R$ 0,05"
+    ]
+  ],
+  "masks": [
+    [
+      "",
+      "***"
+    ],
+    [
+      "abc",
+      "***"
+    ],
+    [
+      "abcdef",
+      "***"
+    ],
+    [
+      "abcdefg",
+      "ab***fg"
+    ],
+    [
+      "ana@example.com",
+      "an***om"
+    ],
+    [
+      "çãõéíúàb",
+      "çã***àb"
+    ],
+    [
+      "+5511999998888",
+      "+5***88"
+    ]
+  ],
+  "constructor": [
+    {
+      "admin_emails": [],
+      "error": "ManualPayoutProvider needs at least one non-empty admin e-mail."
+    },
+    {
+      "admin_emails": [
+        "",
+        "a@example.com"
+      ],
+      "error": "ManualPayoutProvider needs at least one non-empty admin e-mail."
+    },
+    {
+      "admin_emails": [
+        "   "
+      ],
+      "error": "ManualPayoutProvider needs at least one non-empty admin e-mail."
+    },
+    {
+      "admin_emails": [
+        "a@example.com"
+      ],
+      "ok": true
+    }
+  ],
+  "renders": [
+    {
+      "request": {
+        "amount_cents": 123456,
+        "pix_key": "ana@example.com",
+        "pix_key_type": "email",
+        "correlation_id": "c-9"
+      },
+      "link": null,
+      "subject": "[Saque manual] R$ 1.234,56 para chave Pix",
+      "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 1.234,56\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): -\nIdentificador (correlation_id): c-9\nComentário: -\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador."
+    },
+    {
+      "request": {
+        "amount_cents": 50,
+        "pix_key": "12345678901",
+        "pix_key_type": "cpf",
+        "correlation_id": "c-10",
+        "comment": "Saque Pix",
+        "payee_id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "link": "https://api.example.com/admin/m/mp_payouts/1",
+      "subject": "[Saque manual] R$ 0,50 para chave Pix",
+      "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 0,50\nChave Pix: 12345678901\nTipo da chave: cpf\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-10\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador.\n\nDepois de pagar, anexe o comprovante e marque como pago: https://api.example.com/admin/m/mp_payouts/1"
+    }
+  ],
+  "steps": [
+    {
+      "op": "withdraw",
+      "id": "c-1",
+      "amount": 1000,
+      "mailer": "ok",
+      "records": true,
+      "result": {
+        "entry": {
+          "id": "<id:1>",
+          "user_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "WITHDRAW",
+          "amount_cents": -1000,
+          "balance_after_cents": 99000,
+          "available_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "description": "Saque Pix",
+          "reference_type": "payout",
+          "reference_id": "c-1",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "payout": {
+          "correlation_id": "c-1",
+          "status": "pending",
+          "provider": "manual",
+          "provider_status": "manual_review"
+        }
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 10,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 10,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-1\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador.\n\nDepois de pagar, anexe o comprovante e marque como pago: https://api.example.com/admin/m/mp_payouts/<id:2>"
+        }
+      ],
+      "hooks": [
+        [
+          "on_requested",
+          "pending"
+        ]
+      ]
+    },
+    {
+      "op": "withdraw",
+      "id": "c-2",
+      "amount": 2000,
+      "mailer": "delivery",
+      "records": true,
+      "error": {
+        "status": 502,
+        "code": "WALLET_PAYOUT_REJECTED"
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 20,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 20,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-2\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador.\n\nDepois de pagar, anexe o comprovante e marque como pago: https://api.example.com/admin/m/mp_payouts/<id:3>"
+        }
+      ],
+      "hooks": [
+        [
+          "on_requested",
+          "pending"
+        ],
+        [
+          "on_canceled",
+          "canceled"
+        ]
+      ]
+    },
+    {
+      "op": "withdraw",
+      "id": "c-3",
+      "amount": 3000,
+      "mailer": "disabled",
+      "records": false,
+      "error": {
+        "status": 502,
+        "code": "WALLET_PAYOUT_REJECTED"
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 30,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 30,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-3\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador."
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "op": "withdraw",
+      "id": "c-4",
+      "amount": 4000,
+      "mailer": "boom",
+      "records": true,
+      "error": {
+        "status": 502,
+        "code": "WALLET_PAYOUT_UNCERTAIN"
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 40,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 40,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-4\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador.\n\nDepois de pagar, anexe o comprovante e marque como pago: https://api.example.com/admin/m/mp_payouts/<id:4>"
+        }
+      ],
+      "hooks": [
+        [
+          "on_requested",
+          "pending"
+        ]
+      ]
+    },
+    {
+      "op": "withdraw",
+      "id": "c-5",
+      "amount": 5000,
+      "mailer": "ok",
+      "records": true,
+      "fail": "on_requested",
+      "error": {
+        "status": 502,
+        "code": "WALLET_PAYOUT_REJECTED"
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_requested",
+          "pending"
+        ]
+      ]
+    },
+    {
+      "op": "withdraw",
+      "id": "c-6",
+      "amount": 6000,
+      "mailer": "delivery",
+      "records": true,
+      "fail": "on_canceled",
+      "error": {
+        "status": 502,
+        "code": "WALLET_PAYOUT_UNCERTAIN"
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 60,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 60,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-6\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador.\n\nDepois de pagar, anexe o comprovante e marque como pago: https://api.example.com/admin/m/mp_payouts/<id:5>"
+        }
+      ],
+      "hooks": [
+        [
+          "on_requested",
+          "pending"
+        ],
+        [
+          "on_canceled",
+          "canceled"
+        ]
+      ]
+    },
+    {
+      "op": "withdraw",
+      "id": "c-7",
+      "amount": 7000,
+      "mailer": "ok",
+      "records": false,
+      "result": {
+        "entry": {
+          "id": "<id:6>",
+          "user_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "WITHDRAW",
+          "amount_cents": -7000,
+          "balance_after_cents": 82000,
+          "available_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "description": "Saque Pix",
+          "reference_type": "payout",
+          "reference_id": "c-7",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "payout": {
+          "correlation_id": "c-7",
+          "status": "pending",
+          "provider": "manual",
+          "provider_status": "manual_review"
+        }
+      },
+      "emails": [
+        {
+          "to": [
+            "ops@example.com",
+            "fin@example.com"
+          ],
+          "subject": "[Saque manual] R$ 70,00 para chave Pix",
+          "body": "Um usuário pediu um saque e o valor já foi debitado da carteira.\nFaça o Pix manualmente a partir da conta da plataforma:\n\nValor: R$ 70,00\nChave Pix: ana@example.com\nTipo da chave: email\nUsuário (user_id): 00000000-0000-4000-8000-0000000000a1\nIdentificador (correlation_id): c-7\nComentário: Saque Pix\n\nUse o identificador acima como descrição do Pix, para conciliar.\nSe não for possível pagar, recuse o saque pelo painel (ação “Recusar e devolver”) ou estorne o débito na carteira do usuário com o mesmo identificador."
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "op": "mark_paid",
+      "row": "c-1",
+      "require_receipt": true,
+      "error": {
+        "status": 409,
+        "code": "WALLET_MANUAL_PAYOUT_RECEIPT_MISSING"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "attach",
+      "row": "c-1",
+      "receipt_key": "receipts/c-1.pdf",
+      "result": null,
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "mark_paid",
+      "row": "c-1",
+      "require_receipt": true,
+      "end_to_end_id": "E123",
+      "actor": "admin-1",
+      "result": {
+        "id": "<id:2>",
+        "user_id": "00000000-0000-4000-8000-0000000000a1",
+        "amount_cents": 1000,
+        "pix_key_masked": "an***om",
+        "pix_key_type": "email",
+        "correlation_id": "c-1",
+        "status": "completed",
+        "receipt_key": "receipts/c-1.pdf",
+        "completed_at": true,
+        "completed_by": "admin-1",
+        "end_to_end_id": "E123",
+        "rejection_reason": null,
+        "rejected_at": false,
+        "rejected_by": null
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_paid",
+          "completed"
+        ]
+      ]
+    },
+    {
+      "op": "mark_paid",
+      "row": "c-1",
+      "error": {
+        "status": 409,
+        "code": "WALLET_MANUAL_PAYOUT_NOT_PENDING"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "mark_paid",
+      "row": null,
+      "error": {
+        "status": 404,
+        "code": "WALLET_MANUAL_PAYOUT_NOT_FOUND"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "reject",
+      "row": "c-4",
+      "reason": "   ",
+      "error": {
+        "type": "ValueError",
+        "message": "a rejection needs a reason"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "reject",
+      "row": "c-4",
+      "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error": {
+        "type": "ValueError",
+        "message": "the reason exceeds 512 characters"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "reject",
+      "row": null,
+      "reason": "sem chave",
+      "error": {
+        "status": 404,
+        "code": "WALLET_MANUAL_PAYOUT_NOT_FOUND"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "reject",
+      "row": "c-4",
+      "reason": "sem chave",
+      "fail": "on_rejected",
+      "error": {
+        "status": 409,
+        "code": "CONFLICT"
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_rejected",
+          "rejected"
+        ]
+      ]
+    },
+    {
+      "op": "reject",
+      "row": "c-4",
+      "reason": "  chave inválida  ",
+      "actor": "admin-2",
+      "result": {
+        "id": "<id:4>",
+        "user_id": "00000000-0000-4000-8000-0000000000a1",
+        "amount_cents": 4000,
+        "pix_key_masked": "an***om",
+        "pix_key_type": "email",
+        "correlation_id": "c-4",
+        "status": "rejected",
+        "receipt_key": null,
+        "completed_at": false,
+        "completed_by": null,
+        "end_to_end_id": null,
+        "rejection_reason": "chave inválida",
+        "rejected_at": true,
+        "rejected_by": "admin-2"
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_rejected",
+          "rejected"
+        ]
+      ]
+    },
+    {
+      "op": "reject",
+      "row": "c-4",
+      "reason": "de novo",
+      "error": {
+        "status": 409,
+        "code": "WALLET_MANUAL_PAYOUT_NOT_PENDING"
+      },
+      "emails": [],
+      "hooks": []
+    },
+    {
+      "op": "mark_paid",
+      "row": "c-6",
+      "fail": "on_paid",
+      "error": {
+        "status": 409,
+        "code": "CONFLICT"
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_paid",
+          "completed"
+        ]
+      ]
+    },
+    {
+      "op": "mark_paid",
+      "row": "c-6",
+      "result": {
+        "id": "<id:5>",
+        "user_id": "00000000-0000-4000-8000-0000000000a1",
+        "amount_cents": 6000,
+        "pix_key_masked": "an***om",
+        "pix_key_type": "email",
+        "correlation_id": "c-6",
+        "status": "completed",
+        "receipt_key": null,
+        "completed_at": true,
+        "completed_by": null,
+        "end_to_end_id": null,
+        "rejection_reason": null,
+        "rejected_at": false,
+        "rejected_by": null
+      },
+      "emails": [],
+      "hooks": [
+        [
+          "on_paid",
+          "completed"
+        ]
+      ]
+    },
+    {
+      "op": "reject",
+      "row": "c-1",
+      "reason": "tarde demais",
+      "error": {
+        "status": 409,
+        "code": "WALLET_MANUAL_PAYOUT_NOT_PENDING"
+      },
+      "emails": [],
+      "hooks": []
+    }
+  ],
+  "rows": [
+    {
+      "id": "<id:2>",
+      "user_id": "00000000-0000-4000-8000-0000000000a1",
+      "amount_cents": 1000,
+      "pix_key_masked": "an***om",
+      "pix_key_type": "email",
+      "correlation_id": "c-1",
+      "status": "completed",
+      "receipt_key": "receipts/c-1.pdf",
+      "completed_at": true,
+      "completed_by": "admin-1",
+      "end_to_end_id": "E123",
+      "rejection_reason": null,
+      "rejected_at": false,
+      "rejected_by": null
+    },
+    {
+      "id": "<id:3>",
+      "user_id": "00000000-0000-4000-8000-0000000000a1",
+      "amount_cents": 2000,
+      "pix_key_masked": "an***om",
+      "pix_key_type": "email",
+      "correlation_id": "c-2",
+      "status": "canceled",
+      "receipt_key": null,
+      "completed_at": false,
+      "completed_by": null,
+      "end_to_end_id": null,
+      "rejection_reason": null,
+      "rejected_at": false,
+      "rejected_by": null
+    },
+    {
+      "id": "<id:4>",
+      "user_id": "00000000-0000-4000-8000-0000000000a1",
+      "amount_cents": 4000,
+      "pix_key_masked": "an***om",
+      "pix_key_type": "email",
+      "correlation_id": "c-4",
+      "status": "rejected",
+      "receipt_key": null,
+      "completed_at": false,
+      "completed_by": null,
+      "end_to_end_id": null,
+      "rejection_reason": "chave inválida",
+      "rejected_at": true,
+      "rejected_by": "admin-2"
+    },
+    {
+      "id": "<id:5>",
+      "user_id": "00000000-0000-4000-8000-0000000000a1",
+      "amount_cents": 6000,
+      "pix_key_masked": "an***om",
+      "pix_key_type": "email",
+      "correlation_id": "c-6",
+      "status": "completed",
+      "receipt_key": null,
+      "completed_at": true,
+      "completed_by": null,
+      "end_to_end_id": null,
+      "rejection_reason": null,
+      "rejected_at": false,
+      "rejected_by": null
+    }
+  ],
+  "statement": [
+    [
+      "SALE",
+      100000,
+      100000,
+      "Abertura",
+      null,
+      null
+    ],
+    [
+      "WITHDRAW",
+      -1000,
+      99000,
+      "Saque Pix",
+      "payout",
+      "c-1"
+    ],
+    [
+      "WITHDRAW",
+      -2000,
+      97000,
+      "Saque Pix",
+      "payout",
+      "c-2"
+    ],
+    [
+      "WITHDRAW_REFUND",
+      2000,
+      99000,
+      "Estorno: Saque Pix",
+      "payout",
+      "c-2"
+    ],
+    [
+      "WITHDRAW",
+      -3000,
+      96000,
+      "Saque Pix",
+      "payout",
+      "c-3"
+    ],
+    [
+      "WITHDRAW_REFUND",
+      3000,
+      99000,
+      "Estorno: Saque Pix",
+      "payout",
+      "c-3"
+    ],
+    [
+      "WITHDRAW",
+      -4000,
+      95000,
+      "Saque Pix",
+      "payout",
+      "c-4"
+    ],
+    [
+      "WITHDRAW",
+      -5000,
+      90000,
+      "Saque Pix",
+      "payout",
+      "c-5"
+    ],
+    [
+      "WITHDRAW_REFUND",
+      5000,
+      95000,
+      "Estorno: Saque Pix",
+      "payout",
+      "c-5"
+    ],
+    [
+      "WITHDRAW",
+      -6000,
+      89000,
+      "Saque Pix",
+      "payout",
+      "c-6"
+    ],
+    [
+      "WITHDRAW",
+      -7000,
+      82000,
+      "Saque Pix",
+      "payout",
+      "c-7"
+    ],
+    [
+      "WITHDRAW_REFUND",
+      4000,
+      86000,
+      "Estorno: saque recusado",
+      "payout",
+      "c-4"
+    ]
+  ],
+  "balance": 86000,
+  "columns": [
+    {
+      "name": "user_id",
+      "type": "CHAR(32)",
+      "nullable": false,
+      "unique": false,
+      "index": true,
+      "foreign_keys": [
+        "mp_users.id ON DELETE RESTRICT"
+      ]
+    },
+    {
+      "name": "amount_cents",
+      "type": "BIGINT",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "pix_key_masked",
+      "type": "VARCHAR(64)",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "pix_key_type",
+      "type": "VARCHAR(16)",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "correlation_id",
+      "type": "VARCHAR(128)",
+      "nullable": false,
+      "unique": true,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "status",
+      "type": "VARCHAR(16)",
+      "nullable": false,
+      "unique": false,
+      "index": true,
+      "foreign_keys": []
+    },
+    {
+      "name": "receipt_key",
+      "type": "VARCHAR(512)",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "completed_at",
+      "type": "TIMESTAMP",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "completed_by",
+      "type": "VARCHAR(128)",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "end_to_end_id",
+      "type": "VARCHAR(64)",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "rejection_reason",
+      "type": "VARCHAR(512)",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "rejected_at",
+      "type": "TIMESTAMP",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "rejected_by",
+      "type": "VARCHAR(128)",
+      "nullable": true,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "id",
+      "type": "CHAR(32)",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "is_active",
+      "type": "BOOLEAN",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "created_at",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    },
+    {
+      "name": "updated_at",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "unique": false,
+      "index": false,
+      "foreign_keys": []
+    }
+  ]
+}

@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
   `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
   Página nova "Artefatos versionados".
+- `wallet`, payout manual (D55): `#[model(..., manual_payout)]` (trait
+  `BaseManualPayoutModel`), `ManualPayoutProvider` (e-mail aos
+  administradores pelo `AdminMailer`, linha `pending` antes do envio,
+  `canceled` quando o e-mail não entrega), `ManualPayoutService`
+  (`mark_paid`, `reject` com estorno na mesma transação) e
+  `ManualPayoutHooks`, com `db`; `format_brl`, `mask_pix_key` e
+  `ManualPayoutStatusEnum` em todo build. Contrato em
+  `tests/manual_payout_contract.rs`. As ações do painel ficam para as ações
+  customizadas do admin.
 - `wallet` (D54): `openpix_fee_cents`, `split_net` e os schemas em todo
   build; `#[model(..., wallet_entry)]` (trait `BaseWalletEntryModel`) e o
   mixin `#[model(..., wallet_balance)]`, `WalletLedger` (`credit`,

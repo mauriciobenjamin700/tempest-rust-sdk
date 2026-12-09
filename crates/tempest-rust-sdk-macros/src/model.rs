@@ -41,11 +41,12 @@ enum TableKind {
     AppError,
     ArtifactVersion,
     WalletEntry,
+    ManualPayout,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 11] = [
+    const KEYWORDS: [(&'static str, Self); 12] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
@@ -57,6 +58,7 @@ impl TableKind {
         ("app_error", Self::AppError),
         ("artifact_version", Self::ArtifactVersion),
         ("wallet_entry", Self::WalletEntry),
+        ("manual_payout", Self::ManualPayout),
     ];
 }
 
@@ -104,12 +106,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version or wallet_entry"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry or manual_payout"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version or wallet_entry",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry or manual_payout",
             ));
         }
         Ok(())
@@ -245,6 +247,22 @@ fn table_fields(
             field(quote! { #[doc = "Object-storage key of the uploaded bytes (immutable)."] #[sea_orm(column_type = "String(StringLen::N(512))")] pub file_key: String })?,
             field(quote! { #[doc = "Whether this version is the one currently served for its name."] pub is_current: bool })?,
         ]),
+        TableKind::WalletEntry | TableKind::ManualPayout => {
+            fields.extend(money_fields(kind, &datetime, &uuid)?);
+        }
+    }
+    Ok(fields)
+}
+
+/// The columns of the wallet's table kinds: `wallet_entry` and
+/// `manual_payout`.
+fn money_fields(
+    kind: TableKind,
+    datetime: &TokenStream2,
+    uuid: &TokenStream2,
+) -> syn::Result<Vec<Field>> {
+    let mut fields: Vec<Field> = Vec::new();
+    match kind {
         TableKind::WalletEntry => fields.extend([
             field(quote! { #[doc = "The wallet owner; the service declares the FK (`ON DELETE RESTRICT`)."] #[sea_orm(indexed)] pub user_id: #uuid })?,
             field(quote! { #[doc = "What the movement is (`\"SALE\"`, `\"WITHDRAW\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub kind: String })?,
@@ -255,6 +273,22 @@ fn table_fields(
             field(quote! { #[doc = "What the movement refers to."] #[sea_orm(nullable, column_type = "String(StringLen::N(64))")] pub reference_type: Option<String> })?,
             field(quote! { #[doc = "Id of the reference, as text."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(128))")] pub reference_id: Option<String> })?,
         ]),
+        TableKind::ManualPayout => fields.extend([
+            field(quote! { #[doc = "The wallet owner; the service declares the FK (`ON DELETE RESTRICT`)."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "The amount debited and to be sent, in cents."] pub amount_cents: i64 })?,
+            field(quote! { #[doc = "The destination key, masked; the full key is in the e-mail."] #[sea_orm(column_type = "String(StringLen::N(64))")] pub pix_key_masked: String })?,
+            field(quote! { #[doc = "The kind of key (`email`, `cpf`...)."] #[sea_orm(column_type = "String(StringLen::N(16))")] pub pix_key_type: String })?,
+            field(quote! { #[doc = "The withdrawal's id, also the ledger line's `reference_id`."] #[sea_orm(unique, column_type = "String(StringLen::N(128))")] pub correlation_id: String })?,
+            field(quote! { #[doc = "A `ManualPayoutStatusEnum` value."] #[sea_orm(indexed, column_type = "String(StringLen::N(16))")] pub status: String })?,
+            field(quote! { #[doc = "Storage key of the receipt."] #[sea_orm(nullable, column_type = "String(StringLen::N(512))")] pub receipt_key: Option<String> })?,
+            field(quote! { #[doc = "When it was marked paid."] #[sea_orm(nullable)] pub completed_at: Option<#datetime> })?,
+            field(quote! { #[doc = "Who marked it paid."] #[sea_orm(nullable, column_type = "String(StringLen::N(128))")] pub completed_by: Option<String> })?,
+            field(quote! { #[doc = "The Pix end-to-end id."] #[sea_orm(nullable, column_type = "String(StringLen::N(64))")] pub end_to_end_id: Option<String> })?,
+            field(quote! { #[doc = "Why it was refused."] #[sea_orm(nullable, column_type = "String(StringLen::N(512))")] pub rejection_reason: Option<String> })?,
+            field(quote! { #[doc = "When it was refused."] #[sea_orm(nullable)] pub rejected_at: Option<#datetime> })?,
+            field(quote! { #[doc = "Who refused it."] #[sea_orm(nullable, column_type = "String(StringLen::N(128))")] pub rejected_by: Option<String> })?,
+        ]),
+        _ => {}
     }
     Ok(fields)
 }
@@ -291,6 +325,29 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
 
                     fn available_at_column() -> Column {
                         Column::AvailableAt
+                    }
+                }
+            };
+        }
+        Some(TableKind::ManualPayout) => {
+            return quote! {
+                impl ::tempest_rust_sdk::wallet::BaseManualPayoutModel for Entity {
+                    fn status_column() -> Column {
+                        Column::Status
+                    }
+
+                    fn receipt_key_column() -> Column {
+                        Column::ReceiptKey
+                    }
+
+                    fn payout_of(model: &Model) -> ::tempest_rust_sdk::wallet::ManualPayoutRow {
+                        ::tempest_rust_sdk::wallet::ManualPayoutRow {
+                            id: model.id,
+                            user_id: model.user_id,
+                            amount_cents: model.amount_cents,
+                            correlation_id: model.correlation_id.clone(),
+                            status: model.status.clone(),
+                        }
                     }
                 }
             };
