@@ -360,6 +360,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-promise" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1712,6 +1723,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-promise" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1756,11 +1778,16 @@
 <h1 id="tempest-rust-sdk">tempest-rust-sdk<a class="headerlink" href="#tempest-rust-sdk" title="Permanent link">&para;</a></h1>
 <p>Shared <strong>axum + SeaORM</strong> building blocks: the Rust port of the conventions in
 <a href="https://pypi.org/project/tempest-fastapi-sdk/"><code>tempest-fastapi-sdk</code></a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Under construction</p>
-<p>The crate is not published yet. What exists is documented here; the rest
-follows the 0.1 roadmap.</p>
-</div>
+<h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cargo<span class="w"> </span>add<span class="w"> </span>tempest-rust-sdk<span class="w"> </span>--features<span class="w"> </span>api,sqlite
+</code></pre></div>
+<p>Or straight in <code>Cargo.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[dependencies]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.1"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Every Cargo feature has the name of the Python extra it ports (<code>auth</code>,
+<code>cache</code>, <code>email</code>, ...), and the base crate pulls none of them. The API
+reference lives on <a href="https://docs.rs/tempest-rust-sdk">docs.rs</a>.</p>
 <h2 id="the-promise">The promise<a class="headerlink" href="#the-promise" title="Permanent link">&para;</a></h2>
 <p><strong>Same names, same semantics and the same HTTP contract</strong> as the Python
 SDK, translated into Rust's type system. A React client cannot tell which of
