@@ -7,6 +7,10 @@ use sea_orm::DbErr;
 /// The kind of violation, when the driver reported one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Violation {
+    #[cfg_attr(
+        not(any(feature = "sqlite", feature = "postgres")),
+        expect(dead_code, reason = "built only from a driver error")
+    )]
     Unique,
     NotNull,
 }
@@ -31,6 +35,10 @@ impl IntegrityFailure {
 }
 
 /// The columns of SQLite's `<KIND> constraint failed: t.a, t.b`.
+#[cfg_attr(
+    all(not(feature = "sqlite"), not(feature = "postgres"), not(test)),
+    expect(dead_code, reason = "read only from a driver error")
+)]
 fn sqlite_columns(message: &str, marker: &str) -> Option<Vec<String>> {
     let (_, tail) = message.split_once(marker)?;
     Some(

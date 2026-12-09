@@ -42,8 +42,13 @@ Não existe CI. O repositório é fora da org `7rc`, então nada de GitHub
 Actions. O gate é você:
 
 ```bash
-make check   # fmt --check · size-check · clippy -D warnings · test · rustdoc -D warnings · mkdocs --strict · fixtures-check
+make check   # fmt --check · size-check · clippy -D warnings · features · test · rustdoc -D warnings · mkdocs --strict · fixtures-check
 ```
+
+`features` (`scripts/check_features.sh`) roda `cargo hack --each-feature`
+e as combinações com `cfg(all(...))` da lista `COMBINATIONS`, e reprova
+aviso. Escreveu código que só existe com duas features juntas? A combinação
+entra na lista. Precisa do `cargo install cargo-hack --locked`.
 
 `size-check` reprova `.rs`/`.py` acima de 1000 linhas. `fixtures-check`
 grava as fixtures de novo e reprova se alguma mudar: pega gerador quebrado
