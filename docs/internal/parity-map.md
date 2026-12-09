@@ -61,7 +61,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.7 | `alerts` | 959 | 23 | (base) | — | feito (D23, D52): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, `admin_recipients`, alerta de 5xx via `on_server_error` e `app_error_alert` |
 | 0.8 | `chat` | 4253 | 40 | (base) | — | — |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet | rust_xlsxwriter, calamine | — |
-| 0.8 | `wallet` | 2456 | 34 | (base) | — | — |
+| 0.8 | `wallet` | 2456 | 34 | db / api | — | parcial (D54): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once` e `make_wallet_router`; falta o payout manual |
 | 0.8 | `share` | 2066 | 19 | share | — | adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora |
 | 0.8 | `rooms` | 2061 | 43 | rooms | — | adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets` |
 | 0.8 | `reviews` | 774 | 11 | db / api | — | adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo) |

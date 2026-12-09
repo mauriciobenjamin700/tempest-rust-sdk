@@ -26,6 +26,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
   `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
   Página nova "Artefatos versionados".
+- `wallet` (D54): `openpix_fee_cents`, `split_net` e os schemas em todo
+  build; `#[model(..., wallet_entry)]` (trait `BaseWalletEntryModel`) e o
+  mixin `#[model(..., wallet_balance)]`, `WalletLedger` (`credit`,
+  `debit_available`, `reverse`, `balance`, `statement`), `WalletService`
+  com `withdraw` e `claim_once` com `db`; `make_wallet_router` com `api` +
+  `db`. Novos: `integrations::payment` (o contrato de payout:
+  `PayoutProvider`, `PayoutRequest`, `PayoutResult`, `PayoutError`),
+  `pix::PixKeyType` e as exceções de carteira
+  (`InsufficientBalanceException`, `PayoutRejectedException`,
+  `PayoutUncertainException`, `ManualPayout*Exception`). Contrato em
+  `tests/wallet_contract.rs`. Página nova "Carteira: saldo, extrato e
+  saque Pix". O payout manual fica para a fatia seguinte.
 - `schemas::input`: `NaiveDate` implementa `FromInput` com as regras do
   pydantic-core (data, datetime à meia-noite exata, número Unix).
 

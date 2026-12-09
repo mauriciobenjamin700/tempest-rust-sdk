@@ -39,7 +39,11 @@
 //! under `tempest_rust_sdk::app_errors`, the schemas always compiled, the
 //! service behind `db` and the router behind `api` too; the versioned
 //! artifact registry lives under `tempest_rust_sdk::artifacts`, behind `db`
-//! (its file digest always compiled). Data-subject
+//! (its file digest always compiled); the wallet (balance, ledger, Pix
+//! withdrawal) lives under `tempest_rust_sdk::wallet`, its arithmetic
+//! always compiled, the ledger behind `db` and the router behind `api`
+//! too, with the payout contract under `tempest_rust_sdk::integrations`
+//! and `PixKeyType` under `tempest_rust_sdk::pix`. Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
@@ -84,12 +88,14 @@ pub mod exceptions;
 pub mod flags;
 #[cfg(feature = "http")]
 pub mod http_client;
+pub mod integrations;
 #[cfg(any(feature = "email", feature = "admin"))]
 mod jinja;
 #[cfg(any(feature = "email", feature = "http", feature = "storage"))]
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;
+pub mod pix;
 #[cfg(any(feature = "db", feature = "storage"))]
 pub mod privacy;
 #[cfg(feature = "webpush")]
@@ -126,6 +132,7 @@ pub mod throttle;
     all(feature = "cli", any(feature = "cache", feature = "queue"))
 ))]
 mod urls;
+pub mod wallet;
 #[cfg(any(feature = "api", feature = "http"))]
 pub mod webhooks;
 #[cfg(feature = "webpush")]
@@ -585,6 +592,14 @@ mod docs_examples {
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/artifacts.en.md")]
     struct ArtifactsEnUs;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/wallet.md")]
+    struct WalletPtBr;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/wallet.en.md")]
+    struct WalletEnUs;
 
     #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
     #[doc = include_str!("../../../docs/sse.md")]

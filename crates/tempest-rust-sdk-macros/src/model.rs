@@ -19,6 +19,7 @@ struct ModelArgs {
     custom_behavior: bool,
     user: bool,
     mfa: bool,
+    wallet_balance: bool,
     secret_columns: Vec<LitStr>,
     audit_redact: Vec<LitStr>,
     table: Option<TableKind>,
@@ -39,11 +40,12 @@ enum TableKind {
     Rating,
     AppError,
     ArtifactVersion,
+    WalletEntry,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 10] = [
+    const KEYWORDS: [(&'static str, Self); 11] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
@@ -54,6 +56,7 @@ impl TableKind {
         ("rating", Self::Rating),
         ("app_error", Self::AppError),
         ("artifact_version", Self::ArtifactVersion),
+        ("wallet_entry", Self::WalletEntry),
     ];
 }
 
@@ -88,6 +91,8 @@ impl ModelArgs {
             self.user = true;
         } else if meta.path.is_ident("mfa") {
             self.mfa = true;
+        } else if meta.path.is_ident("wallet_balance") {
+            self.wallet_balance = true;
         } else if meta.path.is_ident("secret_columns") {
             self.secret_columns.extend(string_list(meta)?);
         } else if meta.path.is_ident("audit_redact") {
@@ -99,12 +104,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error or artifact_version"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version or wallet_entry"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error or artifact_version",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version or wallet_entry",
             ));
         }
         Ok(())
@@ -240,6 +245,16 @@ fn table_fields(
             field(quote! { #[doc = "Object-storage key of the uploaded bytes (immutable)."] #[sea_orm(column_type = "String(StringLen::N(512))")] pub file_key: String })?,
             field(quote! { #[doc = "Whether this version is the one currently served for its name."] pub is_current: bool })?,
         ]),
+        TableKind::WalletEntry => fields.extend([
+            field(quote! { #[doc = "The wallet owner; the service declares the FK (`ON DELETE RESTRICT`)."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "What the movement is (`\"SALE\"`, `\"WITHDRAW\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub kind: String })?,
+            field(quote! { #[doc = "Signed amount in cents: positive credit, negative debit."] pub amount_cents: i64 })?,
+            field(quote! { #[doc = "Balance in cents right after this movement."] pub balance_after_cents: i64 })?,
+            field(quote! { #[doc = "When a credit becomes withdrawable."] #[sea_orm(indexed)] pub available_at: #datetime })?,
+            field(quote! { #[doc = "Statement line."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub description: String })?,
+            field(quote! { #[doc = "What the movement refers to."] #[sea_orm(nullable, column_type = "String(StringLen::N(64))")] pub reference_type: Option<String> })?,
+            field(quote! { #[doc = "Id of the reference, as text."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(128))")] pub reference_id: Option<String> })?,
+        ]),
     }
     Ok(fields)
 }
@@ -263,6 +278,23 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
         Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
         Some(TableKind::AppError) => quote!(::tempest_rust_sdk::app_errors::BaseAppErrorModel),
+        Some(TableKind::WalletEntry) => {
+            return quote! {
+                impl ::tempest_rust_sdk::wallet::BaseWalletEntryModel for Entity {
+                    fn user_id_column() -> Column {
+                        Column::UserId
+                    }
+
+                    fn amount_cents_column() -> Column {
+                        Column::AmountCents
+                    }
+
+                    fn available_at_column() -> Column {
+                        Column::AvailableAt
+                    }
+                }
+            };
+        }
         Some(TableKind::ArtifactVersion) => {
             return quote! {
                 impl ::tempest_rust_sdk::artifacts::ArtifactVersionMixin for Entity {
@@ -351,6 +383,11 @@ fn injected_fields(
             ));
         }
         injected.extend(mfa_fields(&datetime)?);
+    }
+    if parsed.wallet_balance {
+        injected.push(field(
+            quote! { #[doc = "Wallet balance in integer cents."] #[sea_orm(default_value = 0)] pub wallet_cents: i64 },
+        )?);
     }
     match parsed.table {
         Some(kind) => {

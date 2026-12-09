@@ -1,0 +1,598 @@
+{
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/balance",
+      "status": 401,
+      "body": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+    },
+    {
+      "call": "credit",
+      "amount": 10000,
+      "kind": "SALE",
+      "description": "Venda",
+      "reference_type": "order",
+      "reference_id": "o-1",
+      "json": "{\"id\":\"<id:1>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"SALE\",\"amount_cents\":10000,\"balance_after_cents\":10000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"Venda\",\"reference_type\":\"order\",\"reference_id\":\"o-1\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "call": "credit",
+      "amount": 5000,
+      "kind": "SALE",
+      "hold_days": 1,
+      "json": "{\"id\":\"<id:2>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"SALE\",\"amount_cents\":5000,\"balance_after_cents\":15000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"\",\"reference_type\":null,\"reference_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/balance",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 200,
+      "body": "{\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"total_cents\":15000,\"held_cents\":5000,\"available_cents\":10000,\"next_release_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/statement",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 200,
+      "body": "{\"items\":[{\"id\":\"<id:2>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"SALE\",\"amount_cents\":5000,\"balance_after_cents\":15000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"\",\"reference_type\":null,\"reference_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:1>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"SALE\",\"amount_cents\":10000,\"balance_after_cents\":10000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"Venda\",\"reference_type\":\"order\",\"reference_id\":\"o-1\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}],\"total\":2,\"page\":1,\"page_size\":20,\"pages\":1}"
+    },
+    {
+      "method": "GET",
+      "path": "/statement?page=x&page_size=1.5",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "json": {
+        "amount_cents": 20000
+      },
+      "status": 409,
+      "body": "{\"detail\":\"Insufficient wallet balance\",\"code\":\"WALLET_INSUFFICIENT_BALANCE\",\"details\":{}}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "json": {
+        "amount_cents": 0
+      },
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"amount_cents\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0}}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "json": {
+        "amount_cents": "x"
+      },
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"amount_cents\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\"}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "raw": "not json",
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",0],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1",
+        "X-Pix": "none"
+      },
+      "json": {},
+      "status": 404,
+      "body": "{\"detail\":\"No Pix key registered\",\"code\":\"NOT_FOUND\",\"details\":{}}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "json": {},
+      "status": 200,
+      "body": "{\"entry\":{\"id\":\"<id:3>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"WITHDRAW\",\"amount_cents\":-10000,\"balance_after_cents\":5000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"Saque Pix\",\"reference_type\":\"payout\",\"reference_id\":\"<id:4>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},\"payout\":{\"correlation_id\":\"<id:4>\",\"status\":\"confirmed\",\"provider\":\"fake\",\"provider_status\":\"COMPLETED\"}}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "json": {},
+      "status": 409,
+      "body": "{\"detail\":\"Insufficient wallet balance\",\"code\":\"WALLET_INSUFFICIENT_BALANCE\",\"details\":{}}"
+    },
+    {
+      "call": "credit",
+      "amount": 3000,
+      "kind": "TIP",
+      "json": "{\"id\":\"<id:5>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"TIP\",\"amount_cents\":3000,\"balance_after_cents\":8000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"\",\"reference_type\":null,\"reference_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1",
+        "X-Payout": "reject"
+      },
+      "json": {
+        "amount_cents": 1000
+      },
+      "status": 502,
+      "body": "{\"detail\":\"Payout rejected by the provider\",\"code\":\"WALLET_PAYOUT_REJECTED\",\"details\":{}}"
+    },
+    {
+      "method": "POST",
+      "path": "/withdraw",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1",
+        "X-Payout": "fail"
+      },
+      "json": {
+        "amount_cents": 1000
+      },
+      "status": 502,
+      "body": "{\"detail\":\"Payout outcome unknown\",\"code\":\"WALLET_PAYOUT_UNCERTAIN\",\"details\":{}}"
+    },
+    {
+      "method": "GET",
+      "path": "/balance",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 200,
+      "body": "{\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"total_cents\":7000,\"held_cents\":5000,\"available_cents\":2000,\"next_release_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "call": "reverse",
+      "amount": 2000,
+      "json": "{\"id\":\"<id:6>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"REVERSAL\",\"amount_cents\":-2000,\"balance_after_cents\":5000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"\",\"reference_type\":null,\"reference_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}"
+    },
+    {
+      "call": "reverse",
+      "amount": 999999,
+      "json": null
+    },
+    {
+      "call": "debit_available",
+      "amount": 1,
+      "kind": "FEE",
+      "error": {
+        "status": 409,
+        "code": "WALLET_INSUFFICIENT_BALANCE"
+      }
+    },
+    {
+      "call": "debit_available",
+      "amount": 999999,
+      "kind": "FEE",
+      "error": {
+        "status": 409,
+        "code": "WALLET_INSUFFICIENT_BALANCE"
+      }
+    },
+    {
+      "call": "credit",
+      "amount": 0,
+      "kind": "SALE",
+      "error": {
+        "type": "ValueError",
+        "message": "amount_cents must be positive"
+      }
+    },
+    {
+      "call": "credit",
+      "amount": 1,
+      "kind": "SALE",
+      "hold_days": -1,
+      "error": {
+        "type": "ValueError",
+        "message": "hold must not be negative"
+      }
+    },
+    {
+      "call": "credit",
+      "amount": 1,
+      "kind": "SALE",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "error": {
+        "type": "LookupError",
+        "message": "no wallet for user 00000000-0000-4000-8000-0000000000b2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/statement?page=1&page_size=3",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 200,
+      "body": "{\"items\":[{\"id\":\"<id:6>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"REVERSAL\",\"amount_cents\":-2000,\"balance_after_cents\":5000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"\",\"reference_type\":null,\"reference_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:7>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"WITHDRAW\",\"amount_cents\":-1000,\"balance_after_cents\":7000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"Saque Pix\",\"reference_type\":\"payout\",\"reference_id\":\"<id:8>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:9>\",\"user_id\":\"00000000-0000-4000-8000-0000000000a1\",\"kind\":\"WITHDRAW_REFUND\",\"amount_cents\":1000,\"balance_after_cents\":8000,\"available_at\":\"<ts:9999-99-99T99:99:99.999999Z>\",\"description\":\"Estorno: Saque Pix\",\"reference_type\":\"payout\",\"reference_id\":\"<id:10>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}],\"total\":8,\"page\":1,\"page_size\":3,\"pages\":3}"
+    },
+    {
+      "method": "GET",
+      "path": "/statement?page=4&page_size=3",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 200,
+      "body": "{\"items\":[],\"total\":8,\"page\":4,\"page_size\":3,\"pages\":3}"
+    },
+    {
+      "method": "GET",
+      "path": "/balance",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000b2"
+      },
+      "status": 500,
+      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/balance",
+      "headers": {
+        "X-User": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "status": 405,
+      "body": "{\"detail\":\"Method Not Allowed\"}"
+    }
+  ],
+  "claims": [
+    true,
+    false,
+    false
+  ],
+  "fees": [
+    {
+      "total": 0,
+      "fee": 150
+    },
+    {
+      "total": 1,
+      "fee": 150
+    },
+    {
+      "total": 6250,
+      "fee": 150
+    },
+    {
+      "total": 6251,
+      "fee": 150
+    },
+    {
+      "total": 10000,
+      "fee": 180
+    },
+    {
+      "total": 62500,
+      "fee": 600
+    },
+    {
+      "total": 62501,
+      "fee": 600
+    },
+    {
+      "total": 1000000,
+      "fee": 600
+    },
+    {
+      "total": -1,
+      "error": "total_cents must not be negative"
+    }
+  ],
+  "splits": [
+    {
+      "total": 10000,
+      "platform_bps": 1000,
+      "gateway": 180,
+      "residual": "producer",
+      "shares": {
+        "affiliate": 3333
+      },
+      "split": {
+        "total_cents": 10000,
+        "platform_cents": 1000,
+        "gateway_fee_cents": 180,
+        "net_cents": 8820,
+        "shares": [
+          [
+            "affiliate",
+            2939
+          ],
+          [
+            "producer",
+            5881
+          ]
+        ]
+      }
+    },
+    {
+      "total": 10000,
+      "platform_bps": 0,
+      "gateway": 0,
+      "residual": "driver",
+      "shares": {},
+      "split": {
+        "total_cents": 10000,
+        "platform_cents": 0,
+        "gateway_fee_cents": 0,
+        "net_cents": 10000,
+        "shares": [
+          [
+            "driver",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "total": 100,
+      "platform_bps": 5000,
+      "gateway": 80,
+      "residual": "driver",
+      "shares": {
+        "a": 5000
+      },
+      "split": {
+        "total_cents": 100,
+        "platform_cents": 50,
+        "gateway_fee_cents": 80,
+        "net_cents": 0,
+        "shares": [
+          [
+            "a",
+            0
+          ],
+          [
+            "driver",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 999,
+      "platform_bps": 333,
+      "gateway": 7,
+      "residual": "z",
+      "shares": {
+        "a": 3333,
+        "b": 3333,
+        "c": 3334
+      },
+      "split": {
+        "total_cents": 999,
+        "platform_cents": 33,
+        "gateway_fee_cents": 7,
+        "net_cents": 959,
+        "shares": [
+          [
+            "a",
+            319
+          ],
+          [
+            "b",
+            319
+          ],
+          [
+            "c",
+            319
+          ],
+          [
+            "z",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "total": -1,
+      "platform_bps": 0,
+      "gateway": 0,
+      "residual": "z",
+      "shares": {},
+      "error": "amounts must not be negative"
+    },
+    {
+      "total": 1,
+      "platform_bps": 0,
+      "gateway": -1,
+      "residual": "z",
+      "shares": {},
+      "error": "amounts must not be negative"
+    },
+    {
+      "total": 1,
+      "platform_bps": 10001,
+      "gateway": 0,
+      "residual": "z",
+      "shares": {},
+      "error": "basis points must be within 0..10000"
+    },
+    {
+      "total": 1,
+      "platform_bps": 0,
+      "gateway": 0,
+      "residual": "z",
+      "shares": {
+        "a": -1
+      },
+      "error": "basis points must be within 0..10000"
+    },
+    {
+      "total": 1,
+      "platform_bps": 0,
+      "gateway": 0,
+      "residual": "z",
+      "shares": {
+        "a": 6000,
+        "b": 5000
+      },
+      "error": "shares_bps add up to more than 10000"
+    },
+    {
+      "total": 1,
+      "platform_bps": 0,
+      "gateway": 0,
+      "residual": "a",
+      "shares": {
+        "a": 1
+      },
+      "error": "residual_recipient must not appear in shares_bps"
+    }
+  ],
+  "columns": [
+    {
+      "table": "wl_entries",
+      "name": "user_id",
+      "type": "CHAR(32)",
+      "nullable": false,
+      "index": true,
+      "server_default": null,
+      "foreign_keys": [
+        "wl_users.id ON DELETE RESTRICT"
+      ]
+    },
+    {
+      "table": "wl_entries",
+      "name": "kind",
+      "type": "VARCHAR(64)",
+      "nullable": false,
+      "index": true,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "amount_cents",
+      "type": "BIGINT",
+      "nullable": false,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "balance_after_cents",
+      "type": "BIGINT",
+      "nullable": false,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "available_at",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "index": true,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "description",
+      "type": "VARCHAR(255)",
+      "nullable": false,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "reference_type",
+      "type": "VARCHAR(64)",
+      "nullable": true,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "reference_id",
+      "type": "VARCHAR(128)",
+      "nullable": true,
+      "index": true,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "id",
+      "type": "CHAR(32)",
+      "nullable": false,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "is_active",
+      "type": "BOOLEAN",
+      "nullable": false,
+      "index": false,
+      "server_default": null,
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "created_at",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "index": false,
+      "server_default": "now()",
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_entries",
+      "name": "updated_at",
+      "type": "TIMESTAMP",
+      "nullable": false,
+      "index": false,
+      "server_default": "now()",
+      "foreign_keys": []
+    },
+    {
+      "table": "wl_users",
+      "name": "wallet_cents",
+      "type": "BIGINT",
+      "nullable": false,
+      "index": false,
+      "server_default": "0",
+      "foreign_keys": []
+    }
+  ]
+}

@@ -165,6 +165,10 @@ Writes these files:
   ``ArtifactRegistry`` calls on SQLite, ``build_manifest_entries``,
   ``file_digest`` and the mixin's columns
   (``scripts/python_artifacts_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/wallet.json``: requests to
+  ``make_wallet_router`` and ``WalletLedger`` calls on SQLite, in order,
+  ``claim_once``, the fee and split arithmetic and the tables' columns
+  (``scripts/python_wallet_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -283,6 +287,7 @@ from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
+from python_wallet_fixtures import record_wallet
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
@@ -627,6 +632,7 @@ def main() -> None:
         ("reviews.json", record_reviews),
         ("app_errors.json", record_app_errors),
         ("artifacts.json", record_artifacts),
+        ("wallet.json", record_wallet),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
