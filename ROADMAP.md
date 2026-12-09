@@ -177,7 +177,8 @@ Pillow (cartão, moldura, QR) ficou de fora.
 `make_activate_artifact_action` chega com as ações customizadas do painel.
 `wallet` (D54, D55): aritmética em basis points, ledger, saque Pix,
 router e payout manual; `manual_payout_admin` chega com as ações
-customizadas do painel.
+customizadas do painel. `spreadsheet` (D56), primeira fatia: formatos,
+tema e `SheetWriter`; a leitura e o Google Sheets vêm depois.
 
 ## 0.9.0 — Integrações
 

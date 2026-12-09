@@ -1,0 +1,1705 @@
+{
+  "formats": {
+    "BR_CURRENCY_FORMAT": "[$-416]\"R$ \"#,##0.00",
+    "BR_CURRENCY_FORMAT_NO_SYMBOL": "[$-416]#,##0.00",
+    "BR_QUANTITY_FORMAT": "[$-416]#,##0.00",
+    "BR_INTEGER_FORMAT": "[$-416]#,##0",
+    "BR_PERCENT_FORMAT": "[$-416]0.00%",
+    "BR_DATE_FORMAT": "[$-416]DD/MM/YYYY",
+    "BR_DATETIME_FORMAT": "[$-416]DD/MM/YYYY HH:MM",
+    "TEXT_FORMAT": "@"
+  },
+  "style": {
+    "title_size": 12,
+    "header_background": "1F3864",
+    "header_foreground": "FFFFFF",
+    "header_size": 10,
+    "group_background": "D9E2F3",
+    "total_background": "FFF2CC",
+    "border_color": "BFBFBF",
+    "font_name": null
+  },
+  "formula_errors": [
+    [
+      "SUM(A1)",
+      "Formula expression must start with '=', got 'SUM(A1)'"
+    ],
+    [
+      "",
+      "Formula expression must start with '=', got ''"
+    ],
+    [
+      " =A1",
+      "Formula expression must start with '=', got ' =A1'"
+    ]
+  ],
+  "workbooks": [
+    {
+      "name": "budget",
+      "sheets": [
+        "Orçamento"
+      ],
+      "columns": [
+        {
+          "title": "Item",
+          "width": 48,
+          "wrap": true
+        },
+        {
+          "title": "Qtd.",
+          "width": 12,
+          "horizontal": "center"
+        },
+        {
+          "title": "Valor",
+          "width": 18,
+          "number_format": "[$-416]\"R$ \"#,##0.00"
+        }
+      ],
+      "calls": [
+        [
+          "title_block",
+          {
+            "lines": [
+              "PREFEITURA MUNICIPAL",
+              "Pregão 1/2026"
+            ]
+          }
+        ],
+        [
+          "header_row",
+          {}
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "Serviço de instalação"
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "decimal",
+                "2930.00"
+              ]
+            ]
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "Cabo\u0001 blindado"
+              ],
+              [
+                "float",
+                1.5
+              ],
+              [
+                "decimal",
+                "12.35"
+              ]
+            ]
+          }
+        ],
+        [
+          "group_row",
+          {
+            "values": [
+              [
+                "str",
+                "Mão de obra"
+              ],
+              [
+                "none"
+              ],
+              [
+                "none"
+              ]
+            ]
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "=HYPERLINK(\"x\")"
+              ],
+              [
+                "none"
+              ],
+              [
+                "formula",
+                "=C4*2"
+              ]
+            ]
+          }
+        ],
+        [
+          "total_row",
+          {
+            "values": [
+              [
+                "str",
+                "Total"
+              ],
+              [
+                "none"
+              ],
+              [
+                "formula",
+                "=SUM(C4:C6)"
+              ]
+            ]
+          }
+        ],
+        [
+          "blank_rows",
+          {
+            "count": 2
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "date",
+                "2026-08-14"
+              ],
+              [
+                "datetime",
+                "2026-08-14T19:30:00"
+              ],
+              [
+                "float",
+                0.3
+              ]
+            ],
+            "formats": [
+              null,
+              "[$-416]DD/MM/YYYY HH:MM",
+              "[$-416]0.00%"
+            ]
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "date",
+                "2026-08-14"
+              ],
+              [
+                "datetime",
+                "2026-08-14T19:30:00"
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "str",
+                "extra"
+              ]
+            ]
+          }
+        ],
+        [
+          "freeze_below",
+          {}
+        ],
+        [
+          "apply_widths",
+          {}
+        ]
+      ],
+      "cursors": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        13,
+        13
+      ],
+      "dump": [
+        {
+          "title": "Orçamento",
+          "merged": [
+            "A1:C1",
+            "A2:C2"
+          ],
+          "freeze": "A13",
+          "widths": {
+            "A": 48.0,
+            "B": 12.0,
+            "C": 18.0
+          },
+          "cells": [
+            {
+              "ref": "A1",
+              "value": "PREFEITURA MUNICIPAL",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 12.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "ref": "A2",
+              "value": "Pregão 1/2026",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 12.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "ref": "A3",
+              "value": "Item",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": null
+              },
+              "fill": "1F3864",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B3",
+              "value": "Qtd.",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": null
+              },
+              "fill": "1F3864",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C3",
+              "value": "Valor",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": null
+              },
+              "fill": "1F3864",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A4",
+              "value": "Serviço de instalação",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B4",
+              "value": 2.0,
+              "type": "n",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C4",
+              "value": 2930.0,
+              "type": "n",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A5",
+              "value": "Cabo blindado",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B5",
+              "value": 1.5,
+              "type": "n",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C5",
+              "value": 12.35,
+              "type": "n",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A6",
+              "value": "Mão de obra",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "D9E2F3",
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B6",
+              "value": null,
+              "type": "n",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "D9E2F3",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C6",
+              "value": null,
+              "type": "n",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "D9E2F3",
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A7",
+              "value": "=HYPERLINK(\"x\")",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B7",
+              "value": null,
+              "type": "n",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C7",
+              "value": "=C4*2",
+              "type": "f",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A8",
+              "value": "Total",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "FFF2CC",
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B8",
+              "value": null,
+              "type": "n",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "FFF2CC",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C8",
+              "value": "=SUM(C4:C6)",
+              "type": "f",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": "FFF2CC",
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A11",
+              "value": 46248.0,
+              "type": "d",
+              "number_format": "yyyy-mm-dd",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B11",
+              "value": 46248.8125,
+              "type": "d",
+              "number_format": "[$-416]DD/MM/YYYY HH:MM",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C11",
+              "value": 0.3,
+              "type": "n",
+              "number_format": "[$-416]0.00%",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "A12",
+              "value": 46248.0,
+              "type": "d",
+              "number_format": "yyyy-mm-dd",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "B12",
+              "value": 46248.8125,
+              "type": "d",
+              "number_format": "yyyy-mm-dd h:mm:ss",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "C12",
+              "value": 1.0,
+              "type": "n",
+              "number_format": "[$-416]\"R$ \"#,##0.00",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            },
+            {
+              "ref": "D12",
+              "value": "extra",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "themed",
+      "sheets": [
+        "Preços",
+        "Resumo"
+      ],
+      "style": {
+        "title_size": 14,
+        "header_background": "C00000",
+        "font_name": "Arial",
+        "border_color": "000000"
+      },
+      "start_row": 3,
+      "columns": [
+        {
+          "title": "Código",
+          "number_format": "@"
+        },
+        {
+          "title": "Quantidade",
+          "width": 10,
+          "number_format": "[$-416]#,##0",
+          "horizontal": "right"
+        }
+      ],
+      "calls": [
+        [
+          "title_block",
+          {
+            "lines": [
+              "Tabela de preços"
+            ],
+            "span": 4
+          }
+        ],
+        [
+          "header_row",
+          {
+            "titles": [
+              "Cód.",
+              "Qtd.",
+              "Obs."
+            ]
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "0001"
+              ],
+              [
+                "int",
+                1234
+              ]
+            ],
+            "border": false,
+            "background": "EEEEEE"
+          }
+        ],
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "0002"
+              ],
+              [
+                "int",
+                -5
+              ]
+            ],
+            "bold": true
+          }
+        ],
+        [
+          "freeze_below",
+          {
+            "row": 2
+          }
+        ],
+        [
+          "apply_widths",
+          {}
+        ]
+      ],
+      "cursors": [
+        4,
+        5,
+        6,
+        7,
+        7,
+        7
+      ],
+      "dump": [
+        {
+          "title": "Preços",
+          "merged": [
+            "A3:D3"
+          ],
+          "freeze": "A2",
+          "widths": {
+            "B": 10.0
+          },
+          "cells": [
+            {
+              "ref": "A3",
+              "value": "Tabela de preços",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 14.0,
+                "color": null,
+                "name": "Arial"
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "ref": "A4",
+              "value": "Cód.",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": "Arial"
+              },
+              "fill": "C00000",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ]
+              ]
+            },
+            {
+              "ref": "B4",
+              "value": "Qtd.",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": "Arial"
+              },
+              "fill": "C00000",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ]
+              ]
+            },
+            {
+              "ref": "C4",
+              "value": "Obs.",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": "FFFFFF",
+                "name": "Arial"
+              },
+              "fill": "C00000",
+              "alignment": {
+                "horizontal": "center",
+                "vertical": "top",
+                "wrap": true
+              },
+              "border": [
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ]
+              ]
+            },
+            {
+              "ref": "A5",
+              "value": "0001",
+              "type": "s",
+              "number_format": "@",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": "Arial"
+              },
+              "fill": "EEEEEE",
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "ref": "B5",
+              "value": 1234.0,
+              "type": "n",
+              "number_format": "[$-416]#,##0",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": "Arial"
+              },
+              "fill": "EEEEEE",
+              "alignment": {
+                "horizontal": "right",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "ref": "A6",
+              "value": "0002",
+              "type": "s",
+              "number_format": "@",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": "Arial"
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ]
+              ]
+            },
+            {
+              "ref": "B6",
+              "value": -5.0,
+              "type": "n",
+              "number_format": "[$-416]#,##0",
+              "font": {
+                "bold": true,
+                "size": 10.0,
+                "color": null,
+                "name": "Arial"
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": "right",
+                "vertical": "top",
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ],
+                [
+                  "thin",
+                  "000000"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Resumo",
+          "merged": [],
+          "freeze": null,
+          "widths": {},
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "untitled",
+      "sheets": [],
+      "columns": [],
+      "calls": [
+        [
+          "write_row",
+          {
+            "values": [
+              [
+                "str",
+                "solto"
+              ]
+            ]
+          }
+        ]
+      ],
+      "cursors": [
+        2
+      ],
+      "dump": [
+        {
+          "title": "Sheet",
+          "merged": [],
+          "freeze": null,
+          "widths": {},
+          "cells": [
+            {
+              "ref": "A1",
+              "value": "solto",
+              "type": "s",
+              "number_format": "General",
+              "font": {
+                "bold": false,
+                "size": 10.0,
+                "color": null,
+                "name": null
+              },
+              "fill": null,
+              "alignment": {
+                "horizontal": null,
+                "vertical": null,
+                "wrap": false
+              },
+              "border": [
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ],
+                [
+                  "thin",
+                  "BFBFBF"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

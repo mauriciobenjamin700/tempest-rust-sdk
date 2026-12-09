@@ -26,6 +26,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
   `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
   Página nova "Artefatos versionados".
+- `spreadsheet`, escrita (D56): `BR_*_FORMAT` / `TEXT_FORMAT` e
+  `SheetStyle` em todo build; `SheetWriter` (`title_block`, `header_row`,
+  `write_row`, `group_row`, `total_row`, `blank_rows`, `freeze_below`,
+  `apply_widths`), `Column`, `CellValue`, `Formula`, `new_workbook` e
+  `workbook_to_bytes` com a feature nova `spreadsheet`
+  (`rust_xlsxwriter`). Contrato em `tests/spreadsheet_contract.rs`, que
+  relê o `.xlsx` como o openpyxl lê. Página nova "Planilhas".
 - `wallet`, payout manual (D55): `#[model(..., manual_payout)]` (trait
   `BaseManualPayoutModel`), `ManualPayoutProvider` (e-mail aos
   administradores pelo `AdminMailer`, linha `pending` antes do envio,
