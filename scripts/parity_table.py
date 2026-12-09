@@ -51,7 +51,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "chat": ("0.8", "(base)", "—", "—"),
     "rooms": ("0.8", "rooms", "—", "adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets`"),
     "reviews": ("0.8", "db / api", "—", "adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo)"),
-    "wallet": ("0.8", "db / api", "—", "parcial (D54): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once` e `make_wallet_router`; falta o payout manual"),
+    "wallet": ("0.8", "db / api", "—", "feito (D54, D55): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once`, `make_wallet_router` e o payout manual; as ações do painel vêm com o admin"),
     "share": ("0.8", "share", "—", "adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora"),
     "text": ("0.8", "(base)", "unicode-normalization", "adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex`"),
     "artifacts": ("0.8", "db / minio", "sha2", "feito (D53): `#[model(artifact_version)]`, `ArtifactRegistry`, manifesto e digests; `make_activate_artifact_action` chega com as ações customizadas do admin"),

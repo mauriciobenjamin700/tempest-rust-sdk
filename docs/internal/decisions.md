@@ -2463,6 +2463,44 @@ admin. `#[model(..., artifact_version)]` põe as colunas do
 compara as linhas devolvidas e o `is_current` de todas depois de cada um,
 o 404 de id inexistente, o manifesto e o digest em volta do bloco de 1 MiB.
 
+## D55 — Payout manual: tipo de tabela, estorno sobre a transação da transição (2026-12-09)
+
+**Decisão:** o payout manual da 0.385.0 (`manual_payout`,
+`manual_payout_models`, `manual_payout_service`) entra em `wallet`; as
+ações do painel (`admin.manual_payout`) esperam as ações customizadas do
+admin, como o `make_activate_artifact_action` (D53).
+
+- **`#[model(..., manual_payout)]`** é um tipo de tabela, com o trait
+  `BaseManualPayoutModel`: as colunas `status` e `receipt_key` e
+  `payout_of`, que copia id, dono, valor, correlation id e status do
+  `Model` para um `ManualPayoutRow`. O provedor e o serviço leem a linha
+  por ele, sem conhecer o `Model` concreto.
+- **`reject::<U, W>` monta o ledger sobre a transação da transição.** O
+  Python recebe um `WalletLedger` opcional e recusa um que esteja em outra
+  sessão; aqui o serviço guarda só o `WalletLedgerOptions` e constrói o
+  ledger em cima da `DatabaseTransaction` do `UPDATE`. Somem a recusa de
+  sessão e o `ValueError` de "sem ledger": `mark_paid` não pede os tipos
+  da carteira, `reject` pede.
+- **Hooks são `Arc<dyn Fn(&DatabaseTransaction, &Model) -> BoxFuture<Result<(), AppError>>>`.**
+  A sessão do Python vira a transação da transição; o hook que levanta
+  vira `Err`, que desfaz a transição.
+- **O provedor guarda uma `DatabaseConnection`, não um repository.** Ele
+  vive num `Arc<dyn PayoutProvider>` que dura além do request, então a
+  conexão é a do pool (`Option`, `None` só manda o e-mail) e cada escrita
+  abre a própria transação, como o `records.transaction()` do Python.
+- **"Não entregue" é o erro do mailer que é `EmailDeliveryException` ou
+  `IntegrationDisabledException`**, em caixa (`BoxError`) como a própria
+  exceção ou como o `AppError` dela, que é o que o `EmailUtils` devolve.
+  Outro erro é `PayoutError::Failed` e o débito fica.
+- **`format_brl` e `mask_pix_key` contam caracteres**, como o fatiamento
+  do Python, não bytes.
+
+**Consequências:** sem crate novo. O contrato
+(`tests/manual_payout_contract.rs`) refaz 21 passos do Python (saque
+confirmado, não entregue, desligado, ambíguo, hook que falha em cada
+transição, `mark_paid` com e sem recibo, `reject` com estorno), o estado
+final das linhas e do extrato, e as funções puras.
+
 ## D54 — `wallet`, primeira fatia: ledger por `UPDATE` com guarda, payout como contrato (2026-12-09)
 
 **Decisão:** o `wallet` da 0.385.0 (2.456 linhas) entra em duas fatias. A

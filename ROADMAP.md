@@ -175,8 +175,9 @@ Pillow (cartão, moldura, QR) ficou de fora.
 **Em 09/12/2026:** `artifacts` (D53): tabela por `#[model(artifact_version)]`,
 `ArtifactRegistry`, manifesto e digests memorizados. A ação de admin
 `make_activate_artifact_action` chega com as ações customizadas do painel.
-`wallet` (D54), primeira fatia: aritmética em basis points, ledger,
-saque Pix e router; o payout manual vem na próxima.
+`wallet` (D54, D55): aritmética em basis points, ledger, saque Pix,
+router e payout manual; `manual_payout_admin` chega com as ações
+customizadas do painel.
 
 ## 0.9.0 — Integrações
 

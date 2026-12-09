@@ -169,6 +169,10 @@ Writes these files:
   ``make_wallet_router`` and ``WalletLedger`` calls on SQLite, in order,
   ``claim_once``, the fee and split arithmetic and the tables' columns
   (``scripts/python_wallet_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/manual_payout.json``:
+  withdrawals through ``ManualPayoutProvider`` and ``ManualPayoutService``
+  transitions on SQLite, in order, the pure functions and the table's
+  columns (``scripts/python_manual_payout_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -287,6 +291,7 @@ from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
+from python_manual_payout_fixtures import record_manual_payout
 from python_wallet_fixtures import record_wallet
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
@@ -633,6 +638,7 @@ def main() -> None:
         ("app_errors.json", record_app_errors),
         ("artifacts.json", record_artifacts),
         ("wallet.json", record_wallet),
+        ("manual_payout.json", record_manual_payout),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

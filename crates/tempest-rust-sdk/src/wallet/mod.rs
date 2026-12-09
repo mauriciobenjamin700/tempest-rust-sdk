@@ -18,10 +18,17 @@
 //! (`#[model(..., wallet_entry)]`, [`BaseWalletEntryModel`]), the balance
 //! column (`#[model(..., wallet_balance)]`), [`WalletLedger`],
 //! [`WalletService`] and [`claim_once`], with `db`; [`make_wallet_router`]
-//! with `api` + `db`.
+//! with `api` + `db`. The manual payout: [`format_brl`], [`mask_pix_key`]
+//! and [`ManualPayoutStatusEnum`] always; the table
+//! (`#[model(..., manual_payout)]`, [`BaseManualPayoutModel`]),
+//! [`ManualPayoutProvider`] and [`ManualPayoutService`] with `db`.
 
 #[cfg(feature = "db")]
 mod ledger;
+mod manual_payout;
+mod manual_payout_models;
+#[cfg(feature = "db")]
+mod manual_payout_service;
 #[cfg(feature = "db")]
 mod models;
 mod money;
@@ -33,6 +40,17 @@ mod service;
 
 #[cfg(feature = "db")]
 pub use ledger::{WalletError, WalletLedger, WalletLedgerOptions, WalletMove};
+pub use manual_payout::{MANUAL_PAYOUT_PROVIDER, MANUAL_REVIEW_STATUS, format_brl, mask_pix_key};
+#[cfg(feature = "db")]
+pub use manual_payout::{ManualPayoutProvider, ManualPayoutProviderOptions};
+pub use manual_payout_models::ManualPayoutStatusEnum;
+#[cfg(feature = "db")]
+pub use manual_payout_models::{BaseManualPayoutModel, ManualPayoutRow};
+#[cfg(feature = "db")]
+pub use manual_payout_service::{
+    DEFAULT_REFUND_DESCRIPTION, MAX_REJECTION_REASON_LENGTH, ManualPayoutHook, ManualPayoutHooks,
+    ManualPayoutService, ManualPayoutServiceOptions, MarkPaidOptions,
+};
 #[cfg(feature = "db")]
 pub use models::BaseWalletEntryModel;
 pub use money::{
