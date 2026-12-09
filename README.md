@@ -133,7 +133,10 @@ and `api`, client app error reports (`AppErrorService`,
 an admin-gated listing, and `app_error_alert` / `admin_recipients` for the
 alert) behind `db` and `api`, a versioned artifact registry
 (`ArtifactRegistry`: one current version per name, a manifest with
-streamed, memoized SHA-256 digests) behind `db`,
+streamed, memoized SHA-256 digests) behind `db`, a wallet in integer
+cents (`WalletLedger`: atomic credits, debits with holds in the `WHERE`,
+reversals; `WalletService::withdraw` to Pix through a `PayoutProvider`;
+`make_wallet_router`) behind `db` and `api`,
 data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
 entities' cascading foreign keys: export without secrets, erase with a
 per-table proof, `violations` as a CI guard, behind `db`; and

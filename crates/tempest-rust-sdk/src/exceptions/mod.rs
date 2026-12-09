@@ -50,6 +50,7 @@ mod storage;
 mod too_many_requests;
 mod tus;
 mod validation;
+mod wallet;
 
 #[cfg(feature = "api")]
 pub(crate) use base::missing_extension;
@@ -86,4 +87,8 @@ pub use tus::{
 pub use validation::{
     InvalidFilterValueException, OrderByNotAllowedException, PageSizeTooLargeException,
     PushEndpointNotPublicException, UnknownFilterKeyException, VALUE_RENDER_CAP,
+};
+pub use wallet::{
+    InsufficientBalanceException, ManualPayoutNotFoundException, ManualPayoutNotPendingException,
+    ManualPayoutReceiptMissingException, PayoutRejectedException, PayoutUncertainException,
 };

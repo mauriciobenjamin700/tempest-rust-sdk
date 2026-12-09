@@ -2463,6 +2463,58 @@ admin. `#[model(..., artifact_version)]` põe as colunas do
 compara as linhas devolvidas e o `is_current` de todas depois de cada um,
 o 404 de id inexistente, o manifesto e o digest em volta do bloco de 1 MiB.
 
+## D54 — `wallet`, primeira fatia: ledger por `UPDATE` com guarda, payout como contrato (2026-12-09)
+
+**Decisão:** o `wallet` da 0.385.0 (2.456 linhas) entra em duas fatias. A
+primeira traz `money`, `schemas`, `models`, `ledger`, `service` e `router`;
+a segunda, o payout manual (`manual_payout*`, 840 linhas), que depende do
+`AdminMailer` e de um fluxo de aprovação próprio.
+
+- **Mixin de saldo e tipo de tabela no `#[model]`.** `wallet_balance` é um
+  flag como o `mfa` (põe `wallet_cents BIGINT DEFAULT 0` em qualquer
+  model); `wallet_entry` é um tipo de tabela, com o trait
+  `BaseWalletEntryModel` expondo `user_id`, `amount_cents` e
+  `available_at` para a subquery da carência.
+- **`UPDATE` com guarda e `SELECT` na mesma transação, sem `RETURNING`.**
+  O SeaORM 2.0 recusa `UPDATE ... RETURNING` no SQLite sem a feature
+  `sqlite-use-returning-for-3_35`, que mudaria todo `INSERT` do crate. O
+  `UPDATE` trava a linha até o commit (no SQLite, o banco inteiro), então o
+  `SELECT` seguinte lê o valor deste movimento; a decisão (casou ou não
+  casou o guarda) continua sendo do `UPDATE`, sem janela entre conferir e
+  escrever.
+- **Re-entrância pelo savepoint.** Cada movimento abre `begin()` na
+  conexão do ledger: sobre o pool é uma transação; sobre a
+  `DatabaseTransaction` do chamador é um savepoint, que comita ou volta
+  junto com ela, o `transaction()` re-entrante do Python.
+- **Uma conexão, dois repositories.** O Python recusa repositories com
+  sessões diferentes; aqui `WalletLedger::new(&conexão)` e
+  `owned(conexão)` montam os dois sobre a mesma, e a recusa some por
+  construção.
+- **`ValueError` e `LookupError` viram `WalletError`.** `Invalid` e
+  `NoWallet` (500 logado ao chegar numa resposta, como a exceção não
+  tratada do Python) e `App` (a exceção de aplicação). Mensagens iguais.
+- **Payout como contrato, não integração.** O `PayoutProvider` do
+  `integrations.payment.base` entra sem nenhum provedor, em
+  `integrations::payment`, sempre compilado. O erro é
+  `PayoutError::{Rejected, Failed}`: a regra do Python ("levante
+  `PayoutRejectedException` só na recusa definitiva, deixe o resto
+  propagar") vira tipo.
+- **`PixKeyType` em `tempest_rust_sdk::pix`.** O `utils.regex` do Python é
+  portado sob demanda; a detecção e a normalização da chave entram nesse
+  módulo quando alguém precisar.
+- **Sem os repasses do `WalletService`.** `credit`, `debit_available`,
+  `reverse`, `balance` e `statement` do serviço só delegam ao ledger, que
+  fica público em `service.ledger`.
+- **Router: dependências antes do corpo.** `current_user_id`,
+  `payout_provider` e `pix_destination` rodam antes da validação do
+  corpo, como o FastAPI resolve; o `pix_destination` recebe o id do
+  usuário já resolvido.
+
+**Consequências:** sem crate novo. O contrato
+(`tests/wallet_contract.rs`) refaz 29 passos do Python (requisições e
+chamadas ao ledger intercaladas, com saque confirmado, recusado e
+ambíguo), `claim_once`, taxa e divisão.
+
 ## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
 
 **Decisão:** a CLI da fase 0.5 é o porte de `cli/main.py`, `commands`,

@@ -53,7 +53,8 @@ use syn::{
 /// `projection_checkpoint` (the event store tables), `comment` and
 /// `rating` (`BaseCommentModel` and `BaseRatingModel` of the reviews
 /// module), `app_error` (`BaseAppErrorModel` of the `app_errors` module)
-/// and `artifact_version` (`ArtifactVersionMixin` of the `artifacts` module).
+/// `artifact_version` (`ArtifactVersionMixin` of the `artifacts` module) and
+/// `wallet_entry` (`BaseWalletEntryModel` of the `wallet` module).
 /// The struct keeps its
 /// own columns: an `actor_id` or a domain column of an audit table is
 /// declared there.
