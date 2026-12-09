@@ -43,7 +43,9 @@
 //! withdrawal) lives under `tempest_rust_sdk::wallet`, its arithmetic
 //! always compiled, the ledger behind `db` and the router behind `api`
 //! too, with the payout contract under `tempest_rust_sdk::integrations`
-//! and `PixKeyType` under `tempest_rust_sdk::pix`. Data-subject
+//! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
+//! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
+//! `spreadsheet`; its number formats and theme always compile. Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
@@ -117,6 +119,7 @@ pub mod sessions;
 pub mod settings;
 #[cfg(feature = "share")]
 pub mod share;
+pub mod spreadsheet;
 #[cfg(feature = "sse")]
 pub mod sse;
 #[cfg(feature = "storage")]
@@ -600,6 +603,14 @@ mod docs_examples {
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/wallet.en.md")]
     struct WalletEnUs;
+
+    #[cfg(feature = "spreadsheet")]
+    #[doc = include_str!("../../../docs/spreadsheet.md")]
+    struct SpreadsheetPtBr;
+
+    #[cfg(feature = "spreadsheet")]
+    #[doc = include_str!("../../../docs/spreadsheet.en.md")]
+    struct SpreadsheetEnUs;
 
     #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
     #[doc = include_str!("../../../docs/sse.md")]

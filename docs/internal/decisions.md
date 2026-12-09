@@ -2463,6 +2463,43 @@ admin. `#[model(..., artifact_version)]` põe as colunas do
 compara as linhas devolvidas e o `is_current` de todas depois de cada um,
 o 404 de id inexistente, o manifesto e o digest em volta do bloco de 1 MiB.
 
+## D56 — `spreadsheet`, escrita: `rust_xlsxwriter`, paridade pelo arquivo relido (2026-12-09)
+
+**Decisão:** o `spreadsheet` da 0.385.0 entra em fatias. A primeira traz
+`formats`, `styles` e `writer`; a leitura (`reader`, com `calamine`) e o
+Google Sheets (`google`, sobre o cliente HTTP) vêm depois.
+
+- **Engine: `rust_xlsxwriter`**, atrás da feature `spreadsheet` (o extra
+  do Python). Passa na D9. O `Workbook`, o `Worksheet` e o `XlsxError`
+  dele são reexportados: o `SheetWriter` escreve numa aba que o chamador
+  pega do workbook, como o Python recebe a aba do openpyxl.
+- **A paridade se prova pelo arquivo relido, não pelos bytes.** O
+  recorder grava o que o openpyxl lê do `.xlsx` do Python (valor, tipo,
+  formato, fonte, preenchimento, alinhamento, borda, merges, painel
+  congelado, larguras). O teste relê o `.xlsx` do Rust do mesmo jeito,
+  com `zip` e `quick-xml` como dependências de teste (`zip` passa na D9;
+  `quick-xml` já estava no crate). A única normalização é a fonte
+  `Calibri` que o `rust_xlsxwriter` nomeia em todo formato, onde o
+  openpyxl não nomeia nenhuma.
+- **Largura crua.** `Column::width` é a largura gravada, como no
+  openpyxl; o writer passa `width * 7` pixels, que o `rust_xlsxwriter`
+  converte de volta para exatamente `width`.
+- **Os padrões do openpyxl viram constantes.** Data sem formato recebe
+  `yyyy-mm-dd`, data e hora `yyyy-mm-dd h:mm:ss`
+  (`DEFAULT_DATE_FORMAT`, `DEFAULT_DATETIME_FORMAT`), o workbook sem
+  título tem a aba `Sheet` (`DEFAULT_SHEET_TITLE`), e os caracteres de
+  controle saem do texto como no `ILLEGAL_CHARACTERS_RE`.
+- **Tipos fechados.** `CellValue` é um enum (`Empty`, `Text`, `Int`,
+  `Number`, `Date`, `DateTime`, `Formula`); `Decimal` vira `Number`.
+  `Column::horizontal` é `HorizontalAlignment`, com os valores do
+  openpyxl. `Formula::new` recusa expressão sem `=` com a mensagem do
+  Python (`repr()` incluído).
+- **Título de uma coluna não mescla**: o `rust_xlsxwriter` recusa
+  intervalo mesclado de uma célula só, que o openpyxl grava.
+
+**Consequências:** feature nova `spreadsheet`; dependências de teste
+`zip` e `quick-xml`.
+
 ## D55 — Payout manual: tipo de tabela, estorno sobre a transação da transição (2026-12-09)
 
 **Decisão:** o payout manual da 0.385.0 (`manual_payout`,
