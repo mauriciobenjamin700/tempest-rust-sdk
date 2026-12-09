@@ -1,9 +1,14 @@
-//! Lax parsing of datetimes with `speedate`, the parser pydantic-core uses.
+//! Lax parsing of datetimes and dates with `speedate`, the parser
+//! pydantic-core uses.
 //!
-//! A string is tried as a datetime, then as a date (midnight). When both
-//! fail, the error is the date parser's, as `datetime_from_date_parsing`.
-//! Numbers are Unix timestamps, in milliseconds past `2e10`. A naive value
-//! is taken as UTC, an aware one is converted to UTC.
+//! A datetime string is tried as a datetime, then as a date (midnight).
+//! When both fail, the error is the date parser's, as
+//! `datetime_from_date_parsing`. Numbers are Unix timestamps, in
+//! milliseconds past `2e10`. A naive value is taken as UTC, an aware one is
+//! converted to UTC.
+//!
+//! A date string is tried as a date, then as a datetime that must fall
+//! exactly on midnight (any offset): pydantic-core's `date_from_datetime`.
 
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use serde_json::{Map, Value};
@@ -116,4 +121,90 @@ impl FromInput for DateTime<Utc> {
         }
         parsed
     }
+}
+
+/// The calendar date of a `speedate` date.
+fn naive_date(date: Date) -> Option<NaiveDate> {
+    NaiveDate::from_ymd_opt(
+        i32::from(date.year),
+        u32::from(date.month),
+        u32::from(date.day),
+    )
+}
+
+/// Whether a parsed datetime is exactly midnight, at any offset: the only
+/// datetime pydantic-core's `date_from_datetime` accepts as a date.
+const fn is_midnight(parsed: &speedate::DateTime) -> bool {
+    let time: &speedate::Time = &parsed.time;
+    time.hour == 0 && time.minute == 0 && time.second == 0 && time.microsecond == 0
+}
+
+impl FromInput for NaiveDate {
+    /// Pydantic's lax `date`: the date parser first; when it fails, a
+    /// datetime exactly at midnight. A string the datetime parser refuses
+    /// is `date_from_datetime_parsing` with that parser's reason; a
+    /// datetime with a time is `date_from_datetime_inexact`; anything that
+    /// is neither text nor a number is `date_type`.
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        if let Value::String(text) = input
+            && let Ok(date) = Date::parse_str(text)
+        {
+            return naive_date(date).or_else(|| {
+                date_type_error(loc, input, errors);
+                None
+            });
+        }
+        let parsed: Result<speedate::DateTime, Option<ParseError>> = match input {
+            Value::String(text) => {
+                speedate::DateTime::parse_str_with_config(text, &config()).map_err(Some)
+            }
+            Value::Number(number) => from_number(number).map_err(Some),
+            _ => Err(None),
+        };
+        match parsed {
+            Ok(datetime) => match is_midnight(&datetime).then(|| naive_date(datetime.date)) {
+                Some(Some(date)) => Some(date),
+                Some(None) => {
+                    date_type_error(loc, input, errors);
+                    None
+                }
+                None => {
+                    errors.push(
+                        loc,
+                        "date_from_datetime_inexact",
+                        "Datetimes provided to dates should have zero time - e.g. be exact dates",
+                        input,
+                        None,
+                    );
+                    None
+                }
+            },
+            Err(Some(error)) => {
+                let reason: &str = error.get_documentation().unwrap_or_default();
+                errors.push(
+                    loc,
+                    "date_from_datetime_parsing",
+                    format!("Input should be a valid date or datetime, {reason}"),
+                    input,
+                    Some(Map::from_iter([("error".to_owned(), Value::from(reason))])),
+                );
+                None
+            }
+            Err(None) => {
+                date_type_error(loc, input, errors);
+                None
+            }
+        }
+    }
+}
+
+/// Pydantic's `date_type`.
+fn date_type_error(loc: &[Loc], input: &Value, errors: &mut InputErrors) {
+    errors.push(
+        loc,
+        "date_type",
+        "Input should be a valid date",
+        input,
+        None,
+    );
 }

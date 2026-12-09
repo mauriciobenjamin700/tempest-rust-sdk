@@ -128,7 +128,10 @@ Markdown/JSON export, `DELETE`) answering as Python's,
 text matching (`normalize_text`, `levenshtein`, `FuzzyIndex`) that
 normalizes every code point as Python's `text` does, comments and star
 ratings on any target (`ReviewService`, `make_reviews_router`) behind `db`
-and `api`,
+and `api`, client app error reports (`AppErrorService`,
+`make_app_error_router`: a public write that truncates instead of refusing,
+an admin-gated listing, and `app_error_alert` / `admin_recipients` for the
+alert) behind `db` and `api`,
 data-subject export and erasure for the LGPD/GDPR (`SubjectGraph` over the
 entities' cascading foreign keys: export without secrets, erase with a
 per-table proof, `violations` as a CI guard, behind `db`; and

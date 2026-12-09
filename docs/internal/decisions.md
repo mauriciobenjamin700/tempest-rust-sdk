@@ -2402,6 +2402,41 @@ ainda não tem `scope`.
   `admin_contract.rs` compara status, cabeçalhos (com
   `content-disposition`) e corpo byte a byte.
 
+## D52 — `app_errors` e o fim da 0.7: tabela por `#[model]`, resolvedor opcional, data do pydantic-core (2026-12-09)
+
+**Decisão:** o `app_errors` da 0.385.0 (967 linhas) entra inteiro, com o
+`app_error_alert` e o `admin_recipients` que o D23 deixou para depois.
+Schemas e constantes compilam em todo build (o `alerts`, que é base, usa o
+`AppErrorResponseSchema`); tabela e serviço pedem `db`; o router, `api` +
+`db`.
+
+- **Tabela por `#[model(..., app_error)]`, não `make_app_error_model`.**
+  Como no D49, a entidade é um tipo. O macro põe as colunas, os índices de
+  coluna e o padrão `error` de `severity`; o índice de `created_at` sai de
+  `app_error_created_at_index` e a chave estrangeira `ON DELETE SET NULL`
+  é a `Relation` do serviço. O contrato compara nome e nulidade de cada
+  coluna e o conjunto de colunas indexadas.
+- **Quem chama é um resolvedor opcional.** `current_user_id_optional` vira
+  `Option<AppErrorsCurrentUserId>` (`Fn(&Parts) -> Future<Result<Option<Uuid>>>`);
+  `None` grava todo relato como anônimo, o padrão do Python. O portão da
+  listagem é o `RouteDependency` do D43 e roda antes da validação da query,
+  como `dependencies=[...]` no FastAPI (403 mesmo com query inválida).
+- **`NaiveDate` com as regras do pydantic-core.** `start_date`/`end_date`
+  aceitam o que o Pydantic aceita: data ISO, datetime à meia-noite exata,
+  número Unix; datetime com hora vira `date_from_datetime_inexact` e texto
+  ruim vira `date_from_datetime_parsing` com o motivo do `speedate`. Mora em
+  `schemas::input::datetime`, ao lado do `DateTime<Utc>`.
+- **`admin_recipients` recebe a conexão, não a `session_factory`.** O
+  `DatabaseConnection` do SeaORM já é o pool; cada entrega faz um `SELECT`
+  nele, fora da transação da requisição, como o Python.
+- **O alerta sai pelo `dispatch`.** Falha em agendar (fora de runtime tokio)
+  vira `warn` no log, não erro da requisição: o alerta é efeito colateral do
+  erro e não pode virar um segundo.
+
+**Consequências:** a 0.7 fecha. `enum_member` deixou de depender de
+`settings`/`share`. `tags` e `docs_locale` do router não existem, como nos
+outros routers fora do OpenAPI.
+
 ## D45 — CLI `tempest`: feature `cli` no próprio crate, builder `Tempest` no lugar do import pontuado, projeto gerado em Rust (2026-12-06)
 
 **Decisão:** a CLI da fase 0.5 é o porte de `cli/main.py`, `commands`,

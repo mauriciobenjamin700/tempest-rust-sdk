@@ -5,6 +5,24 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- `app_errors` (D52): relato de erro do app cliente. Schemas
+  (`AppPlatformEnum`, `AppErrorReportSchema`, `AppErrorCreateSchema`,
+  `AppErrorResponseSchema`, `AppErrorFilterSchema`, `AppErrorDeviceSchema`)
+  e constantes em todo build; `#[model(..., app_error)]` com o trait
+  `BaseAppErrorModel` e `app_error_created_at_index`, `AppErrorService`
+  (`truncate`, `report_error`, `list_errors`) e `AppErrorServiceOptions`
+  com a feature `db`; `make_app_error_router` com `AppErrorRouterOptions`,
+  `AppErrorServiceFactory` e `AppErrorsCurrentUserId` com `api` + `db`.
+  Contrato contra o Python em `tests/app_errors_contract.rs`. Página nova
+  "Erros do app cliente".
+- `alerts`: `app_error_alert` (com `AppErrorAlertOptions`) e
+  `admin_recipients`, os admins ativos da tabela de usuários seguidos dos
+  endereços fixos (feature `db`).
+- `schemas::input`: `NaiveDate` implementa `FromInput` com as regras do
+  pydantic-core (data, datetime à meia-noite exata, número Unix).
+
 ## [0.1.0] — 2026-12-08
 
 Primeira versão publicada no crates.io (`tempest-rust-sdk` e

@@ -4,26 +4,27 @@
 //! alert: request headers, query string, body, client address and the
 //! concrete path. The error message goes through a [`RedactionPolicy`].
 
+use std::sync::LazyLock;
+
+use chrono::Utc;
+use indexmap::IndexMap;
+
+use super::schemas::{AlertSchema, AlertSourceEnum};
+use crate::app_errors::AppErrorResponseSchema;
+use crate::core::RedactionPolicy;
 use crate::encoding::sha256_hex;
 
 #[cfg(feature = "api")]
 use std::collections::HashSet;
 #[cfg(feature = "api")]
-use std::sync::{Arc, LazyLock};
-
-#[cfg(feature = "api")]
-use chrono::Utc;
-#[cfg(feature = "api")]
-use indexmap::IndexMap;
+use std::sync::Arc;
 
 #[cfg(feature = "api")]
 use super::notifier::AlertNotifier;
 #[cfg(feature = "api")]
-use super::schemas::{AlertSchema, AlertSourceEnum};
-#[cfg(feature = "api")]
 use crate::api::{ServerError, ServerErrorCallback};
 #[cfg(feature = "api")]
-use crate::core::{BoxError, RedactionPolicy};
+use crate::core::BoxError;
 
 /// Longest summary an alert carries, in characters; a stack trace sent as
 /// message is cut.
@@ -49,7 +50,6 @@ pub fn fingerprint_of(parts: &[&str]) -> String {
 }
 
 /// Shorten `text` to `limit` characters, marking the cut.
-#[cfg(feature = "api")]
 fn cut(text: &str, limit: usize) -> String {
     match text.char_indices().nth(limit) {
         None => text.to_owned(),
@@ -57,7 +57,6 @@ fn cut(text: &str, limit: usize) -> String {
     }
 }
 
-#[cfg(feature = "api")]
 static DEFAULT_POLICY: LazyLock<RedactionPolicy> = LazyLock::new(RedactionPolicy::default);
 
 /// The keyword arguments of [`server_error_alert`].
@@ -174,4 +173,89 @@ pub fn make_server_error_alert(
             Ok(())
         })
     })
+}
+
+/// The keyword arguments of [`app_error_alert`].
+#[derive(Debug, Clone, Default)]
+pub struct AppErrorAlertOptions {
+    /// Scrubs the message; `None` uses the SDK defaults.
+    pub policy: Option<RedactionPolicy>,
+}
+
+/// Build the alert for a crash report the client application sent.
+///
+/// The fingerprint is platform + code + app version: one defect in one
+/// build. `user_id` and `device_id` stay out; the report's id is in the
+/// alert, and the admin listing has the rest behind its own gate.
+///
+/// ```
+/// use chrono::Utc;
+/// use tempest_rust_sdk::alerts::{AppErrorAlertOptions, app_error_alert};
+/// use tempest_rust_sdk::app_errors::{AppErrorResponseSchema, AppPlatformEnum};
+/// use tempest_rust_sdk::core::AppErrorSeverityEnum;
+/// use uuid::Uuid;
+///
+/// let report = AppErrorResponseSchema {
+///     platform: AppPlatformEnum::Ios,
+///     os_version: None,
+///     app_version: Some("1.4.2".to_owned()),
+///     device_model: None,
+///     device_id: Some("dev-1".to_owned()),
+///     id: Uuid::nil(),
+///     code: "PLAN_FAILED".to_owned(),
+///     message: "token=abc leaked".to_owned(),
+///     severity: Some(AppErrorSeverityEnum::Fatal),
+///     user_id: None,
+///     created_at: Utc::now(),
+/// };
+/// let alert = app_error_alert(&report, &AppErrorAlertOptions::default());
+/// assert_eq!(alert.title, "App fatal on ios 1.4.2: PLAN_FAILED");
+/// assert_eq!(alert.summary, "token=[REDACTED] leaked");
+/// assert!(!alert.details.contains_key("device_id"));
+/// ```
+#[must_use]
+pub fn app_error_alert(
+    report: &AppErrorResponseSchema,
+    options: &AppErrorAlertOptions,
+) -> AlertSchema {
+    let scrub: &RedactionPolicy = options.policy.as_ref().unwrap_or(&DEFAULT_POLICY);
+    let platform: &str = report.platform.value();
+    let version: &str = report.app_version.as_deref().unwrap_or("-");
+    let version: &str = if version.is_empty() { "-" } else { version };
+    let severity: &str = report.severity.map_or("-", |severity| severity.value());
+    let mut details: IndexMap<String, String> = IndexMap::from([
+        ("report_id".to_owned(), report.id.to_string()),
+        ("code".to_owned(), report.code.clone()),
+        ("severity".to_owned(), severity.to_owned()),
+        ("platform".to_owned(), platform.to_owned()),
+        ("app_version".to_owned(), version.to_owned()),
+    ]);
+    if let Some(os_version) = report
+        .os_version
+        .as_deref()
+        .filter(|value| !value.is_empty())
+    {
+        details.insert("os_version".to_owned(), os_version.to_owned());
+    }
+    if let Some(model) = report
+        .device_model
+        .as_deref()
+        .filter(|value| !value.is_empty())
+    {
+        details.insert("device_model".to_owned(), model.to_owned());
+    }
+    AlertSchema {
+        source: AlertSourceEnum::AppError,
+        fingerprint: fingerprint_of(&["app", platform, &report.code, version]),
+        title: format!("App {severity} on {platform} {version}: {}", report.code),
+        summary: cut(
+            &scrub.redact_text(&report.message),
+            ALERT_SUMMARY_MAX_LENGTH,
+        ),
+        details,
+        traceback: Vec::new(),
+        environment: None,
+        occurred_at: Utc::now(),
+        suppressed: 0,
+    }
 }

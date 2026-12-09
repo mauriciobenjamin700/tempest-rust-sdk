@@ -35,7 +35,9 @@
 //! `tempest_rust_sdk::api`, behind the `prometheus` feature. Text matching
 //! (`tempest_rust_sdk::text`) is always compiled, like Python's `text`;
 //! comments and ratings live under `tempest_rust_sdk::reviews`, behind
-//! `db` (their router behind `api` too). Data-subject
+//! `db` (their router behind `api` too); client app error reports live
+//! under `tempest_rust_sdk::app_errors`, the schemas always compiled, the
+//! service behind `db` and the router behind `api` too. Data-subject
 //! export and erasure live under `tempest_rust_sdk::privacy`: the graph
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
@@ -49,6 +51,7 @@ pub mod admin;
 pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
+pub mod app_errors;
 #[cfg(feature = "auth")]
 pub mod auth;
 pub mod authz;
@@ -563,6 +566,14 @@ mod docs_examples {
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/reviews.en.md")]
     struct ReviewsEnUs;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/app-errors.md")]
+    struct AppErrorsPtBr;
+
+    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[doc = include_str!("../../../docs/app-errors.en.md")]
+    struct AppErrorsEnUs;
 
     #[cfg(all(feature = "sse", feature = "auth", feature = "cache"))]
     #[doc = include_str!("../../../docs/sse.md")]
