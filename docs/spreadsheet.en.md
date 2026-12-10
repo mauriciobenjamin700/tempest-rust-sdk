@@ -1,7 +1,7 @@
 # Spreadsheets: `.xlsx` the recipient works with
 
-`tempest_rust_sdk::spreadsheet` ports the writing and the reading of
-`tempest_fastapi_sdk.spreadsheet` from 0.385.0. A PDF is what you send
+`tempest_rust_sdk::spreadsheet` ports the writing, the reading and the
+Google Sheets support of `tempest_fastapi_sdk.spreadsheet` from 0.385.0. A PDF is what you send
 when the numbers are final; a spreadsheet is what you send when the
 recipient has to sort, filter, re-total or audit them.
 
@@ -174,6 +174,60 @@ returns part of a tab.
     `InvalidSpreadsheetError` (422); a missing tab, `SheetNotFoundError`
     (422), with the tabs that exist in `details`.
 
+## Reading a Google Sheet
+
+A sheet shared as "Anyone with the link" is read without an API key,
+through the public export. Any shape of link works: the share link, the
+edit link, one with `#gid=` (the tab), one without `https://`, or the bare
+ID.
+
+```rust
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::spreadsheet::{
+    GoogleCsvLimits, GoogleExportFormat, SheetExportClient, SpreadsheetReadError,
+    google_sheet_export_url, read_google_sheet_as,
+};
+
+#[derive(Debug, Schema)]
+struct Sale {
+    produto: String,
+    total: f64,
+}
+
+async fn import(client: &dyn SheetExportClient, link: &str) -> Result<Vec<Sale>, SpreadsheetReadError> {
+    read_google_sheet_as::<Sale>(client, link, true, GoogleCsvLimits::default()).await
+}
+
+let url = google_sheet_export_url(
+    "https://docs.google.com/spreadsheets/d/1AbC-_9z/edit#gid=42",
+    GoogleExportFormat::Csv,
+)
+.unwrap();
+assert_eq!(url, "https://docs.google.com/spreadsheets/d/1AbC-_9z/export?format=csv&gid=42");
+```
+
+- `read_google_sheet(client, link, limits)`: one tab as CSV. Every cell is
+  **formatted text** in the sheet's locale (`"R$ 1.234,56"`).
+- `read_google_sheet_as::<T>(...)`: each row into a schema; the first
+  failing row answers `GoogleSheetRowError` (422) with its row number.
+- `download_google_sheet_xlsx(client, link, max_bytes)`: the whole
+  workbook as `.xlsx`, for `read_xlsx` and family.
+- `read_google_sheet_xlsx(client, link, max_bytes, limits)`: every tab,
+  with typed cells.
+
+The `client` is a `SheetExportClient`. With the `http` feature,
+`reqwest::Client` implements the trait: pass
+`reqwest::Client::builder().timeout(...)` with the timeout you want. In a
+test, implement the trait with canned answers.
+
+!!! warning "A sheet that is not shared"
+    Without link sharing, Google answers with the HTML sign-in page. The
+    reader checks the `Content-Type` and answers `GoogleSheetAccessError`
+    (502) with the URL, the status and the type received.
+
+The body is counted as it arrives: past 10 MiB (CSV) or 32 MiB (`.xlsx`)
+the transfer stops with `SpreadsheetTooLargeError` (413).
+
 ## What differs
 
 - `Column::width` is the width stored in the file, as in openpyxl.
@@ -190,7 +244,13 @@ returns part of a tab.
   seconds.
 - The async reads share one semaphore per process; Python keeps one per
   event loop.
-- Google Sheets arrives in the next slice.
+- The `client` is required: there is no owned client with a `timeout`
+  as in Python. Redirects follow the client's policy (`reqwest` follows
+  by default).
+- The export format is the `GoogleExportFormat` enum: the `ValueError` of
+  an invalid format does not exist.
+- `gid` takes ASCII digits only; Python's `\d` takes other Unicode
+  digits.
 
 ## Recap
 
@@ -201,3 +261,5 @@ returns part of a tab.
   validates each row into a schema.
 - The ZIP is checked before reading; past a limit, 413 and no partial
   data.
+- A Google Sheet by link, without an API key: CSV with formatted text or
+  typed `.xlsx`, through the `SheetExportClient`.

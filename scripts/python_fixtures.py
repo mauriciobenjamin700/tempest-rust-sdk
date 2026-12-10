@@ -180,6 +180,9 @@ Writes these files:
   hand-built workbooks read with ``read_xlsx``, ``read_xlsx_sheets`` and
   ``read_xlsx_as``, with the rows or the error of each call
   (``scripts/python_spreadsheet_reader_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/spreadsheet_google.json``:
+  Google Sheets links, ``csv.reader`` records and the readers against a
+  mock transport (``scripts/python_spreadsheet_google_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -300,6 +303,7 @@ from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
 from python_manual_payout_fixtures import record_manual_payout
 from python_spreadsheet_fixtures import record_spreadsheet
+from python_spreadsheet_google_fixtures import record_spreadsheet_google
 from python_spreadsheet_reader_fixtures import record_spreadsheet_reader
 from python_wallet_fixtures import record_wallet
 from python_timing_fixtures import record_timing
@@ -650,6 +654,7 @@ def main() -> None:
         ("manual_payout.json", record_manual_payout),
         ("spreadsheet.json", record_spreadsheet),
         ("spreadsheet_reader.json", record_spreadsheet_reader),
+        ("spreadsheet_google.json", record_spreadsheet_google),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

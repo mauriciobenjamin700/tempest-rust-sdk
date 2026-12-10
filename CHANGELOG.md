@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
   `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
   Página nova "Artefatos versionados".
+- `spreadsheet`, Google Sheets (D58): `google_sheet_export_url`
+  (`GoogleExportFormat`), `read_google_sheet`, `read_google_sheet_as`,
+  `download_google_sheet_xlsx` e `read_google_sheet_xlsx`, com download
+  contado (10 MiB CSV, 32 MiB `.xlsx`) pelo trait `SheetExportClient`, que
+  o `reqwest::Client` implementa com a feature `http`; o `csv.reader` do
+  Python portado (`read_csv_records`); `GoogleSheetAccessError` e
+  `GoogleSheetRowError`. Contrato em
+  `tests/spreadsheet_google_contract.rs`. Os resumos OpenAPI das exceções
+  da leitura passam a ser a primeira linha da docstring do Python.
 - `spreadsheet`, leitura (D57): `read_xlsx`, `read_xlsx_sheets`,
   `read_xlsx_as` e as versões `_async` (pool de bloqueio, semáforo de 4),
   `XlsxCellValue` com as regras do openpyxl, `XlsxSource`, `SheetRef`,

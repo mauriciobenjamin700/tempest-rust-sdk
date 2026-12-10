@@ -1,7 +1,7 @@
 # Planilhas: `.xlsx` que o destinatário trabalha
 
-`tempest_rust_sdk::spreadsheet` é o porte da escrita e da leitura de
-`tempest_fastapi_sdk.spreadsheet` da 0.385.0. Um PDF é o que se manda
+`tempest_rust_sdk::spreadsheet` é o porte da escrita, da leitura e do
+Google Sheets de `tempest_fastapi_sdk.spreadsheet` da 0.385.0. Um PDF é o que se manda
 quando os números estão fechados; a planilha é o que se manda quando quem
 recebe precisa ordenar, filtrar, somar de novo ou auditar.
 
@@ -172,6 +172,60 @@ devolve parte de uma aba.
     `InvalidSpreadsheetError` (422); uma aba que não existe,
     `SheetNotFoundError` (422), com as abas que existem em `details`.
 
+## Ler uma planilha do Google
+
+Uma planilha compartilhada como "qualquer pessoa com o link" se lê sem
+chave de API, pela exportação pública. Qualquer forma do link serve: o de
+compartilhar, o de edição, um com `#gid=` (a aba), um sem `https://` ou o
+ID puro.
+
+```rust
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::spreadsheet::{
+    GoogleCsvLimits, GoogleExportFormat, SheetExportClient, SpreadsheetReadError,
+    google_sheet_export_url, read_google_sheet_as,
+};
+
+#[derive(Debug, Schema)]
+struct Venda {
+    produto: String,
+    total: f64,
+}
+
+async fn importar(client: &dyn SheetExportClient, link: &str) -> Result<Vec<Venda>, SpreadsheetReadError> {
+    read_google_sheet_as::<Venda>(client, link, true, GoogleCsvLimits::default()).await
+}
+
+let url = google_sheet_export_url(
+    "https://docs.google.com/spreadsheets/d/1AbC-_9z/edit#gid=42",
+    GoogleExportFormat::Csv,
+)
+.unwrap();
+assert_eq!(url, "https://docs.google.com/spreadsheets/d/1AbC-_9z/export?format=csv&gid=42");
+```
+
+- `read_google_sheet(client, link, limites)`: uma aba como CSV. Toda célula
+  é **texto formatado** no locale da planilha (`"R$ 1.234,56"`).
+- `read_google_sheet_as::<T>(...)`: cada linha num schema; a primeira que
+  falha responde `GoogleSheetRowError` (422) com o número da linha.
+- `download_google_sheet_xlsx(client, link, max_bytes)`: o workbook
+  inteiro em `.xlsx`, para `read_xlsx` e família.
+- `read_google_sheet_xlsx(client, link, max_bytes, limites)`: todas as
+  abas, com célula tipada.
+
+O `client` é um `SheetExportClient`. Com a feature `http`, o
+`reqwest::Client` implementa o trait: passe
+`reqwest::Client::builder().timeout(...)` com o timeout que quiser. Em
+teste, implemente o trait com respostas prontas.
+
+!!! warning "Planilha não compartilhada"
+    Sem o compartilhamento por link, o Google responde a página de login
+    em HTML. O leitor confere o `Content-Type` e responde
+    `GoogleSheetAccessError` (502) com a URL, o status e o tipo recebido.
+
+O corpo é contado enquanto chega: passou de 10 MiB (CSV) ou 32 MiB
+(`.xlsx`), a transferência para com `SpreadsheetTooLargeError` (413).
+
 ## O que ficou diferente
 
 - `Column::width` é a largura gravada no arquivo, como no openpyxl.
@@ -188,7 +242,13 @@ devolve parte de uma aba.
   segundos.
 - O semáforo das leituras async é um só no processo; no Python é um por
   event loop.
-- O Google Sheets chega na próxima fatia.
+- O `client` é obrigatório: não há cliente próprio com `timeout` como no
+  Python. O redirect segue a política do cliente (o `reqwest` segue por
+  padrão).
+- O formato da exportação é o enum `GoogleExportFormat`: o `ValueError`
+  de formato inválido não existe.
+- O `gid` aceita só dígitos ASCII; o `\d` do Python aceita outros
+  dígitos Unicode.
 
 ## Recapitulando
 
@@ -199,3 +259,5 @@ devolve parte de uma aba.
   `read_xlsx_as` valida cada linha num schema.
 - O ZIP é conferido antes da leitura; passou do limite, 413 sem dado
   parcial.
+- Planilha do Google por link, sem chave de API: CSV com texto formatado
+  ou `.xlsx` tipado, pelo `SheetExportClient`.

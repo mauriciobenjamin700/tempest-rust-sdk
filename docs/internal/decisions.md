@@ -2747,3 +2747,38 @@ O `calamine`, que a D56 previa, sai do plano e da lista da D9.
   `fixtures-check`), e grava linhas ou erro de cada chamada. O motivo de
   `SPREADSHEET_INVALID` é da engine e fica fora da comparação.
 
+## D58 — `spreadsheet`, Google Sheets: cliente por trait, `csv.reader` portado (2026-12-09)
+
+**Decisão:** o `google` da 0.385.0 fecha o `spreadsheet`. O download passa
+por um trait, `SheetExportClient` (com `SheetExportResponse`: status,
+header, body em chunks), no lugar do `httpx.AsyncClient` injetável do
+Python. O `reqwest::Client` implementa o trait com a feature `http`; sem
+ela, a parte pura (link, CSV) e os leitores continuam no build, e quem
+chama traz o próprio cliente.
+
+- **Por que trait e não `reqwest::Client` direto.** A URL de exportação é
+  fixa em `https://docs.google.com`, e o teste do Python injeta um
+  `MockTransport`. O trait é a mesma costura: o teste de contrato responde
+  com o status, os headers e os chunks que o recorder gravou e confere a
+  URL pedida. O `reqwest` tem teste próprio contra um servidor local.
+- **`client` obrigatório.** Não há cliente próprio com `timeout = 30.0`:
+  o timeout e o redirect (o Python passa `follow_redirects=True`; o
+  `reqwest` segue por padrão) são do cliente.
+- **`csv.reader` portado, sem crate.** A máquina de estados do
+  `Modules/_csv.c` com o dialeto `excel` (`strict=False`), a divisão de
+  linhas do `TextIOWrapper(newline="")` e o limite de campo de 131 072
+  caracteres, com as mensagens do `_csv.Error`. A crate `csv` divide
+  diferente nos casos que o Python tolera (aspas no meio do campo,
+  caractere depois da aspa de fechamento, aspa sem fechamento no fim).
+- **`urlsplit` e `parse_qs` portados** no que o link usa: remoção de
+  `\t\r\n`, esquema, `netloc` com `Invalid IPv6 URL`, `hostname` sem
+  usuário e porta, `+` e `%XX` decodificados, valor vazio descartado, e o
+  `$` da regex casando antes do `\n` final. O `\d` fica em dígitos ASCII:
+  o Python aceitaria outros dígitos Unicode no `gid`.
+- **Tipos fechados.** `GoogleExportFormat` substitui o `Literal`, então o
+  `ValueError` de formato some; `GoogleCsvLimits` agrupa `max_bytes` e
+  `max_rows`; `GoogleSheetRowError` é exceção própria (no Python, subclasse
+  de `SpreadsheetRowError`).
+- **Os resumos OpenAPI** das exceções do `spreadsheet` passam a ser a
+  primeira linha da docstring do Python; a D57 tinha frases próprias.
+

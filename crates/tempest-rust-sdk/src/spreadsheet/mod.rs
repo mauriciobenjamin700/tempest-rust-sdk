@@ -12,14 +12,21 @@
 //! - [`SheetWriter`], a row cursor with column specs, so callers append
 //!   rows instead of tracking `(row, column)` pairs;
 //! - [`read_xlsx`] and friends, the inverse: a tab as rows keyed by its
-//!   header, bounded against ZIP bombs, optionally parsed into a schema.
+//!   header, bounded against ZIP bombs, optionally parsed into a schema;
+//! - [`read_google_sheet`] and friends: a Google Sheet shared by link, as
+//!   CSV or as `.xlsx`, through a [`SheetExportClient`] (`reqwest::Client`
+//!   with the `http` feature).
 //!
 //! The writer and the readers need the `spreadsheet` feature; the formats
 //! and the theme are in every build.
 
 #[cfg(feature = "spreadsheet")]
 mod cells;
+#[cfg(feature = "spreadsheet")]
+mod csv;
 mod formats;
+#[cfg(feature = "spreadsheet")]
+mod google;
 #[cfg(feature = "spreadsheet")]
 mod reader;
 mod styles;
@@ -30,9 +37,18 @@ mod writer;
 
 #[cfg(feature = "spreadsheet")]
 pub use cells::{DATE_OVERFLOW_TEXT, XlsxCellValue};
+#[cfg(feature = "spreadsheet")]
+pub use csv::{CSV_FIELD_SIZE_LIMIT, CsvError, read_records as read_csv_records};
 pub use formats::{
     BR_CURRENCY_FORMAT, BR_CURRENCY_FORMAT_NO_SYMBOL, BR_DATE_FORMAT, BR_DATETIME_FORMAT,
     BR_INTEGER_FORMAT, BR_PERCENT_FORMAT, BR_QUANTITY_FORMAT, TEXT_FORMAT,
+};
+#[cfg(feature = "spreadsheet")]
+pub use google::{
+    DEFAULT_GOOGLE_CSV_MAX_DOWNLOAD_BYTES, DEFAULT_GOOGLE_SHEET_MAX_DOWNLOAD_BYTES, ExportFuture,
+    GoogleCsvLimits, GoogleExportFormat, GoogleSheetRow, SheetExportClient, SheetExportResponse,
+    XLSX_MEDIA_TYPE, download_google_sheet_xlsx, google_sheet_export_url, read_google_sheet,
+    read_google_sheet_as, read_google_sheet_xlsx,
 };
 #[cfg(feature = "spreadsheet")]
 pub use reader::{

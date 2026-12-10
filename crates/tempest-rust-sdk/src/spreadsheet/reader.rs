@@ -247,7 +247,31 @@ fn invalid(reason: impl Into<String>) -> SpreadsheetReadError {
     .into()
 }
 
-fn too_large(message: String, details: &Value) -> SpreadsheetReadError {
+/// `_number_rows`'s refusal: `kept` rows already held, row `number` would
+/// pass `max`. `sheet` is `None` for a CSV export.
+pub(super) fn too_many_rows(
+    sheet: Option<&str>,
+    max: usize,
+    kept: usize,
+    number: u32,
+) -> SpreadsheetReadError {
+    let subject: String = sheet.map_or_else(
+        || "The sheet".to_owned(),
+        |title| format!("Sheet {}", python_repr(title)),
+    );
+    too_large(
+        format!("{subject} has more than {max} data rows (reading stopped at row {number})."),
+        &json!({
+            "limit": "rows",
+            "max": max,
+            "actual": kept + 1,
+            "sheet": sheet,
+            "row": number,
+        }),
+    )
+}
+
+pub(super) fn too_large(message: String, details: &Value) -> SpreadsheetReadError {
     SpreadsheetTooLargeError {
         message: Some(message),
         details: details.as_object().cloned().unwrap_or_default(),
@@ -257,7 +281,7 @@ fn too_large(message: String, details: &Value) -> SpreadsheetReadError {
 }
 
 /// `_check_limit`: a limit is positive or off.
-fn check_limit<T: PartialOrd + Default>(
+pub(super) fn check_limit<T: PartialOrd + Default>(
     name: &str,
     value: Option<T>,
     repr: impl Fn(&T) -> String,
@@ -404,18 +428,11 @@ impl Numbering<'_> {
         if let Some(max) = self.max_rows
             && self.rows.len() >= max
         {
-            return Err(too_large(
-                format!(
-                    "Sheet {} has more than {max} data rows (reading stopped at row {number}).",
-                    python_repr(self.title)
-                ),
-                &json!({
-                    "limit": "rows",
-                    "max": max,
-                    "actual": self.rows.len() + 1,
-                    "sheet": self.title,
-                    "row": number,
-                }),
+            return Err(too_many_rows(
+                Some(self.title),
+                max,
+                self.rows.len(),
+                number,
             ));
         }
         cells.resize(header.len(), XlsxCellValue::Empty);
@@ -578,27 +595,46 @@ pub fn read_xlsx_as<T: FromInput>(
     limits: &XlsxLimits,
 ) -> Result<Vec<T>, SpreadsheetReadError> {
     let (title, rows) = read_sheet(source, &sheet.into(), limits)?;
-    let mut models: Vec<T> = Vec::with_capacity(rows.len());
-    for (number, row) in rows {
+    let payloads = rows.into_iter().map(|(number, row)| {
         let payload: Map<String, Value> = row
             .iter()
             .filter(|(_, value)| !omit_blank || !value.is_blank())
             .map(|(key, value)| (key.clone(), value.to_json()))
             .collect();
+        (number, payload)
+    });
+    validate_rows(payloads, |number, errors| row_error(number, &title, errors))
+}
+
+/// `_validate_rows`: each payload parsed into `T`; the first failure is
+/// `row_error(number, errors)`, an application error a validator raises
+/// is returned as it is.
+pub(super) fn validate_rows<T: FromInput>(
+    payloads: impl Iterator<Item = (u32, Map<String, Value>)>,
+    row_error: impl Fn(u32, &[Value]) -> SpreadsheetReadError,
+) -> Result<Vec<T>, SpreadsheetReadError> {
+    let mut models: Vec<T> = Vec::new();
+    for (number, payload) in payloads {
         match parse_input::<T>(&Value::Object(payload), &[]) {
             Ok(model) => models.push(model),
             Err(ValidateError::App(error)) => return Err(SpreadsheetReadError::App(*error)),
-            Err(ValidateError::Fields(items)) => return Err(row_error(number, &title, &items)),
+            Err(ValidateError::Fields(items)) => {
+                return Err(row_error(number, &error_items(&items)));
+            }
         }
     }
     Ok(models)
 }
 
-fn row_error(number: u32, title: &str, items: &[ValidationErrorItem]) -> SpreadsheetReadError {
-    let errors: Vec<Value> = items
+/// `exc.errors(include_url=False, include_context=False)`.
+fn error_items(items: &[ValidationErrorItem]) -> Vec<Value> {
+    items
         .iter()
         .map(|item| json!({"type": item.error_type, "loc": item.loc, "msg": item.msg, "input": item.input}))
-        .collect();
+        .collect()
+}
+
+fn row_error(number: u32, title: &str, errors: &[Value]) -> SpreadsheetReadError {
     let mut params: MessageParams = MessageParams::new();
     params.insert("row".to_owned(), number.to_string());
     params.insert("sheet".to_owned(), title.to_owned());

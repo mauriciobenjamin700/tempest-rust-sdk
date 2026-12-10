@@ -39,6 +39,7 @@ COMBINATIONS=(
     tasks-redis,settings
     firebase,webpush
     spreadsheet,api
+    spreadsheet,http
     sse,auth
     sse,cache
     websocket,auth
