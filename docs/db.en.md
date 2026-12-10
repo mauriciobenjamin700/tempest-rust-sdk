@@ -613,6 +613,48 @@ println!("{}", report.report());
 # }
 ```
 
+## Backup and restore
+
+`DatabaseBackup` does what `tempest db backup` and `tempest db restore`
+do in Python. On PostgreSQL it calls `pg_dump`, `pg_restore` or `psql`;
+the format comes from the extension (`.dump` is the custom `-Fc`, `.sql`
+is plain text). With `Some("container")` the tools run inside the
+container through `docker exec -i`. On SQLite it copies the file.
+
+The password goes in `PGPASSWORD`, never on the command line. The dump is
+written with mode `0o600` in a `0o700` directory: it carries password
+hashes and TOTP secrets. Without `output` the file goes to
+`backups/<database>_<YYYYMMDD-HHMMSS>.<ext>`. `restore` cleans first by
+default (`--clean --if-exists`, or recreates the `public` schema for a
+`.sql`); `clean: false` applies on top.
+
+```rust
+use std::path::Path;
+use tempest_rust_sdk::db::{BackupError, DatabaseBackup};
+
+# fn main() -> Result<(), BackupError> {
+let dir = std::env::temp_dir().join(format!("tempest-doc-backup-{}", std::process::id()));
+std::fs::create_dir_all(&dir)?;
+std::fs::write(dir.join("app.db"), b"sqlite bytes")?;
+let url = format!("sqlite+aiosqlite:///{}", dir.join("app.db").display());
+
+let backup = DatabaseBackup::new(&url, None);
+let written = backup.backup(Some(&dir.join("backups/app.sqlite")), None)?;
+backup.restore(&written, true)?;
+
+let missing = DatabaseBackup::new("postgresql://app@db/shop", None)
+    .restore(Path::new("nope.dump"), true)
+    .unwrap_err();
+assert_eq!(missing.to_string(), "backup file not found: nope.dump");
+# std::fs::remove_dir_all(&dir)?;
+# Ok(())
+# }
+```
+
+!!! warning "Blocking call"
+    `backup` and `restore` wait for the child process and the copy. In
+    async code, run them inside `tokio::task::spawn_blocking`.
+
 ## Webhook inbox
 
 A provider retries a webhook until it sees a `2xx`, and the same event can
@@ -735,6 +777,7 @@ columns, without the server's text, which can carry the row's values.
 - `WebhookInbox::new` takes `NonZeroU32` and `Duration`: `max_attempts < 1` and `stale_after <= 0` do not compile. The handler gets the `DatabaseTransaction`; its error becomes `last_error` through `Display`, without the exception type name.
 - `describe_database_error` has no `driver=`: the Rust driver type is not Python's.
 - `SlowQueryLogger` times through `SeaORM`'s metric callback, per connection handle: a handle cloned before `attach` is not timed. `params=` is the values' `Debug`, not Python's `repr`. `QueryPlan.sql` is `SeaORM`'s SQL, not SQLAlchemy's.
+- `DatabaseBackup` is the library only: the CLI's `tempest db` group is not ported (D45). The calls are synchronous, as in Python.
 
 ## Recap
 
@@ -750,3 +793,4 @@ columns, without the server's text, which can carry the row's values.
 - `changes_since` is the delta-sync pull; `full_text_search` ranks on PostgreSQL.
 - `for_tenant` binds the repository to one tenant on every read and write.
 - `SlowQueryLogger` finds slow queries; `explain_queries` shows the plan.
+- `DatabaseBackup` backs up and restores with the database's own tools.

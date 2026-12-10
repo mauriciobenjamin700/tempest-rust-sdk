@@ -7,6 +7,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, `DatabaseBackup` (D66): backup e restore com `pg_dump`,
+  `pg_restore` e `psql` (local ou `docker exec`) ou cópia do arquivo
+  SQLite, senha em `PGPASSWORD` e dump com modo `0o600`. Contrato em
+  `tests/backup_contract.rs`, contra ferramentas falsas.
 - `db`, diagnóstico de queries (D65): `SlowQueryLogger` (com
   `SlowQueryOptions` e `attach_to` no `AsyncDatabaseManager`) loga
   statement lento no formato do Python; `explain_queries` devolve o

@@ -1,0 +1,1339 @@
+{
+  "fake_tool": "#!/bin/sh\nname=\"${0##*/}\"\nif [ -f /dev/stdin ]; then stdin=file; else stdin=none; fi\n{\n  printf '%s' \"$name\"\n  for arg in \"$@\"; do printf '\\t%s' \"$arg\"; done\n  printf '\\n%s\\n%s\\n' \"${PGPASSWORD-unset}\" \"$stdin\"\n} >> \"$FAKE_LOG\"\nif [ -n \"$FAKE_FAIL\" ]; then echo boom >&2; exit 3; fi\nprevious=\"\"\nfor arg in \"$@\"; do\n  if [ \"$previous\" = \"-f\" ] && [ \"$name\" = pg_dump ]; then printf DUMP > \"$arg\"; fi\n  previous=\"$arg\"\ndone\nif [ \"$name\" = docker ]; then case \"$*\" in *pg_dump*) printf DUMP ;; esac; fi\nexit 0\n",
+  "seed_files": {
+    "app.db": "SQLITE-APP",
+    "data/app.db": "SQLITE-DATA",
+    "db.dump": "PGDMP-BYTES",
+    "db.sql": "CREATE TABLE t();",
+    "db.sqlite": "SQLITE-BACKUP"
+  },
+  "steps": [
+    {
+      "name": "pg_backup_custom",
+      "input": {
+        "name": "pg_backup_custom",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.dump"
+      },
+      "result": "out/db.dump",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-Fc",
+            "-f",
+            "out/db.dump",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/db.dump": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_plain_by_suffix",
+      "input": {
+        "name": "pg_backup_plain_by_suffix",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.sql"
+      },
+      "result": "out/db.sql",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-f",
+            "out/db.sql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/db.sql": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_forced_plain",
+      "input": {
+        "name": "pg_backup_forced_plain",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.bak",
+        "plain": true
+      },
+      "result": "out/db.bak",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-f",
+            "out/db.bak",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/db.bak": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_forced_custom",
+      "input": {
+        "name": "pg_backup_forced_custom",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.sql",
+        "plain": false
+      },
+      "result": "out/db.sql",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-Fc",
+            "-f",
+            "out/db.sql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/db.sql": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_default_output",
+      "input": {
+        "name": "pg_backup_default_output",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup"
+      },
+      "result": "backups/shop_<stamp>.dump",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-Fc",
+            "-f",
+            "backups/shop_<stamp>.dump",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "backups/shop_<stamp>.dump": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "backups/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_default_plain",
+      "input": {
+        "name": "pg_backup_default_plain",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "plain": true
+      },
+      "result": "backups/shop_<stamp>.sql",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-f",
+            "backups/shop_<stamp>.sql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "backups/shop_<stamp>.sql": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "backups/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_minimal_url",
+      "input": {
+        "name": "pg_backup_minimal_url",
+        "url": "postgresql:///shop",
+        "op": "backup",
+        "output": "db.dump"
+      },
+      "result": "db.dump",
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-Fc",
+            "-f",
+            "db.dump",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "unset",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_fails",
+      "input": {
+        "name": "pg_backup_fails",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.dump",
+        "fail": true
+      },
+      "result": {
+        "error": "RuntimeError",
+        "message": "pg_dump failed (exit 3): boom"
+      },
+      "calls": [
+        {
+          "argv": [
+            "pg_dump",
+            "-Fc",
+            "-f",
+            "out/db.dump",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_no_tool",
+      "input": {
+        "name": "pg_backup_no_tool",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.dump",
+        "tools": false
+      },
+      "result": {
+        "error": "BackupToolMissingError",
+        "message": "'pg_dump' not found on PATH. Install the PostgreSQL client tools to back up / restore a Postgres database."
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_docker",
+      "input": {
+        "name": "pg_backup_docker",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.dump",
+        "docker": "pg"
+      },
+      "result": "out/db.dump",
+      "calls": [
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "-e",
+            "PGPASSWORD",
+            "pg",
+            "pg_dump",
+            "-Fc",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/db.dump": {
+          "content": "DUMP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_backup_docker_fails",
+      "input": {
+        "name": "pg_backup_docker_fails",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "backup",
+        "output": "out/db.dump",
+        "docker": "pg",
+        "fail": true
+      },
+      "result": {
+        "error": "RuntimeError",
+        "message": "docker failed (exit 3): boom"
+      },
+      "calls": [
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "-e",
+            "PGPASSWORD",
+            "pg",
+            "pg_dump",
+            "-Fc",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_dump",
+      "input": {
+        "name": "pg_restore_dump",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.dump"
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "pg_restore",
+            "--no-owner",
+            "--clean",
+            "--if-exists",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "db.dump"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_dump_no_clean",
+      "input": {
+        "name": "pg_restore_dump_no_clean",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.dump",
+        "clean": false
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "pg_restore",
+            "--no-owner",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "db.dump"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_sql",
+      "input": {
+        "name": "pg_restore_sql",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.sql"
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "psql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        },
+        {
+          "argv": [
+            "psql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-f",
+            "db.sql"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_sql_no_clean",
+      "input": {
+        "name": "pg_restore_sql_no_clean",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.sql",
+        "clean": false
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "psql",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-f",
+            "db.sql"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_docker_sql",
+      "input": {
+        "name": "pg_restore_docker_sql",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.sql",
+        "docker": "pg"
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "-e",
+            "PGPASSWORD",
+            "pg",
+            "psql",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        },
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "-e",
+            "PGPASSWORD",
+            "pg",
+            "psql",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "-v",
+            "ON_ERROR_STOP=1"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "file"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_docker_dump",
+      "input": {
+        "name": "pg_restore_docker_dump",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.dump",
+        "docker": "pg",
+        "clean": false
+      },
+      "result": null,
+      "calls": [
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "-e",
+            "PGPASSWORD",
+            "pg",
+            "pg_restore",
+            "--no-owner",
+            "-U",
+            "alice",
+            "-d",
+            "shop"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "file"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "pg_restore_fails",
+      "input": {
+        "name": "pg_restore_fails",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "db.dump",
+        "fail": true
+      },
+      "result": {
+        "error": "RuntimeError",
+        "message": "pg_restore failed (exit 3): boom"
+      },
+      "calls": [
+        {
+          "argv": [
+            "pg_restore",
+            "--no-owner",
+            "--clean",
+            "--if-exists",
+            "-h",
+            "db.local",
+            "-p",
+            "5433",
+            "-U",
+            "alice",
+            "-d",
+            "shop",
+            "db.dump"
+          ],
+          "pgpassword": "s@cret",
+          "stdin": "none"
+        }
+      ],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "restore_missing_source",
+      "input": {
+        "name": "restore_missing_source",
+        "url": "postgresql+asyncpg://alice:s%40cret@db.local:5433/shop",
+        "op": "restore",
+        "source": "nope.dump"
+      },
+      "result": {
+        "error": "FileNotFoundError",
+        "message": "backup file not found: nope.dump"
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "sqlite_backup",
+      "input": {
+        "name": "sqlite_backup",
+        "url": "sqlite+aiosqlite:///./app.db",
+        "op": "backup",
+        "output": "out/copy.sqlite"
+      },
+      "result": "out/copy.sqlite",
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "out/copy.sqlite": {
+          "content": "SQLITE-APP",
+          "mode": "0o600"
+        },
+        "out/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "sqlite_backup_default",
+      "input": {
+        "name": "sqlite_backup_default",
+        "url": "sqlite+aiosqlite:///./data/app.db",
+        "op": "backup"
+      },
+      "result": "backups/app_<stamp>.sqlite",
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "backups/app_<stamp>.sqlite": {
+          "content": "SQLITE-DATA",
+          "mode": "0o600"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "backups/": {
+          "mode": "0o700"
+        }
+      }
+    },
+    {
+      "name": "sqlite_backup_missing",
+      "input": {
+        "name": "sqlite_backup_missing",
+        "url": "sqlite+aiosqlite:///./gone.db",
+        "op": "backup",
+        "output": "x.sqlite"
+      },
+      "result": {
+        "error": "RuntimeError",
+        "message": "SQLite database file not found: gone.db"
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "sqlite_backup_memory",
+      "input": {
+        "name": "sqlite_backup_memory",
+        "url": "sqlite+aiosqlite:///:memory:",
+        "op": "backup",
+        "output": "x.sqlite"
+      },
+      "result": {
+        "error": "RuntimeError",
+        "message": "cannot back up an in-memory SQLite database."
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "sqlite_restore",
+      "input": {
+        "name": "sqlite_restore",
+        "url": "sqlite+aiosqlite:///./restored/app.db",
+        "op": "restore",
+        "source": "db.sqlite"
+      },
+      "result": null,
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        },
+        "restored/app.db": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "mysql_backup",
+      "input": {
+        "name": "mysql_backup",
+        "url": "mysql+aiomysql://u:p@h/db",
+        "op": "backup",
+        "output": "x.sql"
+      },
+      "result": {
+        "error": "UnsupportedBackupBackendError",
+        "message": "backup is not supported for backend 'mysql'."
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    },
+    {
+      "name": "mysql_restore",
+      "input": {
+        "name": "mysql_restore",
+        "url": "mysql+aiomysql://u:p@h/db",
+        "op": "restore",
+        "source": "db.sql"
+      },
+      "result": {
+        "error": "UnsupportedBackupBackendError",
+        "message": "restore is not supported for backend 'mysql'."
+      },
+      "calls": [],
+      "files": {
+        "app.db": {
+          "content": "SQLITE-APP",
+          "mode": "0o644"
+        },
+        "data/app.db": {
+          "content": "SQLITE-DATA",
+          "mode": "0o644"
+        },
+        "db.dump": {
+          "content": "PGDMP-BYTES",
+          "mode": "0o644"
+        },
+        "db.sql": {
+          "content": "CREATE TABLE t();",
+          "mode": "0o644"
+        },
+        "db.sqlite": {
+          "content": "SQLITE-BACKUP",
+          "mode": "0o644"
+        }
+      }
+    }
+  ]
+}
