@@ -87,6 +87,8 @@ the Python ones (`make_auth_pages_router`, `FormCsrf`) with `sessions` +
 `email` + `db`, opaque-token introspection (`IntrospectionAuth`) with
 `auth` + `api` + `http`, Firebase ID token verification (`FirebaseAuth`,
 RS256 against Google's JWKS) behind the `firebase` feature,
+offline OIDC access-token verification against a realm's JWK Set
+(`OidcTokenVerifier`, `OidcProvider`'s `token_verifier`) behind the `oidc` feature,
 the Redis cache (`AsyncRedisManager`, `cached`, `CacheInvalidator`) behind
 the `cache` feature, with Redis stores for the rate limit, the honeypot, idempotency
 and the attempt throttle that share keys and values with the Python SDK,

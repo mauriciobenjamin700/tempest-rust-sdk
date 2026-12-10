@@ -1,0 +1,2372 @@
+{
+  "issuer": "https://idp.example.com/realms/main",
+  "tokens": {
+    "ok_rs256": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoA",
+    "ok_noalg": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS1ub2FsZyJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.zGSNAdn4_1kkKcKaAiFsIdYJM8aije2_djah0bs1Ub5UX6PpYc2YMsYrFk5uKPRS-sYFWwjHlJvyhtxJxmSHF0XgK00V592bvpdojnMkKXHrq3jCcbufONQ-KMSETYt0pmwZ42XRPzhmEKZL6l4I0ihfo63Gk9lvCZf6J5iaUM3KpXB5qmpNcW11sXPZC-15nX-2V60d3KUg0MDEZXtntxfUWAE-Hl-skzBpTzauSJGu7SpBfGKmdqOLsPEF7sdORqmwNabQvBnDFKXJ5g4I7y1Jc9CdXhwjCxJF2BGQ5FJl0NIm8ozDGU1v8HFI6-RBfpIE_CptGRKrusfd8ORGKA",
+    "ok_ps256": "eyJhbGciOiJQUzI1NiIsImtpZCI6InBzcy0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.zYA7KEhD4x3Yye8Lmx64NkCrtddc9lfpx-i_Jfsz40K5_JCteGtx1d1j3LjIgARpyJqlrtMJywcS2hObOkeounTllsLY9RBlUOIavaLC-iGn24aWJ2HlJ2kaAF78mwxesyfxNPsN7rSwWLZL7ywLbMrtGk2EO4H4vgeYWgIYc4W2KTozN7D2CsDuMBOqErXLojLZ7bEY57o0DRXxQ8sOx0qBDmUDFlwruAOYSD_rHsKgqAgfvGp8F0CY8z3CjXasT3v-cz1YhF4thA-vBHlR1rD96GkkNmI7mr1CTnbjptOT0W9hQ4zmdeFN7QpNNaX-fyt7-vidRxb-RofKaGWmIg",
+    "ok_es256": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.qISWuuyAf2HgHgctQN0jxsVBRdYVlv10AUg9v3M_4CgNDsYxF-bvg_3P6P8YlNCDKRQ34s7lA6135twZruC1NA",
+    "ok_eddsa": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.iV8HLaULaj189Ycra00fDqBFWm8KF8e1F_nKktv1-dkLJEaxsSe-59_Kr3Gr9_FFWLV5ZSQWsfUMcA7D3WUfAQ",
+    "rotated": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0yIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Rm2WShF-PvKjP2gh9FpQfVAZotuXxim-c5aKeyCrZ_8oCw6F_sW581PyKFiEPm492Gy81iY8TUkwfDPCDX6wxk-tL_1bRgHj9GEM1E76Sjbo3-SP-eZ-9cZ8AbQmA1VCsxrr8ArY-Qox9ctilFFKzGvSV-BtmWu6WJVhwIkdM9Ducz3Vl6ZnwtgLUBrvQJcP-y6TdY53UIn1c9Qsp_BVUSSa-74XU4gvCJWvEvje_-FAsQ631Vb-Az-qcEPBGUtmyPmp-LuUKQo93Iy9iUZFlC1uVdFSmrj8IzDuihMSGHE4j3GSg8wgwnpdPtEnMPKli1TEvgRoGKmwmEC9b1naiw",
+    "rs384_on_rs256_key": "eyJhbGciOiJSUzM4NCIsImtpZCI6InJzYS1ub2FsZyJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.ILy7COoAHvXVPGZ6fABQxo-UKi14Dy5JlJyC6Gda9RT5L6xlDY4cD5rjA-EsuKH9KacgPJ1wSqffAQg-9sv0hGHh1A0W1sQ0j9aqejtsSLp1NZ2Z386pWNAVw-Fdj1dN75-NNn16Qa3IzbL368PJ0oMVXSAgKKh7dUdMR39pnIkAnT4nF072S6hXWQ6ElcDtlOOPYP2pcodAYRngrrDhVNUxBJeaRUByvwcsSUBV7QeU007j_wTFzrloUgdq6Zk6hjd_LCfVrVE-o4fBDSlahUYFfISVUT04dhxP6uixm-_3yqPmfXn6QDoFowwqIbLujd50y3khlLW5h57Zb7vcxw",
+    "rs256_on_hmac_key": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImhtYWMtMSJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.KgVRZOnmdGzl57CzzNcYO0eYZW284UYBgAFquwtoQSTOou_zeFFbsxt5w_C2p8QVlvOxLpxZQds-XC35k_p27ou2FCcHe51g1A5HUyq6VQ7RMQtchNMrWuL4rubfAdZ9y9Z5acDuHo8GTxgVl9OiuevHb7UihEeI8lVJp4p3Zl6gDiK2kKxm42OVje9LdB9tcmUJWuL4j4JOitcsK8AxyIMTfmT0VaRWPp6OFMgCSDHuqSuU96Bci8pb5qGZOb_p8I3k8HdRX7hP108XGElBNmjOXWApR1dxVmOaBiTlA6U7pHWyGzNalD8-VdkRIfL_EEo0uKZ8u5naopyRHCvFqA",
+    "es256_short_signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.qISWuuyAf2HgHgctQN0jxsVBRdYVlv10AUg9v3M_4CgNDsYxF-bvg_3P6P8YlNCDKRQ34s7lA6135twZruC1",
+    "forged": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.ijCGXbt8crw_PV16mtNM-Xj_Di5D2m3Pwoj1utxGvR5neaqFKLuShAwwr8YORCZlB3sPr04I6GfvWIhJAXLM_p_aXno8rM7Z920S6qdPln6cHIhiRx8B5Fg9no49ysmaRYX1nxj0Hy01KYRgy2DTfc8ljAnXt5KI518Qz8tuV3trOKXoX6xJPX6PiW2TQnzQvw2Fv6DHSJI3efOCXdg5xmnBrTwfhAxfW62nV7P4wdr_olIew2Vq-1p1oiTi8l7d6WxjyHZ39DnS92biBeIHdVlvFgDME-kXOaYIAm61Zgg8o_-UNHN3woQS_2sz5s0WbIurrVTdQ7f_ElOk8fjCyg",
+    "kid_junk": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Imp1bmsifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.G5sCRXo4nShiAR34_7cZL71w4BVIVn7a8g8LTiGnm9DinTMXlp41nsejwFmYqmNtvQOrvuwTYbpY-pkw1WLhCD4_dGhpsRqtCN_6qd-RTPP7xRxVdfzL_-kHW6O-xW2Xuig9CIvHGdxRSrhqL8h9TZoMb7AjyTTP4E74O9Z5u4NnUGYZa507b-ZRuhue33cYbfJtPsMZI_736eKM1EQlPfXDD2dGt0NoRcRqfuR0Y1B-JafqwkIL7JCnxuieQQuFYvcu4_iClCsv9ycfjTh70Ln1qTBjUZm7RH6BvRnQqrWFU1WlQQUAOZzwQy0zHDjpLn58AQ3Lon63NjgRfdpJnw",
+    "kid_ec_short": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVjLXNob3J0In0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.VNd1XDN0wcLICRyq6BIEGelYRJPgZcXZr3wRnaoBv-1uQiWuBHNAsdFELfJXCoh8VLKy7czsx6zCRaGgfEmZai8gbaJUlPlnEVz9HCO5q7KuhJuObaATNSmrmN6sH3PvnbJgGPKEKiwXD213DJxeCNdJCIEmaBI_jzyOIyYXDL8NK0Wv4lKxTU_ggZWGbw00b6YGP0uzPm748LTsQDFAP2Ncbe3mp51kpnmNtFsWE4nNoG0qeYBn_weFsNeMIF1idHlfp_DAgyLsJOm-QzuZnvrWTZdTnDytp1gx3b1pauxOHJ8ZQCn6QesWEy-lVE-C7tC83oqyP3khd-56QSg9-w",
+    "kid_rsa_oaep": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS1vYWVwIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.HdOv_PZr6Xy1gKcIID2DOwfywDfvF0HU6X0gssdXKRU3bXEmCig_yZZNn48_-hCv_vB1QPupIE2DTNqAZbesMDtxDY97mop-_AXdiVPwUwiQWgfjUKOO74-NIrl0kYFqM61M3QLqHAJRdyWmuhbGIrSlSIiaTjFu6cLDT2eBw0CwtwBj-Q-prKxQXKZn7rC0RHd01wz-7JeoMfEXrIKkJ2O8kxu-zpnDfqM0A5SILVyo1sZUFteZ-npJ2LdBBVx-A3XWy6wPhQoxBn779n97onJF5Vs8xD4E3t5YeiiNkZHgnsZrcrkym74eLLoicuPlqNJVCuGlG4-OsAabRX2sQg",
+    "kid_enc": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVuYy0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Fcq-iMIoBtZSREMhXSugYIy-hWr6ejdTT_gGJlMOX15kRO-ylSlhg0bLUuFs749O3eVSGGKin0x4Ou0NcQGaRcGNKGf1b9LSbcWFteF_vhMAmihQS6cQKNk9A8LfcPc8MlD-2vGBuShajgt1BwJpZFvOT8-Uo-ZY72kUDqQ_84Jj5d2bx4Gsoh91E5xR8Yy1svQ0x-_kOlvMqE-i9sJFAvxHBo7KHR-owIdlBASko2bXDLBo-ZmUq5Cr-RyKKhEBR-QIWpYNLcFv88VuISq9WuWkJDzuqpIougH9cpHFogAWfd2RfrJwyixECxR043Q2mOwWDiGkRXSHNikJCRz9Sw",
+    "kid_nobody": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Im5vYm9keSJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.y9sMw9vhZC3riZ-Dft0drzOJGYZEFv8YlqI7sviU3gchQ4K_HwZlgj6sJ58E5dZ6RNlEYJ8duf1vBLHDHlRD0lLe63XqpRnm5ZG67-7bcliGyM8be40QJbdUAjASjIlC-dnneGzIZiCEWic0VginC183RsOnRVVY7rQg8N0CSeEs4LtUD5M3FpRB1zTA4sJ58At3vyqhMKdo4qNwgwJAGR7SCUFUbbUmcyz2TmemDl0YUDfpJwitD9YvwqbPl2ea-ZF27UyIGAIFenNR8TJeHJwSAKipd8zQCKcKhRMYu1kmaJx_qKNdaeP_KSuZ6TEsuikiq2kULc7DH7UWpA5CMw",
+    "kid_p384_short": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAzODQtc2hvcnQifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.DzPJQQneZwP-ixJIh111sOF83nAZdU64PMZaN49YnKN2jte1stXizejCeSDB_FmrsoB0CuqehJIgEVF0Wk72SA",
+    "not_a_jwt": "x",
+    "two_segments": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ",
+    "header_not_json": "e25vcGU.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoA",
+    "header_array": "WzFd.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoA",
+    "signature_bad_length": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.a",
+    "signature_not_canonical": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoB",
+    "padded_header": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0==.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoA",
+    "kid_number": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6N30.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.a8KhO-Umbl8Phwl9F0X1cUzpv95Z14C0SjYyPbIiHLsu4GZctAT4DDZ8CQVArs84ef1uHPAoihb-hpt54hjjJOycoVLWum2LWMGJzt3uFX2MP8r1roB6-ckeDAbrtEL8FWIZU33KxUaDq7At5Mu4LJEk5sGAX-xJ1o1nFWXmTDwDzhU0VfL166gPSzeFiqUvdJVSsbVjzjBaSJWIp9D_5037oPiLURre2knFsKH5Hm8xbRME1FW8_9OA0Tsk30DQXYH0SDaECx6EXx4fewlyfVO2bgfI7RJwEidbqjzrkQ55-r45Lw4JTU2ayvOuVhltiLA-HAi7VfBqMJrbGXHRfA",
+    "crit_unknown": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwiY3JpdCI6WyJleHAiXSwiZXhwIjoxfQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.eW6nQrEw5bxEiAa0kFkJWEfX45Jhd-72oyqXj1yJt4y-lzEe9QktkDffuUfqVtVDBM50XyGpO4CZtth3C7VcEKz5UDvyrl4QWn02-1_k_vE0hvPbRefCCBjSbCysPAFuOzTUB5Z7pXOdgoZ143hHfCtM9sD8s8v7aNvfXVVeisgDGHkn1GpqOYeldVkVUgdBrMh3elXcaZ-3V4U7dLvvEx68c_Wk6gamNC6AKKBeva-GBBi5WFDYnlNeVQ1F4Sa2y29vSGoRU7S_oiPKpda83V6JDt5nCAhz44cVJtRtAKm6OisugI_zmpesKfYiw7H3LVBL0vK31niMnE46I2saTA",
+    "crit_missing": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwiY3JpdCI6WyJiNjQiXX0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.tR6oLzuX-lhzuukERJHqjmxZgwFUS4YYjkgN9CjNARbZglZkG8Qohzz0qwqa2Ww1nCfa5AYCLSLRynD8lXyt1MnyHFeMlyhN-BEMSkj2iEyETCG9pNIw06R1YCt8GNonQCdykUcQw9kxjbVSDK03-H23_XKjtTAGhHH_OdjXuJ8I6aZ5DsHhKr7VGbkToZPCVQz1Dhq_GcBaS-8ZelJzhhAeCLej_0C2AQPqFQt0JjY4s_HxuNCzRgjfRadr2XLpnIUVsIBP_Fu3h82Qz9lAQ2pBy0Ewa0dXe62x2t71EWoLvoi4nxShCaIaNDln6lKH6OCXjKDogCQmWvKEZyq5fg",
+    "detached": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwiYjY0IjpmYWxzZSwiY3JpdCI6WyJiNjQiXX0..Sr7IkJRqEXrBNR72p5E1cQGY92umhf8zsSYUAxVSq9LlB4QMy_uSTvtBrKw4Hv4NhS-exvgQy2yEeSCuy4cVBl4Mw_vVh63gGjoiwKx0NAz7_W5fGLRQptqVAkbqItTKjtzTYfz4aulfL0t9sN9FfAbBADYEKYmHhbkxwvZ2pzxrCB_wYIQOhXAn8RMZqu0f8rHDIct8mmiNEZE1NOwBsHkg_cPh68IWLn1HjuF8USNLBdnhE8G8qEJOeoHzLvXhHl7Jvv-4aSohVpjUS16U-Uw-Vb-GLvYHV67ysJtYA7LUfoOpW4XTAq519qvrZLrfiHWwVXepe2s1cIXr6Q1ZoA",
+    "alg_missing": "eyJraWQiOiJyc2EtMSJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.sELF4upQ1_--gTNvIILLcY2RX4-lppsrnwndk7tbWIy37pJ0VeiEMdF8hLRIf3HKJgm3-4K0CvkNmhdnj7Y8OUGaPDvvnWFa5P-OWfdhFSPWcHZHlXccuWTzdXaAbWg-IIa_-kICH3o1evCroOQ-oTYX1gZ6yBi0Zdu5I9BsVLKFRBfepeJoowxJHF7vArnQVNl7Mz5QQF-1JmxjjkVXFfP2op7neXZptzGK5_OCbnr4ey3cwxUjDVSZiHipmobVFWO9KbWuX8yix7TkOoaCluAhETa5fsb3gqD0ODcVIzzW1vnXXTDJ59WpcNvvW3jhra7raAMyONbOaJMyFKYeTg",
+    "alg_none": "eyJhbGciOiJub25lIiwia2lkIjoicnNhLTEifQ.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.QaT6GKcPoONkOogxxZfGP7D3TKbg9iYcpcuVaI_BjqSnfZ6mLUhliw0ysT0s8U_DG_5JteCPK-d1pjzvYeNdu7jrA1pWAaC8HoCmOwirk5u4v2v2hMaOMLwIw66GUmNPQqVcgl88msWBk17zo4HEHtMjaFrC7NFmdexQlI6fPYSLdkEQAJGPmJ0yAH_XyazUThM7qi0ZFXdMnCu2yIUOmstaKDdposnUdaTgGM2ub2c9jxqkn57L8rc_z3huEy0aCvdKWNHuLmUwZesmoY6WuEEnH9CDhi4PjwI0h1XtaTM6Sw8YiJyMcZxd7dHE_6JDoRMXL23KbUztKUrC3byqHg",
+    "alg_hs256": "eyJhbGciOiJIUzI1NiIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.YWF_WWiLSr5APumL_tfJYABo4mJwoShMwQd4cQVoCAQpOyZzr_M00P5wDiwSiI1LGE94yfO-tjMLYduY4NfwBNYG7UH0l4wZg3QJLyw6bpw4L-735JInzdF4u7T590bVO7zl3JdlxvcseKHG_Cj5LQsnGKMhV4U34reaBPOyUXeAY6iB2MJnbc4UtwKu83w28MFwy2thDHiOFiemqBlnolI1uRDjWEFWxps09vqGGEq_831jo_POg64kePSZamkvV2VdvuVwlBBB452Xb4e1qkHmQlfewfkOWkwgQUj_6P9RzqT0UHYUpIxJoVHpJYN-VsZ7JOI1tP4sO2OLg4Oj0w",
+    "no_kid": "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.axqWDTfFFIGoJjj_Zk9ZsYH-oMS9-M0JHVVFqtaiFfb8KBYyX03-bo6BOu-9mOktQgSmrMHrjBB30x2FfaFeXHK-U9bqqnhbJRbpV0ro0ELtIvh9gK8cBTGuTIBrqrUxiAMyff_PSb3hjzrUw_Xe0vHRmmFW-LV2c5mdQjxbbAkKsENGGOifWwr4WWRq1tKalUKdYkYPk4I6XPkAVRh_Mydg9N4hpdgz6ECs-hMSnKsJIgQS1vCKO5L_mNjkGLQ5hn8adu5mw8s_chHBiX_DhwMxoq_feIjKNbTui1jS-MyACrCYmGnh5gfkxe7Xgcdo1MfxL6RgCRXtcopnGAWK2g",
+    "empty_kid": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IiJ9.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.t0AvIudjzRtVx8u-bNec-ux3fyWlqEeFRPFtmrXJO6Qs2bndXM5XFMfcUGB1KIyF4L3Lm4LW7P1-5ECpQoqq7VV7yP_IswBIScswcnAvOTCzvpYxSBV-r6vbVDi3usZz_DW56mWfzVSGv3K931UhhcVAHz8MBy_bL4A2q3Mi7vYN29qAmGDGyytdXwLnQZCePkk_LNWnVWyruPPttGDMNMa66R3MQCnl-2SCsjwlVglTtv03_GVv1LKgo07u5HlJ6fbURsSCT3ORNrpwjKOfoHnCb6_HYh5OX8OyXoYnUmNnOlyXFp3beP0vFiJVaTpe7C1ZVazYQcHyNh4x-fXMcw",
+    "expired": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjk0NjY4NDgwMCwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.PdRSg2J0U_ncUWcrGflrcOiCYVmw8UYAQujSsu_uRYX8dbkQfQaoQ_LIkzXqbuhW4Saf5edRNGHWgKXQ0l4oZ7YAgRwr007QtqGEhBitMNUKgbTdY53pcJvpJWZ72ajaN1kpCfQuaOf5g8Auu2XqYWiwIhCxzWK-Nqcli-JaODTWM0aegmzPsaw5UcVtmhPIrymdqEI92WHpnZXy1pKJBi87kpwyQdCzALR1mtr_y3Q1wAeBa2pVP4Eo9w7ysw32TX-Fi3G7YLGtbuU7mYvsr_iMKikRm6paJvCadax0KQzj8n3OAge9RkcR82db3Kfh9XadO_lh-xXAzof4MXTuBQ",
+    "exp_missing": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJpYXQiOjk0NjY4NDgwMCwiZW1haWwiOiJhbmFAeC5jb20iLCJuYW1lIjoiQW5hIn0.dG7JpCSE9Aocy9N3yH_oeFf9BLCL1gajzz9Cx0c0iOslzmjKkzW6kpTHZbvuHIiz3HebbcxkfXOhkmvtNSFKa7p38XvKqCjGsejGFvaHzRkYd8gkQ8jKrzt1iXI61bWxOdQtqY3gXkbf0qHHC6b-Nsh5Q3OZ-UYINU1BfU_dFxAtYmfSWi9L3kvbJ366Djxm_UGuJutlw6jX7w2qDUVmlUEBn8NH20RpD9wwpS2mi9HoHjnC5RXjvds-5MXhLBcRy5StWirRSiLkyFLL4PvWZAfKlR9U7iHF_IjDtJKpLJDer1_tQzk78xWU5Tuw7GQysVFqrlbgVnNLNThivTlgkQ",
+    "exp_null": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOm51bGwsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.bzpNDeZqlrM6GkU_Au_F9A701BqkOG8k2xeLJTujH6pWbuuwYqTNA9VmigYZCIFAGsrEB-itklddtot093YqnnFCG2XSpDpUDgEONhp2SGGPNS1zUnTD4vF4YZukHd60pk6rw8q-vxF7_ETiUYOB-kMb4d1IFpg66yIouXTrr2-bbPuKAoRIFqrELr81a7d2x0tC5lJbLnoZLuAVqr-jnHERIZLw_l3JN2gEy3vX4t4VjTuqS5FucPrUmb7_n71crTlFruYmajLLmD4vxElEuZgMQjrYw0-iQxQE0WaVKk22xvao3kHOo_Z3YP_MCa_uMe1aRsVhP9jXVS_WA_N2rQ",
+    "exp_text": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOiI0MTAyNDQ0ODAwIiwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.yHn6R6V2W0Hy79IXkFbMVbYqV2eTDlVIHUP-ySpd0wYRtWsPzN_UoB1RU2tbrEifWRc2Sz1RG7VVs-aTIBSsMC0UfMQtZ-V7edaunEz_35Tqrxa-penIOmqdhxRrS1EXO-CGc_aXhZ0hAUmdJd01B2q3o6XUKWFzrWgDxjlPy6zUGmPQXGkdaV6B2XbvRhvWnJmDzzNX6-cg931OeHaB1XEF3D7WeLT6QRo62RerDcvbWCnoQ7nNR0j4rM1YXbUOBPzqOXBsiKanWYshqPbvh6zc2dOKc3mfO9iqTwBGexx_hs7o3fcoT7CHs8eIALlCbJ0T6xZX_qXowzuCcwRaYA",
+    "exp_float": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAuOSwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.nH_XV6gEOxEb44ajmQSlf-A-y3o_9l-KvA6w3BIycxH4xvN92iF1PC7xvHyw5iDLVApBlfrdHOnmbLMcNCq6b0XwlZFigJUx379OA8prLeKGRpfIHJwxH5_s6tmD3usXjZWqEp6ZnVCFbrp7kQZUyDoHdej6QHPnIFVW8zduYeFxS7Wbi-hIo8SA4Eh0BUNmnhxNtpFmoHV6efhD6b24-2Nwd7Dk-EU_CO8mJ4CStZU9UkrSuynyIPoupmJliQLQzm8GwnN00YfBIGwjRj-EXg3Q0u8aQI9zdQ_ZjF5ong4OQhQWUaZoqcTDzk1z-53xc3pwclYuGrm1V3i30ln4mQ",
+    "exp_true": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOnRydWUsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.s7tnF9zME4ltZlW_F_r4cqROU7ML0t38B80Prum027SKPd6aTJ-c4IjliABz-UpBDOfY5wQqiy8GlOLrSmidjR4Oo_hAD3_Q_Gy9b_NvdsO04wyzJecg_azir6cay0R8ZJxzeFvSidQkbqwMOQnoBpJvuVBpseMB_KuTEbch_53353VPXKdjO_JIrjsW6rRXHsyPxt-C3n3N-3-8Pz1k5Q6170ZHD1qUIiJHsIpqp_flIsYr1IeO5XWQbT5AgkONnt9PqO2QtiUDoCBYtOkuLphPJ3rMGfK_YhoYPDYW7W8PvW_CvQC8afQHqvgMuDLdtJCKP9qSx0zl9XU-9EqDJA",
+    "exp_word": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOiJzb29uIiwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.fv4CPMJPaDsrqurJTj5p-ay_bTR0u37D0x07z1RwjaKF6bJHbL8LxhsERigQ2jsWQNNIN_pyVffpomoIkq98VKgjSB8OZqHqDh81WBE2a4y5P02UvD8K6Ry9_OHcvHxLT0MLqwYPaZrcGdKKhA5kejO9XOz8DO5JU9z2WwafZ5pxe8KzztcVYYsWlNNV6f0HTZznSEJhlMhg4hpMigdk32Ib-5M0LJdnfrMJ-mvr0iVLfYw9hHCj7wUmIkeZJ61tUbN4BZY39CHe-Tgegm7GDr28Na7F2yOj9PyHhRK8VBqmVtjsKAm07wX8JN9OYlAekMocBftxVs82tCfaSpwELQ",
+    "sub_missing": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.J5NrRvqseR8jfVC4YKQO-PcUTAZOwHlbS6dNbbx3ES1Sbmmc1W3SooXzOoVR9l3w-mIeQUUlz4q3BH6BtTeqtnA_RrQRhoWflKp3oyORVDqFm-6G41eFrrz6ihIF3NAv3q4dAvv5Y9iDuhHnX7YJqbS2JYALsYItiqs1rFe887lcVOOucmn_VdmR1X2TA0IYNa4jDqMPfNGqxigoHG3LII9e3TuV7f_7pRrsHVagPw_sxh_GPo7IwwlbUkwzYWZJiV-co6yjPuK0WNkBkreIJJL1YKoGVvPyaHkA8EC_nVQLLaEpTIBv2OerbaXbNiVy6m4tGg7D2JN0rx6OKCj6OA",
+    "sub_number": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6NywiYXVkIjoiYWNjb3VudCIsImF6cCI6IndlYiIsImV4cCI6NDEwMjQ0NDgwMCwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.ke1eI4eDHamFFe90ZqcWfF55I3-3XLv_smMIQtONZBOIyJUVBYn7O0DxIixcUtZzIePb9YTXN8FEebpQ7ttnDwHFbqh0bZ5FMEDHLzywuBO3wXLgVJps6g0_RBKYa6h1PCmzSR4VowuIB7-HvSZRMBwFnCr5IwVwSkFWSKbHx3D1O3UICMyq49U8PHXzEfXLwjWCMkQXqE_IUO_hp3Pt4wXRussms4LL8fyU0f7l3YJIboOtgI1I_-TQVueHlFBYCdRPptuQ3eawLlm1rGom3JTf_xhTpI3i3v5rmajlqCzadnRmuVvBr2PhJl0-7MX-wP661Qq1KymJpcX_-Hd5tQ",
+    "iss_missing": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJzdWIiOiJ1c2VyLTEiLCJhdWQiOiJhY2NvdW50IiwiYXpwIjoid2ViIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjk0NjY4NDgwMCwiZW1haWwiOiJhbmFAeC5jb20iLCJuYW1lIjoiQW5hIn0.ZrWfZ97DelEyCSNueFa9lqKcfgqp9STrMD9BRJs-ybWXMlg18zWyILb6TQt5nUIQJe_Glv90X-8huZDioI07sL6V4XIR3vDo99niZ3Eh92_oJQTe5Yze87qRnYVQ_Y9oKpU_sOYQoPTTmiTaTaLM-AubVFXWieB4nTo4q3W1GOtYyM_itYbOWZrhMPxuR33gE07zYPgLuKqmKig95G7lUITE2HwCGdd5XcEkl2KAOH64CRkVn2xErfZFfuLT4bb4jtzKkasBhO8Vk4haWtPnCviQHR3B-y46YB7Lms922v6bBpZyv16Bmusp5PxrrywdXaLcN-ArllKQQQlcuRokxw",
+    "iss_other": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2V2aWwuZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyLTEiLCJhdWQiOiJhY2NvdW50IiwiYXpwIjoid2ViIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjk0NjY4NDgwMCwiZW1haWwiOiJhbmFAeC5jb20iLCJuYW1lIjoiQW5hIn0.qXcy6VW0K7QjqDQPjbGr-amAo7MWX6QooAhHUK38dV5JfMfJYqA3h5QQH5VIZeLBZht8NFbiAq3GIlxpM6lJENlNAN4WxUkY0MqsKGG6TRva3svmKymnzAlhudgckLZTgbhhXzKYjQ2-ZClmYMQT3ZDuetQrBHsAhRCA34x1pUYb411lnQoumYxmKWjbpxbuZkLCaiXrAQ2Kuoshl_trKT2LI7DG0EBQFuhd5A6qRO_YN9Lbke91QmYUFfRJZn13vY-7rghArgKoBgNFMG8G-vpkE6NZrJnEh0ZsixruhIo8fBElGoxMB2Mm5WTmVl-xwXKXK8nw3TI4SVYZEVcSkA",
+    "iss_number": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOjcsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.KWgbUZjfqMNz0x5HO7ERsQ4IP4VGBbV-r_iEaZ9WAIuYKhdIbY9ZKnjdNaXEElUe1ooKTrHk4eNE3FhpLlaKOQKZn7N4wl8OLOtXD1xoAFTrzewa7G1j-XELvrhzxr9399CIuOVwOamycX0RanUeiaQgRDnnP7FaJabCixyZ6h8g6ybezHih5jEY5aERtTFy2uQFv4y7HYZ3Nx1TwlK32u5IRMlu3I6JdRahvHT2eSWqb6q1hus8iCYuHIZAp9-ratRg4Kodoxj5q-jL2cN5KiimACK2o565dGQgiK0lNmgCj8bp_RzP4r31wii6SCUYSD9K2JmYEFLIMHsFA6aDzA",
+    "jti_number": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEiLCJqdGkiOjd9.joRIc-B2JtkJWSM8eWRS2lR4UXUFcrh1qAvqecOWGcE3EkGK6yDLrcaNwrkfYQWS0dQtHO6EWFKHqAO6bR-iz0jaMvx_eSoyubmneGomGUsf5Jht-j6RgjeTrQ_tUMXfRmHX2yfjrmUYuA5atDDuTEe9cTn63AmTbC2LzCqLOSNS49vivxSaAXIVLec725CL4SXzWMgj23bSuRLr1ukM-Q7UlSfw-vcIjzPl9GWsxDqMNgCNF8YHhGMK2aKlirPfqvWNtk4ISIYkB6lZ9aWMg12gRUJS9SUq44a-u161i1bbW91XQQlb53HwohG8suj2FacwkK8l2ZsASYKEuTqqLQ",
+    "jti_text": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEiLCJqdGkiOiJqLTEifQ.Gi_fNqfz7U_B_DJdOHMch41d6paVKLZdmdBCAH9i2hc2AG_vcQ8cEywCEWNo8UJJ8eOtRkPSHGYC6gVPQgGPBMBlIPxdb25n1orPxR-nmKkIDyhm1l5JwdOHur-Xlto33CNKjkKUQA8jDlM6baAsGhZls9ZUzeG7Uq4uLirt5Gwdg8V-ylha8jifhMthjRNkLUfmKE466d3oht1YaFlILSwRMv8u7CE7HJFbtMWnfVHkUcGFIKbuSpwkQsq2L2YCwooxXFKaBB0kX8wY0vxB0v8fLiqbqSAx9rQBm2_ulqGvuqViJ01Dc9mz8DWRjEitU2ggFiBtH69rZMz_1YG73A",
+    "nbf_future": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEiLCJuYmYiOjQxMDI0NDQ4MDB9.eNyllhrXXY0cLFwb43Te5jdjdLciJPcIkawsaVqVT_JQL0bPSAhBM7CZvvDTRv_mg-MHhRqa8dp9WtCE2p308i7aximlvRZLRuPKKp4caWOd6An19zRv43ymMfVR4_vItvuTdip7OkEIezEtfmvPWkxI80sPFTERQjo4_FKMreP1fwSE1W_KQWErPoFmRNaGiPjp9riJaePOjUc8XlyRWsugIHKGozpaBOPmhf79TNfnVEwvNn96dfMs2mqWQLNGgTH54EMLlpb-wGVh2hzqaw5tO_CPM70LGQ8zQlQVkrujHg5O155xHK0JuEGQ7nnZxKgT8WKWKYkdS8L558KNCg",
+    "nbf_word": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEiLCJuYmYiOiJsYXRlciJ9.a8wULGT7gUt_NIBAcoJe1zI_tsIC8wjQY1JCXFgLYjinh07aTy4eBYuw7bUm-Mjamh6iQX7UDw6H49Bre8Khztyr5i0eySwj5aFnAhlGhNxM_ELlUHaR5zPEAp3vDHqTjfUFESoWPS9tqTuKZw4vWIusD5UZ1FP2K8wUPF0Nd2nRMme_od_ZLP5n8kWODqmwvaYov_6gp7MuthGbTts_GRX_hEKYZq5UKYc0zYUQY2YjwVYnkarES6bg1xYORqnFybdYxbp3uxabVq-_SOYPtMzsuFSwATC0NdrFHy6a6IOFmBtwBpyHO1lVsVAd2PfQI-ELNn0aMmeu6e-Hi5C_rA",
+    "iat_future": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6NDEwMjQ0NDgwMCwiZW1haWwiOiJhbmFAeC5jb20iLCJuYW1lIjoiQW5hIn0.VyVWci5qkGAiWVXKN_SbXoS53QtdUitdw6eUWkN6KzBlnkbH1ln8ujd2_4Fy76vXSbRvPra-isDq3sYB7fdsYCQvPIrUhBlbeIcSquMdETjWmZaFea3E48Ww7Tj1WVe26J_PR8cXW3rFIR5UE7M-CnIm7JqDIBzmM_8eeYR5lUDm3tSToHq3uW7OO9APw9TgsIHP4HNpduPNztN-_gn1PVhPJlUatgl4nfOiB0w7L7v-Nu9E-PBgxy3bz8TP2XPWD__D6sS-yk1q59Ul-qxzbewxfLsAkQcfif3o9HfIW0XzfPyeuGgT9iWwB4GdFvPqRjQj3DcluNabwsYEIp9_RA",
+    "iat_word": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6InRoZW4iLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.XhaW_b50vbk8xUzw_v5NbEhf6Jeb5GejTF_ngRzLiHofcl42_EzYhQky-n7nCQmeHMR3vVv2jsjJobvZaF2GVGX-hI4rXNVmfivqWRxq9yfIrxpyE0o4X80gS9Z3vjRfa7btFdXRQ6x1tMV_qNpAkLzwd5ATycLnVnO3kIFnSoUwUpcnkr4KatRqcJuxtQvfEpEb4f7ukp6darYmxHEkT76eAY-DpkkSaQuk79ywErsjne1LHhOnTLzgOCNDBJKAPSqgefqM8t2-8f5Kl5NY3eW2YXxGSLcxxi9-8OvHovd20gUybcOdliZ_ws8mBTrVOjjgfUnRzOL3qASt_sozBw",
+    "payload_array": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.WzEsMl0.S8r9sOkCofJzUwxioR2VCP8viAKLDgkaSj3W-39pdVwCemdfNs9_dM7M2A2QEZR_kczpm8aZTSEyIp23Du7fcMJZYuUoHeqfUE846Whxiac3X450PQMH7S90kOqtLcqDgFyNqe47D2jm91rMz7I-u20ZQ1sLT1MenzrOwCfRN0J_IfOm-NS-o9-i4HRIQdHq1CLr5o_Z5_bhRZgyTkI5OD9JlkN_MfVGZNT5xhzm3RgxNIEUEhEFoj7oRNCQKV0gQD-Bc4PX3fa9AxreXwRndgsthWy2JJL7Q5jqMyrlrT-r_q-I-Y1eYodNkiiSP7QlkOu9QqMijDLV310HuVxkWQ",
+    "payload_not_json": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0.e25vcGU.bvEAMl77JIJwcJyc-TF8mKVE93JM1jsSeJwn1dGjj7t6fEAw0oK8WYXLGUVfq64f1dVsw7LPdaxdbKDRXa0jZUgiF542UCHfAIveT5zXsdRJbM5PtcQdqN9meP1RUc1P5tYKvoHguuz0nsg4yw_Yxg8b8tqqt4cL6BqECLjsIbp7fwcIUx4-ybTArOAUfW6S-nkGlTuBgsRUbvU0jvQ61rFJ5ehp6PRobq6s4AIsDRUrpIOGeznHCSS7XvEFt0nHj80j9sX1OP-HxRmHtNaW2XqHRY8u98M-k8QRmCPF5QjkpYP5701-lJOy4I3o7lkkhTQss_1IE9cwdSK86VsbZQ",
+    "aud_other": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6Im90aGVyIiwiYXpwIjoib3RoZXIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.b7WCC5Ui075tNsHNpKRvphvl2dg7HZn_91KoligSUaUfTcTx2PBddP9joH8lJgEqitADhagtU0M3nPFYfaS6h2UTRKiF20QiyCHyNn30V57FBp8MXfhUltYppD_PdN-YchGEBPhlCuGydbH08mzXgaTqOav75Vfht-FNTax7vZbAKnIp-KXJCO-FPWUYm-8sjF_zi6FX1_jKjVIAz3Ydl7RZ_uRK4H4p3I8JSASW_kSPqe1ONzIxJfQ2LcCktIEx_rV3kH-oKrfxmax0EWXDgRYZ5UcmbU5oekvBpO5PhQt77HVkqxSTCrZiQXXoO4XDVzfPlEZwba3RcFbPVCzeyQ",
+    "azp_mobile": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJtb2JpbGUiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJlbWFpbCI6ImFuYUB4LmNvbSIsIm5hbWUiOiJBbmEifQ.SzXlU4Q8yuYTsXOz01lvfwogYpbmCqSDWC-3FF3aQvTovOz8HSz9Cw-zdk63740NumK1XRHcVDviX0bofBRFQi1Xa0YtsWzxiu1R9o-NuqgOv2bI7sdeO1BoRWs9lSYy_WbU36_Dn7xTsKJSBeJ0Gx77Ul542oE0wE0T_3c8MGOnNlsaAsLUAxxsDP3-n6wdIKqxJWej4R22Gnqa2IPfSSFGqyE0ZiN4eIW65rxKIkTnAWCBc1_nRPku7eMNPpFjiirWZmZV8lYFj-HcFB6m77E1ixdjKkABNI38vezHncdGbxjmHMqQsonpazmtqBqDeadjAz9DcWkFVjbmfchL2Q",
+    "aud_list": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6WyJhY2NvdW50Iiwid2ViIl0sImV4cCI6NDEwMjQ0NDgwMCwiaWF0Ijo5NDY2ODQ4MDAsImVtYWlsIjoiYW5hQHguY29tIiwibmFtZSI6IkFuYSJ9.h9i7jJ8FRd-gtL6ZDudw_S-gn0NIUKr65yUp3Gpl3zpHhLJuuAHbyXJj9zP8mumpupXShzl2oohLcPTjNy2IY2FlI5nrDZRsjsjbtRIfI0ZoP893CSkyXFtdAyAkyW62hzh4wFqMCcS3qEbsr5H8UodZaKK8UnAZfBYwT2woajSHdEAu5vOsRmSbaHUPdWaIINDu-ytSHEV-HvtT3DIxs6fCaXV9YLVgYoEjehWcHmWHC2-8WAMbRfGcMR_LolkLTfzmfw5wl3nOki0WfBqjE6VuSIe9rvhEQgIvM4wna5Pj6O0M50jWcknhsbyJB0xQ4Kzloe1XZFRmUhMedo5fVQ",
+    "only_sub": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlLmNvbS9yZWFsbXMvbWFpbiIsInN1YiI6InVzZXItMSIsImF1ZCI6ImFjY291bnQiLCJhenAiOiJ3ZWIiLCJleHAiOjQxMDI0NDQ4MDAsImlhdCI6OTQ2Njg0ODAwLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJhbmEiLCJlbWFpbF92ZXJpZmllZCI6InRydWUifQ.frLDvCASvcbff26DhFM8-_0kMxGrLRhTE3FyzZ-5myLdKhe_GyGj9vf8qmFIHM8--hrzGf_zZ00vOAbjNaGcaKSATiX8a6tVy0RvOkQgx7XrtIkgGVpQhrnO2SZel28-G8-G2357JjCNI3e7v9ApTA3c4KDdJZvwp3Q18-OnHdOL0Jag8cYX8NuF_OQEaUl2IH4hqxoQfSbuCb6-JqPxjy-2d7d8TGWSXozHkdOtWCkTB-MYx_GsjeARPIXLn7Ge3wkw7P-YipRbp7v1zS-9o8eBHYK_E3RXve46vY2bDSuZDZ0mtN2ONu08IGfmHPE_E3ETFFE40uHRdw7eWathug"
+  },
+  "scenarios": [
+    {
+      "name": "every algorithm and every skipped key",
+      "options": {
+        "algorithms": [
+          "RS256",
+          "RS384",
+          "PS256",
+          "ES256",
+          "EdDSA"
+        ]
+      },
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_noalg",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_ps256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_es256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_eddsa",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "rs384_on_rs256_key",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "rs256_on_hmac_key",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "es256_short_signature",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "forged",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_junk",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_ec_short",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_rsa_oaep",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_enc",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_nobody",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_p384_short",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidAlgorithmError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidAlgorithmError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "header refusals fetch nothing",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "not_a_jwt",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "two_segments",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "header_not_json",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "header_array",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "signature_bad_length",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "signature_not_canonical",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "padded_header",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_number",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "crit_unknown",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "crit_missing",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "alg_missing",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "alg_none",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "alg_hs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "no_kid",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "empty_kid",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_es256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "malformed"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "algorithm"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "algorithm"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "algorithm"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "algorithm"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "claims",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "detached",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "expired",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_missing",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_null",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_text",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_float",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_true",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_word",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "sub_missing",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "sub_number",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iss_missing",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iss_other",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iss_number",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "jti_number",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "jti_text",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "nbf_future",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "nbf_word",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iat_future",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iat_word",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "payload_array",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "payload_not_json",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "DecodeError"
+            }
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "ExpiredSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": "4102444800",
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800.9,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "ExpiredSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "DecodeError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidSubjectError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidIssuerError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidIssuerError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidJTIError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana",
+            "jti": "j-1"
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "ImmatureSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "DecodeError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "ImmatureSignatureError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "InvalidIssuedAtError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "DecodeError"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "DecodeError"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "audiences",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "aud_other",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "azp_mobile",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "aud_list",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "azp_mobile",
+          "audiences": [
+            "web",
+            "mobile"
+          ]
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": []
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "",
+            ""
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_AUDIENCE_MISMATCH",
+            "message": "The presented token was issued to a different application",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "audience"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_AUDIENCE_MISMATCH",
+            "message": "The presented token was issued to a different application",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "audience"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": [
+              "account",
+              "web"
+            ],
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "mobile",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 501,
+            "code": "OAUTH_AUDIENCE_UNVERIFIABLE",
+            "message": "This provider cannot verify who the token was issued to",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no client id"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 501,
+            "code": "OAUTH_AUDIENCE_UNVERIFIABLE",
+            "message": "This provider cannot verify who the token was issued to",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no client id"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "leeway",
+      "options": {
+        "leeway": 10000000000
+      },
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "expired",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "nbf_future",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "iat_future",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 946684800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana",
+            "nbf": 4102444800
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 4102444800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "extra required claims",
+      "options": {
+        "required_claims": [
+          "email",
+          "jti",
+          "email"
+        ]
+      },
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "jti_text",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "exp_missing",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 1
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana",
+            "jti": "j-1"
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "MissingRequiredClaimError"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "key set answers 404",
+      "options": {},
+      "jwks": [
+        {
+          "status": 404,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"error\": \"gone\"}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 404"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "a 5xx is retried by the HTTP client",
+      "options": {},
+      "jwks": [
+        {
+          "status": 503,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        },
+        {
+          "status": 503,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        },
+        {
+          "status": 503,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        },
+        {
+          "status": 503,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 503"
+            }
+          },
+          "fetches": 3
+        }
+      ]
+    },
+    {
+      "name": "key set is not json",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "not json"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "keys is not a list",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": \"x\"}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "not a jwk set"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "key set is a list",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "[{\"kid\": \"a\"}]"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "not a jwk set"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "a key is not an object",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [1, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "not a jwk set"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "no keys",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": []}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no usable key"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "no usable key",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kid\": \"x\"}, {\"kty\": \"RSA\", \"kid\": \"y\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no usable key"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "no signing key",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "no signing key"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "key set unreachable",
+      "options": {},
+      "jwks": [],
+      "url": "closed",
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unreachable"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "a failure cools down before the next fetch",
+      "options": {},
+      "jwks": [
+        {
+          "status": 404,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 61
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "kid_nobody",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 404"
+            }
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 404"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "the key set lives for lifespan",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 299
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 2
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        }
+      ]
+    },
+    {
+      "name": "a rotated key is fetched after the cool-down",
+      "options": {},
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}]}"
+        },
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-2\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}]}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "rotated",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 61
+        },
+        {
+          "token": "rotated",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 401,
+            "code": "OAUTH_TOKEN_REJECTED",
+            "message": "The identity provider rejected the presented token",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "unknown kid"
+            }
+          },
+          "fetches": 0
+        }
+      ]
+    },
+    {
+      "name": "a failed refresh keeps failing until the cool-down ends",
+      "options": {
+        "lifespan": 100,
+        "min_refresh_interval": 30
+      },
+      "jwks": [
+        {
+          "status": 200,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"keys\": [{\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"oxpzryB3-s84QG469mlfuMDXkKf_v6-uoO3ggWX_zvNStKbE5yv5vzX2C_aer6wXBPm2R3udzNRNTaQbpK37ilnmxgf6Fv5ntWv5KhmqDf0ZUm7fhgkrZW7d5fIORVFL_JOO8QEQIsCjpyyRgqd7Wr9j-aOdrGuqkWk_AP_XfysFleyGInd_a_jt70MqrwsazohJ9YZ32Y71Anf9cmMM3xd48oGVDH_6QJajP2NbUCBTVJUbr4jdnoYNHlfnEWSb3RxlVFS16o2LIrINlsoeWZi0N4-Kuto8VxKKOcsbs5a8fK2iE1l-YAIE6I8iF8sdE4omgt7Ir4R16Az0RICfpw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-1\", \"use\": \"sig\", \"alg\": \"RS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-noalg\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"kid\": \"pss-1\", \"use\": \"sig\", \"alg\": \"PS256\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-1\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"kid\": \"ed-1\", \"alg\": \"EdDSA\", \"x\": \"A5aNfUlUfvXVq2990_cmELJeBfljSUnw8hnPeL1ot0w\"}, {\"kty\": \"oct\", \"kid\": \"hmac-1\", \"k\": \"c2VjcmV0\"}, {\"kty\": \"RSA\", \"kid\": \"enc-1\", \"use\": \"enc\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"RSA\", \"use\": \"sig\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kid\": \"junk\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-short\", \"x\": \"c2hvcnQ\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"RSA\", \"kid\": \"rsa-oaep\", \"alg\": \"RSA-OAEP\", \"n\": \"zns7kCc4a7AGsrzfD_khiosQt9RQzZORYSKk29cSc7KHXriM8s7_-UMPZfMC4-URYS2Ddu9O5Vy6lanfmIgOjJsSVd_0oZlUDXFAchJ8EtWAWXkF1CpjVHqRwTcgWizTOAlGYC9DXAgoJFarYQic1zr3iWFH-jbHNG4S3miYlG4CzPlKCFu3O4raVPmGE9l5D8cmaR_nI6ml9bsPt_HmKSKKntsr5XYQ4FSCAZZP7UAGSBUs4JgneNGIT8tVuBBYSc_12Ps-zAmMEXcKxuCLGHoZhYpvQt7a_RWRBY-XBAf63O1KsABocdyihcPqSFpIRDO6R5jny_DTc7jcQvTEqw\", \"e\": \"AQAB\"}, {\"kty\": \"EC\", \"crv\": \"P-256\", \"kid\": \"ec-rs\", \"alg\": \"RS256\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}, {\"kty\": \"EC\", \"crv\": \"P-384\", \"kid\": \"p384-short\", \"x\": \"xYaZEfOP_lJV66tmSPgbDqhAHi738oT43bQANDKpG6c\", \"y\": \"QF0OK_rV5XScuj_YicMJ9zUXTkY6LRusBupjBai_qpw\"}]}"
+        },
+        {
+          "status": 404,
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "steps": [
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 101
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 10
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "token": "ok_rs256",
+          "audiences": [
+            "web"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "value": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 404"
+            }
+          },
+          "fetches": 1
+        },
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "status 404"
+            }
+          },
+          "fetches": 0
+        },
+        {
+          "error": {
+            "status": 502,
+            "code": "OAUTH_PROVIDER_UNAVAILABLE",
+            "message": "The identity provider could not be reached",
+            "details": {
+              "issuer": "https://idp.example.com/realms/main",
+              "reason": "not json"
+            }
+          },
+          "fetches": 1
+        }
+      ]
+    }
+  ],
+  "config_errors": [
+    {
+      "options": {
+        "algorithms": [
+          "none",
+          "NONE"
+        ]
+      },
+      "message": "algorithms must name at least one signing algorithm"
+    },
+    {
+      "options": {
+        "algorithms": []
+      },
+      "message": "algorithms must name at least one signing algorithm"
+    },
+    {
+      "options": {
+        "leeway": -1
+      },
+      "message": "leeway, lifespan and min_refresh_interval must be >= 0"
+    },
+    {
+      "options": {
+        "lifespan": -0.5
+      },
+      "message": "leeway, lifespan and min_refresh_interval must be >= 0"
+    },
+    {
+      "options": {
+        "min_refresh_interval": -1
+      },
+      "message": "leeway, lifespan and min_refresh_interval must be >= 0"
+    }
+  ],
+  "provider": {
+    "steps": [
+      {
+        "call": "verify_token_audience",
+        "token": "ok_rs256"
+      },
+      {
+        "call": "verify_token_audience",
+        "token": "aud_other"
+      },
+      {
+        "call": "verify_token_audience",
+        "token": "azp_mobile"
+      },
+      {
+        "call": "verify_token_audience",
+        "token": "forged"
+      },
+      {
+        "call": "fetch_user",
+        "token": "ok_rs256"
+      },
+      {
+        "call": "fetch_user",
+        "token": "only_sub"
+      },
+      {
+        "call": "fetch_user",
+        "token": "aud_other"
+      }
+    ],
+    "results": [
+      {
+        "value": null
+      },
+      {
+        "error": {
+          "status": 401,
+          "code": "OAUTH_TOKEN_AUDIENCE_MISMATCH",
+          "message": "The presented token was issued to a different application",
+          "details": {
+            "issuer": "https://idp.example.com/realms/main",
+            "reason": "audience"
+          }
+        }
+      },
+      {
+        "value": null
+      },
+      {
+        "error": {
+          "status": 401,
+          "code": "OAUTH_TOKEN_REJECTED",
+          "message": "The identity provider rejected the presented token",
+          "details": {
+            "issuer": "https://idp.example.com/realms/main",
+            "reason": "InvalidSignatureError"
+          }
+        }
+      },
+      {
+        "value": {
+          "provider": "oidc:main",
+          "subject": "user-1",
+          "email": "ana@x.com",
+          "email_verified": null,
+          "name": "Ana",
+          "picture": null,
+          "raw": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "email": "ana@x.com",
+            "name": "Ana"
+          }
+        }
+      },
+      {
+        "value": {
+          "provider": "oidc:main",
+          "subject": "user-1",
+          "email": null,
+          "email_verified": true,
+          "name": "ana",
+          "picture": null,
+          "raw": {
+            "iss": "https://idp.example.com/realms/main",
+            "sub": "user-1",
+            "aud": "account",
+            "azp": "web",
+            "exp": 4102444800,
+            "iat": 946684800,
+            "preferred_username": "ana",
+            "email_verified": "true"
+          }
+        }
+      },
+      {
+        "error": {
+          "status": 401,
+          "code": "OAUTH_TOKEN_AUDIENCE_MISMATCH",
+          "message": "The presented token was issued to a different application",
+          "details": {
+            "issuer": "https://idp.example.com/realms/main",
+            "reason": "audience"
+          }
+        }
+      }
+    ],
+    "fetches": 1
+  }
+}

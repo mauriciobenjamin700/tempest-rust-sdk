@@ -251,6 +251,77 @@ A provider failure is `502 OAUTH_ERROR` (exchange or profile refused) or
 refused token is `401 OAUTH_TOKEN_REJECTED`, another app's token `401
 OAUTH_TOKEN_AUDIENCE_MISMATCH`.
 
+## Offline verification: `OidcTokenVerifier`
+
+With the `oidc` feature, `OidcProvider` checks the access token **without
+asking the provider**: the realm signs the token with its private key and
+publishes the public half as a JWK Set; `OidcTokenVerifier` fetches the set
+once, caches it, and checks the signature, `iss`, `exp`/`nbf`/`iat` and the
+audience (`aud`, `azp` or `client_id`) locally.
+
+```rust
+use std::sync::Arc;
+use tempest_rust_sdk::api::oauth::{
+    OAuthClientOptions, OidcProvider, OidcProviderOptions, OidcTokenVerifier,
+    OidcTokenVerifierOptions,
+};
+
+let realm: &str = "https://sso.example.com/realms/main";
+let verifier = OidcTokenVerifier::new(
+    realm,
+    format!("{realm}/protocol/openid-connect/certs"),
+    OidcTokenVerifierOptions {
+        algorithms: vec!["RS256".to_owned(), "ES256".to_owned()],
+        leeway: 30.0,
+        ..OidcTokenVerifierOptions::default()
+    },
+)
+.unwrap();
+let keycloak = OidcProvider::new(OidcProviderOptions {
+    client: OAuthClientOptions {
+        client_id: "web".to_owned(),
+        client_secret: "secret".to_owned(),
+        redirect_uri: "https://app.example.com/auth/oauth/keycloak/callback".to_owned(),
+        extra_audiences: vec!["mobile".to_owned()],
+        ..OAuthClientOptions::default()
+    },
+    authorize_url: format!("{realm}/protocol/openid-connect/auth"),
+    token_url: format!("{realm}/protocol/openid-connect/token"),
+    provider_name: Some("oidc:keycloak".to_owned()),
+    token_verifier: Some(Arc::new(verifier)),
+    ..OidcProviderOptions::default()
+})
+.unwrap();
+# let _ = keycloak;
+```
+
+With a `token_verifier`, `verify_token_audience` and `fetch_user` read the
+verified claims (`fetch_user` only gets `email`/`name` when the realm puts
+them in the access token). Without one, introspection or tokeninfo apply,
+as before.
+
+The failure says whose fault it is:
+
+| Case | Response | `details.reason` |
+| --- | --- | --- |
+| Not a JWT, `alg` outside the list, no `kid` | `401 OAUTH_TOKEN_REJECTED` | `malformed`, `algorithm`, `no kid` |
+| A `kid` the set lacks | `401 OAUTH_TOKEN_REJECTED` | `unknown kid` |
+| Signature, `iss`, `exp`, a missing claim | `401 OAUTH_TOKEN_REJECTED` | the PyJWT exception name (`ExpiredSignatureError`) |
+| A token for another client | `401 OAUTH_TOKEN_AUDIENCE_MISMATCH` | `audience` |
+| Key set down, non-2xx or invalid | `502 OAUTH_PROVIDER_UNAVAILABLE` | `unreachable`, `status 503`, `not json`, `no signing key` |
+
+`details.issuer` comes with every refusal. The set lives for `lifespan`
+(300 s); an unknown `kid` forces a new fetch, but at most one per
+`min_refresh_interval` (60 s), and a failed fetch repeats without a new
+request until that interval is over. `ALWAYS_REQUIRED_CLAIMS` (`exp`,
+`iss`, `sub`) always applies; `required_claims` adds more.
+
+!!! note "Algorithms"
+    The crate verifies `RS256`/`RS384`/`RS512`, `PS256`/`PS384`/`PS512`,
+    `ES256` and `EdDSA` (Ed25519). Any other name in `algorithms` (`ES384`,
+    `HS256`) is refused by `new`; such a key in the JWK Set is kept, and a
+    token pointing at it is refused with `InvalidKeyError`.
+
 ## Different from Python
 
 - The identity table is fixed and switched on with `oauth_accounts: true`,
@@ -260,8 +331,11 @@ OAUTH_TOKEN_AUDIENCE_MISMATCH`.
 - A text claim that is not a string (`"email": 42`) becomes Python's
   `str()` (`"42"`). In Python the raw value goes on and breaks at the
   e-mail's `strip()`.
-- `OIDCProvider`'s offline `token_verifier` (JWKS, RSA) was not ported: the
-  crate only has HMAC JWT (D11). The token check goes to the provider.
+- `OidcTokenVerifier` verifies only the algorithms of the note above and
+  refuses the rest in `new`; PyJWT also takes `ES384`, `ES512`, `ES256K`
+  and `HS*`. An RSA key under 1024 bits is skipped in the JWK Set (PyJWT
+  only warns). `new` returns `Err(OAuthClientConfigError)` instead of
+  `ValueError`, and the cache clock comes in through `with_clock` (D69).
 
 ## Recap
 
@@ -273,3 +347,5 @@ OAUTH_TOKEN_AUDIENCE_MISMATCH`.
   verified e-mail and creation allowed.
 - Google, GitHub and OIDC ready; any other provider fits through the
   `OAuthClient` trait.
+- `token_verifier` (`oidc` feature) checks the access token offline
+  against the realm's JWK Set.

@@ -11,14 +11,24 @@
 //! The provider calls go through the SDK's [`HttpClient`]: give each client
 //! the endpoints it should call when they are not the provider's public
 //! ones (a staging realm, a test server).
+//!
+//! With the `oidc` feature, [`OidcTokenVerifier`] checks an access token
+//! offline against the realm's JWK Set, and [`OidcProvider`] uses it in
+//! place of the userinfo and introspection round-trips.
 
+#[cfg(feature = "oidc")]
+mod jws;
 mod providers;
+#[cfg(feature = "oidc")]
+mod verifier;
 
 pub use providers::{
     GITHUB_API_URL, GITHUB_AUTHORIZE_URL, GITHUB_TOKEN_URL, GOOGLE_AUTHORIZE_URL, GOOGLE_TOKEN_URL,
     GOOGLE_TOKENINFO_URL, GOOGLE_USERINFO_URL, GitHubEndpoints, GitHubOAuthClient, GoogleEndpoints,
     GoogleOAuthClient, OidcProvider, OidcProviderOptions,
 };
+#[cfg(feature = "oidc")]
+pub use verifier::{ALWAYS_REQUIRED_CLAIMS, OidcTokenVerifier, OidcTokenVerifierOptions};
 
 use std::fmt;
 
@@ -302,17 +312,31 @@ fn assert_audience(
     accepted: &[&str],
     provider: &str,
 ) -> Result<(), AppError> {
+    let mut details: Details = Details::new();
+    details.insert("provider".to_owned(), Value::from(provider));
+    assert_audience_with(payload, accepted, &details)
+}
+
+/// [`assert_audience`] with the `details` the refusal carries (`reason`
+/// is added when no client id is configured): the provider for the
+/// tokeninfo and introspection paths, the issuer for the verifier.
+fn assert_audience_with(
+    payload: &Map<String, Value>,
+    accepted: &[&str],
+    details: &Details,
+) -> Result<(), AppError> {
     let accepted: Vec<&str> = accepted
         .iter()
         .copied()
         .filter(|id| !id.is_empty())
         .collect();
     if accepted.is_empty() {
-        return Err(OAuthAudienceUnverifiableException {
-            provider: provider.to_owned(),
-            reason: Some("no client id".to_owned()),
-        }
-        .into());
+        let mut error: AppError = OAuthAudienceUnverifiableException::default().into();
+        error.details.clone_from(details);
+        error
+            .details
+            .insert("reason".to_owned(), Value::from("no client id"));
+        return Err(error);
     }
     let mut audiences: Vec<String> = Vec::new();
     for key in ["aud", "azp", "client_id"] {
@@ -328,10 +352,9 @@ fn assert_audience(
     {
         return Ok(());
     }
-    Err(OAuthTokenAudienceMismatchException {
-        provider: provider.to_owned(),
-    }
-    .into())
+    let mut error: AppError = OAuthTokenAudienceMismatchException::default().into();
+    error.details.clone_from(details);
+    Err(error)
 }
 
 /// A text claim: a string as is, anything else as Python's `str()`.

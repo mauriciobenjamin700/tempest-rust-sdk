@@ -608,11 +608,16 @@ pub struct OidcProviderOptions {
     pub introspection_url: Option<String>,
     /// The provider key. Default (`None`): `oidc`.
     pub provider_name: Option<String>,
+    /// Verify the access token offline against the realm's JWK Set: the
+    /// audience check and `fetch_user` then read the verified claims, with
+    /// no request per login.
+    #[cfg(feature = "oidc")]
+    pub token_verifier: Option<std::sync::Arc<super::OidcTokenVerifier>>,
 }
 
 /// A generic discovery-driven OIDC provider (Auth0, Keycloak, Okta,
-/// Entra, Cognito): Python's `OIDCProvider`, without the offline
-/// `token_verifier`. Default scopes `openid email profile`.
+/// Entra, Cognito): Python's `OIDCProvider`. Default scopes
+/// `openid email profile`.
 #[derive(Debug, Clone)]
 pub struct OidcProvider {
     base: Base,
@@ -621,6 +626,8 @@ pub struct OidcProvider {
     userinfo_url: Option<String>,
     tokeninfo_url: Option<String>,
     introspection_url: Option<String>,
+    #[cfg(feature = "oidc")]
+    token_verifier: Option<std::sync::Arc<super::OidcTokenVerifier>>,
 }
 
 impl OidcProvider {
@@ -645,7 +652,36 @@ impl OidcProvider {
             userinfo_url: options.userinfo_url,
             tokeninfo_url: options.tokeninfo_url,
             introspection_url: options.introspection_url,
+            #[cfg(feature = "oidc")]
+            token_verifier: options.token_verifier,
         })
+    }
+
+    /// Python's `_parse_user`: the identity in a userinfo payload or in the
+    /// verified claims.
+    fn parse_user(&self, payload: Map<String, Value>) -> Result<OAuthUser, AppError> {
+        Ok(OAuthUser {
+            provider: self.base.provider(),
+            subject: required_subject(&payload, &["sub", "id"], &self.base.provider_name)?,
+            email: claim_text(&payload, "email"),
+            email_verified: as_bool(payload.get("email_verified")),
+            name: first_truthy(&payload, &["name", "preferred_username"]),
+            picture: claim_text(&payload, "picture"),
+            raw: payload,
+        })
+    }
+
+    /// Python's `_verified_claims`: the token checked by the verifier,
+    /// against the client id and the extra audiences.
+    #[cfg(feature = "oidc")]
+    async fn verified_claims(
+        &self,
+        tokens: &OAuthTokens,
+        verifier: &super::OidcTokenVerifier,
+    ) -> Result<Map<String, Value>, AppError> {
+        verifier
+            .verify(&tokens.access_token, &self.base.accepted())
+            .await
     }
 
     fn unavailable(&self, reason: &str) -> AppError {
@@ -722,19 +758,15 @@ impl OAuthClient for OidcProvider {
         tokens: &'a OAuthTokens,
     ) -> BoxFuture<'a, Result<OAuthUser, AppError>> {
         Box::pin(async move {
+            #[cfg(feature = "oidc")]
+            if let Some(verifier) = &self.token_verifier {
+                return self.parse_user(self.verified_claims(tokens, verifier).await?);
+            }
             let payload: Map<String, Value> = self
                 .base
                 .userinfo(self.userinfo_url.as_deref(), tokens)
                 .await?;
-            Ok(OAuthUser {
-                provider: self.base.provider(),
-                subject: required_subject(&payload, &["sub", "id"], &self.base.provider_name)?,
-                email: claim_text(&payload, "email"),
-                email_verified: as_bool(payload.get("email_verified")),
-                name: first_truthy(&payload, &["name", "preferred_username"]),
-                picture: claim_text(&payload, "picture"),
-                raw: payload,
-            })
+            self.parse_user(payload)
         })
     }
 
@@ -749,6 +781,11 @@ impl OAuthAudienceVerifier for OidcProvider {
         tokens: &'a OAuthTokens,
     ) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
+            #[cfg(feature = "oidc")]
+            if let Some(verifier) = &self.token_verifier {
+                self.verified_claims(tokens, verifier).await?;
+                return Ok(());
+            }
             if let Some(url) = &self.introspection_url {
                 return self.introspect(tokens, url).await;
             }

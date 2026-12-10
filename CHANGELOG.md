@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `api::oauth`, feature `oidc` (D69): `OidcTokenVerifier` confere o token
+  de acesso offline contra o JWK Set do realm (RS256/384/512,
+  PS256/384/512, ES256, EdDSA), com cache, cool-down e a taxonomia
+  401/502 do Python; `OidcProviderOptions::token_verifier` liga o
+  verificador ao `OidcProvider`. Contrato em
+  `tests/oidc_verifier_contract.rs`.
 - `api`, cotas (D68): `RateLimitRule` (janela ou token bucket com
   `burst`), `QuotaStore` com `MemoryQuotaStore` e, na feature `cache`,
   `RedisQuotaStore` (o Lua do Python), `PlanRateLimitPolicy`,

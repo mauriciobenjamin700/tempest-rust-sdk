@@ -3097,3 +3097,30 @@ Base: `tempest_fastapi_sdk.api.middlewares.quota` e o modo `policy=` do
   falso, 5 cenários do middleware (bucket estático, plano por header, plano
   por claim JWT com chave por plano, planos com regras iguais, recusa
   customizada) e o `RedisQuotaStore` no Redis descartável, com fail-open.
+
+## D69 — `oidc`: `OidcTokenVerifier` (2026-12-10)
+
+Base: `tempest_fastapi_sdk.api.oidc_verifier` e o `token_verifier` do
+`OIDCProvider` da v0.385.0, com o PyJWT 2.15.1 que ela fixa.
+
+- **Feature `oidc`, o nome do extra.** Não entra crate nova: `rsa`, `p256`,
+  `ed25519-dalek` e `sha2` já passaram na D9 com o WebAuthn e o Firebase.
+- **O PyJWT portado, não substituído.** Do PyJWT vem o que decide o
+  contrato: que chave do JWK Set é usável (`PyJWK`/`PyJWKSet`), a
+  decodificação estrita do segmento, `crit`, o `int()` dos claims de tempo
+  e o nome da exceção, que vira o `reason`. A aritmética fica nas crates.
+- **Algoritmos fechados.** Só RS256/384/512, PS256/384/512, ES256 e
+  EdDSA (Ed25519); outro nome em `algorithms` é `OAuthClientConfigError` no
+  `new`, em vez de verificar com uma crate que a D9 não aprovou. Chave de
+  outro algoritmo no set é guardada e recusa com `InvalidKeyError`.
+- **Relógio do cache por `with_clock`**, como o `MemoryQuotaStore`; o
+  `exp` usa o relógio de parede, como o PyJWT.
+- **`assert_audience_with`** recebe os `details` da recusa, para o
+  verificador mandar `{issuer, reason}` e os provedores `{provider}`.
+- **Contrato** em `tests/oidc_verifier_contract.rs`: 20 cenários contra o
+  `FakeHttp` (todo algoritmo, chaves puladas, 16 recusas de cabeçalho,
+  21 de claims, público, leeway, falhas do set, retry do 5xx, cool-down,
+  `lifespan`, rotação de chave), 5 erros de configuração e o
+  `OidcProvider` com `token_verifier`. Chaves derivadas de semente e
+  assinaturas determinísticas (ECDSA RFC 6979, PSS com sal fixo) deixam a
+  fixture estável.

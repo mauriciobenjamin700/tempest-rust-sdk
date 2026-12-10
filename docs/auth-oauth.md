@@ -249,6 +249,76 @@ OAUTH_PROVIDER_UNAVAILABLE` (introspecção fora do ar, com `reason`); token
 recusado é `401 OAUTH_TOKEN_REJECTED`, token de outro app `401
 OAUTH_TOKEN_AUDIENCE_MISMATCH`.
 
+## Verificação offline: `OidcTokenVerifier`
+
+Com a feature `oidc`, o `OidcProvider` confere o token de acesso **sem ir ao
+provedor**: o realm assina o token com a chave privada e publica a metade
+pública num JWK Set; o `OidcTokenVerifier` busca o set uma vez, guarda em
+cache e confere assinatura, `iss`, `exp`/`nbf`/`iat` e o público (`aud`,
+`azp` ou `client_id`) localmente.
+
+```rust
+use std::sync::Arc;
+use tempest_rust_sdk::api::oauth::{
+    OAuthClientOptions, OidcProvider, OidcProviderOptions, OidcTokenVerifier,
+    OidcTokenVerifierOptions,
+};
+
+let realm: &str = "https://sso.example.com/realms/main";
+let verifier = OidcTokenVerifier::new(
+    realm,
+    format!("{realm}/protocol/openid-connect/certs"),
+    OidcTokenVerifierOptions {
+        algorithms: vec!["RS256".to_owned(), "ES256".to_owned()],
+        leeway: 30.0,
+        ..OidcTokenVerifierOptions::default()
+    },
+)
+.unwrap();
+let keycloak = OidcProvider::new(OidcProviderOptions {
+    client: OAuthClientOptions {
+        client_id: "web".to_owned(),
+        client_secret: "secret".to_owned(),
+        redirect_uri: "https://app.example.com/auth/oauth/keycloak/callback".to_owned(),
+        extra_audiences: vec!["mobile".to_owned()],
+        ..OAuthClientOptions::default()
+    },
+    authorize_url: format!("{realm}/protocol/openid-connect/auth"),
+    token_url: format!("{realm}/protocol/openid-connect/token"),
+    provider_name: Some("oidc:keycloak".to_owned()),
+    token_verifier: Some(Arc::new(verifier)),
+    ..OidcProviderOptions::default()
+})
+.unwrap();
+# let _ = keycloak;
+```
+
+Com o `token_verifier`, `verify_token_audience` e `fetch_user` leem os
+claims verificados (o `fetch_user` só tem `email`/`name` se o realm os puser
+no token de acesso). Sem ele, vale a introspecção ou o tokeninfo, como antes.
+
+A falha diz de quem é a culpa:
+
+| Caso | Resposta | `details.reason` |
+| --- | --- | --- |
+| Não é JWT, `alg` fora da lista, sem `kid` | `401 OAUTH_TOKEN_REJECTED` | `malformed`, `algorithm`, `no kid` |
+| `kid` que o set não tem | `401 OAUTH_TOKEN_REJECTED` | `unknown kid` |
+| Assinatura, `iss`, `exp`, claim faltando | `401 OAUTH_TOKEN_REJECTED` | o nome da exceção do PyJWT (`ExpiredSignatureError`) |
+| Token de outro cliente | `401 OAUTH_TOKEN_AUDIENCE_MISMATCH` | `audience` |
+| Set fora do ar, não-2xx ou inválido | `502 OAUTH_PROVIDER_UNAVAILABLE` | `unreachable`, `status 503`, `not json`, `no signing key` |
+
+`details.issuer` acompanha toda recusa. O set vale `lifespan` (300 s); um
+`kid` desconhecido força nova busca, mas no máximo uma a cada
+`min_refresh_interval` (60 s), e uma falha de busca se repete sem nova
+requisição até esse intervalo passar. `ALWAYS_REQUIRED_CLAIMS` (`exp`,
+`iss`, `sub`) entra sempre; `required_claims` acrescenta outros.
+
+!!! note "Algoritmos"
+    O crate verifica `RS256`/`RS384`/`RS512`, `PS256`/`PS384`/`PS512`,
+    `ES256` e `EdDSA` (Ed25519). Outro nome em `algorithms` (`ES384`,
+    `HS256`) é recusado no `new`; uma chave dessas no JWK Set é guardada e
+    recusa com `InvalidKeyError` o token que apontar para ela.
+
 ## Diferente do Python
 
 - A tabela de identidades é fixa e se liga com `oauth_accounts: true`, no
@@ -258,8 +328,11 @@ OAUTH_TOKEN_AUDIENCE_MISMATCH`.
 - Um claim de texto que não é string (`"email": 42`) vira o `str()` do
   Python (`"42"`). No Python o valor segue cru e quebra no `strip()` do
   e-mail.
-- O `token_verifier` offline do `OIDCProvider` (JWKS, RSA) não foi portado:
-  o crate só tem JWT HMAC (D11). A conferência do token vai ao provedor.
+- O `OidcTokenVerifier` verifica só os algoritmos da nota acima, e recusa
+  os outros no `new`; o PyJWT aceita também `ES384`, `ES512`, `ES256K` e
+  `HS*`. Chave RSA abaixo de 1024 bits é pulada no JWK Set (o PyJWT só
+  avisa). `new` devolve `Err(OAuthClientConfigError)` no lugar do
+  `ValueError`, e o relógio do cache entra por `with_clock` (D69).
 
 ## Recapitulando
 
@@ -271,3 +344,5 @@ OAUTH_TOKEN_AUDIENCE_MISMATCH`.
   verificado e criação permitida.
 - Google, GitHub e OIDC prontos; qualquer outro provedor entra pelo trait
   `OAuthClient`.
+- `token_verifier` (feature `oidc`) confere o token de acesso offline
+  contra o JWK Set do realm.

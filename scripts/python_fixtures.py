@@ -206,6 +206,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/enum_sync.json``: enum
   replacement DDL and ``sync_enum_types`` on the disposable PostgreSQL
   (``scripts/python_enum_sync_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/oidc_verifier.json``:
+  ``OIDCTokenVerifier`` against a fake realm's JWK Set
+  (``scripts/python_oidc_verifier_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/quota.json``: token
   buckets, per-plan quotas and ``RedisQuotaStore``
   (``scripts/python_quota_fixtures.py``).
@@ -336,6 +339,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
+from python_oidc_verifier_fixtures import record_oidc_verifier
 from python_quota_fixtures import record_quota
 from python_inbox_fixtures import record_inbox
 from python_repository_reads_fixtures import record_repository_reads
@@ -707,6 +711,7 @@ def main() -> None:
         ("backup.json", record_backup),
         ("enum_sync.json", record_enum_sync),
         ("quota.json", record_quota),
+        ("oidc_verifier.json", record_oidc_verifier),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
