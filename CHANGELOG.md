@@ -7,6 +7,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `chat`, router (D60): `make_chat_router` com `ChatRouterOptions`,
+  `ChatServiceFactory` e `ChatCurrentUserId` (`db` + `api`), as dezessete
+  rotas de `/api/chat` e o stream SSE por membro: fecha no
+  `participant.removed` de quem o abriu, confere a participação a cada
+  `MEMBERSHIP_RECHECK_SECONDS` e respeita a janela de histórico
+  (`removed_user_id` e `scope_frame` com `sse`). Contrato em
+  `tests/chat_router_contract.rs`; a página "Chat" ganha a seção do router.
 - `chat`, serviço (D59): `#[model(..., conversation)]`,
   `conversation_participant`, `message`, `message_attachment` e
   `message_reaction` com os traits `BaseConversationModel` e afins e os

@@ -187,6 +187,9 @@ Writes these files:
   calls on SQLite with their result or error and the SSE events they
   published, plus the five tables' columns and composite indexes
   (``scripts/python_chat_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/chat_router.json``:
+  ``make_chat_router`` requests and the stream's frame filters
+  (``scripts/python_chat_router_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -304,6 +307,7 @@ from python_tasks_fixtures import record_tasks
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_chat_fixtures import record_chat
+from python_chat_router_fixtures import record_chat_router
 from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
 from python_manual_payout_fixtures import record_manual_payout
@@ -661,6 +665,7 @@ def main() -> None:
         ("spreadsheet_reader.json", record_spreadsheet_reader),
         ("spreadsheet_google.json", record_spreadsheet_google),
         ("chat.json", record_chat),
+        ("chat_router.json", record_chat_router),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

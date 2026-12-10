@@ -59,7 +59,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.7 | `privacy` | 1325 | 6 | db / storage | — | adiantado (D46): `SubjectGraph` sobre `TableMetadata` lido da entidade (export, count, erase, violations) e `SubjectObjectStorage` sobre o trait `SubjectStorageClient` |
 | 0.7 | `app_errors` | 967 | 16 | db / api | — | feito (D52): schemas em todo build, tabela por `#[model(app_error)]`, `AppErrorService` e `make_app_error_router`; sem `make_app_error_model` (a entidade é um tipo) |
 | 0.7 | `alerts` | 959 | 23 | (base) | — | feito (D23, D52): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, `admin_recipients`, alerta de 5xx via `on_server_error` e `app_error_alert` |
-| 0.8 | `chat` | 4253 | 40 | db (+ sse) | — | parcial (D59): tabelas por `#[model]`, schemas e `ChatService`; falta `make_chat_router` com o stream SSE |
+| 0.8 | `chat` | 4253 | 40 | db / api (+ sse) | — | feito (D59, D60): tabelas por `#[model]`, schemas, `ChatService` e `make_chat_router` com o stream SSE por membro; sem `make_*_model` (a entidade é um tipo) |
 | 0.8 | `spreadsheet` | 2757 | 42 | spreadsheet (+ http) | rust_xlsxwriter, zip, quick-xml | feito (D56, D57, D58): `formats`, `styles`, `SheetWriter`, `reader` e o Google Sheets (`SheetExportClient`, `reqwest::Client` com `http`) |
 | 0.8 | `wallet` | 2456 | 34 | db / api | — | feito (D54, D55): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once`, `make_wallet_router` e o payout manual; as ações do painel vêm com o admin |
 | 0.8 | `share` | 2066 | 19 | share | — | adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora |

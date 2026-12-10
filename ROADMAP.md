@@ -179,8 +179,8 @@ Pillow (cartão, moldura, QR) ficou de fora.
 router e payout manual; `manual_payout_admin` chega com as ações
 customizadas do painel. `spreadsheet` (D56–D58), completo: formatos,
 tema, `SheetWriter`, a leitura (`read_xlsx` e família) e o Google Sheets.
-`chat` (D59), serviço: as cinco tabelas por `#[model]`, schemas e
-`ChatService`; falta o `make_chat_router` com o stream SSE.
+`chat` (D59, D60), completo: as cinco tabelas por `#[model]`, schemas,
+`ChatService` e `make_chat_router` com o stream SSE por membro.
 
 ## 0.9.0 — Integrações
 
