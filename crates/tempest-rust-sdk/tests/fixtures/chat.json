@@ -1,0 +1,4605 @@
+{
+  "steps": [
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "with": [
+        "00000000-0000-4000-8000-0000000000b2"
+      ],
+      "save": "dm",
+      "result": {
+        "id": "<id:1>",
+        "kind": "direct",
+        "title": null,
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": null,
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": []
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "with": [
+        "00000000-0000-4000-8000-0000000000b2"
+      ],
+      "result": {
+        "id": "<id:1>",
+        "kind": "direct",
+        "title": null,
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": null,
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": []
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "with": [
+        "00000000-0000-4000-8000-0000000000a1"
+      ],
+      "kind": "direct",
+      "result": {
+        "id": "<id:1>",
+        "kind": "direct",
+        "title": null,
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": null,
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": []
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "with": [
+        "00000000-0000-4000-8000-0000000000b2",
+        "00000000-0000-4000-8000-0000000000c3"
+      ],
+      "kind": "direct",
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "a direct conversation needs exactly two people",
+        "field": "participant_ids",
+        "details": {
+          "participants": [
+            "00000000-0000-4000-8000-0000000000a1",
+            "00000000-0000-4000-8000-0000000000b2",
+            "00000000-0000-4000-8000-0000000000c3"
+          ]
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "with": [
+        "00000000-0000-4000-8000-0000000000b2",
+        "00000000-0000-4000-8000-0000000000c3",
+        "00000000-0000-4000-8000-0000000000b2"
+      ],
+      "title": "Equipe",
+      "save": "grp",
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:3>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "conversation_created",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "conversation_created",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000b2",
+                "00000000-0000-4000-8000-0000000000c3"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "with": [],
+      "result": {
+        "id": "<id:1>",
+        "kind": "direct",
+        "title": null,
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": null,
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": []
+    },
+    {
+      "call": "start",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "with": [
+        "00000000-0000-4000-8000-0000000000c3"
+      ],
+      "kind": "group",
+      "description": "Notas",
+      "save": "solo",
+      "result": {
+        "id": "<id:4>",
+        "kind": "group",
+        "title": null,
+        "description": "Notas",
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000c3",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:4>",
+          "message",
+          {
+            "id": "<id:5>",
+            "conversation_id": "<id:4>",
+            "sender_id": "00000000-0000-4000-8000-0000000000c3",
+            "kind": "system",
+            "body": "conversation_created",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "conversation_created",
+              "actor_id": "00000000-0000-4000-8000-0000000000c3",
+              "user_ids": []
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "oi",
+        "client_id": "c1"
+      },
+      "save": "m1",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "oi",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "oi",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "de novo",
+        "client_id": "c1"
+      },
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "oi",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$dm",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "x",
+        "client_id": "c1"
+      },
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "this client_id was already used for a message in another conversation",
+        "field": "client_id",
+        "details": {
+          "client_id": "c1",
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "data": {
+        "body": ""
+      },
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "a text message needs a body",
+        "field": "body",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "data": {
+        "body": "",
+        "kind": "location",
+        "payload": {
+          "lat": 1.5
+        }
+      },
+      "result": {
+        "id": "<id:7>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000b2",
+        "kind": "location",
+        "body": "",
+        "client_id": null,
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": {
+          "lat": 1.5
+        },
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:7>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "location",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "lat": 1.5
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "data": {
+        "body": "resposta",
+        "reply_to_id": "$m1"
+      },
+      "save": "m2",
+      "result": {
+        "id": "<id:8>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000b2",
+        "kind": "text",
+        "body": "resposta",
+        "client_id": null,
+        "reply_to": {
+          "id": "<id:6>",
+          "sender_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "text",
+          "excerpt": "oi",
+          "revoked": false,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:8>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "text",
+            "body": "resposta",
+            "client_id": null,
+            "reply_to": {
+              "id": "<id:6>",
+              "sender_id": "00000000-0000-4000-8000-0000000000a1",
+              "kind": "text",
+              "excerpt": "oi",
+              "revoked": false,
+              "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000e5",
+      "data": {
+        "body": "de fora",
+        "reply_to_id": "$m1"
+      },
+      "result": {
+        "id": "<id:9>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000e5",
+        "kind": "text",
+        "body": "de fora",
+        "client_id": null,
+        "reply_to": {
+          "id": "<id:6>",
+          "sender_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "text",
+          "excerpt": "oi",
+          "revoked": false,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:9>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000e5",
+            "kind": "text",
+            "body": "de fora",
+            "client_id": null,
+            "reply_to": {
+              "id": "<id:6>",
+              "sender_id": "00000000-0000-4000-8000-0000000000a1",
+              "kind": "text",
+              "excerpt": "oi",
+              "revoked": false,
+              "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "data": {
+        "body": "r",
+        "reply_to_id": "00000000-0000-4000-8000-0000000000ff"
+      },
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "the message being replied to is not in this conversation",
+        "field": "reply_to_id",
+        "details": {
+          "reply_to_id": "00000000-0000-4000-8000-0000000000ff"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$dm",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "r",
+        "reply_to_id": "$m1"
+      },
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "the message being replied to is not in this conversation",
+        "field": "reply_to_id",
+        "details": {
+          "reply_to_id": "<id:6>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "attach",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "attachment": {
+        "storage_key": "k1",
+        "thumbnail_key": "t1",
+        "waveform": [
+          1,
+          2,
+          3
+        ],
+        "duration_ms": 900
+      },
+      "save": "a1",
+      "result": {
+        "id": "<id:10>",
+        "position": 0,
+        "storage_key": "k1",
+        "thumbnail_key": "t1",
+        "filename": "",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "width": null,
+        "height": null,
+        "duration_ms": 900,
+        "waveform": [
+          1,
+          2,
+          3
+        ]
+      },
+      "events": []
+    },
+    {
+      "call": "attach",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "attachment": {
+        "storage_key": "k2",
+        "filename": "doc.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 10,
+        "width": 3,
+        "height": 4
+      },
+      "save": "a2",
+      "result": {
+        "id": "<id:11>",
+        "position": 0,
+        "storage_key": "k2",
+        "thumbnail_key": null,
+        "filename": "doc.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 10,
+        "width": 3,
+        "height": 4,
+        "duration_ms": null,
+        "waveform": []
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "data": {
+        "kind": "image",
+        "attachment_ids": [
+          "$a2",
+          "$a1"
+        ]
+      },
+      "save": "m3",
+      "result": {
+        "id": "<id:12>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000b2",
+        "kind": "image",
+        "body": "",
+        "client_id": null,
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [
+          {
+            "id": "<id:11>",
+            "position": 0,
+            "storage_key": "k2",
+            "thumbnail_key": null,
+            "filename": "doc.pdf",
+            "mime_type": "application/pdf",
+            "size_bytes": 10,
+            "width": 3,
+            "height": 4,
+            "duration_ms": null,
+            "waveform": []
+          },
+          {
+            "id": "<id:10>",
+            "position": 1,
+            "storage_key": "k1",
+            "thumbnail_key": "t1",
+            "filename": "",
+            "mime_type": "application/octet-stream",
+            "size_bytes": 0,
+            "width": null,
+            "height": null,
+            "duration_ms": 900,
+            "waveform": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:12>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [
+              {
+                "id": "<id:11>",
+                "position": 0,
+                "storage_key": "k2",
+                "thumbnail_key": null,
+                "filename": "doc.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 10,
+                "width": 3,
+                "height": 4,
+                "duration_ms": null,
+                "waveform": []
+              },
+              {
+                "id": "<id:10>",
+                "position": 1,
+                "storage_key": "k1",
+                "thumbnail_key": "t1",
+                "filename": "",
+                "mime_type": "application/octet-stream",
+                "size_bytes": 0,
+                "width": null,
+                "height": null,
+                "duration_ms": 900,
+                "waveform": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "de novo",
+        "attachment_ids": [
+          "$a1"
+        ]
+      },
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "unknown or already claimed attachment",
+        "field": "attachment_ids",
+        "details": {
+          "attachment_id": "<id:10>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "attach",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "attachment": {
+        "storage_key": "k3"
+      },
+      "save": "a3",
+      "result": {
+        "id": "<id:13>",
+        "position": 0,
+        "storage_key": "k3",
+        "thumbnail_key": null,
+        "filename": "",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "width": null,
+        "height": null,
+        "duration_ms": null,
+        "waveform": []
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "alheio",
+        "attachment_ids": [
+          "$a3"
+        ]
+      },
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "unknown or already claimed attachment",
+        "field": "attachment_ids",
+        "details": {
+          "attachment_id": "<id:13>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "edit",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "body": "não",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only the sender can edit a message",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "edit",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "body": "editado",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.edited",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "edit",
+      "message": "00000000-0000-4000-8000-0000000000ff",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "body": "x",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "MessageModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "edit",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "body": "x",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "MessageModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "emoji": "👍",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "👍",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "emoji": "👍",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 2,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2",
+              "00000000-0000-4000-8000-0000000000c3"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "👍",
+                "count": 2,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2",
+                  "00000000-0000-4000-8000-0000000000c3"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "emoji": "❤",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "count": 2,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2",
+              "00000000-0000-4000-8000-0000000000c3"
+            ]
+          },
+          {
+            "emoji": "❤",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000a1"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "👍",
+                "count": 2,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2",
+                  "00000000-0000-4000-8000-0000000000c3"
+                ]
+              },
+              {
+                "emoji": "❤",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000a1"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "emoji": "🎉",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "❤",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000a1"
+            ]
+          },
+          {
+            "emoji": "🎉",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2"
+            ]
+          },
+          {
+            "emoji": "👍",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000c3"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "❤",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000a1"
+                ]
+              },
+              {
+                "emoji": "🎉",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2"
+                ]
+              },
+              {
+                "emoji": "👍",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000c3"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "emoji": "🎉",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "MessageModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "unreact",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "❤",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000a1"
+            ]
+          },
+          {
+            "emoji": "🎉",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "❤",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000a1"
+                ]
+              },
+              {
+                "emoji": "🎉",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "unreact",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "result": {
+        "id": "<id:6>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "editado",
+        "client_id": "c1",
+        "reply_to": null,
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [
+          {
+            "emoji": "❤",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000a1"
+            ]
+          },
+          {
+            "emoji": "🎉",
+            "count": 1,
+            "user_ids": [
+              "00000000-0000-4000-8000-0000000000b2"
+            ]
+          }
+        ],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message.reaction",
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "❤",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000a1"
+                ]
+              },
+              {
+                "emoji": "🎉",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "forward",
+      "message": "$m3",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "to": [
+        "$dm"
+      ],
+      "save": "f1",
+      "result": [
+        {
+          "id": "<id:14>",
+          "conversation_id": "<id:1>",
+          "sender_id": "00000000-0000-4000-8000-0000000000b2",
+          "kind": "image",
+          "body": "",
+          "client_id": null,
+          "reply_to": null,
+          "forwarded_from_id": "<id:12>",
+          "forward_score": 1,
+          "edited_at": null,
+          "revoked_at": null,
+          "payload": null,
+          "attachments": [
+            {
+              "id": "<id:15>",
+              "position": 0,
+              "storage_key": "k2",
+              "thumbnail_key": null,
+              "filename": "doc.pdf",
+              "mime_type": "application/pdf",
+              "size_bytes": 10,
+              "width": 3,
+              "height": 4,
+              "duration_ms": null,
+              "waveform": []
+            },
+            {
+              "id": "<id:16>",
+              "position": 1,
+              "storage_key": "k1",
+              "thumbnail_key": "t1",
+              "filename": "",
+              "mime_type": "application/octet-stream",
+              "size_bytes": 0,
+              "width": null,
+              "height": null,
+              "duration_ms": 900,
+              "waveform": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "reactions": [],
+          "receipts": null,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        }
+      ],
+      "events": [
+        [
+          "<id:1>",
+          "message",
+          {
+            "id": "<id:14>",
+            "conversation_id": "<id:1>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": "<id:12>",
+            "forward_score": 1,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [
+              {
+                "id": "<id:15>",
+                "position": 0,
+                "storage_key": "k2",
+                "thumbnail_key": null,
+                "filename": "doc.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 10,
+                "width": 3,
+                "height": 4,
+                "duration_ms": null,
+                "waveform": []
+              },
+              {
+                "id": "<id:16>",
+                "position": 1,
+                "storage_key": "k1",
+                "thumbnail_key": "t1",
+                "filename": "",
+                "mime_type": "application/octet-stream",
+                "size_bytes": 0,
+                "width": null,
+                "height": null,
+                "duration_ms": 900,
+                "waveform": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "forward",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "to": [
+        "$grp",
+        "$dm"
+      ],
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:1>"
+        }
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:17>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000c3",
+            "kind": "text",
+            "body": "editado",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": "<id:6>",
+            "forward_score": 1,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "forward",
+      "message": "$f1",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "to": [
+        "$grp"
+      ],
+      "result": [
+        {
+          "id": "<id:18>",
+          "conversation_id": "<id:2>",
+          "sender_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "image",
+          "body": "",
+          "client_id": null,
+          "reply_to": null,
+          "forwarded_from_id": "<id:14>",
+          "forward_score": 2,
+          "edited_at": null,
+          "revoked_at": null,
+          "payload": null,
+          "attachments": [
+            {
+              "id": "<id:19>",
+              "position": 0,
+              "storage_key": "k2",
+              "thumbnail_key": null,
+              "filename": "doc.pdf",
+              "mime_type": "application/pdf",
+              "size_bytes": 10,
+              "width": 3,
+              "height": 4,
+              "duration_ms": null,
+              "waveform": []
+            },
+            {
+              "id": "<id:20>",
+              "position": 1,
+              "storage_key": "k1",
+              "thumbnail_key": "t1",
+              "filename": "",
+              "mime_type": "application/octet-stream",
+              "size_bytes": 0,
+              "width": null,
+              "height": null,
+              "duration_ms": 900,
+              "waveform": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "reactions": [],
+          "receipts": null,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        }
+      ],
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:18>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": "<id:14>",
+            "forward_score": 2,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [
+              {
+                "id": "<id:19>",
+                "position": 0,
+                "storage_key": "k2",
+                "thumbnail_key": null,
+                "filename": "doc.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 10,
+                "width": 3,
+                "height": 4,
+                "duration_ms": null,
+                "waveform": []
+              },
+              {
+                "id": "<id:20>",
+                "position": 1,
+                "storage_key": "k1",
+                "thumbnail_key": "t1",
+                "filename": "",
+                "mime_type": "application/octet-stream",
+                "size_bytes": 0,
+                "width": null,
+                "height": null,
+                "duration_ms": 900,
+                "waveform": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "revoke",
+      "message": "$m3",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only the sender can revoke a message",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "revoke",
+      "message": "$m3",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "result": [
+        {
+          "id": "<id:12>",
+          "conversation_id": "<id:2>",
+          "sender_id": "00000000-0000-4000-8000-0000000000b2",
+          "kind": "image",
+          "body": "",
+          "client_id": null,
+          "reply_to": null,
+          "forwarded_from_id": null,
+          "forward_score": 0,
+          "edited_at": null,
+          "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "payload": null,
+          "attachments": [],
+          "reactions": [],
+          "receipts": null,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        []
+      ],
+      "events": [
+        [
+          "<id:2>",
+          "message.revoked",
+          {
+            "id": "<id:12>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "revoke",
+      "message": "$f1",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "result": [
+        {
+          "id": "<id:14>",
+          "conversation_id": "<id:1>",
+          "sender_id": "00000000-0000-4000-8000-0000000000b2",
+          "kind": "image",
+          "body": "",
+          "client_id": null,
+          "reply_to": null,
+          "forwarded_from_id": "<id:12>",
+          "forward_score": 1,
+          "edited_at": null,
+          "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "payload": null,
+          "attachments": [],
+          "reactions": [],
+          "receipts": null,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        []
+      ],
+      "events": [
+        [
+          "<id:1>",
+          "message.revoked",
+          {
+            "id": "<id:14>",
+            "conversation_id": "<id:1>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": "<id:12>",
+            "forward_score": 1,
+            "edited_at": null,
+            "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "edit",
+      "message": "$m3",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "body": "volta",
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "a revoked message cannot be edited",
+        "field": "body",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "sobre a foto",
+        "reply_to_id": "$m3"
+      },
+      "result": {
+        "id": "<id:21>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "sobre a foto",
+        "client_id": null,
+        "reply_to": {
+          "id": "<id:12>",
+          "sender_id": "00000000-0000-4000-8000-0000000000b2",
+          "kind": "image",
+          "excerpt": "",
+          "revoked": true,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:21>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "sobre a foto",
+            "client_id": null,
+            "reply_to": {
+              "id": "<id:12>",
+              "sender_id": "00000000-0000-4000-8000-0000000000b2",
+              "kind": "image",
+              "excerpt": "",
+              "revoked": true,
+              "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "read",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "message": "$m2",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000b2",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "conversation.read",
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "read",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "message": "$m1",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000b2",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "conversation.read",
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "read",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000c3",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "conversation.read",
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "read",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "read",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "message": "00000000-0000-4000-8000-0000000000ff",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "that message is not in this conversation",
+        "field": "message_id",
+        "details": {
+          "message_id": "00000000-0000-4000-8000-0000000000ff"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "delivered",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000a1",
+        "role": "owner",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": null
+      },
+      "events": []
+    },
+    {
+      "call": "delivered",
+      "conversation": "$dm",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:1>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "receipts",
+      "message": "$m1",
+      "result": {
+        "delivered": 2,
+        "read": 2,
+        "total": 2
+      },
+      "events": []
+    },
+    {
+      "call": "receipts",
+      "message": "$m2",
+      "result": {
+        "delivered": 2,
+        "read": 1,
+        "total": 2
+      },
+      "events": []
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "page": 1,
+      "page_size": 3,
+      "result": {
+        "items": [
+          {
+            "id": "<id:3>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "conversation_created",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "conversation_created",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000b2",
+                "00000000-0000-4000-8000-0000000000c3"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [
+              {
+                "emoji": "❤",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000a1"
+                ]
+              },
+              {
+                "emoji": "🎉",
+                "count": 1,
+                "user_ids": [
+                  "00000000-0000-4000-8000-0000000000b2"
+                ]
+              }
+            ],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:7>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "location",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "lat": 1.5
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        "total": 11,
+        "page": 1,
+        "page_size": 3,
+        "pages": 4
+      },
+      "events": []
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "page": 2,
+      "page_size": 3,
+      "ascending": false,
+      "with_receipts": true,
+      "result": {
+        "items": [
+          {
+            "id": "<id:22>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "alheio",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": {
+              "delivered": 1,
+              "read": 1,
+              "total": 2
+            },
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:23>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "de novo",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": {
+              "delivered": 1,
+              "read": 1,
+              "total": 2
+            },
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:12>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "image",
+            "body": "",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": {
+              "delivered": 2,
+              "read": 1,
+              "total": 2
+            },
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        "total": 11,
+        "page": 2,
+        "page_size": 3,
+        "pages": 4
+      },
+      "events": []
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "page": 0,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "page must be at least 1",
+        "field": "page",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "page_size": 0,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "page_size must be at least 1",
+        "field": "page_size",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "users": [
+        "00000000-0000-4000-8000-0000000000d4"
+      ],
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:24>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "participants_added",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participants_added",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000d4"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "result": {
+        "items": [
+          {
+            "id": "<id:24>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "participants_added",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participants_added",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000d4"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "data": {
+        "body": "eu",
+        "reply_to_id": "$m1"
+      },
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "the message being replied to is not in this conversation",
+        "field": "reply_to_id",
+        "details": {
+          "reply_to_id": "<id:6>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "emoji": "👋",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "MessageModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "users": [
+        "00000000-0000-4000-8000-0000000000e5"
+      ],
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only an admin or the owner can do that",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "$dm",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "users": [
+        "00000000-0000-4000-8000-0000000000e5"
+      ],
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "a direct conversation cannot take more participants",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "00000000-0000-4000-8000-0000000000ff",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "users": [
+        "00000000-0000-4000-8000-0000000000e5"
+      ],
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ConversationModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "users": [
+        "00000000-0000-4000-8000-0000000000d4",
+        "00000000-0000-4000-8000-0000000000e5",
+        "00000000-0000-4000-8000-0000000000e5"
+      ],
+      "share_history": true,
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:25>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "participants_added",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participants_added",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000e5"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000e5",
+      "data": {
+        "body": "cheguei",
+        "reply_to_id": "$m1"
+      },
+      "result": {
+        "id": "<id:26>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000e5",
+        "kind": "text",
+        "body": "cheguei",
+        "client_id": null,
+        "reply_to": {
+          "id": "<id:6>",
+          "sender_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "text",
+          "excerpt": "editado",
+          "revoked": false,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:26>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000e5",
+            "kind": "text",
+            "body": "cheguei",
+            "client_id": null,
+            "reply_to": {
+              "id": "<id:6>",
+              "sender_id": "00000000-0000-4000-8000-0000000000a1",
+              "kind": "text",
+              "excerpt": "editado",
+              "revoked": false,
+              "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "page_size": 2,
+      "ascending": false,
+      "result": {
+        "items": [
+          {
+            "id": "<id:26>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000e5",
+            "kind": "text",
+            "body": "cheguei",
+            "client_id": null,
+            "reply_to": {
+              "id": "<id:6>",
+              "sender_id": "00000000-0000-4000-8000-0000000000a1",
+              "kind": "text",
+              "excerpt": "",
+              "revoked": false,
+              "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:25>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "participants_added",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participants_added",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000e5"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        "total": 3,
+        "page": 1,
+        "page_size": 2,
+        "pages": 2
+      },
+      "events": []
+    },
+    {
+      "call": "role",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "target": "00000000-0000-4000-8000-0000000000b2",
+      "role": "admin",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000b2",
+        "role": "admin",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:27>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "role_changed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "role_changed",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000b2"
+              ],
+              "role": "admin"
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "role",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000c3",
+      "role": "admin",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000c3",
+        "role": "admin",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": false,
+        "muted_until": null,
+        "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:28>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "system",
+            "body": "role_changed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "role_changed",
+              "actor_id": "00000000-0000-4000-8000-0000000000b2",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000c3"
+              ],
+              "role": "admin"
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "role",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000a1",
+      "role": "member",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only the owner can grant ownership or change the role of an admin or the owner",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "role",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000d4",
+      "role": "owner",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only the owner can grant ownership or change the role of an admin or the owner",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "role",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "target": "00000000-0000-4000-8000-0000000000e5",
+      "role": "admin",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only an admin or the owner can do that",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "remove",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000c3",
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:29>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "system",
+            "body": "participant_removed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participant_removed",
+              "actor_id": "00000000-0000-4000-8000-0000000000b2",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000c3"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        [
+          "<id:2>",
+          "participant.removed",
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "remove",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000a1",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "the owner cannot be removed",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "remove",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "target": "00000000-0000-4000-8000-0000000000e5",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only an admin or the owner can do that",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "remove",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "target": "00000000-0000-4000-8000-0000000000c3",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "leave",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000e5",
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:30>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000e5",
+            "kind": "system",
+            "body": "participant_left",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participant_left",
+              "actor_id": "00000000-0000-4000-8000-0000000000e5",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000e5"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        [
+          "<id:2>",
+          "participant.removed",
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ]
+      ]
+    },
+    {
+      "call": "leave",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000e5",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "add",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "users": [
+        "00000000-0000-4000-8000-0000000000e5"
+      ],
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Equipe",
+        "description": null,
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:31>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "participants_added",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "participants_added",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000e5"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "update",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "title": "Novo",
+      "description": "Sobre",
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Novo",
+        "description": "Sobre",
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:32>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "title_changed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "title_changed",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [],
+              "title": "Novo"
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:33>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "description_changed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "description_changed",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": []
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "update",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "description": "Só isso",
+      "result": {
+        "id": "<id:2>",
+        "kind": "group",
+        "title": "Novo",
+        "description": "Só isso",
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000a1",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000a1",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000b2",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "admin",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000d4",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          },
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000e5",
+            "role": "member",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": [
+        [
+          "<id:2>",
+          "message",
+          {
+            "id": "<id:34>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000b2",
+            "kind": "system",
+            "body": "description_changed",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "description_changed",
+              "actor_id": "00000000-0000-4000-8000-0000000000b2",
+              "user_ids": []
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": null,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ]
+      ]
+    },
+    {
+      "call": "update",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "title": "x",
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "only an admin or the owner can do that",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "prefs",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "is_pinned": true,
+      "muted_until": "2030-01-01T00:00:00Z",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000d4",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": true,
+        "is_archived": false,
+        "muted_until": "<ts:9999-99-99T99:99:99Z>",
+        "last_read_at": null
+      },
+      "events": []
+    },
+    {
+      "call": "prefs",
+      "conversation": "$dm",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "is_archived": true,
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000a1",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": false,
+        "is_archived": true,
+        "muted_until": null,
+        "last_read_at": null
+      },
+      "events": []
+    },
+    {
+      "call": "prefs",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "result": {
+        "user_id": "00000000-0000-4000-8000-0000000000d4",
+        "role": "member",
+        "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "left_at": null,
+        "is_pinned": true,
+        "is_archived": false,
+        "muted_until": "<ts:9999-99-99T99:99:99Z>",
+        "last_read_at": null
+      },
+      "events": []
+    },
+    {
+      "call": "prefs",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "is_pinned": true,
+      "error": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "not a participant of this conversation",
+        "field": null,
+        "details": {
+          "conversation_id": "<id:2>"
+        }
+      },
+      "events": []
+    },
+    {
+      "call": "conversations",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "result": [
+        {
+          "id": "<id:2>",
+          "kind": "group",
+          "title": "Novo",
+          "description": "Só isso",
+          "avatar_path": null,
+          "created_by": "00000000-0000-4000-8000-0000000000a1",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "participants": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "role": "owner",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000b2",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000c3",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000d4",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": true,
+              "is_archived": false,
+              "muted_until": "<ts:9999-99-99T99:99:99Z>",
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000e5",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            }
+          ],
+          "unread_count": 10
+        }
+      ],
+      "events": []
+    },
+    {
+      "call": "conversations",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "include_archived": true,
+      "result": [
+        {
+          "id": "<id:2>",
+          "kind": "group",
+          "title": "Novo",
+          "description": "Só isso",
+          "avatar_path": null,
+          "created_by": "00000000-0000-4000-8000-0000000000a1",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "participants": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "role": "owner",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000b2",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000c3",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000d4",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": true,
+              "is_archived": false,
+              "muted_until": "<ts:9999-99-99T99:99:99Z>",
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000e5",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            }
+          ],
+          "unread_count": 10
+        },
+        {
+          "id": "<id:1>",
+          "kind": "direct",
+          "title": null,
+          "description": null,
+          "avatar_path": null,
+          "created_by": "00000000-0000-4000-8000-0000000000a1",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "participants": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": true,
+              "muted_until": null,
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000b2",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            }
+          ],
+          "unread_count": 1
+        }
+      ],
+      "events": []
+    },
+    {
+      "call": "conversations",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "result": [
+        {
+          "id": "<id:2>",
+          "kind": "group",
+          "title": "Novo",
+          "description": "Só isso",
+          "avatar_path": null,
+          "created_by": "00000000-0000-4000-8000-0000000000a1",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "participants": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "role": "owner",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000b2",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000c3",
+              "role": "admin",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": "<ts:9999-99-99T99:99:99.999999Z>"
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000d4",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": true,
+              "is_archived": false,
+              "muted_until": "<ts:9999-99-99T99:99:99Z>",
+              "last_read_at": null
+            },
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000e5",
+              "role": "member",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            }
+          ],
+          "unread_count": 11
+        }
+      ],
+      "events": []
+    },
+    {
+      "call": "conversations",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "result": [
+        {
+          "id": "<id:4>",
+          "kind": "group",
+          "title": null,
+          "description": "Notas",
+          "avatar_path": null,
+          "created_by": "00000000-0000-4000-8000-0000000000c3",
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "participants": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000c3",
+              "role": "owner",
+              "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+              "left_at": null,
+              "is_pinned": false,
+              "is_archived": false,
+              "muted_until": null,
+              "last_read_at": null
+            }
+          ],
+          "unread_count": 0
+        }
+      ],
+      "events": []
+    },
+    {
+      "call": "conversations",
+      "user": "00000000-0000-4000-8000-0000000000ff",
+      "result": [],
+      "events": []
+    },
+    {
+      "call": "is_participant",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000c3",
+      "result": false,
+      "events": []
+    },
+    {
+      "call": "is_participant",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000d4",
+      "result": true,
+      "events": []
+    },
+    {
+      "call": "get",
+      "conversation": "$solo",
+      "result": {
+        "id": "<id:4>",
+        "kind": "group",
+        "title": null,
+        "description": "Notas",
+        "avatar_path": null,
+        "created_by": "00000000-0000-4000-8000-0000000000c3",
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "last_message_at": "<ts:9999-99-99T99:99:99.999999Z>",
+        "participants": [
+          {
+            "user_id": "00000000-0000-4000-8000-0000000000c3",
+            "role": "owner",
+            "joined_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "left_at": null,
+            "is_pinned": false,
+            "is_archived": false,
+            "muted_until": null,
+            "last_read_at": null
+          }
+        ],
+        "unread_count": null
+      },
+      "events": []
+    },
+    {
+      "call": "get",
+      "conversation": "00000000-0000-4000-8000-0000000000ff",
+      "error": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "message": "ConversationModel not found",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "attach",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "attachment": {
+        "storage_key": "k9"
+      },
+      "bare": true,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "this chat service was built without an attachment repository, so it cannot store attachments",
+        "field": "attachments",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "x",
+        "attachment_ids": [
+          "00000000-0000-4000-8000-0000000000ff"
+        ]
+      },
+      "bare": true,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "this chat service was built without an attachment repository, so it cannot accept attachment_ids",
+        "field": "attachment_ids",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "post",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "data": {
+        "body": "sem extras",
+        "reply_to_id": "$m1"
+      },
+      "bare": true,
+      "result": {
+        "id": "<id:35>",
+        "conversation_id": "<id:2>",
+        "sender_id": "00000000-0000-4000-8000-0000000000a1",
+        "kind": "text",
+        "body": "sem extras",
+        "client_id": null,
+        "reply_to": {
+          "id": "<id:6>",
+          "sender_id": "00000000-0000-4000-8000-0000000000a1",
+          "kind": "text",
+          "excerpt": "editado",
+          "revoked": false,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        "forwarded_from_id": null,
+        "forward_score": 0,
+        "edited_at": null,
+        "revoked_at": null,
+        "payload": null,
+        "attachments": [],
+        "reactions": [],
+        "receipts": null,
+        "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+      },
+      "events": []
+    },
+    {
+      "call": "react",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "emoji": "x",
+      "bare": true,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "this chat service was built without a reaction repository",
+        "field": "emoji",
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "unreact",
+      "message": "$m1",
+      "user": "00000000-0000-4000-8000-0000000000a1",
+      "bare": true,
+      "error": {
+        "status": 422,
+        "code": "VALIDATION_ERROR",
+        "message": "this chat service was built without a reaction repository",
+        "field": null,
+        "details": {}
+      },
+      "events": []
+    },
+    {
+      "call": "revoke",
+      "message": "$m2",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "bare": true,
+      "result": [
+        {
+          "id": "<id:8>",
+          "conversation_id": "<id:2>",
+          "sender_id": "00000000-0000-4000-8000-0000000000b2",
+          "kind": "text",
+          "body": "",
+          "client_id": null,
+          "reply_to": {
+            "id": "<id:6>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "excerpt": "editado",
+            "revoked": false,
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          "forwarded_from_id": null,
+          "forward_score": 0,
+          "edited_at": null,
+          "revoked_at": "<ts:9999-99-99T99:99:99.999999Z>",
+          "payload": null,
+          "attachments": [],
+          "reactions": [],
+          "receipts": null,
+          "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+        },
+        []
+      ],
+      "events": []
+    },
+    {
+      "call": "messages",
+      "conversation": "$grp",
+      "user": "00000000-0000-4000-8000-0000000000b2",
+      "page_size": 2,
+      "with_receipts": true,
+      "bare": true,
+      "result": {
+        "items": [
+          {
+            "id": "<id:3>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "system",
+            "body": "conversation_created",
+            "client_id": null,
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": null,
+            "revoked_at": null,
+            "payload": {
+              "event": "conversation_created",
+              "actor_id": "00000000-0000-4000-8000-0000000000a1",
+              "user_ids": [
+                "00000000-0000-4000-8000-0000000000b2",
+                "00000000-0000-4000-8000-0000000000c3"
+              ]
+            },
+            "attachments": [],
+            "reactions": [],
+            "receipts": {
+              "delivered": 2,
+              "read": 2,
+              "total": 4
+            },
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          },
+          {
+            "id": "<id:6>",
+            "conversation_id": "<id:2>",
+            "sender_id": "00000000-0000-4000-8000-0000000000a1",
+            "kind": "text",
+            "body": "editado",
+            "client_id": "c1",
+            "reply_to": null,
+            "forwarded_from_id": null,
+            "forward_score": 0,
+            "edited_at": "<ts:9999-99-99T99:99:99.999999Z>",
+            "revoked_at": null,
+            "payload": null,
+            "attachments": [],
+            "reactions": [],
+            "receipts": {
+              "delivered": 2,
+              "read": 2,
+              "total": 4
+            },
+            "created_at": "<ts:9999-99-99T99:99:99.999999Z>"
+          }
+        ],
+        "total": 23,
+        "page": 1,
+        "page_size": 2,
+        "pages": 12
+      },
+      "events": []
+    }
+  ],
+  "columns": [
+    {
+      "table": "ch_conversations",
+      "name": "created_by",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "table": "ch_conversations",
+      "name": "kind",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_conversations",
+      "name": "title",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "description",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "avatar_path",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "last_message_at",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "table": "ch_conversations",
+      "name": "last_message_id",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "id",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "is_active",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "created_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_conversations",
+      "name": "updated_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "conversation_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_participants",
+      "name": "user_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_participants",
+      "name": "role",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "joined_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "left_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "history_from",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "muted_until",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "is_pinned",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "is_archived",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "last_read_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "last_read_message_id",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "last_delivered_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "id",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "is_active",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "created_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "updated_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "conversation_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_messages",
+      "name": "sender_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_messages",
+      "name": "reply_to_id",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "table": "ch_messages",
+      "name": "forwarded_from_id",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "kind",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "body",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "client_id",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "forward_score",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "edited_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "revoked_at",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "payload",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "id",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "is_active",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "created_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "updated_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "message_id",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "table": "ch_attachments",
+      "name": "uploader_id",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "table": "ch_attachments",
+      "name": "position",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "storage_key",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "thumbnail_key",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "filename",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "mime_type",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "size_bytes",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "width",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "height",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "duration_ms",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "waveform",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "id",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "is_active",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "created_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_attachments",
+      "name": "updated_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_reactions",
+      "name": "message_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_reactions",
+      "name": "user_id",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "table": "ch_reactions",
+      "name": "emoji",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_reactions",
+      "name": "id",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_reactions",
+      "name": "is_active",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_reactions",
+      "name": "created_at",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "table": "ch_reactions",
+      "name": "updated_at",
+      "nullable": false,
+      "index": false
+    }
+  ],
+  "indexes": [
+    {
+      "table": "ch_attachments",
+      "name": "uq_ch_attachments_position",
+      "columns": [
+        "message_id",
+        "position"
+      ],
+      "unique": true
+    },
+    {
+      "table": "ch_conversations",
+      "name": "ix_ch_conversations_kind_last_message_at",
+      "columns": [
+        "kind",
+        "last_message_at"
+      ],
+      "unique": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "ix_ch_messages_conversation_created",
+      "columns": [
+        "conversation_id",
+        "created_at"
+      ],
+      "unique": false
+    },
+    {
+      "table": "ch_messages",
+      "name": "uq_ch_messages_sender_client",
+      "columns": [
+        "sender_id",
+        "client_id"
+      ],
+      "unique": true
+    },
+    {
+      "table": "ch_participants",
+      "name": "ix_ch_participants_user_archived",
+      "columns": [
+        "user_id",
+        "is_archived"
+      ],
+      "unique": false
+    },
+    {
+      "table": "ch_participants",
+      "name": "uq_participant",
+      "columns": [
+        "conversation_id",
+        "user_id"
+      ],
+      "unique": true
+    },
+    {
+      "table": "ch_reactions",
+      "name": "uq_ch_reactions_per_user",
+      "columns": [
+        "message_id",
+        "user_id"
+      ],
+      "unique": true
+    }
+  ]
+}

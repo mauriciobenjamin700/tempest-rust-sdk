@@ -7,6 +7,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `chat`, serviço (D59): `#[model(..., conversation)]`,
+  `conversation_participant`, `message`, `message_attachment` e
+  `message_reaction` com os traits `BaseConversationModel` e afins e os
+  índices compostos (`conversation_indexes` e afins); os enums
+  `ConversationKindEnum`, `ParticipantRoleEnum`, `MessageKindEnum` e
+  `SystemEventEnum`, os schemas e os limites em todo build; `ChatService`
+  (conversas, mensagens, anexos, reações, encaminhamento, apagar para todos,
+  lido e entregue, membros e papéis), `ChatMessageLike`,
+  `ListMessagesOptions`, `NewAttachment`, `StartConversationOptions` e
+  `PARTICIPANT_REMOVED_EVENT` com `db`, publicando no `SseBroker` com
+  `sse`. Contrato em `tests/chat_contract.rs`. Página nova "Chat".
+- `sse`: `From<SseBrokerError> for AppError`, um `500` com a causa no log.
 - `app_errors` (D52): relato de erro do app cliente. Schemas
   (`AppPlatformEnum`, `AppErrorReportSchema`, `AppErrorCreateSchema`,
   `AppErrorResponseSchema`, `AppErrorFilterSchema`, `AppErrorDeviceSchema`)

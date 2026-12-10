@@ -48,7 +48,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "webpush": ("0.7", "webpush", "p256, aes-gcm, hmac (VAPID e `aes128gcm` próprios, D47)", "reaberto e adiantado (D47): o `web-push` reprova na D9, VAPID ES256 e RFC 8291 escritos sobre RustCrypto; dispatcher com guard de egress, service, model e router"),
     "app_errors": ("0.7", "db / api", "—", "feito (D52): schemas em todo build, tabela por `#[model(app_error)]`, `AppErrorService` e `make_app_error_router`; sem `make_app_error_model` (a entidade é um tipo)"),
     "alerts": ("0.7", "(base)", "—", "feito (D23, D52): notifier, canal de e-mail sobre `AdminMailer`, `static_recipients`, `admin_recipients`, alerta de 5xx via `on_server_error` e `app_error_alert`"),
-    "chat": ("0.8", "(base)", "—", "—"),
+    "chat": ("0.8", "db (+ sse)", "—", "parcial (D59): tabelas por `#[model]`, schemas e `ChatService`; falta `make_chat_router` com o stream SSE"),
     "rooms": ("0.8", "rooms", "—", "adiantado (D50): `RoomRegistry`, `RoomSession` sobre o trait `RoomPeer` e o servidor TCP; o router WebSocket e `make_jwt_room_identity_resolver` chegam com `websockets`"),
     "reviews": ("0.8", "db / api", "—", "adiantado (D49): tabelas por `#[model(comment)]`/`#[model(rating)]`, `ReviewService` e `make_reviews_router`; sem `make_*_model` (a entidade é um tipo)"),
     "wallet": ("0.8", "db / api", "—", "feito (D54, D55): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once`, `make_wallet_router` e o payout manual; as ações do painel vêm com o admin"),

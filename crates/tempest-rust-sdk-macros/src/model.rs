@@ -42,11 +42,16 @@ enum TableKind {
     ArtifactVersion,
     WalletEntry,
     ManualPayout,
+    Conversation,
+    ConversationParticipant,
+    Message,
+    MessageAttachment,
+    MessageReaction,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 12] = [
+    const KEYWORDS: [(&'static str, Self); 17] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("event_log", Self::EventLog),
@@ -59,6 +64,11 @@ impl TableKind {
         ("artifact_version", Self::ArtifactVersion),
         ("wallet_entry", Self::WalletEntry),
         ("manual_payout", Self::ManualPayout),
+        ("conversation", Self::Conversation),
+        ("conversation_participant", Self::ConversationParticipant),
+        ("message", Self::Message),
+        ("message_attachment", Self::MessageAttachment),
+        ("message_reaction", Self::MessageReaction),
     ];
 }
 
@@ -106,12 +116,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry or manual_payout"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry or manual_payout",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
             ));
         }
         Ok(())
@@ -250,6 +260,13 @@ fn table_fields(
         TableKind::WalletEntry | TableKind::ManualPayout => {
             fields.extend(money_fields(kind, &datetime, &uuid)?);
         }
+        TableKind::Conversation
+        | TableKind::ConversationParticipant
+        | TableKind::Message
+        | TableKind::MessageAttachment
+        | TableKind::MessageReaction => {
+            fields.extend(chat_fields(kind, &datetime, &json, &uuid)?);
+        }
     }
     Ok(fields)
 }
@@ -293,6 +310,77 @@ fn money_fields(
     Ok(fields)
 }
 
+/// The columns of the chat's table kinds. The foreign keys
+/// `make_*_model` adds are the service's to declare, as with every other
+/// kind.
+fn chat_fields(
+    kind: TableKind,
+    datetime: &TokenStream2,
+    json: &TokenStream2,
+    uuid: &TokenStream2,
+) -> syn::Result<Vec<Field>> {
+    let mut fields: Vec<Field> = Vec::new();
+    match kind {
+        TableKind::Conversation => fields.extend([
+            field(quote! { #[doc = "A `ConversationKindEnum` value: a direct thread or a group."] #[sea_orm(indexed, column_type = "String(StringLen::N(16))")] pub kind: String })?,
+            field(quote! { #[doc = "Optional conversation title (group name)."] #[sea_orm(nullable, column_type = "String(StringLen::N(255))")] pub title: Option<String> })?,
+            field(quote! { #[doc = "The group's subject text."] #[sea_orm(nullable, column_type = "String(StringLen::N(512))")] pub description: Option<String> })?,
+            field(quote! { #[doc = "Storage key of the group picture."] #[sea_orm(nullable, column_type = "String(StringLen::N(512))")] pub avatar_path: Option<String> })?,
+            field(quote! { #[doc = "The user who opened the conversation; the service declares the FK (`ON DELETE SET NULL`)."] #[sea_orm(indexed, nullable)] pub created_by: Option<#uuid> })?,
+            field(quote! { #[doc = "Timestamp of the newest message, denormalized for ordering."] #[sea_orm(indexed, nullable)] pub last_message_at: Option<#datetime> })?,
+            field(quote! { #[doc = "Id of the newest message. Not an FK, to keep deletes cheap."] #[sea_orm(nullable)] pub last_message_id: Option<#uuid> })?,
+        ]),
+        TableKind::ConversationParticipant => fields.extend([
+            field(quote! { #[doc = "The conversation; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub conversation_id: #uuid })?,
+            field(quote! { #[doc = "The participant user; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "A `ParticipantRoleEnum` value."] #[sea_orm(column_type = "String(StringLen::N(16))")] pub role: String })?,
+            field(quote! { #[doc = "When the membership started."] #[sea_orm(nullable)] pub joined_at: Option<#datetime> })?,
+            field(quote! { #[doc = "When the membership ended, or `None` while active."] #[sea_orm(nullable)] pub left_at: Option<#datetime> })?,
+            field(quote! { #[doc = "Earliest message this participant may read; `None` is all."] #[sea_orm(nullable)] pub history_from: Option<#datetime> })?,
+            field(quote! { #[doc = "Notifications suppressed until this instant."] #[sea_orm(nullable)] pub muted_until: Option<#datetime> })?,
+            field(quote! { #[doc = "Whether this user pinned the thread."] pub is_pinned: bool })?,
+            field(quote! { #[doc = "Whether this user archived the thread."] pub is_archived: bool })?,
+            field(quote! { #[doc = "Read watermark: messages at or before this are read."] #[sea_orm(nullable)] pub last_read_at: Option<#datetime> })?,
+            field(quote! { #[doc = "The message that moved the read watermark."] #[sea_orm(nullable)] pub last_read_message_id: Option<#uuid> })?,
+            field(quote! { #[doc = "Delivery watermark."] #[sea_orm(nullable)] pub last_delivered_at: Option<#datetime> })?,
+        ]),
+        TableKind::Message => fields.extend([
+            field(quote! { #[doc = "The owning conversation; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub conversation_id: #uuid })?,
+            field(quote! { #[doc = "The sending user; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub sender_id: #uuid })?,
+            field(quote! { #[doc = "A `MessageKindEnum` value."] #[sea_orm(column_type = "String(StringLen::N(16))")] pub kind: String })?,
+            field(quote! { #[doc = "The message text, or the caption of a media message."] #[sea_orm(column_type = "Text")] pub body: String })?,
+            field(quote! { #[doc = "Sender-generated id making a retried send idempotent."] #[sea_orm(nullable, column_type = "String(StringLen::N(64))")] pub client_id: Option<String> })?,
+            field(quote! { #[doc = "The message replied to; the service declares the FK (`ON DELETE SET NULL`)."] #[sea_orm(indexed, nullable)] pub reply_to_id: Option<#uuid> })?,
+            field(quote! { #[doc = "The original of a forward; the service declares the FK (`ON DELETE SET NULL`)."] #[sea_orm(nullable)] pub forwarded_from_id: Option<#uuid> })?,
+            field(quote! { #[doc = "How many hops this content has been forwarded."] pub forward_score: i16 })?,
+            field(quote! { #[doc = "When the body was last edited."] #[sea_orm(nullable)] pub edited_at: Option<#datetime> })?,
+            field(quote! { #[doc = "When the message was deleted for everyone."] #[sea_orm(nullable)] pub revoked_at: Option<#datetime> })?,
+            field(quote! { #[doc = "Kind-specific structured data (location, contact, system event)."] #[sea_orm(column_type = "Json", nullable)] pub payload: Option<#json> })?,
+        ]),
+        TableKind::MessageAttachment => fields.extend([
+            field(quote! { #[doc = "The owning message, or `None` while unclaimed; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed, nullable)] pub message_id: Option<#uuid> })?,
+            field(quote! { #[doc = "The user who uploaded the file."] #[sea_orm(indexed, nullable)] pub uploader_id: Option<#uuid> })?,
+            field(quote! { #[doc = "Order within the message, 0-based."] pub position: i16 })?,
+            field(quote! { #[doc = "Storage key of the stored file."] #[sea_orm(column_type = "String(StringLen::N(512))")] pub storage_key: String })?,
+            field(quote! { #[doc = "Storage key of the generated preview."] #[sea_orm(nullable, column_type = "String(StringLen::N(512))")] pub thumbnail_key: Option<String> })?,
+            field(quote! { #[doc = "Original filename, shown for documents."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub filename: String })?,
+            field(quote! { #[doc = "Content type sniffed from the bytes, not the client's claim."] #[sea_orm(column_type = "String(StringLen::N(128))")] pub mime_type: String })?,
+            field(quote! { #[doc = "Size of the stored object, in bytes."] pub size_bytes: i32 })?,
+            field(quote! { #[doc = "Pixel width."] #[sea_orm(nullable)] pub width: Option<i32> })?,
+            field(quote! { #[doc = "Pixel height."] #[sea_orm(nullable)] pub height: Option<i32> })?,
+            field(quote! { #[doc = "Duration in milliseconds."] #[sea_orm(nullable)] pub duration_ms: Option<i32> })?,
+            field(quote! { #[doc = "Normalized amplitude buckets (0-100) for a voice note."] #[sea_orm(column_type = "Json", nullable)] pub waveform: Option<#json> })?,
+        ]),
+        TableKind::MessageReaction => fields.extend([
+            field(quote! { #[doc = "The reacted message; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub message_id: #uuid })?,
+            field(quote! { #[doc = "The reacting user; the service declares the FK (`ON DELETE CASCADE`)."] #[sea_orm(indexed)] pub user_id: #uuid })?,
+            field(quote! { #[doc = "The emoji, stored as text."] #[sea_orm(column_type = "String(StringLen::N(16))")] pub emoji: String })?,
+        ]),
+        _ => {}
+    }
+    Ok(fields)
+}
+
 /// The marker trait `impl` of an SDK table kind.
 fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
     let path = match kind {
@@ -312,6 +400,17 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::Comment) => quote!(::tempest_rust_sdk::reviews::BaseCommentModel),
         Some(TableKind::Rating) => quote!(::tempest_rust_sdk::reviews::BaseRatingModel),
         Some(TableKind::AppError) => quote!(::tempest_rust_sdk::app_errors::BaseAppErrorModel),
+        Some(TableKind::Conversation) => quote!(::tempest_rust_sdk::chat::BaseConversationModel),
+        Some(TableKind::ConversationParticipant) => {
+            quote!(::tempest_rust_sdk::chat::BaseConversationParticipantModel)
+        }
+        Some(TableKind::Message) => quote!(::tempest_rust_sdk::chat::BaseMessageModel),
+        Some(TableKind::MessageAttachment) => {
+            quote!(::tempest_rust_sdk::chat::BaseMessageAttachmentModel)
+        }
+        Some(TableKind::MessageReaction) => {
+            quote!(::tempest_rust_sdk::chat::BaseMessageReactionModel)
+        }
         Some(TableKind::WalletEntry) => {
             return quote! {
                 impl ::tempest_rust_sdk::wallet::BaseWalletEntryModel for Entity {

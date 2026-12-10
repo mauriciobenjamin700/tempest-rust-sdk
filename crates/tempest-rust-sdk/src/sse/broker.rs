@@ -594,3 +594,12 @@ impl SseBroker {
         }
     }
 }
+
+impl From<SseBrokerError> for crate::exceptions::AppError {
+    /// A `500`, as the unhandled exception is in Python; the cause goes to
+    /// the log, never to the response.
+    fn from(error: SseBrokerError) -> Self {
+        tracing::error!(error = %error, "SSE publish failed");
+        Self::default()
+    }
+}
