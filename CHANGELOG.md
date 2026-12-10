@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, webhook inbox e erros de integridade (D62): `WebhookInbox`
+  (`record`, `claim`, `fail`, `process`, `due`, `reclaim_stale`,
+  `drain_once`), `#[model(..., webhook_event)]` com `webhook_event_indexes`,
+  e `parse_integrity_error`/`parse_integrity_message`/
+  `describe_database_error` com `IntegrityFailure`. Contrato em
+  `tests/inbox_contract.rs`.
 - `db`, escrita em lote e signals (D61): `BaseRepository::update_many`,
   `bulk_update`, `update_returning`, `bulk_create_values`, `bulk_upsert`
   (com `UpsertConflict`) e `delete_batch`; `F` e `Values` para a conta

@@ -439,6 +439,101 @@ assert_eq!(written[0].stock, 4);
 # }
 ```
 
+## Webhook inbox
+
+A provider retries a webhook until it sees a `2xx`, and the same event can
+arrive more than once. `WebhookInbox` mirrors the outbox on the receiving
+side: the route records the raw event and answers `200`; a worker handles
+it later, once.
+
+1. `record` writes by `(provider, external_id)`. A repeated delivery writes
+   nothing and returns `None`; answer `200` anyway.
+2. `claim` moves the row from `received` to `processing` with one
+   conditional `UPDATE`: two workers cannot win the same row.
+3. `process` runs the handler in a transaction that also marks the row
+   `processed`. An error puts it back with exponential backoff; once
+   `max_attempts` is spent, it is `failed` for good.
+
+The table comes from `#[model(..., webhook_event)]`; create the indexes of
+`webhook_event_indexes` with it, they carry `UNIQUE (provider, external_id)`.
+
+```rust
+# mod event {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "WebhookEventModel", webhook_event)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "webhook_events")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use std::sync::Arc;
+# use sea_orm::{ConnectionTrait, DbBackend, Schema};
+use serde_json::json;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, DatabaseOptions, WebhookEventStatusEnum, WebhookHandler, WebhookInbox,
+    WebhookInboxOptions, webhook_event_indexes,
+};
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(event::Entity)).await.unwrap();
+for index in webhook_event_indexes::<event::Entity>() {
+    db.execute(&index).await.unwrap();
+}
+let inbox: WebhookInbox<event::Entity> =
+    WebhookInbox::new(db.clone(), WebhookInboxOptions::default());
+
+let first = inbox.record("stripe", "evt_1", "charge.paid", json!({"amount": 10})).await?;
+let again = inbox.record("stripe", "evt_1", "charge.paid", json!({"amount": 10})).await?;
+assert!(first.is_some());
+assert_eq!(again, None);
+
+let handler: WebhookHandler<event::Model> = Arc::new(|event, _transaction| {
+    Box::pin(async move {
+        println!("{} {}", event.event_type, event.payload);
+        Ok(())
+    })
+});
+let report = inbox.drain_once(&handler, 100).await?;
+assert_eq!(report.processed, vec![first.unwrap()]);
+let stored = inbox.get(first.unwrap()).await?.unwrap();
+assert_eq!(stored.status, WebhookEventStatusEnum::Processed.as_str());
+# Ok(())
+# }
+```
+
+`drain_once` is the sweep: it puts back rows stuck in `processing` for longer
+than `stale_after` (their worker died) and handles the due ones.
+
+!!! tip "Create the table before opening the pool"
+    SQLite resolves `ON CONFLICT` against the schema a connection already
+    read. A pool connection opened before the `CREATE INDEX` answers `ON
+    CONFLICT clause does not match`. Run the migration before starting the
+    service.
+
+## Integrity errors
+
+`parse_integrity_error` reads a database error and says which constraint
+refused the write: kind, name, table and columns. It answers `409
+{"code": "EMAIL_TAKEN"}` without a regex of your own per dialect. On
+PostgreSQL the server's structured fields (SQLSTATE, detail, constraint)
+win over the sentence, so a translated message still classifies.
+
+```rust
+use tempest_rust_sdk::db::{IntegrityViolationEnum, parse_integrity_message};
+
+let failure = parse_integrity_message("UNIQUE constraint failed: users.email");
+assert_eq!(failure.kind, IntegrityViolationEnum::Unique);
+assert_eq!(failure.table.as_deref(), Some("users"));
+assert_eq!(failure.column(), Some("email"));
+```
+
+`describe_database_error` builds a log line with the constraint, table and
+columns, without the server's text, which can carry the row's values.
+
 ## Different from Python
 
 - A value that does not fit the column type (`{"price__between": ["x", 1]}`
@@ -463,6 +558,8 @@ assert_eq!(written[0].stock, 4);
 - `bulk_upsert` returns the rows written; Python's `returning="count"`/`"ids"` is their `len()` and `id`. Rows that set different columns become more than one `INSERT`, in the same transaction.
 - There is no `dialect_insert`: SeaORM's `OnConflict` writes the dialect.
 - A signal handler is always `async` and gets a `SignalInstance` (the active model on `PreSave`, the model otherwise); there is no model inheritance to spread a registration.
+- `WebhookInbox::new` takes `NonZeroU32` and `Duration`: `max_attempts < 1` and `stale_after <= 0` do not compile. The handler gets the `DatabaseTransaction`; its error becomes `last_error` through `Display`, without the exception type name.
+- `describe_database_error` has no `driver=`: the Rust driver type is not Python's.
 
 ## Recap
 
@@ -474,3 +571,4 @@ assert_eq!(written[0].stock, 4);
 - `BaseRepository` reads, paginates, searches and writes with the Python
   messages and errors; the cursor is the same byte for byte.
 - `bulk_update`, `bulk_upsert` and the like write in batch with `Values` and `F`; `connect` registers signals.
+- `WebhookInbox` takes each webhook once; `parse_integrity_error` says which constraint refused a write.

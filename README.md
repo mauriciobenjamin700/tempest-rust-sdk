@@ -33,7 +33,8 @@ pagination, search, response fields, Pydantic-shaped validation errors) and
 `db` (`AsyncDatabaseManager`, the `#[model]` attribute, filters with the
 Python conventions, `Q` and `BaseRepository` with page and cursor
 pagination, search, writes, batch writes with `F` expressions, upserts,
-lifecycle signals and transactions) and `BaseService` /
+lifecycle signals, transactions, the webhook inbox and integrity-error
+parsing) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the
 first part of `api` (error envelopes for every failure, localized
 `detail`, `ValidJson`/`ValidQuery` with FastAPI's 422, `RequestIdMiddleware`,

@@ -32,6 +32,7 @@ struct ModelArgs {
 enum TableKind {
     AuditLog,
     Outbox,
+    WebhookEvent,
     EventLog,
     EventStream,
     EventSnapshot,
@@ -51,9 +52,10 @@ enum TableKind {
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 17] = [
+    const KEYWORDS: [(&'static str, Self); 18] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
+        ("webhook_event", Self::WebhookEvent),
         ("event_log", Self::EventLog),
         ("event_stream", Self::EventStream),
         ("event_snapshot", Self::EventSnapshot),
@@ -116,12 +118,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
             ));
         }
         Ok(())
@@ -167,6 +169,43 @@ fn mfa_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
     ])
 }
 
+/// The columns of `BaseWebhookEventModel`.
+fn webhook_event_fields(datetime: &TokenStream2, json: &TokenStream2) -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(
+            quote! { #[doc = "Who sent the event."] #[sea_orm(column_type = "String(StringLen::N(64))")] pub provider: String },
+        )?,
+        field(
+            quote! { #[doc = "The provider's event id, stable across retries."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub external_id: String },
+        )?,
+        field(
+            quote! { #[doc = "The provider's event type, as delivered."] #[sea_orm(indexed, column_type = "String(StringLen::N(128))")] pub event_type: String },
+        )?,
+        field(
+            quote! { #[doc = "The event body."] #[sea_orm(column_type = "Json")] pub payload: #json },
+        )?,
+        field(
+            quote! { #[doc = "Lifecycle status (`WebhookEventStatusEnum` value)."] #[sea_orm(indexed, column_type = "String(StringLen::N(16))")] pub status: String },
+        )?,
+        field(quote! { #[doc = "Processing attempts made so far."] pub attempts: i32 })?,
+        field(
+            quote! { #[doc = "Attempt budget before the event is marked failed."] pub max_attempts: i32 },
+        )?,
+        field(
+            quote! { #[doc = "Earliest time the sweep may claim this row (retry backoff)."] #[sea_orm(indexed)] pub available_at: #datetime },
+        )?,
+        field(
+            quote! { #[doc = "When the current attempt was claimed."] pub started_at: Option<#datetime> },
+        )?,
+        field(
+            quote! { #[doc = "When the handler's transaction committed."] pub processed_at: Option<#datetime> },
+        )?,
+        field(
+            quote! { #[doc = "The last processing error, for triage."] #[sea_orm(column_type = "Text", nullable)] pub last_error: Option<String> },
+        )?,
+    ])
+}
+
 /// The columns of an SDK table kind, in the Python declaration order.
 fn table_fields(
     kind: TableKind,
@@ -203,6 +242,7 @@ fn table_fields(
             field(quote! { #[doc = "When the event was published, or `None` while unpublished."] pub sent_at: Option<#datetime> })?,
             field(quote! { #[doc = "The last publish error message, for triage."] #[sea_orm(column_type = "Text", nullable)] pub last_error: Option<String> })?,
         ]),
+        TableKind::WebhookEvent => fields.extend(webhook_event_fields(&datetime, &json)?),
         TableKind::EventLog => fields.extend([
             field(quote! { #[doc = "Store-wide position, assigned in commit order."] #[sea_orm(unique)] pub position: i64 })?,
             field(quote! { #[doc = "The stream the event belongs to."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
@@ -387,6 +427,7 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         None => return quote!(),
         Some(TableKind::AuditLog) => quote!(::tempest_rust_sdk::db::BaseAuditLogModel),
         Some(TableKind::Outbox) => quote!(::tempest_rust_sdk::db::BaseOutboxModel),
+        Some(TableKind::WebhookEvent) => quote!(::tempest_rust_sdk::db::BaseWebhookEventModel),
         Some(TableKind::EventLog) => quote!(::tempest_rust_sdk::eventsourcing::BaseEventModel),
         Some(TableKind::EventStream) => {
             quote!(::tempest_rust_sdk::eventsourcing::BaseEventStreamModel)

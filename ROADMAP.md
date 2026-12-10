@@ -48,7 +48,8 @@ repository igual ao do Python:
   `BaseRepository` com `get`, `get_or_none`, `get_by_id`, `exists`, `first`,
   `list`, `search`, `paginate`, `cursor_paginate`, `add`, `add_all`,
   `update`, `delete`, `delete_many`, `soft_delete`, `restore`, `count`;
-  `Filters` + `Q`; `transaction` e `savepoint`.
+  `Filters` + `Q`; `transaction` e `savepoint`. Escrita em lote, `F` e
+  signals (D61); webhook inbox e `parse_integrity_error` (D62), adiantados.
 - **services / controllers**: `BaseService`, `BaseController`.
 - **api**: `run_server` (bind `127.0.0.1` por default; o Python não tem app
   factory, então o Rust também não);
