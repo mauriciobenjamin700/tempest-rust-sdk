@@ -2899,3 +2899,38 @@ Base: `tempest_fastapi_sdk.db.repository`, `expressions` (`F`) e
 - **Contrato** em `tests/repository_writes_contract.rs`: 26 passos em
   ordem sobre SQLite, com resultado ou erro, os signals disparados e a
   tabela depois de cada um.
+
+## D62 — `db`, webhook inbox e erros de integridade (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.webhook_inbox` e `db.integrity` da v0.385.0.
+
+- **Tabela pelo `#[model]`.** `webhook_event` é mais um tipo de tabela do
+  atributo, como `outbox`; o `UNIQUE (provider, external_id)` sai de
+  `webhook_event_indexes`, com o nome que a naming convention do Python dá
+  (`uq_<tabela>_provider_external_id`).
+- **Opções fechadas.** `max_attempts` é `NonZeroU32` e `stale_after` é
+  `Option<Duration>`: os `ValueError` do construtor Python não compilam.
+  Backoff negativo conta como zero. `clock` entra nas opções, como no
+  `OutboxRelay`.
+- **`record` sempre com `ON CONFLICT DO NOTHING ... RETURNING`.** O Python
+  tem o caminho com `begin_nested` para dialetos sem `ON CONFLICT`; o SDK
+  Rust só fala SQLite e PostgreSQL, que têm. O `ValueError` de provider ou
+  `external_id` vazio vira 500 (D61).
+- **Handler recebe a `DatabaseTransaction`.** O erro do handler vai para o
+  `last_error` pelo `Display`; o Python grava `Tipo: mensagem`, e um erro
+  Rust não tem nome de tipo. O teste de contrato monta o texto igual.
+- **SQLite e schema em cache.** O SQLite resolve o alvo do `ON CONFLICT`
+  com o schema já lido pela conexão, antes de checar o cookie: conexão do
+  pool aberta antes do `CREATE INDEX` falha com `ON CONFLICT clause does
+  not match`. O Python não vê porque cria o schema antes de abrir o pool;
+  a doc manda rodar a migration antes de subir.
+- **Integrity sem regex.** Os padrões do Python viraram busca de prefixo e
+  aspas, sem a crate `regex` na base. No PostgreSQL os campos estruturados
+  vêm do `PgDatabaseError` do sqlx (code, detail, constraint, table,
+  column), o equivalente aos atributos do `asyncpg`. O `driver=` do
+  `describe_database_error` sai: o tipo do driver Rust não é o do Python.
+- **Contrato** em `tests/inbox_contract.rs`: 18 passos do inbox com a
+  tabela depois de cada um, as mensagens capturadas do Postgres 16 e do
+  SQLite que o teste do Python usa, e violações reais no SQLite com o
+  `describe`. O merge dos campos do servidor é testado no módulo, contra
+  os casos `merged` da mesma fixture.

@@ -1,0 +1,1299 @@
+{
+  "inbox": [
+    {
+      "step": "record_a",
+      "ok": "evt-a",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "record_a_again",
+      "ok": null,
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "record_empty_provider",
+      "error": "ValueError",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "record_b_c",
+      "ok": [
+        "evt-b",
+        "evt-c"
+      ],
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "claim_missing",
+      "ok": null,
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "process_a_ok",
+      "ok": "processed",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "process_a_again",
+      "ok": null,
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "process_b_fails",
+      "ok": "received",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "received",
+          1,
+          2,
+          "RuntimeError: boom",
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "process_b_fails_again",
+      "ok": "failed",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "fail_not_processing",
+      "ok": null,
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "claim_c",
+      "ok": "evt-c",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "processing",
+          1,
+          2,
+          null,
+          true,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "reclaim_c_readmitted",
+      "ok": {
+        "processed": [],
+        "retrying": [
+          "evt-c"
+        ],
+        "failed": [],
+        "skipped": []
+      },
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "received",
+          1,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "claim_c_again",
+      "ok": "evt-c",
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "processing",
+          2,
+          2,
+          null,
+          true,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "reclaim_c_failed",
+      "ok": {
+        "processed": [],
+        "retrying": [],
+        "failed": [
+          "evt-c"
+        ],
+        "skipped": []
+      },
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "failed",
+          2,
+          2,
+          "The worker stopped responding while processing this event, and the attempt budget is spent.",
+          true,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "record_d_e",
+      "ok": [
+        "evt-d",
+        "evt-e"
+      ],
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "failed",
+          2,
+          2,
+          "The worker stopped responding while processing this event, and the attempt budget is spent.",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-d",
+          "invoice.paid",
+          {
+            "n": "evt-d"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-e",
+          "invoice.paid",
+          {
+            "n": "evt-e"
+          },
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "drain",
+      "ok": {
+        "processed": [
+          "evt-d"
+        ],
+        "retrying": [
+          "evt-e"
+        ],
+        "failed": [],
+        "skipped": []
+      },
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "failed",
+          2,
+          2,
+          "The worker stopped responding while processing this event, and the attempt budget is spent.",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-d",
+          "invoice.paid",
+          {
+            "n": "evt-d"
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-e",
+          "invoice.paid",
+          {
+            "n": "evt-e"
+          },
+          "received",
+          1,
+          2,
+          "RuntimeError: bad payload",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "backoff_hides_f",
+      "ok": {
+        "outcome": "received",
+        "due": [
+          "evt-e"
+        ]
+      },
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "failed",
+          2,
+          2,
+          "The worker stopped responding while processing this event, and the attempt budget is spent.",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-d",
+          "invoice.paid",
+          {
+            "n": "evt-d"
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-e",
+          "invoice.paid",
+          {
+            "n": "evt-e"
+          },
+          "received",
+          1,
+          2,
+          "RuntimeError: bad payload",
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-f",
+          "x",
+          {},
+          "received",
+          1,
+          5,
+          "RuntimeError: boom",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "due_limit",
+      "ok": [
+        "evt-e"
+      ],
+      "table": [
+        [
+          "stripe",
+          "evt-a",
+          "charge.paid",
+          {
+            "amount": 10,
+            "tags": [
+              "a"
+            ]
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-b",
+          "invoice.paid",
+          {
+            "n": "evt-b"
+          },
+          "failed",
+          2,
+          2,
+          "RuntimeError: boom",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-c",
+          "invoice.paid",
+          {
+            "n": "evt-c"
+          },
+          "failed",
+          2,
+          2,
+          "The worker stopped responding while processing this event, and the attempt budget is spent.",
+          true,
+          false
+        ],
+        [
+          "stripe",
+          "evt-d",
+          "invoice.paid",
+          {
+            "n": "evt-d"
+          },
+          "processed",
+          1,
+          2,
+          null,
+          true,
+          true
+        ],
+        [
+          "stripe",
+          "evt-e",
+          "invoice.paid",
+          {
+            "n": "evt-e"
+          },
+          "received",
+          1,
+          2,
+          "RuntimeError: bad payload",
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-f",
+          "x",
+          {},
+          "received",
+          1,
+          5,
+          "RuntimeError: boom",
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-g",
+          "x",
+          {},
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ],
+        [
+          "stripe",
+          "evt-h",
+          "x",
+          {},
+          "received",
+          0,
+          2,
+          null,
+          false,
+          false
+        ]
+      ]
+    }
+  ],
+  "messages": {
+    "pg_unique": {
+      "kind": "unique",
+      "constraint": "users_email_key",
+      "table": null,
+      "columns": [
+        "email"
+      ],
+      "column": "email",
+      "message": "<class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"users_email_key\"\nDETAIL:  Key (email)=(a@x.com) already exists."
+    },
+    "pg_unique_composite": {
+      "kind": "unique",
+      "constraint": "users_name_pair_key",
+      "table": null,
+      "columns": [
+        "nickname",
+        "age"
+      ],
+      "column": null,
+      "message": "<class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"users_name_pair_key\"\nDETAIL:  Key (nickname, age)=(ann, 30) already exists."
+    },
+    "pg_not_null": {
+      "kind": "not_null",
+      "constraint": null,
+      "table": "users",
+      "columns": [
+        "email"
+      ],
+      "column": "email",
+      "message": "<class 'asyncpg.exceptions.NotNullViolationError'>: null value in column \"email\" of relation \"users\" violates not-null constraint\nDETAIL:  Failing row contains (4, null, dan, 20)."
+    },
+    "pg_check": {
+      "kind": "check",
+      "constraint": "users_age_check",
+      "table": "users",
+      "columns": [],
+      "column": null,
+      "message": "<class 'asyncpg.exceptions.CheckViolationError'>: new row for relation \"users\" violates check constraint \"users_age_check\"\nDETAIL:  Failing row contains (5, e@x.com, eve, 5)."
+    },
+    "pg_foreign_key": {
+      "kind": "foreign_key",
+      "constraint": "orders_user_id_fkey",
+      "table": "orders",
+      "columns": [
+        "user_id"
+      ],
+      "column": "user_id",
+      "message": "<class 'asyncpg.exceptions.ForeignKeyViolationError'>: insert or update on table \"orders\" violates foreign key constraint \"orders_user_id_fkey\"\nDETAIL:  Key (user_id)=(9999) is not present in table \"users\"."
+    },
+    "sqlite_unique": {
+      "kind": "unique",
+      "constraint": null,
+      "table": "users",
+      "columns": [
+        "email"
+      ],
+      "column": "email",
+      "message": "UNIQUE constraint failed: users.email"
+    },
+    "sqlite_unique_composite": {
+      "kind": "unique",
+      "constraint": null,
+      "table": "users",
+      "columns": [
+        "nickname",
+        "age"
+      ],
+      "column": null,
+      "message": "UNIQUE constraint failed: users.nickname, users.age"
+    },
+    "sqlite_not_null": {
+      "kind": "not_null",
+      "constraint": null,
+      "table": "users",
+      "columns": [
+        "email"
+      ],
+      "column": "email",
+      "message": "NOT NULL constraint failed: users.email"
+    },
+    "sqlite_check": {
+      "kind": "check",
+      "constraint": "age >= 18",
+      "table": null,
+      "columns": [],
+      "column": null,
+      "message": "CHECK constraint failed: age >= 18"
+    },
+    "sqlite_foreign_key": {
+      "kind": "foreign_key",
+      "constraint": null,
+      "table": null,
+      "columns": [],
+      "column": null,
+      "message": "FOREIGN KEY constraint failed"
+    },
+    "unknown": {
+      "kind": "unknown",
+      "constraint": null,
+      "table": null,
+      "columns": [],
+      "column": null,
+      "message": "database is locked"
+    },
+    "empty": {
+      "kind": "unknown",
+      "constraint": null,
+      "table": null,
+      "columns": [],
+      "column": null,
+      "message": ""
+    }
+  },
+  "merged": {
+    "translated_unique": {
+      "input": {
+        "message": "doppelter Schlüsselwert verletzt Unique-Constraint \"users_email_key\"",
+        "sqlstate": "23505",
+        "detail": "Schlüssel »(email)=(a@x.com)« existiert bereits.",
+        "constraint_name": "users_email_key",
+        "table_name": "users"
+      },
+      "failure": {
+        "kind": "unique",
+        "constraint": "users_email_key",
+        "table": "users",
+        "columns": [],
+        "column": null,
+        "message": "doppelter Schlüsselwert verletzt Unique-Constraint \"users_email_key\""
+      }
+    },
+    "unique_with_detail": {
+      "input": {
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "sqlstate": "23505",
+        "detail": "Key (email)=(a@x.com) already exists.",
+        "constraint_name": "users_email_key",
+        "table_name": "users"
+      },
+      "failure": {
+        "kind": "unique",
+        "constraint": "users_email_key",
+        "table": "users",
+        "columns": [
+          "email"
+        ],
+        "column": "email",
+        "message": "duplicate key value violates unique constraint \"users_email_key\""
+      }
+    },
+    "not_null_column": {
+      "input": {
+        "message": "something the parser cannot read",
+        "sqlstate": "23502",
+        "table_name": "users",
+        "column_name": "email"
+      },
+      "failure": {
+        "kind": "not_null",
+        "constraint": null,
+        "table": "users",
+        "columns": [
+          "email"
+        ],
+        "column": "email",
+        "message": "something the parser cannot read"
+      }
+    },
+    "unknown_sqlstate": {
+      "input": {
+        "message": "new row for relation \"users\" violates check constraint \"users_age_check\"",
+        "sqlstate": "99999"
+      },
+      "failure": {
+        "kind": "check",
+        "constraint": "users_age_check",
+        "table": "users",
+        "columns": [],
+        "column": null,
+        "message": "new row for relation \"users\" violates check constraint \"users_age_check\""
+      }
+    }
+  },
+  "sqlite": {
+    "unique": {
+      "statement": "INSERT INTO it_users (email, nickname, age, score) VALUES ('a@x.com', 'bob', 20, 1)",
+      "failure": {
+        "kind": "unique",
+        "constraint": null,
+        "table": "it_users",
+        "columns": [
+          "email"
+        ],
+        "column": "email",
+        "message": "UNIQUE constraint failed: it_users.email"
+      },
+      "describe": "unique violation; table=it_users; columns=email; driver=sqlite3.IntegrityError; database message withheld from the log"
+    },
+    "unique_composite": {
+      "statement": "INSERT INTO it_users (email, nickname, age, score) VALUES ('b@x.com', 'ann', 30, 1)",
+      "failure": {
+        "kind": "unique",
+        "constraint": null,
+        "table": "it_users",
+        "columns": [
+          "nickname",
+          "age"
+        ],
+        "column": null,
+        "message": "UNIQUE constraint failed: it_users.nickname, it_users.age"
+      },
+      "describe": "unique violation; table=it_users; columns=nickname,age; driver=sqlite3.IntegrityError; database message withheld from the log"
+    },
+    "not_null": {
+      "statement": "INSERT INTO it_users (email, nickname, age, score) VALUES (NULL, 'cid', 20, 1)",
+      "failure": {
+        "kind": "not_null",
+        "constraint": null,
+        "table": "it_users",
+        "columns": [
+          "email"
+        ],
+        "column": "email",
+        "message": "NOT NULL constraint failed: it_users.email"
+      },
+      "describe": "not_null violation; table=it_users; columns=email; driver=sqlite3.IntegrityError; database message withheld from the log"
+    },
+    "check_unnamed": {
+      "statement": "INSERT INTO it_users (email, nickname, age, score) VALUES ('c@x.com', 'dan', 5, 1)",
+      "failure": {
+        "kind": "check",
+        "constraint": "age >= 18",
+        "table": null,
+        "columns": [],
+        "column": null,
+        "message": "CHECK constraint failed: age >= 18"
+      },
+      "describe": "check violation; constraint=age >= 18; driver=sqlite3.IntegrityError; database message withheld from the log"
+    },
+    "check_named": {
+      "statement": "INSERT INTO it_users (email, nickname, age, score) VALUES ('d@x.com', 'eve', 20, 0)",
+      "failure": {
+        "kind": "check",
+        "constraint": "score_positive",
+        "table": null,
+        "columns": [],
+        "column": null,
+        "message": "CHECK constraint failed: score_positive"
+      },
+      "describe": "check violation; constraint=score_positive; driver=sqlite3.IntegrityError; database message withheld from the log"
+    },
+    "foreign_key": {
+      "statement": "INSERT INTO it_orders (user_id) VALUES (9999)",
+      "failure": {
+        "kind": "foreign_key",
+        "constraint": null,
+        "table": null,
+        "columns": [],
+        "column": null,
+        "message": "FOREIGN KEY constraint failed"
+      },
+      "describe": "foreign_key violation; driver=sqlite3.IntegrityError; database message withheld from the log"
+    }
+  }
+}

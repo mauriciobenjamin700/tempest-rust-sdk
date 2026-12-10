@@ -10,6 +10,8 @@ pub mod errors;
 pub mod expressions;
 pub mod filters;
 pub(crate) mod handle;
+pub mod inbox;
+pub mod integrity;
 pub mod model;
 pub mod outbox;
 pub mod q;
@@ -34,6 +36,15 @@ pub use expressions::{F, Values};
 pub use filters::{
     COMPARISON_OPERATORS, FILTER_OPERATORS, Filters, build_filter_condition, escape_like,
     filters_condition, resolve_filter_key,
+};
+pub use inbox::{
+    BaseWebhookEventModel, DEFAULT_WEBHOOK_BACKOFF_SECONDS, DEFAULT_WEBHOOK_MAX_ATTEMPTS,
+    InboxDrainReport, STALE_WEBHOOK_ERROR, WebhookEventStatusEnum, WebhookHandler, WebhookInbox,
+    WebhookInboxOptions, webhook_event_indexes,
+};
+pub use integrity::{
+    IntegrityFailure, IntegrityViolationEnum, WITHHELD_NOTICE, describe_database_error,
+    parse_integrity_error, parse_integrity_message,
 };
 pub use model::{PrimaryKeyKind, TempestModel, stamp, utc_now};
 pub use outbox::{

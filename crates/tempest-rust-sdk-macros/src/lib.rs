@@ -49,6 +49,7 @@ use syn::{
 /// ports and implements its marker trait: `audit_log`
 /// (`BaseAuditLogModel`, with `audit_request` for the `AuditRequestMixin`
 /// columns `event`, `ip` and `user_agent`), `outbox` (`BaseOutboxModel`),
+/// `webhook_event` (`BaseWebhookEventModel`, the webhook inbox),
 /// `event_log`, `event_stream`, `event_snapshot` and
 /// `projection_checkpoint` (the event store tables), `comment` and
 /// `rating` (`BaseCommentModel` and `BaseRatingModel` of the reviews
