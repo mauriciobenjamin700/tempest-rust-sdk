@@ -4,8 +4,10 @@
 //! their driver.
 
 pub mod audit;
+mod bulk;
 pub mod connection;
 pub mod errors;
+pub mod expressions;
 pub mod filters;
 pub(crate) mod handle;
 pub mod model;
@@ -13,6 +15,7 @@ pub mod outbox;
 pub mod q;
 pub mod repository;
 pub mod search;
+pub mod signals;
 pub mod user;
 pub(crate) mod values;
 
@@ -22,10 +25,12 @@ pub use audit::{
     AuditRequestContext, BaseAuditLogModel, DEFAULT_AUDIT_REDACT, audit_redacted_columns,
     diff_snapshots, redact_snapshot, snapshot_model,
 };
+pub use bulk::UpsertConflict;
 pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,
 };
 pub use errors::is_integrity_error;
+pub use expressions::{F, Values};
 pub use filters::{
     COMPARISON_OPERATORS, FILTER_OPERATORS, Filters, build_filter_condition, escape_like,
     filters_condition, resolve_filter_key,
@@ -43,6 +48,10 @@ pub use repository::{
 };
 pub use search::{
     ALWAYS_SECRET_COLUMNS, TokenMatchEnum, like_search_condition, resolve_search_column, tokenize,
+};
+pub use signals::{
+    RepositorySignalEnum, SignalHandler, SignalInstance, clear_signals, connect, disconnect, emit,
+    handlers_for, has_handlers,
 };
 pub use tempest_rust_sdk_macros::model;
 pub use user::{

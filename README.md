@@ -32,7 +32,8 @@ PT-BR/EN-US message catalog), `schemas` (page, cursor and sync
 pagination, search, response fields, Pydantic-shaped validation errors) and
 `db` (`AsyncDatabaseManager`, the `#[model]` attribute, filters with the
 Python conventions, `Q` and `BaseRepository` with page and cursor
-pagination, search, writes and transactions) and `BaseService` /
+pagination, search, writes, batch writes with `F` expressions, upserts,
+lifecycle signals and transactions) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the
 first part of `api` (error envelopes for every failure, localized
 `detail`, `ValidJson`/`ValidQuery` with FastAPI's 422, `RequestIdMiddleware`,

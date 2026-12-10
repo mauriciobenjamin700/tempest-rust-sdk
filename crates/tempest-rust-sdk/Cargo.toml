@@ -61,7 +61,7 @@ zip = { version = "9.7.3", default-features = false, features = ["deflate"], opt
 default = []
 api = ["dep:tower", "dep:http-body", "dep:getrandom", "dep:hmac", "dep:sha1", "tokio/net", "tokio/signal", "tokio/sync", "tokio/time", "axum/http1", "axum/json", "axum/matched-path", "axum/original-uri", "axum/tokio"]
 db = ["dep:sea-orm"]
-sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio"]
+sqlite = ["db", "sea-orm/sqlx-sqlite", "sea-orm/runtime-tokio", "sea-orm/sqlite-use-returning-for-3_35"]
 postgres = ["db", "sea-orm/sqlx-postgres", "sea-orm/runtime-tokio-rustls"]
 openapi = ["api", "dep:utoipa"]
 testing = ["sqlite"]
