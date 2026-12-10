@@ -90,6 +90,13 @@ where
             )
             .await?;
         }
+        let probes: Vec<_> = models
+            .iter()
+            .map(|model| self.tenant_probe(model))
+            .collect();
+        for probe in probes {
+            self.check_instance_write(probe).await?;
+        }
         let transaction: DatabaseTransaction = self.connection.get().begin().await?;
         let mut stored: Vec<E::Model> = Vec::with_capacity(models.len());
         for model in models {
@@ -150,12 +157,13 @@ where
     /// explicit condition to touch every row) or an unknown column; the
     /// filter errors; the bulk update conflict error.
     pub async fn bulk_update(&self, filters: &Filters, values: &Values) -> Result<u64, AppError> {
+        self.check_tenant_values(values)?;
         if filters.is_empty() {
             return Err(misuse(
                 "bulk_update requires non-empty filters; pass an explicit truthy condition to update every row.",
             ));
         }
-        let condition: Condition = Self::condition(filters, None)?;
+        let condition: Condition = self.condition(filters, None)?;
         let mut update = E::update_many().filter(condition);
         for (column, value) in Self::update_set(values)? {
             update = update.col_expr(column, value);
@@ -194,11 +202,12 @@ where
                 "update_returning requires non-empty filters or a where clause; pass an explicit truthy condition to update every row.",
             ));
         }
+        self.check_tenant_values(values)?;
         let columns: Vec<E::Column> = returning
             .iter()
             .map(|name| column_of::<E>(name))
             .collect::<Result<_, _>>()?;
-        let condition: Condition = Self::condition(filters, where_)?;
+        let condition: Condition = self.condition(filters, where_)?;
         let mut update = E::update_many().filter(condition);
         for (column, value) in Self::update_set(values)? {
             update = update.col_expr(column, value);
@@ -272,7 +281,7 @@ where
         }
         let transaction: DatabaseTransaction = self.connection.get().begin().await?;
         let mut count: u64 = 0;
-        for group in Self::row_groups(Self::insert_rows(rows)?) {
+        for group in Self::row_groups(Self::insert_rows(&self.tenant_rows(rows))?) {
             let size: u64 = u64::try_from(group.len()).unwrap_or(u64::MAX);
             match E::insert_many(group)
                 .exec_without_returning(&transaction)
@@ -319,6 +328,7 @@ where
 
     /// The `ON CONFLICT` of an upsert on `conflict_columns`.
     fn on_conflict(
+        &self,
         conflict_columns: &[&str],
         conflict: &UpsertConflict,
     ) -> Result<OnConflict, AppError> {
@@ -367,6 +377,14 @@ where
                 clause.update_columns(columns);
             }
         }
+        if !matches!(conflict, UpsertConflict::Nothing)
+            && let Some((column, tenant_id)) = self.tenant_column()
+        {
+            clause.action_and_where(sea_orm::sea_query::ExprTrait::eq(
+                sea_orm::sea_query::Expr::col((E::default(), column)),
+                tenant_id,
+            ));
+        }
         Ok(clause)
     }
 
@@ -391,10 +409,10 @@ where
         if rows.is_empty() {
             return Err(misuse("bulk_upsert requires at least one row."));
         }
-        let clause: OnConflict = Self::on_conflict(conflict_columns, conflict)?;
+        let clause: OnConflict = self.on_conflict(conflict_columns, conflict)?;
         let transaction: DatabaseTransaction = self.connection.get().begin().await?;
         let mut written: Vec<E::Model> = Vec::with_capacity(rows.len());
-        for group in Self::row_groups(Self::insert_rows(rows)?) {
+        for group in Self::row_groups(Self::insert_rows(&self.tenant_rows(rows))?) {
             match E::insert_many(group)
                 .on_conflict(clause.clone())
                 .exec_with_returning(&transaction)
@@ -426,7 +444,7 @@ where
         V: Into<sea_orm::Value>,
     {
         Ok(E::delete_many()
-            .filter(E::id_column().is_in(ids))
+            .filter(self.scoped(Condition::all().add(E::id_column().is_in(ids))))
             .exec(self.connection.get())
             .await?
             .rows_affected)

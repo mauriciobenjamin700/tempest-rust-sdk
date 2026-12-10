@@ -652,6 +652,7 @@ where
         A::Model: IntoActiveModel<A::ActiveModel> + Send + Sync,
         A::ActiveModel: ActiveModelTrait<Entity = A> + ActiveModelBehavior + Send,
     {
+        let model: E::ActiveModel = self.stamp_tenant(model);
         let transaction: DatabaseTransaction = self.connection().begin().await?;
         let stored: E::Model = model
             .insert(&transaction)
@@ -688,6 +689,7 @@ where
         A::Model: IntoActiveModel<A::ActiveModel> + Send + Sync,
         A::ActiveModel: ActiveModelTrait<Entity = A> + ActiveModelBehavior + Send,
     {
+        self.check_instance_write(self.tenant_probe(&model)).await?;
         let after: Map<String, Json> = pending_snapshot::<E>(&model, before);
         let entity_id: String = match after.get(E::id_column().as_str()) {
             Some(Json::String(text)) => text.clone(),
@@ -733,10 +735,13 @@ where
         A::Model: IntoActiveModel<A::ActiveModel> + Send + Sync,
         A::ActiveModel: ActiveModelTrait<Entity = A> + ActiveModelBehavior + Send,
     {
+        self.check_model_tenant(model)?;
         let entry: A::ActiveModel = A::for_delete::<E>(model, options)?;
         let transaction: DatabaseTransaction = self.connection().begin().await?;
         let deleted: u64 = E::delete_many()
-            .filter(E::id_column().eq(model.get(E::id_column())))
+            .filter(self.scoped(
+                sea_orm::Condition::all().add(E::id_column().eq(model.get(E::id_column()))),
+            ))
             .exec(&transaction)
             .await?
             .rows_affected;

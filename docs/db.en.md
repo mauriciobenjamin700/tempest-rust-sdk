@@ -508,6 +508,61 @@ assert_eq!(found.len(), 1);
 # }
 ```
 
+### Multi-tenant
+
+In a database shared by many customers each row carries a `tenant_id`, and
+one forgotten `WHERE tenant_id = ?` leaks another customer's data.
+`for_tenant(tenant_id)` binds the repository to one tenant: every read gets
+the filter, every insert writes the tenant (over whatever came in), an
+upsert only updates this tenant's rows, and updating or deleting another
+tenant's row answers 404. Moving a row to another tenant is refused with a
+500. Another column: `for_tenant_field("company_id", id)`.
+
+```rust
+# mod item {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ItemModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "item")]
+#     pub struct Model {
+#         pub tenant_id: Uuid,
+#         pub name: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+use serde_json::Map;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, DatabaseOptions, ListOptions, TenantScopedRepository,
+};
+use uuid::Uuid;
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(item::Entity)).await.unwrap();
+let (acme, globex) = (Uuid::new_v4(), Uuid::new_v4());
+let mine: TenantScopedRepository<'_, item::Entity> =
+    BaseRepository::new(&db).for_tenant(acme).expect("tenant_id column");
+let theirs: TenantScopedRepository<'_, item::Entity> =
+    BaseRepository::new(&db).for_tenant(globex).expect("tenant_id column");
+
+let row = mine
+    .add(item::ActiveModel { tenant_id: Set(globex), name: Set("Pedido".to_owned()), ..Default::default() })
+    .await?;
+assert_eq!(row.tenant_id, acme);
+assert!(theirs.list(&Map::new(), ListOptions::default()).await?.is_empty());
+assert!(theirs.delete(row.id).await.is_err());
+# Ok(())
+# }
+```
+
+!!! warning "A hand-built query is not scoped"
+    The filter lives in the repository methods. A query built straight on
+    the connection needs the `tenant_id` in its `WHERE` on its own.
+
 ## Webhook inbox
 
 A provider retries a webhook until it sees a `2xx`, and the same event can
@@ -642,3 +697,4 @@ columns, without the server's text, which can carry the row's values.
 - `bulk_update`, `bulk_upsert` and the like write in batch with `Values` and `F`; `connect` registers signals.
 - `WebhookInbox` takes each webhook once; `parse_integrity_error` says which constraint refused a write.
 - `changes_since` is the delta-sync pull; `full_text_search` ranks on PostgreSQL.
+- `for_tenant` binds the repository to one tenant on every read and write.

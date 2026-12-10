@@ -272,6 +272,7 @@ impl Default for CursorPaginateOptions {
 pub struct BaseRepository<'c, E: TempestModel, C = DatabaseConnection> {
     pub(crate) connection: ConnectionHandle<'c, C>,
     pub(crate) options: RepositoryOptions,
+    pub(crate) tenant: Option<crate::db::tenant::TenantScope>,
     entity: PhantomData<E>,
 }
 
@@ -330,6 +331,7 @@ where
         Self {
             connection: ConnectionHandle::Borrowed(connection),
             options: RepositoryOptions::default(),
+            tenant: None,
             entity: PhantomData,
         }
     }
@@ -344,6 +346,7 @@ where
         Self {
             connection: ConnectionHandle::Owned(connection),
             options: RepositoryOptions::default(),
+            tenant: None,
             entity: PhantomData,
         }
     }
@@ -407,6 +410,7 @@ where
         Ok(Self {
             connection,
             options,
+            tenant: None,
             entity: PhantomData,
         })
     }
@@ -524,12 +528,14 @@ where
         }
     }
 
-    /// The `WHERE` of a read: the filters and the extra condition.
+    /// The `WHERE` of a read: the filters, the extra condition and, on a
+    /// tenant-scoped repository, the tenant.
     pub(crate) fn condition(
+        &self,
         filters: &Filters,
         where_: Option<&Where>,
     ) -> Result<Condition, AppError> {
-        with_where::<E>(filters_condition::<E>(filters)?, where_)
+        Ok(self.scoped(with_where::<E>(filters_condition::<E>(filters)?, where_)?))
     }
 
     /// The record matching `filters`.
@@ -555,7 +561,7 @@ where
         filters: &Filters,
         options: GetOptions,
     ) -> Result<Option<E::Model>, AppError> {
-        let mut query = E::find().filter(Self::condition(filters, options.where_.as_ref())?);
+        let mut query = E::find().filter(self.condition(filters, options.where_.as_ref())?);
         if options.for_update {
             query = query.lock_exclusive();
         }
@@ -580,10 +586,10 @@ where
         id: impl Into<sea_orm::Value> + Send,
         options: GetOptions,
     ) -> Result<E::Model, AppError> {
-        let condition: Condition = with_where::<E>(
+        let condition: Condition = self.scoped(with_where::<E>(
             Condition::all().add(E::id_column().eq(id)),
             options.where_.as_ref(),
-        )?;
+        )?);
         let mut query = E::find().filter(condition);
         if options.for_update {
             query = query.lock_exclusive();
@@ -601,7 +607,7 @@ where
     /// The filter errors.
     pub async fn exists(&self, filters: &Filters, options: WhereOptions) -> Result<bool, AppError> {
         Ok(E::find()
-            .filter(Self::condition(filters, options.where_.as_ref())?)
+            .filter(self.condition(filters, options.where_.as_ref())?)
             .one(self.connection.get())
             .await?
             .is_some())
@@ -617,7 +623,7 @@ where
         filters: &Filters,
         options: ListOptions<E>,
     ) -> Result<Option<E::Model>, AppError> {
-        let mut query = E::find().filter(Self::condition(filters, options.where_.as_ref())?);
+        let mut query = E::find().filter(self.condition(filters, options.where_.as_ref())?);
         if let Some(column) = options.order_by {
             query = query.order_by(column, Self::direction(options.ascending));
         }
@@ -634,7 +640,7 @@ where
         filters: &Filters,
         options: ListOptions<E>,
     ) -> Result<Vec<E::Model>, AppError> {
-        let mut query = E::find().filter(Self::condition(filters, options.where_.as_ref())?);
+        let mut query = E::find().filter(self.condition(filters, options.where_.as_ref())?);
         if let Some(column) = options.order_by {
             query = query.order_by(column, Self::direction(options.ascending));
         }
@@ -648,7 +654,7 @@ where
     /// The filter errors.
     pub async fn count(&self, filters: &Filters, options: WhereOptions) -> Result<u64, AppError> {
         Ok(E::find()
-            .filter(Self::condition(filters, options.where_.as_ref())?)
+            .filter(self.condition(filters, options.where_.as_ref())?)
             .count(self.connection.get())
             .await?)
     }
@@ -676,7 +682,7 @@ where
         )? {
             condition = condition.add(search);
         }
-        condition = condition.add(Self::condition(&options.filters, options.where_.as_ref())?);
+        condition = condition.add(self.condition(&options.filters, options.where_.as_ref())?);
         let mut query = E::find().filter(condition);
         if let Some(column) = options.order_by {
             query = query.order_by(column, Self::direction(options.ascending));
@@ -703,7 +709,7 @@ where
         options: PaginateOptions,
     ) -> Result<BasePaginationSchema<E::Model>, AppError> {
         self.check_page_size(options.page_size)?;
-        let condition: Condition = Self::condition(filters, options.where_.as_ref())?;
+        let condition: Condition = self.condition(filters, options.where_.as_ref())?;
         let (column, order) = match options.order_by.as_deref() {
             None => (E::created_at_column(), Order::Desc),
             Some(name) => (
@@ -745,6 +751,7 @@ where
     ///
     /// The create conflict error when a constraint is broken.
     pub async fn add(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
+        let model: E::ActiveModel = self.stamp_tenant(model);
         emit::<E>(PreSave, Unsaved(model.clone())).await?;
         let stored: E::Model = model
             .insert(self.connection.get())
@@ -761,6 +768,10 @@ where
     /// The bulk create conflict error when a constraint is broken; then
     /// nothing is inserted.
     pub async fn add_all(&self, models: Vec<E::ActiveModel>) -> Result<Vec<E::Model>, AppError> {
+        let models: Vec<E::ActiveModel> = models
+            .into_iter()
+            .map(|model| self.stamp_tenant(model))
+            .collect();
         for model in &models {
             emit::<E>(PreSave, Unsaved(model.clone())).await?;
         }
@@ -794,6 +805,7 @@ where
     /// The not-found error when the row is gone; the update conflict
     /// error when a constraint is broken.
     pub async fn update(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
+        self.check_instance_write(self.tenant_probe(&model)).await?;
         emit::<E>(PreSave, Unsaved(model.clone())).await?;
         let stored: E::Model = match model.update(self.connection.get()).await {
             Ok(row) => row,
@@ -820,7 +832,7 @@ where
             None
         };
         let result = E::delete_many()
-            .filter(E::id_column().eq(id))
+            .filter(self.scoped(Condition::all().add(E::id_column().eq(id))))
             .exec(self.connection.get())
             .await?;
         if result.rows_affected == 0 {
@@ -845,7 +857,7 @@ where
         filters: &Filters,
         options: WhereOptions,
     ) -> Result<u64, AppError> {
-        let condition: Condition = Self::condition(filters, options.where_.as_ref())?;
+        let condition: Condition = self.condition(filters, options.where_.as_ref())?;
         Ok(E::delete_many()
             .filter(condition)
             .exec(self.connection.get())
