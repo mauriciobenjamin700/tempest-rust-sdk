@@ -77,11 +77,17 @@ pub(super) fn row_label(admin: &AdminModel, row: &AdminRow) -> String {
 async fn dashboard_count<B: AdminAuthBackend>(
     state: &AdminState<B>,
     admin: &AdminModel,
+    principal: &B::Principal,
 ) -> Option<u64> {
     if admin.options.count_strategy == AdminCountStrategy::None {
         return None;
     }
-    match admin.entity().count(&state.db, &Filters::new(), None).await {
+    let scope: Option<Condition> = state.scope_for(principal, admin);
+    match admin
+        .entity()
+        .count(&state.db, &Filters::new(), scope)
+        .await
+    {
         Ok(count) => Some(count),
         Err(error) => {
             tracing::error!(slug = admin.get_slug(), message = %error.message, "admin dashboard could not count");
@@ -102,7 +108,7 @@ async fn dashboard<B: AdminAuthBackend>(
         if !state.allows(&principal, admin, AdminPermission::View) {
             continue;
         }
-        let count: Option<u64> = dashboard_count(&state, admin).await;
+        let count: Option<u64> = dashboard_count(&state, admin, &principal).await;
         let slug: String = admin.get_slug();
         let new_url: Value =
             if admin.creates() && state.allows(&principal, admin, AdminPermission::Create) {
@@ -182,6 +188,14 @@ pub(super) fn resolve_list_query(
 
 /// The list's text search: Python's `_search_where`, `None` when the term
 /// is blank or the model has no `search_fields`.
+/// Python's `_all_of`: both conditions, either one, or none.
+pub(super) fn all_of(left: Option<Condition>, right: Option<Condition>) -> Option<Condition> {
+    match (left, right) {
+        (Some(left), Some(right)) => Some(Condition::all().add(left).add(right)),
+        (left, right) => left.or(right),
+    }
+}
+
 pub(super) fn list_search(admin: &AdminModel, q: &str) -> Result<Option<Condition>, AdminError> {
     if admin.options.search_fields.is_empty() {
         return Ok(None);
@@ -415,7 +429,8 @@ async fn list_view<B: AdminAuthBackend>(
     let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction);
     let page: u64 = u64::try_from(page.max(1)).unwrap_or(1);
     let size: u64 = u64::try_from(admin.options.page_size.max(1)).unwrap_or(1);
-    let search: Option<Condition> = list_search(admin, &q)?;
+    let search: Option<Condition> =
+        all_of(list_search(admin, &q)?, state.scope_for(&principal, admin));
     let fetched: ListPage = fetch_page(&state, admin, &query, search, page, size).await?;
     let columns: Vec<String> = admin.resolved_list_display();
     let rows: Vec<Value> = fetched
@@ -523,7 +538,7 @@ async fn global_search<B: AdminAuthBackend>(
                     &state.db,
                     PageQuery {
                         filters: Filters::new(),
-                        condition: Some(search),
+                        condition: all_of(Some(search), state.scope_for(&principal, admin)),
                         order: admin
                             .order_key()
                             .map(|key| (key.to_owned(), admin.order_ascending())),

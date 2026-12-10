@@ -143,7 +143,8 @@ auditoria. **Núcleo adiantado em 06/12/2026 (D51):** login com senha e TOTP,
 sessão em cookie assinado, dashboard, busca global, lista (busca, filtros,
 ordenação, paginação, ações em massa), detalhe, criação, edição com versão
 otimista, exclusão e política de acesso por model; o export CSV/JSON da
-lista veio na segunda fatia. Falta: escopo de linha, inlines, FK/M2M,
+lista veio na segunda fatia e o escopo de linha (`row_scope`, D71) em
+10/12/2026. Falta: inlines, FK/M2M,
 upload, auditoria, impersonation, ações customizadas, export XLSX (com a
 feature `spreadsheet`), import, filtro de data, métricas, SQL shell e as páginas de storage,
 tasks e logs.

@@ -10,6 +10,7 @@ use chrono::{DateTime, NaiveDateTime, Utc};
 use indexmap::IndexMap;
 use minijinja::Value;
 use minijinja::value::Serde;
+use sea_orm::Condition;
 
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
@@ -17,13 +18,14 @@ use super::{
 };
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
-use crate::admin::entity::{AdminRow, ColumnKind, identity_value};
+use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
 use crate::admin::forms::{FormField, FormValues, build_form_fields, parse_submission};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::cell_value;
 use crate::admin::value::AdminValue;
 use crate::python::{dumps_indent, isoformat, sort_keys};
+use crate::schemas::link_headers::urlencode;
 
 /// The hidden input carrying the `updated_at` an edit form was drawn
 /// from: Python's `_VERSION_FIELD`.
@@ -61,11 +63,12 @@ fn parse_version(admin: &AdminModel, token: Option<&str>) -> Option<DateTime<Utc
         })
 }
 
-/// The row `identity` names, else `404 record not found`: Python's
-/// `_get_scoped` without a scope.
+/// The row `identity` names inside the principal's scope, else
+/// `404 record not found`: Python's `_get_scoped`.
 async fn find_record<B: AdminAuthBackend>(
     state: &AdminState<B>,
     admin: &AdminModel,
+    principal: &B::Principal,
     identity: &str,
 ) -> Result<AdminRow, AdminError> {
     admin
@@ -74,6 +77,7 @@ async fn find_record<B: AdminAuthBackend>(
             &state.db,
             &admin.options.identity_field,
             identity_value(identity),
+            state.scope_for(principal, admin),
         )
         .await?
         .ok_or_else(|| AdminError::http(StatusCode::NOT_FOUND, "record not found"))
@@ -175,8 +179,10 @@ async fn create_submit<B: AdminAuthBackend>(
             }
         }
         values.extend(data);
-        match admin.entity().insert(&state.db, values).await {
-            Ok(saved) => {
+        let scope: Option<Condition> = state.scope_for(&principal, admin);
+        match admin.entity().insert(&state.db, values, scope).await {
+            Ok(None) => form_error = Some(state.text("error.out_of_scope")),
+            Ok(Some(saved)) => {
                 let identity: String = saved
                     .get(&admin.options.identity_field)
                     .map_or_else(|| "None".to_owned(), AdminValue::python_str);
@@ -227,7 +233,7 @@ async fn detail_view<B: AdminAuthBackend>(
     let admin: &AdminModel = state.known_admin(slug)?;
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::View)?;
-    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let hidden = admin.hidden_field_names();
     let mut fields: Vec<Value> = Vec::new();
     let mut json_columns: Vec<String> = Vec::new();
@@ -310,7 +316,7 @@ async fn edit_form<B: AdminAuthBackend>(
     let admin: &AdminModel = state.require_admin(slug, |admin| admin.options.can_edit)?;
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Edit)?;
-    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let page = FormPage {
         admin,
         mode: "edit",
@@ -337,7 +343,7 @@ async fn edit_submit<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Edit)?;
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
-    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let form: FormValues = incoming.form_values();
     let (data, errors) = parse_submission(admin, &form, false, state.locale());
     let mut version: Option<String> = form
@@ -351,13 +357,23 @@ async fn edit_submit<B: AdminAuthBackend>(
         let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
         match admin
             .entity()
-            .update(&state.db, id, data, expected, state.now())
+            .update(
+                &state.db,
+                id,
+                data,
+                expected,
+                state.now(),
+                state.scope_for(&principal, admin),
+            )
             .await
         {
-            Ok(Some(_)) => return Ok(redirect(&format!("{}/m/{slug}/{identity}", state.prefix))),
-            Ok(None) => {
+            Ok(AdminUpdate::Saved(_)) => {
+                return Ok(redirect(&format!("{}/m/{slug}/{identity}", state.prefix)));
+            }
+            Ok(AdminUpdate::OutOfScope) => form_error = Some(state.text("error.out_of_scope")),
+            Ok(AdminUpdate::Conflict) => {
                 form_error = Some(state.text("error.edit_conflict"));
-                let current: AdminRow = find_record(&state, admin, identity).await?;
+                let current: AdminRow = find_record(&state, admin, &principal, identity).await?;
                 version = version_token(admin, &current);
                 status = StatusCode::CONFLICT;
             }
@@ -390,9 +406,10 @@ async fn delete_submit<B: AdminAuthBackend>(
     let (principal, _) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Delete)?;
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
-    let row: AdminRow = find_record(&state, admin, identity).await?;
+    let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
-    if admin.entity().delete(&state.db, vec![id]).await? == 0 {
+    let scope: Option<Condition> = state.scope_for(&principal, admin);
+    if admin.entity().delete(&state.db, vec![id], scope).await? == 0 {
         return Err(AdminError::http(StatusCode::NOT_FOUND, "record not found"));
     }
     Ok(redirect(&format!("{}/m/{slug}/", state.prefix)))
@@ -431,13 +448,15 @@ async fn bulk_action<B: AdminAuthBackend>(
         .iter()
         .map(|raw| identity_value(raw))
         .collect();
+    let scope: Option<Condition> = state.scope_for(&principal, admin);
+    let mut target: String = format!("{}/m/{slug}/", state.prefix);
     if !ids.is_empty() {
         match action {
             "delete" => {
                 if !admin.options.can_delete {
                     return Err(AdminError::http(StatusCode::BAD_REQUEST, "delete disabled"));
                 }
-                admin.entity().delete(&state.db, ids).await?;
+                admin.entity().delete(&state.db, ids, scope).await?;
             }
             "activate" | "deactivate" => {
                 if !admin.options.can_edit || !admin.options.can_toggle_active {
@@ -446,15 +465,22 @@ async fn bulk_action<B: AdminAuthBackend>(
                         "activate/deactivate disabled",
                     ));
                 }
-                admin
+                let toggled: Option<u64> = admin
                     .entity()
-                    .set_active(&state.db, ids, action == "activate", state.now())
+                    .set_active(&state.db, ids, action == "activate", state.now(), scope)
                     .await?;
+                if toggled.is_none() {
+                    target.push('?');
+                    target.push_str(&urlencode(&[
+                        ("flash".to_owned(), state.text("error.out_of_scope")),
+                        ("flash_cat".to_owned(), "error".to_owned()),
+                    ]));
+                }
             }
             _ => return Err(AdminError::http(StatusCode::BAD_REQUEST, "unknown action")),
         }
     }
-    Ok(redirect(&format!("{}/m/{slug}/", state.prefix)))
+    Ok(redirect(&target))
 }
 
 /// The record routes.

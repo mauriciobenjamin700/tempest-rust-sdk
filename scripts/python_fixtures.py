@@ -206,6 +206,8 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/enum_sync.json``: enum
   replacement DDL and ``sync_enum_types`` on the disposable PostgreSQL
   (``scripts/python_enum_sync_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_scope.json``: the admin
+  ``row_scope`` (``scripts/python_admin_scope_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -342,6 +344,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
+from python_admin_scope_fixtures import record_admin_scope
 from python_firebase_revoked_fixtures import record_firebase_revoked
 from python_oidc_verifier_fixtures import record_oidc_verifier
 from python_quota_fixtures import record_quota
@@ -717,6 +720,7 @@ def main() -> None:
         ("quota.json", record_quota),
         ("oidc_verifier.json", record_oidc_verifier),
         ("firebase_revoked.json", record_firebase_revoked),
+        ("admin_scope.json", record_admin_scope),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

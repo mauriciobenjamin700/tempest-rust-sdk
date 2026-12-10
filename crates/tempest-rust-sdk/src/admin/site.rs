@@ -44,6 +44,19 @@ impl AdminPermission {
 pub type AdminAccessPolicy<P> =
     std::sync::Arc<dyn Fn(&P, &AdminModel, AdminPermission) -> bool + Send + Sync>;
 
+/// The rows `principal` may read and write on `admin`: Python's
+/// `AdminModel(row_scope=...)`, synchronous and set once for the router.
+///
+/// `None` leaves the model unrestricted; `Some(condition)` is joined with `AND` to
+/// every query of the model: the list, its count and export, the global
+/// search, the dashboard count, the detail, the edit, the delete and the
+/// bulk actions. A row outside answers `404`, as a row that does not
+/// exist. A create or an edit that would leave the row outside is rolled
+/// back with `error.out_of_scope`, and so is a bulk toggle.
+/// `Some(Condition::all())` matches every row.
+pub type AdminRowScope<P> =
+    std::sync::Arc<dyn Fn(&P, &AdminModel) -> Option<sea_orm::Condition> + Send + Sync>;
+
 /// The options of [`AdminSite::new`]: Python's keyword arguments.
 #[derive(Debug, Clone)]
 pub struct AdminSiteOptions {

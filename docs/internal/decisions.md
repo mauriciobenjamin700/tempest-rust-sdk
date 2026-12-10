@@ -3148,3 +3148,33 @@ Base: `FirebaseAuth(check_revoked=True)` da v0.385.0 sobre o
 - **Contrato** em `tests/firebase_revoked_contract.rs`: 23 passos com o
   corpo da resposta e os bytes de cada requisição ao token e ao
   `accounts:lookup` (asserção determinística com o relógio fixo).
+
+## D71 — `admin`: escopo de linha (2026-12-10)
+
+Base: `AdminModel(row_scope=...)` da v0.385.0 (`scope_for`,
+`_get_scoped`, `_write_in_scope`, `_delete_scoped`, `_toggle_in_scope` e
+as rotas que os chamam).
+
+- **Um escopo no router, não um por model.** `AdminModel` não é genérico
+  sobre o principal (D51), então o `row_scope` mora no
+  `AdminRouterOptions`, como a `access_policy`: `AdminRowScope<P>` é um
+  `Fn(&P, &AdminModel) -> Option<Condition>`, e `None` deixa o model sem
+  restrição. Síncrono, como a política.
+- **Sem `AdminRowScopeError`.** No Python o escopo que esquece o `return`
+  devolve `None` e o painel recusa (fail closed). Em Rust o tipo já separa
+  "sem escopo" (`None`) de "nenhuma linha" (`Condition::any()` vazia).
+- **Escrita na transação do adaptador.** `AdminEntity` recebe o escopo em
+  `find`, `insert`, `update`, `delete` e `set_active`; com escopo, o
+  adaptador genérico abre a transação, escreve, conta a linha dentro do
+  escopo e desfaz quando ela saiu (`insert` → `None`, `update` →
+  `AdminUpdate::OutOfScope`, `set_active` → `None`). A versão otimista
+  (`AdminUpdate::Conflict`) também roda dentro dela. Mudança que quebra
+  quem implementa ou chama `AdminEntity` à mão.
+- **Lote sem a pré-filtragem.** O Python filtra os `ids` pelo escopo antes
+  de agir; aqui o escopo entra com `AND` no `DELETE`/`UPDATE`, o que dá o
+  mesmo conjunto de linhas.
+- **Fora do que existe.** FK, inlines, upload, import e ações customizadas
+  ainda não foram portados; o escopo entra neles com cada fatia.
+- **Contrato** em `scripts/python_admin_scope_fixtures.py` →
+  `tests/fixtures/admin_scope.json`: 27 passos (notas por e-mail do
+  principal, flags pelo `is_active`) e as linhas finais.
