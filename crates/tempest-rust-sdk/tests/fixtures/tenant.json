@@ -1,0 +1,881 @@
+{
+  "steps": [
+    {
+      "step": "list",
+      "ok": [
+        "a1",
+        "a2"
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "list_other_tenant_filter",
+      "ok": [],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "count",
+      "ok": 2,
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "exists_other",
+      "ok": false,
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "get_by_id_other",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "TnItem not found",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "get_other",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "TnItem not found",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "first_desc",
+      "ok": "a2",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "paginate",
+      "ok": {
+        "items": [
+          "a1",
+          "a2"
+        ],
+        "total": 2
+      },
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "cursor_paginate",
+      "ok": [
+        "a1",
+        "a2"
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "search",
+      "ok": [
+        "a1",
+        "a2"
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "add_stamps",
+      "ok": "A",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "add_all_stamps",
+      "ok": [
+        "A"
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "update_own",
+      "ok": "Alfa 2",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "update_other",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "TnItem not found",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "update_move",
+      "error": "ValueError",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          0
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          0
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "update_many_own",
+      "ok": [
+        3,
+        4
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          3
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update",
+      "ok": 1,
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update_move",
+      "error": "ValueError",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Alfa 2",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Beta",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Gama",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Delta",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "update_returning",
+      "ok": [
+        {
+          "sku": "a1"
+        },
+        {
+          "sku": "a2"
+        },
+        {
+          "sku": "a3"
+        },
+        {
+          "sku": "a4"
+        }
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Novo",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "bulk_create_values_stamps",
+      "ok": 1,
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Novo",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "upsert_other_conflict",
+      "ok": [],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Novo",
+          4
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "upsert_own_conflict",
+      "ok": [
+        [
+          "a2",
+          "Beta 2",
+          2
+        ]
+      ],
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Beta 2",
+          2
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "soft_delete_other",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "TnItem not found",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Beta 2",
+          2
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "delete_other",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "TnItem not found",
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a2",
+          "A",
+          "Beta 2",
+          2
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "delete_batch",
+      "ok": 1,
+      "table": [
+        [
+          "a1",
+          "A",
+          "Novo",
+          9
+        ],
+        [
+          "a3",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a4",
+          "A",
+          "Novo",
+          0
+        ],
+        [
+          "a5",
+          "A",
+          "Eco",
+          0
+        ],
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "delete_many",
+      "ok": 4,
+      "table": [
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "no_tenant_column",
+      "error": "AttributeError",
+      "table": [
+        [
+          "b1",
+          "B",
+          "Bravo",
+          0
+        ]
+      ]
+    }
+  ]
+}

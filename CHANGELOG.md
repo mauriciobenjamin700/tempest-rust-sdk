@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, repository multi-tenant (D64): `BaseRepository::for_tenant` e
+  `for_tenant_field` (com o alias `TenantScopedRepository` e
+  `TenantScope`) filtram toda leitura pelo tenant, gravam o tenant em todo
+  insert, limitam o upsert ao próprio tenant e recusam update/delete de
+  linha alheia. Contrato em `tests/tenant_contract.rs`.
 - `db`, leituras do repository (D63): `BaseRepository::resolve` (com
   `ModelRef`), `exists_excluding`, `changes_since` (delta sync, com
   `ChangesSinceOptions` e `DEFAULT_SYNC_WATERMARK_LAG`) e

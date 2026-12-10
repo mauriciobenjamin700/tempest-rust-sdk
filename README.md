@@ -34,7 +34,8 @@ pagination, search, response fields, Pydantic-shaped validation errors) and
 Python conventions, `Q` and `BaseRepository` with page and cursor
 pagination, search, writes, batch writes with `F` expressions, upserts,
 lifecycle signals, transactions, delta sync (`changes_since`), PostgreSQL
-full-text search, the webhook inbox and integrity-error parsing) and `BaseService` /
+full-text search, tenant scoping (`for_tenant`), the webhook inbox and
+integrity-error parsing) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the
 first part of `api` (error envelopes for every failure, localized
 `detail`, `ValidJson`/`ValidQuery` with FastAPI's 422, `RequestIdMiddleware`,

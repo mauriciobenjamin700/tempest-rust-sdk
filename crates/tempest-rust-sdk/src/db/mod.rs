@@ -19,6 +19,7 @@ pub mod reads;
 pub mod repository;
 pub mod search;
 pub mod signals;
+pub mod tenant;
 pub mod user;
 pub(crate) mod values;
 
@@ -69,6 +70,7 @@ pub use signals::{
     handlers_for, has_handlers,
 };
 pub use tempest_rust_sdk_macros::model;
+pub use tenant::{DEFAULT_TENANT_FIELD, TenantScope, TenantScopedRepository};
 pub use user::{
     BaseUserModel, UserTokenPurposeEnum, stamp_user, user_oauth_account_model,
     user_recovery_code_model, user_refresh_token_model, user_token_model,

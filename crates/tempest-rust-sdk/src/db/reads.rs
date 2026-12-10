@@ -148,7 +148,7 @@ where
         self.check_page_size(options.limit)?;
         let column: E::Column = self.resolve_order_column(&options.order_by)?;
         let id_column: E::Column = E::id_column();
-        let mut condition: Condition = filters_condition::<E>(filters)?;
+        let mut condition: Condition = self.scoped(filters_condition::<E>(filters)?);
         if let Some(extra) = extra {
             condition = condition.add(extra);
         }
@@ -345,7 +345,7 @@ where
         )? {
             condition = condition.add(text);
         }
-        condition = condition.add(Self::condition(&options.filters, options.where_.as_ref())?);
+        condition = condition.add(self.condition(&options.filters, options.where_.as_ref())?);
         let mut query = E::find().filter(condition);
         let rank: Option<Expr> = if options.order_by.is_some() {
             None

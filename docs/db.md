@@ -507,6 +507,61 @@ assert_eq!(found.len(), 1);
 # }
 ```
 
+### Multi-tenant
+
+Num banco compartilhado entre clientes, cada linha leva um `tenant_id`, e um
+`WHERE tenant_id = ?` esquecido vaza dado de outro cliente.
+`for_tenant(tenant_id)` prende o repository a um tenant: toda leitura ganha
+o filtro, todo insert grava o tenant (por cima do que veio), o upsert só
+atualiza linha do próprio tenant, e update ou delete de linha alheia
+responde 404. Mover uma linha para outro tenant é recusado com 500. Outra
+coluna: `for_tenant_field("empresa_id", id)`.
+
+```rust
+# mod item {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ItemModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "item")]
+#     pub struct Model {
+#         pub tenant_id: Uuid,
+#         pub name: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+use serde_json::Map;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, DatabaseOptions, ListOptions, TenantScopedRepository,
+};
+use uuid::Uuid;
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(item::Entity)).await.unwrap();
+let (acme, globex) = (Uuid::new_v4(), Uuid::new_v4());
+let mine: TenantScopedRepository<'_, item::Entity> =
+    BaseRepository::new(&db).for_tenant(acme).expect("tenant_id column");
+let theirs: TenantScopedRepository<'_, item::Entity> =
+    BaseRepository::new(&db).for_tenant(globex).expect("tenant_id column");
+
+let row = mine
+    .add(item::ActiveModel { tenant_id: Set(globex), name: Set("Pedido".to_owned()), ..Default::default() })
+    .await?;
+assert_eq!(row.tenant_id, acme);
+assert!(theirs.list(&Map::new(), ListOptions::default()).await?.is_empty());
+assert!(theirs.delete(row.id).await.is_err());
+# Ok(())
+# }
+```
+
+!!! warning "Query à mão não tem escopo"
+    O filtro entra nos métodos do repository. Uma consulta montada direto
+    na conexão precisa do `tenant_id` no `WHERE` por conta própria.
+
 ## Webhook inbox
 
 O provedor reenvia o webhook até ver um `2xx`, e o mesmo evento pode chegar
@@ -642,3 +697,4 @@ colunas, sem o texto do servidor, que pode trazer os valores da linha.
 - `bulk_update`, `bulk_upsert` e afins escrevem em lote com `Values` e `F`; `connect` registra signals.
 - `WebhookInbox` recebe webhook uma vez só; `parse_integrity_error` diz qual constraint recusou a escrita.
 - `changes_since` é o pull de delta sync; `full_text_search` ranqueia no PostgreSQL.
+- `for_tenant` prende o repository a um tenant em toda leitura e escrita.

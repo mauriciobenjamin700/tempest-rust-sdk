@@ -118,6 +118,7 @@ where
         O::Model: IntoActiveModel<O::ActiveModel> + Send + Sync,
         O::ActiveModel: ActiveModelTrait<Entity = O> + ActiveModelBehavior + Send,
     {
+        let model: E::ActiveModel = self.stamp_tenant(model);
         let transaction: DatabaseTransaction = self.connection().begin().await?;
         let stored: E::Model = model.insert(&transaction).await.map_err(|error| {
             Self::write_error(error, "save_with_outbox", self.create_conflict())

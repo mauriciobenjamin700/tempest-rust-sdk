@@ -197,6 +197,9 @@ Writes these files:
   ``resolve``, ``exists_excluding``, ``changes_since`` and
   ``full_text_search``, with the PostgreSQL full-text SQL
   (``scripts/python_repository_reads_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/tenant.json``: the
+  tenant-scoped repository over two tenants
+  (``scripts/python_tenant_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/inbox.json``: the webhook
   inbox steps and the integrity-error parser
   (``scripts/python_inbox_fixtures.py``).
@@ -321,6 +324,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_inbox_fixtures import record_inbox
 from python_repository_reads_fixtures import record_repository_reads
 from python_repository_writes_fixtures import record_repository_writes
+from python_tenant_fixtures import record_tenant
 from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
 from python_manual_payout_fixtures import record_manual_payout
@@ -682,6 +686,7 @@ def main() -> None:
         ("repository_writes.json", record_repository_writes),
         ("inbox.json", record_inbox),
         ("repository_reads.json", record_repository_reads),
+        ("tenant.json", record_tenant),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

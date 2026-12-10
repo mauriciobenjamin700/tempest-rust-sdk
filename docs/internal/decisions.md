@@ -2960,3 +2960,29 @@ Base: `tempest_fastapi_sdk.db.repository` e `db.search` da v0.385.0.
   SQLite (onde o full-text cai no `LIKE`) e o SQL de condição e rank que o
   SQLAlchemy compila para PostgreSQL, em três casos. Sem PostgreSQL vivo:
   o ranking real não é exercitado.
+
+## D64 — `db`, repository multi-tenant (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.tenant` da v0.385.0.
+
+- **Escopo dentro do `BaseRepository`, não subclasse.** O Python
+  sobrescreve uma dúzia de métodos da base. Em Rust não há herança: o
+  escopo é um campo do repository, ligado por `for_tenant(tenant_id)` /
+  `for_tenant_field(campo, tenant_id)`, e cada ponto que monta `WHERE`,
+  insert, upsert, update ou delete o aplica. `TenantScopedRepository` é um
+  alias de `BaseRepository`, o nome do Python. Vantagem: método novo da
+  base já nasce com escopo, sem lista de overrides para esquecer.
+- **Construtor.** O `AttributeError` de model sem a coluna vira
+  `RepositoryConfigError`.
+- **Checagem de instância.** O Python lê o histórico de atributo da sessão.
+  Aqui o `ActiveValue` diz o mesmo: `Unchanged` é o tenant gravado, `Set` é
+  mudança (o gravado é lido do banco pelo id) e `NotSet` também lê do
+  banco. Linha de outro tenant → 404; mudança de tenant → 500 (o
+  `ValueError`). A leitura acontece antes de qualquer `await`, para o
+  futuro continuar `Send` sem exigir `ActiveModel: Sync`.
+- **Upsert** com atualização ganha `ON CONFLICT ... DO UPDATE ... WHERE
+  tenant = ?`, o `_upsert_conflict_where` do Python.
+- **Contrato** em `tests/tenant_contract.rs`: 27 passos com dois tenants e
+  a tabela depois de cada um; seis mutações (escopo de leitura, where do
+  upsert, stamp, as duas checagens de instância e o `delete_batch`)
+  derrubam o teste.
