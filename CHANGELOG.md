@@ -26,6 +26,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ArtifactManifestEntry` (feature `db`); `file_digest` em todo build e
   `object_digest` com `minio`. Contrato em `tests/artifacts_contract.rs`.
   Página nova "Artefatos versionados".
+- `spreadsheet`, leitura (D57): `read_xlsx`, `read_xlsx_sheets`,
+  `read_xlsx_as` e as versões `_async` (pool de bloqueio, semáforo de 4),
+  `XlsxCellValue` com as regras do openpyxl, `XlsxSource`, `SheetRef`,
+  `XlsxLimits` (100 MiB descomprimidos, razão 100, 100 000 linhas) e
+  `SpreadsheetReadError`; as exceções `InvalidSpreadsheetError`,
+  `SheetNotFoundError`, `SpreadsheetRowError` e
+  `SpreadsheetTooLargeError`. `zip` e `quick-xml` entram na feature
+  `spreadsheet`. Contrato em `tests/spreadsheet_reader_contract.rs`.
 - `spreadsheet`, escrita (D56): `BR_*_FORMAT` / `TEXT_FORMAT` e
   `SheetStyle` em todo build; `SheetWriter` (`title_block`, `header_row`,
   `write_row`, `group_row`, `total_row`, `blank_rows`, `freeze_below`,

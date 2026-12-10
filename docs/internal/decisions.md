@@ -2708,3 +2708,42 @@ e WebSocket não entram no OpenAPI (`tag`, `tags`, `docs_locale` não existem).
 `str(user.id)`, e um `U` genérico não tem `id`. `make_sse_router` recebe
 `current_user` / `fallback_user` como `UserGetter<U>` (D20), e `Ok(None)` no
 `current_user` vira `401`.
+
+## D57 — `spreadsheet`, leitura: XML lido à mão, regras do openpyxl (2026-12-09)
+
+**Decisão:** o `reader` da 0.385.0 entra sem engine de planilha pronta. O
+`.xlsx` é aberto com `zip` e as partes são lidas com `quick-xml`, que já
+estavam no crate; as duas viram dependências da feature `spreadsheet`.
+O `calamine`, que a D56 previa, sai do plano e da lista da D9.
+
+- **Por que não `calamine`.** O contrato é o que o openpyxl
+  (`read_only=True, data_only=True`) devolve, e ele decide pelo **texto
+  cru** da célula: `50` é `int`, `30.0` é `float`. O `calamine` entrega
+  número já convertido, sem essa distinção, e reconhece data por outra
+  regra. Emular o openpyxl em cima dele exigiria reler o XML de qualquer
+  jeito.
+- **Regras portadas do openpyxl** (`cells.rs`): `_cast_number`,
+  `from_excel` (o dia extra antes de 1900-03-01, `time` para serial em
+  `[0, 1)`, `#VALUE!` fora do calendário, arredondamento par em
+  milissegundos), `is_date_format` / `is_timedelta_format` com o
+  `STRIP_RE`, a tabela `BUILTIN_FORMATS`, o sistema 1904, `x005F_` nas
+  shared strings e runs fonéticos fora do texto.
+- **Linhas como o `iter_rows`**: linha que falta no XML vira registro
+  vazio (a numeração segue a da planilha), a largura de cada registro vai
+  até a última célula dela, cabeçalho repetido mantém a posição do
+  primeiro com o valor do último.
+- **Limites antes do parse**, pelo diretório central do ZIP, com as
+  mensagens e `details` do Python; o CRC do `zip` cobre a entrada que
+  mente o tamanho.
+- **Tipos fechados.** `XlsxSource` é bytes ou caminho (objeto de arquivo
+  não entra); `SheetRef` é título ou posição; `XlsxLimits` agrupa os três
+  limites; o `ValueError` vira `SpreadsheetReadError::Invalid` (500 se
+  chegar à resposta, como exceção não tratada no Python).
+- **Async**: `spawn_blocking` atrás de um `Semaphore` de 4 compartilhado
+  pelo processo (o Python tem um por event loop), ou o que o chamador
+  passar.
+- **Contrato**: o recorder monta os workbooks parte por parte, com datas
+  de ZIP fixas (o openpyxl grava o relógio e quebraria o
+  `fixtures-check`), e grava linhas ou erro de cada chamada. O motivo de
+  `SPREADSHEET_INVALID` é da engine e fica fora da comparação.
+

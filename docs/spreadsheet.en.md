@@ -1,6 +1,6 @@
 # Spreadsheets: `.xlsx` the recipient works with
 
-`tempest_rust_sdk::spreadsheet` ports the writing half of
+`tempest_rust_sdk::spreadsheet` ports the writing and the reading of
 `tempest_fastapi_sdk.spreadsheet` from 0.385.0. A PDF is what you send
 when the numbers are final; a spreadsheet is what you send when the
 recipient has to sort, filter, re-total or audit them.
@@ -11,7 +11,7 @@ tempest-rust-sdk = { version = "0.1", features = ["spreadsheet"] }
 ```
 
 The formats and the theme (`SheetStyle`) are in every build; the writer
-needs the `spreadsheet` feature (`rust_xlsxwriter`), Python's extra of the
+and the readers need the `spreadsheet` feature, Python's extra of the
 same name.
 
 ## Formats that do not change with the reader's machine
@@ -85,6 +85,95 @@ assert!(bytes.starts_with(b"PK"));
     only `Formula` becomes one. Before that split, every user-supplied
     string in an export was a formula-injection vector.
 
+## Reading a spreadsheet
+
+The way back: an upload, a file, a downloaded export. Row 1 is the header
+and every later row becomes a map (`XlsxRow`) keyed by it. A blank row is
+skipped without shifting the numbering.
+
+```rust
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::spreadsheet::{
+    Column, RowOptions, SheetWriter, XlsxCellValue, XlsxLimits, XlsxSource, new_workbook,
+    read_xlsx, read_xlsx_as, workbook_to_bytes,
+};
+
+#[derive(Debug, Schema)]
+struct Sale {
+    produto: String,
+    total: f64,
+}
+
+let mut workbook = new_workbook(&["Vendas"]).unwrap();
+let mut writer = SheetWriter::new(
+    workbook.worksheet_from_index(0).unwrap(),
+    vec![Column::new("produto"), Column::new("total")],
+);
+writer.header_row(None).unwrap();
+writer.write_row(&["Café".into(), 12.5.into()], &RowOptions::default()).unwrap();
+writer.write_row(&["Pão".into(), 3.into()], &RowOptions::default()).unwrap();
+let source = XlsxSource::from(workbook_to_bytes(&mut workbook).unwrap());
+
+let rows = read_xlsx(&source, "Vendas", &XlsxLimits::default()).unwrap();
+assert_eq!(rows[1]["total"], XlsxCellValue::Int(3));
+
+let sales: Vec<Sale> = read_xlsx_as(&source, 0, true, &XlsxLimits::default()).unwrap();
+assert_eq!((sales[0].produto.as_str(), sales[0].total), ("Café", 12.5));
+```
+
+- `read_xlsx(source, sheet, limits)`: one tab, by title or position
+  (`SheetRef`; a negative one counts from the end, as a Python index).
+- `read_xlsx_sheets(source, limits)`: every tab, by title, in workbook
+  order.
+- `read_xlsx_as::<T>(source, sheet, omit_blank, limits)`: each row becomes
+  a `T` (`#[derive(Schema)]`). With `omit_blank`, an empty cell is left out
+  and the field's default applies. The first failing row answers
+  `SpreadsheetRowError` (422) with its row number in the sheet.
+- `read_xlsx_async`, `read_xlsx_sheets_async`, `read_xlsx_as_async`: the
+  same on the blocking pool, at most 4 reads at once
+  (`DEFAULT_MAX_CONCURRENT_XLSX_READS`) or the `Semaphore` you pass.
+
+### What each cell holds
+
+`XlsxCellValue` follows openpyxl's rules:
+
+| Cell | Value |
+| --- | --- |
+| number written without `.` or exponent | `Int` (`50`) |
+| any other number | `Float` (`30.0`) |
+| number with a date format | `DateTime` (a date-only cell at midnight) |
+| number between 0 and 1 with a date format | `Time` |
+| duration format (`[h]:mm`) | `Duration` |
+| date outside the calendar | `Text("#VALUE!")` |
+| formula | the result cached in the file |
+| error (`#DIV/0!`) | the error text |
+
+!!! tip "Declare numbers as `f64`"
+    The Google export writes `30.0` and `50` in the same column. An `i64`
+    field refuses `30.0`; an `f64` takes both.
+
+### Limits against hostile files
+
+An `.xlsx` is a ZIP, and the size of the upload says nothing about what
+gets parsed: 1.7 MB can inflate to 505 MB of XML. Before any tab is opened
+the reader checks the ZIP's central directory; then it counts rows as it
+reads.
+
+| `XlsxLimits` | Default | Past it |
+| --- | --- | --- |
+| `max_uncompressed_bytes` | 100 MiB | `SpreadsheetTooLargeError` (413) |
+| `max_compression_ratio` | 100 (members of 1 MiB or more) | `SpreadsheetTooLargeError` (413) |
+| `max_rows` | 100,000 data rows per tab | `SpreadsheetTooLargeError` (413) |
+
+`None` turns a limit off; zero or negative is refused with
+`SpreadsheetReadError::Invalid`, Python's `ValueError`. The reader never
+returns part of a tab.
+
+!!! warning "A file that is not a spreadsheet"
+    A file that is not a ZIP, or a ZIP without the workbook parts, answers
+    `InvalidSpreadsheetError` (422); a missing tab, `SheetNotFoundError`
+    (422), with the tabs that exist in `details`.
+
 ## What differs
 
 - `Column::width` is the width stored in the file, as in openpyxl.
@@ -93,11 +182,22 @@ assert!(bytes.starts_with(b"PK"));
 - A one-column `title_block` does not merge: `rust_xlsxwriter` refuses a
   single-cell merged range.
 - There is no `Decimal`: money goes as `f64` with the currency format.
-- Reading (`read_xlsx` and family) and Google Sheets arrive in the next
-  slices.
+- The source is `XlsxSource`: bytes or a path. A file object does not
+  go in; read the upload into a `Vec<u8>`.
+- Reading uses no ready-made engine: it parses the XML with `zip` and
+  `quick-xml` to tell `30` from `30.0` as openpyxl does.
+- Dates and times reach the schema as ISO 8601 text, durations as
+  seconds.
+- The async reads share one semaphore per process; Python keeps one per
+  event loop.
+- Google Sheets arrives in the next slice.
 
 ## Recap
 
 - Formats with `[$-416]` so the file does not change with the locale.
 - A number in the cell, the format on the column.
 - Only `Formula` is a formula.
+- `read_xlsx` reads a tab as rows keyed by its header; `read_xlsx_as`
+  validates each row into a schema.
+- The ZIP is checked before reading; past a limit, 413 and no partial
+  data.

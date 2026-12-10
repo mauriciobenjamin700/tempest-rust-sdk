@@ -176,6 +176,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/spreadsheet.json``: workbooks
   written by ``SheetWriter`` and read back with ``openpyxl``, the number
   formats and the theme (``scripts/python_spreadsheet_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/spreadsheet_reader.json``:
+  hand-built workbooks read with ``read_xlsx``, ``read_xlsx_sheets`` and
+  ``read_xlsx_as``, with the rows or the error of each call
+  (``scripts/python_spreadsheet_reader_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -296,6 +300,7 @@ from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
 from python_manual_payout_fixtures import record_manual_payout
 from python_spreadsheet_fixtures import record_spreadsheet
+from python_spreadsheet_reader_fixtures import record_spreadsheet_reader
 from python_wallet_fixtures import record_wallet
 from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
@@ -644,6 +649,7 @@ def main() -> None:
         ("wallet.json", record_wallet),
         ("manual_payout.json", record_manual_payout),
         ("spreadsheet.json", record_spreadsheet),
+        ("spreadsheet_reader.json", record_spreadsheet_reader),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

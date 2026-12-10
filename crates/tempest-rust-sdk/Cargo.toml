@@ -55,6 +55,7 @@ futures-util = { version = "0.3.34", default-features = false, optional = true }
 clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
 rpassword = { version = "7.5.5", optional = true }
 rust_xlsxwriter = { version = "0.105.0", default-features = false, features = ["chrono"], optional = true }
+zip = { version = "9.7.3", default-features = false, features = ["deflate"], optional = true }
 
 [features]
 default = []
@@ -67,7 +68,7 @@ testing = ["sqlite"]
 auth = ["dep:bcrypt", "dep:hmac", "dep:getrandom"]
 settings = []
 mfa = ["auth", "dep:sha1"]
-spreadsheet = ["dep:rust_xlsxwriter"]
+spreadsheet = ["dep:rust_xlsxwriter", "dep:zip", "dep:quick-xml", "tokio/sync"]
 email = ["dep:lettre", "dep:minijinja", "tokio/time", "tokio/sync"]
 otel = ["api", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp"]
 cache = ["dep:redis"]
