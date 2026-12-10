@@ -369,7 +369,8 @@ mod docs_examples {
         feature = "api",
         feature = "sqlite",
         feature = "settings",
-        feature = "http"
+        feature = "http",
+        feature = "oidc"
     ))]
     #[doc = include_str!("../../../docs/auth-oauth.md")]
     struct AuthOauthPtBr;
@@ -379,7 +380,8 @@ mod docs_examples {
         feature = "api",
         feature = "sqlite",
         feature = "settings",
-        feature = "http"
+        feature = "http",
+        feature = "oidc"
     ))]
     #[doc = include_str!("../../../docs/auth-oauth.en.md")]
     struct AuthOauthEnUs;

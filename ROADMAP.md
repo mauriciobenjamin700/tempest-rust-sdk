@@ -90,7 +90,8 @@ O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
 `reauthenticate`) entrou em 06/12/2026 (D36).
 O login social OAuth2/OIDC (Google, GitHub, OIDC genérico; callback, token
 em mãos, vínculo por e-mail verificado) entrou em 06/12/2026 (D37),
-adiantado da 0.7; o `token_verifier` offline (JWKS) ficou de fora.
+adiantado da 0.7; o `token_verifier` offline (`OidcTokenVerifier`, JWK Set
+com RS/PS/ES256/EdDSA, feature `oidc`) entrou em 10/12/2026 (D69).
 As passkeys WebAuthn (registro com senha e MFA, login sem senha, lista e
 remoção de credenciais, `revoke_user_passkeys` na recuperação de conta)
 entraram em 06/12/2026 (D41), adiantadas da 0.7; atestação ficou de fora,
