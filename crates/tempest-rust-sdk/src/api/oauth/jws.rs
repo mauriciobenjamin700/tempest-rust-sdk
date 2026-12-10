@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 use sha2::{Sha256, Sha384, Sha512};
 
 use crate::encoding::decode_base64_lenient;
-use crate::python::is_truthy;
+use crate::python::{is_truthy, python_int};
 
 /// The largest RSA modulus accepted, in bits.
 const RSA_MAX_BITS: usize = 16_384;
@@ -391,32 +391,6 @@ fn validate_headers(header: &Map<String, Value>) -> Result<(), JwtError> {
     Ok(())
 }
 
-/// Python's `int(value)` on a claim, as a float: a number truncated, a
-/// `bool` as `0`/`1`, a string of decimal digits; `None` where `int`
-/// raises.
-fn python_int(value: &Value) -> Option<f64> {
-    match value {
-        Value::Bool(flag) => Some(f64::from(u8::from(*flag))),
-        Value::Number(number) => number
-            .as_f64()
-            .filter(|float| float.is_finite())
-            .map(f64::trunc),
-        Value::String(text) => {
-            let trimmed: &str = text.trim();
-            let digits: &str = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
-            let well_formed: bool = !digits.is_empty()
-                && digits.split('_').all(|group| {
-                    !group.is_empty() && group.bytes().all(|byte| byte.is_ascii_digit())
-                });
-            if !well_formed {
-                return None;
-            }
-            trimmed.replace('_', "").parse::<f64>().ok()
-        }
-        _ => None,
-    }
-}
-
 /// The claim checks of `PyJWT.decode` with `verify_aud` off.
 pub(crate) struct ClaimRules<'a> {
     /// Claims that must be present and not `null`, in order.
@@ -472,21 +446,7 @@ impl ClaimRules<'_> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
-
-    use super::{decode_segment, python_int};
-
-    #[test]
-    fn claims_convert_like_python_int() {
-        assert_eq!(python_int(&json!(" -1_000 ")), Some(-1000.0));
-        assert_eq!(python_int(&json!("1__0")), None);
-        assert_eq!(python_int(&json!("1.5")), None);
-        assert_eq!(python_int(&json!(2.9)), Some(2.0));
-        assert_eq!(python_int(&json!(-2.9)), Some(-2.0));
-        assert_eq!(python_int(&json!(true)), Some(1.0));
-        assert_eq!(python_int(&json!(null)), None);
-        assert_eq!(python_int(&json!([1])), None);
-    }
+    use super::decode_segment;
 
     #[test]
     fn segments_decode_only_canonically() {

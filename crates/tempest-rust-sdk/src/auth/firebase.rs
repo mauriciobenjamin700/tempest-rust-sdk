@@ -41,18 +41,21 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::extract::{FromRequestParts, OptionalFromRequestParts};
-use axum::http::header::CACHE_CONTROL;
 use axum::http::request::Parts;
+use rsa::PublicKey as RsaPublicKey;
 use rsa::pkcs1v15::{Signature, VerifyingKey};
 use rsa::signature::Verifier;
-use rsa::{BoxedUint, PublicKey as RsaPublicKey};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use sha2::Sha256;
 
 use super::bearer::bearer_credentials;
+use super::firebase_jwt::{Decoded, decode_unverified, max_age, parse_jwks};
+use super::firebase_revocation::RevocationCheck;
+pub use super::firebase_revocation::{
+    FirebaseTokenRevokedError, FirebaseUserDisabledError, IDENTITY_TOOLKIT_URL,
+};
 use crate::core::{BoxFuture, Clock, unix_clock};
-use crate::encoding::decode_base64_lenient;
 use crate::exceptions::{
     AppError, IntegrationDisabledException, UnauthorizedException, missing_extension,
 };
@@ -60,7 +63,7 @@ use crate::http_client::{
     HttpClient, HttpClientConfigError, HttpClientOptions, HttpResponse, RequestOptions,
 };
 use crate::python::{is_truthy, str_value};
-use crate::retry::RetryPolicy;
+use crate::retry::{RetryPolicy, Sleep, tokio_sleep};
 
 /// Google's JWKS of the keys that sign Firebase ID tokens.
 ///
@@ -84,8 +87,6 @@ pub const FIREBASE_MAX_SUBJECT_CHARS: usize = 128;
 
 /// The integration name of the `503` a disabled [`FirebaseAuth`] answers.
 pub const FIREBASE_INTEGRATION: &str = "firebase";
-
-const RSA_MAX_BITS: usize = 16_384;
 
 /// 401: the request carries no `Authorization: Bearer` header.
 #[derive(Debug, Clone, Default, PartialEq, Eq, crate::AppException)]
@@ -184,6 +185,17 @@ pub struct FirebaseOptions {
     pub http_client: Option<HttpClient>,
     /// Unix seconds, read for `iat`, `exp` and the key cache.
     pub clock: Clock,
+    /// Also ask the Firebase backend, on every verification, whether the
+    /// token was revoked and whether the user is disabled. Needs the
+    /// service account ([`credentials_json`](Self::credentials_json) or
+    /// [`credentials_path`](Self::credentials_path)), which signs in for a
+    /// bearer token.
+    pub check_revoked: bool,
+    /// The Identity Toolkit API `check_revoked` asks. Defaults to
+    /// [`IDENTITY_TOOLKIT_URL`].
+    pub identity_toolkit_url: String,
+    /// What the `check_revoked` retries await between attempts.
+    pub sleep: Sleep,
 }
 
 impl Default for FirebaseOptions {
@@ -198,6 +210,9 @@ impl Default for FirebaseOptions {
             timeout: 120.0,
             http_client: None,
             clock: unix_clock(),
+            check_revoked: false,
+            identity_toolkit_url: IDENTITY_TOOLKIT_URL.to_owned(),
+            sleep: tokio_sleep(),
         }
     }
 }
@@ -212,6 +227,8 @@ impl fmt::Debug for FirebaseOptions {
             .field("enabled", &self.enabled)
             .field("certs_url", &self.certs_url)
             .field("timeout", &self.timeout)
+            .field("check_revoked", &self.check_revoked)
+            .field("identity_toolkit_url", &self.identity_toolkit_url)
             .finish_non_exhaustive()
     }
 }
@@ -282,6 +299,7 @@ struct Inner {
     options: FirebaseOptions,
     client: Option<HttpClient>,
     keys: Mutex<Option<CachedKeys>>,
+    revocation: Option<RevocationCheck>,
 }
 
 /// Verifies Firebase ID tokens. Cheap to clone; clones share the key
@@ -337,6 +355,7 @@ impl FirebaseAuth {
                     options,
                     client: None,
                     keys: Mutex::new(None),
+                    revocation: None,
                 }),
             });
         }
@@ -347,6 +366,18 @@ impl FirebaseAuth {
             )));
         }
         let project_id: String = resolve_project_id(&options)?;
+        let revocation: Option<RevocationCheck> = if options.check_revoked {
+            Some(RevocationCheck::new(
+                &account_text(&options)?,
+                &project_id,
+                &options.identity_toolkit_url,
+                options.timeout,
+                Arc::clone(&options.clock),
+                Arc::clone(&options.sleep),
+            )?)
+        } else {
+            None
+        };
         let client: HttpClient = match options.http_client.take() {
             Some(client) => client,
             None => HttpClient::new(HttpClientOptions {
@@ -366,6 +397,7 @@ impl FirebaseAuth {
                 options,
                 client: Some(client),
                 keys: Mutex::new(None),
+                revocation,
             }),
         })
     }
@@ -401,6 +433,9 @@ impl FirebaseAuth {
             return Err(Self::disabled());
         }
         let claims: Map<String, Value> = self.verify_claims(token).await?;
+        if let Some(revocation) = &self.inner.revocation {
+            revocation.check(&claims).await?;
+        }
         FirebaseIdentity::from_claims(&claims)
     }
 
@@ -552,59 +587,6 @@ impl FirebaseAuth {
     }
 }
 
-/// A token split and decoded, nothing verified.
-struct Decoded {
-    header: Map<String, Value>,
-    payload: Map<String, Value>,
-    signed_section: String,
-    signature: Vec<u8>,
-}
-
-/// `google.auth.jwt._unverified_decode`: three segments, each read with
-/// [`padded_urlsafe_b64decode`], header and payload JSON objects.
-fn decode_unverified(token: &str) -> Option<Decoded> {
-    let mut segments = token.split('.');
-    let (Some(header), Some(payload), Some(signature), None) = (
-        segments.next(),
-        segments.next(),
-        segments.next(),
-        segments.next(),
-    ) else {
-        return None;
-    };
-    let signature: Vec<u8> = padded_urlsafe_b64decode(signature)?;
-    let object = |segment: &str| -> Option<Map<String, Value>> {
-        let bytes: Vec<u8> = padded_urlsafe_b64decode(segment)?;
-        let text: String = String::from_utf8(bytes).ok()?;
-        match serde_json::from_str::<Value>(&text).ok()? {
-            Value::Object(entries) => Some(entries),
-            _ => None,
-        }
-    };
-    Some(Decoded {
-        header: object(header)?,
-        payload: object(payload)?,
-        signed_section: format!("{header}.{payload}"),
-        signature,
-    })
-}
-
-/// `google.auth._helpers.padded_urlsafe_b64decode`: pad to a multiple of
-/// four, swap the URL-safe alphabet, decode leniently.
-fn padded_urlsafe_b64decode(segment: &str) -> Option<Vec<u8>> {
-    let padding: usize = (4 - segment.len() % 4) % 4;
-    let standard: Vec<u8> = segment
-        .bytes()
-        .map(|byte| match byte {
-            b'-' => b'+',
-            b'_' => b'/',
-            other => other,
-        })
-        .chain(std::iter::repeat_n(b'=', padding))
-        .collect();
-    decode_base64_lenient(&standard)
-}
-
 /// A time claim as Python compares it: a number, or a `bool` as `0` / `1`.
 fn seconds(value: &Value) -> Result<f64, Refusal> {
     match value {
@@ -615,43 +597,6 @@ fn seconds(value: &Value) -> Result<f64, Refusal> {
             Err(Refusal::Internal)
         }
     }
-}
-
-/// The RSA keys of a JWKS, by `kid`; an entry that is no RSA key is
-/// skipped.
-fn parse_jwks(jwks: &Value) -> Vec<(String, RsaPublicKey)> {
-    jwks.get("keys")
-        .and_then(Value::as_array)
-        .map(|keys| {
-            keys.iter()
-                .filter_map(|jwk| {
-                    let kid: &str = jwk.get("kid")?.as_str()?;
-                    if jwk.get("kty").and_then(Value::as_str) != Some("RSA") {
-                        return None;
-                    }
-                    let modulus: Vec<u8> = padded_urlsafe_b64decode(jwk.get("n")?.as_str()?)?;
-                    let exponent: Vec<u8> = padded_urlsafe_b64decode(jwk.get("e")?.as_str()?)?;
-                    let key: RsaPublicKey = RsaPublicKey::new_with_size_limits(
-                        BoxedUint::from_be_slice_vartime(&modulus),
-                        BoxedUint::from_be_slice_vartime(&exponent),
-                        RsaPublicKey::MIN_SIZE..=RSA_MAX_BITS,
-                    )
-                    .ok()?;
-                    Some((kid.to_owned(), key))
-                })
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-/// The `max-age` of a response's `Cache-Control`, when positive.
-fn max_age(response: &HttpResponse) -> Option<u64> {
-    let header: &str = response.headers.get(CACHE_CONTROL)?.to_str().ok()?;
-    header
-        .split(',')
-        .filter_map(|directive| directive.trim().strip_prefix("max-age="))
-        .find_map(|value| value.trim().parse::<u64>().ok())
-        .filter(|seconds| *seconds > 0)
 }
 
 /// The project id: the option, the service account's, the environment.
@@ -694,6 +639,26 @@ fn resolve_project_id(options: &FirebaseOptions) -> Result<String, FirebaseCrede
                     .to_owned(),
             )
         })
+}
+
+/// The service account `check_revoked` signs in with: the inline JSON,
+/// else the file.
+fn account_text(options: &FirebaseOptions) -> Result<String, FirebaseCredentialError> {
+    if let Some(json) = &options.credentials_json {
+        return Ok(json.clone());
+    }
+    if let Some(path) = &options.credentials_path {
+        return std::fs::read_to_string(path).map_err(|_| {
+            FirebaseCredentialError(format!(
+                "Could not read the service account at {}",
+                path.display()
+            ))
+        });
+    }
+    Err(FirebaseCredentialError(
+        "check_revoked needs a service account: pass credentials_json or credentials_path"
+            .to_owned(),
+    ))
 }
 
 fn service_account(

@@ -334,6 +334,7 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
     feature = "storage",
     feature = "tasks",
     feature = "webpush",
+    feature = "firebase",
     feature = "sse"
 ))]
 pub(crate) fn dumps_ascii(value: &Value, compact: bool) -> String {
@@ -413,6 +414,33 @@ pub(crate) fn splitlines(value: &str) -> Vec<&str> {
         lines.push(&value[start..]);
     }
     lines
+}
+
+#[cfg(any(feature = "oidc", feature = "firebase"))]
+/// Python's `int(value)` on a JSON value, as a float: a number truncated, a
+/// `bool` as `0`/`1`, a string of decimal digits; `None` where `int`
+/// raises.
+pub(crate) fn python_int(value: &Value) -> Option<f64> {
+    match value {
+        Value::Bool(flag) => Some(f64::from(u8::from(*flag))),
+        Value::Number(number) => number
+            .as_f64()
+            .filter(|float| float.is_finite())
+            .map(f64::trunc),
+        Value::String(text) => {
+            let trimmed: &str = strip(text);
+            let digits: &str = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
+            let well_formed: bool = !digits.is_empty()
+                && digits.split('_').all(|group| {
+                    !group.is_empty() && group.bytes().all(|byte| byte.is_ascii_digit())
+                });
+            if !well_formed {
+                return None;
+            }
+            trimmed.replace('_', "").parse::<f64>().ok()
+        }
+        _ => None,
+    }
 }
 
 /// Python's `str()` of a JSON-decoded value: the text itself for a
@@ -578,7 +606,22 @@ mod tests {
 
     #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
     use super::parse_uuid;
+    #[cfg(any(feature = "oidc", feature = "firebase"))]
+    use super::python_int;
     use super::{dumps, is_truthy, repr_float, repr_str, repr_value, str_value, strip};
+
+    #[cfg(any(feature = "oidc", feature = "firebase"))]
+    #[test]
+    fn values_convert_like_python_int() {
+        assert_eq!(python_int(&json!(" -1_000 ")), Some(-1000.0));
+        assert_eq!(python_int(&json!("1__0")), None);
+        assert_eq!(python_int(&json!("1.5")), None);
+        assert_eq!(python_int(&json!(2.9)), Some(2.0));
+        assert_eq!(python_int(&json!(-2.9)), Some(-2.0));
+        assert_eq!(python_int(&json!(true)), Some(1.0));
+        assert_eq!(python_int(&json!(null)), None);
+        assert_eq!(python_int(&json!([1])), None);
+    }
 
     #[test]
     fn value_repr_matches_python() {
