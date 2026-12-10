@@ -1,0 +1,764 @@
+{
+  "statement_cases": [
+    {
+      "name": "order_status_enum",
+      "new_values": [
+        "open",
+        "in_progress",
+        "done"
+      ],
+      "columns": [
+        [
+          "order",
+          "status"
+        ]
+      ],
+      "value_map": {},
+      "defaults": {}
+    },
+    {
+      "name": "order_status_enum",
+      "new_values": [
+        "new",
+        "done"
+      ],
+      "columns": [
+        [
+          "order",
+          "status"
+        ]
+      ],
+      "value_map": {
+        "open": "new"
+      },
+      "defaults": {
+        "order.status": "'open'::order_status_enum"
+      }
+    },
+    {
+      "name": "Status",
+      "new_values": [
+        "it's",
+        "ok"
+      ],
+      "columns": [
+        [
+          "user",
+          "Order"
+        ],
+        [
+          "ticket",
+          "state"
+        ]
+      ],
+      "value_map": {
+        "it": "it's"
+      },
+      "defaults": {
+        "ticket.state": "'ok'::\"Status\""
+      }
+    },
+    {
+      "name": "level_enum",
+      "new_values": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "columns": [
+        [
+          "alert",
+          "level"
+        ],
+        [
+          "task",
+          "level"
+        ]
+      ],
+      "value_map": {},
+      "defaults": {
+        "task.level": "nextval('x')"
+      }
+    }
+  ],
+  "statements": [
+    [
+      "ALTER TYPE order_status_enum RENAME TO order_status_enum__old",
+      "CREATE TYPE order_status_enum AS ENUM ('open', 'in_progress', 'done')",
+      "ALTER TABLE \"order\" ALTER COLUMN status TYPE order_status_enum USING (status::text)::order_status_enum",
+      "DROP TYPE order_status_enum__old"
+    ],
+    [
+      "ALTER TYPE order_status_enum RENAME TO order_status_enum__old",
+      "CREATE TYPE order_status_enum AS ENUM ('new', 'done')",
+      "ALTER TABLE \"order\" ALTER COLUMN status DROP DEFAULT",
+      "ALTER TABLE \"order\" ALTER COLUMN status TYPE order_status_enum USING (CASE status::text WHEN 'open' THEN 'new' ELSE status::text END)::order_status_enum",
+      "ALTER TABLE \"order\" ALTER COLUMN status SET DEFAULT 'new'",
+      "DROP TYPE order_status_enum__old"
+    ],
+    [
+      "ALTER TYPE \"Status\" RENAME TO \"Status__old\"",
+      "CREATE TYPE \"Status\" AS ENUM ('it''s', 'ok')",
+      "ALTER TABLE \"user\" ALTER COLUMN \"Order\" TYPE \"Status\" USING (CASE \"Order\"::text WHEN 'it' THEN 'it''s' ELSE \"Order\"::text END)::\"Status\"",
+      "ALTER TABLE ticket ALTER COLUMN state DROP DEFAULT",
+      "ALTER TABLE ticket ALTER COLUMN state TYPE \"Status\" USING (CASE state::text WHEN 'it' THEN 'it''s' ELSE state::text END)::\"Status\"",
+      "ALTER TABLE ticket ALTER COLUMN state SET DEFAULT 'ok'",
+      "DROP TYPE \"Status__old\""
+    ],
+    [
+      "ALTER TYPE level_enum RENAME TO level_enum__old",
+      "CREATE TYPE level_enum AS ENUM ('low', 'mid', 'high')",
+      "ALTER TABLE alert ALTER COLUMN level TYPE level_enum USING (level::text)::level_enum",
+      "ALTER TABLE task ALTER COLUMN level DROP DEFAULT",
+      "ALTER TABLE task ALTER COLUMN level TYPE level_enum USING (level::text)::level_enum",
+      "ALTER TABLE task ALTER COLUMN level SET DEFAULT 'x'",
+      "DROP TYPE level_enum__old"
+    ]
+  ],
+  "scenarios": [
+    {
+      "name": "add_member",
+      "setup": [
+        "CREATE TYPE order_status_enum AS ENUM ('open', 'done')",
+        "CREATE TABLE \"order\" (id integer PRIMARY KEY, status order_status_enum NOT NULL DEFAULT 'open')",
+        "INSERT INTO \"order\" VALUES (1, 'open'), (2, 'done')"
+      ],
+      "declared": [
+        {
+          "name": "order_status_enum",
+          "values": [
+            "open",
+            "in_progress",
+            "done"
+          ],
+          "columns": [
+            [
+              "order",
+              "status"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "replace_enum",
+          "name": "order_status_enum",
+          "new_values": [
+            "open",
+            "in_progress",
+            "done"
+          ],
+          "old_values": [
+            "open",
+            "done"
+          ],
+          "columns": [
+            [
+              "order",
+              "status"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "order_status_enum": [
+            "open",
+            "in_progress",
+            "done"
+          ]
+        },
+        "columns": {
+          "order.status": {
+            "type": "order_status_enum",
+            "default": "'open'::order_status_enum"
+          }
+        },
+        "values": {
+          "order.status": [
+            "open",
+            "done"
+          ]
+        }
+      }
+    },
+    {
+      "name": "drop_unused_and_reorder",
+      "setup": [
+        "CREATE TYPE grade_enum AS ENUM ('a', 'b', 'c')",
+        "CREATE TABLE exam (id integer PRIMARY KEY, grade grade_enum)",
+        "INSERT INTO exam VALUES (1, 'a'), (2, 'c'), (3, NULL)"
+      ],
+      "declared": [
+        {
+          "name": "grade_enum",
+          "values": [
+            "c",
+            "a"
+          ],
+          "columns": [
+            [
+              "exam",
+              "grade"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "replace_enum",
+          "name": "grade_enum",
+          "new_values": [
+            "c",
+            "a"
+          ],
+          "old_values": [
+            "a",
+            "b",
+            "c"
+          ],
+          "columns": [
+            [
+              "exam",
+              "grade"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "grade_enum": [
+            "c",
+            "a"
+          ]
+        },
+        "columns": {
+          "exam.grade": {
+            "type": "grade_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "exam.grade": [
+            "a",
+            "c",
+            null
+          ]
+        }
+      }
+    },
+    {
+      "name": "rename_type",
+      "setup": [
+        "CREATE TYPE status_enum AS ENUM ('x', 'y')",
+        "CREATE TABLE ticket (id integer PRIMARY KEY, state status_enum)",
+        "INSERT INTO ticket VALUES (1, 'y')"
+      ],
+      "declared": [
+        {
+          "name": "ticket_status_enum",
+          "values": [
+            "x",
+            "y"
+          ],
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "rename_enum_type",
+          "old_name": "status_enum",
+          "new_name": "ticket_status_enum",
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "ticket_status_enum": [
+            "x",
+            "y"
+          ]
+        },
+        "columns": {
+          "ticket.state": {
+            "type": "ticket_status_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "ticket.state": [
+            "y"
+          ]
+        }
+      }
+    },
+    {
+      "name": "rename_and_add",
+      "setup": [
+        "CREATE TYPE status_enum AS ENUM ('x', 'y')",
+        "CREATE TABLE ticket (id integer PRIMARY KEY, state status_enum DEFAULT 'x')",
+        "INSERT INTO ticket VALUES (1, 'y')"
+      ],
+      "declared": [
+        {
+          "name": "ticket_status_enum",
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "rename_enum_type",
+          "old_name": "status_enum",
+          "new_name": "ticket_status_enum",
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        },
+        {
+          "op": "replace_enum",
+          "name": "ticket_status_enum",
+          "new_values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "old_values": [
+            "x",
+            "y"
+          ],
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "ticket_status_enum": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        "columns": {
+          "ticket.state": {
+            "type": "ticket_status_enum",
+            "default": "'x'::ticket_status_enum"
+          }
+        },
+        "values": {
+          "ticket.state": [
+            "y"
+          ]
+        }
+      }
+    },
+    {
+      "name": "unchanged",
+      "setup": [
+        "CREATE TYPE pq_enum AS ENUM ('p', 'q')",
+        "CREATE TABLE pair (id integer PRIMARY KEY, side pq_enum)"
+      ],
+      "declared": [
+        {
+          "name": "pq_enum",
+          "values": [
+            "p",
+            "q"
+          ],
+          "columns": [
+            [
+              "pair",
+              "side"
+            ]
+          ]
+        }
+      ],
+      "changes": [],
+      "failed": false,
+      "state": {
+        "types": {
+          "pq_enum": [
+            "p",
+            "q"
+          ]
+        },
+        "columns": {
+          "pair.side": {
+            "type": "pq_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "pair.side": []
+        }
+      }
+    },
+    {
+      "name": "shared_type",
+      "setup": [
+        "CREATE TYPE level_enum AS ENUM ('low', 'high')",
+        "CREATE TABLE alert (id integer PRIMARY KEY, level level_enum)",
+        "CREATE TABLE task (id integer PRIMARY KEY, level level_enum NOT NULL DEFAULT 'low')",
+        "INSERT INTO alert VALUES (1, 'high')",
+        "INSERT INTO task VALUES (1, 'low'), (2, 'high')"
+      ],
+      "declared": [
+        {
+          "name": "level_enum",
+          "values": [
+            "low",
+            "mid",
+            "high"
+          ],
+          "columns": [
+            [
+              "alert",
+              "level"
+            ],
+            [
+              "task",
+              "level"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "replace_enum",
+          "name": "level_enum",
+          "new_values": [
+            "low",
+            "mid",
+            "high"
+          ],
+          "old_values": [
+            "low",
+            "high"
+          ],
+          "columns": [
+            [
+              "alert",
+              "level"
+            ],
+            [
+              "task",
+              "level"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "level_enum": [
+            "low",
+            "mid",
+            "high"
+          ]
+        },
+        "columns": {
+          "alert.level": {
+            "type": "level_enum",
+            "default": null
+          },
+          "task.level": {
+            "type": "level_enum",
+            "default": "'low'::level_enum"
+          }
+        },
+        "values": {
+          "alert.level": [
+            "high"
+          ],
+          "task.level": [
+            "low",
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "name": "type_not_in_database",
+      "setup": [
+        "CREATE TABLE note (id integer PRIMARY KEY)"
+      ],
+      "declared": [
+        {
+          "name": "note_kind_enum",
+          "values": [
+            "a",
+            "b"
+          ],
+          "columns": [
+            [
+              "note",
+              "kind"
+            ]
+          ]
+        }
+      ],
+      "changes": [],
+      "failed": false,
+      "state": {
+        "types": {},
+        "columns": {
+          "note.kind": null
+        },
+        "values": {}
+      }
+    },
+    {
+      "name": "reorder_only",
+      "setup": [
+        "CREATE TYPE size_enum AS ENUM ('s', 'm', 'l')",
+        "CREATE TABLE shirt (id integer PRIMARY KEY, size size_enum)",
+        "INSERT INTO shirt VALUES (1, 'm')"
+      ],
+      "declared": [
+        {
+          "name": "size_enum",
+          "values": [
+            "l",
+            "m",
+            "s"
+          ],
+          "columns": [
+            [
+              "shirt",
+              "size"
+            ]
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "op": "replace_enum",
+          "name": "size_enum",
+          "new_values": [
+            "l",
+            "m",
+            "s"
+          ],
+          "old_values": [
+            "s",
+            "m",
+            "l"
+          ],
+          "columns": [
+            [
+              "shirt",
+              "size"
+            ]
+          ]
+        }
+      ],
+      "failed": false,
+      "state": {
+        "types": {
+          "size_enum": [
+            "l",
+            "m",
+            "s"
+          ]
+        },
+        "columns": {
+          "shirt.size": {
+            "type": "size_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "shirt.size": [
+            "m"
+          ]
+        }
+      }
+    },
+    {
+      "name": "old_name_still_declared",
+      "setup": [
+        "CREATE TYPE status_enum AS ENUM ('x', 'y')",
+        "CREATE TABLE ticket (id integer PRIMARY KEY, state status_enum)",
+        "CREATE TABLE job (id integer PRIMARY KEY, state status_enum)"
+      ],
+      "declared": [
+        {
+          "name": "ticket_status_enum",
+          "values": [
+            "x",
+            "y"
+          ],
+          "columns": [
+            [
+              "ticket",
+              "state"
+            ]
+          ]
+        },
+        {
+          "name": "status_enum",
+          "values": [
+            "x",
+            "y"
+          ],
+          "columns": [
+            [
+              "job",
+              "state"
+            ]
+          ]
+        }
+      ],
+      "changes": [],
+      "failed": false,
+      "state": {
+        "types": {
+          "status_enum": [
+            "x",
+            "y"
+          ]
+        },
+        "columns": {
+          "ticket.state": {
+            "type": "status_enum",
+            "default": null
+          },
+          "job.state": {
+            "type": "status_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "ticket.state": [],
+          "job.state": []
+        }
+      }
+    },
+    {
+      "name": "columns_on_different_types",
+      "setup": [
+        "CREATE TYPE a_enum AS ENUM ('x')",
+        "CREATE TYPE b_enum AS ENUM ('x')",
+        "CREATE TABLE t1 (id integer PRIMARY KEY, c a_enum)",
+        "CREATE TABLE t2 (id integer PRIMARY KEY, c b_enum)"
+      ],
+      "declared": [
+        {
+          "name": "joint_enum",
+          "values": [
+            "x"
+          ],
+          "columns": [
+            [
+              "t1",
+              "c"
+            ],
+            [
+              "t2",
+              "c"
+            ]
+          ]
+        }
+      ],
+      "changes": [],
+      "failed": false,
+      "state": {
+        "types": {
+          "a_enum": [
+            "x"
+          ],
+          "b_enum": [
+            "x"
+          ]
+        },
+        "columns": {
+          "t1.c": {
+            "type": "a_enum",
+            "default": null
+          },
+          "t2.c": {
+            "type": "b_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "t1.c": [],
+          "t2.c": []
+        }
+      }
+    },
+    {
+      "name": "removed_value_in_use",
+      "setup": [
+        "CREATE TYPE ab_enum AS ENUM ('a', 'b')",
+        "CREATE TABLE item (id integer PRIMARY KEY, mark ab_enum)",
+        "INSERT INTO item VALUES (1, 'b')"
+      ],
+      "declared": [
+        {
+          "name": "ab_enum",
+          "values": [
+            "a"
+          ],
+          "columns": [
+            [
+              "item",
+              "mark"
+            ]
+          ]
+        }
+      ],
+      "changes": [],
+      "failed": true,
+      "state": {
+        "types": {
+          "ab_enum": [
+            "a",
+            "b"
+          ]
+        },
+        "columns": {
+          "item.mark": {
+            "type": "ab_enum",
+            "default": null
+          }
+        },
+        "values": {
+          "item.mark": [
+            "b"
+          ]
+        }
+      }
+    }
+  ]
+}

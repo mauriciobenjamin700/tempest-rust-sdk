@@ -612,6 +612,72 @@ println!("{}", report.report());
 # }
 ```
 
+## Enums no PostgreSQL
+
+O *schema sync* do SeaORM cria o tipo `ENUM` uma vez e nunca mais mexe
+nele: mudou a lista de membros, o sync tenta `CREATE TYPE` de novo e o
+PostgreSQL recusa. `EnumSync` roda antes. Ele lê os membros em `pg_enum`,
+compara com as entidades e, para cada tipo diferente, troca o tipo:
+renomeia o antigo para `<nome>__old`, cria o novo, converte cada coluna
+via texto (o `DEFAULT` sai antes e volta depois) e apaga o antigo. É DDL
+comum, então tudo roda numa transação, e dá para remover e reordenar
+membro, coisa que `ALTER TYPE ... ADD VALUE` não faz. Tipo renomeado nas
+entidades, com as colunas ainda no nome antigo, vira `ALTER TYPE ...
+RENAME TO`.
+
+O `register` do projeto gerado pelo `tempest new` serve aos dois:
+`models::register(EnumSync::new()).sync(db)` e depois
+`models::register(db.get_schema_builder()).sync(db)`. Fora do PostgreSQL
+o `EnumSync` não faz nada: o SeaORM não grava enum no schema do SQLite.
+
+```rust
+# mod ticket {
+#     use sea_orm::entity::prelude::*;
+#     #[derive(Clone, Debug, PartialEq, Eq, EnumIter, DeriveActiveEnum)]
+#     #[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "ticket_status_enum")]
+#     pub enum Status {
+#         #[sea_orm(string_value = "open")]
+#         Open,
+#         #[sea_orm(string_value = "done")]
+#         Done,
+#     }
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "ticket")]
+#     pub struct Model {
+#         #[sea_orm(primary_key)]
+#         pub id: i32,
+#         pub state: Status,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+#     impl ActiveModelBehavior for ActiveModel {}
+# }
+use std::collections::BTreeMap;
+use tempest_rust_sdk::db::{
+    EnumColumnRef, EnumSync, RegisterEntity, postgresql_replace_statements,
+};
+
+let sync = EnumSync::new().register(ticket::Entity);
+assert_eq!(sync.declared()[0].name, "ticket_status_enum");
+assert_eq!(sync.declared()[0].values, ["open", "done"]);
+
+let statements = postgresql_replace_statements(
+    "ticket_status_enum",
+    &["open".to_owned(), "in_progress".to_owned(), "done".to_owned()],
+    &[EnumColumnRef::new("ticket", "state")],
+    &[],
+    &BTreeMap::new(),
+);
+assert_eq!(statements[0], "ALTER TYPE ticket_status_enum RENAME TO ticket_status_enum__old");
+assert_eq!(statements.last().unwrap(), "DROP TYPE ticket_status_enum__old");
+```
+
+!!! warning "Membro removido em uso"
+    Remover um membro que ainda está em alguma linha faz a conversão
+    falhar. A transação volta inteira e o `sync` devolve o erro do banco.
+    Para renomear membro, aplique a mudança com `apply_enum_change` e um
+    `value_map` (`antigo → novo`).
+
 ## Backup e restore
 
 `DatabaseBackup` faz o que `tempest db backup` e `tempest db restore`
@@ -777,6 +843,7 @@ colunas, sem o texto do servidor, que pode trazer os valores da linha.
 - `describe_database_error` não traz o `driver=`: o tipo do driver Rust não é o do Python.
 - `SlowQueryLogger` mede pelo callback de métrica do SeaORM, por handle de conexão: um handle clonado antes do `attach` não é medido. O `params=` sai no `Debug` dos valores, não no `repr` do Python. O `QueryPlan.sql` é o SQL do SeaORM, não o do SQLAlchemy.
 - `DatabaseBackup` é só a biblioteca: o grupo `tempest db` da CLI não foi portado (D45). As chamadas são síncronas, como no Python.
+- `EnumSync` porta só a detecção e a troca de tipo do `enum_migrations`; a metade Alembic (render, operações de `CHECK`, hooks de autogenerate) não tem par, o schema vem do *schema sync*. O `sync` aplica sem `value_map`, como o `sync_enum_types`.
 
 ## Recapitulando
 
@@ -793,3 +860,4 @@ colunas, sem o texto do servidor, que pode trazer os valores da linha.
 - `for_tenant` prende o repository a um tenant em toda leitura e escrita.
 - `SlowQueryLogger` acha query lenta; `explain_queries` mostra o plano.
 - `DatabaseBackup` faz backup e restore com as ferramentas do próprio banco.
+- `EnumSync` atualiza os tipos `ENUM` do PostgreSQL antes do schema sync.

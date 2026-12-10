@@ -7,6 +7,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, `EnumSync` (D67): atualiza os tipos `ENUM` do PostgreSQL antes
+  do schema sync do SeaORM (troca de tipo em transação, rename detectado),
+  com `postgresql_replace_statements`, `apply_enum_change` e o trait
+  `RegisterEntity`. O `tempest new` gera o `register` genérico e roda o
+  `EnumSync` no `sync_schema`. Contrato em `tests/enum_sync_contract.rs`
+  contra PostgreSQL real.
+- `scripts/with_postgres.sh`: PostgreSQL descartável no `make test` e no
+  `make fixtures` (`TEMPEST_TEST_POSTGRES_URL`).
 - `db`, `DatabaseBackup` (D66): backup e restore com `pg_dump`,
   `pg_restore` e `psql` (local ou `docker exec`) ou cópia do arquivo
   SQLite, senha em `PGPASSWORD` e dump com modo `0o600`. Contrato em
