@@ -2986,3 +2986,30 @@ Base: `tempest_fastapi_sdk.db.tenant` da v0.385.0.
   a tabela depois de cada um; seis mutações (escopo de leitura, where do
   upsert, stamp, as duas checagens de instância e o `delete_batch`)
   derrubam o teste.
+
+## D65 — `db`, `explain_queries` e `SlowQueryLogger` (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.explain` e `db.slow_query` da v0.385.0.
+
+- **Gancho: o metric callback do SeaORM.** O Python ouve eventos do
+  SQLAlchemy (`do_orm_execute`, `before/after_cursor_execute`). O SeaORM
+  chama `set_metric_callback` após cada statement com o tempo e o
+  `Statement`, e o leva para as transações que a conexão abre. É a mesma
+  informação, sem crate nova.
+- **Por handle, não por engine.** O callback vive no `DatabaseConnection`
+  em que foi posto; um clone anterior não é medido. `attach_to(&manager)`
+  troca a conexão guardada no manager, então todo handle pedido depois é
+  medido. `detach` põe um callback vazio.
+- **`explain_queries` recebe o bloco como closure** (`|db| async {..}`) em
+  vez de context manager: roda numa cópia da conexão que grava os
+  statements e explica cada um depois, na conexão original. O `sql` do
+  plano é o do SeaORM.
+- **`explain` do slow logger roda numa task** (o callback é síncrono) e
+  loga a linha com o plano quando ela termina; sem runtime tokio, loga sem
+  o plano.
+- **Opções fechadas.** `threshold_ms` negativo conta como zero (o
+  `ValueError`); o nível é um `tracing::Level`.
+- **Contrato** em `tests/explain_contract.rs`: os planos de quatro
+  statements no SQLite batem com o Python (SQLite 3.47 do Python, 3.54 do
+  `libsqlite3-sys`, mesmo texto), o relatório vazio, e o formato da linha
+  do slow logger.

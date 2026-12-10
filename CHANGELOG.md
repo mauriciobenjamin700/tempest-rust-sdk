@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, diagnóstico de queries (D65): `SlowQueryLogger` (com
+  `SlowQueryOptions` e `attach_to` no `AsyncDatabaseManager`) loga
+  statement lento no formato do Python; `explain_queries` devolve o
+  `ExplainReport` com um `QueryPlan` por statement do bloco. Contrato em
+  `tests/explain_contract.rs`.
 - `db`, repository multi-tenant (D64): `BaseRepository::for_tenant` e
   `for_tenant_field` (com o alias `TenantScopedRepository` e
   `TenantScope`) filtram toda leitura pelo tenant, gravam o tenant em todo

@@ -200,6 +200,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/tenant.json``: the
   tenant-scoped repository over two tenants
   (``scripts/python_tenant_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/explain.json``:
+  ``explain_queries`` plans on SQLite
+  (``scripts/python_explain_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/inbox.json``: the webhook
   inbox steps and the integrity-error parser
   (``scripts/python_inbox_fixtures.py``).
@@ -321,6 +324,7 @@ from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
+from python_explain_fixtures import record_explain
 from python_inbox_fixtures import record_inbox
 from python_repository_reads_fixtures import record_repository_reads
 from python_repository_writes_fixtures import record_repository_writes
@@ -687,6 +691,7 @@ def main() -> None:
         ("inbox.json", record_inbox),
         ("repository_reads.json", record_repository_reads),
         ("tenant.json", record_tenant),
+        ("explain.json", record_explain),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

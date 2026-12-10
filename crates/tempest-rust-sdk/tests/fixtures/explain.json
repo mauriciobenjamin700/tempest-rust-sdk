@@ -1,0 +1,46 @@
+{
+  "backend": "sqlite",
+  "cases": {
+    "select_by_indexed_sku": {
+      "plans": [
+        {
+          "detail": "plan_only",
+          "plan_text": "SEARCH ex_items USING INDEX ix_ex_items_sku (sku=?)"
+        }
+      ],
+      "slowest": null,
+      "total_duration_ms": null
+    },
+    "select_by_name": {
+      "plans": [
+        {
+          "detail": "plan_only",
+          "plan_text": "SCAN ex_items"
+        }
+      ],
+      "slowest": null,
+      "total_duration_ms": null
+    },
+    "select_ordered_by_sku": {
+      "plans": [
+        {
+          "detail": "plan_only",
+          "plan_text": "SCAN ex_items USING INDEX ix_ex_items_sku"
+        }
+      ],
+      "slowest": null,
+      "total_duration_ms": null
+    },
+    "update_by_sku": {
+      "plans": [
+        {
+          "detail": "plan_only",
+          "plan_text": "SEARCH ex_items USING INDEX ix_ex_items_sku (sku=?)"
+        }
+      ],
+      "slowest": null,
+      "total_duration_ms": null
+    }
+  },
+  "empty_report": "no statements captured"
+}

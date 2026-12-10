@@ -7,6 +7,7 @@ pub mod audit;
 mod bulk;
 pub mod connection;
 pub mod errors;
+pub mod explain;
 pub mod expressions;
 pub mod filters;
 pub(crate) mod handle;
@@ -19,6 +20,7 @@ pub mod reads;
 pub mod repository;
 pub mod search;
 pub mod signals;
+pub mod slow_query;
 pub mod tenant;
 pub mod user;
 pub(crate) mod values;
@@ -34,6 +36,10 @@ pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,
 };
 pub use errors::is_integrity_error;
+pub use explain::{
+    ExplainDetailEnum, ExplainReport, POSTGRESQL_ANALYZE_PREFIX, POSTGRESQL_PLAN_PREFIX, QueryPlan,
+    SQLITE_PLAN_PREFIX, explain_queries,
+};
 pub use expressions::{F, Values};
 pub use filters::{
     COMPARISON_OPERATORS, FILTER_OPERATORS, Filters, build_filter_condition, escape_like,
@@ -69,6 +75,7 @@ pub use signals::{
     RepositorySignalEnum, SignalHandler, SignalInstance, clear_signals, connect, disconnect, emit,
     handlers_for, has_handlers,
 };
+pub use slow_query::{SlowQueryLogger, SlowQueryOptions};
 pub use tempest_rust_sdk_macros::model;
 pub use tenant::{DEFAULT_TENANT_FIELD, TenantScope, TenantScopedRepository};
 pub use user::{
