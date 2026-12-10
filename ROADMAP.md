@@ -83,7 +83,9 @@ o `IdempotencyMiddleware`, URL assinada e cookies, o rate limit
 (middleware e por rota, D19) e o `AttemptThrottle`, com os stores em memória
 e, com a feature `cache`, no Redis. O fluxo de conta (D31) e a fatia de
 senha e e-mail (D35: redefinição, troca de senha, troca, verificação e
-recuperação de e-mail) também. As cotas (`quota.py`) ficam pendentes.
+recuperação de e-mail) também. As cotas (`quota.py`: token bucket,
+`PlanRateLimitPolicy`, `MemoryQuotaStore`/`RedisQuotaStore`) entraram em
+10/12/2026 (D68).
 O MFA TOTP do fluxo de conta (enroll, desafio no login, recuperação,
 `reauthenticate`) entrou em 06/12/2026 (D36).
 O login social OAuth2/OIDC (Google, GitHub, OIDC genérico; callback, token

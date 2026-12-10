@@ -1,5 +1,6 @@
 //! Redis-backed stores of the HTTP layer: Python's `RedisRateLimitStore`,
-//! `RedisBanStore` and `RedisIdempotencyStore`, behind `api` + `cache`.
+//! `RedisQuotaStore`, `RedisBanStore` and `RedisIdempotencyStore`, behind
+//! `api` + `cache`.
 //!
 //! Each writes the keys, values and TTLs the Python store writes, so a
 //! Rust and a Python replica share one Redis.
@@ -11,7 +12,9 @@ use serde_json::{Map, Value, json};
 
 use super::honeypot::{BanStore, BanStoreError};
 use super::idempotency::{CachedResponse, IdempotencyStore, StoreFuture};
-use super::rate_limit::{RateLimitResult, RateLimitStore};
+use super::rate_limit::{
+    QuotaResult, QuotaStore, RateLimitResult, RateLimitRule, RateLimitStore, ceil_u64, no_rules,
+};
 use crate::cache::{CacheError, RedisClient};
 use crate::core::{BoxError, BoxFuture};
 use crate::encoding::{decode_base64_lenient, encode_base64_standard};
@@ -166,6 +169,230 @@ impl RateLimitStore for RedisRateLimitStore {
                 } else {
                     retry_ms.div_ceil(1000).max(1)
                 },
+            })
+        })
+    }
+}
+
+/// Every quota rule of one request in a single atomic call: Python's
+/// `_QUOTA_LUA` after the prologue, byte for byte. Every rule is decided
+/// before any is written, so a refusal never spends another rule's budget.
+/// Rule `i` takes four `ARGV` slots (kind, max requests, window in ms,
+/// capacity) after the rule count and the sorted-set member; the reply is
+/// `{allowed, limit, remaining, reset_ms, retry_ms, rule_index}`.
+const QUOTA_LUA: &str = r"
+local count = tonumber(ARGV[1])
+local member = ARGV[2]
+local allowed = 1
+local state = {}
+for i = 1, count do
+  local base = 2 + (i - 1) * 4
+  local kind = tonumber(ARGV[base + 1])
+  local limit = tonumber(ARGV[base + 2])
+  local window = tonumber(ARGV[base + 3])
+  local capacity = tonumber(ARGV[base + 4])
+  local key = KEYS[i]
+  local ok, remaining, reset, retry, tokens
+  if kind == 0 then
+    redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+    local used = redis.call('ZCARD', key)
+    local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+    if oldest[2] then
+      reset = (tonumber(oldest[2]) + window) - now
+      if reset < 1 then reset = 1 end
+    else
+      reset = window
+    end
+    if used < limit then
+      ok = 1
+      remaining = limit - used - 1
+      retry = 0
+    else
+      ok = 0
+      remaining = 0
+      retry = reset
+    end
+    tokens = 0
+  else
+    local rate = limit / window
+    local data = redis.call('HMGET', key, 'tokens', 'ts')
+    local held = tonumber(data[1])
+    local ts = tonumber(data[2])
+    if held == nil or ts == nil then
+      held = capacity
+      ts = now
+    end
+    local elapsed = now - ts
+    if elapsed < 0 then elapsed = 0 end
+    tokens = held + elapsed * rate
+    if tokens > capacity then tokens = capacity end
+    reset = math.ceil((capacity - tokens) / rate)
+    if reset < 0 then reset = 0 end
+    if tokens >= 1 then
+      ok = 1
+      remaining = math.floor(tokens - 1)
+      retry = 0
+    else
+      ok = 0
+      remaining = 0
+      retry = math.ceil((1 - tokens) / rate)
+      if retry < 1 then retry = 1 end
+      if reset < retry then reset = retry end
+    end
+  end
+  local ttl
+  if kind == 0 then
+    ttl = window
+  else
+    -- Time for the bucket to refill from empty, never the window: a
+    -- burst far above the per-window rate takes much longer to fill,
+    -- and an early expiry would silently hand back a full bucket.
+    ttl = math.ceil(capacity * window / limit)
+  end
+  if ok == 0 then allowed = 0 end
+  state[i] = {kind, limit, remaining, reset, retry, tokens, ttl}
+end
+if allowed == 1 then
+  for i = 1, count do
+    local key = KEYS[i]
+    local entry = state[i]
+    if entry[1] == 0 then
+      redis.call('ZADD', key, now, member .. ':' .. i)
+      redis.call('PEXPIRE', key, entry[7])
+    else
+      redis.call('HSET', key, 'tokens', entry[6] - 1, 'ts', now)
+      redis.call('PEXPIRE', key, entry[7])
+    end
+  end
+end
+local pick = 1
+for i = 2, count do
+  local a = state[i]
+  local b = state[pick]
+  if a[3] < b[3] or (a[3] == b[3] and a[4] > b[4]) then pick = i end
+end
+if allowed == 0 then
+  pick = 1
+  for i = 1, count do
+    if state[i][5] > state[pick][5] then pick = i end
+  end
+end
+local chosen = state[pick]
+return {allowed, chosen[2], chosen[3], chosen[4], chosen[5], pick}
+";
+
+/// The keyword arguments of [`RedisQuotaStore::new`].
+#[derive(Debug, Clone)]
+pub struct RedisQuotaStoreOptions {
+    /// Prefix of every key: `"<namespace>:<key>|<scope>"`. Default
+    /// `"quota"`.
+    pub namespace: String,
+    /// Allow the request when Redis fails, reporting the first rule.
+    /// Default `true`.
+    pub fail_open: bool,
+}
+
+impl Default for RedisQuotaStoreOptions {
+    fn default() -> Self {
+        Self {
+            namespace: "quota".to_owned(),
+            fail_open: true,
+        }
+    }
+}
+
+/// A [`QuotaStore`] shared by every replica, Python's `RedisQuotaStore`:
+/// one sorted set per sliding window, one hash (`tokens`, `ts`) per token
+/// bucket, decided by one Lua script on the Redis server's clock.
+#[derive(Debug)]
+pub struct RedisQuotaStore {
+    redis: RedisClient,
+    namespace: String,
+    fail_open: bool,
+    script: redis::Script,
+}
+
+impl RedisQuotaStore {
+    /// A store over `redis`.
+    #[must_use]
+    pub fn new(redis: RedisClient, options: RedisQuotaStoreOptions) -> Self {
+        Self {
+            redis,
+            namespace: options.namespace,
+            fail_open: options.fail_open,
+            script: redis::Script::new(&format!("{SERVER_NOW_LUA}{QUOTA_LUA}")),
+        }
+    }
+
+    async fn run(&self, key: &str, rules: &[RateLimitRule]) -> Result<Vec<i64>, CacheError> {
+        let mut invocation = self.script.prepare_invoke();
+        for rule in rules {
+            invocation.key(format!(
+                "{}:{key}|{}",
+                self.namespace,
+                rule.effective_scope()
+            ));
+        }
+        invocation
+            .arg(rules.len())
+            .arg(uuid::Uuid::new_v4().simple().to_string());
+        for rule in rules {
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "Python's int() truncates the window in milliseconds the same way"
+            )]
+            let window_ms: i64 = (rule.window_seconds() * 1000.0) as i64;
+            invocation
+                .arg(i64::from(rule.is_bucket()))
+                .arg(rule.max_requests())
+                .arg(window_ms)
+                .arg(rule.capacity());
+        }
+        let mut connection = self.redis.connection()?;
+        Ok(invocation.invoke_async(&mut connection).await?)
+    }
+}
+
+impl QuotaStore for RedisQuotaStore {
+    fn consume<'a>(
+        &'a self,
+        key: &'a str,
+        rules: &'a [RateLimitRule],
+    ) -> BoxFuture<'a, Result<QuotaResult, BoxError>> {
+        Box::pin(async move {
+            let Some(first) = rules.first() else {
+                return Err(no_rules());
+            };
+            let raw: Vec<i64> = match self.run(key, rules).await {
+                Ok(raw) => raw,
+                Err(_) if self.fail_open => {
+                    return Ok(QuotaResult {
+                        allowed: true,
+                        limit: first.max_requests(),
+                        remaining: first.max_requests() - 1,
+                        reset_seconds: ceil_u64(first.window_seconds()),
+                        retry_after: 0,
+                        scope: first.effective_scope(),
+                    });
+                }
+                Err(error) => return Err(Box::new(error) as BoxError),
+            };
+            let field = |index: usize| -> u64 {
+                u64::try_from(raw.get(index).copied().unwrap_or(0)).unwrap_or(0)
+            };
+            let allowed: bool = field(0) != 0;
+            let index: usize = usize::try_from(field(5)).unwrap_or(1).max(1) - 1;
+            Ok(QuotaResult {
+                allowed,
+                limit: field(1),
+                remaining: field(2),
+                reset_seconds: field(3).div_ceil(1000),
+                retry_after: if allowed {
+                    0
+                } else {
+                    field(4).div_ceil(1000).max(1)
+                },
+                scope: rules.get(index).unwrap_or(first).effective_scope(),
             })
         })
     }

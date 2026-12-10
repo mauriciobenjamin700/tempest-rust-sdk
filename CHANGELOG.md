@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `api`, cotas (D68): `RateLimitRule` (janela ou token bucket com
+  `burst`), `QuotaStore` com `MemoryQuotaStore` e, na feature `cache`,
+  `RedisQuotaStore` (o Lua do Python), `PlanRateLimitPolicy`,
+  `StaticRateLimitPolicy`, `plan_by_header`, `plan_by_jwt_claim` e
+  `key_by_plan_principal`. `RateLimitOptions` ganha `policy` e
+  `quota_store`. Contrato em `tests/quota_contract.rs`.
 - `db`, `EnumSync` (D67): atualiza os tipos `ENUM` do PostgreSQL antes
   do schema sync do SeaORM (troca de tipo em transação, rename detectado),
   com `postgresql_replace_statements`, `apply_enum_change` e o trait

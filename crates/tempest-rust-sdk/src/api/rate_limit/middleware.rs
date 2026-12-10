@@ -14,6 +14,7 @@ use axum::response::{IntoResponse, Response};
 use tower::{Layer, Service};
 
 use super::keys::RateLimitKeyFn;
+use super::quota::{MemoryQuotaStore, QuotaResult, QuotaStore, RateLimitPolicy};
 use super::store::{
     HeaderSwitches, MemoryRateLimitStore, RateLimitConfigError, RateLimitResult, RateLimitStore,
     rate_limit_details, rate_limit_headers, validate_window,
@@ -42,6 +43,15 @@ pub struct RateLimitOptions {
     /// The counter backend. `None` is an in-process
     /// [`MemoryRateLimitStore`].
     pub store: Option<Arc<dyn RateLimitStore>>,
+    /// Policy mode: the rules (token buckets, per-plan quotas) resolved per
+    /// request, in place of `max_requests` / `window_seconds`. See
+    /// [`PlanRateLimitPolicy`](super::PlanRateLimitPolicy). Excludes `store`.
+    pub policy: Option<Arc<dyn RateLimitPolicy>>,
+    /// The counters of the policy mode. `None` is an in-process
+    /// [`MemoryQuotaStore`]; use a
+    /// [`RedisQuotaStore`](crate::api::RedisQuotaStore) across replicas.
+    /// Ignored without `policy`.
+    pub quota_store: Option<Arc<dyn QuotaStore>>,
     /// Paths skipped entirely, matched by equality.
     pub exempt_paths: Vec<String>,
     /// Path prefixes skipped entirely. Textual: `/api/sse` also covers
@@ -68,6 +78,8 @@ impl Default for RateLimitOptions {
             key_func: None,
             trusted_ip_header: None,
             store: None,
+            policy: None,
+            quota_store: None,
             exempt_paths: Vec::new(),
             exempt_prefixes: Vec::new(),
             retry_after_header: true,
@@ -85,6 +97,7 @@ impl fmt::Debug for RateLimitOptions {
             .field("max_requests", &self.max_requests)
             .field("window_seconds", &self.window_seconds)
             .field("trusted_ip_header", &self.trusted_ip_header)
+            .field("policy", &self.policy.is_some())
             .field("exempt_paths", &self.exempt_paths)
             .field("exempt_prefixes", &self.exempt_prefixes)
             .field("retry_after_header", &self.retry_after_header)
@@ -100,6 +113,8 @@ struct Config {
     window_seconds: f64,
     key_func: RateLimitKeyFn,
     store: Arc<dyn RateLimitStore>,
+    policy: Option<Arc<dyn RateLimitPolicy>>,
+    quota_store: Arc<dyn QuotaStore>,
     exemption: PathExemption,
     switches: HeaderSwitches,
     error_message: String,
@@ -152,10 +167,18 @@ impl RateLimitMiddleware {
     ///
     /// # Errors
     ///
-    /// [`RateLimitConfigError`] when `max_requests < 1` or
-    /// `window_seconds <= 0`, with Python's messages.
+    /// [`RateLimitConfigError`] when `max_requests < 1`,
+    /// `window_seconds <= 0`, or both `store` and `policy` are set, with
+    /// Python's messages.
     pub fn new(options: RateLimitOptions) -> Result<Self, RateLimitConfigError> {
         validate_window(options.max_requests, options.window_seconds)?;
+        if options.policy.is_some() && options.store.is_some() {
+            return Err(RateLimitConfigError(
+                "pass either store= (single-window mode) or policy= with quota_store= (policy \
+                 mode), not both"
+                    .to_owned(),
+            ));
+        }
         let key_func: RateLimitKeyFn = options.key_func.unwrap_or_else(|| {
             let trusted_header: Option<String> = options.trusted_ip_header;
             Arc::new(move |parts| {
@@ -174,6 +197,10 @@ impl RateLimitMiddleware {
                 store: options
                     .store
                     .unwrap_or_else(|| Arc::new(MemoryRateLimitStore::new())),
+                policy: options.policy,
+                quota_store: options
+                    .quota_store
+                    .unwrap_or_else(|| Arc::new(MemoryQuotaStore::new())),
                 exemption: PathExemption::new(options.exempt_paths, options.exempt_prefixes),
                 switches: HeaderSwitches {
                     limit_headers: options.limit_headers,
@@ -246,6 +273,59 @@ fn refusal(
     response
 }
 
+/// What the middleware advertises about one request, from either mode.
+struct Decision {
+    allowed: bool,
+    limit: u64,
+    remaining: u64,
+    reset: Option<u64>,
+    retry_after: u64,
+}
+
+/// Decide the request in policy mode or in single-window mode; `None` when
+/// the store failed (logged, answered `500`).
+async fn decide(
+    config: &Config,
+    key: &str,
+    parts: &axum::http::request::Parts,
+) -> Option<Decision> {
+    if let Some(policy) = &config.policy {
+        let rules = policy.rules_for(parts);
+        let quota: QuotaResult = match config.quota_store.consume(key, &rules).await {
+            Ok(quota) => quota,
+            Err(error) => {
+                tracing::error!(error = %error, "quota store failed");
+                return None;
+            }
+        };
+        return Some(Decision {
+            allowed: quota.allowed,
+            limit: quota.limit,
+            remaining: quota.remaining,
+            reset: Some(quota.reset_seconds),
+            retry_after: quota.retry_after,
+        });
+    }
+    let result: RateLimitResult = match config
+        .store
+        .hit(key, config.max_requests, config.window_seconds)
+        .await
+    {
+        Ok(result) => result,
+        Err(error) => {
+            tracing::error!(error = %error, "rate limit store failed");
+            return None;
+        }
+    };
+    Some(Decision {
+        allowed: result.allowed,
+        limit: config.max_requests,
+        remaining: result.remaining,
+        reset: (!result.allowed).then_some(result.retry_after),
+        retry_after: result.retry_after,
+    })
+}
+
 type BoxFuture<T, E> = Pin<Box<dyn Future<Output = Result<T, E>> + Send>>;
 
 impl<S> Service<Request> for RateLimitService<S>
@@ -271,27 +351,23 @@ where
         Box::pin(async move {
             let (parts, body) = request.into_parts();
             let key: String = (config.key_func)(&parts);
-            let result: RateLimitResult = match config
-                .store
-                .hit(&key, config.max_requests, config.window_seconds)
-                .await
-            {
-                Ok(result) => result,
-                Err(error) => {
-                    tracing::error!(error = %error, "rate limit store failed");
-                    return Ok(AppError::default().into_response());
-                }
+            let Some(decision) = decide(&config, &key, &parts).await else {
+                return Ok(AppError::default().into_response());
             };
-            let limit: u64 = config.max_requests;
             let headers: Vec<(String, String)> = rate_limit_headers(
-                limit,
-                result.remaining,
-                (!result.allowed).then_some(result.retry_after),
-                (!result.allowed).then_some(result.retry_after),
+                decision.limit,
+                decision.remaining,
+                decision.reset,
+                (!decision.allowed).then_some(decision.retry_after),
                 config.switches,
             );
-            if !result.allowed {
-                return Ok(refusal(&config, limit, result.retry_after, &headers));
+            if !decision.allowed {
+                return Ok(refusal(
+                    &config,
+                    decision.limit,
+                    decision.retry_after,
+                    &headers,
+                ));
             }
             let mut response: Response = inner.call(Request::from_parts(parts, body)).await?;
             insert_headers(&mut response, &headers);

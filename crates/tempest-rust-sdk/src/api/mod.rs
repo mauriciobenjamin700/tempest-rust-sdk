@@ -117,16 +117,19 @@ pub use otel::{
 };
 pub use rate_limit::{
     BodyKeysFn, FailOpenRateLimitStore, HeadKeysFn, JwtDecoder, KeyByBodyFieldOptions,
-    KeyByHeaderOptions, KeyByJwtClaimOptions, KeyByJwtSubjectOptions, MemoryRateLimitStore,
+    KeyByHeaderOptions, KeyByJwtClaimOptions, KeyByJwtSubjectOptions, MemoryQuotaStore,
+    MemoryRateLimitStore, PlanRateLimitPolicy, PlanResolver, QuotaResult, QuotaStore,
     RateLimitConfigError, RateLimitDependency, RateLimitDependencyOptions,
     RateLimitDependencyService, RateLimitKeyFn, RateLimitKeyFunc, RateLimitMiddleware,
-    RateLimitOptions, RateLimitResult, RateLimitService, RateLimitStore, key_by_body_field,
-    key_by_header, key_by_ip, key_by_jwt_claim, key_by_jwt_subject, make_rate_limit_dependency,
+    RateLimitOptions, RateLimitPolicy, RateLimitResult, RateLimitRule, RateLimitService,
+    RateLimitStore, StaticRateLimitPolicy, key_by_body_field, key_by_header, key_by_ip,
+    key_by_jwt_claim, key_by_jwt_subject, key_by_plan_principal, make_rate_limit_dependency,
+    plan_by_header, plan_by_jwt_claim,
 };
 #[cfg(feature = "cache")]
 pub use redis_stores::{
     RedisBanStore, RedisBanStoreOptions, RedisIdempotencyStore, RedisIdempotencyStoreOptions,
-    RedisRateLimitStore, RedisRateLimitStoreOptions,
+    RedisQuotaStore, RedisQuotaStoreOptions, RedisRateLimitStore, RedisRateLimitStoreOptions,
 };
 pub use request_id::{
     MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER, RequestId, RequestIdMiddleware, RequestIdService,
