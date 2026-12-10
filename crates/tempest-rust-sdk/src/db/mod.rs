@@ -15,6 +15,7 @@ pub mod integrity;
 pub mod model;
 pub mod outbox;
 pub mod q;
+pub mod reads;
 pub mod repository;
 pub mod search;
 pub mod signals;
@@ -52,13 +53,16 @@ pub use outbox::{
     OutboxStatusEnum, RunOptions,
 };
 pub use q::{Connector, Q, Where};
+pub use reads::{ChangesSinceOptions, DEFAULT_SYNC_WATERMARK_LAG, FullTextSearchOptions, ModelRef};
 pub use repository::{
     BaseRepository, CursorPaginateOptions, ExceptionFactory, GetOptions, ListOptions,
     PaginateOptions, RepositoryConfigError, RepositoryOptions, SearchOptions, WhereOptions,
     conflict_exception, not_found_exception,
 };
 pub use search::{
-    ALWAYS_SECRET_COLUMNS, TokenMatchEnum, like_search_condition, resolve_search_column, tokenize,
+    ALWAYS_SECRET_COLUMNS, FullTextOptions, TextSearchLanguageEnum, TextSearchWeightEnum,
+    TokenMatchEnum, full_text_condition, full_text_rank, like_search_condition,
+    resolve_search_column, supports_full_text, tokenize,
 };
 pub use signals::{
     RepositorySignalEnum, SignalHandler, SignalInstance, clear_signals, connect, disconnect, emit,

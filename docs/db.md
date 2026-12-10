@@ -438,6 +438,75 @@ assert_eq!(written[0].stock, 4);
 # }
 ```
 
+### Leituras de sincronização e busca
+
+- `resolve(ModelRef::Id(..) | ModelRef::Model(..))` devolve a linha: busca
+  pelo id ou devolve a que já veio.
+- `exists_excluding(filtros, Some(id))` diz se **outra** linha casa: a
+  checagem de campo único no update.
+- `changes_since(since, opções)` é o pull de delta sync de um cliente
+  offline-first: linhas com `updated_at > since`, da mais antiga para a mais
+  nova, paginadas por cursor. Guarde o `server_time` da resposta (não o
+  maior `updated_at`) como o próximo `since`. Ele fica
+  `DEFAULT_SYNC_WATERMARK_LAG` (5 s) atrás do início da consulta, então uma
+  linha pode chegar duas vezes: aplique por `id`. Com `soft_delete`, as
+  apagadas vêm como lápide, salvo `include_deleted: false`.
+- `full_text_search` usa `to_tsvector`/`websearch_to_tsquery`/`ts_rank` no
+  PostgreSQL (`comprou` acha `comprar`, `"frase exata"` e `-fora`) e ordena
+  pela relevância; em outro banco vira o `search`, sem ranking.
+  `supports_full_text()` diz qual dos dois.
+
+```rust
+# mod note {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "NoteModel", soft_delete)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "note")]
+#     pub struct Model {
+#         #[sea_orm(unique)]
+#         pub slug: String,
+#         pub title: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+use serde_json::json;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, ChangesSinceOptions, DatabaseOptions,
+    FullTextSearchOptions,
+};
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(note::Entity)).await.unwrap();
+let repo: BaseRepository<'_, note::Entity> = BaseRepository::new(&db);
+let saved = repo
+    .add(note::ActiveModel {
+        slug: Set("cafe".to_owned()),
+        title: Set("Café com leite".to_owned()),
+        ..Default::default()
+    })
+    .await?;
+
+let filters = json!({"slug": "cafe"}).as_object().unwrap().clone();
+assert!(!repo.exists_excluding(&filters, Some(json!(saved.id.to_string()))).await?);
+
+let first = repo.changes_since(None, ChangesSinceOptions::default()).await?;
+assert_eq!(first.items.len(), 1);
+let next = repo.changes_since(Some(first.server_time), ChangesSinceOptions::default()).await?;
+assert!(next.items.len() <= 1);
+
+let found = repo
+    .full_text_search("café", &["title"], FullTextSearchOptions::default())
+    .await?;
+assert_eq!(found.len(), 1);
+# Ok(())
+# }
+```
+
 ## Webhook inbox
 
 O provedor reenvia o webhook até ver um `2xx`, e o mesmo evento pode chegar
@@ -572,3 +641,4 @@ colunas, sem o texto do servidor, que pode trazer os valores da linha.
   erros do Python; o cursor é o mesmo byte a byte.
 - `bulk_update`, `bulk_upsert` e afins escrevem em lote com `Values` e `F`; `connect` registra signals.
 - `WebhookInbox` recebe webhook uma vez só; `parse_integrity_error` diz qual constraint recusou a escrita.
+- `changes_since` é o pull de delta sync; `full_text_search` ranqueia no PostgreSQL.
