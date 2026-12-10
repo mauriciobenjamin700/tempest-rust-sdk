@@ -7,6 +7,7 @@ pub mod audit;
 pub mod backup;
 mod bulk;
 pub mod connection;
+pub mod enum_sync;
 pub mod errors;
 pub mod explain;
 pub mod expressions;
@@ -36,6 +37,10 @@ pub use backup::{BACKUP_DIR_MODE, BACKUP_FILE_MODE, BackupError, DatabaseBackup}
 pub use bulk::UpsertConflict;
 pub use connection::{
     AsyncDatabaseManager, DatabaseOptions, is_memory_sqlite_url, is_sqlite_url, normalize_url,
+};
+pub use enum_sync::{
+    EnumChange, EnumColumnRef, EnumSync, EnumTypeState, OLD_TYPE_SUFFIX, RegisterEntity,
+    apply_enum_change, postgresql_replace_statements, quote_identifier,
 };
 pub use errors::is_integrity_error;
 pub use explain::{

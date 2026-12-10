@@ -3,7 +3,7 @@
 pub mod models;
 
 use sea_orm::{DatabaseConnection, DbErr};
-use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions, EnumSync};
 
 use crate::core::Settings;
 
@@ -28,10 +28,13 @@ pub async fn connect(settings: &Settings) -> Result<AsyncDatabaseManager, DbErr>
 
 /// Create or alter the tables of every registered entity: `SeaORM`'s
 /// entity-first schema sync, which stands in for Alembic's migrations.
+/// The PostgreSQL enum types go first: the schema sync creates a type but
+/// never changes its members, and `EnumSync` does.
 ///
 /// # Errors
 ///
 /// The driver's error when a statement fails.
 pub async fn sync_schema(connection: &DatabaseConnection) -> Result<(), DbErr> {
+    models::register(EnumSync::new()).sync(connection).await?;
     models::register(connection.get_schema_builder()).sync(connection).await
 }

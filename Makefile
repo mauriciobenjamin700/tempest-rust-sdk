@@ -15,10 +15,10 @@ features:
 	scripts/check_features.sh
 
 test:
-	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh cargo test --workspace --all-features
+	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh scripts/with_postgres.sh cargo test --workspace --all-features
 
 fixtures:
-	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh scripts/python_sdk.sh scripts/python_fixtures.py
+	scripts/with_redis.sh scripts/with_minio.sh scripts/with_rabbitmq.sh scripts/with_postgres.sh scripts/python_sdk.sh scripts/python_fixtures.py
 
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps

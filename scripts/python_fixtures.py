@@ -203,6 +203,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/backup.json``:
   ``DatabaseBackup`` against fake client tools
   (``scripts/python_backup_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/enum_sync.json``: enum
+  replacement DDL and ``sync_enum_types`` on the disposable PostgreSQL
+  (``scripts/python_enum_sync_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/explain.json``:
   ``explain_queries`` plans on SQLite
   (``scripts/python_explain_fixtures.py``).
@@ -328,6 +331,7 @@ from python_reviews_fixtures import record_reviews
 from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
+from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
 from python_inbox_fixtures import record_inbox
 from python_repository_reads_fixtures import record_repository_reads
@@ -697,6 +701,7 @@ def main() -> None:
         ("tenant.json", record_tenant),
         ("explain.json", record_explain),
         ("backup.json", record_backup),
+        ("enum_sync.json", record_enum_sync),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

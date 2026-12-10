@@ -52,7 +52,7 @@ repository igual ao do Python:
   signals (D61); webhook inbox e `parse_integrity_error` (D62); `resolve`,
   `exists_excluding`, `changes_since` e `full_text_search` (D63);
   `TenantScopedRepository` (D64); `explain_queries` e `SlowQueryLogger`
-  (D65); `DatabaseBackup` (D66), adiantados.
+  (D65); `DatabaseBackup` (D66); `EnumSync` (D67), adiantados.
 - **services / controllers**: `BaseService`, `BaseController`.
 - **api**: `run_server` (bind `127.0.0.1` por default; o Python não tem app
   factory, então o Rust também não);
@@ -126,7 +126,8 @@ Prometheus (adiantado em 06/12/2026, feature `prometheus`, formato do
 `prometheus_client` escrito à mão, D43), OpenTelemetry, router de logs e
 `checks` (adiantados em 06/12/2026, D43), explain e slow query (adiantados
 em 10/12/2026, D65), backup (adiantado em 10/12/2026, D66, sem o `tempest
-db backup`), sync de enum nas migrations e a CLI `tempest` (adiantada em
+db backup`), sync de enum (adiantado em 10/12/2026, D67, sobre o schema
+sync) nas migrations e a CLI `tempest` (adiantada em
 06/12/2026, D45: `new`, `generate`, `secrets`, `check-config`, `doctor` e
 `user`; `db` ficou de fora, o schema vem do `sync-schema`).
 

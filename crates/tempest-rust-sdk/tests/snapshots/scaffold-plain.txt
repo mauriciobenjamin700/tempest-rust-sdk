@@ -414,7 +414,7 @@ pub struct ServiceInfoSchema {
 pub mod models;
 
 use sea_orm::{DatabaseConnection, DbErr};
-use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions, EnumSync};
 
 use crate::core::Settings;
 
@@ -439,21 +439,25 @@ pub async fn connect(settings: &Settings) -> Result<AsyncDatabaseManager, DbErr>
 
 /// Create or alter the tables of every registered entity: `SeaORM`'s
 /// entity-first schema sync, which stands in for Alembic's migrations.
+/// The PostgreSQL enum types go first: the schema sync creates a type but
+/// never changes its members, and `EnumSync` does.
 ///
 /// # Errors
 ///
 /// The driver's error when a statement fails.
 pub async fn sync_schema(connection: &DatabaseConnection) -> Result<(), DbErr> {
+    models::register(EnumSync::new()).sync(connection).await?;
     models::register(connection.get_schema_builder()).sync(connection).await
 }
 === src/db/models/mod.rs ===
 //! The entities of the service. Add each one to [`register`].
 
-use sea_orm::SchemaBuilder;
+use tempest_rust_sdk::db::RegisterEntity;
 
-/// Register every entity whose table the schema sync owns.
+/// Register every entity whose table the schema sync owns, on `SeaORM`'s
+/// `SchemaBuilder` and on the SDK's `EnumSync` alike.
 #[must_use]
-pub fn register(schema: SchemaBuilder) -> SchemaBuilder {
+pub fn register<S: RegisterEntity>(schema: S) -> S {
     schema
 }
 === src/bin/tempest.rs ===

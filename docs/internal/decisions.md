@@ -3037,3 +3037,39 @@ Base: `tempest_fastapi_sdk.db.backup` da v0.385.0.
   mensagens de erro. Cada passo roda num processo filho do binário de
   teste, com `PATH` e diretório próprios, porque `set_var` é `unsafe` e o
   crate proíbe `unsafe`.
+
+## D67 — `db`, `EnumSync` e PostgreSQL descartável no gate (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.enum_migrations` da v0.385.0.
+
+- **O buraco é do schema sync.** O SeaORM 2.0.4 compara o `CREATE TYPE`
+  do enum com o do banco; se a lista mudou, tenta criar de novo e o
+  PostgreSQL recusa (`// TODO add enum variants` no `schema/builder.rs`).
+  `EnumSync` roda antes e deixa o tipo igual ao da entidade.
+- **Só a metade que não é Alembic.** Portados: a detecção do
+  `sync_enum_types` (membros em `pg_enum`, rename pelo `udt_name` das
+  colunas), a troca do `ReplaceEnumOp` (`postgresql_replace_statements`,
+  com `DEFAULT` retirado e devolvido) e o `RenameEnumTypeOp`. Fora: render,
+  `CreateEnumCheckOp`/`DropEnumCheckOp`, `CreateEnumTypeOp`/`DropEnumTypeOp`
+  e os hooks de autogenerate, que só existem para o Alembic. SQLite fica de
+  fora: o SeaORM não grava `CHECK` de enum.
+- **`RegisterEntity`.** Trait implementado para o `SchemaBuilder` do
+  SeaORM e para o `EnumSync`, para o `register` do serviço gerado alimentar
+  os dois. As entidades declaram o enum pela `ColumnType::Enum` da coluna;
+  `declare` cobre declaração sem entidade.
+- **Quoting do SQLAlchemy.** `quote_identifier` porta as 102 palavras
+  reservadas do dialeto e a regra `_requires_quotes`, para a DDL sair igual.
+  O `DEFAULT` remapeado mantém o comportamento do Python: o primeiro
+  literal da expressão (até de um `nextval('x')`).
+- **PostgreSQL descartável.** `scripts/with_postgres.sh` sobe
+  `postgres:17-alpine` (digest fixo) em porta aleatória de loopback, dados
+  em tmpfs e `fsync` desligado, e exporta `TEMPEST_TEST_POSTGRES_URL`;
+  entra no `make test`, no `make fixtures` e no `fixtures-check`, como
+  Redis, MinIO e RabbitMQ (D27). O recorder e o teste criam um banco
+  próprio por cenário.
+- **Contrato** em `tests/enum_sync_contract.rs`: 4 casos de DDL e 11
+  cenários no PostgreSQL (membro novo, remoção e reordenação, rename,
+  rename com membro novo, tipo compartilhado, nome antigo ainda declarado,
+  colunas em tipos diferentes, membro removido em uso com rollback)
+  comparam mudanças planejadas e o estado final (labels, tipo e default da
+  coluna, valores).

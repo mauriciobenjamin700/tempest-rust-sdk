@@ -4,11 +4,12 @@
 pub mod user;
 
 @@endif@@
-use sea_orm::SchemaBuilder;
+use tempest_rust_sdk::db::RegisterEntity;
 
-/// Register every entity whose table the schema sync owns.
+/// Register every entity whose table the schema sync owns, on `SeaORM`'s
+/// `SchemaBuilder` and on the SDK's `EnumSync` alike.
 #[must_use]
-pub fn register(schema: SchemaBuilder) -> SchemaBuilder {
+pub fn register<S: RegisterEntity>(schema: S) -> S {
 @@if auth@@
     schema
         .register(user::Entity)
