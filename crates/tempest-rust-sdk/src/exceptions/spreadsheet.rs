@@ -13,7 +13,7 @@ generic_exception!(
     422,
     "SPREADSHEET_INVALID",
     "The file is not a valid .xlsx spreadsheet.",
-    "Raised when the file is not a valid ``.xlsx`` spreadsheet."
+    "The source is not an ``.xlsx`` workbook."
 );
 
 generic_exception!(
@@ -24,7 +24,7 @@ generic_exception!(
     422,
     "SPREADSHEET_SHEET_NOT_FOUND",
     "The spreadsheet has no such sheet.",
-    "Raised when the workbook has no such sheet."
+    "The workbook has no tab with the requested name or index."
 );
 
 generic_exception!(
@@ -36,7 +36,7 @@ generic_exception!(
     422,
     "SPREADSHEET_ROW_INVALID",
     "A row of the spreadsheet failed validation.",
-    "Raised when a row of the spreadsheet fails validation."
+    "One row of a workbook tab did not validate against the target model."
 );
 
 generic_exception!(
@@ -48,5 +48,32 @@ generic_exception!(
     413,
     "SPREADSHEET_TOO_LARGE",
     "The spreadsheet is too large to read.",
-    "Raised when the spreadsheet exceeds a reading limit."
+    "The workbook is past one of the limits the readers enforce."
+);
+
+generic_exception!(
+    /// 502: the Google Sheets export did not answer with the document.
+    ///
+    /// A non-2xx status, or a 2xx with another content type (the sign-in
+    /// page of a sheet not shared as "Anyone with the link"), or an
+    /// `.xlsx` export that is not a workbook. `details` carries the export
+    /// URL and what came back.
+    GoogleSheetAccessError,
+    502,
+    "GOOGLE_SHEET_UNAVAILABLE",
+    "The Google Sheet could not be downloaded. Check the link and share the sheet as 'Anyone with the link'.",
+    "The export URL did not answer with the requested document."
+);
+
+generic_exception!(
+    /// 422: a row of a Google Sheet failed the schema of
+    /// `read_google_sheet_as`.
+    ///
+    /// `details` names the row (as the sheet numbers it) and the
+    /// validation errors. Python's subclass of `SpreadsheetRowError`.
+    GoogleSheetRowError,
+    422,
+    "GOOGLE_SHEET_ROW_INVALID",
+    "A row of the Google Sheet failed validation.",
+    "One row of the sheet did not validate against the target model."
 );

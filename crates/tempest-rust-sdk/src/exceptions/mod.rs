@@ -76,7 +76,8 @@ pub use oauth::{
 };
 pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
 pub use spreadsheet::{
-    InvalidSpreadsheetError, SheetNotFoundError, SpreadsheetRowError, SpreadsheetTooLargeError,
+    GoogleSheetAccessError, GoogleSheetRowError, InvalidSpreadsheetError, SheetNotFoundError,
+    SpreadsheetRowError, SpreadsheetTooLargeError,
 };
 pub use storage::{FileTooLargeException, FileTooSmallException, StorageIntegrityException};
 pub use tempest_rust_sdk_macros::AppException;

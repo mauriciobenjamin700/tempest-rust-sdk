@@ -17,10 +17,14 @@ use serde_json::{Value, json};
 use tempest_rust_sdk::Schema;
 use tempest_rust_sdk::exceptions::AppError;
 use tempest_rust_sdk::spreadsheet::{
-    SheetRef, SpreadsheetReadError, XlsxCellValue, XlsxLimits, XlsxRow, XlsxSource, read_xlsx,
-    read_xlsx_as, read_xlsx_as_async, read_xlsx_async, read_xlsx_sheets, read_xlsx_sheets_async,
+    SheetRef, SpreadsheetReadError, XlsxLimits, XlsxRow, XlsxSource, read_xlsx, read_xlsx_as,
+    read_xlsx_as_async, read_xlsx_async, read_xlsx_sheets, read_xlsx_sheets_async,
 };
 use tokio::sync::Semaphore;
+
+mod spreadsheet_support;
+
+use spreadsheet_support::{base64, error_of, limits_of, rows_of};
 
 const FIXTURES: &str = include_str!("fixtures/spreadsheet_reader.json");
 
@@ -31,93 +35,6 @@ struct Sale {
     total: f64,
     #[schema(default = 0)]
     quantidade: i64,
-}
-
-fn base64(text: &str) -> Vec<u8> {
-    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut bytes: Vec<u8> = Vec::new();
-    let mut buffer: u32 = 0;
-    let mut bits: u32 = 0;
-    for character in text.bytes().filter(|byte| *byte != b'=') {
-        let value: u32 = u32::try_from(
-            ALPHABET
-                .iter()
-                .position(|letter| *letter == character)
-                .unwrap(),
-        )
-        .unwrap();
-        buffer = (buffer << 6) | value;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            bytes.push(u8::try_from(buffer >> bits).unwrap());
-            buffer &= (1 << bits) - 1;
-        }
-    }
-    bytes
-}
-
-fn encode(value: &XlsxCellValue) -> Value {
-    match value {
-        XlsxCellValue::Empty => json!({"t": "empty", "v": null}),
-        XlsxCellValue::Bool(flag) => json!({"t": "bool", "v": flag}),
-        XlsxCellValue::Int(number) => json!({"t": "int", "v": number}),
-        XlsxCellValue::Float(_) => json!({"t": "float", "v": value.to_string()}),
-        XlsxCellValue::Text(text) => json!({"t": "text", "v": text}),
-        XlsxCellValue::DateTime(_) => json!({"t": "datetime", "v": value.to_json()}),
-        XlsxCellValue::Time(_) => json!({"t": "time", "v": value.to_json()}),
-        XlsxCellValue::Duration(_) => {
-            let seconds: f64 = value.to_json().as_f64().unwrap();
-            json!({"t": "duration", "v": XlsxCellValue::Float(seconds).to_string()})
-        }
-    }
-}
-
-fn rows_of(rows: &[XlsxRow]) -> Value {
-    rows.iter()
-        .map(|row| {
-            row.iter()
-                .map(|(key, value)| json!([key, encode(value)]))
-                .collect::<Vec<Value>>()
-        })
-        .collect()
-}
-
-fn error_of(error: SpreadsheetReadError) -> Value {
-    let error: AppError = match error {
-        SpreadsheetReadError::Invalid(message) => return json!({"value_error": message}),
-        SpreadsheetReadError::Io(error) => panic!("unexpected I/O error: {error}"),
-        SpreadsheetReadError::App(error) => error,
-    };
-    let mut details: Value = Value::Object(error.details.clone());
-    if error.code == "SPREADSHEET_INVALID" {
-        for value in details.as_object_mut().unwrap().values_mut() {
-            *value = json!("<reason>");
-        }
-    }
-    json!({
-        "error": {
-            "status": error.status_code,
-            "code": error.code,
-            "message": error.message,
-            "details": details,
-            "message_params": error.message_params,
-        }
-    })
-}
-
-fn limits_of(call: &Value) -> XlsxLimits {
-    let mut limits: XlsxLimits = XlsxLimits::default();
-    if let Some(value) = call.get("max_rows") {
-        limits.max_rows = value.as_u64().map(|rows| usize::try_from(rows).unwrap());
-    }
-    if let Some(value) = call.get("max_uncompressed_bytes") {
-        limits.max_uncompressed_bytes = value.as_u64();
-    }
-    if let Some(value) = call.get("max_compression_ratio") {
-        limits.max_compression_ratio = value.as_f64();
-    }
-    limits
 }
 
 fn sheet_of(call: &Value) -> SheetRef {
