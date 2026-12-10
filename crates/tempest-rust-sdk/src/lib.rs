@@ -41,7 +41,7 @@
 //! artifact registry lives under `tempest_rust_sdk::artifacts`, behind `db`
 //! (its file digest always compiled); one-to-one and group chat lives
 //! under `tempest_rust_sdk::chat`, its enums and schemas always compiled
-//! and `ChatService` behind `db`; the wallet (balance, ledger, Pix
+//! `ChatService` behind `db` and `make_chat_router` behind `api` too; the wallet (balance, ledger, Pix
 //! withdrawal) lives under `tempest_rust_sdk::wallet`, its arithmetic
 //! always compiled, the ledger behind `db` and the router behind `api`
 //! too, with the payout contract under `tempest_rust_sdk::integrations`
@@ -575,11 +575,11 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/text.en.md")]
     struct TextEnUs;
 
-    #[cfg(feature = "sqlite")]
+    #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/chat.md")]
     struct ChatPtBr;
 
-    #[cfg(feature = "sqlite")]
+    #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/chat.en.md")]
     struct ChatEnUs;
 

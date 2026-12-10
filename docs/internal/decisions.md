@@ -2822,3 +2822,37 @@ stream SSE fica para a fatia seguinte.
   SQLite, com o retorno ou o erro (status, código, mensagem, campo,
   detalhes) e os eventos SSE de cada uma, capturados num `SsePubSub` falso;
   mais as colunas e os índices compostos das cinco tabelas.
+
+## D60 — `chat`, router: handlers por macro, stream filtrado no corpo, re-check pelo `service_factory` (2026-12-10)
+
+Base: `tempest_fastapi_sdk.chat.router` da v0.385.0.
+
+- **Mesma forma do `reviews` e do `wallet`.** `make_chat_router` recebe um
+  `ChatServiceFactory` (`Fn() -> ChatService<'static, ...>`) e um
+  `ChatCurrentUserId`; o chamador é resolvido antes de qualquer validação
+  e os erros de path, query e corpo saem num só `422`, na ordem do
+  FastAPI. As dezessete rotas têm o mesmo `where` de cinco traits, então
+  saem de uma macro local (`chat_handler!`) em vez de repetir os bounds.
+- **`page_size` com teto do router.** O `le` do `Query` depende de
+  `max_page_size`, que só existe em tempo de execução; o `MessagesQuery`
+  valida o `ge` e o router acrescenta o `less_than_equal` na posição em
+  que o Pydantic o reporta (depois dos erros de `page`).
+- **Stream filtrado no corpo.** O `SseBroker` entrega o mesmo frame a
+  todo assinante; o corpo de cada conexão (`member_body`) aplica
+  `removed_user_id` e `scope_frame`, portes diretos de `_removed_user_id`
+  e `_scope_frame`, e encerra quando o membro sai. O `on_disconnect`
+  desregistra o stream, como o `broker.unregister` do Python.
+- **Re-check sem `stream_session_factory`.** O Python precisa de uma
+  segunda fábrica de sessão para o re-check não usar a sessão da
+  requisição, já fechada. Aqui o `service_factory` não recebe a
+  requisição, então o re-check chama ele de novo; o parâmetro não é
+  portado. `membership_recheck_seconds: None` desliga, como no Python.
+- **Sem `sse`,** o serviço não tem broker: o stream responde `403` fora da
+  conversa e `404` dentro, a mesma resposta do Python sem broker.
+- **Contrato** em `tests/chat_router_contract.rs`: 64 requisições em ordem
+  sobre SQLite, sem broker, com status e corpo byte a byte; os dois
+  filtros sobre 30 frames; e o stream ao vivo (remoção, re-check ligado e
+  desligado, janela de histórico), que o `TestClient` do Python não segura
+  aberto. O gravador usa `not json` como corpo inválido: no `{` truncado a
+  posição que o `body_value` reporta difere do Python (`0` contra `1`),
+  divergência do extrator comum, fora desta fatia.

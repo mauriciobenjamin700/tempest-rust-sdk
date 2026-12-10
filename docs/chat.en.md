@@ -3,16 +3,17 @@
 `tempest_rust_sdk::chat` ports the service of `tempest_fastapi_sdk.chat`
 from 0.385.0: a direct thread between two people, a group with an owner and
 admins, messages with replies, attachments, reactions, forwards,
-delete-for-everyone, and the delivered and read watermarks. The router with
-the SSE stream comes in a later slice.
+delete-for-everyone, and the delivered and read watermarks, plus the HTTP
+router with a per-member SSE stream.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite"] }
+tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "sse"] }
 ```
 
-The service needs `db`. With `sse`, it also publishes each change on the
-conversation's channel.
+The service needs `db`; the router, `api`. With `sse` (which turns on
+`api`), the service publishes each change on the conversation's
+channel.
 
 ## The five tables
 
@@ -206,6 +207,153 @@ conversation id: `message`, `message.edited`, `message.revoked`,
 (`PARTICIPANT_REMOVED_EVENT`), which the router's stream uses to close the
 connections of whoever left.
 
+## The router
+
+`make_chat_router` (features `db` and `api`) serves the service under
+`/api/chat`, with Python's HTTP contract: `current_user_id` resolves the
+caller before the rest is validated (an anonymous request gets `401` even
+with a broken body), and the path, query and body errors come back together
+in one `422`.
+
+```rust
+# mod conversation {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ConversationModel", conversation)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "conversations")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# mod participant {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ConversationParticipantModel", conversation_participant)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "conversation_participants")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# mod message {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "MessageModel", message)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "messages")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# mod attachment {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "MessageAttachmentModel", message_attachment)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "message_attachments")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# mod reaction {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "MessageReactionModel", message_reaction)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "message_reactions")]
+#     pub struct Model {}
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+use std::sync::Arc;
+
+use axum::body::Body;
+use axum::http::{Request, StatusCode};
+use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Schema};
+use tempest_rust_sdk::UnauthorizedException;
+use tempest_rust_sdk::chat::{ChatRouterOptions, ChatService, make_chat_router};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, BaseRepository, DatabaseOptions};
+use tower::ServiceExt;
+
+# tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+let manager = AsyncDatabaseManager::new("sqlite+aiosqlite:///:memory:", DatabaseOptions::default());
+manager.connect().await.unwrap();
+let db: DatabaseConnection = manager.connection().unwrap();
+let schema = Schema::new(DbBackend::Sqlite);
+db.execute(&schema.create_table_from_entity(conversation::Entity)).await.unwrap();
+db.execute(&schema.create_table_from_entity(participant::Entity)).await.unwrap();
+db.execute(&schema.create_table_from_entity(message::Entity)).await.unwrap();
+
+let pool = db.clone();
+let app: axum::Router = make_chat_router::<
+    conversation::Entity, participant::Entity, message::Entity, attachment::Entity, reaction::Entity, (),
+>(
+    Arc::new(move || {
+        ChatService::new(
+            BaseRepository::owned(pool.clone()),
+            BaseRepository::owned(pool.clone()),
+            BaseRepository::owned(pool.clone()),
+        )
+    }),
+    Arc::new(|parts| {
+        let user = parts
+            .headers
+            .get("x-user")
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.parse().ok());
+        Box::pin(async move { user.ok_or_else(|| UnauthorizedException::default().into()) })
+    }),
+    &ChatRouterOptions::default(),
+);
+
+let response = app
+    .oneshot(
+        Request::post("/api/chat/conversations")
+            .header("x-user", "00000000-0000-4000-8000-0000000000a1")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"participant_ids": ["00000000-0000-4000-8000-0000000000b2"]}"#))
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+assert_eq!(response.status(), StatusCode::CREATED);
+# });
+```
+
+The routes, all for the caller `current_user_id` returns:
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /conversations` | opens a conversation, `201` |
+| `GET /conversations` | the caller's conversations (`include_archived`) |
+| `GET`, `PATCH /conversations/{id}` | reads (participants only) and edits title and description |
+| `PUT /conversations/{id}/preferences` | pins, archives, mutes |
+| `POST /conversations/{id}/participants` | adds people (`share_history`) |
+| `DELETE /conversations/{id}/participants/{user}` | removes someone, as an admin |
+| `POST /conversations/{id}/leave`, `/read` | leaves; moves the read watermark |
+| `POST`, `GET /conversations/{id}/messages` | posts (`201`); pages (`page`, `page_size`, `with_receipts`) |
+| `PATCH`, `DELETE /messages/{id}` | edits; deletes for everyone |
+| `PUT`, `DELETE /messages/{id}/reaction` | reacts; removes the reaction |
+| `POST /messages/{id}/forward` | forwards |
+| `GET /conversations/{id}/stream` | the conversation's SSE stream |
+
+### The stream
+
+With `sse` and a service built with `with_broker`, the stream delivers the
+conversation's events to its participants (outside it, `403`; without a
+broker, `404`). Each connection is fitted to the member who opened it:
+
+- the `participant.removed` naming them is delivered and the connection
+  closes;
+- every `membership_recheck_seconds` (default
+  `MEMBERSHIP_RECHECK_SECONDS`, 30 s) the next frame re-checks that they
+  are still a participant, which catches a membership ended by another
+  path (a script, an admin panel, a direct `UPDATE`); `None` turns it off;
+- someone who joined without the history gets no message event from
+  before they joined, and the preview of a reply to one comes without its
+  excerpt.
+
+!!! tip "The re-check opens its own service"
+    Python asks for a `stream_session_factory` so the re-check does not
+    hold the request's session. Here the `service_factory` does not depend
+    on the request: the re-check just calls it again.
+
 ## Differences from Python
 
 - There is no `make_*_model`: the entity is a type, declared with
@@ -214,6 +362,8 @@ connections of whoever left.
   is part of `ChatService` even when the repository is not.
 - `kind` and `role` come in as enums, not text: a value outside the enum
   does not compile, instead of raising `ValueError`.
+- The `ctx.error` of a body that is not JSON comes from `serde_json`, not
+  from Python's `json` (D11).
 
 ## Recap
 
@@ -222,3 +372,5 @@ connections of whoever left.
 - `ChatService` opens conversations, posts, edits, deletes, reacts,
   forwards, marks read and manages members and roles, with Python's errors.
 - With `sse`, each change is published on the conversation's channel.
+- `make_chat_router` serves it all under `/api/chat`; with `sse`, the
+  stream closes for whoever leaves and keeps the history window.

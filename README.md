@@ -137,7 +137,8 @@ streamed, memoized SHA-256 digests) behind `db`, one-to-one and group
 chat (`ChatService`: direct threads opened once, roles, replies,
 attachments, reactions, forwards, delete-for-everyone, read and delivered
 watermarks, each change published on the conversation's `SseBroker`
-channel with `sse`) behind `db`, a wallet in integer
+channel with `sse`; `make_chat_router` with a per-member SSE stream
+that closes when the member leaves) behind `db` and `api`, a wallet in integer
 cents (`WalletLedger`: atomic credits, debits with holds in the `WHERE`,
 reversals; `WalletService::withdraw` to Pix through a `PayoutProvider`;
 `make_wallet_router`; `ManualPayoutProvider` and `ManualPayoutService`

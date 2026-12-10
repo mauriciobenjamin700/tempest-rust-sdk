@@ -5,7 +5,8 @@
 //! four others), [`ChatService`] holds the rules over five repositories,
 //! and the enums, bounds and bodies are always compiled. With the `sse`
 //! feature the service publishes each change on the conversation's
-//! channel.
+//! channel, and [`make_chat_router`] (features `db` and `api`) serves it
+//! over HTTP, with a per-member SSE stream under `sse`.
 
 #[cfg(feature = "db")]
 mod compose;
@@ -16,9 +17,15 @@ mod members;
 mod messages;
 #[cfg(feature = "db")]
 mod models;
+#[cfg(all(feature = "db", feature = "api"))]
+mod router;
 mod schemas;
 #[cfg(feature = "db")]
 mod service;
+#[cfg(all(feature = "db", feature = "sse"))]
+mod stream;
+#[cfg(all(feature = "db", feature = "api"))]
+mod stream_route;
 #[cfg(feature = "db")]
 mod support;
 
@@ -32,6 +39,11 @@ pub use models::{
     attachment_indexes, conversation_indexes, message_indexes, participant_indexes,
     reaction_indexes,
 };
+#[cfg(all(feature = "db", feature = "api"))]
+pub use router::{
+    ChatCurrentUserId, ChatRouterOptions, ChatServiceFactory, MEMBERSHIP_RECHECK_SECONDS,
+    make_chat_router,
+};
 pub use schemas::{
     AttachmentResponseSchema, ConversationCreateSchema, ConversationResponseSchema,
     ConversationUpdateSchema, FORWARD_TARGETS_MAX, ForwardSchema, MESSAGE_ATTACHMENTS_MAX,
@@ -42,3 +54,5 @@ pub use schemas::{
 };
 #[cfg(feature = "db")]
 pub use service::{ChatService, PARTICIPANT_REMOVED_EVENT, StartConversationOptions};
+#[cfg(all(feature = "db", feature = "sse"))]
+pub use stream::{removed_user_id, scope_frame};
