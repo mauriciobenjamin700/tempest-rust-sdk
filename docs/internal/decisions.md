@@ -3013,3 +3013,27 @@ Base: `tempest_fastapi_sdk.db.explain` e `db.slow_query` da v0.385.0.
   statements no SQLite batem com o Python (SQLite 3.47 do Python, 3.54 do
   `libsqlite3-sys`, mesmo texto), o relatório vazio, e o formato da linha
   do slow logger.
+
+## D66 — `db`, `DatabaseBackup` (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.backup` da v0.385.0.
+
+- **Só a biblioteca.** O `tempest db backup/restore` do Python é uma casca
+  de typer sobre a classe. O grupo `db` da CLI continua fora (D45); quem
+  precisa chama `DatabaseBackup` num binário próprio.
+- **Síncrono, como no Python.** `std::process::Command` e `std::fs`; o
+  rustdoc manda usar `spawn_blocking` em código async. Sem crate nova.
+- **URL lida à mão** no formato do `make_url`: usuário e senha
+  percent-decoded, `?query` fora do banco, IPv6 entre colchetes.
+- **Erro fechado.** `BackupError` tem uma variante por exceção do Python
+  (`BackupToolMissingError`, `UnsupportedBackupBackendError`,
+  `FileNotFoundError`, `RuntimeError`) com a mesma mensagem, mais `Io` para
+  falha do próprio SDK; `python_name()` devolve o nome.
+- **Caminho no formato do `pathlib`** nas mensagens (`./gone.db` vira
+  `gone.db`).
+- **Contrato** em `tests/backup_contract.rs`: 26 passos contra
+  `pg_dump`/`pg_restore`/`psql`/`docker` falsos (shell só com builtins)
+  comparam argumentos, `PGPASSWORD`, stdin, arquivos gerados com modo, e
+  mensagens de erro. Cada passo roda num processo filho do binário de
+  teste, com `PATH` e diretório próprios, porque `set_var` é `unsafe` e o
+  crate proíbe `unsafe`.

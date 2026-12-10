@@ -34,7 +34,7 @@ pagination, search, response fields, Pydantic-shaped validation errors) and
 Python conventions, `Q` and `BaseRepository` with page and cursor
 pagination, search, writes, batch writes with `F` expressions, upserts,
 lifecycle signals, transactions, delta sync (`changes_since`), PostgreSQL
-full-text search, tenant scoping (`for_tenant`), `SlowQueryLogger`, `explain_queries`,
+full-text search, tenant scoping (`for_tenant`), `SlowQueryLogger`, `explain_queries`, `DatabaseBackup`,
 the webhook inbox and
 integrity-error parsing) and `BaseService` /
 `BaseController`, behind the `sqlite` / `postgres` features, plus the

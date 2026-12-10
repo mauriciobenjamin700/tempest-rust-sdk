@@ -70,7 +70,7 @@ pub(crate) fn unquote_plus(value: &str) -> String {
 
 /// Python's `urllib.parse.unquote`: [`unquote_plus`] without turning `+`
 /// into a space. The ASGI `path` is the raw path through it.
-#[cfg(feature = "api")]
+#[cfg(any(feature = "api", feature = "db"))]
 pub(crate) fn unquote(value: &str) -> String {
     percent_decode(value, false)
 }
