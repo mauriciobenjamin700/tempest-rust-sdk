@@ -7,6 +7,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, escrita em lote e signals (D61): `BaseRepository::update_many`,
+  `bulk_update`, `update_returning`, `bulk_create_values`, `bulk_upsert`
+  (com `UpsertConflict`) e `delete_batch`; `F` e `Values` para a conta
+  feita no banco; `db::signals` (`RepositorySignalEnum`, `connect`,
+  `disconnect`, `emit`, `handlers_for`, `has_handlers`, `clear_signals`),
+  disparados por `add`, `add_all`, `update`, `update_many`,
+  `soft_delete`, `restore` e `delete`; `RepositoryOptions` ganha
+  `bulk_update_conflict_exception` e `bulk_update_conflict_message`.
+  Contrato em `tests/repository_writes_contract.rs`.
+
 - `chat`, router (D60): `make_chat_router` com `ChatRouterOptions`,
   `ChatServiceFactory` e `ChatCurrentUserId` (`db` + `api`), as dezessete
   rotas de `/api/chat` e o stream SSE por membro: fecha no
@@ -92,6 +102,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   saque Pix". O payout manual fica para a fatia seguinte.
 - `schemas::input`: `NaiveDate` implementa `FromInput` com as regras do
   pydantic-core (data, datetime à meia-noite exata, número Unix).
+
+### Mudado
+
+- `sqlite` liga `sea-orm/sqlite-use-returning-for-3_35`: o SQLite usa
+  `RETURNING` (3.35+), como o SQLAlchemy (D61).
 
 ## [0.1.0] — 2026-12-08
 

@@ -18,6 +18,9 @@ use crate::db::handle::ConnectionHandle;
 use crate::db::model::TempestModel;
 use crate::db::q::Where;
 use crate::db::search::{TokenMatchEnum, like_search_condition};
+use crate::db::signals::RepositorySignalEnum::{PostDelete, PostSave, PreDelete, PreSave};
+use crate::db::signals::SignalInstance::{Stored, Unsaved};
+use crate::db::signals::{emit, has_handlers};
 use crate::db::values::{DatetimeText, bind_cursor, python_json};
 use crate::exceptions::{
     AppError, ConflictException, NotFoundException, OrderByNotAllowedException,
@@ -69,6 +72,8 @@ pub struct RepositoryOptions {
     pub update_conflict_exception: Option<ExceptionFactory>,
     /// Overrides `conflict_exception` for `add_all`.
     pub bulk_create_conflict_exception: Option<ExceptionFactory>,
+    /// Overrides `conflict_exception` for `update_many` and the set-based updates.
+    pub bulk_update_conflict_exception: Option<ExceptionFactory>,
     /// Message of a miss.
     pub not_found_message: Option<String>,
     /// Message of a conflict on `add`.
@@ -77,6 +82,8 @@ pub struct RepositoryOptions {
     pub update_conflict_message: Option<String>,
     /// Message of a conflict on `add_all`.
     pub bulk_create_conflict_message: Option<String>,
+    /// Message of a conflict on `update_many` and the set-based updates.
+    pub bulk_update_conflict_message: Option<String>,
     /// Columns `order_by` may name. `None` accepts any column.
     pub orderable_columns: Option<Vec<String>>,
     /// Largest `page_size` / `limit`. `None` accepts any.
@@ -94,10 +101,12 @@ impl Default for RepositoryOptions {
             create_conflict_exception: None,
             update_conflict_exception: None,
             bulk_create_conflict_exception: None,
+            bulk_update_conflict_exception: None,
             not_found_message: None,
             create_conflict_message: None,
             update_conflict_message: None,
             bulk_create_conflict_message: None,
+            bulk_update_conflict_message: None,
             orderable_columns: None,
             max_page_size: None,
             searchable_columns: None,
@@ -263,8 +272,8 @@ impl Default for CursorPaginateOptions {
 /// constraint raises the configured conflict error; any other database
 /// failure is a `500`.
 pub struct BaseRepository<'c, E: TempestModel, C = DatabaseConnection> {
-    connection: ConnectionHandle<'c, C>,
-    options: RepositoryOptions,
+    pub(crate) connection: ConnectionHandle<'c, C>,
+    pub(crate) options: RepositoryOptions,
     entity: PhantomData<E>,
 }
 
@@ -518,7 +527,10 @@ where
     }
 
     /// The `WHERE` of a read: the filters and the extra condition.
-    fn condition(filters: &Filters, where_: Option<&Where>) -> Result<Condition, AppError> {
+    pub(crate) fn condition(
+        filters: &Filters,
+        where_: Option<&Where>,
+    ) -> Result<Condition, AppError> {
         with_where::<E>(filters_condition::<E>(filters)?, where_)
     }
 
@@ -821,10 +833,13 @@ where
     ///
     /// The create conflict error when a constraint is broken.
     pub async fn add(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
-        model
+        emit::<E>(PreSave, Unsaved(model.clone())).await?;
+        let stored: E::Model = model
             .insert(self.connection.get())
             .await
-            .map_err(|error| Self::write_error(error, "add", self.create_conflict()))
+            .map_err(|error| Self::write_error(error, "add", self.create_conflict()))?;
+        emit::<E>(PostSave, Stored(stored.clone())).await?;
+        Ok(stored)
     }
 
     /// Insert every record in one transaction: all or none.
@@ -834,6 +849,9 @@ where
     /// The bulk create conflict error when a constraint is broken; then
     /// nothing is inserted.
     pub async fn add_all(&self, models: Vec<E::ActiveModel>) -> Result<Vec<E::Model>, AppError> {
+        for model in &models {
+            emit::<E>(PreSave, Unsaved(model.clone())).await?;
+        }
         let transaction: DatabaseTransaction = self.connection.get().begin().await?;
         let mut stored: Vec<E::Model> = Vec::with_capacity(models.len());
         for model in models {
@@ -851,6 +869,9 @@ where
             }
         }
         transaction.commit().await?;
+        for row in &stored {
+            emit::<E>(PostSave, Stored(row.clone())).await?;
+        }
         Ok(stored)
     }
 
@@ -861,11 +882,14 @@ where
     /// The not-found error when the row is gone; the update conflict
     /// error when a constraint is broken.
     pub async fn update(&self, model: E::ActiveModel) -> Result<E::Model, AppError> {
-        match model.update(self.connection.get()).await {
-            Ok(row) => Ok(row),
-            Err(DbErr::RecordNotUpdated) => Err(self.not_found()),
-            Err(error) => Err(Self::write_error(error, "update", self.update_conflict())),
-        }
+        emit::<E>(PreSave, Unsaved(model.clone())).await?;
+        let stored: E::Model = match model.update(self.connection.get()).await {
+            Ok(row) => row,
+            Err(DbErr::RecordNotUpdated) => return Err(self.not_found()),
+            Err(error) => return Err(Self::write_error(error, "update", self.update_conflict())),
+        };
+        emit::<E>(PostSave, Stored(stored.clone())).await?;
+        Ok(stored)
     }
 
     /// Delete the record with this `id`.
@@ -874,12 +898,24 @@ where
     ///
     /// The not-found error when there is none.
     pub async fn delete(&self, id: impl Into<sea_orm::Value> + Send) -> Result<(), AppError> {
+        let id: sea_orm::Value = id.into();
+        let row: Option<E::Model> = if has_handlers::<E>(PreDelete) || has_handlers::<E>(PostDelete)
+        {
+            let row: E::Model = self.get_by_id(id.clone(), GetOptions::default()).await?;
+            emit::<E>(PreDelete, Stored(row.clone())).await?;
+            Some(row)
+        } else {
+            None
+        };
         let result = E::delete_many()
             .filter(E::id_column().eq(id))
             .exec(self.connection.get())
             .await?;
         if result.rows_affected == 0 {
             return Err(self.not_found());
+        }
+        if let Some(row) = row {
+            emit::<E>(PostDelete, Stored(row)).await?;
         }
         Ok(())
     }

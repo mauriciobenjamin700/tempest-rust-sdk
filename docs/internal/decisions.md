@@ -2856,3 +2856,46 @@ Base: `tempest_fastapi_sdk.chat.router` da v0.385.0.
   aberto. O gravador usa `not json` como corpo inválido: no `{` truncado a
   posição que o `body_value` reporta difere do Python (`0` contra `1`),
   divergência do extrator comum, fora desta fatia.
+
+## D61 — `db`, escrita em lote, `F` e signals (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.repository`, `expressions` (`F`) e
+`signals` da v0.385.0.
+
+- **Escritas em lote no `BaseRepository`**, num módulo próprio (`bulk.rs`)
+  para o `repository.rs` ficar abaixo de 1000 linhas: `update_many`,
+  `bulk_update`, `update_returning`, `bulk_create_values`, `bulk_upsert` e
+  `delete_batch`, com os mesmos erros de conflito
+  (`bulk_update_conflict_*` entra no `RepositoryOptions`).
+- **`ValueError` vira `500`.** Filtro vazio, nenhuma linha, nenhuma coluna
+  para atualizar: o Python levanta `ValueError`, que sem handler responde
+  `500`. O Rust loga a mensagem do Python e devolve o `500`.
+- **`bulk_upsert` sem sobrecarga.** O Python tem `on_conflict`,
+  `update_columns`, `set_`, `returning` e `returning_ids`, com
+  combinações proibidas checadas em tempo de execução. Aqui
+  `UpsertConflict` (`UpdateAll`, `Update(colunas)`, `Set(Values)`,
+  `Nothing`) torna as combinações inválidas impossíveis, e o retorno é
+  sempre as linhas escritas: contagem e ids saem delas. `commit=False` não
+  é portado: o repository sobre uma `DatabaseTransaction` já não commita.
+- **Grupos de colunas.** Um `INSERT` de várias linhas tem uma lista de
+  colunas; o SeaORM grava `NULL` na coluna que uma linha omite, onde o
+  SQLAlchemy aplica o default da linha. As linhas consecutivas com as
+  mesmas colunas viram um `INSERT`, todos na mesma transação.
+- **`RETURNING` no SQLite.** `update_returning` e `bulk_upsert` precisam
+  dele; a feature `sqlite` liga `sqlite-use-returning-for-3_35`, como o
+  SQLAlchemy usa no SQLite 3.35+.
+- **`F` e `Values`.** `F` é um enum com `+`, `-`, `*`, `/` (também com o
+  literal à esquerda, `10 - F::new("stock")`) e `F::excluded` para o
+  `set_` do upsert; o literal toma o tipo da coluna de destino, como o
+  bind do SQLAlchemy. `Values` mantém a ordem. Um update em lote grava
+  `updated_at` quando o chamador não grava, como o `onupdate`.
+- **Signals por tipo.** O registro é global por `TypeId` da entidade
+  (sem MRO: não há herança de model). O handler é sempre `async`, recebe
+  `SignalInstance` (`Unsaved(ActiveModel)` no `PreSave`, `Stored(Model)`
+  nos outros) e é identificado pelo `Arc` no `connect`/`disconnect`. Sem
+  `on_signal`: o decorator é o próprio `connect`.
+- **`dialect_insert` não entra:** o `OnConflict` do SeaORM já escreve o
+  dialeto.
+- **Contrato** em `tests/repository_writes_contract.rs`: 26 passos em
+  ordem sobre SQLite, com resultado ou erro, os signals disparados e a
+  tabela depois de cada um.

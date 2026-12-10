@@ -1,0 +1,1030 @@
+{
+  "steps": [
+    {
+      "step": "add_a",
+      "ok": "a",
+      "signals": [
+        [
+          "pre_save",
+          "a",
+          "Alfa"
+        ],
+        [
+          "post_save",
+          "a",
+          "Alfa"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa",
+          5,
+          10.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "add_all_b_c",
+      "ok": [
+        "b",
+        "c"
+      ],
+      "signals": [
+        [
+          "pre_save",
+          "b",
+          "Beta"
+        ],
+        [
+          "pre_save",
+          "c",
+          "Gama"
+        ],
+        [
+          "post_save",
+          "b",
+          "Beta"
+        ],
+        [
+          "post_save",
+          "c",
+          "Gama"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa",
+          5,
+          10.0,
+          true
+        ],
+        [
+          "b",
+          "Beta",
+          2,
+          0.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "update_a",
+      "ok": "Alfa 2",
+      "signals": [
+        [
+          "pre_save",
+          "a",
+          "Alfa 2"
+        ],
+        [
+          "post_save",
+          "a",
+          "Alfa 2"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          5,
+          10.0,
+          true
+        ],
+        [
+          "b",
+          "Beta",
+          2,
+          0.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "update_many_a_b",
+      "ok": [
+        7,
+        3
+      ],
+      "signals": [
+        [
+          "pre_save",
+          "a",
+          "Alfa 2"
+        ],
+        [
+          "pre_save",
+          "b",
+          "Beta"
+        ],
+        [
+          "post_save",
+          "a",
+          "Alfa 2"
+        ],
+        [
+          "post_save",
+          "b",
+          "Beta"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "b",
+          "Beta",
+          3,
+          0.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "soft_delete_c",
+      "ok": false,
+      "signals": [
+        [
+          "pre_save",
+          "c",
+          "Gama"
+        ],
+        [
+          "post_save",
+          "c",
+          "Gama"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "b",
+          "Beta",
+          3,
+          0.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          false
+        ]
+      ]
+    },
+    {
+      "step": "restore_c",
+      "ok": true,
+      "signals": [
+        [
+          "pre_save",
+          "c",
+          "Gama"
+        ],
+        [
+          "post_save",
+          "c",
+          "Gama"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "b",
+          "Beta",
+          3,
+          0.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "delete_b",
+      "ok": null,
+      "signals": [
+        [
+          "pre_delete",
+          "b",
+          "Beta"
+        ],
+        [
+          "post_delete",
+          "b",
+          "Beta"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "delete_missing",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "WrProduct not found",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "add_veto",
+      "error": "CONFLICT",
+      "status": 409,
+      "message": "vetoed",
+      "signals": [
+        [
+          "pre_save",
+          "v",
+          "veto"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "add_duplicate",
+      "error": "CONFLICT",
+      "status": 409,
+      "message": "Conflict creating WrProduct",
+      "signals": [
+        [
+          "pre_save",
+          "a",
+          "Outro"
+        ]
+      ],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "disconnect_add_d",
+      "ok": "d",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          7,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ],
+        [
+          "d",
+          "Delta",
+          4,
+          2.5,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update_stock",
+      "ok": 1,
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          6,
+          10.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          1,
+          0.0,
+          true
+        ],
+        [
+          "d",
+          "Delta",
+          4,
+          2.5,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update_arithmetic",
+      "ok": 3,
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Delta",
+          6,
+          6.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update_empty",
+      "error": "ValueError",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Delta",
+          6,
+          6.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_update_conflict",
+      "error": "CONFLICT",
+      "status": 409,
+      "message": "Conflict updating WrProduct batch",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Alfa 2",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Delta",
+          6,
+          6.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "update_returning",
+      "ok": [
+        {
+          "sku": "a",
+          "name": "Novo",
+          "stock": 4
+        },
+        {
+          "sku": "d",
+          "name": "Novo",
+          "stock": 6
+        }
+      ],
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "update_returning_no_filter",
+      "error": "ValueError",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_create_values",
+      "ok": 2,
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco",
+          1,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          0,
+          3.5,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_create_values_conflict",
+      "error": "CONFLICT",
+      "status": 409,
+      "message": "Conflict creating WrProduct batch",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco",
+          1,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          0,
+          3.5,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "bulk_create_values_empty",
+      "error": "ValueError",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco",
+          1,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          0,
+          3.5,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "upsert_update_all",
+      "ok": [
+        [
+          "e",
+          "Eco 3",
+          9
+        ],
+        [
+          "h",
+          "Hotel",
+          0
+        ]
+      ],
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          0,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "upsert_update_columns",
+      "ok": [
+        [
+          "f",
+          "Foxtrot",
+          6
+        ]
+      ],
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          6,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "upsert_set",
+      "ok": [
+        [
+          "f",
+          "Foxtrot",
+          10
+        ]
+      ],
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          10,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "upsert_nothing",
+      "ok": [
+        [
+          "i",
+          "India",
+          0
+        ]
+      ],
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          10,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ],
+        [
+          "i",
+          "India",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "upsert_empty",
+      "error": "ValueError",
+      "signals": [],
+      "table": [
+        [
+          "a",
+          "Novo",
+          4,
+          21.0,
+          true
+        ],
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "d",
+          "Novo",
+          6,
+          6.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          10,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ],
+        [
+          "i",
+          "India",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    },
+    {
+      "step": "delete_batch",
+      "ok": 2,
+      "signals": [],
+      "table": [
+        [
+          "c",
+          "Gama",
+          9,
+          1.0,
+          true
+        ],
+        [
+          "e",
+          "Eco 3",
+          9,
+          0.0,
+          true
+        ],
+        [
+          "f",
+          "Foxtrot",
+          10,
+          3.5,
+          true
+        ],
+        [
+          "h",
+          "Hotel",
+          0,
+          0.0,
+          true
+        ],
+        [
+          "i",
+          "India",
+          0,
+          0.0,
+          true
+        ]
+      ]
+    }
+  ]
+}

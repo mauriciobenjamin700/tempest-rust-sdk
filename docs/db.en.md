@@ -345,6 +345,100 @@ own transaction: all or nothing.
     roadmap of later versions. Audit and outbox have their own page:
     [Audit, outbox and event sourcing](events.md).
 
+### Batch writes
+
+Besides `add_all`, the repository has Python's writes that run one
+statement and never load the rows:
+
+| Method | What it does |
+| --- | --- |
+| `update_many(models)` | saves several records in one transaction, with the signals |
+| `bulk_update(filters, values)` | `UPDATE ... WHERE`, returns how many rows changed |
+| `update_returning(filters, values, returning, where_)` | the same, returning the asked columns of each row |
+| `bulk_create_values(rows)` | `INSERT` of several rows, returns how many |
+| `bulk_upsert(rows, conflict_columns, conflict)` | `INSERT ... ON CONFLICT`, returns the rows written |
+| `delete_batch(ids)` | deletes by id, returns how many |
+
+The values are a `Values`, with `F` for arithmetic the database does:
+`F::new("stock") - 1` loses no concurrent update. In the upsert,
+`UpsertConflict` says what to do with the row that exists: update every
+column, only some, write expressions (`F::excluded` is the incoming value)
+or keep it.
+
+### Signals
+
+`connect::<E>(signal, handler)` registers a handler for `PreSave`,
+`PostSave`, `PreDelete` or `PostDelete` of every write of `E` the
+repository makes one record at a time (`add`, `add_all`, `update`,
+`update_many`, `soft_delete`, `restore`, `delete`). An `Err` from
+`PreSave` cancels the write. The batch writes fire no signal, as in Python.
+
+```rust
+# mod product {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ProductModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "product")]
+#     pub struct Model {
+#         #[sea_orm(unique)]
+#         pub sku: String,
+#         pub stock: i32,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+use std::sync::Arc;
+
+use sea_orm::{ConnectionTrait, DbBackend, Schema};
+use serde_json::{Map, Value, json};
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, DatabaseOptions, F, RepositorySignalEnum, SignalInstance,
+    UpsertConflict, Values, connect,
+};
+
+fn row(value: Value) -> Map<String, Value> {
+    value.as_object().unwrap().clone()
+}
+
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(product::Entity)).await.unwrap();
+connect::<product::Entity>(
+    RepositorySignalEnum::PostSave,
+    Arc::new(|instance| {
+        Box::pin(async move {
+            if let SignalInstance::Stored(row) = instance {
+                tracing::info!(sku = row.sku, "saved");
+            }
+            Ok(())
+        })
+    }),
+);
+
+let repo: BaseRepository<'_, product::Entity> = BaseRepository::new(&db);
+repo.bulk_create_values(&[row(json!({"sku": "a", "stock": 5})), row(json!({"sku": "b", "stock": 1}))])
+    .await?;
+
+let changed = repo
+    .bulk_update(&row(json!({"sku": "a"})), &Values::new().set("stock", F::new("stock") - 1))
+    .await?;
+assert_eq!(changed, 1);
+
+let written = repo
+    .bulk_upsert(
+        &[row(json!({"sku": "b", "stock": 3}))],
+        &["sku"],
+        &UpsertConflict::Set(Values::new().set("stock", F::new("stock") + F::excluded("stock"))),
+    )
+    .await?;
+assert_eq!(written[0].stock, 4);
+# Ok(())
+# }
+```
+
 ## Different from Python
 
 - A value that does not fit the column type (`{"price__between": ["x", 1]}`
@@ -366,6 +460,9 @@ own transaction: all or nothing.
     sits in both SDKs, which generate the same SQL
     ([tempest-fastapi-sdk#947](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/947)).
     Until the fix, cursor-paginate only on a `NOT NULL` column.
+- `bulk_upsert` returns the rows written; Python's `returning="count"`/`"ids"` is their `len()` and `id`. Rows that set different columns become more than one `INSERT`, in the same transaction.
+- There is no `dialect_insert`: SeaORM's `OnConflict` writes the dialect.
+- A signal handler is always `async` and gets a `SignalInstance` (the active model on `PreSave`, the model otherwise); there is no model inheritance to spread a registration.
 
 ## Recap
 
@@ -376,3 +473,4 @@ own transaction: all or nothing.
   errors; `Q` combines conditions.
 - `BaseRepository` reads, paginates, searches and writes with the Python
   messages and errors; the cursor is the same byte for byte.
+- `bulk_update`, `bulk_upsert` and the like write in batch with `Values` and `F`; `connect` registers signals.

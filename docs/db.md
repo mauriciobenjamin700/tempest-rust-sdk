@@ -344,6 +344,100 @@ própria: entra tudo ou nada.
     versões seguintes. Auditoria e outbox têm página própria:
     [Auditoria, outbox e event sourcing](events.md).
 
+### Escrita em lote
+
+Além de `add_all`, o repository tem as escritas do Python que rodam um
+comando só, sem carregar as linhas:
+
+| Método | O que faz |
+| --- | --- |
+| `update_many(models)` | salva vários registros numa transação, com os signals |
+| `bulk_update(filters, values)` | `UPDATE ... WHERE`, devolve quantas linhas mudaram |
+| `update_returning(filters, values, returning, where_)` | o mesmo, devolvendo as colunas pedidas de cada linha |
+| `bulk_create_values(rows)` | `INSERT` de várias linhas, devolve quantas |
+| `bulk_upsert(rows, conflict_columns, conflict)` | `INSERT ... ON CONFLICT`, devolve as linhas escritas |
+| `delete_batch(ids)` | apaga por id, devolve quantas |
+
+Os valores são um `Values`, com `F` para a conta que o banco faz:
+`F::new("stock") - 1` não perde atualização concorrente. No upsert,
+`UpsertConflict` diz o que fazer com a linha que já existe: atualizar
+tudo, só algumas colunas, escrever expressões (`F::excluded` é o valor que
+chegou) ou deixar como está.
+
+### Signals
+
+`connect::<E>(signal, handler)` registra um handler para `PreSave`,
+`PostSave`, `PreDelete` ou `PostDelete` de toda escrita de `E` que passa
+pelo repository registro a registro (`add`, `add_all`, `update`,
+`update_many`, `soft_delete`, `restore`, `delete`). Um `Err` no `PreSave`
+cancela a escrita. As escritas em lote não disparam signal, como no Python.
+
+```rust
+# mod product {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ProductModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "product")]
+#     pub struct Model {
+#         #[sea_orm(unique)]
+#         pub sku: String,
+#         pub stock: i32,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+use std::sync::Arc;
+
+use sea_orm::{ConnectionTrait, DbBackend, Schema};
+use serde_json::{Map, Value, json};
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, DatabaseOptions, F, RepositorySignalEnum, SignalInstance,
+    UpsertConflict, Values, connect,
+};
+
+fn row(value: Value) -> Map<String, Value> {
+    value.as_object().unwrap().clone()
+}
+
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(product::Entity)).await.unwrap();
+connect::<product::Entity>(
+    RepositorySignalEnum::PostSave,
+    Arc::new(|instance| {
+        Box::pin(async move {
+            if let SignalInstance::Stored(row) = instance {
+                tracing::info!(sku = row.sku, "saved");
+            }
+            Ok(())
+        })
+    }),
+);
+
+let repo: BaseRepository<'_, product::Entity> = BaseRepository::new(&db);
+repo.bulk_create_values(&[row(json!({"sku": "a", "stock": 5})), row(json!({"sku": "b", "stock": 1}))])
+    .await?;
+
+let changed = repo
+    .bulk_update(&row(json!({"sku": "a"})), &Values::new().set("stock", F::new("stock") - 1))
+    .await?;
+assert_eq!(changed, 1);
+
+let written = repo
+    .bulk_upsert(
+        &[row(json!({"sku": "b", "stock": 3}))],
+        &["sku"],
+        &UpsertConflict::Set(Values::new().set("stock", F::new("stock") + F::excluded("stock"))),
+    )
+    .await?;
+assert_eq!(written[0].stock, 4);
+# Ok(())
+# }
+```
+
 ## Diferente do Python
 
 - Um valor que não cabe no tipo da coluna (`{"price__between": ["x", 1]}`
@@ -366,6 +460,9 @@ própria: entra tudo ou nada.
     SDKs, que geram o mesmo SQL
     ([tempest-fastapi-sdk#947](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/947)).
     Até a correção, pagine por cursor só em coluna `NOT NULL`.
+- `bulk_upsert` devolve as linhas escritas; o `returning="count"`/`"ids"` do Python é o `len()` e o `id` delas. Linhas com conjuntos de colunas diferentes viram mais de um `INSERT`, na mesma transação.
+- `dialect_insert` não existe: o `OnConflict` do SeaORM já escreve o dialeto.
+- O handler de signal é sempre `async` e recebe `SignalInstance` (o active model no `PreSave`, o model nos outros); não há herança de model para propagar o registro.
 
 ## Recapitulando
 
@@ -376,3 +473,4 @@ própria: entra tudo ou nada.
   erros; `Q` combina condições.
 - `BaseRepository` lê, pagina, busca e escreve com as mensagens e os
   erros do Python; o cursor é o mesmo byte a byte.
+- `bulk_update`, `bulk_upsert` e afins escrevem em lote com `Values` e `F`; `connect` registra signals.
