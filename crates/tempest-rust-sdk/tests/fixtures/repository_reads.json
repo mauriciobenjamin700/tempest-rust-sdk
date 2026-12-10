@@ -1,0 +1,234 @@
+{
+  "rows": [
+    {
+      "sku": "a",
+      "title": "Café com leite",
+      "body": "bebida quente",
+      "deleted": false,
+      "id": "00000000-0000-0000-0000-000000000001",
+      "updated_at": "2026-01-01T12:00:00+00:00"
+    },
+    {
+      "sku": "b",
+      "title": "Chá gelado",
+      "body": "bebida fria com limão",
+      "deleted": false,
+      "id": "00000000-0000-0000-0000-000000000002",
+      "updated_at": "2026-01-01T12:01:00+00:00"
+    },
+    {
+      "sku": "c",
+      "title": "Suco de limão",
+      "body": null,
+      "deleted": true,
+      "id": "00000000-0000-0000-0000-000000000003",
+      "updated_at": "2026-01-01T12:02:00+00:00"
+    },
+    {
+      "sku": "d",
+      "title": "Bolo de café",
+      "body": "sobremesa com café",
+      "deleted": false,
+      "id": "00000000-0000-0000-0000-000000000004",
+      "updated_at": "2026-01-01T12:03:00+00:00"
+    },
+    {
+      "sku": "e",
+      "title": "Pão",
+      "body": "comprar na padaria",
+      "deleted": false,
+      "id": "00000000-0000-0000-0000-000000000005",
+      "updated_at": "2026-01-01T12:04:00+00:00"
+    }
+  ],
+  "steps": [
+    {
+      "step": "resolve_id",
+      "ok": "b"
+    },
+    {
+      "step": "resolve_missing",
+      "error": "NOT_FOUND",
+      "status": 404,
+      "message": "RdDoc not found"
+    },
+    {
+      "step": "resolve_model",
+      "ok": "d"
+    },
+    {
+      "step": "exists_excluding_self",
+      "ok": false
+    },
+    {
+      "step": "exists_excluding_other",
+      "ok": true
+    },
+    {
+      "step": "exists_excluding_none",
+      "ok": true
+    },
+    {
+      "step": "changes_all_page_1",
+      "ok": {
+        "items": [
+          "a",
+          "b",
+          "c"
+        ],
+        "next_cursor": "eyJ2YWx1ZSI6IjIwMjYtMDEtMDEgMTI6MDI6MDArMDA6MDAiLCJpZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMyJ9",
+        "has_more": true,
+        "limit": 3
+      }
+    },
+    {
+      "step": "changes_all_page_2",
+      "ok": {
+        "items": [
+          "d",
+          "e"
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "limit": 3
+      }
+    },
+    {
+      "step": "changes_since_b",
+      "ok": {
+        "items": [
+          "c",
+          "d",
+          "e"
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "limit": 50
+      }
+    },
+    {
+      "step": "changes_since_b_no_deleted",
+      "ok": {
+        "items": [
+          "d",
+          "e"
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "limit": 50
+      }
+    },
+    {
+      "step": "changes_filtered",
+      "ok": {
+        "items": [
+          "a",
+          "d"
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "limit": 50
+      }
+    },
+    {
+      "step": "changes_negative_lag",
+      "error": "ValueError"
+    },
+    {
+      "step": "changes_bad_order",
+      "error": "ORDER_BY_NOT_ALLOWED",
+      "status": 422,
+      "message": "Cannot order by this field"
+    },
+    {
+      "step": "fts_cafe",
+      "ok": [
+        "a",
+        "d"
+      ]
+    },
+    {
+      "step": "fts_two_words",
+      "ok": [
+        "b"
+      ]
+    },
+    {
+      "step": "fts_any",
+      "ok": [
+        "b",
+        "e"
+      ]
+    },
+    {
+      "step": "fts_blank",
+      "ok": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "step": "fts_order_limit",
+      "ok": [
+        "b"
+      ]
+    },
+    {
+      "step": "fts_filters",
+      "ok": [
+        "d"
+      ]
+    },
+    {
+      "step": "fts_no_fields",
+      "error": "VALIDATION_ERROR",
+      "status": 422,
+      "message": "A text search needs at least one column to search"
+    },
+    {
+      "step": "fts_secret_field",
+      "error": "VALIDATION_ERROR",
+      "status": 422,
+      "message": "'RdDoc' has no searchable column 'hashed_password'"
+    }
+  ],
+  "postgres": {
+    "plain": {
+      "term": "café quente",
+      "fields": [
+        "title",
+        "body"
+      ],
+      "language": "portuguese",
+      "weights": {},
+      "condition": "to_tsvector('portuguese', concat_ws(' ', coalesce(rd_docs.title, ''), coalesce(rd_docs.body, ''))) @@ websearch_to_tsquery('portuguese', 'café quente')",
+      "rank": "ts_rank(to_tsvector('portuguese', concat_ws(' ', coalesce(rd_docs.title, ''), coalesce(rd_docs.body, ''))), websearch_to_tsquery('portuguese', 'café quente'))"
+    },
+    "english": {
+      "term": "\"iced tea\" -lemon",
+      "fields": [
+        "title"
+      ],
+      "language": "english",
+      "weights": {},
+      "condition": "to_tsvector('english', concat_ws(' ', coalesce(rd_docs.title, ''))) @@ websearch_to_tsquery('english', '\"iced tea\" -lemon')",
+      "rank": "ts_rank(to_tsvector('english', concat_ws(' ', coalesce(rd_docs.title, ''))), websearch_to_tsquery('english', '\"iced tea\" -lemon'))"
+    },
+    "weighted": {
+      "term": "limão",
+      "fields": [
+        "title",
+        "body"
+      ],
+      "language": "portuguese",
+      "weights": {
+        "title": "A"
+      },
+      "condition": "(setweight(to_tsvector('portuguese', coalesce(rd_docs.title, '')), 'A') || setweight(to_tsvector('portuguese', coalesce(rd_docs.body, '')), 'D')) @@ websearch_to_tsquery('portuguese', 'limão')",
+      "rank": "ts_rank(setweight(to_tsvector('portuguese', coalesce(rd_docs.title, '')), 'A') || setweight(to_tsvector('portuguese', coalesce(rd_docs.body, '')), 'D'), websearch_to_tsquery('portuguese', 'limão'))"
+    }
+  }
+}

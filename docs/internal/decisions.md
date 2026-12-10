@@ -2934,3 +2934,29 @@ Base: `tempest_fastapi_sdk.db.webhook_inbox` e `db.integrity` da v0.385.0.
   SQLite que o teste do Python usa, e violações reais no SQLite com o
   `describe`. O merge dos campos do servidor é testado no módulo, contra
   os casos `merged` da mesma fixture.
+
+## D63 — `db`, leituras do repository: resolve, delta sync e full-text (2026-12-10)
+
+Base: `tempest_fastapi_sdk.db.repository` e `db.search` da v0.385.0.
+
+- **Módulo `reads.rs`.** `cursor_paginate` sai do `repository.rs` (que
+  passaria de 1000 linhas) para junto de `changes_since`, que reusa o mesmo
+  keyset com uma condição extra (o `deleted_at IS NULL` do
+  `include_deleted: false`, que no Python é o `query=` base).
+- **`resolve` com `ModelRef`.** O Python aceita id ou instância e
+  re-anexa a instância destacada à sessão; modelo do SeaORM não tem
+  sessão, então `ModelRef::Model` volta como veio.
+- **`changes_since` devolve `SyncPaginationSchema`**, o envelope que o
+  Python monta à mão com o dicionário do `cursor_paginate` e o
+  `server_time`. `watermark_lag` negativo é 500 (o `ValueError`, D61).
+  `since` vira o filtro `<order_by>__gt` com o instante no texto que o
+  Python grava, então o cursor sai byte a byte igual.
+- **Full-text num `Expr::cust_with_exprs` só.** Aninhar o `tsvector` como
+  operando faz o `sea-query` pôr parênteses extras; o SQL inteiro é um
+  template com as colunas e o termo como operandos, e sai igual ao do
+  SQLAlchemy a menos de aspas de identificador e caixa. A língua é um enum
+  de nomes minúsculos, inlinada como o `_regconfig` do Python.
+- **Contrato** em `tests/repository_reads_contract.rs`: 21 passos sobre
+  SQLite (onde o full-text cai no `LIKE`) e o SQL de condição e rank que o
+  SQLAlchemy compila para PostgreSQL, em três casos. Sem PostgreSQL vivo:
+  o ranking real não é exercitado.

@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `db`, leituras do repository (D63): `BaseRepository::resolve` (com
+  `ModelRef`), `exists_excluding`, `changes_since` (delta sync, com
+  `ChangesSinceOptions` e `DEFAULT_SYNC_WATERMARK_LAG`) e
+  `full_text_search`/`supports_full_text`; `full_text_condition`,
+  `full_text_rank`, `TextSearchLanguageEnum`, `TextSearchWeightEnum` e
+  `FullTextOptions`. Contrato em `tests/repository_reads_contract.rs`.
 - `db`, webhook inbox e erros de integridade (D62): `WebhookInbox`
   (`record`, `claim`, `fail`, `process`, `due`, `reclaim_stale`,
   `drain_once`), `#[model(..., webhook_event)]` com `webhook_event_indexes`,

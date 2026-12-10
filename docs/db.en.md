@@ -439,6 +439,75 @@ assert_eq!(written[0].stock, 4);
 # }
 ```
 
+### Sync reads and search
+
+- `resolve(ModelRef::Id(..) | ModelRef::Model(..))` returns the row: looked
+  up by id, or the one passed in.
+- `exists_excluding(filters, Some(id))` says whether **another** row
+  matches: the unique-field check on update.
+- `changes_since(since, options)` is the delta-sync pull of an
+  offline-first client: rows with `updated_at > since`, oldest first,
+  cursor-paginated. Store the response's `server_time` (not the newest
+  `updated_at`) as the next `since`. It sits `DEFAULT_SYNC_WATERMARK_LAG`
+  (5 s) behind the query start, so a row can arrive twice: apply by `id`.
+  With `soft_delete`, deleted rows come as tombstones unless
+  `include_deleted: false`.
+- `full_text_search` uses `to_tsvector`/`websearch_to_tsquery`/`ts_rank`
+  on PostgreSQL (`comprou` finds `comprar`, `"exact phrase"` and
+  `-excluded`) and orders by relevance; on another database it is `search`,
+  unranked. `supports_full_text()` says which.
+
+```rust
+# mod note {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "NoteModel", soft_delete)]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "note")]
+#     pub struct Model {
+#         #[sea_orm(unique)]
+#         pub slug: String,
+#         pub title: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ConnectionTrait, DbBackend, Schema, Set};
+use serde_json::json;
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, BaseRepository, ChangesSinceOptions, DatabaseOptions,
+    FullTextSearchOptions,
+};
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() -> Result<(), tempest_rust_sdk::AppError> {
+# let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+# manager.connect().await.unwrap();
+# let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(note::Entity)).await.unwrap();
+let repo: BaseRepository<'_, note::Entity> = BaseRepository::new(&db);
+let saved = repo
+    .add(note::ActiveModel {
+        slug: Set("cafe".to_owned()),
+        title: Set("Café com leite".to_owned()),
+        ..Default::default()
+    })
+    .await?;
+
+let filters = json!({"slug": "cafe"}).as_object().unwrap().clone();
+assert!(!repo.exists_excluding(&filters, Some(json!(saved.id.to_string()))).await?);
+
+let first = repo.changes_since(None, ChangesSinceOptions::default()).await?;
+assert_eq!(first.items.len(), 1);
+let next = repo.changes_since(Some(first.server_time), ChangesSinceOptions::default()).await?;
+assert!(next.items.len() <= 1);
+
+let found = repo
+    .full_text_search("café", &["title"], FullTextSearchOptions::default())
+    .await?;
+assert_eq!(found.len(), 1);
+# Ok(())
+# }
+```
+
 ## Webhook inbox
 
 A provider retries a webhook until it sees a `2xx`, and the same event can
@@ -572,3 +641,4 @@ columns, without the server's text, which can carry the row's values.
   messages and errors; the cursor is the same byte for byte.
 - `bulk_update`, `bulk_upsert` and the like write in batch with `Values` and `F`; `connect` registers signals.
 - `WebhookInbox` takes each webhook once; `parse_integrity_error` says which constraint refused a write.
+- `changes_since` is the delta-sync pull; `full_text_search` ranks on PostgreSQL.

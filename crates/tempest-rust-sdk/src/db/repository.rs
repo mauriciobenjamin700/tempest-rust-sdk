@@ -4,13 +4,12 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::str::FromStr;
 
-use sea_orm::sea_query::{Condition, Expr, ExprTrait};
+use sea_orm::sea_query::Condition;
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection,
-    DatabaseTransaction, DbErr, EntityTrait, IntoActiveModel, ModelTrait, Order, PaginatorTrait,
-    QueryFilter, QueryOrder, QuerySelect, TransactionTrait,
+    DatabaseTransaction, DbErr, EntityTrait, IntoActiveModel, Order, PaginatorTrait, QueryFilter,
+    QueryOrder, QuerySelect, TransactionTrait,
 };
-use serde_json::{Map, Value};
 
 use crate::db::errors::is_integrity_error;
 use crate::db::filters::{Filters, filters_condition};
@@ -21,12 +20,11 @@ use crate::db::search::{TokenMatchEnum, like_search_condition};
 use crate::db::signals::RepositorySignalEnum::{PostDelete, PostSave, PreDelete, PreSave};
 use crate::db::signals::SignalInstance::{Stored, Unsaved};
 use crate::db::signals::{emit, has_handlers};
-use crate::db::values::{DatetimeText, bind_cursor, python_json};
 use crate::exceptions::{
     AppError, ConflictException, NotFoundException, OrderByNotAllowedException,
     PageSizeTooLargeException, ValidationException,
 };
-use crate::schemas::{BasePaginationSchema, CursorPaginationSchema, decode_cursor, encode_cursor};
+use crate::schemas::BasePaginationSchema;
 
 /// Builds the error a repository raises, from its message: the port of
 /// passing an exception class that is instantiated as `cls(message=...)`.
@@ -296,7 +294,7 @@ pub(crate) fn column_named<E: EntityTrait>(name: &str) -> Option<E::Column> {
 }
 
 /// The `422` a cursor that does not decode raises.
-fn invalid_cursor() -> AppError {
+pub(crate) fn invalid_cursor() -> AppError {
     ValidationException {
         message: Some("Invalid cursor".to_owned()),
         field: Some("cursor".to_owned()),
@@ -498,7 +496,7 @@ where
     }
 
     /// Refuse a page size above `max_page_size`.
-    fn check_page_size(&self, page_size: i64) -> Result<(), AppError> {
+    pub(crate) fn check_page_size(&self, page_size: i64) -> Result<(), AppError> {
         match self.options.max_page_size {
             Some(ceiling) if page_size > ceiling => Err(PageSizeTooLargeException {
                 page_size: u64::try_from(page_size).unwrap_or_default(),
@@ -510,7 +508,7 @@ where
     }
 
     /// The column `order_by` names, when it is a column and allowed.
-    fn resolve_order_column(&self, order_by: &str) -> Result<E::Column, AppError> {
+    pub(crate) fn resolve_order_column(&self, order_by: &str) -> Result<E::Column, AppError> {
         let allowed: Option<&Vec<String>> = self.options.orderable_columns.as_ref();
         match column_named::<E>(order_by) {
             Some(column)
@@ -741,92 +739,6 @@ where
         })
     }
 
-    /// One page after a cursor, for lists that grow while the client
-    /// scrolls.
-    ///
-    /// Sorted by `order_by` then `id`, both in the same direction. The
-    /// cursor holds the last row's `order_by` value and `id`, encoded as
-    /// the Python SDK encodes it, so a cursor from either SDK reads on
-    /// the other.
-    ///
-    /// # Errors
-    ///
-    /// [`PageSizeTooLargeException`] above `max_page_size`;
-    /// [`OrderByNotAllowedException`]; a `422` [`ValidationException`]
-    /// when the cursor does not decode; the filter errors.
-    pub async fn cursor_paginate(
-        &self,
-        filters: &Filters,
-        options: CursorPaginateOptions,
-    ) -> Result<CursorPaginationSchema<E::Model>, AppError> {
-        self.check_page_size(options.limit)?;
-        let column: E::Column = self.resolve_order_column(&options.order_by)?;
-        let id_column: E::Column = E::id_column();
-        let mut condition: Condition = filters_condition::<E>(filters)?;
-        if let Some(cursor) = options.cursor.as_deref() {
-            let payload: Map<String, Value> =
-                decode_cursor(cursor).map_err(|_| invalid_cursor())?;
-            let value: &Value = payload.get("value").unwrap_or(&Value::Null);
-            let last_id: &Value = payload.get("id").unwrap_or(&Value::Null);
-            let last_value =
-                bind_cursor(column.def().get_column_type(), value).map_err(|_| invalid_cursor())?;
-            let last_id = bind_cursor(id_column.def().get_column_type(), last_id)
-                .map_err(|_| invalid_cursor())?;
-            let target: Expr = Expr::col((E::default(), column));
-            let id_target: Expr = Expr::col((E::default(), id_column));
-            let keyset: Condition = if options.ascending {
-                Condition::any()
-                    .add(target.clone().gt(last_value.clone()))
-                    .add(
-                        Condition::all()
-                            .add(target.eq(last_value))
-                            .add(id_target.gt(last_id)),
-                    )
-            } else {
-                Condition::any()
-                    .add(target.clone().lt(last_value.clone()))
-                    .add(
-                        Condition::all()
-                            .add(target.eq(last_value))
-                            .add(id_target.lt(last_id)),
-                    )
-            };
-            condition = condition.add(keyset);
-        }
-        let order: Order = Self::direction(options.ascending);
-        let limit: u64 = u64::try_from(options.limit).unwrap_or_default();
-        let mut rows: Vec<E::Model> = E::find()
-            .filter(condition)
-            .order_by(column, order.clone())
-            .order_by(id_column, order)
-            .limit(limit + 1)
-            .all(self.connection.get())
-            .await?;
-        let has_more: bool = rows.len() as u64 > limit;
-        rows.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
-        let next_cursor: Option<String> = match rows.last() {
-            Some(last) if has_more => {
-                let mut payload: Map<String, Value> = Map::new();
-                payload.insert(
-                    "value".to_owned(),
-                    python_json(&last.get(column), DatetimeText::Str),
-                );
-                payload.insert(
-                    "id".to_owned(),
-                    python_json(&last.get(id_column), DatetimeText::Str),
-                );
-                Some(encode_cursor(&payload))
-            }
-            _ => None,
-        };
-        Ok(CursorPaginationSchema {
-            items: rows,
-            next_cursor,
-            has_more,
-            limit: options.limit,
-        })
-    }
-
     /// Insert one record and return it as stored.
     ///
     /// # Errors
@@ -978,7 +890,7 @@ where
     }
 
     /// `Order` for a direction.
-    fn direction(ascending: bool) -> Order {
+    pub(crate) fn direction(ascending: bool) -> Order {
         if ascending { Order::Asc } else { Order::Desc }
     }
 }
