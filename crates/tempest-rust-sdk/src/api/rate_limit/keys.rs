@@ -90,7 +90,7 @@ fn client_ip(parts: &Parts, trusted_header: Option<&str>) -> String {
 
 /// The bearer token of the `Authorization` header, Python's
 /// `header.split(maxsplit=1)` with a case-insensitive `bearer`.
-fn bearer_token(parts: &Parts) -> Option<String> {
+pub(crate) fn bearer_token(parts: &Parts) -> Option<String> {
     let raw: String = latin1(parts.headers.get("authorization")?.as_bytes());
     let text: &str = raw.trim_start_matches(python::is_python_whitespace);
     let split: usize = text.find(python::is_python_whitespace)?;

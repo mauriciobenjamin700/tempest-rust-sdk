@@ -175,6 +175,72 @@ como texto ou número não produz chave: a validação do handler responde, e as
 outras chaves ainda contam a requisição. O layer só lê o corpo quando alguma
 chave pede.
 
+## Token bucket e cotas por plano
+
+A janela deslizante responde "passou de N nos últimos W segundos?". API paga
+precisa de mais duas coisas:
+
+- **rajada**: um `RateLimitRule` com `burst` é um *token bucket*. A taxa
+  sustentada (`max_requests` por `window_seconds`) fica separada da rajada
+  que ele absorve (a capacidade);
+- **cotas por plano**: `free` com 60/min e um teto diário, `pro` com
+  10/s e rajada de 50. Várias regras na mesma requisição, checadas
+  **juntas**: a recusa pelo teto diário não gasta token do balde por
+  minuto.
+
+`RateLimitOptions::policy` troca `max_requests`/`window_seconds` pela lista
+que a política escolhe (`StaticRateLimitPolicy` ou `PlanRateLimitPolicy`), e
+`quota_store` guarda os contadores: `MemoryQuotaStore` num processo, o
+`RedisQuotaStore` da feature `cache` entre réplicas (o script Lua do Python,
+no relógio do servidor Redis). O plano vem de `plan_by_header` ou
+`plan_by_jwt_claim`; `key_by_plan_principal` prefixa a chave com o plano,
+para quem troca de plano começar do zero.
+
+```rust
+use std::sync::Arc;
+use axum::{Router, routing::get};
+use tempest_rust_sdk::api::{
+    MemoryQuotaStore, PlanRateLimitPolicy, QuotaStore, RateLimitMiddleware, RateLimitOptions,
+    RateLimitRule, key_by_ip, key_by_plan_principal, plan_by_header,
+};
+
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() {
+let free = vec![
+    RateLimitRule::new(60, 60.0, None, "").unwrap(),
+    RateLimitRule::new(1000, 86_400.0, None, "day").unwrap(),
+];
+let pro = vec![RateLimitRule::new(10, 1.0, Some(50), "").unwrap()];
+let policy = Arc::new(
+    PlanRateLimitPolicy::new(
+        vec![("free".to_owned(), free), ("pro".to_owned(), pro)],
+        plan_by_header("x-plan"),
+        "free",
+    )
+    .unwrap(),
+);
+let limiter = RateLimitMiddleware::new(RateLimitOptions {
+    key_func: Some(key_by_plan_principal(Arc::clone(&policy), key_by_ip(Some("x-real-ip")))),
+    policy: Some(policy),
+    quota_store: Some(Arc::new(MemoryQuotaStore::new())),
+    ..RateLimitOptions::default()
+})
+.unwrap();
+let app: Router = Router::new().route("/items", get(|| async { "ok" })).layer(limiter);
+# let _ = app;
+
+let store = MemoryQuotaStore::new();
+let bucket = [RateLimitRule::new(2, 1.0, Some(4), "").unwrap()];
+let first = store.consume("ip:1.1.1.1", &bucket).await.unwrap();
+assert_eq!((first.allowed, first.remaining, first.scope.as_str()), (true, 3, "2/1s+b4"));
+# }
+```
+
+A resposta aceita leva `RateLimit-Reset` também (no modo de política o
+reset é sempre conhecido); a regra que manda nos headers é a mais apertada
+(menos restantes, depois o reset mais longo), e na recusa, a de espera mais
+longa. `store` e `policy` juntos é erro.
+
 ## O store e a falha
 
 `MemoryRateLimitStore` guarda as janelas na memória do processo: certo para
@@ -301,11 +367,6 @@ orçamento vira `max_attempts * workers`. Com a feature `cache`, o
 | Corpo com `NaN`, `Infinity` ou inteiro gigante em `key_by_body_field` | `json.loads` aceita e vira chave. | `serde_json` recusa `NaN`/`Infinity` (sem chave); inteiro fora de `u64`/`i64` vira `f64`. |
 | Relógio | `time.monotonic` (o teste troca o módulo). | `Clock` injetável em `with_clock`. |
 
-## O que ainda não veio
-
-- `policy=` e `quota_store=` (token bucket, cotas por plano), que dependem de
-  `quota.py`.
-
 ## Recapitulando
 
 - `RateLimitMiddleware` por fora das rotas, com `trusted_ip_header` atrás de
@@ -316,3 +377,4 @@ orçamento vira `max_attempts * workers`. Com a feature `cache`, o
 - `FailOpenRateLimitStore` quando perder a requisição é pior que passar do
   limite.
 - `AttemptThrottle::reserve` antes de verificar a senha; `reset` no sucesso.
+- `policy` + `quota_store` para token bucket e cotas por plano.

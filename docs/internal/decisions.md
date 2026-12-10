@@ -3073,3 +3073,27 @@ Base: `tempest_fastapi_sdk.db.enum_migrations` da v0.385.0.
   colunas em tipos diferentes, membro removido em uso com rollback)
   comparam mudanças planejadas e o estado final (labels, tipo e default da
   coluna, valores).
+
+## D68 — `api`, cotas: token bucket e política por plano (2026-12-10)
+
+Base: `tempest_fastapi_sdk.api.middlewares.quota` e o modo `policy=` do
+`RateLimitMiddleware` da v0.385.0.
+
+- **Modo de política no mesmo middleware.** `RateLimitOptions` ganha
+  `policy` e `quota_store`, como os kwargs do Python; os dois modos se
+  excluem com a mesma mensagem. Na política, a resposta aceita leva
+  `RateLimit-Reset`.
+- **Regra fechada.** `RateLimitRule::new` valida com as mensagens do
+  `__post_init__`; os campos são leitura. `effective_scope` reproduz o
+  `{:g}` do Python (`"7/1e+06s"`).
+- **Política como trait sobre `Parts`.** `RateLimitPolicy::rules_for`
+  recebe o cabeçalho da requisição; o resolvedor de plano é
+  `PlanResolver` (`Arc<dyn Fn(&Parts) -> Option<String>>`). Os planos são
+  `Vec<(nome, regras)>`, na ordem do `dict`.
+- **Redis com o script do Python**, byte a byte depois do prólogo de
+  `TIME`, então réplicas Rust e Python dividem as chaves.
+- **Contrato** em `tests/quota_contract.rs`: campos derivados de 8 regras,
+  8 erros de configuração, 7 cenários do `MemoryQuotaStore` com relógio
+  falso, 5 cenários do middleware (bucket estático, plano por header, plano
+  por claim JWT com chave por plano, planos com regras iguais, recusa
+  customizada) e o `RedisQuotaStore` no Redis descartável, com fail-open.

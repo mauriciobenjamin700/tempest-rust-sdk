@@ -276,6 +276,8 @@ fn middleware_app(options: &Value, clock: &Arc<FakeClock>) -> Router {
         key_func: options.get("key").map(head_key),
         trusted_ip_header: text(options, "trusted_ip_header"),
         store: Some(store),
+        policy: None,
+        quota_store: None,
         exempt_paths: strings("exempt_paths"),
         exempt_prefixes: strings("exempt_prefixes"),
         retry_after_header: flag(options, "retry_after_header"),

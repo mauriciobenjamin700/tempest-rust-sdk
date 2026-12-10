@@ -55,7 +55,7 @@ the `TokenAuth` shared-secret gate,
 `Db`/`Inject<T>` (controller per request), `BodySizeLimitMiddleware`, `IdempotencyMiddleware`, signed URLs (`sign_path`/`SignedPath`, byte-compatible with Python), hardened cookies (`set_cookie`/`clear_cookie`), `CorsLayer` (Starlette's `CORSMiddleware`, as `apply_cors` sets it up),
 `CsrfMiddleware` with the `CsrfToken` extractor, `HoneypotBanMiddleware`,
 `GracefulShutdownMiddleware`,
-`RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys),
+`RateLimitMiddleware` and the per-route `make_rate_limit_dependency` (sliding window, `key_by_*` keys, token buckets and per-plan quotas),
 the `AttemptThrottle` login/OTP throttle,
 OpenTelemetry tracing behind the `otel` feature (`setup_tracing`, the
 FastAPI instrumentation's request span, `Timed` spans and `trace_id`/`span_id`
