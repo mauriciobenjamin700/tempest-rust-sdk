@@ -21,7 +21,7 @@ PLANNED_CRATES: list[str] = [
     "tracing", "tracing-subscriber", "thiserror", "clap", "jsonwebtoken",
     "argon2", "bcrypt", "totp-rs", "lettre", "minijinja", "askama", "redis",
     "lapin", "rdkafka", "async-nats", "apalis", "reqwest", "reqwest-middleware",
-    "openidconnect", "p256", "ed25519-dalek", "rsa", "rmcp", "rust_xlsxwriter", "calamine", "zip",
+    "openidconnect", "p256", "ed25519-dalek", "rsa", "rmcp", "rust_xlsxwriter", "zip",
     "opentelemetry", "tracing-opentelemetry",
     "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
     "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",

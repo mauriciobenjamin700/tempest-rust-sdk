@@ -46,6 +46,7 @@ mod integration;
 mod jwt;
 mod oauth;
 mod signed_url;
+mod spreadsheet;
 mod storage;
 mod too_many_requests;
 mod tus;
@@ -74,6 +75,9 @@ pub use oauth::{
     OAuthStateMismatchException, OAuthTokenAudienceMismatchException, OAuthTokenRejectedException,
 };
 pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
+pub use spreadsheet::{
+    InvalidSpreadsheetError, SheetNotFoundError, SpreadsheetRowError, SpreadsheetTooLargeError,
+};
 pub use storage::{FileTooLargeException, FileTooSmallException, StorageIntegrityException};
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;

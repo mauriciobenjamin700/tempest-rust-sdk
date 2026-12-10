@@ -50,7 +50,7 @@ impl fmt::Display for FormulaError {
 /// `repr()` of a Python string: single quotes unless the text has a single
 /// quote and no double one, backslash escapes for the quote, `\`, `\n`,
 /// `\r`, `\t` and other control characters.
-fn python_repr(text: &str) -> String {
+pub(super) fn python_repr(text: &str) -> String {
     let quote: char = if text.contains('\'') && !text.contains('"') {
         '"'
     } else {
