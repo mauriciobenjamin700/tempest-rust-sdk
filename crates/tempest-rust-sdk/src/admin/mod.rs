@@ -34,7 +34,7 @@ pub use display::{
     ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
     short_identity,
 };
-pub use entity::{AdminColumn, AdminEntity, AdminRow, ColumnKind, PageQuery};
+pub use entity::{AdminColumn, AdminEntity, AdminRow, AdminUpdate, ColumnKind, PageQuery};
 pub use forms::{FormField, FormValues, build_form_fields, parse_submission};
 pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
@@ -52,7 +52,9 @@ pub use session::{
     ADMIN_SESSION_SALT, ADMIN_SUBMISSION_NONCE_PREFIX, AdminClock, AdminSession, AdminTokenFactory,
     SignedCookieSessionStore, admin_credential_digest, token_urlsafe,
 };
-pub use site::{AdminAccessPolicy, AdminPermission, AdminSite, AdminSiteError, AdminSiteOptions};
+pub use site::{
+    AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSiteError, AdminSiteOptions,
+};
 pub use theme::{
     AdminTheme, AdminThemeError, DARK_CHROME_BG, DARK_TEXT, DEFAULT_HEADER_BG, LIGHT_TEXT,
 };

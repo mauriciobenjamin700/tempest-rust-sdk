@@ -225,6 +225,62 @@ A model without `View` leaves the menu, the dashboard and the search, and
 its URL answers `403`. An action without permission leaves the page and its
 route answers `403`.
 
+## Only each one's rows: `row_scope`
+
+The policy decides what the principal may do with the model; `row_scope`
+decides **which rows** it reaches. It is a function of the principal and
+the model that returns a `SeaORM` `Condition`, or `None` to leave the
+model unrestricted:
+
+```rust
+use std::sync::Arc;
+
+use sea_orm::{ColumnTrait, Condition};
+use tempest_rust_sdk::admin::{AdminModel, AdminRowScope};
+
+mod ticket {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TicketModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tickets")]
+    pub struct Model {
+        pub title: String,
+        pub company_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+#[derive(Clone)]
+struct Staff {
+    superuser: bool,
+    company_id: Option<uuid::Uuid>,
+}
+
+let scope: AdminRowScope<Staff> = Arc::new(|staff: &Staff, admin: &AdminModel| {
+    if admin.get_slug() != "tickets" || staff.superuser {
+        return None;
+    }
+    Some(match staff.company_id {
+        Some(company) => Condition::all().add(ticket::Column::CompanyId.eq(company)),
+        None => Condition::any(),
+    })
+});
+# let admin = AdminModel::new::<ticket::Entity>(Default::default()).unwrap();
+# assert!(scope(&Staff { superuser: true, company_id: None }, &admin).is_none());
+```
+
+The condition is joined with `AND` to every query of the model: list,
+count, export, global search, dashboard count, detail, edit, delete and
+bulk actions. A row outside the scope answers `404`, like one that does
+not exist, so the response never confirms it is there. Creating or
+editing a row that would leave the scope rolls the write back and shows
+`error.out_of_scope` on the form; a bulk activate or deactivate does the
+same, with the flash on the list. An empty `Condition::any()` matches
+nothing; an empty `Condition::all()` matches everything.
+
 ## Theme and language
 
 `AdminSiteOptions::theme` is Python's `AdminTheme` (accent, header, radius,
@@ -255,6 +311,10 @@ for byte.
   `404 record not found` (D11).
 - The backend is the `AdminAuthBackend` trait, and the policy is
   synchronous: the principal is already loaded when it is called.
+- There is one `row_scope`, on `AdminRouterOptions`, and it picks the
+  model from its argument; in Python each `AdminModel` has its own. It is
+  synchronous and typed: there is no `AdminRowScopeError` for one that
+  returns something that is not a clause (D71).
 - The dashboard has no metrics, cards or recent activity.
 - A `Numeric` column reads as `f64`, not `Decimal`: the export writes `12.5`
   where Python writes `12.50` (and `"12.50"` in the JSON), and a negative
@@ -264,8 +324,7 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): per-principal row scopes,
-inlines, foreign keys and many-to-many, uploads, the audit history and
+Left for the next slice (full map in D51): inlines, foreign keys and many-to-many, uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
 XLSX export, date filters, `display_timezone`, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

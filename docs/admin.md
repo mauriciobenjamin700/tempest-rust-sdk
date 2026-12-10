@@ -226,6 +226,62 @@ assert!(!policy(&Staff { superuser: false }, &sample(), AdminPermission::Delete)
 Model sem `View` some do menu, do dashboard e da busca, e a URL responde
 `403`. Ação sem permissão some da página e a rota responde `403`.
 
+## Só as linhas de cada um: `row_scope`
+
+A política decide o que o principal pode fazer com o model; o
+`row_scope` decide **quais linhas** ele alcança. É uma função do
+principal e do model que devolve uma `Condition` do `SeaORM`, ou `None`
+para deixar o model sem restrição:
+
+```rust
+use std::sync::Arc;
+
+use sea_orm::{ColumnTrait, Condition};
+use tempest_rust_sdk::admin::{AdminModel, AdminRowScope};
+
+mod ticket {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TicketModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tickets")]
+    pub struct Model {
+        pub title: String,
+        pub company_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+#[derive(Clone)]
+struct Staff {
+    superuser: bool,
+    company_id: Option<uuid::Uuid>,
+}
+
+let scope: AdminRowScope<Staff> = Arc::new(|staff: &Staff, admin: &AdminModel| {
+    if admin.get_slug() != "tickets" || staff.superuser {
+        return None;
+    }
+    Some(match staff.company_id {
+        Some(company) => Condition::all().add(ticket::Column::CompanyId.eq(company)),
+        None => Condition::any(),
+    })
+});
+# let admin = AdminModel::new::<ticket::Entity>(Default::default()).unwrap();
+# assert!(scope(&Staff { superuser: true, company_id: None }, &admin).is_none());
+```
+
+A condição entra com `AND` em toda consulta do model: lista, contagem,
+export, busca global, contagem do dashboard, detalhe, edição, exclusão e
+ações em massa. Linha fora do escopo responde `404`, igual a uma que não
+existe, então a resposta nunca confirma que ela está lá. Criar ou editar
+uma linha que sairia do escopo desfaz a escrita e mostra
+`error.out_of_scope` no formulário; ativar ou desativar em massa idem, com
+o aviso na lista. `Condition::any()` vazia não casa nada;
+`Condition::all()` vazia casa tudo.
+
 ## Tema e idioma
 
 `AdminSiteOptions::theme` é o `AdminTheme` do Python (cor de destaque,
@@ -256,6 +312,10 @@ Python byte a byte.
   `404 record not found` (D11).
 - O backend é o trait `AdminAuthBackend`, e a política é síncrona: o
   principal já está carregado quando ela é chamada.
+- O `row_scope` é um só, no `AdminRouterOptions`, e escolhe o model pelo
+  argumento; no Python cada `AdminModel` tem o seu. É síncrono e tipado:
+  não existe o `AdminRowScopeError` de quem devolve algo que não é
+  cláusula (D71).
 - O dashboard não tem métricas, cartões nem atividade recente.
 - Coluna `Numeric` é lida como `f64`, não como `Decimal`: a exportação
   escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
@@ -266,8 +326,7 @@ Python byte a byte.
 
 ## Ainda não portado
 
-Fica para a próxima fatia (mapa completo na D51): escopo de linha por
-principal, inlines, chave estrangeira e muitos-para-muitos, upload,
+Fica para a próxima fatia (mapa completo na D51): inlines, chave estrangeira e muitos-para-muitos, upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
 edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,

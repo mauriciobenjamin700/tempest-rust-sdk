@@ -13,6 +13,9 @@
 //! `tests/fixtures/admin_export.json` (`scripts/python_admin_export_fixtures.py`)
 //! is one more scenario of the same shape, over its own tables: the CSV
 //! and JSON export.
+//! `tests/fixtures/admin_scope.json` (`scripts/python_admin_scope_fixtures.py`)
+//! drives the row scope: notes scoped to the signed-in e-mail and flags
+//! scoped to the active rows.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 use std::fmt::Write as _;
@@ -24,14 +27,14 @@ use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::response::Response;
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
-use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Schema};
+use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbBackend, Schema};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
     ADMIN_EXPORT_MAX_ROWS, AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminModel,
-    AdminModelOptions, AdminPermission, AdminRouterOptions, AdminSite, AdminSiteOptions,
-    AdminTheme, AdminThrottle, AdminValue, ColumnKind, PageQuery, UserModelAuthBackend,
-    make_admin_router,
+    AdminModelOptions, AdminPermission, AdminRouterOptions, AdminRowScope, AdminSite,
+    AdminSiteOptions, AdminTheme, AdminThrottle, AdminValue, ColumnKind, PageQuery,
+    UserModelAuthBackend, make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions, Filters};
 use tempest_rust_sdk::throttle::{
@@ -42,6 +45,7 @@ use uuid::Uuid;
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
 const EXPORT_FIXTURES: &str = include_str!("fixtures/admin_export.json");
+const SCOPE_FIXTURES: &str = include_str!("fixtures/admin_scope.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -171,7 +175,74 @@ mod prices {
     pub enum Relation {}
 }
 
+mod notes {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ScopedNote")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "scoped_notes")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub title: String,
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub owner: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod flags {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ScopedFlag")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "scoped_flags")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(60))")]
+        pub label: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
 type User = users::Entity;
+
+/// The models of the scope scenario, as `_build_scope_site` registers them.
+fn scope_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<notes::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["title", "owner", "is_active"])),
+            search_fields: strings(&["title"]),
+            ..AdminModelOptions::default()
+        })
+        .expect("notes"),
+        AdminModel::new::<flags::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["label", "is_active"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("flags"),
+    ]
+}
+
+/// `_own_notes` and `_active_flags`.
+fn scope() -> AdminRowScope<users::Model> {
+    Arc::new(
+        |principal: &users::Model, admin: &AdminModel| match admin.get_slug().as_str() {
+            "scoped_notes" => {
+                Some(Condition::all().add(notes::Column::Owner.eq(principal.email.clone())))
+            }
+            "scoped_flags" => Some(Condition::all().add(flags::Column::IsActive.eq(true))),
+            _ => None,
+        },
+    )
+}
 
 fn fixtures() -> Value {
     serde_json::from_str(FIXTURES).expect("fixture is valid JSON")
@@ -255,6 +326,9 @@ fn export_models() -> Vec<AdminModel> {
 fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
     if scenario["name"] == "export" {
         return export_models();
+    }
+    if scenario["name"] == "scope" {
+        return scope_models();
     }
     models(&text(&scenario["locale"]).expect("locale")).into()
 }
@@ -369,7 +443,11 @@ async fn seed(db: &DatabaseConnection, site: &AdminSite, rows: &Value) {
                     (name.clone(), seed_value(column, value))
                 })
                 .collect();
-            admin.entity().insert(db, values).await.expect("seeds");
+            admin
+                .entity()
+                .insert(db, values, None)
+                .await
+                .expect("seeds");
         }
     }
 }
@@ -482,6 +560,8 @@ async fn build(scenario: &Value) -> Scenario {
         schema.create_table_from_entity(categories::Entity),
         schema.create_table_from_entity(entries::Entity),
         schema.create_table_from_entity(prices::Entity),
+        schema.create_table_from_entity(notes::Entity),
+        schema.create_table_from_entity(flags::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -502,11 +582,16 @@ async fn build(scenario: &Value) -> Scenario {
     );
     options.cookie_secure = scenario["cookie_secure"].as_bool().expect("cookie_secure");
     if scenario["policy"].as_bool().expect("policy") {
-        options.access_policy = Some(if scenario["name"] == "export" {
-            hide_users()
-        } else {
-            deny_policy()
-        });
+        options.access_policy = Some(
+            if scenario["name"] == "export" || scenario["name"] == "scope" {
+                hide_users()
+            } else {
+                deny_policy()
+            },
+        );
+    }
+    if scenario["name"] == "scope" {
+        options.row_scope = Some(scope());
     }
     if let Some(cap) = scenario["export_max_rows"].as_u64() {
         options.export_max_rows = cap;
@@ -692,6 +777,12 @@ async fn ip_throttle_scenario_matches_python() {
 #[tokio::test]
 async fn export_scenario_matches_python() {
     run(&export_fixtures()["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn scope_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(SCOPE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
 }
 
 #[tokio::test]

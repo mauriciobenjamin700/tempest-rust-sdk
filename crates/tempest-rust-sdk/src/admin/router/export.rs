@@ -12,7 +12,7 @@ use axum::routing::get;
 use sea_orm::Condition;
 use serde_json::Value as Json;
 
-use super::pages::{ListQuery, list_search, resolve_list_query};
+use super::pages::{ListQuery, all_of, list_search, resolve_list_query};
 use super::{AdminError, AdminResult, AdminState, Incoming, Params, endpoint, param, redirect};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -233,7 +233,8 @@ async fn export_view<B: AdminAuthBackend>(
     let sort: &str = incoming.query_param("sort").unwrap_or_default();
     let direction: &str = incoming.query_param("dir").unwrap_or("asc");
     let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction);
-    let search: Option<Condition> = list_search(admin, q)?;
+    let search: Option<Condition> =
+        all_of(list_search(admin, q)?, state.scope_for(&principal, admin));
     let rows: Vec<AdminRow> = admin
         .entity()
         .page(

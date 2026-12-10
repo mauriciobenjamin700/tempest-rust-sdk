@@ -8,9 +8,9 @@ use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 use sea_orm::sea_query::{ColumnType, Expr, StringLen};
 use sea_orm::{
-    ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, DatabaseConnection, EntityTrait,
-    IntoActiveModel, Iterable, ModelTrait, Order, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect, Value,
+    ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait,
+    DatabaseConnection, DatabaseTransaction, EntityTrait, IntoActiveModel, Iterable, ModelTrait,
+    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, TransactionTrait, Value,
 };
 use uuid::Uuid;
 
@@ -115,6 +115,17 @@ pub struct PageQuery {
     pub limit: u64,
 }
 
+/// What [`AdminEntity::update`] did.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AdminUpdate {
+    /// The row as saved (or as it was, when nothing changed).
+    Saved(AdminRow),
+    /// `expected_updated_at` no longer matched: another save landed first.
+    Conflict,
+    /// The saved row fell outside the row scope; the write was rolled back.
+    OutOfScope,
+}
+
 /// The reads and writes the panel runs on one model, object safe so a
 /// site holds models of different types.
 ///
@@ -151,21 +162,23 @@ pub trait AdminEntity: Send + Sync {
         db: &'a DatabaseConnection,
         query: PageQuery,
     ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>>;
-    /// The row whose `column` equals `value`.
+    /// The row whose `column` equals `value`, inside `scope`.
     fn find<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         column: &'a str,
         value: AdminValue,
+        scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
-    /// Insert a row; `values` include `id` and both timestamps.
+    /// Insert a row; `values` include `id` and both timestamps. `Ok(None)`
+    /// when the row would fall outside `scope`: nothing is written.
     fn insert<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         values: Vec<(String, AdminValue)>,
-    ) -> BoxFuture<'a, Result<AdminRow, AppError>>;
-    /// Update the row `id`; `Ok(None)` when `expected_updated_at` no
-    /// longer matches (another save landed first).
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
+    /// Update the row `id`; a row that leaves `scope` is rolled back.
     fn update<'a>(
         &'a self,
         db: &'a DatabaseConnection,
@@ -173,21 +186,34 @@ pub trait AdminEntity: Send + Sync {
         values: Vec<(String, AdminValue)>,
         expected_updated_at: Option<DateTime<Utc>>,
         now: DateTime<Utc>,
-    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
-    /// Delete the rows `ids` and return how many went.
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminUpdate, AppError>>;
+    /// Delete the rows `ids` inside `scope` and return how many went.
     fn delete<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         ids: Vec<AdminValue>,
+        scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<u64, AppError>>;
-    /// Set `is_active` on the rows `ids`, bumping `updated_at`.
+    /// Set `is_active` on the rows `ids` inside `scope`, bumping
+    /// `updated_at`; how many changed, or `Ok(None)` when the change took
+    /// a row out of `scope` and was rolled back.
     fn set_active<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         ids: Vec<AdminValue>,
         active: bool,
         now: DateTime<Utc>,
-    ) -> BoxFuture<'a, Result<u64, AppError>>;
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Option<u64>, AppError>>;
+}
+
+/// `condition AND scope`, either side optional.
+fn scoped(condition: Condition, scope: Option<Condition>) -> Condition {
+    match scope {
+        Some(scope) => condition.add(scope),
+        None => condition,
+    }
 }
 
 /// The [`AdminEntity`] of a [`TempestModel`].
@@ -410,6 +436,65 @@ where
             .ok_or_else(|| misuse(&format!("{}.{name} takes no value", E::MODEL_NAME)))
     }
 
+    /// How many of the rows `condition` names are inside `scope`.
+    async fn reachable<C: ConnectionTrait>(
+        connection: &C,
+        condition: Condition,
+        scope: Condition,
+    ) -> Result<u64, AppError> {
+        Ok(E::find()
+            .filter(condition.add(scope))
+            .count(connection)
+            .await?)
+    }
+
+    async fn update_on<C: ConnectionTrait + TransactionTrait<Transaction = DatabaseTransaction>>(
+        &self,
+        connection: &C,
+        key: Value,
+        values: &[(String, AdminValue)],
+        expected_updated_at: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+    ) -> Result<Option<E::Model>, AppError> {
+        if let Some(expected) = expected_updated_at {
+            let claimed: u64 = E::update_many()
+                .col_expr(E::updated_at_column(), Expr::col(E::updated_at_column()))
+                .filter(E::id_column().eq(key.clone()))
+                .filter(E::updated_at_column().eq(expected))
+                .exec(connection)
+                .await?
+                .rows_affected;
+            if claimed == 0 {
+                return Ok(None);
+            }
+        }
+        let Some(current) = E::find()
+            .filter(E::id_column().eq(key))
+            .one(connection)
+            .await?
+        else {
+            return Err(BaseRepository::<E, C>::new(connection).not_found());
+        };
+        let mut active: E::ActiveModel = current.clone().into_active_model();
+        let mut changed: bool = false;
+        for (name, value) in values {
+            let (column, _) = self.column(name)?;
+            if admin_value(current.get(column)) != *value {
+                self.assign(&mut active, name, value)?;
+                changed = true;
+            }
+        }
+        if !changed {
+            return Ok(Some(current));
+        }
+        self.assign(&mut active, "updated_at", &AdminValue::DateTime(now))?;
+        Ok(Some(
+            BaseRepository::<E, C>::new(connection)
+                .update(active)
+                .await?,
+        ))
+    }
+
     fn ids_condition(&self, ids: &[AdminValue]) -> Result<Condition, AppError> {
         let values: Vec<Value> = ids
             .iter()
@@ -498,6 +583,7 @@ where
         db: &'a DatabaseConnection,
         column: &'a str,
         value: AdminValue,
+        scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
         Box::pin(async move {
             let (found, kind) = self.column(column)?;
@@ -505,7 +591,10 @@ where
                 return Ok(None);
             }
             let bound: Value = self.sea_value(column, &value)?;
-            let model: Option<E::Model> = E::find().filter(found.eq(bound)).one(db).await?;
+            let model: Option<E::Model> = E::find()
+                .filter(scoped(Condition::all().add(found.eq(bound)), scope))
+                .one(db)
+                .await?;
             Ok(model.map(|model| self.row(&model)))
         })
     }
@@ -514,14 +603,29 @@ where
         &'a self,
         db: &'a DatabaseConnection,
         values: Vec<(String, AdminValue)>,
-    ) -> BoxFuture<'a, Result<AdminRow, AppError>> {
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
         Box::pin(async move {
             let mut active: E::ActiveModel = E::ActiveModel::default();
             for (name, value) in &values {
                 self.assign(&mut active, name, value)?;
             }
-            let stored: E::Model = BaseRepository::<E>::new(db).add(active).await?;
-            Ok(self.row(&stored))
+            let Some(scope) = scope else {
+                let stored: E::Model = BaseRepository::<E>::new(db).add(active).await?;
+                return Ok(Some(self.row(&stored)));
+            };
+            let transaction: DatabaseTransaction = db.begin().await?;
+            let stored: E::Model = BaseRepository::<E, DatabaseTransaction>::new(&transaction)
+                .add(active)
+                .await?;
+            let key: Condition =
+                Condition::all().add(E::id_column().eq(stored.get(E::id_column())));
+            if Self::reachable(&transaction, key, scope).await? == 0 {
+                transaction.rollback().await?;
+                return Ok(None);
+            }
+            transaction.commit().await?;
+            Ok(Some(self.row(&stored)))
         })
     }
 
@@ -532,39 +636,33 @@ where
         values: Vec<(String, AdminValue)>,
         expected_updated_at: Option<DateTime<Utc>>,
         now: DateTime<Utc>,
-    ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminUpdate, AppError>> {
         Box::pin(async move {
             let key: Value = self.sea_value("id", &id)?;
-            if let Some(expected) = expected_updated_at {
-                let claimed: u64 = E::update_many()
-                    .col_expr(E::updated_at_column(), Expr::col(E::updated_at_column()))
-                    .filter(E::id_column().eq(key.clone()))
-                    .filter(E::updated_at_column().eq(expected))
-                    .exec(db)
+            let Some(scope) = scope else {
+                return Ok(self
+                    .update_on(db, key, &values, expected_updated_at, now)
                     .await?
-                    .rows_affected;
-                if claimed == 0 {
-                    return Ok(None);
-                }
-            }
-            let Some(current) = E::find().filter(E::id_column().eq(key)).one(db).await? else {
-                return Err(BaseRepository::<E>::new(db).not_found());
+                    .map_or(AdminUpdate::Conflict, |stored| {
+                        AdminUpdate::Saved(self.row(&stored))
+                    }));
             };
-            let mut active: E::ActiveModel = current.clone().into_active_model();
-            let mut changed: bool = false;
-            for (name, value) in &values {
-                let (column, _) = self.column(name)?;
-                if admin_value(current.get(column)) != *value {
-                    self.assign(&mut active, name, value)?;
-                    changed = true;
-                }
+            let transaction: DatabaseTransaction = db.begin().await?;
+            let Some(stored) = self
+                .update_on(&transaction, key.clone(), &values, expected_updated_at, now)
+                .await?
+            else {
+                transaction.rollback().await?;
+                return Ok(AdminUpdate::Conflict);
+            };
+            let named: Condition = Condition::all().add(E::id_column().eq(key));
+            if Self::reachable(&transaction, named, scope).await? == 0 {
+                transaction.rollback().await?;
+                return Ok(AdminUpdate::OutOfScope);
             }
-            if !changed {
-                return Ok(Some(self.row(&current)));
-            }
-            self.assign(&mut active, "updated_at", &AdminValue::DateTime(now))?;
-            let stored: E::Model = BaseRepository::<E>::new(db).update(active).await?;
-            Ok(Some(self.row(&stored)))
+            transaction.commit().await?;
+            Ok(AdminUpdate::Saved(self.row(&stored)))
         })
     }
 
@@ -572,9 +670,10 @@ where
         &'a self,
         db: &'a DatabaseConnection,
         ids: Vec<AdminValue>,
+        scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<u64, AppError>> {
         Box::pin(async move {
-            let condition: Condition = self.ids_condition(&ids)?;
+            let condition: Condition = scoped(self.ids_condition(&ids)?, scope);
             Ok(E::delete_many()
                 .filter(condition)
                 .exec(db)
@@ -589,16 +688,32 @@ where
         ids: Vec<AdminValue>,
         active: bool,
         now: DateTime<Utc>,
-    ) -> BoxFuture<'a, Result<u64, AppError>> {
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Option<u64>, AppError>> {
         Box::pin(async move {
             let condition: Condition = self.ids_condition(&ids)?;
-            Ok(E::update_many()
-                .col_expr(E::is_active_column(), Expr::value(active))
-                .col_expr(E::updated_at_column(), Expr::value(now))
-                .filter(condition)
-                .exec(db)
+            let update = || {
+                E::update_many()
+                    .col_expr(E::is_active_column(), Expr::value(active))
+                    .col_expr(E::updated_at_column(), Expr::value(now))
+            };
+            let Some(scope) = scope else {
+                return Ok(Some(
+                    update().filter(condition).exec(db).await?.rows_affected,
+                ));
+            };
+            let transaction: DatabaseTransaction = db.begin().await?;
+            let touched: u64 = update()
+                .filter(condition.clone().add(scope.clone()))
+                .exec(&transaction)
                 .await?
-                .rows_affected)
+                .rows_affected;
+            if Self::reachable(&transaction, condition, scope).await? < touched {
+                transaction.rollback().await?;
+                return Ok(None);
+            }
+            transaction.commit().await?;
+            Ok(Some(touched))
         })
     }
 }

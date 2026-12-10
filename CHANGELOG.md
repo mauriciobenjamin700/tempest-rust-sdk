@@ -7,6 +7,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, escopo de linha (D71): `AdminRouterOptions::row_scope`
+  (`AdminRowScope<P>`) restringe as linhas de cada model por principal na
+  lista, contagem, export, busca, dashboard, detalhe, edição, exclusão e
+  ações em massa; escrita que tira a linha do escopo é desfeita com
+  `error.out_of_scope`. Contrato em `tests/admin_contract.rs`
+  (`admin_scope.json`). **Quebra:** os métodos de escrita e o `find` de
+  `AdminEntity` recebem o escopo, e `update` devolve `AdminUpdate`.
 - `auth::firebase`, `check_revoked` (D70): `FirebaseOptions::check_revoked`
   pergunta ao Identity Toolkit (`accounts:lookup`, com o token da conta de
   serviço) se o usuário está desabilitado (`403 FIREBASE_USER_DISABLED`) ou
