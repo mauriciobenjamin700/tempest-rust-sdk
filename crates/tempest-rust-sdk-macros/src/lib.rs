@@ -54,8 +54,11 @@ use syn::{
 /// `rating` (`BaseCommentModel` and `BaseRatingModel` of the reviews
 /// module), `app_error` (`BaseAppErrorModel` of the `app_errors` module)
 /// `artifact_version` (`ArtifactVersionMixin` of the `artifacts` module),
-/// `wallet_entry` (`BaseWalletEntryModel` of the `wallet` module) and
-/// `manual_payout` (`BaseManualPayoutModel`, also of `wallet`).
+/// `wallet_entry` (`BaseWalletEntryModel` of the `wallet` module),
+/// `manual_payout` (`BaseManualPayoutModel`, also of `wallet`) and the
+/// five tables of the `chat` module: `conversation`,
+/// `conversation_participant`, `message`, `message_attachment` and
+/// `message_reaction`.
 /// The struct keeps its
 /// own columns: an `actor_id` or a domain column of an audit table is
 /// declared there.

@@ -41,6 +41,7 @@ COMBINATIONS=(
     spreadsheet,api
     spreadsheet,http
     sse,auth
+    db,sse
     sse,cache
     websocket,auth
     websocket,settings

@@ -2782,3 +2782,43 @@ chama traz o próprio cliente.
 - **Os resumos OpenAPI** das exceções do `spreadsheet` passam a ser a
   primeira linha da docstring do Python; a D57 tinha frases próprias.
 
+
+## D59 — `chat`, serviço: cinco tipos de tabela, bounds implícitos, colunas lidas por nome (2026-12-09)
+
+**Decisão:** a primeira fatia do `chat` da 0.385.0 traz as tabelas, os
+enums, os schemas e o `ChatService` inteiro; o `make_chat_router` com o
+stream SSE fica para a fatia seguinte.
+
+- **Cinco tipos do `#[model]`:** `conversation`,
+  `conversation_participant`, `message`, `message_attachment` e
+  `message_reaction`, com as colunas e os índices de coluna do Python. As
+  constraints compostas e os índices de várias colunas das `make_*_model`
+  saem de `conversation_indexes`, `participant_indexes`,
+  `message_indexes`, `attachment_indexes` e `reaction_indexes`, com os
+  mesmos nomes (`uq_participant` sem o nome da tabela, como no Python). As
+  FKs ficam com o serviço, como em todo outro tipo.
+- **Enums como texto.** `kind` e `role` são colunas `VARCHAR(16)` com o
+  valor do enum, como os status do `outbox` e do payout; o Python usa
+  `TempestEnum` nativo com `CHECK`. Valor desconhecido lido do banco é
+  `500`, como o erro de validação do Pydantic.
+- **Bounds implícitos.** Os cinco traits de marcador herdam de
+  `ChatTable`, que leva os bounds do `BaseRepository` (`Model:
+  IntoActiveModel`, `Send`) como bounds de tipo associado no supertrait.
+  Assim o `ChatService<'c, Cv, Pt, Ms, At, Rc, C>` declara só os cinco
+  traits, em vez de quinze cláusulas `where`.
+- **Colunas lidas e escritas por nome,** como no `reviews`: o serviço
+  converte cada linha numa struct interna (`ConversationRow`,
+  `MessageRow`...) e escreve com `set_column`. Um `update` muda só as
+  colunas tocadas; sem nenhuma (preferências todas `None`, `mark_read` que
+  não avança), não há `UPDATE`, como no objeto limpo do SQLAlchemy.
+- **Opcionais em tempo de execução.** Anexos, reações e broker entram por
+  `with_attachments`, `with_reactions` e `with_broker` (feature `sse`); o
+  tipo das tabelas de anexo e reação faz parte do serviço mesmo sem o
+  repository.
+- **Identity map.** O Python devolve a conversa recém-criada com o
+  `last_message_at` que a mensagem de sistema gravou, porque o objeto na
+  sessão é o mesmo; o Rust relê a conversa no fim do `start_conversation`.
+- **Contrato** em `tests/chat_contract.rs`: 99 chamadas em ordem sobre
+  SQLite, com o retorno ou o erro (status, código, mensagem, campo,
+  detalhes) e os eventos SSE de cada uma, capturados num `SsePubSub` falso;
+  mais as colunas e os índices compostos das cinco tabelas.

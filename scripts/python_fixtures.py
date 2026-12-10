@@ -183,6 +183,10 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/spreadsheet_google.json``:
   Google Sheets links, ``csv.reader`` records and the readers against a
   mock transport (``scripts/python_spreadsheet_google_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/chat.json``: ``ChatService``
+  calls on SQLite with their result or error and the SSE events they
+  published, plus the five tables' columns and composite indexes
+  (``scripts/python_chat_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/privacy.json``: ``SubjectGraph``
   export, count and erase on SQLite with the rows left after each erase,
   ``violations`` of broken schemas, and ``SubjectObjectStorage`` over a
@@ -299,6 +303,7 @@ from python_tasks_broker_fixtures import record_tasks_broker
 from python_tasks_fixtures import record_tasks
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
+from python_chat_fixtures import record_chat
 from python_app_errors_fixtures import record_app_errors
 from python_artifacts_fixtures import record_artifacts
 from python_manual_payout_fixtures import record_manual_payout
@@ -655,6 +660,7 @@ def main() -> None:
         ("spreadsheet.json", record_spreadsheet),
         ("spreadsheet_reader.json", record_spreadsheet_reader),
         ("spreadsheet_google.json", record_spreadsheet_google),
+        ("chat.json", record_chat),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

@@ -39,7 +39,9 @@
 //! under `tempest_rust_sdk::app_errors`, the schemas always compiled, the
 //! service behind `db` and the router behind `api` too; the versioned
 //! artifact registry lives under `tempest_rust_sdk::artifacts`, behind `db`
-//! (its file digest always compiled); the wallet (balance, ledger, Pix
+//! (its file digest always compiled); one-to-one and group chat lives
+//! under `tempest_rust_sdk::chat`, its enums and schemas always compiled
+//! and `ChatService` behind `db`; the wallet (balance, ledger, Pix
 //! withdrawal) lives under `tempest_rust_sdk::wallet`, its arithmetic
 //! always compiled, the ledger behind `db` and the router behind `api`
 //! too, with the payout contract under `tempest_rust_sdk::integrations`
@@ -66,6 +68,7 @@ pub mod auth;
 pub mod authz;
 #[cfg(feature = "cache")]
 pub mod cache;
+pub mod chat;
 pub mod checks;
 #[cfg(feature = "cli")]
 pub mod cli;
@@ -571,6 +574,14 @@ mod docs_examples {
 
     #[doc = include_str!("../../../docs/text.en.md")]
     struct TextEnUs;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/chat.md")]
+    struct ChatPtBr;
+
+    #[cfg(feature = "sqlite")]
+    #[doc = include_str!("../../../docs/chat.en.md")]
+    struct ChatEnUs;
 
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/reviews.md")]
