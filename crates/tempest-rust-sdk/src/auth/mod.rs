@@ -18,8 +18,14 @@ mod bearer;
 pub mod exceptions;
 #[cfg(feature = "firebase")]
 pub mod firebase;
+#[cfg(feature = "firebase")]
+mod firebase_jwt;
+#[cfg(feature = "firebase")]
+mod firebase_revocation;
 #[cfg(feature = "api")]
 pub mod form_csrf;
+#[cfg(feature = "firebase")]
+pub(crate) mod google_account;
 mod guards;
 #[cfg(all(feature = "api", feature = "http"))]
 pub mod introspection;

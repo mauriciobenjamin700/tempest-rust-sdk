@@ -3124,3 +3124,27 @@ Base: `tempest_fastapi_sdk.api.oidc_verifier` e o `token_verifier` do
   `OidcProvider` com `token_verifier`. Chaves derivadas de semente e
   assinaturas determinísticas (ECDSA RFC 6979, PSS com sal fixo) deixam a
   fixture estável.
+
+## D70 — `firebase`: `check_revoked` (2026-12-10)
+
+Base: `FirebaseAuth(check_revoked=True)` da v0.385.0 sobre o
+`firebase-admin` 7.5.0 (`_check_jwt_revoked_or_disabled`, `get_user`,
+`UserRecord`) e o `google-auth` que ele usa.
+
+- **Conta de serviço compartilhada.** A asserção RS256, o token em cache e
+  a renovação no `401` saíram do `push::fcm` para `auth::google_account`
+  (`GoogleSession`), usados pelo FCM e pela revogação. `FcmCredentials` e
+  `FcmConfigError` continuam no mesmo caminho público.
+- **Só com conta de serviço.** Sem `credentials_json`/`credentials_path`, o
+  `new` falha; o Python cai na ADC. O emulador continua fora.
+- **A ordem e a verdade do Python.** Desabilitado (`bool()` do campo, então
+  `"false"` desabilita) antes de revogado; `int(validSince)` que falha vira
+  `401 FIREBASE_TOKEN_INVALID` (o `ValueError` que o `except` pega);
+  `iat * 1000 < validSince * 1000`. Usuário inexistente, status de erro
+  depois dos retries e token recusado viram `500`, a exceção do
+  `firebase_admin` que o Python não trata.
+- **`firebase.rs` dividido** em `firebase_jwt.rs` (decodificação e JWKS) e
+  `firebase_revocation.rs`, para ficar abaixo de 1000 linhas.
+- **Contrato** em `tests/firebase_revoked_contract.rs`: 23 passos com o
+  corpo da resposta e os bytes de cada requisição ao token e ao
+  `accounts:lookup` (asserção determinística com o relógio fixo).

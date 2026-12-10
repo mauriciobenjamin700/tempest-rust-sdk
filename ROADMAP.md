@@ -100,7 +100,8 @@ As páginas de login no servidor (login, MFA, cadastro, ativação, reenvio e
 logout em HTML, mais as páginas dos links do e-mail com
 `AUTH_BACKEND_LINKS`), o `FormCsrf`, a introspecção (`IntrospectionAuth`) e
 o Firebase (`FirebaseAuth`, ID token RS256 contra o JWKS do Google)
-entraram em 06/12/2026 (D48); `check_revoked` do Firebase ficou de fora.
+entraram em 06/12/2026 (D48); o `check_revoked` do Firebase (`accounts:lookup`
+com a conta de serviço) entrou em 10/12/2026 (D70).
 Falta o resto da lista acima.
 
 ## 0.3.0 — Infra de request

@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `auth::firebase`, `check_revoked` (D70): `FirebaseOptions::check_revoked`
+  pergunta ao Identity Toolkit (`accounts:lookup`, com o token da conta de
+  serviço) se o usuário está desabilitado (`403 FIREBASE_USER_DISABLED`) ou
+  se o token foi revogado (`401 FIREBASE_TOKEN_REVOKED`). A conta de
+  serviço e o token OAuth do FCM passam a ser compartilhados. Contrato em
+  `tests/firebase_revoked_contract.rs`.
 - `api::oauth`, feature `oidc` (D69): `OidcTokenVerifier` confere o token
   de acesso offline contra o JWK Set do realm (RS256/384/512,
   PS256/384/512, ES256, EdDSA), com cache, cool-down e a taxonomia

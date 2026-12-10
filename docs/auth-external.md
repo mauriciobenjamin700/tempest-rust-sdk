@@ -146,21 +146,52 @@ suaves: sem token, ou com um que falha com `401`, dão `None`.
 
 O projeto vem de `project_id`, do `project_id` da conta de serviço
 (`credentials_json`, depois `credentials_path`) ou de
-`GOOGLE_CLOUD_PROJECT` / `GCLOUD_PROJECT`. A conta de serviço só é lida para
-isso: verificar não usa chave privada.
+`GOOGLE_CLOUD_PROJECT` / `GCLOUD_PROJECT`. Sem `check_revoked`, a conta de serviço
+só é lida para isso: verificar não usa chave privada.
 
 As chaves vêm de `FIREBASE_JWKS_URL` e ficam em cache pelo `max-age` da
 resposta.
+
+### Token revogado e usuário desabilitado: `check_revoked`
+
+Assinatura e prazo dizem que o token é bom; não dizem se o usuário saiu de
+todas as sessões ou foi desabilitado depois de recebê-lo. Com
+`check_revoked: true`, cada verificação pergunta ao backend do Firebase
+(`accounts:lookup`), entrando com a conta de serviço:
+
+```rust
+use tempest_rust_sdk::auth::firebase::{FirebaseAuth, FirebaseOptions};
+
+# fn build(conta_de_servico: String) -> Result<(), Box<dyn std::error::Error>> {
+let auth = FirebaseAuth::new(FirebaseOptions {
+    credentials_json: Some(conta_de_servico),
+    check_revoked: true,
+    ..FirebaseOptions::default()
+})?;
+# let _ = auth;
+# Ok(())
+# }
+```
+
+| Situação | Resposta |
+| --- | --- |
+| usuário desabilitado | `403 FIREBASE_USER_DISABLED` (as variantes suaves também levantam) |
+| `iat` anterior ao `validSince` do usuário | `401 FIREBASE_TOKEN_REVOKED` |
+| usuário inexistente, backend fora do ar, conta de serviço recusada | `500` |
+
+Custa uma chamada por requisição: o token da conta de serviço fica em cache
+até 3 min 45 s antes de vencer, um `401` do backend renova o token (no
+máximo duas vezes) e `500`/`503` são repetidos quatro vezes. Sem
+`credentials_json` nem `credentials_path`, o `new` falha.
 
 ## Diferente do Python
 
 - O Firebase lê o JWKS do Google (`FIREBASE_JWKS_URL`), não os certificados
   X.509 que o `firebase_admin` baixa: são as mesmas chaves, e o JWKS dispensa
   um *parser* de X.509 (D48).
-- `check_revoked` não existe: pede uma chamada autenticada ao backend do
-  Firebase por requisição. Sem ele, `FirebaseTokenRevokedError` e
-  `FirebaseUserDisabledError` nunca aconteceriam e não foram portados. O
-  emulador (`FIREBASE_AUTH_EMULATOR_HOST`) também não.
+- `check_revoked` exige a conta de serviço; o Python cai na credencial
+  padrão da aplicação (ADC). O emulador (`FIREBASE_AUTH_EMULATOR_HOST`) não
+  foi portado (D70).
 - Sem projeto, ou com `clock_skew_seconds` acima de 60, o `FirebaseAuth::new`
   falha; no Python o construtor passa e toda requisição responde `401`.
 - Não há registro global de apps (`app_name`, a propriedade `app`): um
@@ -175,5 +206,6 @@ resposta.
 - `IntrospectionAuth` + `IntrospectionClaims` / `IntrospectionUser` para
   token opaco; amarre com `audiences`.
 - `FirebaseAuth` + `FirebaseIdentity` / `FirebaseUid` e
-  `FirebaseUserResolver` + `FirebaseUser<U>` para ID token do Firebase.
+  `FirebaseUserResolver` + `FirebaseUser<U>` para ID token do Firebase;
+  `check_revoked` quando sair de todas as sessões precisa valer na hora.
 - Nenhum dos dois emite token: só validam o de outro provedor.
