@@ -563,6 +563,56 @@ assert!(theirs.delete(row.id).await.is_err());
     The filter lives in the repository methods. A query built straight on
     the connection needs the `tenant_id` in its `WHERE` on its own.
 
+## Query diagnostics
+
+`SlowQueryLogger` logs every statement over the threshold (500 ms by
+default), in the Python format: `slow query: 612.3ms >= 500.0ms threshold |
+SELECT ...`. Parameters stay out of the log unless `log_parameters: true`
+(development only: they carry personal data); `explain: true` appends the
+plan. Use `attach_to(&manager)` before handing out connections: only
+connections taken after the `attach` are timed.
+
+`explain_queries(&db, analyze, |db| async { ... })` runs the block and
+returns the plan of each statement it ran. On PostgreSQL a `SELECT` gets
+`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` (real time and rows) and a write
+only `EXPLAIN`, never re-executed; on SQLite, `EXPLAIN QUERY PLAN`, which
+says the index used and nothing more (`ExplainDetailEnum::PlanOnly`).
+
+```rust
+# mod item {
+#     use sea_orm::entity::prelude::*;
+#     #[tempest_rust_sdk::db::model(name = "ItemModel")]
+#     #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#     #[sea_orm(table_name = "item")]
+#     pub struct Model {
+#         pub name: String,
+#     }
+#     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#     pub enum Relation {}
+# }
+# use sea_orm::{ColumnTrait, ConnectionTrait, DbBackend, EntityTrait, QueryFilter, Schema};
+use tempest_rust_sdk::db::{
+    AsyncDatabaseManager, DatabaseOptions, SlowQueryLogger, SlowQueryOptions, explain_queries,
+};
+# #[tokio::main(flavor = "current_thread")]
+# async fn main() {
+let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+manager.connect().await.unwrap();
+SlowQueryLogger::new(SlowQueryOptions { threshold_ms: 200.0, ..Default::default() })
+    .attach_to(&manager);
+let db = manager.connection().unwrap();
+# db.execute(&Schema::new(DbBackend::Sqlite).create_table_from_entity(item::Entity)).await.unwrap();
+
+let (rows, report) = explain_queries(&db, true, |db| async move {
+    item::Entity::find().filter(item::Column::Name.eq("x")).all(&db).await
+})
+.await;
+assert!(rows.unwrap().is_empty());
+assert_eq!(report.plans[0].plan_text, "SCAN item");
+println!("{}", report.report());
+# }
+```
+
 ## Webhook inbox
 
 A provider retries a webhook until it sees a `2xx`, and the same event can
@@ -684,6 +734,7 @@ columns, without the server's text, which can carry the row's values.
 - A signal handler is always `async` and gets a `SignalInstance` (the active model on `PreSave`, the model otherwise); there is no model inheritance to spread a registration.
 - `WebhookInbox::new` takes `NonZeroU32` and `Duration`: `max_attempts < 1` and `stale_after <= 0` do not compile. The handler gets the `DatabaseTransaction`; its error becomes `last_error` through `Display`, without the exception type name.
 - `describe_database_error` has no `driver=`: the Rust driver type is not Python's.
+- `SlowQueryLogger` times through `SeaORM`'s metric callback, per connection handle: a handle cloned before `attach` is not timed. `params=` is the values' `Debug`, not Python's `repr`. `QueryPlan.sql` is `SeaORM`'s SQL, not SQLAlchemy's.
 
 ## Recap
 
@@ -698,3 +749,4 @@ columns, without the server's text, which can carry the row's values.
 - `WebhookInbox` takes each webhook once; `parse_integrity_error` says which constraint refused a write.
 - `changes_since` is the delta-sync pull; `full_text_search` ranks on PostgreSQL.
 - `for_tenant` binds the repository to one tenant on every read and write.
+- `SlowQueryLogger` finds slow queries; `explain_queries` shows the plan.

@@ -173,6 +173,17 @@ impl AsyncDatabaseManager {
             })
     }
 
+    /// Change the stored connection, when connected: how a
+    /// [`SlowQueryLogger`](crate::db::SlowQueryLogger) instruments every
+    /// handle handed out afterwards.
+    pub(crate) fn with_connection_mut(&self, change: impl FnOnce(&mut DatabaseConnection)) {
+        if let Ok(mut slot) = self.connection.write()
+            && let Some(connection) = slot.as_mut()
+        {
+            change(connection);
+        }
+    }
+
     /// The connect options for this URL and these settings.
     fn connect_options(&self) -> ConnectOptions {
         let url: String = if self.is_memory_sqlite {
