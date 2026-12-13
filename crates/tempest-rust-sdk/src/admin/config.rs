@@ -70,6 +70,9 @@ pub struct AdminModelOptions {
     pub can_toggle_active: bool,
     /// Columns never shown nor edited.
     pub exclude_fields: Vec<String>,
+    /// Foreign-key columns rendered as HTMX autocomplete inputs instead of
+    /// pre-loaded `<select>` dropdowns.
+    pub autocomplete_fields: Vec<String>,
     /// How the list counts its rows.
     pub count_strategy: AdminCountStrategy,
 }
@@ -91,6 +94,7 @@ impl Default for AdminModelOptions {
             can_delete: true,
             can_toggle_active: true,
             exclude_fields: Vec::new(),
+            autocomplete_fields: Vec::new(),
             count_strategy: AdminCountStrategy::Exact,
         }
     }
@@ -248,6 +252,21 @@ impl AdminModel {
             return Err(AdminConfigError(format!(
                 "AdminModel `exclude_fields` names columns {name} does not have: {}",
                 unknown.join(", ")
+            )));
+        }
+        let excluded: BTreeSet<&str> = options.exclude_fields.iter().map(String::as_str).collect();
+        let mut autocomplete_clash: Vec<&str> = options
+            .autocomplete_fields
+            .iter()
+            .map(String::as_str)
+            .filter(|field| excluded.contains(field))
+            .collect();
+        autocomplete_clash.sort_unstable();
+        autocomplete_clash.dedup();
+        if !autocomplete_clash.is_empty() {
+            return Err(AdminConfigError(format!(
+                "AdminModel `exclude_fields` hides {}, which `autocomplete_fields` on {name} also names. Drop it from one of the two.",
+                autocomplete_clash.join(", ")
             )));
         }
         let (order_key, order_ascending) = match options.ordering.as_deref() {

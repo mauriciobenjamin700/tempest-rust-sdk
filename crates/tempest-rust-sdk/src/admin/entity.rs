@@ -1,22 +1,26 @@
 //! The bridge between a `SeaORM` entity and the panel: column metadata,
 //! and the reads and writes the routes run, over typed [`AdminValue`]s.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::marker::PhantomData;
 
 use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
-use sea_orm::sea_query::{ColumnType, Expr, StringLen};
+use sea_orm::sea_query::{ColumnType, Expr, Func, LikeExpr, StringLen};
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait,
     DatabaseConnection, DatabaseTransaction, EntityTrait, IntoActiveModel, Iterable, ModelTrait,
-    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, TransactionTrait, Value,
+    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, RelationTrait, TransactionTrait,
+    Value,
 };
 use uuid::Uuid;
 
 use super::value::AdminValue;
 use crate::core::BoxFuture;
-use crate::db::{BaseRepository, Filters, TempestModel, TokenMatchEnum, filters_condition};
+use crate::db::{
+    BaseRepository, Filters, TempestModel, TokenMatchEnum, escape_like, filters_condition,
+};
 use crate::exceptions::AppError;
 
 /// Columns the SDK mixins give a default, so a form never requires them:
@@ -76,6 +80,15 @@ impl ColumnKind {
     }
 }
 
+/// The table and column a foreign-key column references.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdminForeignKey {
+    /// The referenced table name, which is also the target admin's slug.
+    pub table: String,
+    /// The referenced column name.
+    pub column: String,
+}
+
 /// One column as the panel sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdminColumn {
@@ -87,6 +100,8 @@ pub struct AdminColumn {
     pub nullable: bool,
     /// Whether the model fills it when left out.
     pub has_default: bool,
+    /// The first foreign key declared on this column, if any.
+    pub foreign_key: Option<AdminForeignKey>,
 }
 
 impl AdminColumn {
@@ -149,6 +164,18 @@ pub trait AdminEntity: Send + Sync {
         term: &str,
         fields: &[String],
     ) -> Result<Option<Condition>, AppError>;
+    /// The case-insensitive substring condition an autocomplete search
+    /// builds over `fields` (whole stripped `term`, `OR`ed across known
+    /// columns, `None` when blank or no column matches).
+    fn autocomplete_condition(&self, term: &str, fields: &[String]) -> Option<Condition>;
+    /// Up to `limit` rows matching `condition` in storage order (no
+    /// `ORDER BY`), as Python's `BaseRepository.list` and autocomplete do.
+    fn list<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        condition: Option<Condition>,
+        limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>>;
     /// How many rows match.
     fn count<'a>(
         &'a self,
@@ -369,16 +396,34 @@ where
                 names.push(name.to_owned());
             }
         }
+        let mut foreign_keys: BTreeMap<String, AdminForeignKey> = BTreeMap::new();
+        for relation in E::Relation::iter() {
+            let definition = relation.def();
+            if definition.is_owner || definition.skip_fk {
+                continue;
+            }
+            let table: String = definition.to_tbl.sea_orm_table().to_string();
+            for (from, to) in definition.from_col.iter().zip(definition.to_col.iter()) {
+                foreign_keys
+                    .entry(from.to_string())
+                    .or_insert_with(|| AdminForeignKey {
+                        table: table.clone(),
+                        column: to.to_string(),
+                    });
+            }
+        }
         let columns: Vec<AdminColumn> = names
             .into_iter()
             .filter_map(|name| {
                 let column: E::Column = column_of::<E>(&name)?;
                 let definition = column.def();
+                let foreign_key: Option<AdminForeignKey> = foreign_keys.get(&name).cloned();
                 Some(AdminColumn {
                     kind: ColumnKind::of(definition.get_column_type()),
                     nullable: definition.is_null(),
                     has_default: definition.get_column_default().is_some()
                         || MIXIN_DEFAULTS.contains(&name.as_str()),
+                    foreign_key,
                     name,
                 })
             })
@@ -533,6 +578,42 @@ where
     ) -> Result<Option<Condition>, AppError> {
         let names: Vec<&str> = fields.iter().map(String::as_str).collect();
         crate::db::like_search_condition::<E>(term, &names, TokenMatchEnum::All, None)
+    }
+
+    fn autocomplete_condition(&self, term: &str, fields: &[String]) -> Option<Condition> {
+        use sea_orm::sea_query::ExprTrait;
+
+        if term.is_empty() {
+            return None;
+        }
+        let pattern: String = format!("%{}%", escape_like(term)).to_lowercase();
+        let mut any_column: Condition = Condition::any();
+        let mut added: bool = false;
+        for field in fields {
+            let Some(column) = column_of::<E>(field) else {
+                continue;
+            };
+            let lowered: Expr = Func::lower(Expr::col((E::default(), column))).into();
+            any_column = any_column.add(lowered.like(LikeExpr::new(pattern.clone()).escape('\\')));
+            added = true;
+        }
+        added.then_some(any_column)
+    }
+
+    fn list<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        condition: Option<Condition>,
+        limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>> {
+        Box::pin(async move {
+            let mut query = E::find();
+            if let Some(extra) = condition {
+                query = query.filter(extra);
+            }
+            let models: Vec<E::Model> = query.limit(limit).all(db).await?;
+            Ok(models.iter().map(|model| self.row(model)).collect())
+        })
     }
 
     fn count<'a>(

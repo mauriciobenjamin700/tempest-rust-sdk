@@ -74,6 +74,7 @@ CRATE: pathlib.Path = pathlib.Path(__file__).resolve().parents[1] / "crates" / "
 
 TEMPLATES: tuple[str, ...] = (
     "_macros.html",
+    "autocomplete.html",
     "base.html",
     "dashboard.html",
     "detail.html",

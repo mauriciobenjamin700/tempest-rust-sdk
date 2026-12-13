@@ -281,6 +281,90 @@ editing a row that would leave the scope rolls the write back and shows
 same, with the flash on the list. An empty `Condition::any()` matches
 nothing; an empty `Condition::all()` matches everything.
 
+## Foreign keys and autocomplete
+
+Every column whose `Relation` declares `belongs_to` (without `skip_fk`)
+exposes its referenced table and column on `AdminColumn::foreign_key`. When
+the target table is registered in the `AdminSite` and the principal holds
+`View` on it:
+
+- On the create and edit forms, the field renders as a `<select>` with up
+  to `FK_OPTION_CAP` (1000) `(id, fk_label)` options in storage order,
+  narrowed by the target's `row_scope`. If the current value is not among
+  the options (for example, outside the operator's scope), the `<select>`
+  appends `(value, value)` so the browser does not silently overwrite the
+  reference.
+- In `list_filter`, the column becomes a `select` filter with the same
+  options.
+- Columns named in `AdminModelOptions::autocomplete_fields` render as HTMX
+  search boxes calling `GET /admin/m/<slug>/autocomplete/<field>?q=...` (up
+  to `ADMIN_AUTOCOMPLETE_LIMIT` = 20 rows, literal `ILIKE` over the target's
+  `search_fields` plus `row_scope`, requiring `View` on both models).
+- On create and edit submit, when the target has a `row_scope`
+  (`Some(cond)`), the submitted value must match a row inside that scope;
+  otherwise the form comes back with field error `form.error.fk_missing`,
+  without distinguishing missing rows from out-of-scope ones. Keeping the
+  existing value on an edit is always allowed.
+
+```rust
+mod team {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TeamModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "teams")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod item {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ItemModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "items")]
+    pub struct Model {
+        pub title: String,
+        pub team_id: Uuid,
+        pub reviewer_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::team::Entity",
+            from = "Column::TeamId",
+            to = "super::team::Column::Id"
+        )]
+        Team,
+        #[sea_orm(
+            belongs_to = "super::team::Entity",
+            from = "Column::ReviewerId",
+            to = "super::team::Column::Id"
+        )]
+        Reviewer,
+    }
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, fk_fields};
+
+fn main() {
+    let items = AdminModel::new::<item::Entity>(AdminModelOptions {
+        list_filter: vec!["team_id".to_owned()],
+        autocomplete_fields: vec!["reviewer_id".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    let fks = fk_fields(&items);
+    assert_eq!(fks.get("team_id").map(String::as_str), Some("teams"));
+    assert_eq!(fks.get("reviewer_id").map(String::as_str), Some("teams"));
+}
+```
+
 ## Theme and language
 
 `AdminSiteOptions::theme` is Python's `AdminTheme` (accent, header, radius,
@@ -314,7 +398,10 @@ for byte.
 - There is one `row_scope`, on `AdminRouterOptions`, and it picks the
   model from its argument; in Python each `AdminModel` has its own. It is
   synchronous and typed: there is no `AdminRowScopeError` for one that
-  returns something that is not a clause (D71).
+  returns something that is not a clause (D71). During FK validation, a
+  target returning `None` is treated as having no `row_scope` (the database
+  constraint handles missing rows); return `Some(Condition::all())` to keep
+  the target marked as scoped for a superuser (D72).
 - The dashboard has no metrics, cards or recent activity.
 - A `Numeric` column reads as `f64`, not `Decimal`: the export writes `12.5`
   where Python writes `12.50` (and `"12.50"` in the JSON), and a negative
@@ -324,7 +411,7 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): inlines, foreign keys and many-to-many, uploads, the audit history and
+Left for the next slice (full map in D51): inlines, many-to-many, uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
 XLSX export, date filters, `display_timezone`, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

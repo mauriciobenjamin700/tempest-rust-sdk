@@ -15,10 +15,14 @@ use super::value::AdminValue;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 9] = [
+const TEMPLATES: [(&str, &str); 10] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
+    ),
+    (
+        "autocomplete.html",
+        include_str!("assets/templates/autocomplete.html"),
     ),
     ("base.html", include_str!("assets/templates/base.html")),
     (
@@ -162,6 +166,7 @@ fn route_path(name: &str, params: &Kwargs) -> Result<String, Error> {
         "admin_search" => "/search".to_owned(),
         "admin_list" => format!("/m/{}/", get("slug")?),
         "admin_create" => format!("/m/{}/new", get("slug")?),
+        "admin_autocomplete" => format!("/m/{}/autocomplete/{}", get("slug")?, get("field")?),
         "admin_detail" => format!("/m/{}/{}", get("slug")?, get("identity")?),
         "admin_edit" => format!("/m/{}/{}/edit", get("slug")?, get("identity")?),
         "admin_export" => format!("/m/{}/export.{}", get("slug")?, get("fmt")?),
@@ -241,6 +246,25 @@ fn printf_filter(template: &str, value: f64) -> String {
     }
 }
 
+/// Jinja2's `tojson` (`htmlsafe_json_dumps`): ASCII JSON with `<`, `>`,
+/// `&` and `'` replaced by their `\uXXXX` escapes, marked safe so HTML
+/// auto-escaping keeps the double quotes intact.
+fn tojson_filter(value: &Value) -> Result<Value, Error> {
+    let json: serde_json::Value = serde_json::to_value(value).map_err(|error| {
+        Error::new(
+            ErrorKind::InvalidOperation,
+            format!("tojson could not serialize value: {error}"),
+        )
+    })?;
+    let dumped: String = crate::python::dumps_compact(&json, true);
+    let safe: String = dumped
+        .replace('<', "\\u003c")
+        .replace('>', "\\u003e")
+        .replace('&', "\\u0026")
+        .replace('\'', "\\u0027");
+    Ok(Value::from_safe_string(safe))
+}
+
 /// The method calls Jinja2 resolves on Python objects that `minijinja`
 /// values lack: `str.startswith` and `dict.get`.
 fn python_methods(
@@ -316,6 +340,8 @@ pub(crate) fn environment(locale: &str) -> Environment<'static> {
     environment.add_filter("format", |template: String, value: f64| {
         printf_filter(&template, value)
     });
+    environment.add_filter("string", |value: Value| value.to_string());
+    environment.add_filter("tojson", |value: Value| tojson_filter(&value));
     let text_locale: String = locale.to_owned();
     environment.add_function(
         "t",

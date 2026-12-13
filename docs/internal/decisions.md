@@ -3178,3 +3178,50 @@ as rotas que os chamam).
 - **Contrato** em `scripts/python_admin_scope_fixtures.py` →
   `tests/fixtures/admin_scope.json`: 27 passos (notas por e-mail do
   principal, flags pelo `is_active`) e as linhas finais.
+
+## D72 — `admin`: chave estrangeira e autocomplete (2026-12-13)
+
+Base: `fk_fields`, `fk_label`, `AdminModel(autocomplete_fields=...)`,
+`_fk_scope_errors`, `_resolve_fk_options`, `_fk_filter_options`,
+`_form_fields`, `_decorate_autocomplete_fields`, `autocomplete`,
+`FK_OPTION_CAP`, `_AUTOCOMPLETE_LIMIT` e `autocomplete.html` da v0.385.0.
+
+- **Metadados lidos do `Relation` do `SeaORM`.** `EntityAdapter::new()`
+  percorre `E::Relation::iter()`, ignora `is_owner` e `skip_fk` (como o
+  `privacy`, D46) e guarda em `AdminColumn::foreign_key` (`AdminForeignKey
+  { table, column }`) o primeiro destino de cada coluna, reproduzindo
+  `next(iter(column.foreign_keys))`.
+- **Ordem de leitura sem `ORDER BY`.** `BaseRepository.list(where=...)` e o
+  `autocomplete` do Python não aplicam `ORDER BY`, ao contrário de
+  `AdminEntity::page` (que cai para `created_at DESC`). `AdminEntity::list`
+  faz o `SELECT` sem ordenação com `LIMIT`, e
+  `AdminEntity::autocomplete_condition` aplica o `ILIKE` literal do termo
+  inteiro (sem tokenizar por espaço), `OR` sobre os `search_fields` do alvo.
+  Mudança que quebra quem implementa `AdminEntity` ou chama
+  `build_form_fields` à mão.
+- **Validação contra o `row_scope` do alvo.** Como o `row_scope` em Rust
+  mora no router (`AdminRowScope<P> -> Option<Condition>`, D71), alvo que
+  devolve `None` é tratado como `referenced.row_scope is None` no Python: a
+  validação de campo é pulada e fica a cargo da restrição do banco; alvo
+  que devolve `Some(cond)` exige que a linha exista naquele escopo,
+  respondendo `form.error.fk_missing` quando falta ou está fora. Valor
+  igual ao já gravado na edição é mantido sem rechecagem, e o `<select>`
+  adiciona `(valor, valor)` quando o valor atual não está nas opções.
+- **Template e filtros.** `autocomplete.html` passa a ser copiado pelo
+  gravador para `src/admin/assets/templates/`; `admin::templates` registra
+  `string` (usado pelo `select` em `form.html`), `tojson` (o
+  `htmlsafe_json_dumps` do Jinja2: ASCII + escapes `\u003c`/`\u003e`/
+  `\u0026`/`\u0027`, marcado seguro) e a rota nomeada `admin_autocomplete`.
+- **Exibição na lista e no detalhe.** No Python v0.385.0, colunas FK são
+  renderizadas como o valor bruto via `cell(...)` tanto em `_RowView` quanto
+  em `_detail_response`, sem link nem rótulo extra (`links` no detalhe é só
+  M2M).
+- **Fora desta fatia.** Inlines (`Inline`, `_build_inlines`, `inline_submit`)
+  e `RelatedCount` ficam para a fatia seguinte.
+- **Contrato** em `scripts/python_admin_fk_fixtures.py` →
+  `tests/fixtures/admin_fk.json`: 30 passos (lista e filtro FK, formulário de
+  criação/edição com select/autocomplete/sem `VIEW`/não registrado, prefill
+  e preservação de valor fora do escopo, criação/edição recusada e aceita no
+  escopo do alvo e fora dele, rota `autocomplete` com busca por nome/e-mail,
+  sem tokenização, escape `%`, escape HTML/`tojson`, `403` e `404`) e as
+  linhas finais.

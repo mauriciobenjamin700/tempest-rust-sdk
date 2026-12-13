@@ -8,12 +8,13 @@
 //! rows, plus bulk activate, deactivate and delete. Pages are the Python
 //! Jinja templates, rendered byte for byte by `minijinja`.
 //!
-//! This is the core slice of a 19 300-line Python module. Row scopes,
-//! inlines, foreign-key widgets, many-to-many, uploads, the audit log,
-//! impersonation, custom and bulk-edit actions, CSV/XLSX export and
-//! import, date filters, metrics, the SQL shell and the storage, tasks
-//! and logs pages are not ported yet: see D51 in
-//! `docs/internal/decisions.md` for the full map.
+//! This is the core slice of a 19 300-line Python module, extended with
+//! CSV/JSON export, `row_scope` (D71) and foreign-key widgets, autocomplete
+//! and target-scope checks (D72). Inlines, many-to-many, uploads, the audit
+//! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
+//! import, date filters, metrics, the SQL shell and the storage, tasks and
+//! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
+//! for the full map.
 
 mod auth;
 mod config;
@@ -34,17 +35,20 @@ pub use display::{
     ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
     short_identity,
 };
-pub use entity::{AdminColumn, AdminEntity, AdminRow, AdminUpdate, ColumnKind, PageQuery};
-pub use forms::{FormField, FormValues, build_form_fields, parse_submission};
+pub use entity::{
+    AdminColumn, AdminEntity, AdminForeignKey, AdminRow, AdminUpdate, ColumnKind, PageQuery,
+};
+pub use forms::{FormField, FormValues, build_form_fields, fk_fields, fk_label, parse_submission};
 pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
 };
 pub use router::{
-    ADMIN_EXPORT_MAX_ROWS, ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS, ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS,
-    ADMIN_LOGIN_THROTTLE_WINDOW_SECONDS, ADMIN_MFA_THROTTLE_MAX_ATTEMPTS,
-    ADMIN_MFA_THROTTLE_WINDOW_SECONDS, ADMIN_SEARCH_MAX_QUERY_LENGTH, ADMIN_SEARCH_MAX_TERMS,
-    ADMIN_SEARCH_RESULTS_PER_MODEL, AdminRouterError, AdminRouterOptions, AdminThrottle,
-    STYLESHEET_VERSION_LENGTH, make_admin_router,
+    ADMIN_AUTOCOMPLETE_LIMIT, ADMIN_EXPORT_MAX_ROWS, ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS,
+    ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS, ADMIN_LOGIN_THROTTLE_WINDOW_SECONDS,
+    ADMIN_MFA_THROTTLE_MAX_ATTEMPTS, ADMIN_MFA_THROTTLE_WINDOW_SECONDS,
+    ADMIN_SEARCH_MAX_QUERY_LENGTH, ADMIN_SEARCH_MAX_TERMS, ADMIN_SEARCH_RESULTS_PER_MODEL,
+    AdminRouterError, AdminRouterOptions, AdminThrottle, FK_OPTION_CAP, STYLESHEET_VERSION_LENGTH,
+    make_admin_router,
 };
 pub use session::{
     ADMIN_CREDENTIAL_DIGEST_SALT, ADMIN_LOGIN_CSRF_COOKIE, ADMIN_LOGIN_CSRF_MAX_AGE_SECONDS,

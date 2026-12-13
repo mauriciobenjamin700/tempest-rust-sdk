@@ -208,6 +208,9 @@ Writes these files:
   (``scripts/python_enum_sync_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_scope.json``: the admin
   ``row_scope`` (``scripts/python_admin_scope_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_fk.json``: the admin
+  foreign-key widgets, autocomplete and target ``row_scope`` checks
+  (``scripts/python_admin_fk_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -344,6 +347,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
+from python_admin_fk_fixtures import record_admin_fk
 from python_admin_scope_fixtures import record_admin_scope
 from python_firebase_revoked_fixtures import record_firebase_revoked
 from python_oidc_verifier_fixtures import record_oidc_verifier
@@ -721,6 +725,7 @@ def main() -> None:
         ("oidc_verifier.json", record_oidc_verifier),
         ("firebase_revoked.json", record_firebase_revoked),
         ("admin_scope.json", record_admin_scope),
+        ("admin_fk.json", record_admin_fk),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
