@@ -27,6 +27,8 @@
 //! drives the many-to-many multi-selects, their scope and the detail links.
 //! `tests/fixtures/admin_dates.json` (`scripts/python_admin_dates_fixtures.py`)
 //! drives the date-range list filters and their shortcuts.
+//! `tests/fixtures/admin_timezone.json`
+//! (`scripts/python_admin_timezone_fixtures.py`) drives `display_timezone`.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -45,7 +47,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
     ADMIN_EXPORT_MAX_ROWS, AdminInline, AdminModel, AdminModelOptions, AdminRouterOptions,
-    AdminSite, AdminThrottle, UserModelAuthBackend, make_admin_router,
+    AdminSite, AdminSiteOptions, AdminThrottle, UserModelAuthBackend, make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tempest_rust_sdk::throttle::{
@@ -67,6 +69,7 @@ const INLINE_FIXTURES: &str = include_str!("fixtures/admin_inline.json");
 const FORMSET_FIXTURES: &str = include_str!("fixtures/admin_formset.json");
 const M2M_FIXTURES: &str = include_str!("fixtures/admin_m2m.json");
 const DATES_FIXTURES: &str = include_str!("fixtures/admin_dates.json");
+const TIMEZONE_FIXTURES: &str = include_str!("fixtures/admin_timezone.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -268,6 +271,10 @@ async fn send(app: &Router, recorded: &Value) -> Answer {
 }
 
 async fn run(scenario: &Value) {
+    Box::pin(replay(scenario)).await;
+}
+
+async fn replay(scenario: &Value) {
     let name: &str = scenario["name"].as_str().expect("name");
     let built: Scenario = build(scenario).await;
     for step in scenario["steps"].as_array().expect("steps") {
@@ -394,6 +401,37 @@ async fn m2m_scenario_matches_python() {
 async fn dates_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(DATES_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn timezone_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(TIMEZONE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn an_unknown_display_timezone_is_refused() {
+    let error = AdminModel::new::<admin_support::tz_events::Entity>(AdminModelOptions {
+        display_timezone: Some("Mars/Olympus".to_owned()),
+        ..AdminModelOptions::default()
+    })
+    .expect_err("unknown zone");
+    assert_eq!(
+        error.to_string(),
+        "AdminModel `display_timezone` 'Mars/Olympus' is not a zone this host's tz database knows"
+    );
+    let error = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            display_timezone: Some("Mars/Olympus".to_owned()),
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect_err("unknown zone");
+    assert_eq!(
+        error.to_string(),
+        "AdminSite `display_timezone` 'Mars/Olympus' is not a zone this host's tz database knows"
+    );
 }
 
 #[test]

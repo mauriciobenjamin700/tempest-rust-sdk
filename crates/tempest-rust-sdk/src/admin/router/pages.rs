@@ -22,7 +22,7 @@ use crate::admin::config::{AdminCountStrategy, AdminModel, python_title};
 use crate::admin::entity::{AdminRow, ColumnKind, PageQuery};
 use crate::admin::forms::fk_label;
 use crate::admin::site::AdminPermission;
-use crate::admin::templates::{PaginationObject, cell_value};
+use crate::admin::templates::{PaginationObject, zoned_cell_value};
 use crate::admin::value::AdminValue;
 use crate::db::Filters;
 use crate::python::{is_python_whitespace, strip};
@@ -141,7 +141,14 @@ pub(super) fn resolve_list_query(
     let mut active_filters: Vec<(String, String)> = Vec::new();
     for field in &admin.options.list_filter {
         if let Some(kind) = dates::date_kind(admin, field) {
-            dates::resolve_bounds(field, kind, incoming, &mut filters, &mut active_filters);
+            dates::resolve_bounds(
+                admin,
+                field,
+                kind,
+                incoming,
+                &mut filters,
+                &mut active_filters,
+            );
             continue;
         }
         let key: String = format!("filter_{field}");
@@ -211,7 +218,7 @@ async fn filter_specs<B: AdminAuthBackend>(
     for field in &admin.options.list_filter {
         let label: String = python_title(strip(&field.replace('_', " ")));
         if dates::date_kind(admin, field).is_some() {
-            specs.push(dates::date_spec(state, incoming, field, &label));
+            specs.push(dates::date_spec(state, admin, incoming, field, &label));
             continue;
         }
         let active: &str = incoming
@@ -401,7 +408,10 @@ fn row_object(admin: &AdminModel, columns: &[String], row: &AdminRow) -> Value {
         .map(|column| {
             (
                 column.clone(),
-                cell_value(row.get(column).unwrap_or(&AdminValue::None)),
+                zoned_cell_value(
+                    row.get(column).unwrap_or(&AdminValue::None),
+                    admin.display_zone(),
+                ),
             )
         })
         .collect();

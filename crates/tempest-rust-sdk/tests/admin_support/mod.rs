@@ -111,6 +111,7 @@ pub fn site_options(site: &Value) -> AdminSiteOptions {
         site_url: text(&site["site_url"]),
         theme,
         locale: text(&site["locale"]).expect("locale"),
+        display_timezone: text(&site["display_timezone"]),
     }
 }
 
@@ -143,6 +144,8 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(m2m_labels::Entity),
         schema.create_table_from_entity(m2m_vaults::Entity),
         schema.create_table_from_entity(date_events::Entity),
+        schema.create_table_from_entity(tz_events::Entity),
+        schema.create_table_from_entity(tz_slots::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -383,6 +386,30 @@ fn date_models() -> Vec<AdminModel> {
     ]
 }
 
+fn timezone_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<tz_events::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name", "starts_at", "created_at"])),
+            list_filter: strings(&["created_at"]),
+            ordering: Some("created_at".to_owned()),
+            ..AdminModelOptions::default()
+        })
+        .expect("tz_events"),
+        AdminModel::new::<tz_slots::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["label", "opens_at"])),
+            list_filter: strings(&["opens_at"]),
+            display_timezone: Some("Pacific/Kiritimati".to_owned()),
+            ..AdminModelOptions::default()
+        })
+        .expect("tz_slots"),
+    ]
+}
+
 fn m2m_models() -> Vec<AdminModel> {
     let m2m_fields: Vec<AdminManyToMany> = vec![
         AdminManyToMany::new::<m2m_tags::Entity>("tags", "m2m_post_tags", "post_id", "tag_id")
@@ -436,6 +463,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("formset") => formset_models(),
         Some("m2m") => m2m_models(),
         Some("dates") => date_models(),
+        Some("timezone") => timezone_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -488,7 +516,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates") => Arc::new(
+        Some("dates" | "timezone") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
             },

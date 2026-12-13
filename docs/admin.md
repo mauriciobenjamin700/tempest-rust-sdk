@@ -72,7 +72,7 @@ assert_eq!(site.get("products").expect("slug").get_verbose_name_plural(), "Produ
   (`filter_<campo>_from` e `filter_<campo>_to`, `YYYY-MM-DD`) com cinco
   atalhos: hoje, 7 dias, 30 dias, este mês e mês passado. Num timestamp o
   "até" vai até a meia-noite seguinte, exclusiva; data inválida é
-  ignorada. O dia é lido em UTC (D77).
+  ignorada. O dia é lido no `display_timezone` (UTC sem ele).
 - `readonly_fields` some do formulário; `exclude_fields` some do painel.
 - `can_create`, `can_edit`, `can_delete` e `can_toggle_active` desligam a
   ação, a rota e o botão.
@@ -521,6 +521,57 @@ fn main() {
 }
 ```
 
+## Fuso de exibição
+
+`display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
+fuso IANA em que o painel mostra e lê os timestamps; o model sem fuso
+próprio herda o do site no `register`. O banco continua em UTC.
+
+- Lista, detalhe e os carimbos de criação/edição mostram a hora local com
+  o offset ao lado (`-03:00`).
+- O formulário de edição traz o `datetime-local` em hora local, com a dica
+  "Fuso horário: … — gravado em UTC". Valor sem offset é hora local; valor
+  com offset já diz o instante. Hora que não existe (início do horário de
+  verão) anda para frente; hora repetida pega a primeira.
+- O filtro de data e os atalhos leem o dia nesse fuso.
+- Export e inlines ficam em UTC, como no Python.
+- Fuso que a base tz do host não conhece é recusado na construção.
+
+```rust
+mod event {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "EventModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "events")]
+    pub struct Model {
+        pub starts_at: DateTimeUtc,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, AdminSite, AdminSiteOptions};
+
+fn main() {
+    let mut site = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            display_timezone: Some("America/Sao_Paulo".to_owned()),
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect("known zone");
+    site.register(
+        AdminModel::new::<event::Entity>(AdminModelOptions::default()).expect("valid options"),
+    )
+    .expect("free slug");
+    let events = site.get("events").expect("registered");
+    assert_eq!(events.options.display_timezone.as_deref(), Some("America/Sao_Paulo"));
+}
+```
+
 ## Tema e idioma
 
 `AdminSiteOptions::theme` é o `AdminTheme` do Python (cor de destaque,
@@ -573,5 +624,5 @@ Python byte a byte.
 Fica para a próxima fatia (mapa completo na D51): upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
 edição em massa, importação CSV/XLSX e exportação XLSX,
-`display_timezone`, métricas e mapas, SQL shell e as páginas de storage,
+métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.
