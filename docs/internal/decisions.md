@@ -3327,3 +3327,33 @@ Base: `Inline`, `_AdminRouterDetail.build_inlines` (metade só leitura),
 `row_scope` e 52 linhas (truncamento), segundo inline do mesmo filho por
 outra chave com `list_display` e `label`, filho não registrado com
 `hashed_password` escondido, filho negado pela política e pai sem filhos.
+
+## D75 — `admin`: formset editável dos inlines (2026-12-13)
+
+Base: `Inline(editable=..., can_delete=...)`, `_build_editable_inline`,
+`_prefix_row_fields`, `inline_editable_names`, `inline_submit` e o formset
+do `detail.html` da v1.0.0.
+
+- **`inline_editable_names` sem upload e senha.** O Python tira
+  `upload_fields`, `autocomplete_fields` e `password_fields`. Upload e
+  senha ainda não existem em Rust (entram com as fatias deles), então sai
+  só o `autocomplete_fields`, além da chave do pai. Quando upload e senha
+  chegarem, a função ganha os dois.
+- **`only` aplicado depois.** O Python passa `only=names` a
+  `build_form_fields` e `parse_submission`. Em Rust o filtro roda no
+  resultado (mesma ordem, mesmos erros), sem mudar a assinatura pública das
+  duas funções.
+- **Cada linha grava sozinha.** A docstring do Python fala em "uma
+  transação", mas `repository.add`/`update` comitam por linha; o contrato
+  (`save_errors`) fixa que a linha válida do mesmo POST fica salva quando
+  outra falha. Rust faz o mesmo: `insert`/`update`/`delete` por linha.
+- **Detalhe compartilhado.** `render_detail` (o `_detail_response` do
+  Python) monta a página com `inline_overrides` e `inline_error`; o GET do
+  detalhe e o 400 do formset passam por ele.
+
+**Consequências.** Contrato `admin_formset.json`: atualização, inclusão,
+exclusão, linha nova em branco ignorada, linha de outro pai e fora do
+escopo ignoradas, chave do pai forjada descartada, erros de campo com
+escrita parcial, `403` de inclusão sem `Create`, caixa de excluir ignorada
+sem `can_delete`, `404` para inline só leitura ou desconhecido e pai
+inexistente, CSRF errado.

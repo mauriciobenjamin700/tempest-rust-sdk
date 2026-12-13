@@ -4,6 +4,7 @@
 mod auth_routes;
 mod export;
 mod fk;
+mod formset;
 mod inlines;
 mod pages;
 mod records;
@@ -852,6 +853,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(pages::routes(&prefix, &state))
         .merge(export::routes(&prefix, &state))
         .merge(fk::routes(&prefix, &state))
+        .merge(formset::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

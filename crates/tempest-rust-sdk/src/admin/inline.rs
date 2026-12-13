@@ -27,6 +27,14 @@ pub const ADMIN_INLINE_ROW_LIMIT: usize = 50;
 /// `hashed_password` plus the secret columns stay hidden). A principal the
 /// policy denies `View` on the child never sees the block.
 ///
+/// An [`editable`](Self::editable) inline whose child admin is registered
+/// with `can_edit`, for a principal with `Edit` on it, renders the rows as
+/// an in-place formset instead: one row of inputs per child (the child's
+/// editable columns minus the parent key and its `autocomplete_fields`),
+/// a blank row to add one (`can_create` and `Create`) and a delete box per
+/// row ([`can_delete`](Self::can_delete), the child admin's `can_delete`
+/// and `Delete`).
+///
 /// ```
 /// # mod owner {
 /// #     use sea_orm::entity::prelude::*;
@@ -69,6 +77,13 @@ pub struct AdminInline {
     pub list_display: Option<Vec<String>>,
     /// Section heading; `None` is the child's model name.
     pub label: Option<String>,
+    /// Render the rows as an in-place formset posting to
+    /// `/m/{parent}/{identity}/inlines/{child}`: needs the child's own
+    /// registered admin with `can_edit` and the principal's `Edit`.
+    pub editable: bool,
+    /// Add a per-row delete box to the formset, when the child admin has
+    /// `can_delete` and the principal `Delete`.
+    pub can_delete: bool,
 }
 
 impl AdminInline {
@@ -118,6 +133,8 @@ impl AdminInline {
             fk_field,
             list_display: None,
             label: None,
+            editable: false,
+            can_delete: false,
         })
     }
 
@@ -136,6 +153,20 @@ impl AdminInline {
     #[must_use]
     pub fn with_label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    /// The same inline as an editable formset.
+    #[must_use]
+    pub fn with_editable(mut self, editable: bool) -> Self {
+        self.editable = editable;
+        self
+    }
+
+    /// The same inline with (or without) the formset's delete box.
+    #[must_use]
+    pub fn with_can_delete(mut self, can_delete: bool) -> Self {
+        self.can_delete = can_delete;
         self
     }
 

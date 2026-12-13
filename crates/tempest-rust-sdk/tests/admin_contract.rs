@@ -21,6 +21,8 @@
 //! target `row_scope` checks.
 //! `tests/fixtures/admin_inline.json` (`scripts/python_admin_inline_fixtures.py`)
 //! drives the read-only inlines of a detail page.
+//! `tests/fixtures/admin_formset.json` (`scripts/python_admin_formset_fixtures.py`)
+//! drives the editable inline formset.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -58,6 +60,7 @@ const EXPORT_FIXTURES: &str = include_str!("fixtures/admin_export.json");
 const SCOPE_FIXTURES: &str = include_str!("fixtures/admin_scope.json");
 const FK_FIXTURES: &str = include_str!("fixtures/admin_fk.json");
 const INLINE_FIXTURES: &str = include_str!("fixtures/admin_inline.json");
+const FORMSET_FIXTURES: &str = include_str!("fixtures/admin_formset.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -366,6 +369,12 @@ async fn fk_scenario_matches_python() {
 #[tokio::test]
 async fn inline_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(INLINE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn formset_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(FORMSET_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 
