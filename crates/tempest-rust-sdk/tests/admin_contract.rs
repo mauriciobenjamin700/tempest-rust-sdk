@@ -19,6 +19,8 @@
 //! `tests/fixtures/admin_fk.json` (`scripts/python_admin_fk_fixtures.py`)
 //! drives foreign-key widgets, autocomplete search, FK list filters and
 //! target `row_scope` checks.
+//! `tests/fixtures/admin_inline.json` (`scripts/python_admin_inline_fixtures.py`)
+//! drives the read-only inlines of a detail page.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -36,8 +38,8 @@ use sea_orm::DatabaseConnection;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
-    ADMIN_EXPORT_MAX_ROWS, AdminModel, AdminModelOptions, AdminRouterOptions, AdminSite,
-    AdminThrottle, UserModelAuthBackend, make_admin_router,
+    ADMIN_EXPORT_MAX_ROWS, AdminInline, AdminModel, AdminModelOptions, AdminRouterOptions,
+    AdminSite, AdminThrottle, UserModelAuthBackend, make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tempest_rust_sdk::throttle::{
@@ -47,14 +49,15 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use admin_support::{
-    User, create_tables, extra_models, fk_work_items, parse_now, scenario_models, scenario_policy,
-    scenario_scope, seed, site_options, stored_rows, strings, text,
+    User, create_tables, extra_models, fk_work_items, inline_tasks, parse_now, scenario_models,
+    scenario_policy, scenario_scope, seed, site_options, stored_rows, strings, text,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
 const EXPORT_FIXTURES: &str = include_str!("fixtures/admin_export.json");
 const SCOPE_FIXTURES: &str = include_str!("fixtures/admin_scope.json");
 const FK_FIXTURES: &str = include_str!("fixtures/admin_fk.json");
+const INLINE_FIXTURES: &str = include_str!("fixtures/admin_inline.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -358,6 +361,21 @@ async fn scope_scenario_matches_python() {
 async fn fk_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(FK_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn inline_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(INLINE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn an_inline_on_a_missing_column_is_refused() {
+    let error = AdminInline::new::<inline_tasks::Entity>("author_id").expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "Inline `fk_field` names a column InlineTask does not have: author_id"
+    );
 }
 
 #[test]
