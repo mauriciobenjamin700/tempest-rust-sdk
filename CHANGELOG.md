@@ -7,6 +7,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, chave estrangeira (D72): `AdminForeignKey` em `AdminColumn` lido de
+  `Relation` (`belongs_to` sem `skip_fk`), `fk_fields`, `fk_label`,
+  `AdminModelOptions::autocomplete_fields`, `<select>` de FK nos formulários e
+  em `list_filter` (até `FK_OPTION_CAP`), preservação do valor atual fora das
+  opções, rota HTMX `GET /m/{slug}/autocomplete/{field}` (até
+  `ADMIN_AUTOCOMPLETE_LIMIT`, `autocomplete.html` com filtro `tojson` seguro
+  para HTML) e validação de FK contra o `row_scope` do model alvo na criação e
+  na edição (`form.error.fk_missing`, mantendo valor inalterado na edição).
+  Contrato em `tests/admin_contract.rs` (`admin_fk.json`). **Quebra:**
+  `AdminColumn` ganha `foreign_key`, `FormField` ganha `autocomplete_url` e
+  `display_label`, `build_form_fields` recebe `fk_options` e `AdminEntity`
+  ganha `autocomplete_condition` e `list`.
 - `admin`, escopo de linha (D71): `AdminRouterOptions::row_scope`
   (`AdminRowScope<P>`) restringe as linhas de cada model por principal na
   lista, contagem, export, busca, dashboard, detalhe, edição, exclusão e

@@ -177,7 +177,8 @@ the core of the admin panel behind the `admin` feature (`make_admin_router`
 over an `AdminSite`: password and TOTP sign-in, dashboard, global search, and
 per model the list with search, filters, sorting, pagination, bulk
 actions and CSV/JSON export, detail, create, edit and delete, narrowed by a
-per-principal row scope, rendering Python's Jinja templates
+per-principal row scope, with foreign-key selects, HTMX autocomplete and
+target-scope validation, rendering Python's Jinja templates
 byte for byte and sharing its signed session cookie),
 the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
 layered axum service that compiles and passes its own smoke test;

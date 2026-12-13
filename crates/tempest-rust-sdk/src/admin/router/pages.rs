@@ -11,6 +11,7 @@ use minijinja::value::Serde;
 use sea_orm::Condition;
 use serde_json::{Map, Value as Json, json};
 
+use super::fk;
 use super::{ADMIN_SEARCH_MAX_QUERY_LENGTH, ADMIN_SEARCH_MAX_TERMS};
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
@@ -19,6 +20,7 @@ use super::{
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::{AdminCountStrategy, AdminModel, python_title};
 use crate::admin::entity::{AdminRow, ColumnKind, PageQuery};
+use crate::admin::forms::fk_label;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::{PaginationObject, cell_value};
 use crate::admin::value::AdminValue;
@@ -49,27 +51,6 @@ fn coerce_filter_value(raw: &str) -> Json {
         _ => {}
     }
     query_int(raw).map_or_else(|| Json::from(raw), Json::from)
-}
-
-/// The label a search result or select option reads: Python's `fk_label`.
-pub(super) fn row_label(admin: &AdminModel, row: &AdminRow) -> String {
-    let hidden = admin.hidden_field_names();
-    let candidates = admin
-        .options
-        .search_fields
-        .iter()
-        .map(String::as_str)
-        .chain(["name", "title", "email", "label"]);
-    for field in candidates {
-        if hidden.contains(field) {
-            continue;
-        }
-        if let Some(value) = row.get(field).filter(|value| value.is_truthy()) {
-            return value.python_str();
-        }
-    }
-    row.get("id")
-        .map_or_else(String::new, AdminValue::python_str)
 }
 
 /// How many rows a model has for the dashboard: Python's
@@ -162,7 +143,17 @@ pub(super) fn resolve_list_query(
         let key: String = format!("filter_{field}");
         if let Some(value) = incoming.query_param(&key).filter(|value| !value.is_empty()) {
             active_filters.push((key, value.to_owned()));
-            filters.insert(field.clone(), coerce_filter_value(value));
+            let coerced: Json = match admin.column(field) {
+                Some(column) if column.foreign_key.is_some() => {
+                    if column.kind == ColumnKind::Int {
+                        query_int(value).map_or_else(|| Json::from(value), Json::from)
+                    } else {
+                        Json::from(value)
+                    }
+                }
+                _ => coerce_filter_value(value),
+            };
+            filters.insert(field.clone(), coerced);
         }
     }
     if !sort.is_empty() && admin.sortable_columns().iter().any(|column| column == sort) {
@@ -206,29 +197,47 @@ pub(super) fn list_search(admin: &AdminModel, q: &str) -> Result<Option<Conditio
 }
 
 /// The list's filter inputs: Python's `_filter_specs`.
-fn filter_specs(
-    state_text: &dyn Fn(&str) -> String,
+async fn filter_specs<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    principal: &B::Principal,
     admin: &AdminModel,
     incoming: &Incoming,
-) -> Vec<Json> {
-    admin
-        .options
-        .list_filter
-        .iter()
-        .map(|field| {
-            let label: String = python_title(strip(&field.replace('_', " ")));
-            let active: &str = incoming.query_param(&format!("filter_{field}")).unwrap_or_default();
-            if admin.column(field).is_some_and(|column| column.kind == ColumnKind::Bool) {
-                let options: Vec<Json> = [("true", state_text("common.yes")), ("false", state_text("common.no"))]
-                    .into_iter()
-                    .map(|(value, text)| json!({"value": value, "label": text, "selected": active == value}))
-                    .collect();
-                json!({"field": field, "label": label, "type": "select", "options": options})
-            } else {
-                json!({"field": field, "label": label, "type": "text", "value": active})
-            }
-        })
-        .collect()
+) -> Result<Vec<Json>, AdminError> {
+    let mut specs: Vec<Json> = Vec::with_capacity(admin.options.list_filter.len());
+    for field in &admin.options.list_filter {
+        let label: String = python_title(strip(&field.replace('_', " ")));
+        let active: &str = incoming
+            .query_param(&format!("filter_{field}"))
+            .unwrap_or_default();
+        let column = admin.column(field);
+        if column.is_some_and(|column| column.foreign_key.is_some()) {
+            let pairs: Vec<(String, String)> =
+                fk::fk_filter_options(state, admin, field, principal).await?;
+            let options: Vec<Json> = pairs
+                .into_iter()
+                .map(|(value, text)| json!({"value": value, "label": text, "selected": active == value}))
+                .collect();
+            specs.push(
+                json!({"field": field, "label": label, "type": "select", "options": options}),
+            );
+        } else if column.is_some_and(|column| column.kind == ColumnKind::Bool) {
+            let options: Vec<Json> = [
+                ("true", state.text("common.yes")),
+                ("false", state.text("common.no")),
+            ]
+            .into_iter()
+            .map(
+                |(value, text)| json!({"value": value, "label": text, "selected": active == value}),
+            )
+            .collect();
+            specs.push(
+                json!({"field": field, "label": label, "type": "select", "options": options}),
+            );
+        } else {
+            specs.push(json!({"field": field, "label": label, "type": "text", "value": active}));
+        }
+    }
+    Ok(specs)
 }
 
 /// The bulk actions `principal` may run: Python's
@@ -453,7 +462,7 @@ async fn list_view<B: AdminAuthBackend>(
         };
         query_params.push(("dir".to_owned(), direction.to_owned()));
     }
-    let text = |key: &str| state.text(key);
+    let filters: Vec<Json> = filter_specs(&state, &principal, admin, &incoming).await?;
     let mut context: Context = state.user_context(&session, &principal);
     context.extend([
         ("admin", admin_object(admin)),
@@ -492,10 +501,7 @@ async fn list_view<B: AdminAuthBackend>(
             "bulk_url",
             Value::from(format!("{}/m/{slug}/bulk", state.prefix)),
         ),
-        (
-            "filters",
-            Value::from(Serde(filter_specs(&text, admin, &incoming))),
-        ),
+        ("filters", Value::from(Serde(filters))),
         ("related_columns", Value::from(Vec::<Value>::new())),
         ("parent_filters", Value::from(Vec::<Value>::new())),
         ("xlsx_available", Value::from(false)),
@@ -559,7 +565,7 @@ async fn global_search<B: AdminAuthBackend>(
                     let identity: String = row
                         .get(&admin.options.identity_field)
                         .map_or_else(|| "None".to_owned(), AdminValue::python_str);
-                    json!({"label": row_label(admin, row), "url": format!("{}/m/{slug}/{identity}", state.prefix)})
+                    json!({"label": fk_label(admin, row), "url": format!("{}/m/{slug}/{identity}", state.prefix)})
                 })
                 .collect();
             groups.push(json!({

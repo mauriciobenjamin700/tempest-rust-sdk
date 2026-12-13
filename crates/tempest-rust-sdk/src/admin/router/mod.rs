@@ -3,6 +3,7 @@
 
 mod auth_routes;
 mod export;
+mod fk;
 mod pages;
 mod records;
 
@@ -44,6 +45,7 @@ use crate::throttle::{
 };
 
 pub use export::ADMIN_EXPORT_MAX_ROWS;
+pub use fk::{ADMIN_AUTOCOMPLETE_LIMIT, FK_OPTION_CAP};
 
 /// Password attempts one identifier may spend on `/login` per window.
 pub const ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS: i64 = 5;
@@ -848,6 +850,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(auth_routes::routes(&prefix, &state))
         .merge(pages::routes(&prefix, &state))
         .merge(export::routes(&prefix, &state))
+        .merge(fk::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

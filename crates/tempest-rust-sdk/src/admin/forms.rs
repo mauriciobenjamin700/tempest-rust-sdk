@@ -26,7 +26,7 @@ pub struct FormField {
     /// The label.
     pub label: String,
     /// `text`, `textarea`, `number`, `checkbox`, `date`, `datetime`,
-    /// `time` or `json`.
+    /// `time`, `json`, `select` or `autocomplete`.
     pub widget: &'static str,
     /// The value drawn in the input.
     pub value: String,
@@ -40,6 +40,11 @@ pub struct FormField {
     pub options: Vec<(String, String)>,
     /// The error shown under the input.
     pub error: Option<String>,
+    /// HTMX search endpoint backing an `autocomplete` widget; filled by the
+    /// router.
+    pub autocomplete_url: Option<String>,
+    /// Label of the currently selected row in an `autocomplete` widget.
+    pub display_label: String,
 }
 
 /// The widget and `step` of a column: Python's `_widget_for`.
@@ -81,17 +86,61 @@ fn instance_value(widget: &str, current: &AdminValue) -> String {
     }
 }
 
+/// Editable foreign-key columns of `admin` as `column -> target_table`:
+/// Python's `fk_fields`.
+#[must_use]
+pub fn fk_fields(admin: &AdminModel) -> IndexMap<String, String> {
+    let mut out: IndexMap<String, String> = IndexMap::new();
+    for name in admin.editable_field_names(false) {
+        if let Some(fk) = admin
+            .column(&name)
+            .and_then(|column| column.foreign_key.as_ref())
+        {
+            out.insert(name, fk.table.clone());
+        }
+    }
+    out
+}
+
+/// Human label of a referenced row: Python's `fk_label`.
+///
+/// Prefers the target admin's first non-empty visible search field, then
+/// `name`, `title`, `email`, or `label` when visible, falling back to `id`.
+#[must_use]
+pub fn fk_label(admin: &AdminModel, row: &AdminRow) -> String {
+    let hidden = admin.hidden_field_names();
+    let candidates = admin
+        .options
+        .search_fields
+        .iter()
+        .map(String::as_str)
+        .chain(["name", "title", "email", "label"]);
+    for field in candidates {
+        if hidden.contains(field) {
+            continue;
+        }
+        if let Some(value) = row.get(field).filter(|value| value.is_truthy()) {
+            return value.python_str();
+        }
+    }
+    row.get("id")
+        .map_or_else(String::new, AdminValue::python_str)
+}
+
 /// The inputs of a create (`creating`) or edit form: Python's
 /// `build_form_fields`.
 ///
 /// A re-drawn form (`submitted`) shows what was posted; an edit form
-/// (`instance`) the stored values; a blank create form nothing.
+/// (`instance`) the stored values; a blank create form nothing. Columns in
+/// `admin.options.autocomplete_fields` become `autocomplete` widgets; other
+/// foreign keys present in `fk_options` become `select` widgets.
 #[must_use]
 pub fn build_form_fields(
     admin: &AdminModel,
     instance: Option<&AdminRow>,
     submitted: Option<&FormValues>,
     errors: &IndexMap<String, String>,
+    fk_options: &IndexMap<String, Vec<(String, String)>>,
     creating: bool,
 ) -> Vec<FormField> {
     admin
@@ -99,7 +148,19 @@ pub fn build_form_fields(
         .into_iter()
         .filter_map(|name| {
             let column: &AdminColumn = admin.column(&name)?;
-            let (widget, step) = widget_for(column);
+            let (mut widget, step) = widget_for(column);
+            let mut options: Vec<(String, String)> = Vec::new();
+            if admin
+                .options
+                .autocomplete_fields
+                .iter()
+                .any(|field| field == &name)
+            {
+                widget = "autocomplete";
+            } else if let Some(choices) = fk_options.get(&name) {
+                widget = "select";
+                options.clone_from(choices);
+            }
             let mut value: String = String::new();
             let mut checked: bool = false;
             if let Some(form) = submitted {
@@ -123,8 +184,10 @@ pub fn build_form_fields(
                 required: !column.is_optional(),
                 checked,
                 step,
-                options: Vec::new(),
+                options,
                 error: errors.get(&name).cloned(),
+                autocomplete_url: None,
+                display_label: String::new(),
                 name,
             })
         })

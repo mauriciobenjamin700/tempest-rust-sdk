@@ -12,6 +12,7 @@ use minijinja::Value;
 use minijinja::value::Serde;
 use sea_orm::Condition;
 
+use super::fk;
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
@@ -19,7 +20,7 @@ use super::{
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
-use crate::admin::forms::{FormField, FormValues, build_form_fields, parse_submission};
+use crate::admin::forms::{FormField, FormValues, parse_submission};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::cell_value;
@@ -141,11 +142,21 @@ async fn create_form<B: AdminAuthBackend>(
         .cloned()
         .collect();
     let submitted: Option<&FormValues> = (!prefill.is_empty()).then_some(&prefill);
+    let fields: Vec<FormField> = fk::form_fields(
+        &state,
+        admin,
+        &principal,
+        None,
+        submitted,
+        &IndexMap::new(),
+        true,
+    )
+    .await?;
     let page = FormPage {
         admin,
         mode: "create",
         identity: None,
-        fields: build_form_fields(admin, None, submitted, &IndexMap::new(), true),
+        fields,
         action_url: format!("{}/m/{slug}/new", state.prefix),
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error: None,
@@ -167,7 +178,8 @@ async fn create_submit<B: AdminAuthBackend>(
     state.require_access(&principal, admin, AdminPermission::Create)?;
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
     let form: FormValues = incoming.form_values();
-    let (data, errors) = parse_submission(admin, &form, true, state.locale());
+    let (data, mut errors) = parse_submission(admin, &form, true, state.locale());
+    errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
     let mut form_error: Option<String> = None;
     if errors.is_empty() {
         let now: DateTime<Utc> = state.now();
@@ -191,11 +203,13 @@ async fn create_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
+    let fields: Vec<FormField> =
+        fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, true).await?;
     let page = FormPage {
         admin,
         mode: "create",
         identity: None,
-        fields: build_form_fields(admin, None, Some(&form), &errors, true),
+        fields,
         action_url: format!("{}/m/{slug}/new", state.prefix),
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error,
@@ -317,11 +331,21 @@ async fn edit_form<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Edit)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
+    let fields: Vec<FormField> = fk::form_fields(
+        &state,
+        admin,
+        &principal,
+        Some(&row),
+        None,
+        &IndexMap::new(),
+        false,
+    )
+    .await?;
     let page = FormPage {
         admin,
         mode: "edit",
         identity: Some(identity),
-        fields: build_form_fields(admin, Some(&row), None, &IndexMap::new(), false),
+        fields,
         action_url: format!("{}/m/{slug}/{identity}/edit", state.prefix),
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error: None,
@@ -345,7 +369,8 @@ async fn edit_submit<B: AdminAuthBackend>(
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let form: FormValues = incoming.form_values();
-    let (data, errors) = parse_submission(admin, &form, false, state.locale());
+    let (data, mut errors) = parse_submission(admin, &form, false, state.locale());
+    errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
     let mut version: Option<String> = form
         .get(VERSION_FIELD)
         .filter(|token| !token.is_empty())
@@ -380,11 +405,13 @@ async fn edit_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
+    let fields: Vec<FormField> =
+        fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, false).await?;
     let page = FormPage {
         admin,
         mode: "edit",
         identity: Some(identity),
-        fields: build_form_fields(admin, None, Some(&form), &errors, false),
+        fields,
         action_url: format!("{}/m/{slug}/{identity}/edit", state.prefix),
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error,

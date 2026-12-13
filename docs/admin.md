@@ -282,6 +282,87 @@ uma linha que sairia do escopo desfaz a escrita e mostra
 o aviso na lista. `Condition::any()` vazia não casa nada;
 `Condition::all()` vazia casa tudo.
 
+## Chaves estrangeiras e autocomplete
+
+Toda coluna cujo `Relation` declara `belongs_to` (sem `skip_fk`) expõe a
+tabela e a coluna de destino em `AdminColumn::foreign_key`. Quando a tabela
+alvo está registrada no `AdminSite` e o principal tem `View` nela:
+
+- No formulário de criação e edição, o campo vira um `<select>` com até
+  `FK_OPTION_CAP` (1000) opções `(id, fk_label)` na ordem de armazenamento,
+  filtradas pelo `row_scope` do alvo. Se o registro já aponta para um valor
+  fora das opções (por exemplo, fora do escopo do operador), o `<select>`
+  mantém uma opção extra com o próprio valor para o navegador não sobrescrever
+  a referência.
+- Em `list_filter`, a coluna vira filtro `select` com as mesmas opções.
+- Colunas listadas em `AdminModelOptions::autocomplete_fields` viram caixas
+  HTMX que consultam `GET /admin/m/<slug>/autocomplete/<campo>?q=...` (até
+  `ADMIN_AUTOCOMPLETE_LIMIT` = 20 linhas, `ILIKE` literal sobre os
+  `search_fields` do alvo + `row_scope`, exigindo `View` nos dois models).
+- Ao salvar criação ou edição, se o alvo tem `row_scope` (`Some(cond)`), o
+  valor submetido precisa alcançar uma linha naquele escopo — senão volta como
+  erro de campo `form.error.fk_missing`, sem distinguir linha inexistente de
+  linha fora do escopo. Na edição, manter o valor já gravado é sempre aceito.
+
+```rust
+mod team {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TeamModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "teams")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod item {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ItemModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "items")]
+    pub struct Model {
+        pub title: String,
+        pub team_id: Uuid,
+        pub reviewer_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::team::Entity",
+            from = "Column::TeamId",
+            to = "super::team::Column::Id"
+        )]
+        Team,
+        #[sea_orm(
+            belongs_to = "super::team::Entity",
+            from = "Column::ReviewerId",
+            to = "super::team::Column::Id"
+        )]
+        Reviewer,
+    }
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, fk_fields};
+
+fn main() {
+    let items = AdminModel::new::<item::Entity>(AdminModelOptions {
+        list_filter: vec!["team_id".to_owned()],
+        autocomplete_fields: vec!["reviewer_id".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    let fks = fk_fields(&items);
+    assert_eq!(fks.get("team_id").map(String::as_str), Some("teams"));
+    assert_eq!(fks.get("reviewer_id").map(String::as_str), Some("teams"));
+}
+```
+
 ## Tema e idioma
 
 `AdminSiteOptions::theme` é o `AdminTheme` do Python (cor de destaque,
@@ -315,7 +396,10 @@ Python byte a byte.
 - O `row_scope` é um só, no `AdminRouterOptions`, e escolhe o model pelo
   argumento; no Python cada `AdminModel` tem o seu. É síncrono e tipado:
   não existe o `AdminRowScopeError` de quem devolve algo que não é
-  cláusula (D71).
+  cláusula (D71). Na validação de FK, alvo com `None` é tratado como model
+  sem `row_scope` (fica a cargo da restrição do banco); devolva
+  `Some(Condition::all())` quando quiser o model marcado como escopado para
+  um superusuário (D72).
 - O dashboard não tem métricas, cartões nem atividade recente.
 - Coluna `Numeric` é lida como `f64`, não como `Decimal`: a exportação
   escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
@@ -326,7 +410,7 @@ Python byte a byte.
 
 ## Ainda não portado
 
-Fica para a próxima fatia (mapa completo na D51): inlines, chave estrangeira e muitos-para-muitos, upload,
+Fica para a próxima fatia (mapa completo na D51): inlines, muitos-para-muitos, upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
 edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,
