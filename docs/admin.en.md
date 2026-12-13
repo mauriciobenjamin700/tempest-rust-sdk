@@ -435,9 +435,26 @@ fn main() {
 }
 ```
 
-!!! note "Inline formset"
-    Python's editable formset (`Inline(editable=True, can_delete=...)`) is
-    not ported yet: in Rust an inline is always read-only.
+### Editing on the detail page
+
+`with_editable(true)` swaps the table for a formset: one row of inputs per
+child, a blank row to add one and, with `with_can_delete(true)`, a "Delete"
+box per row. The button posts to
+`POST /admin/m/<parent>/<identity>/inlines/<child>`.
+
+- It needs the child's admin registered with `can_edit` and `Edit` on it;
+  otherwise the block stays read-only.
+- The fields are the child's editable ones, minus the parent key (taken
+  from the URL, never from the form) and the `autocomplete_fields`, which
+  stay on the child's own form.
+- The blank row only shows with `can_create` and `Create` on the child; a
+  filled new row without them answers `403`. The delete box needs the
+  inline's and the child admin's `can_delete`, and `Delete`.
+- A row of another parent, or outside the child's `row_scope`, is ignored;
+  so is an all-blank new row.
+- Each row commits on its own, as in Python: when some fail, the others
+  stay saved and the detail page comes back with `400`, showing what was
+  typed with each field's error.
 
 ## Theme and language
 
@@ -488,7 +505,7 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): the editable inline formset, many-to-many, uploads, the audit history and
+Left for the next slice (full map in D51): many-to-many, uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
 XLSX export, date filters, `display_timezone`, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

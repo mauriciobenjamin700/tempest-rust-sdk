@@ -7,6 +7,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, formset editável dos inlines (D75): `AdminInline::editable` e
+  `can_delete` (`with_editable`, `with_can_delete`) e a rota
+  `POST /m/{slug}/{identity}/inlines/{child_slug}`. Atualiza, adiciona e
+  exclui filhos no próprio detalhe do pai, com as permissões do admin do
+  filho (`Edit`, `Create`, `Delete`), chave do pai vinda da URL, linhas de
+  outro pai ou fora do escopo ignoradas e re-render `400` com o que foi
+  digitado. Contrato em `tests/admin_contract.rs` (`admin_formset.json`).
+
 - `admin`, inlines só leitura (D74): `AdminInline` (`new::<E>(fk_field)`,
   `from_entity`, `with_list_display`, `with_label`, `get_slug`,
   `get_label`), `AdminModelOptions::inlines` e `ADMIN_INLINE_ROW_LIMIT` (50).

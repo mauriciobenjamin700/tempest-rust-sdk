@@ -385,6 +385,99 @@ pub mod inline_vaults {
     }
 }
 
+pub mod fs_authors {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "FsAuthor")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "fs_authors")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+pub mod fs_labels {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "FsLabel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "fs_labels")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub text: String,
+        pub author_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::fs_authors::Entity",
+            from = "Column::AuthorId",
+            to = "super::fs_authors::Column::Id"
+        )]
+        Author,
+    }
+}
+
+pub mod fs_notes {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "FsNote")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "fs_notes")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub body: String,
+        pub author_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::fs_authors::Entity",
+            from = "Column::AuthorId",
+            to = "super::fs_authors::Column::Id"
+        )]
+        Author,
+    }
+}
+
+pub mod fs_tasks {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "FsTask")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "fs_tasks")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub title: String,
+        #[sea_orm(default_value = 0)]
+        pub points: i32,
+        pub author_id: Uuid,
+        pub reviewer_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::fs_authors::Entity",
+            from = "Column::AuthorId",
+            to = "super::fs_authors::Column::Id"
+        )]
+        Author,
+        #[sea_orm(
+            belongs_to = "super::fs_authors::Entity",
+            from = "Column::ReviewerId",
+            to = "super::fs_authors::Column::Id"
+        )]
+        Reviewer,
+    }
+}
+
 pub type User = users::Entity;
 
 pub fn text(value: &Value) -> Option<String> {
@@ -446,6 +539,10 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(inline_tasks::Entity),
         schema.create_table_from_entity(inline_notes::Entity),
         schema.create_table_from_entity(inline_vaults::Entity),
+        schema.create_table_from_entity(fs_authors::Entity),
+        schema.create_table_from_entity(fs_labels::Entity),
+        schema.create_table_from_entity(fs_notes::Entity),
+        schema.create_table_from_entity(fs_tasks::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -615,12 +712,59 @@ fn inline_models() -> Vec<AdminModel> {
     ]
 }
 
+fn formset_models() -> Vec<AdminModel> {
+    let inlines: Vec<AdminInline> = vec![
+        AdminInline::new::<fs_tasks::Entity>("author_id")
+            .expect("tasks")
+            .with_editable(true)
+            .with_can_delete(true),
+        AdminInline::new::<fs_labels::Entity>("author_id")
+            .expect("labels")
+            .with_editable(true)
+            .with_can_delete(true)
+            .with_label("Labels"),
+        AdminInline::new::<fs_notes::Entity>("author_id").expect("notes"),
+    ];
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<fs_authors::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name"])),
+            inlines,
+            ..AdminModelOptions::default()
+        })
+        .expect("fs_authors"),
+        AdminModel::new::<fs_tasks::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["title", "points"])),
+            search_fields: strings(&["title"]),
+            autocomplete_fields: strings(&["reviewer_id"]),
+            ..AdminModelOptions::default()
+        })
+        .expect("fs_tasks"),
+        AdminModel::new::<fs_labels::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["text"])),
+            can_delete: false,
+            ..AdminModelOptions::default()
+        })
+        .expect("fs_labels"),
+        AdminModel::new::<fs_notes::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["body"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("fs_notes"),
+    ]
+}
+
 pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
     match scenario["name"].as_str() {
         Some("export") => export_models(),
         Some("scope") => scope_models(),
         Some("fk") => fk_models(),
         Some("inline") => inline_models(),
+        Some("formset") => formset_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -662,6 +806,12 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "inline_vaults")
             },
         ),
+        Some("formset") => Arc::new(
+            |_principal: &users::Model, admin: &AdminModel, action: AdminPermission| {
+                let slug: String = admin.get_slug();
+                slug != "admin_users" && !(slug == "fs_labels" && action == AdminPermission::Create)
+            },
+        ),
         _ => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, action: AdminPermission| {
                 let slug: String = admin.get_slug();
@@ -696,6 +846,10 @@ pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
         Some("inline") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "inline_tasks")
                 .then(|| Condition::all().add(inline_tasks::Column::Title.ne("Hidden")))
+        })),
+        Some("formset") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
+            (admin.get_slug() == "fs_tasks")
+                .then(|| Condition::all().add(fs_tasks::Column::Title.ne("Hidden")))
         })),
         _ => None,
     }
