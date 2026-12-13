@@ -16,7 +16,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{fk, inlines};
+use super::{fk, inlines, m2m};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
@@ -142,7 +142,7 @@ async fn create_form<B: AdminAuthBackend>(
         .cloned()
         .collect();
     let submitted: Option<&FormValues> = (!prefill.is_empty()).then_some(&prefill);
-    let fields: Vec<FormField> = fk::form_fields(
+    let mut fields: Vec<FormField> = fk::form_fields(
         &state,
         admin,
         &principal,
@@ -152,6 +152,7 @@ async fn create_form<B: AdminAuthBackend>(
         true,
     )
     .await?;
+    fields.extend(m2m::form_fields(&state, admin, &principal, None, None, &IndexMap::new()).await?);
     let page = FormPage {
         admin,
         mode: "create",
@@ -180,6 +181,8 @@ async fn create_submit<B: AdminAuthBackend>(
     let form: FormValues = incoming.form_values();
     let (data, mut errors) = parse_submission(admin, &form, true, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
+    let (links, link_errors) = m2m::parse(&state, admin, &principal, &incoming, None).await?;
+    errors.extend(link_errors);
     let mut form_error: Option<String> = None;
     if errors.is_empty() {
         let now: DateTime<Utc> = state.now();
@@ -192,7 +195,7 @@ async fn create_submit<B: AdminAuthBackend>(
         }
         values.extend(data);
         let scope: Option<Condition> = state.scope_for(&principal, admin);
-        match admin.entity().insert(&state.db, values, scope).await {
+        match admin.entity().insert(&state.db, values, links, scope).await {
             Ok(None) => form_error = Some(state.text("error.out_of_scope")),
             Ok(Some(saved)) => {
                 let identity: String = saved
@@ -203,8 +206,10 @@ async fn create_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
-    let fields: Vec<FormField> =
+    let mut fields: Vec<FormField> =
         fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, true).await?;
+    fields
+        .extend(m2m::form_fields(&state, admin, &principal, None, Some(&incoming), &errors).await?);
     let page = FormPage {
         admin,
         mode: "create",
@@ -326,6 +331,8 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
         admin.options.can_delete && state.allows(principal, admin, AdminPermission::Delete);
     let inline_blocks: Vec<Value> =
         inlines::build_inlines(state, admin, principal, row, identity, overrides).await?;
+    let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+    let links: Vec<Value> = m2m::detail(state, admin, principal, &id).await?;
     let mut context: Context = state.user_context(session, principal);
     context.extend([
         ("admin", admin_object(admin)),
@@ -354,7 +361,7 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
             "delete_url",
             Value::from(format!("{}/m/{slug}/{identity}/delete", state.prefix)),
         ),
-        ("links", Value::from(Vec::<Value>::new())),
+        ("links", Value::from(links)),
         ("duplicate_url", none()),
         ("impersonate_url", none()),
     ]);
@@ -373,7 +380,7 @@ async fn edit_form<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Edit)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
-    let fields: Vec<FormField> = fk::form_fields(
+    let mut fields: Vec<FormField> = fk::form_fields(
         &state,
         admin,
         &principal,
@@ -383,6 +390,10 @@ async fn edit_form<B: AdminAuthBackend>(
         false,
     )
     .await?;
+    let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+    fields.extend(
+        m2m::form_fields(&state, admin, &principal, Some(&id), None, &IndexMap::new()).await?,
+    );
     let page = FormPage {
         admin,
         mode: "edit",
@@ -413,6 +424,9 @@ async fn edit_submit<B: AdminAuthBackend>(
     let form: FormValues = incoming.form_values();
     let (data, mut errors) = parse_submission(admin, &form, false, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
+    let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+    let (links, link_errors) = m2m::parse(&state, admin, &principal, &incoming, Some(&id)).await?;
+    errors.extend(link_errors);
     let mut version: Option<String> = form
         .get(VERSION_FIELD)
         .filter(|token| !token.is_empty())
@@ -421,13 +435,13 @@ async fn edit_submit<B: AdminAuthBackend>(
     let mut form_error: Option<String> = None;
     let mut status: StatusCode = StatusCode::BAD_REQUEST;
     if errors.is_empty() {
-        let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
         match admin
             .entity()
             .update(
                 &state.db,
                 id,
                 data,
+                links,
                 expected,
                 state.now(),
                 state.scope_for(&principal, admin),
@@ -447,8 +461,10 @@ async fn edit_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
-    let fields: Vec<FormField> =
+    let mut fields: Vec<FormField> =
         fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, false).await?;
+    fields
+        .extend(m2m::form_fields(&state, admin, &principal, None, Some(&incoming), &errors).await?);
     let page = FormPage {
         admin,
         mode: "edit",

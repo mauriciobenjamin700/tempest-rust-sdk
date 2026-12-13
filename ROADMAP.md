@@ -148,7 +148,8 @@ otimista, exclusão e política de acesso por model; o export CSV/JSON da
 lista veio na segunda fatia, o escopo de linha (`row_scope`, D71) em
 10/12/2026 e as chaves estrangeiras (select, autocomplete, filtro e
 validação no escopo do alvo, D72) em 13/12/2026, e os inlines (só leitura,
-D74, e formset editável, D75) em 13/12/2026. Falta: M2M,
+D74, e formset editável, D75) e o muitos-para-muitos (D76) em 13/12/2026.
+Falta:
 upload, auditoria, impersonation, ações customizadas, export XLSX (com a
 feature `spreadsheet`), import, filtro de data, métricas, SQL shell e as páginas de storage,
 tasks e logs.

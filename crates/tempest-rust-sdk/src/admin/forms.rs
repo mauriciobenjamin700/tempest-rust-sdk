@@ -19,14 +19,18 @@ use crate::python::{dumps_indent, parse_float, sort_keys, strip};
 pub type FormValues = IndexMap<String, String>;
 
 /// One input of a form: Python's `FormField`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+///
+/// It serializes as Python's does for the templates: `value` is the text of
+/// the input, or for a `multiselect` the list of [`selected`](Self::selected)
+/// values.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormField {
     /// The input name, the column.
     pub name: String,
     /// The label.
     pub label: String,
     /// `text`, `textarea`, `number`, `checkbox`, `date`, `datetime`,
-    /// `time`, `json`, `select` or `autocomplete`.
+    /// `time`, `json`, `select`, `autocomplete` or `multiselect`.
     pub widget: &'static str,
     /// The value drawn in the input.
     pub value: String,
@@ -45,6 +49,32 @@ pub struct FormField {
     pub autocomplete_url: Option<String>,
     /// Label of the currently selected row in an `autocomplete` widget.
     pub display_label: String,
+    /// The values a `multiselect` has selected.
+    pub selected: Vec<String>,
+}
+
+impl Serialize for FormField {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+
+        let mut state = serializer.serialize_struct("FormField", 11)?;
+        state.serialize_field("name", &self.name)?;
+        state.serialize_field("label", &self.label)?;
+        state.serialize_field("widget", self.widget)?;
+        if self.widget == "multiselect" {
+            state.serialize_field("value", &self.selected)?;
+        } else {
+            state.serialize_field("value", &self.value)?;
+        }
+        state.serialize_field("required", &self.required)?;
+        state.serialize_field("checked", &self.checked)?;
+        state.serialize_field("step", &self.step)?;
+        state.serialize_field("options", &self.options)?;
+        state.serialize_field("error", &self.error)?;
+        state.serialize_field("autocomplete_url", &self.autocomplete_url)?;
+        state.serialize_field("display_label", &self.display_label)?;
+        state.end()
+    }
 }
 
 /// The widget and `step` of a column: Python's `_widget_for`.
@@ -188,6 +218,7 @@ pub fn build_form_fields(
                 error: errors.get(&name).cloned(),
                 autocomplete_url: None,
                 display_label: String::new(),
+                selected: Vec::new(),
                 name,
             })
         })
