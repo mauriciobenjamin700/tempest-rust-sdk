@@ -215,6 +215,7 @@ pub(super) async fn form_fields<B: AdminAuthBackend>(
             autocomplete_url: None,
             display_label: String::new(),
             selected,
+            timezone: None,
         });
     }
     Ok(fields)

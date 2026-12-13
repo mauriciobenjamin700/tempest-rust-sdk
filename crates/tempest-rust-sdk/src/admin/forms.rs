@@ -12,6 +12,7 @@ use super::display::humanize_field;
 use super::entity::{AdminColumn, AdminRow, ColumnKind};
 use super::i18n::admin_text;
 use super::value::AdminValue;
+use super::zone::DisplayZone;
 use crate::python::{dumps_indent, parse_float, sort_keys, strip};
 
 /// A posted form, last value of a repeated name winning: Starlette's
@@ -51,13 +52,16 @@ pub struct FormField {
     pub display_label: String,
     /// The values a `multiselect` has selected.
     pub selected: Vec<String>,
+    /// The `display_timezone` a `datetime` input is read in, for the hint
+    /// under it.
+    pub timezone: Option<String>,
 }
 
 impl Serialize for FormField {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
 
-        let mut state = serializer.serialize_struct("FormField", 11)?;
+        let mut state = serializer.serialize_struct("FormField", 12)?;
         state.serialize_field("name", &self.name)?;
         state.serialize_field("label", &self.label)?;
         state.serialize_field("widget", self.widget)?;
@@ -73,6 +77,7 @@ impl Serialize for FormField {
         state.serialize_field("error", &self.error)?;
         state.serialize_field("autocomplete_url", &self.autocomplete_url)?;
         state.serialize_field("display_label", &self.display_label)?;
+        state.serialize_field("timezone", &self.timezone)?;
         state.end()
     }
 }
@@ -103,13 +108,15 @@ fn truthy(raw: Option<&String>) -> bool {
     })
 }
 
-/// The value an edit form shows for a stored value.
-fn instance_value(widget: &str, current: &AdminValue) -> String {
+/// The value an edit form shows for a stored value, a datetime in the
+/// admin's `display_timezone`.
+fn instance_value(widget: &str, current: &AdminValue, zone: Option<&DisplayZone>) -> String {
     match (widget, current) {
         (_, AdminValue::None) => String::new(),
-        ("datetime", AdminValue::DateTime(instant)) => {
-            crate::python::isoformat(instant).chars().take(16).collect()
-        }
+        ("datetime", AdminValue::DateTime(instant)) => zone.map_or_else(
+            || crate::python::isoformat(instant).chars().take(16).collect(),
+            |zone| zone.input_value(*instant),
+        ),
         ("time", AdminValue::Time(time)) => time.format("%H:%M").to_string(),
         ("json", AdminValue::Json(document)) => dumps_indent(&sort_keys(document), 2, true),
         (_, other) => other.python_str(),
@@ -204,7 +211,7 @@ pub fn build_form_fields(
                 if widget == "checkbox" {
                     checked = current.is_truthy();
                 } else {
-                    value = instance_value(widget, current);
+                    value = instance_value(widget, current, admin.display_zone());
                 }
             }
             Some(FormField {
@@ -219,6 +226,9 @@ pub fn build_form_fields(
                 autocomplete_url: None,
                 display_label: String::new(),
                 selected: Vec::new(),
+                timezone: (widget == "datetime")
+                    .then(|| admin.options.display_timezone.clone())
+                    .flatten(),
                 name,
             })
         })
@@ -248,8 +258,14 @@ fn python_int(text: &str) -> Option<i64> {
 }
 
 /// Python's `datetime.fromisoformat` for the shapes a browser posts:
-/// `YYYY-MM-DD[THH:MM[:SS[.ffffff]]][Z|±HH:MM]`. A naive value is UTC.
-fn python_datetime(text: &str) -> Option<DateTime<Utc>> {
+/// `YYYY-MM-DD[THH:MM[:SS[.ffffff]]][Z|±HH:MM]`. A naive value is
+/// wall-clock time in `zone` (Python's `from_display_timezone`), UTC
+/// without one; a value with an offset already names its instant.
+fn python_datetime(text: &str, zone: Option<&DisplayZone>) -> Option<DateTime<Utc>> {
+    let instant = |naive: NaiveDateTime| match zone {
+        Some(zone) => zone.instant_of(naive),
+        None => Some(naive.and_utc()),
+    };
     if let Ok(aware) = DateTime::parse_from_rfc3339(&text.replacen(' ', "T", 1)) {
         return Some(aware.with_timezone(&Utc));
     }
@@ -261,13 +277,13 @@ fn python_datetime(text: &str) -> Option<DateTime<Utc>> {
         "%Y-%m-%d %H:%M:%S",
     ] {
         if let Ok(naive) = NaiveDateTime::parse_from_str(text, format) {
-            return Some(naive.and_utc());
+            return instant(naive);
         }
     }
     NaiveDate::parse_from_str(text, "%Y-%m-%d")
         .ok()
         .and_then(|day| day.and_hms_opt(0, 0, 0))
-        .map(|naive| naive.and_utc())
+        .and_then(instant)
 }
 
 /// Python's `date.fromisoformat`: `YYYY-MM-DD` or `YYYYMMDD`.
@@ -289,11 +305,11 @@ fn python_time(text: &str) -> Option<NaiveTime> {
 }
 
 /// The typed value of a posted string: Python's `_coerce_scalar`.
-fn coerce(kind: ColumnKind, raw: &str) -> Option<AdminValue> {
+fn coerce(kind: ColumnKind, raw: &str, zone: Option<&DisplayZone>) -> Option<AdminValue> {
     match kind {
         ColumnKind::Int => python_int(raw).map(AdminValue::Int),
         ColumnKind::Float => parse_float(raw).map(AdminValue::Float),
-        ColumnKind::DateTime => python_datetime(raw).map(AdminValue::DateTime),
+        ColumnKind::DateTime => python_datetime(raw, zone).map(AdminValue::DateTime),
         ColumnKind::Date => python_date(raw).map(AdminValue::Date),
         ColumnKind::Time => python_time(raw).map(AdminValue::Time),
         ColumnKind::Uuid => Uuid::parse_str(raw).ok().map(AdminValue::Uuid),
@@ -345,7 +361,7 @@ pub fn parse_submission(
             }
             continue;
         }
-        match coerce(column.kind, raw) {
+        match coerce(column.kind, raw, admin.display_zone()) {
             Some(value) => data.push((name.clone(), value)),
             None => {
                 errors.insert(

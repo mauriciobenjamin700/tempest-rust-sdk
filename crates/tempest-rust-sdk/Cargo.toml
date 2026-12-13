@@ -56,6 +56,7 @@ clap = { version = "4.6.1", default-features = false, features = ["std", "derive
 rpassword = { version = "7.5.5", optional = true }
 rust_xlsxwriter = { version = "0.105.0", default-features = false, features = ["chrono"], optional = true }
 zip = { version = "9.7.3", default-features = false, features = ["deflate"], optional = true }
+jiff = { version = "1.1.1", optional = true }
 
 [features]
 default = []
@@ -87,7 +88,7 @@ oidc = ["api", "http", "dep:rsa", "dep:p256", "dep:ed25519-dalek", "sha2/oid", "
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]
 tasks = ["queue", "tokio/macros", "tokio/sync", "tokio/time"]
 tasks-redis = ["tasks", "cache"]
-admin = ["api", "auth", "mfa", "db", "settings", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
+admin = ["api", "auth", "mfa", "db", "settings", "dep:jiff", "dep:minijinja", "minijinja/macros", "dep:sha1", "dep:hmac", "tokio/sync"]
 cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "dep:rpassword", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
 sse = ["api", "tokio/macros", "dep:futures-util"]
 websocket = ["api", "axum/ws", "tokio/macros"]

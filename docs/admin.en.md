@@ -69,7 +69,8 @@ assert_eq!(site.get("products").expect("slug").get_verbose_name_plural(), "Produ
   (`filter_<field>_from` and `filter_<field>_to`, `YYYY-MM-DD`) with five
   shortcuts: today, 7 days, 30 days, this month and last month. On a
   timestamp the "to" bound runs to the next midnight, exclusive; a malformed
-  date is ignored. The day is read in UTC (D77).
+  date is ignored. The day is read in the `display_timezone` (UTC without
+  one).
 - `readonly_fields` leave the form; `exclude_fields` leave the panel.
 - `can_create`, `can_edit`, `can_delete` and `can_toggle_active` turn off
   the action, its route and its button.
@@ -523,6 +524,58 @@ fn main() {
 }
 ```
 
+## Display timezone
+
+`display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the
+IANA zone the panel shows and reads timestamps in; a model without one
+takes the site's at `register`. The database stays UTC.
+
+- The list, the detail page and the created/updated stamps show local time
+  with the offset beside it (`-03:00`).
+- The edit form fills the `datetime-local` input in local time, with the
+  hint "Timezone: … — stored as UTC". A value without an offset is local
+  time; one with an offset already names its instant. A time that does not
+  exist (the start of daylight saving) moves forward; a repeated one takes
+  the first occurrence.
+- The date filter and its shortcuts read the day in that zone.
+- Exports and inlines stay UTC, as in Python.
+- A zone the host's tz database does not know is refused at construction.
+
+```rust
+mod event {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "EventModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "events")]
+    pub struct Model {
+        pub starts_at: DateTimeUtc,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, AdminSite, AdminSiteOptions};
+
+fn main() {
+    let mut site = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            display_timezone: Some("America/Sao_Paulo".to_owned()),
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect("known zone");
+    site.register(
+        AdminModel::new::<event::Entity>(AdminModelOptions::default()).expect("valid options"),
+    )
+    .expect("free slug");
+    let events = site.get("events").expect("registered");
+    assert_eq!(events.options.display_timezone.as_deref(), Some("America/Sao_Paulo"));
+}
+```
+
 ## Theme and language
 
 `AdminSiteOptions::theme` is Python's `AdminTheme` (accent, header, radius,
@@ -574,5 +627,5 @@ for byte.
 
 Left for the next slice (full map in D51): uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
-XLSX export, `display_timezone`, metrics and maps, the SQL
+XLSX export, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

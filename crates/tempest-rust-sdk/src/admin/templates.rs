@@ -12,6 +12,7 @@ use minijinja::{Environment, Error, ErrorKind, State, Value};
 use super::display::{cell_view, format_number, humanize_field, short_identity};
 use super::i18n::{admin_plural, admin_text};
 use super::value::AdminValue;
+use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
@@ -44,7 +45,7 @@ pub(crate) const URL_BASE_KEY: &str = "__tempest_admin_url_base";
 /// A column value inside a template: prints as Python's `str()` and keeps
 /// its type for the `cell` filter.
 #[derive(Debug)]
-pub(crate) struct CellValue(pub(crate) AdminValue);
+pub(crate) struct CellValue(pub(crate) AdminValue, pub(crate) Option<DisplayZone>);
 
 impl Object for CellValue {
     fn repr(self: &Arc<Self>) -> ObjectRepr {
@@ -59,17 +60,28 @@ impl Object for CellValue {
     where
         Self: Sized + 'static,
     {
-        formatter.write_str(&self.0.python_str())
+        match (&self.0, &self.1) {
+            (AdminValue::DateTime(instant), Some(zone)) => {
+                formatter.write_str(&zone.python_str(*instant))
+            }
+            (value, _) => formatter.write_str(&value.python_str()),
+        }
     }
 }
 
 /// A column value as a template value: `none` for `None`, else a
 /// [`CellValue`].
 pub(crate) fn cell_value(value: &AdminValue) -> Value {
+    zoned_cell_value(value, None)
+}
+
+/// A column value as a template value whose datetime is shown in `zone`:
+/// Python's `_localized` before the cell is drawn.
+pub(crate) fn zoned_cell_value(value: &AdminValue, zone: Option<&DisplayZone>) -> Value {
     if value.is_none() {
         Value::from(())
     } else {
-        Value::from_object(CellValue(value.clone()))
+        Value::from_object(CellValue(value.clone(), zone.cloned()))
     }
 }
 
@@ -313,7 +325,10 @@ pub(crate) fn environment(locale: &str) -> Environment<'static> {
     }
     let cell_locale: String = locale.to_owned();
     environment.add_filter("cell", move |value: Value| -> Value {
-        let view = cell_view(&admin_value_of(&value), &cell_locale);
+        let view = match value.downcast_object_ref::<CellValue>() {
+            Some(CellValue(AdminValue::DateTime(instant), Some(zone))) => zone.cell_view(*instant),
+            _ => cell_view(&admin_value_of(&value), &cell_locale),
+        };
         Value::from(Serde(BTreeMap::from([
             ("kind", Value::from(view.kind)),
             ("text", Value::from(view.text)),

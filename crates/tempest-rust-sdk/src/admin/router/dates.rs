@@ -2,13 +2,14 @@
 //! `_date_shortcut_ranges` and `_date_shortcut_url`, plus the `daterange`
 //! branch of `_resolve_filters_and_order` and `filter_specs`.
 
-use chrono::{Datelike, Days, NaiveDate, SecondsFormat};
+use chrono::{DateTime, Datelike, Days, NaiveDate, SecondsFormat, Utc};
 use serde_json::{Value as Json, json};
 
 use super::{AdminState, Incoming};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::ColumnKind;
+use crate::admin::zone::DisplayZone;
 use crate::db::Filters;
 use crate::schemas::link_headers::urlencode;
 
@@ -49,10 +50,11 @@ fn parse_day(raw: &str) -> Option<NaiveDate> {
         .flatten()
 }
 
-/// Python's `_coerce_date_bound`: a `datetime` column reads the UTC day,
-/// its upper bound the next midnight (for an exclusive `<`); a `date`
-/// column compares the day itself.
-fn bound(raw: &str, kind: ColumnKind, end: bool) -> Option<Json> {
+/// Python's `_coerce_date_bound`: a `datetime` column reads the day in
+/// the admin's `display_timezone` (UTC without one) and returns its
+/// midnight in UTC, the upper bound the next midnight (for an exclusive
+/// `<`); a `date` column compares the day itself.
+fn bound(raw: &str, kind: ColumnKind, end: bool, zone: Option<&DisplayZone>) -> Option<Json> {
     let day: NaiveDate = parse_day(raw)?;
     if kind != ColumnKind::DateTime {
         return Some(Json::from(day.to_string()));
@@ -62,7 +64,11 @@ fn bound(raw: &str, kind: ColumnKind, end: bool) -> Option<Json> {
     } else {
         day
     };
-    let midnight = day.and_hms_opt(0, 0, 0)?.and_utc();
+    let wall = day.and_hms_opt(0, 0, 0)?;
+    let midnight: DateTime<Utc> = match zone {
+        Some(zone) => zone.instant_of(wall)?,
+        None => wall.and_utc(),
+    };
     Some(Json::from(
         midnight.to_rfc3339_opts(SecondsFormat::Secs, false),
     ))
@@ -71,6 +77,7 @@ fn bound(raw: &str, kind: ColumnKind, end: bool) -> Option<Json> {
 /// The bounds of the date field `field` into `filters`, and the raw
 /// values into `active`; an empty or malformed bound is skipped.
 pub(super) fn resolve_bounds(
+    admin: &AdminModel,
     field: &str,
     kind: ColumnKind,
     incoming: &Incoming,
@@ -79,14 +86,14 @@ pub(super) fn resolve_bounds(
 ) {
     let from_key: String = format!("filter_{field}_from");
     if let Some(raw) = incoming.query_param(&from_key)
-        && let Some(value) = bound(raw, kind, false)
+        && let Some(value) = bound(raw, kind, false, admin.display_zone())
     {
         filters.insert(format!("{field}__gte"), value);
         active.push((from_key, raw.to_owned()));
     }
     let to_key: String = format!("filter_{field}_to");
     if let Some(raw) = incoming.query_param(&to_key)
-        && let Some(value) = bound(raw, kind, true)
+        && let Some(value) = bound(raw, kind, true, admin.display_zone())
     {
         let lookup: &str = if kind == ColumnKind::DateTime {
             "lt"
@@ -133,9 +140,11 @@ fn shortcut_url(incoming: &Incoming, field: &str, start: NaiveDate, end: NaiveDa
 }
 
 /// The `daterange` filter spec of `field`: two date inputs and the five
-/// shortcuts, today read from the panel's clock in UTC.
+/// shortcuts, today read from the panel's clock in the admin's
+/// `display_timezone`.
 pub(super) fn date_spec<B: AdminAuthBackend>(
     state: &AdminState<B>,
+    admin: &AdminModel,
     incoming: &Incoming,
     field: &str,
     label: &str,
@@ -146,7 +155,9 @@ pub(super) fn date_spec<B: AdminAuthBackend>(
     let value_to: &str = incoming
         .query_param(&format!("filter_{field}_to"))
         .unwrap_or_default();
-    let today: NaiveDate = state.now().date_naive();
+    let today: NaiveDate = admin
+        .display_zone()
+        .map_or_else(|| state.now().date_naive(), |zone| zone.day_of(state.now()));
     let shortcuts: Vec<Json> = shortcut_ranges(today)
         .map(|ranges| {
             SHORTCUTS

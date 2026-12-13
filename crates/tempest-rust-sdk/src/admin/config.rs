@@ -10,6 +10,7 @@ use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
 use super::inline::AdminInline;
 use super::m2m::AdminManyToMany;
+use super::zone::DisplayZone;
 use crate::db::TempestModel;
 
 /// How a list counts its rows: Python's `AdminCountStrategyEnum`.
@@ -81,6 +82,9 @@ pub struct AdminModelOptions {
     pub inlines: Vec<AdminInline>,
     /// Many-to-many relations edited as multi-selects on the forms.
     pub m2m_fields: Vec<AdminManyToMany>,
+    /// IANA zone the panel reads and writes this model's datetimes in;
+    /// the site's when `None`, UTC when neither sets one.
+    pub display_timezone: Option<String>,
 }
 
 impl Default for AdminModelOptions {
@@ -104,6 +108,7 @@ impl Default for AdminModelOptions {
             count_strategy: AdminCountStrategy::Exact,
             inlines: Vec::new(),
             m2m_fields: Vec::new(),
+            display_timezone: None,
         }
     }
 }
@@ -137,6 +142,7 @@ pub struct AdminModel {
     pub options: AdminModelOptions,
     order_key: Option<String>,
     order_ascending: bool,
+    display_zone: Option<DisplayZone>,
 }
 
 impl fmt::Debug for AdminModel {
@@ -284,12 +290,36 @@ impl AdminModel {
             }
             Some(ascending) => (Some(ascending.to_owned()), true),
         };
+        let display_zone: Option<DisplayZone> = match options.display_timezone.as_deref() {
+            None => None,
+            Some(zone) => Some(DisplayZone::resolve(zone).ok_or_else(|| {
+                AdminConfigError(format!(
+                    "AdminModel `display_timezone` {} is not a zone this host's tz database knows",
+                    crate::python::repr_str(zone)
+                ))
+            })?),
+        };
         Ok(Self {
             entity,
             options,
             order_key,
             order_ascending,
+            display_zone,
         })
+    }
+
+    /// The zone datetimes are shown and read in, `None` for UTC.
+    pub(crate) const fn display_zone(&self) -> Option<&DisplayZone> {
+        self.display_zone.as_ref()
+    }
+
+    /// Take the site's zone when the model declares none: the inheritance
+    /// of Python's `AdminSite.register`.
+    pub(crate) fn inherit_display_zone(&mut self, zone: &DisplayZone) {
+        if self.display_zone.is_none() {
+            self.options.display_timezone = Some(zone.name.clone());
+            self.display_zone = Some(zone.clone());
+        }
     }
 
     /// The reads and writes of the model.
