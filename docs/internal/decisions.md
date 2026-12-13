@@ -415,6 +415,7 @@ Rust e mostra o do Python.
 | prazo do `heartbeat` WebSocket | `time.monotonic()` quando o `sleep` acorda: com `timeout` múltiplo do intervalo (30 / 60), o atraso do timer fecha o cliente mudo na 2ª batida; num relógio exato, na 3ª. | Silêncio medido no instante agendado da batida: sempre a 3ª, como a fixture de relógio controlado. |
 | export do admin: coluna `Numeric` | `Decimal`: o CSV escreve o `str()` (`12.50`), o JSON escreve texto (`"12.50"`), e um negativo ganha o `'` do `_csv_cell` (`'-7.25`), virando texto na planilha. | O admin lê `Numeric` como `f64` (o crate não tem `rust_decimal`): `12.5` e `-7.25`, número nos dois formatos. `tests/admin_contract.rs` (`export_prices_*`) fixa os dois lados. |
 | `make_admin_router(export_max_rows=0)` | Aceito; toda exportação responde `500` (`ZeroDivisionError` no `paginate`). | `AdminRouterError` na construção (`export_max_rows must be >= 1`). |
+| `Inline(model, fk_field)` com coluna inexistente | Aceito na configuração; o detalhe do pai falha no request (`UnknownFilterKeyException`). | `AdminInline::new` devolve `AdminConfigError` (D74). `tests/admin_contract.rs::an_inline_on_a_missing_column_is_refused`. |
 
 Defeito que os dois SDKs **compartilham**, porque geram o mesmo SQL: o
 cursor por coluna anulável perde as linhas com `NULL`
@@ -3298,3 +3299,31 @@ segredos como `String` ou constrói `EmailUtilsOptions`,
 `MfaConfirmOptions` e `OrderByNotAllowedException` por literal quebra (o
 crate é 0.x; o CHANGELOG lista a troca). Subir a base de novo é o mesmo
 roteiro: trocar o `TAG`, `make fixtures`, contrato a contrato.
+
+## D74 — `admin`: inlines só leitura (2026-12-13)
+
+Base: `Inline`, `_AdminRouterDetail.build_inlines` (metade só leitura),
+`_INLINE_ROW_LIMIT` e o trecho de inlines do `detail.html` da v1.0.0.
+
+- **`AdminInline` guarda um `AdminModel` do filho.** O Python recebe a
+  classe e, sem admin registrado, monta `AdminModel(inline.model,
+  can_create=False)` a cada request. Em Rust o tipo do filho só existe na
+  construção, então `AdminInline::new::<E>` já cria esse admin descartável
+  e o router o usa quando `site.get(slug)` falha.
+- **`fk_field` validado na construção.** O Python aceita qualquer nome e
+  falha no request (`UnknownFilterKeyException`). Em Rust coluna
+  inexistente é `AdminConfigError` em `AdminInline::new` (D11: tipo
+  fechado recusa cedo).
+- **Contagem e leitura separadas.** O Python lê todos os filhos e corta em
+  50 na memória; em Rust é `count` + `list(limit 50)`, ambos sem `ORDER BY`
+  (mesma ordem de armazenamento). Saída idêntica, sem carregar tudo.
+- **`AdminEntity::equals_condition`** monta `coluna = valor` com o tipo da
+  coluna. Quebra quem implementa o trait à mão.
+- **Fora desta fatia:** o formset editável (`Inline(editable=True,
+  can_delete=...)`, a rota `POST /m/{slug}/{identity}/inlines/{child}` e o
+  re-render com erro, `inline_error`). Entra na próxima fatia.
+
+**Consequências.** Contrato `admin_inline.json`: filho registrado com
+`row_scope` e 52 linhas (truncamento), segundo inline do mesmo filho por
+outra chave com `list_display` e `label`, filho não registrado com
+`hashed_password` escondido, filho negado pela política e pai sem filhos.

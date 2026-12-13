@@ -8,6 +8,7 @@ use std::sync::Arc;
 use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 
 use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
+use super::inline::AdminInline;
 use crate::db::TempestModel;
 
 /// How a list counts its rows: Python's `AdminCountStrategyEnum`.
@@ -75,6 +76,8 @@ pub struct AdminModelOptions {
     pub autocomplete_fields: Vec<String>,
     /// How the list counts its rows.
     pub count_strategy: AdminCountStrategy,
+    /// Related child models listed on the detail page.
+    pub inlines: Vec<AdminInline>,
 }
 
 impl Default for AdminModelOptions {
@@ -96,6 +99,7 @@ impl Default for AdminModelOptions {
             exclude_fields: Vec::new(),
             autocomplete_fields: Vec::new(),
             count_strategy: AdminCountStrategy::Exact,
+            inlines: Vec::new(),
         }
     }
 }

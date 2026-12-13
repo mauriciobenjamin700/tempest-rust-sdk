@@ -4,6 +4,7 @@
 mod auth_routes;
 mod export;
 mod fk;
+mod inlines;
 mod pages;
 mod records;
 
