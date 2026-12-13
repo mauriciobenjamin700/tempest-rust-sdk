@@ -3394,3 +3394,28 @@ intacto), id fora do escopo, id inválido e id inexistente recusados, id
 repetido no POST, edição só de vínculos sem mexer em `updated_at`, e
 re-render com a seleção postada. `scripts/python_admin_fixtures.py` passa a
 gravar as linhas por chave primária, para ler as junções sem `id`.
+
+## D77 — `admin`: filtro de data na lista (2026-12-13)
+
+Base: `_filter_kind` (`"date"`), `_coerce_date_bound`,
+`_date_shortcut_ranges`, `_date_shortcut_url` e o ramo `daterange` de
+`_resolve_filters_and_order` e `filter_specs` da v1.0.0.
+
+- **Fuso.** O Python lê o dia em `display_timezone` (UTC quando não há). O
+  Rust ainda não tem `display_timezone`: o dia e o "hoje" dos atalhos são
+  UTC, igual ao Python sem fuso configurado. Quando o `display_timezone`
+  chegar, os dois pontos (`bound` e `date_spec` em `router/dates.rs`) leem
+  o fuso do model.
+- **Filtro como `Filters`.** Os limites entram como `<campo>__gte` /
+  `__lt` (timestamp) ou `__lte` (data), as mesmas chaves que o repositório
+  do Python recebe; o valor é texto ISO, que o `bind` converte pelo tipo da
+  coluna.
+- **`date.fromisoformat`** aceita só `YYYY-MM-DD` aqui: o `<input
+  type="date">` não manda outra forma, e o contrato fixa o descarte de
+  texto e de data impossível.
+
+**Consequências.** Contrato `admin_dates.json`: timestamp com fronteira em
+`23:59:59.5` e meia-noite, data inclusiva nos dois lados, limite inválido
+ignorado, atalho ativo mantendo busca/ordem/filtro e descartando `page`,
+paginação e export CSV com o intervalo. O helper de linhas do teste passa a
+escrever microssegundos como o `isoformat` do Python.

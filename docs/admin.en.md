@@ -65,6 +65,11 @@ assert_eq!(site.get("products").expect("slug").get_verbose_name_plural(), "Produ
   is listed, as in Python.
 - `search_fields` and `list_filter` are checked at construction: a column
   that does not exist is an `AdminConfigError`.
+- A date or timestamp column in `list_filter` becomes a from/to pair
+  (`filter_<field>_from` and `filter_<field>_to`, `YYYY-MM-DD`) with five
+  shortcuts: today, 7 days, 30 days, this month and last month. On a
+  timestamp the "to" bound runs to the next midnight, exclusive; a malformed
+  date is ignored. The day is read in UTC (D77).
 - `readonly_fields` leave the form; `exclude_fields` leave the panel.
 - `can_create`, `can_edit`, `can_delete` and `can_toggle_active` turn off
   the action, its route and its button.
@@ -569,5 +574,5 @@ for byte.
 
 Left for the next slice (full map in D51): uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
-XLSX export, date filters, `display_timezone`, metrics and maps, the SQL
+XLSX export, `display_timezone`, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

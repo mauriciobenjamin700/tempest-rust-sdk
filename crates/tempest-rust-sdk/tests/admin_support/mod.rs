@@ -142,6 +142,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(m2m_tags::Entity),
         schema.create_table_from_entity(m2m_labels::Entity),
         schema.create_table_from_entity(m2m_vaults::Entity),
+        schema.create_table_from_entity(date_events::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -364,6 +365,24 @@ fn formset_models() -> Vec<AdminModel> {
     ]
 }
 
+fn date_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<date_events::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name", "happened_on", "created_at"])),
+            list_filter: strings(&["created_at", "happened_on", "is_active"]),
+            search_fields: strings(&["name"]),
+            page_size: 2,
+            ..AdminModelOptions::default()
+        })
+        .expect("date_events"),
+    ]
+}
+
 fn m2m_models() -> Vec<AdminModel> {
     let m2m_fields: Vec<AdminManyToMany> = vec![
         AdminManyToMany::new::<m2m_tags::Entity>("tags", "m2m_post_tags", "post_id", "tag_id")
@@ -416,6 +435,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("inline") => inline_models(),
         Some("formset") => formset_models(),
         Some("m2m") => m2m_models(),
+        Some("dates") => date_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -466,6 +486,11 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some("m2m") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
+            },
+        ),
+        Some("dates") => Arc::new(
+            |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+                admin.get_slug() != "admin_users"
             },
         ),
         Some("formset") => Arc::new(
@@ -547,7 +572,12 @@ fn json_value(value: &AdminValue) -> Value {
         AdminValue::Text(text) => Value::from(text.clone()),
         AdminValue::Uuid(id) => Value::from(id.to_string()),
         AdminValue::DateTime(instant) => {
-            Value::from(instant.to_rfc3339_opts(SecondsFormat::AutoSi, false))
+            let format: SecondsFormat = if instant.timestamp_subsec_micros() == 0 {
+                SecondsFormat::Secs
+            } else {
+                SecondsFormat::Micros
+            };
+            Value::from(instant.to_rfc3339_opts(format, false))
         }
         AdminValue::Date(day) => Value::from(day.to_string()),
         AdminValue::Time(time) => Value::from(time.to_string()),

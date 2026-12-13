@@ -526,3 +526,19 @@ pub mod m2m_vaults {
     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
     pub enum Relation {}
 }
+
+pub mod date_events {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "DateEvent")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "date_events")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub name: String,
+        pub happened_on: Date,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}

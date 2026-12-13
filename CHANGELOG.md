@@ -7,6 +7,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, filtro de data (D77): coluna `Date`/`DateTime` em `list_filter`
+  vira o par "de/até" (`filter_<campo>_from`/`_to`) com os cinco atalhos do
+  Python (hoje, 7 e 30 dias, este mês, mês passado) que mantêm o resto da
+  query. O timestamp usa `>=` meia-noite e `<` meia-noite seguinte; a data,
+  `>=`/`<=`. Vale para a lista e para o export. Contrato em
+  `tests/admin_contract.rs` (`admin_dates.json`).
+
 - `admin`, muitos-para-muitos (D76): `AdminManyToMany` (junção nomeada:
   tabela e as duas colunas), `AdminModelOptions::m2m_fields`, `AdminLinks`,
   multi-select nos formulários de criação e edição (opções no `row_scope`
