@@ -218,6 +218,8 @@ Writes these files:
   editable inline formset (``scripts/python_admin_formset_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_m2m.json``: the admin
   many-to-many fields (``scripts/python_admin_m2m_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_dates.json``: the admin
+  date-range list filters (``scripts/python_admin_dates_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -356,6 +358,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
+from python_admin_dates_fixtures import record_admin_dates
 from python_admin_fk_fixtures import record_admin_fk
 from python_admin_formset_fixtures import record_admin_formset
 from python_admin_inline_fixtures import record_admin_inline
@@ -741,6 +744,7 @@ def main() -> None:
         ("admin_inline.json", record_admin_inline),
         ("admin_formset.json", record_admin_formset),
         ("admin_m2m.json", record_admin_m2m),
+        ("admin_dates.json", record_admin_dates),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
