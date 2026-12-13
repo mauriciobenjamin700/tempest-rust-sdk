@@ -454,6 +454,68 @@ uma caixa "Excluir" por linha. O botão posta em
   ficam salvas e o detalhe volta com `400`, mostrando o que foi digitado
   com o erro de cada campo.
 
+## Muitos-para-muitos
+
+`AdminModelOptions::m2m_fields` é o `m2m_fields` do Python
+(`relationship(..., secondary=...)`). O `SeaORM` não guarda o `secondary`
+num formato que o painel leia de um model apagado, então a junção é
+nomeada: `AdminManyToMany::new::<Alvo>(nome, tabela_de_junção,
+coluna_do_model, coluna_do_alvo)`. A junção não precisa de model próprio.
+
+- O formulário de criação e de edição ganha um `<select multiple>` com até
+  `FK_OPTION_CAP` linhas do alvo, por `created_at` e `id`, dentro do
+  `row_scope` do alvo. Sem `View` no alvo, o campo some e os vínculos dele
+  ficam como estão.
+- Salvar troca o conjunto inteiro na mesma transação da linha. Vínculo que
+  o operador não enxerga (fora do escopo) é mantido; id fora das opções é
+  recusado com `form.error.fk_missing`.
+- O detalhe lista os vínculos dentro do escopo, com link quando o alvo tem
+  admin registrado.
+- Campo em `readonly_fields` não aparece no formulário nem é gravado.
+
+```rust
+mod post {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "PostModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "posts")]
+    pub struct Model {
+        pub title: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod tag {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TagModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tags")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminManyToMany, AdminModel, AdminModelOptions};
+
+fn main() {
+    let tags = AdminManyToMany::new::<tag::Entity>("tags", "post_tags", "post_id", "tag_id")
+        .expect("valid relation");
+    let posts = AdminModel::new::<post::Entity>(AdminModelOptions {
+        m2m_fields: vec![tags],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert_eq!(posts.options.m2m_fields[0].junction(), "post_tags");
+}
+```
+
 ## Tema e idioma
 
 `AdminSiteOptions::theme` é o `AdminTheme` do Python (cor de destaque,
@@ -503,7 +565,7 @@ Python byte a byte.
 
 ## Ainda não portado
 
-Fica para a próxima fatia (mapa completo na D51): muitos-para-muitos, upload,
+Fica para a próxima fatia (mapa completo na D51): upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
 edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,

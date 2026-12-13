@@ -3357,3 +3357,40 @@ escopo ignoradas, chave do pai forjada descartada, erros de campo com
 escrita parcial, `403` de inclusão sem `Create`, caixa de excluir ignorada
 sem `can_delete`, `404` para inline só leitura ou desconhecido e pai
 inexistente, CSRF errado.
+
+## D76 — `admin`: muitos-para-muitos (2026-12-13)
+
+Base: `AdminModel(m2m_fields=...)`, `_check_m2m_fields`, `m2m_targets`,
+`reachable_ids`, `m2m_order`, `m2m_option_rows`, `m2m_extra_rows`,
+`m2m_form_fields`, `parse_m2m`, `m2m_detail` e o `multiselect` do
+`form.html` da v1.0.0.
+
+- **Junção nomeada.** O Python lê o `secondary` do `relationship`. O
+  `SeaORM` declara muitos-para-muitos com `Related::via()`, que não é
+  alcançável de um `AdminEntity` apagado; `AdminManyToMany::new::<Alvo>`
+  recebe a tabela de junção e as duas colunas. O `_check_m2m_fields` do
+  Python (recusa relação sem `secondary`) vira a recusa de nome em branco.
+- **Junção sem model.** A leitura é `alvo.id IN (SELECT alvo_col FROM
+  junção WHERE origem_col = ?)` e a escrita `DELETE` + `INSERT` nas duas
+  colunas, dentro da transação de `insert`/`update` (que passam a receber
+  `links`). O SQLAlchemy grava a diferença; o estado final é o mesmo para
+  uma junção de duas colunas, que é o que o `secondary` do Python é.
+- **Ordem do detalhe.** O Python lê a coleção pelo `relationship`, sem
+  `ORDER BY`; Rust lê as linhas do alvo sem `ORDER BY` (ordem de
+  armazenamento do alvo). O contrato fixa os casos em que as duas coincidem.
+- **`FormField::selected`.** O Python guarda lista em `value` no
+  `multiselect`; em Rust `value` continua `String` e o `Serialize` manual
+  emite `selected` como `value` nesse widget, para o template
+  (`val in f.value`) ver lista e não substring.
+- **`readonly_fields_for` não existe em Rust**: o campo travado é o de
+  `readonly_fields`, na criação e na edição.
+- **Fora desta fatia:** o formulário de restauração e o de duplicar, que
+  também desenham os multi-selects, chegam com a auditoria e as ações.
+
+**Consequências.** Contrato `admin_m2m.json`: alvo registrado com
+`row_scope` e vínculo de outro dono mantido em toda gravação, alvo não
+registrado (sem link), alvo negado pela política (campo ausente, vínculo
+intacto), id fora do escopo, id inválido e id inexistente recusados, id
+repetido no POST, edição só de vínculos sem mexer em `updated_at`, e
+re-render com a seleção postada. `scripts/python_admin_fixtures.py` passa a
+gravar as linhas por chave primária, para ler as junções sem `id`.

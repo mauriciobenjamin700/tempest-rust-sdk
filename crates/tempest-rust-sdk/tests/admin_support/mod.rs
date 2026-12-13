@@ -4,478 +4,73 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
+use sea_orm::sea_query::{Alias, Order, Query};
 use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbBackend, Schema};
 use serde_json::{Map, Value};
 use tempest_rust_sdk::admin::{
-    AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminInline, AdminModel, AdminModelOptions,
-    AdminPermission, AdminRowScope, AdminSite, AdminSiteOptions, AdminTheme, AdminValue,
-    ColumnKind, PageQuery,
+    AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminInline, AdminManyToMany, AdminModel,
+    AdminModelOptions, AdminPermission, AdminRowScope, AdminSite, AdminSiteOptions, AdminTheme,
+    AdminValue, ColumnKind, PageQuery,
 };
 use tempest_rust_sdk::db::Filters;
+use uuid::Uuid;
 
-pub mod users {
-    use sea_orm::entity::prelude::*;
+mod models;
 
-    #[tempest_rust_sdk::db::model(name = "ContractUser", user, mfa)]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "admin_users")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))", nullable)]
-        pub name: Option<String>,
-    }
+pub use models::*;
 
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
+/// The junction tables of the many-to-many scenario: `(table, source
+/// column, target column)`.
+pub const JUNCTIONS: [(&str, &str, &str); 3] = [
+    ("m2m_post_labels", "post_id", "label_id"),
+    ("m2m_post_tags", "post_id", "tag_id"),
+    ("m2m_post_vaults", "post_id", "vault_id"),
+];
+
+fn junction(table: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    JUNCTIONS.into_iter().find(|(name, _, _)| *name == table)
 }
 
-pub mod products {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ContractProduct")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "products")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub name: String,
-        #[sea_orm(column_type = "String(StringLen::N(32))", unique)]
-        pub sku: String,
-        #[sea_orm(column_type = "Text", nullable)]
-        pub description: Option<String>,
-        #[sea_orm(default_value = 0.0)]
-        pub price: f64,
-        #[sea_orm(default_value = 0)]
-        pub quantity: i32,
-        #[sea_orm(default_value = true)]
-        pub in_stock: bool,
-        pub released_on: Option<Date>,
-        pub attributes: Option<Json>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
+fn uuid_of(value: &Value) -> Uuid {
+    value.as_str().expect("uuid text").parse().expect("uuid")
 }
 
-pub mod categories {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ContractCategory")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "categories")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(60))")]
-        pub title: String,
-        pub position: Option<i32>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod entries {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ContractEntry")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "export_entries")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(200))")]
-        pub label: String,
-        #[sea_orm(column_type = "Text", nullable)]
-        pub note: Option<String>,
-        pub reference: Option<Uuid>,
-        #[sea_orm(default_value = false)]
-        pub flag: bool,
-        pub happened_at: Option<DateTimeUtc>,
-        pub score: Option<f64>,
-        pub rank: Option<i32>,
-        pub meta: Option<Json>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod prices {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ContractPrice")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "export_prices")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(60))")]
-        pub label: String,
-        #[sea_orm(column_type = "Decimal(Some((10, 2)))", nullable)]
-        pub amount: Option<f64>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod notes {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ScopedNote")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "scoped_notes")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub title: String,
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub owner: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod flags {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "ScopedFlag")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "scoped_flags")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(60))")]
-        pub label: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_teams {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkTeam")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_teams")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub name: String,
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub owner: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_customers {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkCustomer")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_customers")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub name: String,
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub email: String,
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub owner: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_tags {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkTag")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_tags")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(40))", nullable)]
-        pub code: Option<String>,
-        #[sea_orm(column_type = "String(StringLen::N(80))", nullable)]
-        pub label: Option<String>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_vaults {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkVault")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_vaults")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub name: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_externals {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkExternal")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_externals")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub name: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fk_work_items {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FkWorkItem")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fk_work_items")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub title: String,
-        pub team_id: Uuid,
-        pub customer_id: Option<Uuid>,
-        pub tag_id: Option<Uuid>,
-        pub vault_id: Option<Uuid>,
-        pub denied_id: Option<Uuid>,
-        pub external_id: Option<Uuid>,
-        pub unmanaged_ac_id: Option<Uuid>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::fk_teams::Entity",
-            from = "Column::TeamId",
-            to = "super::fk_teams::Column::Id"
-        )]
-        Team,
-        #[sea_orm(
-            belongs_to = "super::fk_customers::Entity",
-            from = "Column::CustomerId",
-            to = "super::fk_customers::Column::Id"
-        )]
-        Customer,
-        #[sea_orm(
-            belongs_to = "super::fk_tags::Entity",
-            from = "Column::TagId",
-            to = "super::fk_tags::Column::Id"
-        )]
-        Tag,
-        #[sea_orm(
-            belongs_to = "super::fk_vaults::Entity",
-            from = "Column::VaultId",
-            to = "super::fk_vaults::Column::Id"
-        )]
-        Vault,
-        #[sea_orm(
-            belongs_to = "super::fk_vaults::Entity",
-            from = "Column::DeniedId",
-            to = "super::fk_vaults::Column::Id"
-        )]
-        Denied,
-        #[sea_orm(
-            belongs_to = "super::fk_externals::Entity",
-            from = "Column::ExternalId",
-            to = "super::fk_externals::Column::Id"
-        )]
-        External,
-        #[sea_orm(
-            belongs_to = "super::fk_externals::Entity",
-            from = "Column::UnmanagedAcId",
-            to = "super::fk_externals::Column::Id"
-        )]
-        UnmanagedAc,
+async fn seed_links(db: &DatabaseConnection, table: &str, records: &Value) {
+    let (_, source, target) = junction(table).expect("junction");
+    for record in records.as_array().expect("rows") {
+        let insert = Query::insert()
+            .into_table(Alias::new(table))
+            .columns([Alias::new(source), Alias::new(target)])
+            .values_panic([
+                uuid_of(&record[source]).into(),
+                uuid_of(&record[target]).into(),
+            ])
+            .to_owned();
+        db.execute(&insert).await.expect("seeds a link");
     }
 }
 
-pub mod inline_authors {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "InlineAuthor")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "inline_authors")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub name: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod inline_tasks {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "InlineTask")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "inline_tasks")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub title: String,
-        pub owner_id: Uuid,
-        pub reviewer_id: Option<Uuid>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::inline_authors::Entity",
-            from = "Column::OwnerId",
-            to = "super::inline_authors::Column::Id"
-        )]
-        Owner,
-        #[sea_orm(
-            belongs_to = "super::inline_authors::Entity",
-            from = "Column::ReviewerId",
-            to = "super::inline_authors::Column::Id"
-        )]
-        Reviewer,
-    }
-}
-
-pub mod inline_notes {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "InlineNote")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "inline_notes")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(200))")]
-        pub body: String,
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub hashed_password: String,
-        pub owner_id: Uuid,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::inline_authors::Entity",
-            from = "Column::OwnerId",
-            to = "super::inline_authors::Column::Id"
-        )]
-        Owner,
-    }
-}
-
-pub mod inline_vaults {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "InlineVault")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "inline_vaults")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub secret: String,
-        pub owner_id: Uuid,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::inline_authors::Entity",
-            from = "Column::OwnerId",
-            to = "super::inline_authors::Column::Id"
-        )]
-        Owner,
-    }
-}
-
-pub mod fs_authors {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FsAuthor")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fs_authors")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub name: String,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {}
-}
-
-pub mod fs_labels {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FsLabel")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fs_labels")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(80))")]
-        pub text: String,
-        pub author_id: Uuid,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::fs_authors::Entity",
-            from = "Column::AuthorId",
-            to = "super::fs_authors::Column::Id"
-        )]
-        Author,
-    }
-}
-
-pub mod fs_notes {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FsNote")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fs_notes")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub body: String,
-        pub author_id: Uuid,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::fs_authors::Entity",
-            from = "Column::AuthorId",
-            to = "super::fs_authors::Column::Id"
-        )]
-        Author,
-    }
-}
-
-pub mod fs_tasks {
-    use sea_orm::entity::prelude::*;
-
-    #[tempest_rust_sdk::db::model(name = "FsTask")]
-    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
-    #[sea_orm(table_name = "fs_tasks")]
-    pub struct Model {
-        #[sea_orm(column_type = "String(StringLen::N(120))")]
-        pub title: String,
-        #[sea_orm(default_value = 0)]
-        pub points: i32,
-        pub author_id: Uuid,
-        pub reviewer_id: Option<Uuid>,
-    }
-
-    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-    pub enum Relation {
-        #[sea_orm(
-            belongs_to = "super::fs_authors::Entity",
-            from = "Column::AuthorId",
-            to = "super::fs_authors::Column::Id"
-        )]
-        Author,
-        #[sea_orm(
-            belongs_to = "super::fs_authors::Entity",
-            from = "Column::ReviewerId",
-            to = "super::fs_authors::Column::Id"
-        )]
-        Reviewer,
-    }
+async fn stored_links(db: &DatabaseConnection, table: &str) -> Value {
+    let (_, source, target) = junction(table).expect("junction");
+    let select = Query::select()
+        .columns([Alias::new(source), Alias::new(target)])
+        .from(Alias::new(table))
+        .order_by(Alias::new(source), Order::Asc)
+        .order_by(Alias::new(target), Order::Asc)
+        .to_owned();
+    let rows = db.query_all(&select).await.expect("reads the links");
+    Value::from(
+        rows.iter()
+            .map(|row| {
+                let mut link: Map<String, Value> = Map::new();
+                for column in [source, target] {
+                    let id: Uuid = row.try_get("", column).expect("uuid");
+                    link.insert(column.to_owned(), Value::from(id.to_string()));
+                }
+                Value::Object(link)
+            })
+            .collect::<Vec<Value>>(),
+    )
 }
 
 pub type User = users::Entity;
@@ -543,8 +138,19 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(fs_labels::Entity),
         schema.create_table_from_entity(fs_notes::Entity),
         schema.create_table_from_entity(fs_tasks::Entity),
+        schema.create_table_from_entity(m2m_posts::Entity),
+        schema.create_table_from_entity(m2m_tags::Entity),
+        schema.create_table_from_entity(m2m_labels::Entity),
+        schema.create_table_from_entity(m2m_vaults::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
+    }
+    for (table, source, target) in JUNCTIONS {
+        db.execute_unprepared(&format!(
+            "CREATE TABLE {table} ({source} BLOB NOT NULL, {target} BLOB NOT NULL, PRIMARY KEY ({source}, {target}))"
+        ))
+        .await
+        .expect("creates the junction");
     }
 }
 
@@ -758,6 +364,50 @@ fn formset_models() -> Vec<AdminModel> {
     ]
 }
 
+fn m2m_models() -> Vec<AdminModel> {
+    let m2m_fields: Vec<AdminManyToMany> = vec![
+        AdminManyToMany::new::<m2m_tags::Entity>("tags", "m2m_post_tags", "post_id", "tag_id")
+            .expect("tags"),
+        AdminManyToMany::new::<m2m_labels::Entity>(
+            "labels",
+            "m2m_post_labels",
+            "post_id",
+            "label_id",
+        )
+        .expect("labels"),
+        AdminManyToMany::new::<m2m_vaults::Entity>(
+            "vaults",
+            "m2m_post_vaults",
+            "post_id",
+            "vault_id",
+        )
+        .expect("vaults"),
+    ];
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<m2m_posts::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["title"])),
+            m2m_fields,
+            ..AdminModelOptions::default()
+        })
+        .expect("m2m_posts"),
+        AdminModel::new::<m2m_tags::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("m2m_tags"),
+        AdminModel::new::<m2m_vaults::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("m2m_vaults"),
+    ]
+}
+
 pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
     match scenario["name"].as_str() {
         Some("export") => export_models(),
@@ -765,6 +415,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("fk") => fk_models(),
         Some("inline") => inline_models(),
         Some("formset") => formset_models(),
+        Some("m2m") => m2m_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -775,6 +426,12 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         return vec![
             AdminModel::new::<fk_externals::Entity>(AdminModelOptions::default())
                 .expect("fk_externals"),
+        ];
+    }
+    if scenario["name"] == "m2m" {
+        return vec![
+            AdminModel::new::<m2m_labels::Entity>(AdminModelOptions::default())
+                .expect("m2m_labels"),
         ];
     }
     if scenario["name"] == "inline" {
@@ -804,6 +461,11 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some("inline") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 !matches!(admin.get_slug().as_str(), "admin_users" | "inline_vaults")
+            },
+        ),
+        Some("m2m") => Arc::new(
+            |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+                !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
         Some("formset") => Arc::new(
@@ -846,6 +508,10 @@ pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
         Some("inline") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "inline_tasks")
                 .then(|| Condition::all().add(inline_tasks::Column::Title.ne("Hidden")))
+        })),
+        Some("m2m") => Some(Arc::new(|principal: &users::Model, admin: &AdminModel| {
+            (admin.get_slug() == "m2m_tags")
+                .then(|| Condition::all().add(m2m_tags::Column::Owner.eq(principal.email.clone())))
         })),
         Some("formset") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "fs_tasks")
@@ -897,6 +563,9 @@ fn resolve_table<'a>(site: &'a AdminSite, extra: &'a [AdminModel], table: &str) 
 
 pub async fn seed(db: &DatabaseConnection, site: &AdminSite, extra: &[AdminModel], rows: &Value) {
     for (table, records) in rows.as_object().expect("seed tables") {
+        if junction(table).is_some() {
+            continue;
+        }
         let admin: &AdminModel = resolve_table(site, extra, table);
         for record in records.as_array().expect("rows") {
             let mut record: Map<String, Value> = record.as_object().expect("row").clone();
@@ -913,9 +582,14 @@ pub async fn seed(db: &DatabaseConnection, site: &AdminSite, extra: &[AdminModel
                 .collect();
             admin
                 .entity()
-                .insert(db, values, None)
+                .insert(db, values, Vec::new(), None)
                 .await
                 .expect("seeds");
+        }
+    }
+    for (table, records) in rows.as_object().expect("seed tables") {
+        if junction(table).is_some() {
+            seed_links(db, table, records).await;
         }
     }
 }
@@ -928,6 +602,10 @@ pub async fn stored_rows(
 ) -> Value {
     let mut tables: Map<String, Value> = Map::new();
     for (table, recorded) in expected.as_object().expect("tables") {
+        if junction(table).is_some() {
+            tables.insert(table.clone(), stored_links(db, table).await);
+            continue;
+        }
         let admin: &AdminModel = resolve_table(site, extra, table);
         let names: Vec<String> = recorded
             .as_array()

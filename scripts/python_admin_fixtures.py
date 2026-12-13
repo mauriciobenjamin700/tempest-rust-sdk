@@ -396,17 +396,20 @@ async def _seed_rows(db: AsyncDatabaseManager, rows: dict[str, list[dict[str, An
         for table, model, _columns in tables:
             for row in rows[table]:
                 values = dict(row)
-                values["id"] = uuid.UUID(values["id"])
-                values.setdefault("updated_at", values["created_at"])
+                if "id" in values:
+                    values["id"] = uuid.UUID(values["id"])
+                if "created_at" in values:
+                    values.setdefault("updated_at", values["created_at"])
                 await connection.execute(model.__table__.insert().values(**values))
 
 
 async def _rows(db: AsyncDatabaseManager, tables_read: Tables) -> dict[str, list[dict[str, Any]]]:
-    """Return the rows of every table, in id order."""
+    """Return the rows of every table, in primary-key order."""
     tables: dict[str, list[dict[str, Any]]] = {}
     async with db.engine.connect() as connection:
         for name, model, columns in tables_read:
-            result = await connection.execute(select(model.__table__).order_by(model.__table__.c.id))
+            table = model.__table__
+            result = await connection.execute(select(table).order_by(*table.primary_key.columns))
             tables[name] = [
                 {column: _json_value(getattr(row, column)) for column in columns} for row in result.fetchall()
             ]

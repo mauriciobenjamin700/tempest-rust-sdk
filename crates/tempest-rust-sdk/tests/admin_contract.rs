@@ -23,6 +23,8 @@
 //! drives the read-only inlines of a detail page.
 //! `tests/fixtures/admin_formset.json` (`scripts/python_admin_formset_fixtures.py`)
 //! drives the editable inline formset.
+//! `tests/fixtures/admin_m2m.json` (`scripts/python_admin_m2m_fixtures.py`)
+//! drives the many-to-many multi-selects, their scope and the detail links.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -61,6 +63,7 @@ const SCOPE_FIXTURES: &str = include_str!("fixtures/admin_scope.json");
 const FK_FIXTURES: &str = include_str!("fixtures/admin_fk.json");
 const INLINE_FIXTURES: &str = include_str!("fixtures/admin_inline.json");
 const FORMSET_FIXTURES: &str = include_str!("fixtures/admin_formset.json");
+const M2M_FIXTURES: &str = include_str!("fixtures/admin_m2m.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -375,6 +378,12 @@ async fn inline_scenario_matches_python() {
 #[tokio::test]
 async fn formset_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(FORMSET_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn m2m_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(M2M_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 

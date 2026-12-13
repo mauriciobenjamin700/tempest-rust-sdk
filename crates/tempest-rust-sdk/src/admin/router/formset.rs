@@ -153,7 +153,15 @@ async fn write_row<B: AdminAuthBackend>(
     if let Some(row) = current {
         let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
         return match entity
-            .update(&state.db, id, data, None, now, target.scope.clone())
+            .update(
+                &state.db,
+                id,
+                data,
+                Vec::new(),
+                None,
+                now,
+                target.scope.clone(),
+            )
             .await
         {
             Ok(AdminUpdate::Saved(_)) => None,
@@ -170,7 +178,10 @@ async fn write_row<B: AdminAuthBackend>(
         }
     }
     values.extend(data);
-    match entity.insert(&state.db, values, target.scope.clone()).await {
+    match entity
+        .insert(&state.db, values, Vec::new(), target.scope.clone())
+        .await
+    {
         Ok(Some(_)) => None,
         Ok(None) => Some(state.text("error.out_of_scope")),
         Err(error) => Some(error.message),

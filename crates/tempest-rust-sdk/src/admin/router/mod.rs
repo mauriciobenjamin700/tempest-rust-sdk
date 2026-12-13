@@ -6,6 +6,7 @@ mod export;
 mod fk;
 mod formset;
 mod inlines;
+mod m2m;
 mod pages;
 mod records;
 

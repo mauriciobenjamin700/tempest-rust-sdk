@@ -9,6 +9,7 @@ use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 
 use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
 use super::inline::AdminInline;
+use super::m2m::AdminManyToMany;
 use crate::db::TempestModel;
 
 /// How a list counts its rows: Python's `AdminCountStrategyEnum`.
@@ -78,6 +79,8 @@ pub struct AdminModelOptions {
     pub count_strategy: AdminCountStrategy,
     /// Related child models listed on the detail page.
     pub inlines: Vec<AdminInline>,
+    /// Many-to-many relations edited as multi-selects on the forms.
+    pub m2m_fields: Vec<AdminManyToMany>,
 }
 
 impl Default for AdminModelOptions {
@@ -100,6 +103,7 @@ impl Default for AdminModelOptions {
             autocomplete_fields: Vec::new(),
             count_strategy: AdminCountStrategy::Exact,
             inlines: Vec::new(),
+            m2m_fields: Vec::new(),
         }
     }
 }
