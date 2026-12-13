@@ -1,7 +1,7 @@
 # Operations: checks, metrics and logs
 
 Three pieces to run a service in production, ported from
-`tempest_fastapi_sdk` 0.385.0:
+`tempest_fastapi_sdk` 1.0.0:
 
 - **system checks** (`tempest_rust_sdk::checks`): Django-style configuration
   validation at boot;

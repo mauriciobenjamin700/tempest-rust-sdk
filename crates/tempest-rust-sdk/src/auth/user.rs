@@ -13,9 +13,11 @@ use axum::extract::{FromRequestParts, OptionalFromRequestParts};
 use axum::http::request::Parts;
 use serde_json::{Map, Value};
 
-use super::bearer::{BearerTokenAuth, BearerTokenOptions};
+use super::bearer::{
+    BearerTokenAuth, BearerTokenOptions, INVALID_TOKEN_CHALLENGE, with_www_authenticate,
+};
 use super::jwt::JwtUtils;
-use super::token_types::ACCESS_TOKEN_TYPE;
+use super::token_types::{ACCESS_TOKEN_TYPE, DEFAULT_LEGACY_TYPE_CLAIMS};
 use crate::authz::{PermissionFuture, UserGetter, user_getter};
 use crate::exceptions::{
     AppError, MISSING_TOKEN_MESSAGE, UnauthorizedException, missing_extension,
@@ -59,7 +61,10 @@ impl Default for JwtUserOptions {
             query_param: None,
             accepted_typ: vec![ACCESS_TOKEN_TYPE.to_owned()],
             strict: false,
-            legacy_claims: Vec::new(),
+            legacy_claims: DEFAULT_LEGACY_TYPE_CLAIMS
+                .iter()
+                .map(|claim| (*claim).to_owned())
+                .collect(),
             subject_claim: "sub".to_owned(),
             error_message: MISSING_TOKEN_MESSAGE.to_owned(),
         }
@@ -163,11 +168,14 @@ impl<U: Send + Sync + 'static> JwtUserAuth<U> {
     }
 
     fn unauthorized(&self) -> AppError {
-        UnauthorizedException {
-            message: Some(self.inner.bearer.options().error_message.clone()),
-            ..UnauthorizedException::default()
-        }
-        .into()
+        with_www_authenticate(
+            UnauthorizedException {
+                message: Some(self.inner.bearer.options().error_message.clone()),
+                ..UnauthorizedException::default()
+            }
+            .into(),
+            INVALID_TOKEN_CHALLENGE,
+        )
     }
 
     fn subject(&self, claims: &Map<String, Value>) -> Option<Value> {

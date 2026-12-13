@@ -379,7 +379,7 @@ def _sender(options: dict[str, Any], client: httpx.AsyncClient) -> WebhookSender
     kwargs = dict(options)
     signer = kwargs.pop("signer", None)
     verifier = WebhookSignatureVerifier(SECRET, **signer) if signer is not None else None
-    return WebhookSender(client, signer=verifier, **kwargs)
+    return WebhookSender(client, signer=verifier, allow_private_networks=True, **kwargs)
 
 
 def _delivery(result: webhooks.WebhookDelivery) -> dict[str, Any]:

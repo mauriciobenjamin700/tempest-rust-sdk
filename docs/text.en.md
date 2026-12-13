@@ -2,7 +2,7 @@
 
 `tempest_rust_sdk::text` answers "what did the user mean?" over a known list
 of names (cities, products, categories) without a model: no weights, no GPU,
-and a typo costs one edit. It ports `tempest_fastapi_sdk.text` from 0.385.0
+and a typo costs one edit. It ports `tempest_fastapi_sdk.text` from 1.0.0
 and needs no feature: as in Python, the module is in every build.
 
 - `normalize_text`, `strip_accents` and `tokenize`: one canonical form (no

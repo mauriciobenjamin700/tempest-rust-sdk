@@ -228,7 +228,7 @@ fn jwt_options_match_python_jwt_kwargs() {
         let options: tempest_rust_sdk::auth::JwtOptions =
             settings.jwt.jwt_options().expect("HMAC algorithm");
         let actual: Value = json!({
-            "secret": settings.jwt.jwt_secret,
+            "secret": settings.jwt.jwt_secret.get_secret_value(),
             "algorithm": options.algorithm.name(),
             "default_ttl": options.default_ttl.num_seconds(),
             "issuer": options.issuer,

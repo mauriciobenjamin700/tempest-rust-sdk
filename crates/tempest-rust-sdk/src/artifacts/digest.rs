@@ -16,8 +16,8 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 
 use sha2::{Digest, Sha256};
 
-#[cfg(feature = "minio")]
-use crate::storage::{AsyncMinioClient, ObjectStream, StorageError, StreamOptions};
+#[cfg(feature = "s3")]
+use crate::storage::{AsyncS3Client, ObjectStream, StorageError, StreamOptions};
 
 /// Bytes read per chunk: 1 MiB, Python's `_CHUNK_SIZE`.
 const CHUNK_SIZE: usize = 1024 * 1024;
@@ -29,7 +29,7 @@ type DigestCache<K> = LazyLock<Mutex<HashMap<K, (String, u64)>>>;
 static FILE_CACHE: DigestCache<PathBuf> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// Digests already computed, by `(bucket, key)`.
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 static OBJECT_CACHE: DigestCache<(String, String)> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// Hex-encode a digest, lowercase, as `hexdigest()`.
@@ -106,9 +106,9 @@ pub async fn file_digest(path: impl AsRef<Path>) -> io::Result<(String, u64)> {
 ///
 /// The client's errors opening or reading the object; a failure is not
 /// cached.
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 pub async fn object_digest(
-    client: &AsyncMinioClient,
+    client: &AsyncS3Client,
     bucket: &str,
     key: &str,
 ) -> Result<(String, u64), StorageError> {

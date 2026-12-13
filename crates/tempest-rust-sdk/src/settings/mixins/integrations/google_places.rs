@@ -3,7 +3,7 @@
 
 use serde::Serialize;
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// Default base URL of the Google Places API (New) v1.
 pub const DEFAULT_GOOGLE_PLACES_BASE_URL: &str = "https://places.googleapis.com";
@@ -38,7 +38,7 @@ pub struct GooglePlacesSettings {
     pub google_places_enabled: bool,
     /// `GOOGLE_PLACES_API_KEY`: sent in `X-Goog-Api-Key`. Default: `""`.
     #[settings(default)]
-    pub google_places_api_key: String,
+    pub google_places_api_key: SecretStr,
     /// `GOOGLE_PLACES_BASE_URL`. Default:
     /// [`DEFAULT_GOOGLE_PLACES_BASE_URL`].
     #[settings(default = DEFAULT_GOOGLE_PLACES_BASE_URL)]
@@ -54,7 +54,7 @@ impl GooglePlacesSettings {
     #[must_use]
     pub fn google_places_http_kwargs(&self) -> GooglePlacesHttpKwargs {
         GooglePlacesHttpKwargs {
-            api_key: self.google_places_api_key.clone(),
+            api_key: self.google_places_api_key.get_secret_value().to_owned(),
             base_url: self.google_places_base_url.clone(),
             timeout: self.google_places_timeout,
         }

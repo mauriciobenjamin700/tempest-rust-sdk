@@ -298,13 +298,10 @@ async fn scenarios_match_python() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// D11: Python passes the raw `"Ana Ção <ana@example.com>"` to
-/// `aiosmtplib`, which sees a non-ASCII recipient and refuses to send
-/// without `SMTPUTF8` (`503 EMAIL_UNAVAILABLE`, nothing sent). Rust takes
-/// the address out of the mailbox, as `RCPT TO` needs, and encodes the
-/// display name in the header: the message goes out.
+/// Both Python v1.0.0 and Rust extract the bare address for `RCPT TO` and
+/// RFC 2047 encode the non-ASCII display name in the `To` header.
 #[tokio::test(flavor = "multi_thread")]
-async fn deviation_non_ascii_display_name_is_sent() {
+async fn non_ascii_display_name_is_sent() {
     let fixtures: Value = fixtures();
     let scenario: &Value = fixtures["scenarios"]
         .as_array()
@@ -312,7 +309,7 @@ async fn deviation_non_ascii_display_name_is_sent() {
         .iter()
         .find(|scenario| scenario["name"] == "non_ascii_display_name")
         .expect("scenario");
-    assert_eq!(scenario["error"]["code"], "EMAIL_UNAVAILABLE");
+    assert!(scenario["error"].is_null());
     let (outcome, connections, raw) = run(scenario).await;
     assert_eq!(outcome, json!({"ok": null}));
     assert_eq!(

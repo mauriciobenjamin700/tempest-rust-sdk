@@ -201,15 +201,53 @@ pub(super) async fn declare_subscriber(
     Ok(())
 }
 
-/// Declare the dead-letter exchanges `specs` name, and bind the dead-letter
-/// queues they name: Python's `declare_topology`.
+/// Declare the three exchanges and queues of a retry chain, and bind
+/// them: Python's `_declare_chain`.
+async fn declare_chain(
+    channel: &lapin::Channel,
+    topology: &RetryTopology,
+) -> Result<(), QueueError> {
+    for (spec, exchange) in [
+        (&topology.main, &topology.main_exchange),
+        (&topology.retry, &topology.retry_exchange),
+        (&topology.dead, &topology.dead_exchange),
+    ] {
+        declare_exchange(channel, &ExchangeSpec::new(exchange.as_str())).await?;
+        declare_queue(
+            channel,
+            spec.name(),
+            spec.durable(),
+            &rabbit_arguments(spec),
+        )
+        .await?;
+        bind(channel, spec.name(), exchange, &topology.channel).await?;
+        tracing::info!(
+            "Bound {} to {exchange} (routing key {})",
+            spec.name(),
+            topology.channel
+        );
+    }
+    Ok(())
+}
+
+/// Declare the dead-letter exchanges `specs` name and the exchanges of the
+/// remembered retry `chains`, bind the dead-letter queues, then declare
+/// each chain again: Python's `declare_topology`.
 pub(super) async fn declare_dead_letters(
     channel: &lapin::Channel,
     specs: &IndexMap<String, QueueSpec>,
+    chains: &[RetryTopology],
 ) -> Result<Vec<String>, QueueError> {
     let mut exchanges: Vec<String> = specs
         .values()
         .filter_map(|spec| spec.dead_letter().map(|dead| dead.exchange().to_owned()))
+        .chain(chains.iter().flat_map(|topology| {
+            [
+                topology.main_exchange.clone(),
+                topology.retry_exchange.clone(),
+                topology.dead_exchange.clone(),
+            ]
+        }))
         .collect();
     exchanges.sort();
     exchanges.dedup();
@@ -238,12 +276,16 @@ pub(super) async fn declare_dead_letters(
             dead_letter.exchange()
         );
     }
+    for topology in chains {
+        declare_chain(channel, topology).await?;
+    }
     Ok(exchanges)
 }
 
 impl MessageBroker {
     /// Declare the dead-letter exchanges and queues the registered specs
-    /// name: Python's `declare_topology`. [`connect`](Self::connect) runs it
+    /// name, and the retry chains already declared: Python's
+    /// `declare_topology`. [`connect`](Self::connect) runs it
     /// unless [`RabbitOptions::declare_topology`](super::RabbitOptions) is
     /// off. Idempotent.
     ///
@@ -258,7 +300,7 @@ impl MessageBroker {
             .inner
             .channel("MessageBroker.connect() must be called before declaring.")
             .await?;
-        declare_dead_letters(&channel, &self.specs()).await
+        declare_dead_letters(&channel, &self.specs(), &self.retry_chains()).await
     }
 
     /// Declare **and bind** the three queues of a retry chain: Python's
@@ -276,26 +318,7 @@ impl MessageBroker {
             .inner
             .channel("MessageBroker.connect() must be called before declaring.")
             .await?;
-        for (spec, exchange) in [
-            (&topology.main, &topology.main_exchange),
-            (&topology.retry, &topology.retry_exchange),
-            (&topology.dead, &topology.dead_exchange),
-        ] {
-            declare_exchange(&channel, &ExchangeSpec::new(exchange.as_str())).await?;
-            declare_queue(
-                &channel,
-                spec.name(),
-                spec.durable(),
-                &rabbit_arguments(spec),
-            )
-            .await?;
-            bind(&channel, spec.name(), exchange, &topology.channel).await?;
-            tracing::info!(
-                "Bound {} to {exchange} (routing key {})",
-                spec.name(),
-                topology.channel
-            );
-        }
+        declare_chain(&channel, topology).await?;
         locked(&self.inner.retry_topologies)
             .insert(topology.main.name().to_owned(), topology.clone());
         Ok(())

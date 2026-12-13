@@ -531,19 +531,19 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/storage.en.md")]
     struct StorageEnUs;
 
-    #[cfg(feature = "minio")]
+    #[cfg(feature = "s3")]
     #[doc = include_str!("../../../docs/storage-s3.md")]
     struct StorageS3PtBr;
 
-    #[cfg(feature = "minio")]
+    #[cfg(feature = "s3")]
     #[doc = include_str!("../../../docs/storage-s3.en.md")]
     struct StorageS3EnUs;
 
-    #[cfg(feature = "minio")]
+    #[cfg(feature = "s3")]
     #[doc = include_str!("../../../docs/storage-tus.md")]
     struct StorageTusPtBr;
 
-    #[cfg(feature = "minio")]
+    #[cfg(feature = "s3")]
     #[doc = include_str!("../../../docs/storage-tus.en.md")]
     struct StorageTusEnUs;
 

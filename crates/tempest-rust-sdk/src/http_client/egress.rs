@@ -93,6 +93,15 @@ const IPV6_PRIVATE_EXCEPTIONS: [(u128, u32); 6] = [
 /// `ff00::/8`.
 const IPV6_MULTICAST: (u128, u32) = (0xff << 120, 8);
 
+/// `64:ff9b::/96` (RFC 6052 NAT64 well-known prefix).
+const IPV6_NAT64: (u128, u32) = (0x0064_ff9b << 96, 96);
+
+/// `::/96` (deprecated IPv4-compatible IPv6 block, RFC 4291).
+const IPV6_IPV4_COMPATIBLE: (u128, u32) = (0, 96);
+
+/// `fec0::/10` (deprecated IPv6 site-local block, RFC 3879).
+const IPV6_SITE_LOCAL: (u128, u32) = (0xfec0 << 112, 10);
+
 fn in_v4(address: u32, (network, prefix): (u32, u32)) -> bool {
     let mask: u32 = u32::MAX.checked_shl(32 - prefix).unwrap_or(0);
     address & mask == network & mask
@@ -115,6 +124,16 @@ fn is_public_v6(address: Ipv6Addr) -> bool {
         return is_public_v4(mapped);
     }
     let bits: u128 = address.to_bits();
+    if in_v6(bits, IPV6_NAT64) {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "RFC 6052 embeds the IPv4 address in the low 32 bits"
+        )]
+        return is_public_v4(Ipv4Addr::from(bits as u32));
+    }
+    if in_v6(bits, IPV6_IPV4_COMPATIBLE) || in_v6(bits, IPV6_SITE_LOCAL) {
+        return false;
+    }
     let private: bool = IPV6_PRIVATE.iter().any(|net| in_v6(bits, *net))
         && !IPV6_PRIVATE_EXCEPTIONS.iter().any(|net| in_v6(bits, *net));
     !private && !in_v6(bits, IPV6_MULTICAST)
@@ -122,16 +141,13 @@ fn is_public_v6(address: Ipv6Addr) -> bool {
 
 /// Whether `address` is a globally routable unicast IP.
 ///
-/// Python's `ip.is_global and not ip.is_multicast`, with the IANA
-/// special-purpose tables of Python 3.13: refuses loopback, private
-/// (RFC 1918, ULA), link-local (with the `169.254.169.254` metadata
-/// endpoint), shared (CGNAT), documentation, benchmarking, reserved,
-/// unspecified and multicast addresses. An IPv4-mapped IPv6 address
-/// (`::ffff:127.0.0.1`) is judged by the IPv4 address it wraps.
-///
-/// The tables are Python's, gaps included: NAT64 (`64:ff9b::/96`),
-/// IPv4-compatible (`::a.b.c.d`) and site-local (`fec0::/10`) addresses are
-/// public for both SDKs.
+/// Python's `is_public_address`: refuses loopback, private (RFC 1918, ULA),
+/// link-local (with the `169.254.169.254` metadata endpoint), shared
+/// (CGNAT), documentation, benchmarking, reserved, unspecified, multicast,
+/// deprecated IPv4-compatible (`::/96`), and deprecated site-local
+/// (`fec0::/10`) addresses. IPv4-mapped IPv6 (`::ffff:127.0.0.1`) and NAT64
+/// well-known prefix (`64:ff9b::/96`) addresses are judged by the embedded
+/// IPv4 address.
 #[must_use]
 pub fn is_public_ip(address: IpAddr) -> bool {
     match address {

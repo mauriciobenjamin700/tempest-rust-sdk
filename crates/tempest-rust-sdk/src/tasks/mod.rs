@@ -50,7 +50,10 @@ pub use labels::{LabelType, LabelValue, Labels, parse_label, prepare_label};
 pub use lock::RedisSchedulerLock;
 pub use lock::{DEFAULT_LOCK_NAME, DEFAULT_LOCK_TTL_SECONDS, SchedulerLock};
 pub use message::TaskiqMessage;
-pub use observability::{DeadLetter, DeadLetterSink, RetryPolicy, is_terminal_failure};
+pub use observability::{
+    DeadLetter, DeadLetterSink, RetryPolicy, UNKNOWN_TASK_ERROR, is_terminal_failure,
+    unknown_task_error,
+};
 pub use progress::{DEFAULT_CEILING_MARGIN, Phase, PhasePlan, ProgressSink, ProgressTracker};
 pub use queue::{IdGenerator, Task, TaskCall, TaskHandle, TaskHandler, TaskOptions, TaskQueue};
 #[cfg(feature = "tasks-redis")]

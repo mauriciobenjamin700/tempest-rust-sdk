@@ -1,7 +1,7 @@
 # Chat: conversas, grupos e mensagens
 
 `tempest_rust_sdk::chat` é o porte do serviço de `tempest_fastapi_sdk.chat`
-da 0.385.0: conversa direta entre duas pessoas, grupo com dono e
+da 1.0.0: conversa direta entre duas pessoas, grupo com dono e
 administradores, mensagens com resposta, anexo, reação, encaminhamento,
 apagar para todos, e as marcas de entregue e lido, mais o router HTTP com
 o stream SSE por membro.

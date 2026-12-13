@@ -17,13 +17,12 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk.api import AccessLogMiddleware, RequestIDMiddleware
+from tempest_fastapi_sdk.core import (
     SECRET_KEY_PATTERN,
-    AccessLogMiddleware,
     JSONFormatter,
     RedactionFilter,
     RedactionPolicy,
-    RequestIDMiddleware,
     configure_logging,
     redact_capability_url,
 )

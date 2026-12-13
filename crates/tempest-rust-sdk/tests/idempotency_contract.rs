@@ -218,26 +218,6 @@ fn sorted_headers(mut expected: Value) -> Value {
     expected
 }
 
-/// Python's `IdempotencyMiddleware` rebuilds every response from a `dict`
-/// of its headers, so a repeated header keeps only its last value: the
-/// first answer of `/dup` loses `access=a` and `</a>`. Rust keeps them
-/// (D11); the replay drops `Set-Cookie` in both.
-fn rust_side(name: &str, index: usize, expected: Value) -> Value {
-    if name != "duplicate headers" {
-        return expected;
-    }
-    let mut headers: Vec<Value> = vec![json!(["content-type", "application/json"])];
-    if index == 0 {
-        headers.push(json!(["set-cookie", "access=a; Path=/; SameSite=lax"]));
-        headers.push(json!(["set-cookie", "refresh=r; Path=/; SameSite=lax"]));
-    }
-    headers.push(json!(["link", "</a>; rel=a"]));
-    headers.push(json!(["link", "</b>; rel=b"]));
-    let mut adjusted: Value = expected;
-    adjusted["headers"] = Value::Array(headers);
-    adjusted
-}
-
 #[tokio::test(start_paused = true)]
 async fn every_scenario_matches_starlette() {
     let fixtures: Value = serde_json::from_str(FIXTURES).expect("valid JSON");
@@ -260,7 +240,7 @@ async fn every_scenario_matches_starlette() {
                 .await
                 .expect("infallible");
             let actual: Value = sorted_headers(outcome(response, &calls).await);
-            let wanted: Value = sorted_headers(rust_side(name, index, expected.clone()));
+            let wanted: Value = sorted_headers(expected.clone());
             if actual != wanted {
                 failures.push(format!(
                     "{name} #{index}\n  rust:   {actual}\n  python: {wanted}"
@@ -277,7 +257,7 @@ async fn every_scenario_matches_starlette() {
 }
 
 #[test]
-fn python_collapses_repeated_headers_and_rust_does_not() {
+fn repeated_headers_are_preserved_as_in_python() {
     let fixtures: Value = serde_json::from_str(FIXTURES).expect("valid JSON");
     let scenario: &Value = fixtures["scenarios"]
         .as_array()
@@ -289,7 +269,9 @@ fn python_collapses_repeated_headers_and_rust_does_not() {
         scenario["outcomes"][0]["headers"],
         json!([
             ["content-type", "application/json"],
+            ["set-cookie", "access=a; Path=/; SameSite=lax"],
             ["set-cookie", "refresh=r; Path=/; SameSite=lax"],
+            ["link", "</a>; rel=a"],
             ["link", "</b>; rel=b"]
         ])
     );

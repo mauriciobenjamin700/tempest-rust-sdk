@@ -782,7 +782,16 @@
           },
           "status": "ERROR",
           "status_description": null,
-          "events": []
+          "events": [
+            {
+              "name": "exception",
+              "attributes": {
+                "exception.type": "RuntimeError",
+                "exception.message": "secret detail",
+                "exception.escaped": "False"
+              }
+            }
+          ]
         }
       ],
       "asgi_event_spans": 2,

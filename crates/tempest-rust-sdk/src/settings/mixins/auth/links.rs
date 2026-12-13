@@ -166,25 +166,85 @@ fn is_local_address(address: IpAddr) -> bool {
     }
 }
 
+/// Parse POSIX `inet_aton` shorthand IPv4 forms (`127.1`, `2130706433`,
+/// `0177.0.0.1`, `0x7f.1`) after checking `[0-9a-fx.]+`.
+fn parse_ipv4_shorthand(candidate: &str) -> Option<Ipv4Addr> {
+    if candidate.is_empty()
+        || !candidate
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f' | b'x' | b'.'))
+    {
+        return None;
+    }
+    let parts: Vec<&str> = candidate.split('.').collect();
+    if parts.is_empty() || parts.len() > 4 || parts.iter().any(|part| part.is_empty()) {
+        return None;
+    }
+    let mut values: Vec<u64> = Vec::with_capacity(parts.len());
+    for part in parts {
+        let value: u64 = if let Some(hex) = part.strip_prefix("0x") {
+            if hex.is_empty() {
+                return None;
+            }
+            u64::from_str_radix(hex, 16).ok()?
+        } else if part.starts_with('0') && part.len() > 1 {
+            u64::from_str_radix(&part[1..], 8).ok()?
+        } else {
+            part.parse::<u64>().ok()?
+        };
+        values.push(value);
+    }
+    let combined: u32 = match values.as_slice() {
+        [a] => u32::try_from(*a).ok()?,
+        [a, b] if *a <= 0xff && *b <= 0x00ff_ffff => {
+            (u32::try_from(*a).ok()? << 24) | u32::try_from(*b).ok()?
+        }
+        [a, b, c] if *a <= 0xff && *b <= 0xff && *c <= 0xffff => {
+            (u32::try_from(*a).ok()? << 24)
+                | (u32::try_from(*b).ok()? << 16)
+                | u32::try_from(*c).ok()?
+        }
+        [a, b, c, d] if *a <= 0xff && *b <= 0xff && *c <= 0xff && *d <= 0xff => {
+            (u32::try_from(*a).ok()? << 24)
+                | (u32::try_from(*b).ok()? << 16)
+                | (u32::try_from(*c).ok()? << 8)
+                | u32::try_from(*d).ok()?
+        }
+        _ => return None,
+    };
+    Some(Ipv4Addr::from(combined))
+}
+
+/// Read a URL host as an IP address, including POSIX IPv4 shorthand forms
+/// and unwrapping IPv4-mapped IPv6 addresses: Python's `_parse_ip_host`.
+fn parse_ip_host(host: &str) -> Option<IpAddr> {
+    let lowered: String = strip(host).to_lowercase();
+    let candidate: &str = lowered.strip_suffix('.').unwrap_or(&lowered);
+    let address: IpAddr =
+        parse_ip(candidate).or_else(|| parse_ipv4_shorthand(candidate).map(IpAddr::V4))?;
+    match address {
+        IpAddr::V6(v6) => Some(v6.to_ipv4_mapped().map_or(IpAddr::V6(v6), IpAddr::V4)),
+        IpAddr::V4(_) => Some(address),
+    }
+}
+
 /// Judge one e-mailed link template for a production deployment: the
 /// Python `email_link_violation`.
 ///
-/// `{token}` is replaced before parsing. A host nobody else can reach
-/// (empty, a loopback or unspecified address, a reserved name) or a scheme
-/// other than `https` is refused. A template `urlsplit` cannot parse
-/// raises `ValueError` in Python, which aborts the production guard with
-/// that message; here it is refused as an unreachable host (D11).
+/// `{token}` is replaced before parsing. A template `urlsplit` cannot parse
+/// is reported as `"<field>: e-mailed link is not a parseable URL"`. A host
+/// nobody else can reach (empty, a loopback or unspecified address,
+/// shorthand IPv4 forms included, or a reserved name) or a scheme other
+/// than `https` is refused.
 pub(super) fn email_link_violation(field: &str, template: &str) -> Option<String> {
     let url: String = strip(template).replace("{token}", "token");
     let Ok((scheme, host)) = split_scheme_host(&url) else {
-        return Some(format!(
-            "{field}: e-mailed link points at a local or reserved host"
-        ));
+        return Some(format!("{field}: e-mailed link is not a parseable URL"));
     };
     let host: String = host.unwrap_or_default().to_lowercase();
     let unreachable: bool = host.is_empty()
         || is_reserved_domain(&host)
-        || parse_ip(&host).is_some_and(is_local_address);
+        || parse_ip_host(&host).is_some_and(is_local_address);
     if unreachable {
         return Some(format!(
             "{field}: e-mailed link points at a local or reserved host"

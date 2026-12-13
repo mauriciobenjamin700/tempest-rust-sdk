@@ -3,7 +3,7 @@
 `tempest_rust_sdk::text` responde "o que a pessoa quis dizer?" sobre uma lista
 conhecida de nomes (cidades, produtos, categorias) sem modelo: sem pesos, sem
 GPU, e um erro de digitação custa uma edição. É o porte de
-`tempest_fastapi_sdk.text` da 0.385.0, e não pede feature: como no Python, o
+`tempest_fastapi_sdk.text` da 1.0.0, e não pede feature: como no Python, o
 módulo está em todo build.
 
 - `normalize_text`, `strip_accents` e `tokenize`: uma forma canônica (sem

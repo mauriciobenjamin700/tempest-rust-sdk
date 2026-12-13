@@ -1,7 +1,7 @@
 # Artefatos versionados
 
 `tempest_rust_sdk::artifacts` é o porte de `tempest_fastapi_sdk.artifacts`
-da 0.385.0: um registro de "uma versão atual por nome". Um modelo ONNX, um
+da 1.0.0: um registro de "uma versão atual por nome". Um modelo ONNX, um
 pacote de regras ou um arquivo de configuração ganha várias versões
 enviadas, e o serviço serve uma.
 
@@ -11,7 +11,7 @@ tempest-rust-sdk = { version = "0.1", features = ["sqlite"] }
 ```
 
 A tabela e o registro pedem `db`; `file_digest` está em todo build;
-`object_digest` pede `minio`.
+`object_digest` pede `s3`.
 
 ## A tabela
 

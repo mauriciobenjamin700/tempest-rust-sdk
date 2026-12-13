@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::python::{dumps_ascii, splitlines};
+use crate::python::dumps_ascii;
 
 /// The payload of an event: Python's `SSEData`.
 ///
@@ -81,6 +81,32 @@ pub struct ServerSentEvent {
     pub comment: Option<String>,
 }
 
+/// Split on the three WHATWG SSE line terminators (`\r\n`, `\r`, `\n`),
+/// keeping a trailing empty segment after a trailing line break.
+fn split_sse_lines(text: &str) -> Vec<&str> {
+    let bytes: &[u8] = text.as_bytes();
+    let mut lines: Vec<&str> = Vec::new();
+    let mut start: usize = 0;
+    let mut index: usize = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\r' => {
+                lines.push(&text[start..index]);
+                index += usize::from(bytes.get(index + 1) == Some(&b'\n')) + 1;
+                start = index;
+            }
+            b'\n' => {
+                lines.push(&text[start..index]);
+                index += 1;
+                start = index;
+            }
+            _ => index += 1,
+        }
+    }
+    lines.push(&text[start..]);
+    lines
+}
+
 /// `value` without CR and LF, so a field cannot open another field.
 fn single_line(value: &str) -> String {
     value.replace(['\r', '\n'], "")
@@ -108,25 +134,21 @@ impl ServerSentEvent {
     /// The frame in wire format, with the blank line that ends it.
     ///
     /// Fields come in Python's order: comment, `event`, `id`, `retry`, then
-    /// one `data:` line per line of the payload (split as Python's
-    /// `str.splitlines`). A frame with an empty payload and no `event`, but
-    /// with a comment, an `id` or a `retry`, is a **control frame** and gets
-    /// no `data:` line: that line is what makes the browser dispatch, so a
-    /// `: keepalive` heartbeat would otherwise reach `onmessage` as an empty
-    /// message.
+    /// one `data:` line per line of the payload (split strictly on WHATWG SSE
+    /// line terminators: `\r\n`, `\r`, `\n`). A frame with an empty payload
+    /// and no `event`, but with a comment, an `id` or a `retry`, is a
+    /// **control frame** and gets no `data:` line: that line is what makes the
+    /// browser dispatch, so a `: keepalive` heartbeat would otherwise reach
+    /// `onmessage` as an empty message.
     ///
-    /// Unlike Python, a line break inside `comment` starts another comment
-    /// line, and CR / LF are dropped from `event` and `id`, so no value can
-    /// inject a field into the stream.
+    /// A line break inside `comment` starts another comment line, and CR / LF
+    /// are dropped from `event` and `id`, so no value can inject a field into
+    /// the stream.
     #[must_use]
     pub fn encode(&self) -> String {
         let mut lines: Vec<String> = Vec::new();
         if let Some(comment) = &self.comment {
-            let comment_lines: Vec<&str> = splitlines(comment);
-            if comment_lines.is_empty() {
-                lines.push(": ".to_owned());
-            }
-            for line in comment_lines {
+            for line in split_sse_lines(comment) {
                 lines.push(format!(": {line}"));
             }
         }
@@ -144,11 +166,7 @@ impl ServerSentEvent {
             && self.event.is_none()
             && (self.comment.is_some() || self.id.is_some() || self.retry.is_some());
         if !is_control_frame {
-            let data_lines: Vec<&str> = splitlines(&payload);
-            if data_lines.is_empty() {
-                lines.push("data: ".to_owned());
-            }
-            for line in data_lines {
+            for line in split_sse_lines(&payload) {
                 lines.push(format!("data: {line}"));
             }
         }

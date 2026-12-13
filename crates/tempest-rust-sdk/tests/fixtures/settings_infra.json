@@ -12,7 +12,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -95,7 +95,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -104,7 +104,7 @@
         "UPLOAD_MAX_SIZE_BYTES": 10485760,
         "UPLOAD_ALLOWED_EXTENSIONS": [],
         "UPLOAD_ALLOWED_MIMETYPES": [],
-        "TOKEN_SECRET": "internal",
+        "TOKEN_SECRET": "**********",
         "KAFKA_BOOTSTRAP_SERVERS": [
           "localhost:9092"
         ],
@@ -238,7 +238,7 @@
         "REDIS_DECODE_RESPONSES": false,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -331,7 +331,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqps://x",
         "RABBITMQ_PREFETCH_COUNT": 50,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -389,14 +389,16 @@
       "init": {},
       "errors": [
         {
-          "type": "string_too_short",
+          "type": "too_short",
           "loc": [
             "JWT_SECRET"
           ],
-          "msg": "String should have at least 32 characters",
+          "msg": "Value should have at least 32 items after validation, not 5",
           "input": "short",
           "ctx": {
-            "min_length": 32
+            "field_type": "Value",
+            "min_length": 32,
+            "actual_length": 5
           }
         },
         {
@@ -419,7 +421,7 @@
           "input": "x"
         }
       ],
-      "str": "3 validation errors for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short\nJWT_ACCESS_TTL_SECONDS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nJWT_REFRESH_TTL_SECONDS\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
+      "str": "3 validation errors for InfraSettings\nJWT_SECRET\n  Value should have at least 32 items after validation, not 5 [type=too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short\nJWT_ACCESS_TTL_SECONDS\n  Input should be greater than or equal to 1 [type=greater_than_equal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nJWT_REFRESH_TTL_SECONDS\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing",
       "warnings": []
     },
     {
@@ -437,7 +439,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "éééééééééééééééééééééééééééééééé",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS512",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -494,18 +496,20 @@
       "init": {},
       "errors": [
         {
-          "type": "string_too_short",
+          "type": "too_short",
           "loc": [
             "JWT_SECRET"
           ],
-          "msg": "String should have at least 32 characters",
+          "msg": "Value should have at least 32 items after validation, not 31",
           "input": "ééééééééééééééééééééééééééééééé",
           "ctx": {
-            "min_length": 32
+            "field_type": "Value",
+            "min_length": 32,
+            "actual_length": 31
           }
         }
       ],
-      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short",
+      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  Value should have at least 32 items after validation, not 31 [type=too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short",
       "warnings": []
     },
     {
@@ -518,18 +522,20 @@
       "init": {},
       "errors": [
         {
-          "type": "string_too_short",
+          "type": "too_short",
           "loc": [
             "JWT_SECRET"
           ],
-          "msg": "String should have at least 32 characters",
+          "msg": "Value should have at least 32 items after validation, not 31",
           "input": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
           "ctx": {
-            "min_length": 32
+            "field_type": "Value",
+            "min_length": 32,
+            "actual_length": 31
           }
         }
       ],
-      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  String should have at least 32 characters [type=string_too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short",
+      "str": "1 validation error for InfraSettings\nJWT_SECRET\n  Value should have at least 32 items after validation, not 31 [type=too_short]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short",
       "warnings": []
     },
     {
@@ -546,7 +552,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -703,7 +709,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -792,7 +798,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -801,7 +807,7 @@
         "UPLOAD_MAX_SIZE_BYTES": 10485760,
         "UPLOAD_ALLOWED_EXTENSIONS": [],
         "UPLOAD_ALLOWED_MIMETYPES": [],
-        "TOKEN_SECRET": "s3cret",
+        "TOKEN_SECRET": "**********",
         "KAFKA_BOOTSTRAP_SERVERS": [
           "localhost:9092"
         ],
@@ -852,7 +858,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -964,7 +970,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1023,7 +1029,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1139,7 +1145,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1266,7 +1272,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1385,7 +1391,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1530,7 +1536,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "a-real-secret-of-at-least-32-chars!!",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1539,7 +1545,7 @@
         "UPLOAD_MAX_SIZE_BYTES": 10485760,
         "UPLOAD_ALLOWED_EXTENSIONS": [],
         "UPLOAD_ALLOWED_MIMETYPES": [],
-        "TOKEN_SECRET": "internal",
+        "TOKEN_SECRET": "**********",
         "KAFKA_BOOTSTRAP_SERVERS": [
           "localhost:9092"
         ],
@@ -1636,7 +1642,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1757,7 +1763,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1818,7 +1824,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -1923,7 +1929,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,
@@ -2020,7 +2026,7 @@
         "REDIS_DECODE_RESPONSES": true,
         "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/",
         "RABBITMQ_PREFETCH_COUNT": 10,
-        "JWT_SECRET": "change-me-change-me-change-me-32",
+        "JWT_SECRET": "**********",
         "JWT_ALGORITHM": "HS256",
         "JWT_ACCESS_TTL_SECONDS": 3600,
         "JWT_REFRESH_TTL_SECONDS": 604800,

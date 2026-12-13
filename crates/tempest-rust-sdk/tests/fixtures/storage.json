@@ -1,5 +1,5 @@
 {
-  "python_sdk_version": "0.385.0",
+  "python_sdk_version": "1.0.0",
   "crypto": {
     "keys": {
       "k2": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
@@ -351,7 +351,7 @@
           "route_prefix": "/"
         },
         "error": "ValueError",
-        "message": "route_prefix must start with '/', got '/'"
+        "message": "route_prefix cannot be the root path, got '/': mount the signed routes under a sub-path such as '/storage'"
       },
       {
         "options": {

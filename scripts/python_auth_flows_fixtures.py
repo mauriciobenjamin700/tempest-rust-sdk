@@ -40,21 +40,47 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.pool import StaticPool
 
+import tempest_fastapi_sdk.auth._service_accounts as _auth_accounts
+import tempest_fastapi_sdk.auth._service_core as _auth_core
+import tempest_fastapi_sdk.auth._service_mail as _auth_mail
+import tempest_fastapi_sdk.auth._service_mfa as _auth_mfa
+import tempest_fastapi_sdk.auth._service_oauth as _auth_oauth
+import tempest_fastapi_sdk.auth._service_recovery as _auth_recovery
+import tempest_fastapi_sdk.auth._service_sessions as _auth_sessions
 import tempest_fastapi_sdk.auth.service as service_module
+import tempest_fastapi_sdk.auth.webauthn as _auth_webauthn
+
+
+def auth_service_patches(now: Any, token: Any, new_uuid: Any) -> list[Any]:
+    """Patches pinning clock, opaque tokens and UUIDs across split auth modules."""
+    return [
+        mock.patch.object(_auth_core, "utcnow", now),
+        mock.patch.object(_auth_mfa, "utcnow", now),
+        mock.patch.object(_auth_sessions, "utcnow", now),
+        mock.patch.object(_auth_mail, "utcnow", now),
+        mock.patch.object(_auth_accounts, "utcnow", now),
+        mock.patch.object(_auth_oauth, "utcnow", now),
+        mock.patch.object(_auth_recovery, "utcnow", now),
+        mock.patch.object(_auth_webauthn, "utcnow", now),
+        mock.patch.object(_auth_mfa, "generate_opaque_token", token),
+        mock.patch.object(_auth_sessions, "generate_opaque_token", token),
+        mock.patch.object(_auth_mail, "generate_opaque_token", token),
+        mock.patch.object(_auth_sessions, "uuid4", new_uuid),
+    ]
 import tempest_fastapi_sdk.utils.jwt as jwt_module
-from tempest_fastapi_sdk import (
-    AttemptThrottle,
-    BaseModel,
+from tempest_fastapi_sdk import BaseModel, register_exception_handlers
+from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
+from tempest_fastapi_sdk.db import (
     BaseUserModel,
+    make_user_refresh_token_model,
+    make_user_token_model,
+)
+from tempest_fastapi_sdk.utils import (
+    AttemptThrottle,
     EmailUtils,
     InMemoryThrottleBackend,
     PasswordUtils,
-    UserAuthService,
     hash_opaque_token,
-    make_auth_router,
-    make_user_refresh_token_model,
-    make_user_token_model,
-    register_exception_handlers,
 )
 from tempest_fastapi_sdk.settings.mixins import AuthSettings, JWTSettings
 
@@ -278,9 +304,7 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     saved: dict[str, str] = {}
     environment = scenario.get("environment")
     patches = [
-        mock.patch.object(service_module, "utcnow", lambda: FIXED_NOW),
-        mock.patch.object(service_module, "generate_opaque_token", counter.token),
-        mock.patch.object(service_module, "uuid4", counter.uuid),
+        *auth_service_patches(lambda: FIXED_NOW, counter.token, counter.uuid),
         mock.patch.object(jwt_module, "datetime", FixedDatetime),
         mock.patch.dict(os.environ, {"ENV": environment} if environment else {}, clear=False),
     ]

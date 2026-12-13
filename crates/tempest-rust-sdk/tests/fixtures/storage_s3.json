@@ -2403,12 +2403,8 @@
     {
       "op": "ensure_bucket Bad_Name",
       "outcome": {
-        "error": "S3Error",
-        "code": "BadRequest",
-        "message": "Bad request",
-        "resource": "/Bad_Name",
-        "bucket_name": "Bad_Name",
-        "object_name": null
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
@@ -2534,23 +2530,15 @@
     {
       "op": "stat missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "Object does not exist",
-        "resource": "/tempest-ops/missing.txt",
-        "bucket_name": "tempest-ops",
-        "object_name": "missing.txt"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
       "op": "stat missing bucket",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "Object does not exist",
-        "resource": "/missing-bucket/x",
-        "bucket_name": "missing-bucket",
-        "object_name": "x"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
@@ -2605,12 +2593,8 @@
     {
       "op": "list missing bucket",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchBucket",
-        "message": "The specified bucket does not exist",
-        "resource": "/missing-bucket",
-        "bucket_name": "missing-bucket",
-        "object_name": null
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
@@ -2622,12 +2606,8 @@
     {
       "op": "get missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "The specified key does not exist.",
-        "resource": "/tempest-ops/missing.txt",
-        "bucket_name": "tempest-ops",
-        "object_name": "missing.txt"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
@@ -2842,12 +2822,8 @@
     {
       "op": "stream missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "The specified key does not exist.",
-        "resource": "/tempest-ops/missing.txt",
-        "bucket_name": "tempest-ops",
-        "object_name": "missing.txt"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
@@ -2882,12 +2858,8 @@
     {
       "op": "copy missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "Object does not exist",
-        "resource": "/tempest-ops/missing.txt",
-        "bucket_name": "tempest-ops",
-        "object_name": "missing.txt"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
@@ -2918,12 +2890,8 @@
     {
       "op": "get_objects_bytes missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchKey",
-        "message": "The specified key does not exist.",
-        "resource": "/tempest-ops/missing.txt",
-        "bucket_name": "tempest-ops",
-        "object_name": "missing.txt"
+        "error": "StorageObjectNotFoundException",
+        "message": "404: The requested object was not found"
       }
     },
     {
@@ -2973,12 +2941,8 @@
     {
       "op": "remove_bucket not empty",
       "outcome": {
-        "error": "S3Error",
-        "code": "BucketNotEmpty",
-        "message": "The bucket you tried to delete is not empty",
-        "resource": "/other-bucket",
-        "bucket_name": "other-bucket",
-        "object_name": null
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
@@ -2996,12 +2960,8 @@
     {
       "op": "remove_bucket missing",
       "outcome": {
-        "error": "S3Error",
-        "code": "NoSuchBucket",
-        "message": "The specified bucket does not exist",
-        "resource": "/other-bucket",
-        "bucket_name": "other-bucket",
-        "object_name": null
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
@@ -3042,23 +3002,15 @@
     {
       "op": "routed denied exists",
       "outcome": {
-        "error": "S3Error",
-        "code": "AccessDenied",
-        "message": "Access denied",
-        "resource": "/denied-bucket",
-        "bucket_name": "denied-bucket",
-        "object_name": null
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
       "op": "routed denied put",
       "outcome": {
-        "error": "S3Error",
-        "code": "InvalidAccessKeyId",
-        "message": "The Access Key Id you provided does not exist in our records.",
-        "resource": "/denied-bucket/x.txt",
-        "bucket_name": "denied-bucket",
-        "object_name": "x.txt"
+        "error": "StorageException",
+        "message": "502: The storage backend refused the request"
       }
     },
     {
@@ -3216,13 +3168,13 @@
         "body_len": 4
       },
       {
-        "status": 500,
+        "status": 404,
         "headers": {
           "content-type": "application/json",
-          "content-length": "78"
+          "content-length": "94"
         },
-        "body_sha": "e160aab59c00f3811c7c188f856f1f8a76f310347e4bc8194c2a51596f9ad924",
-        "body_len": 78
+        "body_sha": "d8f382747ecdb9e576c1c2a3a5288c182d39626dff3e9c29f43032ffa6d4493c",
+        "body_len": 94
       }
     ]
   }

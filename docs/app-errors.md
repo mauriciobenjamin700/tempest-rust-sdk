@@ -1,7 +1,7 @@
 # Erros do app cliente
 
 `tempest_rust_sdk::app_errors` é o porte de `tempest_fastapi_sdk.app_errors`
-da 0.385.0: o lugar onde o app mobile ou a SPA manda o erro que quebrou na
+da 1.0.0: o lugar onde o app mobile ou a SPA manda o erro que quebrou na
 mão do usuário, e a listagem em que o time investiga.
 
 ```toml

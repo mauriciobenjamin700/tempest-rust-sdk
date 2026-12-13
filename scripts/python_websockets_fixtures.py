@@ -28,7 +28,7 @@ import jwt as pyjwt
 from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import JWTUtils
+from tempest_fastapi_sdk.utils import JWTUtils
 from tempest_fastapi_sdk.settings import WebSocketSettings
 from tempest_fastapi_sdk.websockets import (
     HEARTBEAT_TIMEOUT_CODE,

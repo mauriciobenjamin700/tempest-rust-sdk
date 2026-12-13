@@ -249,19 +249,35 @@
         "subject": "s",
         "body": "b"
       },
-      "error": {
-        "status": 503,
-        "code": "EMAIL_UNAVAILABLE",
-        "detail": "The e-mail server could not be reached; try again later",
-        "details": {}
-      },
+      "ok": null,
       "connections": [
         [
           "EHLO",
+          "MAIL FROM:<noreply@tempest.dev>",
+          "RCPT TO:<ana@example.com>",
+          "DATA",
           "QUIT"
         ]
       ],
-      "messages": []
+      "messages": [
+        {
+          "headers": {
+            "From": "noreply@tempest.dev",
+            "To": "Ana Ção <ana@example.com>",
+            "Cc": null,
+            "Bcc": null,
+            "Reply-To": null,
+            "Subject": "s"
+          },
+          "body": {
+            "content_type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "filename": null,
+            "text": "b\n"
+          }
+        }
+      ]
     },
     {
       "name": "plain",
@@ -1378,6 +1394,7 @@
       "connections": [
         [
           "EHLO",
+          "AUTH PLAIN AHVzZXIA",
           "MAIL FROM:<noreply@tempest.dev>",
           "RCPT TO:<a@example.com>",
           "DATA",
@@ -1427,8 +1444,7 @@
       "connections": [
         [
           "EHLO",
-          "AUTH PLAIN AHdyb25nAHB3",
-          "QUIT"
+          "AUTH PLAIN AHdyb25nAHB3"
         ]
       ],
       "messages": []
@@ -1771,7 +1787,8 @@
         "SMTP_FROM_ADDR": "noreply@example.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "localhost",
@@ -1781,6 +1798,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -1803,11 +1821,12 @@
         "SMTP_HOST": "smtp.gmail.com",
         "SMTP_PORT": 587,
         "SMTP_USERNAME": "me@gmail.com",
-        "SMTP_PASSWORD": "app",
+        "SMTP_PASSWORD": "**********",
         "SMTP_FROM_ADDR": "me@gmail.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 5.0
+        "SMTP_TIMEOUT_SECONDS": 5.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "smtp.gmail.com",
@@ -1817,9 +1836,12 @@
         "password": "app",
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 5.0
       },
-      "violations": [],
+      "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)"
+      ],
       "disabled": []
     },
     {
@@ -1835,7 +1857,8 @@
         "SMTP_FROM_ADDR": "noreply@example.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "localhost",
@@ -1845,6 +1868,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0,
         "enabled": false
       },
@@ -1867,7 +1891,8 @@
         "SMTP_FROM_ADDR": "noreply@example.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "mailpit",
@@ -1877,6 +1902,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0,
         "enabled": false
       },
@@ -1899,7 +1925,8 @@
         "SMTP_FROM_ADDR": "a@b.test",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "mailpit.internal",
@@ -1909,9 +1936,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail",
         "SMTP_HOST: a development mail catcher"
       ],
@@ -1931,7 +1960,8 @@
         "SMTP_FROM_ADDR": "noreply@localhost",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "MailHog",
@@ -1941,9 +1971,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail",
         "SMTP_HOST: a development mail catcher"
       ],
@@ -1965,7 +1997,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "localhost",
@@ -1975,6 +2008,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -1997,7 +2031,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "127.0.0.1",
@@ -2007,6 +2042,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -2029,7 +2065,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "::1",
@@ -2039,6 +2076,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -2060,7 +2098,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "127.0.0.1",
@@ -2070,6 +2109,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [],
@@ -2089,7 +2129,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "LOCALHOST",
@@ -2099,6 +2140,7 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [],
@@ -2118,7 +2160,8 @@
         "SMTP_FROM_ADDR": "noreply-at-real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2128,9 +2171,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2149,7 +2194,8 @@
         "SMTP_FROM_ADDR": "",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2159,9 +2205,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2180,7 +2228,8 @@
         "SMTP_FROM_ADDR": "a@",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2190,9 +2239,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2211,7 +2262,8 @@
         "SMTP_FROM_ADDR": "a@mail.example.org",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2221,9 +2273,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2242,7 +2296,8 @@
         "SMTP_FROM_ADDR": "a@x.invalid.",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2252,9 +2307,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2273,7 +2330,8 @@
         "SMTP_FROM_ADDR": "A@Example.COM",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2283,9 +2341,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_FROM_ADDR: empty or a reserved placeholder domain that cannot send real mail"
       ],
       "disabled": []
@@ -2304,7 +2364,8 @@
         "SMTP_FROM_ADDR": "a@notexample.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2314,9 +2375,12 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
-      "violations": [],
+      "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)"
+      ],
       "disabled": []
     },
     {
@@ -2333,7 +2397,8 @@
         "SMTP_FROM_ADDR": "a@b@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2343,9 +2408,12 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
-      "violations": [],
+      "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)"
+      ],
       "disabled": []
     },
     {
@@ -2363,7 +2431,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": true,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2373,6 +2442,7 @@
         "password": null,
         "use_tls": true,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -2396,7 +2466,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": false,
         "SMTP_USE_SSL": true,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2406,6 +2477,7 @@
         "password": null,
         "use_tls": true,
         "use_starttls": false,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
@@ -2428,7 +2500,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": true,
         "SMTP_USE_SSL": false,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2438,9 +2511,11 @@
         "password": null,
         "use_tls": false,
         "use_starttls": true,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [
+        "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or SMTP_USE_SSL=true (465)",
         "SMTP_USE_TLS: STARTTLS on 465, the implicit-TLS port; 465 needs SMTP_USE_SSL=true and SMTP_USE_TLS=false (or move to SMTP_PORT=587)"
       ],
       "disabled": []
@@ -2462,7 +2537,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": false,
         "SMTP_USE_SSL": true,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2472,6 +2548,7 @@
         "password": null,
         "use_tls": true,
         "use_starttls": false,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [],
@@ -2494,7 +2571,8 @@
         "SMTP_FROM_ADDR": "a@real.com",
         "SMTP_USE_TLS": false,
         "SMTP_USE_SSL": true,
-        "SMTP_TIMEOUT_SECONDS": 30.0
+        "SMTP_TIMEOUT_SECONDS": 30.0,
+        "EMAIL_REQUIRE_TLS": false
       },
       "email_kwargs": {
         "host": "relay",
@@ -2504,6 +2582,7 @@
         "password": null,
         "use_tls": true,
         "use_starttls": false,
+        "require_tls": false,
         "timeout": 30.0
       },
       "violations": [],

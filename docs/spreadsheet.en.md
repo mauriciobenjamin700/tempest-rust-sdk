@@ -1,7 +1,7 @@
 # Spreadsheets: `.xlsx` the recipient works with
 
 `tempest_rust_sdk::spreadsheet` ports the writing, the reading and the
-Google Sheets support of `tempest_fastapi_sdk.spreadsheet` from 0.385.0. A PDF is what you send
+Google Sheets support of `tempest_fastapi_sdk.spreadsheet` from 1.0.0. A PDF is what you send
 when the numbers are final; a spreadsheet is what you send when the
 recipient has to sort, filter, re-total or audit them.
 

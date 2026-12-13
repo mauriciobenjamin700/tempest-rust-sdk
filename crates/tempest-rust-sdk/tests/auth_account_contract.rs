@@ -688,7 +688,7 @@ async fn password_change_asks_an_enrolled_account_for_the_second_factor() {
         JwtSettings::load_from(settings_sources(root["jwt"].as_object().expect("jwt")))
             .expect("jwt settings");
     let claims: Map<String, Value> = tempest_rust_sdk::auth::JwtUtils::new(
-        &jwt_settings.jwt_secret,
+        jwt_settings.jwt_secret.get_secret_value(),
         jwt_settings.jwt_options().expect("hmac"),
     )
     .decode(&access_token)

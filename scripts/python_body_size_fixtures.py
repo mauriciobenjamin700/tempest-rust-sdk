@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import BodySizeLimitMiddleware
+from tempest_fastapi_sdk.api import BodySizeLimitMiddleware
 
 CASES: list[dict[str, Any]] = [
     {"name": "under the cap", "max_bytes": 10, "path": "/echo", "size": 5, "chunked": False},

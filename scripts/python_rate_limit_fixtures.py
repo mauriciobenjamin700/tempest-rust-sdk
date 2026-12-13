@@ -30,24 +30,21 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.testclient import TestClient
 from python_rate_limit_clock import START, FakeClock
 from python_throttle_fixtures import record_throttle
-from tempest_fastapi_sdk import (
-    AttemptThrottle,
-    BaseSchema,
+from tempest_fastapi_sdk import BaseSchema, register_exception_handlers
+from tempest_fastapi_sdk.api import (
     FailOpenRateLimitStore,
-    InMemoryThrottleBackend,
-    JWTUtils,
     MemoryRateLimitStore,
     RateLimitMiddleware,
     RateLimitResult,
-    TooManyRequestsException,
     key_by_body_field,
     key_by_header,
     key_by_ip,
     key_by_jwt_claim,
     key_by_jwt_subject,
     make_rate_limit_dependency,
-    register_exception_handlers,
 )
+from tempest_fastapi_sdk.exceptions import TooManyRequestsException
+from tempest_fastapi_sdk.utils import AttemptThrottle, InMemoryThrottleBackend, JWTUtils
 
 SECRET: str = "s3cret-key-with-at-least-32-bytes!!"
 """The signing secret of every token."""

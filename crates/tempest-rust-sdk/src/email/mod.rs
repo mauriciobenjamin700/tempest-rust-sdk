@@ -56,19 +56,25 @@ const BAD_ADDRESS: (u16, &str) = (501, "5.1.3 Bad recipient address syntax");
 /// The constructor arguments of [`EmailUtils`] after the host, port and
 /// sender: the Python keyword arguments, with their defaults.
 #[derive(Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the flags are the Python keyword arguments, one each"
+)]
 pub struct EmailUtilsOptions {
-    /// Auth username. [`send`](EmailUtils::send) logs in whenever it is
-    /// set (with an empty password if none), [`send_many`](EmailUtils::send_many)
-    /// only when the password is set too, as in Python.
+    /// Auth username. Both [`send`](EmailUtils::send) and
+    /// [`send_many`](EmailUtils::send_many) log in whenever it is set (with
+    /// an empty password if none).
     pub username: Option<String>,
     /// Auth password.
     pub password: Option<String>,
     /// TLS from the first byte (SMTPS, port 465). Default `false`.
     pub use_tls: bool,
-    /// Upgrade with `STARTTLS` after connecting (port 587). Opportunistic:
-    /// skipped when the server does not offer it, so a plain development
-    /// server works. Ignored with `use_tls`. Default `true`.
+    /// Upgrade with `STARTTLS` after connecting (port 587). Opportunistic
+    /// unless `require_tls` is set. Ignored with `use_tls`. Default `true`.
     pub use_starttls: bool,
+    /// Refuse to send when the server does not negotiate TLS. Default
+    /// `false`.
+    pub require_tls: bool,
     /// Socket timeout of each step. Default 30 seconds.
     pub timeout: Duration,
     /// `false` builds a mailer for an integration switched off by
@@ -88,6 +94,7 @@ impl Default for EmailUtilsOptions {
             password: None,
             use_tls: false,
             use_starttls: true,
+            require_tls: false,
             timeout: Duration::from_secs(30),
             enabled: true,
             template_dir: None,
@@ -103,6 +110,7 @@ impl fmt::Debug for EmailUtilsOptions {
             .field("password", &self.password.as_ref().map(|_| "***"))
             .field("use_tls", &self.use_tls)
             .field("use_starttls", &self.use_starttls)
+            .field("require_tls", &self.require_tls)
             .field("timeout", &self.timeout)
             .field("enabled", &self.enabled)
             .field("template_dir", &self.template_dir)
@@ -301,6 +309,12 @@ impl EmailUtils {
         self.options.use_starttls
     }
 
+    /// Whether a session without TLS is refused.
+    #[must_use]
+    pub fn require_tls(&self) -> bool {
+        self.options.require_tls
+    }
+
     /// Refuse to go on when the integration is switched off. Called first by
     /// [`send`](Self::send) and [`send_many`](Self::send_many); code that has
     /// to decide before a side effect whether a mail can go out calls it
@@ -324,6 +338,7 @@ impl EmailUtils {
             port: self.port,
             use_tls: self.options.use_tls,
             use_starttls: self.options.use_starttls,
+            require_tls: self.options.require_tls,
             timeout: self.options.timeout,
         }
     }
@@ -507,11 +522,9 @@ impl EmailUtils {
     ) -> Result<BulkEmailReport, TransportFailure> {
         let mut report: BulkEmailReport = BulkEmailReport::default();
         let mut session: Session = Session::open(&self.endpoint()).await?;
-        if let (Some(username), Some(password)) = (&self.options.username, &self.options.password)
-            && let Err(failure) = session.login(username, password).await
-        {
-            session.quit().await;
-            return Err(failure);
+        if let Some(username) = &self.options.username {
+            let password: &str = self.options.password.as_deref().unwrap_or_default();
+            session.login(username, password).await?;
         }
         for address in batch {
             let to: [String; 1] = [address.clone()];

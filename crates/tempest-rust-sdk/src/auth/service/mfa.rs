@@ -30,9 +30,9 @@ use super::record::{
 use super::session::AuthSession;
 use super::signup::misuse;
 use super::{AuthUserModel, SecondFactor, UserAuthService};
-#[cfg(feature = "mfa")]
-use crate::auth::exceptions::MfaAlreadyEnrolledException;
-use crate::auth::exceptions::{MfaNotEnrolledException, MfaThrottledException};
+use crate::auth::exceptions::{
+    MfaAlreadyEnrolledException, MfaNotEnrolledException, MfaThrottledException,
+};
 use crate::auth::opaque_token::hash_opaque_token;
 use crate::auth::token_types::{AMR_CLAIM, AMR_OTP, MFA_TOKEN_TYPE, token_amr};
 use crate::core::BoxFuture;
@@ -51,17 +51,20 @@ pub const RECOVERY_CODE_BYTES: usize = 8;
 pub const MFA_PENDING_PURPOSE: &str = "mfa_pending";
 
 /// The keyword arguments of [`UserAuthService::mfa_confirm`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct MfaConfirmOptions {
     /// Revoke every refresh token of the user (default): a session opened
     /// with the password alone does not keep refreshing past the factor.
     pub revoke_sessions: bool,
+    /// Failure budget of the factor, keyed `mfa:<user_id>`.
+    pub throttle: Option<Arc<AttemptThrottle>>,
 }
 
 impl Default for MfaConfirmOptions {
     fn default() -> Self {
         Self {
             revoke_sessions: true,
+            throttle: None,
         }
     }
 }
@@ -321,8 +324,10 @@ impl<U: AuthUserModel> UserAuthService<U> {
     ///
     /// # Errors
     ///
-    /// `422` `"MFA not initialized — call enroll first"` without a staged
-    /// secret; `401` `"invalid MFA code"` for a wrong or spent code.
+    /// `409 MFA_ALREADY_ENROLLED` when MFA is already active (checked
+    /// before the code); `422` `"MFA not initialized — call enroll first"`
+    /// without a staged secret; `429 MFA_THROTTLED` past the budget; `401`
+    /// `"invalid MFA code"` for a wrong or spent code.
     pub async fn mfa_confirm(
         &self,
         session: &mut AuthSession,
@@ -330,12 +335,16 @@ impl<U: AuthUserModel> UserAuthService<U> {
         code: &str,
         options: MfaConfirmOptions,
     ) -> Result<(), AppError> {
+        if let Some(columns) = mfa_columns::<U>()
+            && user_datetime::<U>(user, columns.enabled_at).is_some()
+        {
+            return Err(MfaAlreadyEnrolledException.into());
+        }
         let (Some(columns), Some(_)) = (mfa_columns::<U>(), Self::totp_secret(user)) else {
             return Err(validation("MFA not initialized — call enroll first"));
         };
-        if !self.claim_totp_step(session, user, code).await? {
-            return Err(unauthorized("invalid MFA code"));
-        }
+        self.second_factor(session, user, code, false, options.throttle.as_deref())
+            .await?;
         let id: Uuid = user_id::<U>(user);
         self.update_user(session, id, vec![(columns.enabled_at, self.now().into())])
             .await?;

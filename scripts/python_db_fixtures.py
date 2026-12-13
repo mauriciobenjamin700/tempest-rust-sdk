@@ -165,7 +165,7 @@ def _python_value(model: Any, key: str, value: Any) -> Any:
 
 def _q(tree: dict[str, Any], model: Any) -> Any:
     """Build the ``Q`` a :data:`Q_CASES` tree describes."""
-    from tempest_fastapi_sdk import Q
+    from tempest_fastapi_sdk.db import Q
 
     if "leaf" in tree:
         return Q(**{key: _python_value(model, key, value) for key, value in tree["leaf"].items()})
@@ -182,7 +182,8 @@ async def _record_db_async() -> dict[str, Any]:
     from sqlalchemy import Date, String
     from sqlalchemy.orm import Mapped, mapped_column
 
-    from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel, BaseRepository, DroppedFilterWarning
+    from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel, BaseRepository
+    from tempest_fastapi_sdk.db import DroppedFilterWarning
 
     class ProductModel(BaseModel):
         sku: Mapped[str] = mapped_column(String(20), unique=True)
@@ -465,12 +466,12 @@ async def _service_scenario(model: Any, seed: Any) -> list[dict[str, Any]]:
     from tempest_fastapi_sdk import (
         AsyncDatabaseManager,
         BaseController,
-        BasePaginationSchema,
         BaseRepository,
         BaseResponseSchema,
         BaseSchema,
         BaseService,
     )
+    from tempest_fastapi_sdk.schemas import BasePaginationSchema
 
     class ProductResponseSchema(BaseResponseSchema):
         sku: str

@@ -44,22 +44,19 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 import tempest_fastapi_sdk.auth.form_csrf as form_csrf_module
-import tempest_fastapi_sdk.auth.service as service_module
+from python_auth_flows_fixtures import auth_service_patches
 import tempest_fastapi_sdk.sessions.service as sessions_service_module
 import tempest_fastapi_sdk.sessions.store as sessions_store_module
 import tempest_fastapi_sdk.utils.jwt as jwt_module
 import tempest_fastapi_sdk.utils.totp as totp_module
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk import BaseModel, register_exception_handlers
+from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
+from tempest_fastapi_sdk.sessions import MemorySessionStore, SessionAuth
+from tempest_fastapi_sdk.utils import (
     AttemptThrottle,
-    BaseModel,
     InMemoryThrottleBackend,
-    MemorySessionStore,
     PasswordUtils,
-    SessionAuth,
-    UserAuthService,
     hash_opaque_token,
-    make_auth_router,
-    register_exception_handlers,
 )
 from tempest_fastapi_sdk.auth.pages import make_auth_pages_router
 from tempest_fastapi_sdk.settings.mixins import AuthSettings, JWTSettings, SessionSettings
@@ -218,9 +215,7 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     recorded: list[dict[str, Any]] = []
     saved: dict[str, str] = {}
     patches = [
-        mock.patch.object(service_module, "utcnow", lambda: clock.now),
-        mock.patch.object(service_module, "generate_opaque_token", counter.token),
-        mock.patch.object(service_module, "uuid4", counter.uuid),
+        *auth_service_patches(lambda: clock.now, counter.token, counter.uuid),
         mock.patch.object(sessions_service_module, "utcnow", lambda: clock.now),
         mock.patch.object(sessions_store_module, "utcnow", lambda: clock.now),
         mock.patch.object(sessions_service_module, "generate_opaque_token", _session_token),
@@ -235,7 +230,7 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
         mock.patch.object(jwt_module, "datetime", clock.datetime_class()),
         mock.patch.object(pyjwt_module, "datetime", clock.datetime_class()),
         mock.patch.object(totp_module, "time", types.SimpleNamespace(time=lambda: clock.now.timestamp())),
-        mock.patch.object(pyotp, "random_base32", lambda: next(secrets_iter)),
+        mock.patch.object(pyotp, "random_base32", lambda *_args, **_kwargs: next(secrets_iter)),
         mock.patch.dict(os.environ, {"ENV": "test"}, clear=False),
     ]
     for patch in patches:

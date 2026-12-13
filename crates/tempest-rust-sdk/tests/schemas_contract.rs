@@ -257,14 +257,6 @@ fn link_headers_match_python() {
             &options,
         );
         let python: &str = case["expected"].as_str().expect("expected");
-        if case.get("python_bug").is_some() {
-            assert_ne!(
-                header, python,
-                "D11: Python double-encodes the existing query"
-            );
-            assert_eq!(header, python.replace("q=a%2520b", "q=a+b"), "D11 fix");
-        } else {
-            assert_eq!(header, python, "link {case}");
-        }
+        assert_eq!(header, python, "link {case}");
     }
 }

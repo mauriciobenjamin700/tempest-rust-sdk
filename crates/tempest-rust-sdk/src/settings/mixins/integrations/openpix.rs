@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::schemas::Loc;
 use crate::schemas::input::{FromInput, InputErrors};
 use crate::settings::values::literal;
-use crate::settings::{HttpClientKwargs, Settings, SettingsField};
+use crate::settings::{HttpClientKwargs, SecretStr, Settings, SettingsField};
 
 /// An OpenPix API environment: `OPENPIX_ENVIRONMENT`, the Python
 /// `Literal["production", "sandbox"]` (`OpenPixEnvironmentEnum`).
@@ -53,7 +53,7 @@ pub struct OpenPixSettings {
     /// `OPENPIX_APP_ID`: the `AppID`, sent raw in `Authorization` (no
     /// `Bearer`). Default: `""`.
     #[settings(default)]
-    pub openpix_app_id: String,
+    pub openpix_app_id: SecretStr,
     /// `OPENPIX_ENVIRONMENT`: `production` or `sandbox`. Default:
     /// `sandbox`, because charging real money by accident is worse than
     /// failing against the test host.
@@ -70,7 +70,7 @@ impl OpenPixSettings {
             base_url: self.openpix_environment.base_url().to_owned(),
             default_headers: IndexMap::from([(
                 "Authorization".to_owned(),
-                self.openpix_app_id.clone(),
+                self.openpix_app_id.get_secret_value().to_owned(),
             )]),
         }
     }

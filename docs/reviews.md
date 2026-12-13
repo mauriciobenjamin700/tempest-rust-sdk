@@ -1,7 +1,7 @@
 # Avaliações: comentários e estrelas
 
 `tempest_rust_sdk::reviews` é o porte de `tempest_fastapi_sdk.reviews` da
-0.385.0: comentários com resposta encadeada e notas de 0 a 5 estrelas sobre
+1.0.0: comentários com resposta encadeada e notas de 0 a 5 estrelas sobre
 **qualquer** alvo, um voto por usuário, e o agregado que um widget "4,3 ★
 (128 avaliações)" mostra.
 

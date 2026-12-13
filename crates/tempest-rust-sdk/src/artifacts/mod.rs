@@ -9,7 +9,7 @@
 //!   every current version, activate one), with the `db` feature;
 //! - [`build_manifest_entries`], the current rows as
 //!   [`ArtifactManifestEntry`] records, with `db`;
-//! - [`file_digest`], always, and [`object_digest`], with `minio`: streamed
+//! - [`file_digest`], always, and [`object_digest`], with `s3`: streamed
 //!   SHA-256 and size, memoized by the immutable identity.
 //!
 //! Python's `make_activate_artifact_action` arrives with the admin's custom
@@ -23,7 +23,7 @@ mod model;
 mod registry;
 
 pub use digest::file_digest;
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 pub use digest::object_digest;
 #[cfg(feature = "db")]
 pub use model::ArtifactVersionMixin;

@@ -11,7 +11,7 @@ use crate::python::strip;
 use crate::schemas::Loc;
 use crate::schemas::input::{FromInput, InputErrors};
 use crate::settings::values::literal;
-use crate::settings::{LocalStorageKwargs, Settings, SettingsField, StorageKwargs};
+use crate::settings::{LocalStorageKwargs, SecretStr, Settings, SettingsField, StorageKwargs};
 
 use credential::decode_local_encryption_keys;
 pub use credential::{
@@ -57,8 +57,8 @@ impl FromInput for StorageBackend {
 impl SettingsField for StorageBackend {}
 
 /// Object storage configuration: the Python `StorageSettings`. Each field
-/// reads the variable of the same name in upper case; the eight that used
-/// to be `MINIO_*` still read the old name as a deprecated fallback.
+/// reads the variable of the same name in upper case; the eight `MINIO_*`
+/// variables are refused at startup via `removed_env_vars`.
 ///
 /// The defaults are a local MinIO's (`minioadmin` over plain HTTP). In
 /// `ENV=production` those keys, `STORAGE_SECURE=false` (unless the bucket
@@ -75,7 +75,7 @@ impl SettingsField for StorageBackend {}
 #[settings(
     production_violations = Self::storage_violations,
     disabled_integrations = Self::storage_disabled,
-    deprecated_env_aliases = &[
+    removed_env_vars = &[
         ("MINIO_ENDPOINT", "STORAGE_ENDPOINT"),
         ("MINIO_ACCESS_KEY", "STORAGE_ACCESS_KEY"),
         ("MINIO_SECRET_KEY", "STORAGE_SECRET_KEY"),
@@ -99,8 +99,8 @@ pub struct StorageSettings {
     #[settings(default = MINIO_DEFAULT_CREDENTIAL)]
     pub storage_access_key: String,
     /// `STORAGE_SECRET_KEY`: S3 secret key. Default: `minioadmin`.
-    #[settings(default = MINIO_DEFAULT_CREDENTIAL)]
-    pub storage_secret_key: String,
+    #[settings(default = SecretStr::new(MINIO_DEFAULT_CREDENTIAL))]
+    pub storage_secret_key: SecretStr,
     /// `STORAGE_SECURE`: HTTPS to the endpoint. Default: `false`.
     #[settings(default)]
     pub storage_secure: bool,
@@ -141,8 +141,8 @@ pub struct StorageSettings {
     pub storage_local_route_prefix: String,
     /// `STORAGE_LOCAL_SIGNING_SECRET`: secret of the local links. Default:
     /// [`DEV_LOCAL_STORAGE_SIGNING_SECRET`], refused in production.
-    #[settings(default = DEV_LOCAL_STORAGE_SIGNING_SECRET)]
-    pub storage_local_signing_secret: String,
+    #[settings(default = SecretStr::new(DEV_LOCAL_STORAGE_SIGNING_SECRET))]
+    pub storage_local_signing_secret: SecretStr,
     /// `STORAGE_LOCAL_MAX_UPLOAD_BYTES`: largest local `PUT`. Default: 25
     /// MiB.
     #[settings(default = DEFAULT_LOCAL_MAX_UPLOAD_BYTES, ge = 1)]
@@ -151,7 +151,7 @@ pub struct StorageSettings {
     /// key, as JSON; set, the local store encrypts with the first. Default:
     /// `{}`.
     #[settings(default, validate = Self::check_local_encryption_keys)]
-    pub storage_local_encryption_keys: IndexMap<String, String>,
+    pub storage_local_encryption_keys: IndexMap<String, SecretStr>,
     /// `STORAGE_LOCAL_ALLOW_PLAINTEXT_READ`: with keys, serve a file
     /// written before encryption. Default: `false`.
     #[settings(default)]
@@ -171,7 +171,7 @@ impl StorageSettings {
     /// first value `base64.b64decode(value, validate=True)` refuses; the
     /// message names the key id, never the key.
     pub fn decode_local_encryption_keys(
-        value: &IndexMap<String, String>,
+        value: &IndexMap<String, SecretStr>,
     ) -> Result<IndexMap<String, Vec<u8>>, String> {
         decode_local_encryption_keys(value)
     }
@@ -188,8 +188,8 @@ impl StorageSettings {
 
     /// Refuse a key that is not the base64 of 32 bytes, or a bad key id.
     fn check_local_encryption_keys(
-        value: IndexMap<String, String>,
-    ) -> Result<IndexMap<String, String>, String> {
+        value: IndexMap<String, SecretStr>,
+    ) -> Result<IndexMap<String, SecretStr>, String> {
         credential::check_encryption_keys(&decode_local_encryption_keys(&value)?)?;
         Ok(value)
     }
@@ -201,7 +201,7 @@ impl StorageSettings {
         StorageKwargs {
             endpoint: self.storage_endpoint.clone(),
             access_key: self.storage_access_key.clone(),
-            secret_key: self.storage_secret_key.clone(),
+            secret_key: self.storage_secret_key.get_secret_value().to_owned(),
             default_bucket: self.storage_default_bucket.clone(),
             secure: self.storage_secure,
             region: self.storage_region.clone(),
@@ -213,13 +213,6 @@ impl StorageSettings {
         }
     }
 
-    /// [`storage_kwargs`](Self::storage_kwargs) under its pre-rename name.
-    #[deprecated(note = "use `storage_kwargs`")]
-    #[must_use]
-    pub fn minio_kwargs(&self) -> StorageKwargs {
-        self.storage_kwargs()
-    }
-
     /// The local store's options: the Python `local_storage_kwargs()`.
     /// With keys set, the decoded keys and the plaintext-read switch are
     /// included.
@@ -229,7 +222,10 @@ impl StorageSettings {
         LocalStorageKwargs {
             base_dir: self.storage_local_dir.clone(),
             public_url: self.storage_local_public_url.clone(),
-            signing_secret: self.storage_local_signing_secret.clone(),
+            signing_secret: self
+                .storage_local_signing_secret
+                .get_secret_value()
+                .to_owned(),
             default_bucket: self.storage_default_bucket.clone(),
             route_prefix: self.storage_local_route_prefix.clone(),
             max_upload_bytes: self.storage_local_max_upload_bytes,
@@ -249,10 +245,3 @@ impl StorageSettings {
         disabled
     }
 }
-
-/// The deprecated name of [`StorageSettings`]: the Python `MinIOSettings`.
-///
-/// The `MINIO_*` variables keep working on [`StorageSettings`]; compose it
-/// instead.
-#[deprecated(note = "compose `StorageSettings`; the `MINIO_*` variables keep working")]
-pub type MinioSettings = StorageSettings;

@@ -6,12 +6,15 @@ use crate::exceptions::{AppException, Details, ValidationException};
 ///
 /// `allowed`, when given, is sent sorted, so the client sees the same list
 /// whatever order the server declared it in.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OrderByNotAllowedException {
     /// The rejected column.
     pub order_by: String,
     /// The columns the endpoint accepts.
     pub allowed: Option<Vec<String>>,
+    /// Why a column the listing could otherwise sort by was refused (for
+    /// example `"nullable"` in `cursor_paginate`).
+    pub reason: Option<String>,
 }
 
 impl AppException for OrderByNotAllowedException {
@@ -36,6 +39,9 @@ impl AppException for OrderByNotAllowedException {
             let mut sorted: Vec<String> = allowed.clone();
             sorted.sort();
             details.insert("allowed".to_owned(), sorted.into());
+        }
+        if let Some(reason) = &self.reason {
+            details.insert("reason".to_owned(), reason.clone().into());
         }
         details
     }

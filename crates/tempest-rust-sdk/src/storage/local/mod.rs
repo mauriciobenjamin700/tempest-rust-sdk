@@ -23,7 +23,7 @@ use std::sync::Arc;
 use chrono::{DateTime, TimeDelta, Utc};
 use indexmap::IndexMap;
 
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 pub(crate) use links::is_bare_media_type;
 pub use links::{
     LOCAL_GET_LINK_PARAMS, LOCAL_POST_LINK_PARAMS, POST_FILE_FIELD, PresignedGetOptions,
@@ -188,9 +188,16 @@ impl LocalObjectStorageClient {
             )));
         }
         let cleaned_prefix: &str = options.route_prefix.trim_end_matches('/');
-        if !cleaned_prefix.starts_with('/') {
+        if !options.route_prefix.starts_with('/') {
             return Err(StorageError::Invalid(format!(
                 "route_prefix must start with '/', got {}",
+                repr_str(&options.route_prefix)
+            )));
+        }
+        if cleaned_prefix.is_empty() {
+            return Err(StorageError::Invalid(format!(
+                "route_prefix cannot be the root path, got {}: mount the signed routes \
+                 under a sub-path such as '/storage'",
                 repr_str(&options.route_prefix)
             )));
         }

@@ -106,9 +106,9 @@ behind the `sessions` feature,
 local object storage with encryption at rest (`LocalObjectStorageClient`,
 signed links and `make_local_storage_router` with `ETag`/`Range`) behind the
 `storage` feature, reading and writing the same files as the Python SDK,
-the S3/MinIO client (`AsyncMinioClient`: multipart uploads, SigV4 presigned
+the S3/MinIO client (`AsyncS3Client`: multipart uploads, SigV4 presigned
 `GET`/`PUT`/`POST` links byte for byte equal to Python's, `X-Accel-Redirect`
-and per-bucket credentials) behind the `minio` feature,
+and per-bucket credentials) behind the `s3` feature,
 the audit trail (`add_audited`/`update_audited`/`delete_audited`/
 `record_event` with redaction), the transactional outbox
 (`save_with_outbox`, `OutboxRelay`) and SQL event sourcing

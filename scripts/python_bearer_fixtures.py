@@ -20,12 +20,9 @@ import jwt as pyjwt
 from fastapi import Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import (
-    JWTUtils,
-    make_bearer_token_dependency,
-    make_mfa_required_dependency,
-    register_exception_handlers,
-)
+from tempest_fastapi_sdk import register_exception_handlers
+from tempest_fastapi_sdk.api import make_bearer_token_dependency, make_mfa_required_dependency
+from tempest_fastapi_sdk.utils import JWTUtils
 from tempest_fastapi_sdk.exceptions.unauthorized import MISSING_TOKEN_MESSAGE
 from tempest_fastapi_sdk.utils import token_types
 

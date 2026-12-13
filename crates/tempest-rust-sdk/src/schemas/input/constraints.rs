@@ -127,6 +127,9 @@ pub enum LengthKind {
     String,
     /// Items of a list.
     List,
+    /// Items of a generic sized value (`SecretStr`), reported as `too_short` /
+    /// `too_long` with `field_type: "Value"`.
+    Value,
 }
 
 /// A value `min_length` and `max_length` measure.
@@ -186,18 +189,23 @@ fn length_error<L: Length>(
             input,
             Some(ctx([(key, Value::from(bound))])),
         ),
-        LengthKind::List => {
+        LengthKind::List | LengthKind::Value => {
             let actual: usize = value.length();
+            let field_type: &str = match L::KIND {
+                LengthKind::List => "List",
+                LengthKind::Value => "Value",
+                LengthKind::String => unreachable!(),
+            };
             errors.push(
                 loc,
                 if at_least { "too_short" } else { "too_long" },
                 format!(
-                    "List should have {side} {bound} item{} after validation, not {actual}",
+                    "{field_type} should have {side} {bound} item{} after validation, not {actual}",
                     plural(bound)
                 ),
                 input,
                 Some(ctx([
-                    ("field_type", Value::from("List")),
+                    ("field_type", Value::from(field_type)),
                     (key, Value::from(bound)),
                     ("actual_length", Value::from(actual)),
                 ])),

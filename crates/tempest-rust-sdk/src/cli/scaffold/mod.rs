@@ -129,7 +129,7 @@ pub struct ScaffoldOptions {
     pub bind_host: String,
     /// `SERVER_PORT` of `.env.example` and the compose `api` service.
     pub bind_port: u16,
-    /// Comma-separated features (`auth`, `cache`, `queue`, `minio`,
+    /// Comma-separated features (`auth`, `cache`, `queue`, `s3`,
     /// `email`), added to [`BASE_FEATURES`].
     pub extras: String,
     /// Depend on the SDK through this path instead of the registry: for
@@ -286,7 +286,7 @@ pub(super) struct NewArgs {
     /// `SERVER_PORT` written to `.env.example`.
     #[arg(long = "bind-port", default_value_t = 8000, value_parser = clap::value_parser!(u16).range(1..))]
     bind_port: u16,
-    /// Comma-separated SDK features to enable (auth, cache, queue, minio,
+    /// Comma-separated SDK features to enable (auth, cache, queue, s3,
     /// email); `admin` brings `auth`.
     #[arg(long = "extras", default_value = "")]
     extras: String,

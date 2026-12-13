@@ -3,7 +3,7 @@
 
 use serde::Serialize;
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// `GoogleDriveStorageKwargs`: the Google Drive backend's options.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -31,7 +31,7 @@ pub struct GoogleDriveSettings {
     /// `GOOGLE_DRIVE_CREDENTIALS_JSON`: the service-account key inline.
     /// Default: `""`.
     #[settings(default)]
-    pub google_drive_credentials_json: String,
+    pub google_drive_credentials_json: SecretStr,
     /// `GOOGLE_DRIVE_FOLDER_ID`: the folder uploads are written into,
     /// shared with the service account. Default: `""`.
     #[settings(default)]
@@ -46,11 +46,11 @@ impl GoogleDriveSettings {
     /// The backend's options, empty strings as `None`.
     #[must_use]
     pub fn google_drive_kwargs(&self) -> GoogleDriveStorageKwargs {
-        let filled = |value: &String| (!value.is_empty()).then(|| value.clone());
+        let filled = |value: &str| (!value.is_empty()).then(|| value.to_owned());
         GoogleDriveStorageKwargs {
             folder_id: self.google_drive_folder_id.clone(),
             credentials_path: filled(&self.google_drive_credentials_path),
-            credentials_json: filled(&self.google_drive_credentials_json),
+            credentials_json: filled(self.google_drive_credentials_json.get_secret_value()),
             drive_id: filled(&self.google_drive_drive_id),
         }
     }

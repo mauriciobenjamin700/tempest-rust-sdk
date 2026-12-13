@@ -57,6 +57,7 @@ pub(super) struct Endpoint<'a> {
     pub(super) port: u16,
     pub(super) use_tls: bool,
     pub(super) use_starttls: bool,
+    pub(super) require_tls: bool,
     pub(super) timeout: Duration,
 }
 
@@ -117,8 +118,20 @@ impl Session {
             ),
         )
         .await?;
-        if endpoint.use_starttls && !endpoint.use_tls && connection.can_starttls() {
-            within(endpoint.timeout, connection.starttls(tls()?, &hello)).await?;
+        if endpoint.use_starttls && !endpoint.use_tls {
+            if connection.can_starttls() {
+                within(endpoint.timeout, connection.starttls(tls()?, &hello)).await?;
+            } else if endpoint.require_tls {
+                return Err(TransportFailure {
+                    kind: "smtp",
+                    code: None,
+                });
+            }
+        } else if endpoint.require_tls && !endpoint.use_tls {
+            return Err(TransportFailure {
+                kind: "smtp",
+                code: None,
+            });
         }
         Ok(Self {
             connection,

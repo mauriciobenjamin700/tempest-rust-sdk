@@ -61,7 +61,7 @@ from sqlalchemy.pool import StaticPool
 
 from tempest_fastapi_sdk.privacy import SubjectErasureError, SubjectGraph, SubjectObjectStorage
 from tempest_fastapi_sdk.storage import LocalObjectStorageClient
-from tempest_fastapi_sdk.storage.minio_client import ObjectDeleteError
+from tempest_fastapi_sdk.storage.s3_client import ObjectDeleteError
 
 NOW: datetime.datetime = datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.UTC)
 """Instant every storage link is signed at."""
@@ -578,7 +578,6 @@ VIOLATION_CASES: list[dict[str, Any]] = [
             "posts.title": "title",
             "tags.id": "tag",
             "nowhere.x": "x",
-            "people.id": "id",
             "posts.person_id": "person",
         },
     },
@@ -628,6 +627,9 @@ def record_errors() -> dict[str, Any]:
     return {
         "missing_root": error_of(lambda: SubjectGraph(metadata, root="nope").tables()),
         "composite_root": error_of(lambda: SubjectGraph(metadata, root="order_lines").tables()),
+        "value_match_on_root": error_of(
+            lambda: SubjectGraph(metadata, root="users", value_matches={"users.id": "id"}).tables()
+        ),
         "exported_columns_outside": error_of(lambda: graph.exported_columns("audit")),
         "exported_columns_unknown": error_of(lambda: graph.exported_columns("ghost")),
         "condition_outside": error_of(lambda: str(graph.condition("tags", 1))),

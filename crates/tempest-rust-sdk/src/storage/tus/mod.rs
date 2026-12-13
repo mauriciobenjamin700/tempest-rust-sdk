@@ -4,7 +4,7 @@
 //! [`make_tus_router`] mounts the routes `tempest-react-sdk`'s
 //! `createResumableUpload` talks to; [`LocalTusStore`] keeps uploads on the
 //! server's disk and [`S3TusStore`] in an S3-compatible bucket (through
-//! [`AsyncMinioClient`](crate::storage::AsyncMinioClient), feature `minio`,
+//! [`AsyncS3Client`](crate::storage::AsyncS3Client), feature `s3`,
 //! or any [`TusObjectClient`]). Both persist every upload's state, so an
 //! interrupted upload resumes across a restart of the process; the files
 //! and records are Python's, byte for byte.

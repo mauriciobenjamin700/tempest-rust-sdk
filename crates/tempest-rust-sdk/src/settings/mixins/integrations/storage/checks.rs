@@ -25,8 +25,13 @@ const PRIVATE_V6: [(Ipv6Addr, u32); 3] = [
     (Ipv6Addr::new(0xfe80, 0, 0, 0, 0, 0, 0, 0), 10),
 ];
 
-/// Whether `address` lies in one of the private networks.
+/// Whether `address` lies in one of the private networks (unwrapping
+/// IPv4-mapped IPv6 addresses like `::ffff:10.0.0.1`).
 fn in_private_network(address: IpAddr) -> bool {
+    let address: IpAddr = match address {
+        IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(IpAddr::V6(v6), IpAddr::V4),
+        IpAddr::V4(_) => address,
+    };
     match address {
         IpAddr::V4(address) => PRIVATE_V4.iter().any(|(network, prefix)| {
             let mask: u32 = u32::MAX << (32 - prefix);
@@ -61,6 +66,7 @@ fn private_endpoint(endpoint: &str) -> bool {
     let value: &str = without_scheme
         .split_once('/')
         .map_or(without_scheme, |(head, _)| head);
+    let mut bare_ipv6: bool = false;
     let host: &str = if let Some(bracketed) = value.strip_prefix('[') {
         bracketed
             .split_once(']')
@@ -68,11 +74,12 @@ fn private_endpoint(endpoint: &str) -> bool {
     } else if value.matches(':').count() == 1 {
         value.split_once(':').map_or(value, |(head, _)| head)
     } else {
+        bare_ipv6 = value.contains(':');
         value
     };
     match ip_address(host) {
         Some(address) => in_private_network(address),
-        None => !host.is_empty() && !host.contains('.'),
+        None => !bare_ipv6 && !host.is_empty() && !host.contains('.'),
     }
 }
 
@@ -140,9 +147,8 @@ impl StorageSettings {
     #[must_use]
     pub fn local_storage_violations(&self) -> Vec<String> {
         let mut violations: Vec<String> = Vec::new();
-        if self.storage_local_signing_secret.is_empty()
-            || self.storage_local_signing_secret == DEV_LOCAL_STORAGE_SIGNING_SECRET
-        {
+        let signing_secret: &str = self.storage_local_signing_secret.get_secret_value();
+        if signing_secret.is_empty() || signing_secret == DEV_LOCAL_STORAGE_SIGNING_SECRET {
             violations.push(
                 "STORAGE_LOCAL_SIGNING_SECRET: empty or still the development placeholder"
                     .to_owned(),
@@ -185,7 +191,7 @@ impl StorageSettings {
         if self.storage_access_key == MINIO_DEFAULT_CREDENTIAL {
             violations.push("STORAGE_ACCESS_KEY: still the MinIO default credential".to_owned());
         }
-        if self.storage_secret_key == MINIO_DEFAULT_CREDENTIAL {
+        if self.storage_secret_key.get_secret_value() == MINIO_DEFAULT_CREDENTIAL {
             violations.push("STORAGE_SECRET_KEY: still the MinIO default credential".to_owned());
         }
         for (bucket, credential) in &self.storage_bucket_credentials {

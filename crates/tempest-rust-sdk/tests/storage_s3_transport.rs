@@ -3,7 +3,7 @@
 //! `storage_s3_minio_contract.rs` accepts either way (`Content-MD5`, the
 //! quiet `<Delete>` body, `NoSuchVersion` of a versioned bucket).
 
-#![cfg(feature = "minio")]
+#![cfg(feature = "s3")]
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -14,7 +14,7 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, CopyObjectOptions, MinioOptions, PutObjectOptions, StorageError,
+    AsyncS3Client, CopyObjectOptions, PutObjectOptions, S3Cause, S3Options, StorageError,
 };
 use tokio::net::TcpListener;
 
@@ -68,7 +68,7 @@ async fn record(State(fake): State<Fake>, request: Request) -> Response {
 async fn serve(
     answer: fn(&Method) -> Response,
     access_key: &str,
-) -> (AsyncMinioClient, Arc<Mutex<Vec<Seen>>>) {
+) -> (AsyncS3Client, Arc<Mutex<Vec<Seen>>>) {
     let seen: Arc<Mutex<Vec<Seen>>> = Arc::new(Mutex::new(Vec::new()));
     let app: Router = Router::new().fallback(record).with_state(Fake {
         seen: Arc::clone(&seen),
@@ -77,8 +77,8 @@ async fn serve(
     let listener: TcpListener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     let endpoint: String = listener.local_addr().expect("addr").to_string();
     tokio::spawn(async move { axum::serve(listener, app).await });
-    let client: AsyncMinioClient =
-        AsyncMinioClient::new(&endpoint, access_key, "secret-key", MinioOptions::default())
+    let client: AsyncS3Client =
+        AsyncS3Client::new(&endpoint, access_key, "secret-key", S3Options::default())
             .expect("client");
     (client, seen)
 }
@@ -97,8 +97,9 @@ fn slow_down(_: &Method) -> Response {
 
 /// Python's `urllib3.Retry` honours `Retry-After` (an hour here) and,
 /// once the five retries are spent, raises `MaxRetryError`. Rust waits the
-/// backoff alone (0, 0.4, 0.8, 1.6, 3.2 s) and returns the last answer as
-/// an `S3Error`, which also carries the HTTP status.
+/// backoff alone (0, 0.4, 0.8, 1.6, 3.2 s) and returns the last answer,
+/// `SlowDown`: a `StorageUnavailableException` whose cause carries the
+/// HTTP status.
 #[tokio::test]
 async fn retries_ignore_retry_after_and_return_the_last_answer() {
     let (client, seen) = serve(slow_down, "key").await;
@@ -106,8 +107,11 @@ async fn retries_ignore_retry_after_and_return_the_last_answer() {
     let result: Result<Vec<u8>, StorageError> = client.get_object_bytes("a.txt", None).await;
     assert!(started.elapsed() < Duration::from_secs(60));
     assert_eq!(seen.lock().expect("lock").len(), 6);
-    let Err(StorageError::S3(error)) = result else {
-        panic!("expected S3Error, got {result:?}");
+    let Err(StorageError::Unavailable(failure)) = result else {
+        panic!("expected StorageUnavailableException, got {result:?}");
+    };
+    let S3Cause::Answer(error) = failure.cause else {
+        panic!("expected an S3 answer, got {:?}", failure.cause);
     };
     assert_eq!(error.status, 503);
     assert_eq!(error.code.as_deref(), Some("SlowDown"));
@@ -180,18 +184,33 @@ fn html_error(_: &Method) -> Response {
     (StatusCode::BAD_REQUEST, headers, "nope").into_response()
 }
 
-/// Python raises `minio.error.InvalidResponseError`; Rust has no such type
-/// and returns `StorageError::Io` with the same message.
+fn html_bad_gateway(_: &Method) -> Response {
+    let mut headers: HeaderMap = HeaderMap::new();
+    headers.insert("content-type", HeaderValue::from_static("text/html"));
+    (StatusCode::BAD_GATEWAY, headers, "down").into_response()
+}
+
+/// `minio.error.InvalidResponseError` is translated as Python's
+/// `translate_storage_error`: a `400` is a `StorageException` (`502`), a
+/// `502` from a proxy in front of the store a `StorageUnavailableException`
+/// (`503`). The `minio` message stays in the cause.
 #[tokio::test]
-async fn a_non_xml_error_is_an_io_error_with_minios_message() {
+async fn a_non_xml_error_is_translated_by_its_status() {
     let (client, _seen) = serve(html_error, "key").await;
     let result: Result<Vec<u8>, StorageError> = client.get_object_bytes("a.txt", None).await;
-    let Err(StorageError::Io(error)) = result else {
-        panic!("expected Io, got {result:?}");
+    let Err(StorageError::Refused(failure)) = result else {
+        panic!("expected StorageException, got {result:?}");
     };
+    assert_eq!(failure.s3_code, None);
     assert_eq!(
-        error.to_string(),
+        failure.cause.to_string(),
         "non-XML response from server; Response code: 400, Content-Type: text/html, Body: nope"
+    );
+    let (client, _seen) = serve(html_bad_gateway, "key").await;
+    let result: Result<Vec<u8>, StorageError> = client.get_object_bytes("a.txt", None).await;
+    assert!(
+        matches!(result, Err(StorageError::Unavailable(_))),
+        "{result:?}"
     );
 }
 

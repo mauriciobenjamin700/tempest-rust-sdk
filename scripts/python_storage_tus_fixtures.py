@@ -38,7 +38,7 @@ from fastapi.testclient import TestClient
 
 from tempest_fastapi_sdk import ConflictException, UnauthorizedException, register_exception_handlers
 from tempest_fastapi_sdk.exceptions import tus as tus_exceptions
-from tempest_fastapi_sdk.storage import AsyncMinIOClient
+from tempest_fastapi_sdk.storage import AsyncS3Client
 from tempest_fastapi_sdk.storage.tus import (
     LocalTusStore,
     S3TusStore,
@@ -505,11 +505,11 @@ def tree(root: pathlib.Path) -> dict[str, str]:
     }
 
 
-def objects(client: AsyncMinIOClient) -> dict[str, dict[str, str]]:
+def objects(client: AsyncS3Client) -> dict[str, dict[str, str]]:
     """Every object of :data:`BUCKET` with its content and type.
 
     Args:
-        client (AsyncMinIOClient): The client.
+        client (AsyncS3Client): The client.
 
     Returns:
         dict[str, dict[str, str]]: Key to ``content`` (Latin-1) and ``content_type``.
@@ -648,7 +648,7 @@ def record_s3() -> dict[str, Any]:
     Returns:
         dict[str, Any]: The recorded steps.
     """
-    client = AsyncMinIOClient(
+    client = AsyncS3Client(
         os.environ["TEMPEST_TEST_MINIO_ENDPOINT"],
         os.environ["TEMPEST_TEST_MINIO_ACCESS_KEY"],
         os.environ["TEMPEST_TEST_MINIO_SECRET_KEY"],

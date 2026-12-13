@@ -81,8 +81,7 @@ pub trait IdempotencyStore: Send + Sync + 'static {
 ///
 /// Single replica only. Expiry is checked on access, on tokio's clock (so a
 /// test can pause and advance it); no background task cleans the map, so set
-/// a sensible TTL. An entry stays valid at its expiry instant and is gone
-/// right after.
+/// a sensible TTL. An entry is expired at or after its expiry instant.
 #[derive(Debug, Default)]
 pub struct MemoryIdempotencyStore {
     entries: Mutex<HashMap<String, (Option<Instant>, CachedResponse)>>,
@@ -100,7 +99,7 @@ impl IdempotencyStore for MemoryIdempotencyStore {
     fn get<'a>(&'a self, key: &'a str) -> StoreFuture<'a, Option<CachedResponse>> {
         let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         let found: Option<CachedResponse> = match entries.get(key) {
-            Some((Some(expires_at), _)) if *expires_at < Instant::now() => {
+            Some((Some(expires_at), _)) if *expires_at <= Instant::now() => {
                 entries.remove(key);
                 None
             }

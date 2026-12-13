@@ -17,7 +17,8 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import AccessLogMiddleware, JSONFormatter
+from tempest_fastapi_sdk.api import AccessLogMiddleware
+from tempest_fastapi_sdk.core import JSONFormatter
 from tempest_fastapi_sdk.core import timing
 from tempest_fastapi_sdk.core.timing import get_layer_timings, start_layer_timings, timed
 

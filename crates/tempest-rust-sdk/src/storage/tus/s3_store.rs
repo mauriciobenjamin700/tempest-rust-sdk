@@ -53,17 +53,14 @@ pub const DEFAULT_S3_TUS_MIN_CHUNK_SIZE: u64 = 64 * 1024;
 const OFFSET_DIGITS: usize = 20;
 
 /// S3 error codes that mean the object is absent.
-const MISSING_CODES: [&str; 2] = ["NoSuchKey", "NoSuchObject"];
-
 const READ_BLOCK: usize = 64 * 1024;
 
 /// The object-storage calls [`S3TusStore`] makes: Python's
 /// `TusObjectClient` protocol.
 ///
-/// [`AsyncMinioClient`](crate::storage::AsyncMinioClient) (feature `minio`)
+/// [`AsyncS3Client`](crate::storage::AsyncS3Client) (feature `s3`)
 /// and [`LocalObjectStorageClient`] implement it. A missing object must
-/// fail with [`StorageError::NotFound`] or an [`StorageError::S3`] whose
-/// code is `NoSuchKey`.
+/// fail with [`StorageError::NotFound`] or [`StorageError::ObjectNotFound`].
 pub trait TusObjectClient: Send + Sync {
     /// Store `length` bytes of `data` as one object.
     fn put_object<'a>(
@@ -199,8 +196,8 @@ impl TusObjectClient for LocalObjectStorageClient {
     }
 }
 
-#[cfg(feature = "minio")]
-impl TusObjectClient for crate::storage::AsyncMinioClient {
+#[cfg(feature = "s3")]
+impl TusObjectClient for crate::storage::AsyncS3Client {
     fn put_object<'a>(
         &'a self,
         key: &'a str,
@@ -231,7 +228,7 @@ impl TusObjectClient for crate::storage::AsyncMinioClient {
         bucket: Option<&'a str>,
         chunk_size: usize,
     ) -> BoxFuture<'a, Result<ObjectStream, StorageError>> {
-        Box::pin(crate::storage::AsyncMinioClient::stream_object(
+        Box::pin(crate::storage::AsyncS3Client::stream_object(
             self,
             key,
             StreamOptions {
@@ -247,7 +244,7 @@ impl TusObjectClient for crate::storage::AsyncMinioClient {
         prefix: &'a str,
         bucket: Option<&'a str>,
     ) -> BoxFuture<'a, Result<Vec<String>, StorageError>> {
-        Box::pin(crate::storage::AsyncMinioClient::list_objects(
+        Box::pin(crate::storage::AsyncS3Client::list_objects(
             self, prefix, bucket, true,
         ))
     }
@@ -257,22 +254,20 @@ impl TusObjectClient for crate::storage::AsyncMinioClient {
         key: &'a str,
         bucket: Option<&'a str>,
     ) -> BoxFuture<'a, Result<(), StorageError>> {
-        Box::pin(crate::storage::AsyncMinioClient::remove_object(
+        Box::pin(crate::storage::AsyncS3Client::remove_object(
             self, key, bucket,
         ))
     }
 }
 
-/// Whether an object-storage error means "no such object".
+/// Whether an object-storage error means "no such object": Python's
+/// `_is_missing`, a `FileNotFoundError` (the local miss or
+/// `StorageObjectNotFoundException`).
 fn is_missing(error: &StorageError) -> bool {
-    match error {
-        StorageError::NotFound(_) => true,
-        StorageError::S3(error) => error
-            .code
-            .as_deref()
-            .is_some_and(|code| MISSING_CODES.contains(&code)),
-        _ => false,
-    }
+    matches!(
+        error,
+        StorageError::NotFound(_) | StorageError::ObjectNotFound(_)
+    )
 }
 
 /// The optional arguments of [`S3TusStore::new`]: Python's keyword

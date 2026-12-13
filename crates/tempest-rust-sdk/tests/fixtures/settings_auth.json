@@ -382,7 +382,7 @@
         {
           "type": "value_error",
           "loc": [],
-          "msg": "Value error, Invalid IPv6 URL",
+          "msg": "Value error, ENV=production refuses development values:\n- AUTH_PASSWORD_RESET_URL_TEMPLATE: e-mailed link is not a parseable URL",
           "input": {
             "AUTH_ACTIVATION_URL_TEMPLATE": "https://app.acme.io/activate?token={token}",
             "AUTH_PASSWORD_RESET_URL_TEMPLATE": "https://[::1",
@@ -391,11 +391,11 @@
             "ENV": "production"
           },
           "ctx": {
-            "error": "Invalid IPv6 URL"
+            "error": "ENV=production refuses development values:\n- AUTH_PASSWORD_RESET_URL_TEMPLATE: e-mailed link is not a parseable URL"
           }
         }
       ],
-      "str": "1 validation error for AuthApp\n  Value error, Invalid IPv6 URL [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      "str": "1 validation error for AuthApp\n  Value error, ENV=production refuses development values:\n- AUTH_PASSWORD_RESET_URL_TEMPLATE: e-mailed link is not a parseable URL [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
     },
     {
       "settings": "MailedAuthApp",
@@ -5534,11 +5534,15 @@
     },
     {
       "template": "https://127.1/",
-      "expected": []
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link points at a local or reserved host"
+      ]
     },
     {
       "template": "https://2130706433/",
-      "expected": []
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link points at a local or reserved host"
+      ]
     },
     {
       "template": "https://017.0.0.1/",
@@ -5822,47 +5826,69 @@
     },
     {
       "template": "https://[::1",
-      "error": "Invalid IPv6 URL"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[zz]/",
-      "error": "'zz' does not appear to be an IPv4 or IPv6 address"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[::1]x/",
-      "error": "Invalid IPv6 URL"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://x]/",
-      "error": "Invalid IPv6 URL"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[1.2.3.4]/",
-      "error": "An IPv4 address cannot be in brackets"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[vz.1]/",
-      "error": "IPvFuture address is invalid"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[::1%]/",
-      "error": "'::1%' does not appear to be an IPv4 or IPv6 address"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[]/",
-      "error": "'' does not appear to be an IPv4 or IPv6 address"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://a[b]@acme.io/",
-      "error": "'acme.io' does not appear to be an IPv4 or IPv6 address"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://[::1]@acme.io/",
-      "error": "'acme.io' does not appear to be an IPv4 or IPv6 address"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     },
     {
       "template": "https://u@x[::1]/",
-      "error": "Invalid IPv6 URL"
+      "expected": [
+        "AUTH_ACTIVATION_URL_TEMPLATE: e-mailed link is not a parseable URL"
+      ]
     }
   ],
   "redirects": [

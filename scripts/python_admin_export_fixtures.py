@@ -44,7 +44,8 @@ from python_admin_fixtures import (
     _seed,
     _site_arguments,
 )
-from tempest_fastapi_sdk import BaseModel, UtcDateTime
+from tempest_fastapi_sdk import BaseModel
+from tempest_fastapi_sdk.db import UtcDateTime
 from tempest_fastapi_sdk.admin import AdminModel, AdminPermissionEnum, AdminSite
 
 

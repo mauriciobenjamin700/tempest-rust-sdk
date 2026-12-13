@@ -1,5 +1,6 @@
 //! Field types of the settings mixins and how the environment decodes them.
 
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::fmt;
 
@@ -81,6 +82,12 @@ impl SecretStr {
         &self.0
     }
 
+    /// Whether the secret is empty.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     /// The masked text: `**********`, or `""` for an empty secret.
     const fn display(&self) -> &'static str {
         if self.0.is_empty() { "" } else { SECRET_MASK }
@@ -101,10 +108,29 @@ impl fmt::Display for SecretStr {
     }
 }
 
+thread_local! {
+    static REVEALED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Run `body` with every [`SecretStr`] serializing its value instead of
+/// the mask, on this thread only: what Python's system checks read with
+/// `get_secret_value()` while the dump itself stays masked.
+pub(crate) fn with_revealed_secrets<R>(body: impl FnOnce() -> R) -> R {
+    let previous: bool = REVEALED.with(|revealed| revealed.replace(true));
+    let result: R = body();
+    REVEALED.with(|revealed| revealed.set(previous));
+    result
+}
+
 impl Serialize for SecretStr {
-    /// The mask, as Pydantic's `model_dump(mode="json")`.
+    /// The mask, as Pydantic's `model_dump(mode="json")`; the value inside
+    /// `with_revealed_secrets`.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(self.display())
+        if REVEALED.with(Cell::get) {
+            serializer.serialize_str(&self.0)
+        } else {
+            serializer.serialize_str(self.display())
+        }
     }
 }
 
@@ -123,6 +149,22 @@ impl From<String> for SecretStr {
 impl FromInput for SecretStr {
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         String::from_input(input, loc, errors).map(Self)
+    }
+}
+
+impl crate::schemas::input::Constrained for SecretStr {
+    type Item = Self;
+
+    fn constrained(&self) -> Option<&Self::Item> {
+        Some(self)
+    }
+}
+
+impl crate::schemas::input::Length for SecretStr {
+    const KIND: crate::schemas::input::LengthKind = crate::schemas::input::LengthKind::Value;
+
+    fn length(&self) -> usize {
+        self.0.chars().count()
     }
 }
 

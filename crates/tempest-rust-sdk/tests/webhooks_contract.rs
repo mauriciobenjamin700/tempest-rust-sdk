@@ -167,10 +167,6 @@ mod extractor {
 
     use super::{fixtures, secret};
 
-    /// The Python case that answers `500`: `hmac.compare_digest` raises
-    /// on a non-ASCII signature (D11).
-    const NON_ASCII_SIGNATURE: &str = "assinatura-\u{e9}";
-
     async fn received(VerifiedWebhook(body): VerifiedWebhook) -> Json<Value> {
         Json(json!({"received": String::from_utf8_lossy(&body)}))
     }
@@ -243,7 +239,6 @@ mod extractor {
         let fixtures: Value = fixtures();
         let now: f64 = fixtures["now"].as_f64().expect("now");
         let cases: &Vec<Value> = fixtures["requests"].as_array().expect("requests");
-        let mut deviations: usize = 0;
         for case in cases {
             let mut request = Request::post(case["path"].as_str().expect("path"));
             for pair in case["headers"].as_array().expect("headers") {
@@ -266,16 +261,6 @@ mod extractor {
                 .await
                 .expect("body");
             let text: String = String::from_utf8(bytes.to_vec()).expect("utf-8");
-            if case["headers"][0][1] == NON_ASCII_SIGNATURE {
-                assert_eq!(case["status"], 500);
-                assert_eq!(status, StatusCode::UNAUTHORIZED);
-                assert_eq!(
-                    text,
-                    r#"{"detail":"Invalid webhook signature","code":"UNAUTHORIZED","details":{}}"#
-                );
-                deviations += 1;
-                continue;
-            }
             assert_eq!(status.as_u16(), case["status"], "{case}");
             assert_eq!(
                 content_type.as_deref(),
@@ -285,7 +270,6 @@ mod extractor {
             assert_eq!(text, case["response"].as_str().expect("response"), "{case}");
         }
         assert_eq!(cases.len(), 60);
-        assert_eq!(deviations, 1);
     }
 
     #[tokio::test]
@@ -339,9 +323,6 @@ mod sender {
     use super::{fixtures, secret, verifier_options};
     use crate::client::{FakeTime, fill};
     use crate::fake_http::{FakeHttp, closed_port};
-
-    /// The scenario where the Rust sender differs on purpose (D11).
-    const DEVIATION: &str = "extra_headers_in_another_case_are_sent_too";
 
     fn options(spec: &Value, now: f64, time: &FakeTime) -> WebhookSenderOptions {
         let mut options: WebhookSenderOptions = WebhookSenderOptions {
@@ -482,9 +463,6 @@ mod sender {
         let scenarios: &Vec<Value> = fixtures["sender"].as_array().expect("sender");
         for scenario in scenarios {
             let name: &str = scenario["name"].as_str().expect("name");
-            if name == DEVIATION {
-                continue;
-            }
             let run: Run = run(scenario).await;
             let expected: Vec<Value> = scenario["results"]
                 .as_array()
@@ -501,40 +479,6 @@ mod sender {
             assert_eq!(run.requests, scenario["requests"], "{name}: requests");
         }
         assert_eq!(scenarios.len(), 14);
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    async fn an_extra_header_cannot_spoof_the_senders_own() {
-        let fixtures: Value = fixtures();
-        let scenario: &Value = fixtures["sender"]
-            .as_array()
-            .expect("sender")
-            .iter()
-            .find(|scenario| scenario["name"] == DEVIATION)
-            .expect("scenario");
-        let python: &Value = &scenario["requests"]["/hook"][0]["headers"];
-        assert!(
-            python
-                .as_array()
-                .expect("headers")
-                .contains(&json!(["x-webhook-event", "spoofed"]))
-        );
-        let run: Run = run(scenario).await;
-        let signature: String =
-            WebhookSignatureVerifier::new(secret(), verifier_options(&json!({})).expect("options"))
-                .expect("verifier")
-                .expected(b"{}");
-        assert_eq!(
-            run.requests["/hook"][0]["headers"],
-            json!([
-                ["content-length", "2"],
-                ["content-type", "application/json"],
-                ["x-signature", signature],
-                ["x-webhook-event", "real"],
-                ["x-webhook-id", "00000000000000000000000000000001"],
-                ["x-webhook-timestamp", "1700000000"],
-            ])
-        );
     }
 
     fn private_resolver() -> Resolver {

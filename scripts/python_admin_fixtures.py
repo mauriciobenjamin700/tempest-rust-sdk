@@ -51,11 +51,18 @@ from fastapi import FastAPI
 from sqlalchemy import JSON, Date, Float, String, Text, event, select
 from sqlalchemy.orm import Mapped, mapped_column
 
+import tempest_fastapi_sdk.admin._router_scope as admin_router_scope_module
+import tempest_fastapi_sdk.admin._routes_auth as admin_routes_auth_module
+import tempest_fastapi_sdk.admin._routes_create as admin_routes_create_module
+import tempest_fastapi_sdk.admin._routes_list as admin_routes_list_module
+import tempest_fastapi_sdk.admin._routes_pages as admin_routes_pages_module
 import tempest_fastapi_sdk.admin.auth as admin_auth_module
 import tempest_fastapi_sdk.admin.router as admin_router_module
 import tempest_fastapi_sdk.utils.datetime as datetime_module
 import tempest_fastapi_sdk.utils.totp as totp_module
-from tempest_fastapi_sdk import AsyncDatabaseManager, AttemptThrottle, BaseModel, BaseUserModel, InMemoryThrottleBackend, MFAMixin, PasswordUtils
+from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel
+from tempest_fastapi_sdk.db import BaseUserModel, MFAMixin
+from tempest_fastapi_sdk.utils import AttemptThrottle, InMemoryThrottleBackend, PasswordUtils
 from tempest_fastapi_sdk.admin import (
     ADMIN_MESSAGES,
     AdminModel,
@@ -515,9 +522,12 @@ async def _run_scenario(
     moving = clock.datetime_class()
     patches = [
         mock.patch.object(datetime_module, "datetime", moving),
-        mock.patch.object(admin_router_module, "datetime", moving),
+        mock.patch.object(admin_routes_auth_module, "datetime", moving),
+        mock.patch.object(admin_routes_pages_module, "datetime", moving),
+        mock.patch.object(admin_router_scope_module, "datetime", moving),
         mock.patch.object(admin_auth_module, "utcnow", lambda: clock.now),
-        mock.patch.object(admin_router_module, "spreadsheet_available", lambda: False),
+        mock.patch.object(admin_routes_list_module, "spreadsheet_available", lambda: False),
+        mock.patch.object(admin_routes_create_module, "spreadsheet_available", lambda: False),
         mock.patch.object(itsdangerous_timed, "time", types.SimpleNamespace(time=clock.timestamp)),
         mock.patch.object(totp_module, "time", types.SimpleNamespace(time=clock.timestamp)),
         mock.patch.object(secrets, "token_urlsafe", counter.token),

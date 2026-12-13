@@ -57,6 +57,30 @@ pub struct DeadLetter {
     pub kwargs: Map<String, Value>,
 }
 
+/// The [`TaskError`] of a message naming a task this worker has not
+/// registered: Python's `UnknownTaskError`, a `LookupError` whose message
+/// names the task.
+///
+/// A dead-letter sink receives it, with `retries` `0`, for each such
+/// message; the usual causes are a task renamed or removed in a deploy
+/// while old messages were still queued, or a producer on a newer version
+/// than the worker.
+#[must_use]
+pub fn unknown_task_error(task_name: &str) -> TaskError {
+    TaskError::new(
+        UNKNOWN_TASK_ERROR,
+        "tempest_fastapi_sdk.tasks.undeliverable",
+        vec![Value::String(format!(
+            "task {} is not registered on this worker; was it renamed, removed, or not \
+             imported by the worker module?",
+            crate::python::repr_str(task_name)
+        ))],
+    )
+}
+
+/// The class name of [`unknown_task_error`].
+pub const UNKNOWN_TASK_ERROR: &str = "UnknownTaskError";
+
 /// Where terminally failed tasks go: Python's `DeadLetterSink`.
 ///
 /// Called at most once per invocation, after the retries (if any) ran out.

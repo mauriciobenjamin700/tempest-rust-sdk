@@ -1,7 +1,7 @@
 # Client app errors
 
 `tempest_rust_sdk::app_errors` ports `tempest_fastapi_sdk.app_errors` from
-0.385.0: where the mobile app or the SPA sends the error that broke in the
+1.0.0: where the mobile app or the SPA sends the error that broke in the
 user's hand, and the listing the team investigates in.
 
 ```toml

@@ -25,8 +25,8 @@ use crate::core::BoxError;
 use crate::db::model::read_column;
 use crate::db::{BaseRepository, Filters, GetOptions, ListOptions, TempestModel};
 use crate::exceptions::AppError;
-#[cfg(feature = "minio")]
-use crate::storage::AsyncMinioClient;
+#[cfg(feature = "s3")]
+use crate::storage::AsyncS3Client;
 
 /// One current-artifact row reduced to the manifest essentials:
 /// `ArtifactManifestEntry`.
@@ -53,8 +53,8 @@ pub struct ArtifactManifestEntry {
 pub struct ArtifactRegistryOptions {
     /// Object-storage client for digesting or serving the stored bytes.
     /// The registry itself never uses it.
-    #[cfg(feature = "minio")]
-    pub minio: Option<AsyncMinioClient>,
+    #[cfg(feature = "s3")]
+    pub s3: Option<AsyncS3Client>,
     /// The bucket the artifact objects live in.
     pub bucket: Option<String>,
 }
@@ -72,8 +72,8 @@ where
     pub repository: BaseRepository<'c, E, C>,
     /// Object-storage client held for the caller (and the manifest's
     /// digest source).
-    #[cfg(feature = "minio")]
-    pub minio: Option<AsyncMinioClient>,
+    #[cfg(feature = "s3")]
+    pub s3: Option<AsyncS3Client>,
     /// The bucket the objects live in.
     pub bucket: Option<String>,
 }
@@ -119,8 +119,8 @@ where
     ) -> Self {
         Self {
             repository,
-            #[cfg(feature = "minio")]
-            minio: options.minio,
+            #[cfg(feature = "s3")]
+            s3: options.s3,
             bucket: options.bucket,
         }
     }

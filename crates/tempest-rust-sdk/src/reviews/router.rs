@@ -61,10 +61,10 @@ impl Default for ReviewsRouterOptions {
 #[derive(crate::Schema)]
 struct CommentsQuery {
     /// 1-indexed page number.
-    #[schema(default = 1)]
+    #[schema(default = 1, ge = 1)]
     page: i64,
     /// Comments per page.
-    #[schema(default = 20)]
+    #[schema(default = 20, ge = 1, le = 100)]
     page_size: i64,
 }
 

@@ -780,7 +780,13 @@
     {
       "endpoint": "https://[2606:4700::6810:84e5]/a",
       "allow_private_networks": false,
-      "error": null
+      "error": {
+        "class": "WebPushEndpointRefusedError",
+        "message": "Refused Web Push endpoint [2606:4700::6810:84e5]/0d25f6cf723d: VAPID cannot sign for its origin (an IPv6 literal or credentials in the URL)",
+        "status_code": null,
+        "endpoint": "https://[2606:4700::6810:84e5]/a",
+        "permanent": true
+      }
     },
     {
       "endpoint": "https://[::1]/a",
@@ -867,7 +873,13 @@
     {
       "endpoint": "https://user:pw@push.example.com:8443/a?x=1",
       "allow_private_networks": false,
-      "error": null
+      "error": {
+        "class": "WebPushEndpointRefusedError",
+        "message": "Refused Web Push endpoint user:pw@push.example.com:8443/ef17fa524403: VAPID cannot sign for its origin (an IPv6 literal or credentials in the URL)",
+        "status_code": null,
+        "endpoint": "https://user:pw@push.example.com:8443/a?x=1",
+        "permanent": true
+      }
     },
     {
       "endpoint": "https://internal.example.com/a",
@@ -2086,8 +2098,11 @@
         "93.184.216.34"
       ],
       "error": {
-        "class": "ValueError",
-        "message": "Invalid EC key."
+        "class": "WebPushGoneError",
+        "message": "Web Push cannot encrypt for push.example.com/7a1cc0d51451: the subscription's p256dh key is unusable",
+        "status_code": null,
+        "endpoint": "https://push.example.com/s/32",
+        "permanent": null
       },
       "received": {}
     },
@@ -2101,8 +2116,11 @@
         "93.184.216.34"
       ],
       "error": {
-        "class": "Error",
-        "message": "Invalid base64-encoded string: number of data characters (1) cannot be 1 more than a multiple of 4"
+        "class": "WebPushGoneError",
+        "message": "Web Push cannot encrypt for push.example.com/4c16952180ef: the subscription's auth key is unusable",
+        "status_code": null,
+        "endpoint": "https://push.example.com/s/33",
+        "permanent": null
       },
       "received": {}
     },
@@ -2111,15 +2129,13 @@
       "payload": {
         "text": "a"
       },
-      "pinned": [
-        null
-      ],
+      "pinned": [],
       "error": {
-        "class": "WebPushConfigurationError",
-        "message": "Web Push cannot sign the VAPID claims: Missing 'aud' from claims. 'aud' is the scheme, host and optional port for this transaction e.g. https://example.com:8080",
+        "class": "WebPushEndpointRefusedError",
+        "message": "Refused Web Push endpoint [2606:4700::6810:84e5]/1c49c16ff5da: VAPID cannot sign for its origin (an IPv6 literal or credentials in the URL)",
         "status_code": null,
         "endpoint": "https://[2606:4700::6810:84e5]/s/34",
-        "permanent": null
+        "permanent": true
       },
       "received": {}
     }

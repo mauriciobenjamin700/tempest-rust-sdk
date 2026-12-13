@@ -43,23 +43,19 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.pool import StaticPool
 
-import tempest_fastapi_sdk.auth.service as service_module
+from python_auth_flows_fixtures import auth_service_patches
 import tempest_fastapi_sdk.utils.jwt as jwt_module
 import tempest_fastapi_sdk.utils.totp as totp_module
-from tempest_fastapi_sdk import (
-    AttemptThrottle,
-    BaseModel,
+from tempest_fastapi_sdk import BaseModel, register_exception_handlers
+from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
+from tempest_fastapi_sdk.db import (
     BaseUserModel,
-    InMemoryThrottleBackend,
     MFAMixin,
-    PasswordUtils,
-    UserAuthService,
-    make_auth_router,
     make_user_recovery_code_model,
     make_user_refresh_token_model,
     make_user_token_model,
-    register_exception_handlers,
 )
+from tempest_fastapi_sdk.utils import AttemptThrottle, InMemoryThrottleBackend, PasswordUtils
 from tempest_fastapi_sdk.exceptions import AppException
 from tempest_fastapi_sdk.settings.mixins import AuthSettings, JWTSettings
 
@@ -277,13 +273,11 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     recorded: list[dict[str, Any]] = []
     saved: dict[str, str] = {}
     patches = [
-        mock.patch.object(service_module, "utcnow", lambda: clock.now),
-        mock.patch.object(service_module, "generate_opaque_token", counter.token),
-        mock.patch.object(service_module, "uuid4", counter.uuid),
+        *auth_service_patches(lambda: clock.now, counter.token, counter.uuid),
         mock.patch.object(jwt_module, "datetime", clock.datetime_class()),
         mock.patch.object(pyjwt_module, "datetime", clock.datetime_class()),
         mock.patch.object(totp_module, "time", types.SimpleNamespace(time=lambda: clock.now.timestamp())),
-        mock.patch.object(pyotp, "random_base32", lambda: next(secrets)),
+        mock.patch.object(pyotp, "random_base32", lambda *_args, **_kwargs: next(secrets)),
         mock.patch.dict(os.environ, {"ENV": "test"}, clear=False),
     ]
     for patch in patches:

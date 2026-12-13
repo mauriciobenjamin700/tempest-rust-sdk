@@ -359,6 +359,25 @@ fn is_gone(status: u16, endpoint: &str) -> bool {
     }
 }
 
+/// Whether `py_vapid` can sign an `aud` claim for `<scheme>://<netloc>`.
+///
+/// Matches Python's `_VAPID_AUDIENCE_PATTERN` (`^https?://[^/:]+(:\d+)?$`,
+/// case-insensitive): refuses IPv6 literals and `user:password@` credentials.
+fn vapid_can_sign_for(scheme: &str, netloc: &str) -> bool {
+    if !(scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https")) {
+        return false;
+    }
+    if netloc.is_empty() || netloc.contains('/') {
+        return false;
+    }
+    match netloc.split_once(':') {
+        None => true,
+        Some((host, port)) => {
+            !host.is_empty() && !port.is_empty() && port.bytes().all(|byte| byte.is_ascii_digit())
+        }
+    }
+}
+
 /// The IP literal a hostname spells, as `ipaddress.ip_address` reads it
 /// (an IPv6 zone id allowed).
 fn ip_literal(host: &str) -> Option<IpAddr> {
@@ -463,9 +482,10 @@ impl WebPushDispatcher {
         endpoint: &str,
     ) -> Result<(String, Option<IpAddr>), WebPushError> {
         let masked: String = mask_endpoint(endpoint);
-        let (scheme, host): (String, Option<String>) = urlsplit(endpoint)
-            .map_or((String::new(), None), |parts| {
-                (parts.scheme.clone(), parts.hostname())
+        let (scheme, netloc, host): (String, String, Option<String>) =
+            urlsplit(endpoint).map_or((String::new(), String::new(), None), |parts| {
+                let host: Option<String> = parts.hostname();
+                (parts.scheme, parts.netloc, host)
             });
         let Some(host) = host.filter(|_| scheme == "https") else {
             return Err(WebPushError::new(
@@ -475,39 +495,49 @@ impl WebPushDispatcher {
                 endpoint,
             ));
         };
-        if self.inner.options.allow_private_networks {
-            return Ok((host, None));
+        let mut pinned: Option<IpAddr> = None;
+        if !self.inner.options.allow_private_networks {
+            let refused = |permanent: bool| {
+                WebPushError::new(
+                    WebPushErrorKind::EndpointRefused { permanent },
+                    format!("Refused Web Push endpoint {masked}: non-public address"),
+                    None,
+                    endpoint,
+                )
+            };
+            if let Some(literal) = ip_literal(&host) {
+                if !is_public_ip(literal) {
+                    return Err(refused(true));
+                }
+            } else {
+                let addresses: Vec<IpAddr> = (self.inner.options.resolver)(host.clone())
+                    .await
+                    .map_err(|_| {
+                        WebPushError::new(
+                            WebPushErrorKind::Delivery,
+                            format!("Could not resolve Web Push endpoint {masked}"),
+                            None,
+                            endpoint,
+                        )
+                    })?;
+                if addresses.is_empty() || !addresses.iter().all(|address| is_public_ip(*address)) {
+                    return Err(refused(false));
+                }
+                pinned = addresses.first().copied();
+            }
         }
-        let refused = |permanent: bool| {
-            WebPushError::new(
-                WebPushErrorKind::EndpointRefused { permanent },
-                format!("Refused Web Push endpoint {masked}: non-public address"),
+        if !vapid_can_sign_for(&scheme, &netloc) {
+            return Err(WebPushError::new(
+                WebPushErrorKind::EndpointRefused { permanent: true },
+                format!(
+                    "Refused Web Push endpoint {masked}: VAPID cannot sign for its origin \
+                     (an IPv6 literal or credentials in the URL)"
+                ),
                 None,
                 endpoint,
-            )
-        };
-        if let Some(literal) = ip_literal(&host) {
-            return if is_public_ip(literal) {
-                Ok((host, None))
-            } else {
-                Err(refused(true))
-            };
+            ));
         }
-        let addresses: Vec<IpAddr> =
-            (self.inner.options.resolver)(host.clone())
-                .await
-                .map_err(|_| {
-                    WebPushError::new(
-                        WebPushErrorKind::Delivery,
-                        format!("Could not resolve Web Push endpoint {masked}"),
-                        None,
-                        endpoint,
-                    )
-                })?;
-        if addresses.is_empty() || !addresses.iter().all(|address| is_public_ip(*address)) {
-            return Err(refused(false));
-        }
-        Ok((host, addresses.first().copied()))
+        Ok((host, pinned))
     }
 
     /// Apply the egress check of a dispatch without sending: Python's
@@ -594,10 +624,13 @@ impl WebPushDispatcher {
         let endpoint: &str = &subscription.endpoint;
         let (_, pinned_address) = self.pin_destination(endpoint).await?;
         let masked: String = mask_endpoint(endpoint);
-        let unusable = || {
+        let unusable = |reason: &str| {
             WebPushError::new(
-                WebPushErrorKind::Delivery,
-                format!("Web Push delivery failed for {masked} (HTTP None)"),
+                WebPushErrorKind::Gone,
+                format!(
+                    "Web Push cannot encrypt for {masked}: the subscription's {reason} key is \
+                     unusable"
+                ),
                 None,
                 endpoint,
             )
@@ -613,19 +646,25 @@ impl WebPushDispatcher {
             vapid::authorization(&self.inner.key, &self.claims_for(endpoint)),
         );
         let receiver: Vec<u8> =
-            vapid::b64url_decode(&subscription.keys.p256dh).ok_or_else(unusable)?;
-        let auth: Vec<u8> = vapid::b64url_decode(&subscription.keys.auth).ok_or_else(unusable)?;
+            vapid::b64url_decode(&subscription.keys.p256dh).ok_or_else(|| unusable("p256dh"))?;
+        let auth: Vec<u8> =
+            vapid::b64url_decode(&subscription.keys.auth).ok_or_else(|| unusable("auth"))?;
         if receiver.len() != 65 {
-            return Err(unusable());
+            return Err(WebPushError::new(
+                WebPushErrorKind::Delivery,
+                format!("Web Push delivery failed for {masked} (HTTP None)"),
+                None,
+                endpoint,
+            ));
         }
         let mut encrypted: Vec<u8> = Vec::new();
         if !data.is_empty() {
             if auth.is_empty() {
-                return Err(unusable());
+                return Err(unusable("auth"));
             }
             let (ephemeral, salt) = self.draw_ephemeral();
-            encrypted =
-                ece::encrypt(&data, &receiver, &auth, &ephemeral, &salt).map_err(|_| unusable())?;
+            encrypted = ece::encrypt(&data, &receiver, &auth, &ephemeral, &salt)
+                .map_err(|_| unusable("p256dh"))?;
             headers.insert("content-encoding".to_owned(), "aes128gcm".to_owned());
         }
         let ttl: i64 = options

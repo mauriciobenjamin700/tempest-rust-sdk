@@ -173,7 +173,6 @@ async fn fcm_transport_talks_to_google_as_firebase_admin() {
     let fixture: Value = fixtures();
     let server: FakePushServer = FakePushServer::start().await;
     let closed: u16 = closed_port().await;
-    let mut refresh_errors: usize = 0;
     for scenario in fixture["fcm"].as_array().expect("scenarios") {
         let Some(sends) = scenario["sends"].as_array() else {
             continue;
@@ -213,22 +212,9 @@ async fn fcm_transport_talks_to_google_as_firebase_admin() {
                 "{}",
                 send["device"]
             );
-            if send["error"]["class"] == "RefreshError" {
-                refresh_errors += 1;
-                assert_eq!(
-                    outcome["message"],
-                    format!(
-                        "FCM delivery failed for {}: RefreshError",
-                        device.masked_token()
-                    ),
-                    "a token failure is a PushError here, where Python lets RefreshError escape (D11)"
-                );
-                continue;
-            }
             assert_eq!(outcome, send["error"], "{}", send["device"]);
         }
     }
-    assert_eq!(refresh_errors, 1);
 }
 
 /// The headers `identified` drops name this SDK, where Python names
@@ -356,7 +342,7 @@ fn from_settings_has_no_application_default_credential() {
         firebase_enabled: true,
         firebase_project_id: "p".to_owned(),
         firebase_credentials_path: String::new(),
-        firebase_credentials_json: String::new(),
+        firebase_credentials_json: tempest_rust_sdk::settings::SecretStr::default(),
     };
     let error = FcmTransport::from_settings(&settings, FcmTransportOptions::default())
         .expect_err("Python falls back to the environment's credential (D11)");

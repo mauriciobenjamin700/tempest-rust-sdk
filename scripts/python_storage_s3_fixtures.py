@@ -41,8 +41,8 @@ import minio.datatypes
 import minio.time
 from tempest_fastapi_sdk import register_exception_handlers
 from tempest_fastapi_sdk.storage import (
-    AsyncMinIOClient,
-    BucketRoutedMinIOClient,
+    AsyncS3Client,
+    BucketRoutedS3Client,
     PutObjectItem,
     StorageBucketCredential,
 )
@@ -121,20 +121,9 @@ def failure(exc: BaseException) -> dict[str, Any]:
         exc (BaseException): The raised exception.
 
     Returns:
-        dict[str, Any]: The type name and message, plus the stable
-        ``S3Error`` fields.
+        dict[str, Any]: The type name and message.
     """
-    name: str = type(exc).__name__
-    if name == "S3Error":
-        return {
-            "error": "S3Error",
-            "code": exc.code,  # type: ignore[attr-defined]
-            "message": exc.message,  # type: ignore[attr-defined]
-            "resource": exc.resource,  # type: ignore[attr-defined]
-            "bucket_name": exc.bucket_name,  # type: ignore[attr-defined]
-            "object_name": exc.object_name,  # type: ignore[attr-defined]
-        }
-    return {"error": name, "message": str(exc)}
+    return {"error": type(exc).__name__, "message": str(exc)}
 
 
 def outcome(call: Callable[[], Any]) -> dict[str, Any]:
@@ -237,7 +226,7 @@ BAD_CLIENTS: list[dict[str, Any]] = [
 """Constructor arguments that fail, and one that is disabled before failing."""
 
 
-def build(spec: dict[str, Any]) -> AsyncMinIOClient:
+def build(spec: dict[str, Any]) -> AsyncS3Client:
     """Build the client of ``spec``.
 
     Args:
@@ -245,14 +234,14 @@ def build(spec: dict[str, Any]) -> AsyncMinIOClient:
             :data:`BAD_CLIENTS`.
 
     Returns:
-        AsyncMinIOClient: The client; routed when ``bucket_credentials`` is
+        AsyncS3Client: The client; routed when ``bucket_credentials`` is
         given.
     """
     kwargs: dict[str, Any] = dict(spec)
     routes: dict[str, list[str]] | None = kwargs.pop("bucket_credentials", None)
     if routes is None:
-        return AsyncMinIOClient(**kwargs)
-    return BucketRoutedMinIOClient(
+        return AsyncS3Client(**kwargs)
+    return BucketRoutedS3Client(
         **kwargs,
         bucket_credentials={
             bucket: StorageBucketCredential(access_key=key, secret_key=SecretStr(secret))
@@ -315,11 +304,11 @@ def seconds(case: dict[str, Any], default: timedelta) -> timedelta:
     return timedelta(seconds=case["expires"]) if "expires" in case else default
 
 
-def presign_client(client: AsyncMinIOClient) -> dict[str, Any]:
+def presign_client(client: AsyncS3Client) -> dict[str, Any]:
     """Every presign case on one client.
 
     Args:
-        client (AsyncMinIOClient): The client.
+        client (AsyncS3Client): The client.
 
     Returns:
         dict[str, Any]: The attributes and each case's outcome.
@@ -383,7 +372,7 @@ def record_presign() -> dict[str, Any]:
     with frozen():
         for name, spec in CLIENTS.items():
             clients[name] = presign_client(build(spec))
-        disabled = AsyncMinIOClient("localhost:9000", "a", "b", enabled=False)
+        disabled = AsyncS3Client("localhost:9000", "a", "b", enabled=False)
         disabled_cases = {
             "get": outcome(lambda: disabled.presigned_get_url("k")),
             "put": outcome(lambda: disabled.presigned_put_url("k")),
@@ -454,11 +443,11 @@ def stat_value(stat: Any) -> dict[str, Any]:
     }
 
 
-async def chunks(client: AsyncMinIOClient, key: str, **options: Any) -> list[int]:
+async def chunks(client: AsyncS3Client, key: str, **options: Any) -> list[int]:
     """The chunk sizes of ``stream_object``.
 
     Args:
-        client (AsyncMinIOClient): The client.
+        client (AsyncS3Client): The client.
         key (str): Object key.
         **options (Any): ``stream_object`` keyword arguments.
 
@@ -476,8 +465,8 @@ def record_operations() -> list[dict[str, Any]]:
         list[dict[str, Any]]: One ``{"op", "outcome"}`` per call.
     """
     endpoint, access_key, secret_key = minio_spec()
-    client = AsyncMinIOClient(endpoint, access_key, secret_key, default_bucket="tempest-ops")
-    routed = BucketRoutedMinIOClient(
+    client = AsyncS3Client(endpoint, access_key, secret_key, default_bucket="tempest-ops")
+    routed = BucketRoutedS3Client(
         endpoint, access_key, secret_key, default_bucket="tempest-ops",
         bucket_credentials={
             "routed-bucket": StorageBucketCredential(access_key=access_key, secret_key=SecretStr(secret_key)),
@@ -613,7 +602,7 @@ def record_download() -> dict[str, Any]:
         dict[str, Any]: The ``ETag`` of ``doc.pdf`` and every answer.
     """
     endpoint, access_key, secret_key = minio_spec()
-    client = AsyncMinIOClient(endpoint, access_key, secret_key, default_bucket="tempest-ops")
+    client = AsyncS3Client(endpoint, access_key, secret_key, default_bucket="tempest-ops")
     app = FastAPI()
     register_exception_handlers(app)
 

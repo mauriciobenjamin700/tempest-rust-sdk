@@ -1,7 +1,7 @@
 # Planilhas: `.xlsx` que o destinatário trabalha
 
 `tempest_rust_sdk::spreadsheet` é o porte da escrita, da leitura e do
-Google Sheets de `tempest_fastapi_sdk.spreadsheet` da 0.385.0. Um PDF é o que se manda
+Google Sheets de `tempest_fastapi_sdk.spreadsheet` da 1.0.0. Um PDF é o que se manda
 quando os números estão fechados; a planilha é o que se manda quando quem
 recebe precisa ordenar, filtrar, somar de novo ou auditar.
 

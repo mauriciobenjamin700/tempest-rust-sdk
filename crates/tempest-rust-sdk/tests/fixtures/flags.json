@@ -1529,7 +1529,7 @@
       "path": "/empty-detail",
       "status": 404,
       "content_type": "application/json",
-      "body": "{\"detail\":\"Internal server error\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
+      "body": "{\"detail\":\"\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
     },
     {
       "method": "GET",
@@ -1563,9 +1563,9 @@
       "method": "POST",
       "path": "/body",
       "payload": "{not json",
-      "status": 422,
+      "status": 404,
       "content_type": "application/json",
-      "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}"
+      "body": "{\"detail\":\"Feature not available\",\"code\":\"FEATURE_DISABLED\",\"details\":{}}"
     },
     {
       "method": "POST",

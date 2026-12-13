@@ -1,13 +1,35 @@
 //! What a storage call fails with: Python's `ValueError`,
-//! `LocalObjectNotFoundError`, `minio`'s `S3Error`,
-//! `StorageIntegrityException`, `IntegrationDisabledException`,
-//! `FileTooLargeException`, `OSError` and the privacy module's
-//! `SubjectErasureError`, closed in one enum.
+//! `LocalObjectNotFoundError`, the `StorageException` trio the S3 client
+//! translates `minio`'s errors into, `StorageIntegrityException`,
+//! `IntegrationDisabledException`, `FileTooLargeException`, `OSError` and
+//! the privacy module's `SubjectErasureError`, closed in one enum.
 
 use crate::exceptions::{
-    AppError, AppException, FileTooLargeException, IntegrationDisabledException,
-    StorageIntegrityException,
+    AppError, AppException, FileTooLargeException, IntegrationDisabledException, StorageException,
+    StorageIntegrityException, StorageObjectNotFoundException, StorageUnavailableException,
 };
+
+/// S3 codes that answer `404`: the named object is not there.
+///
+/// Ported from `tempest_fastapi_sdk`'s `S3_NOT_FOUND_CODES`.
+pub const S3_NOT_FOUND_CODES: [&str; 3] = ["NoSuchKey", "NoSuchObject", "NoSuchVersion"];
+
+/// S3 codes that answer `503`: the store is down or asks to retry later.
+///
+/// Ported from `tempest_fastapi_sdk`'s `S3_UNAVAILABLE_CODES`.
+pub const S3_UNAVAILABLE_CODES: [&str; 5] = [
+    "InternalError",
+    "RequestTimeout",
+    "ServiceUnavailable",
+    "SlowDown",
+    "XMinioServerNotInitialized",
+];
+
+/// Statuses of a non-S3 answer that answer `503`: what a proxy in front
+/// of the store says when it is down.
+///
+/// Ported from `tempest_fastapi_sdk`'s `UNAVAILABLE_HTTP_STATUSES`.
+pub const UNAVAILABLE_HTTP_STATUSES: [u16; 4] = [500, 502, 503, 504];
 
 /// A key that is not stored in the bucket: Python's
 /// `LocalObjectNotFoundError`, a `FileNotFoundError` carrying the S3 code.
@@ -93,6 +115,41 @@ impl std::fmt::Display for S3Error {
 
 impl std::error::Error for S3Error {}
 
+/// What the S3 store said when a call failed: the cause a translated
+/// failure keeps for the log, never for the response.
+#[derive(Debug)]
+pub enum S3Cause {
+    /// An S3 error document, or the error `minio` makes up for a bodiless
+    /// answer.
+    Answer(S3Error),
+    /// An answer that is not an S3 error document (`minio`'s
+    /// `ServerError` / `InvalidResponseError`), with its HTTP status.
+    Status(u16, String),
+    /// The connection was refused, timed out or dropped (`urllib3`'s
+    /// `HTTPError`).
+    Transport(String),
+}
+
+impl std::fmt::Display for S3Cause {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Answer(error) => error.fmt(formatter),
+            Self::Status(_, message) | Self::Transport(message) => formatter.write_str(message),
+        }
+    }
+}
+
+/// A failure of the S3 store, as Python's `translate_storage_error` sorts
+/// it: which [`StorageError`] variant it lands in says the status.
+#[derive(Debug)]
+pub struct StorageBackendError {
+    /// The S3 error code (`"InvalidAccessKeyId"`, `"NoSuchKey"`...), or
+    /// `None` when no S3 answer arrived. Kept out of the response body.
+    pub s3_code: Option<String>,
+    /// What the store said.
+    pub cause: S3Cause,
+}
+
 /// Why a storage call failed.
 #[derive(Debug)]
 pub enum StorageError {
@@ -102,8 +159,15 @@ pub enum StorageError {
     Invalid(String),
     /// The object is not stored.
     NotFound(LocalObjectNotFoundError),
-    /// The S3-compatible store answered with an error.
-    S3(S3Error),
+    /// The S3 store refused the call: Python's `StorageException`
+    /// (`502`).
+    Refused(StorageBackendError),
+    /// The S3 store is unreachable or asks to retry later: Python's
+    /// `StorageUnavailableException` (`503`).
+    Unavailable(StorageBackendError),
+    /// The S3 store has no such object: Python's
+    /// `StorageObjectNotFoundException` (`404`).
+    ObjectNotFound(StorageBackendError),
     /// The stored object failed its integrity check (`500`).
     Integrity(StorageIntegrityException),
     /// The store was built with `enabled: false` (`503`).
@@ -119,6 +183,57 @@ pub enum StorageError {
 }
 
 impl StorageError {
+    /// An S3 error answer, sorted by its code: `translate_storage_error`
+    /// for `minio`'s `S3Error`.
+    #[must_use]
+    pub fn from_s3(error: S3Error) -> Self {
+        let code: Option<String> = error.code.clone();
+        let failure: StorageBackendError = StorageBackendError {
+            s3_code: code.clone(),
+            cause: S3Cause::Answer(error),
+        };
+        match code.as_deref() {
+            Some(code) if S3_NOT_FOUND_CODES.contains(&code) => Self::ObjectNotFound(failure),
+            Some(code) if S3_UNAVAILABLE_CODES.contains(&code) => Self::Unavailable(failure),
+            _ => Self::Refused(failure),
+        }
+    }
+
+    /// An answer that is not an S3 error document: `503` for a status of
+    /// [`UNAVAILABLE_HTTP_STATUSES`], `502` otherwise.
+    #[cfg(feature = "s3")]
+    pub(crate) fn from_status(status: u16, message: String) -> Self {
+        let failure: StorageBackendError = StorageBackendError {
+            s3_code: None,
+            cause: S3Cause::Status(status, message),
+        };
+        if UNAVAILABLE_HTTP_STATUSES.contains(&status) {
+            Self::Unavailable(failure)
+        } else {
+            Self::Refused(failure)
+        }
+    }
+
+    /// A connection that was refused, timed out or dropped.
+    #[cfg(feature = "s3")]
+    pub(crate) fn transport(error: impl std::fmt::Display) -> Self {
+        Self::Unavailable(StorageBackendError {
+            s3_code: None,
+            cause: S3Cause::Transport(error.to_string()),
+        })
+    }
+
+    /// The S3 code of a translated S3 failure.
+    #[must_use]
+    pub fn s3_code(&self) -> Option<&str> {
+        match self {
+            Self::Refused(failure) | Self::Unavailable(failure) | Self::ObjectNotFound(failure) => {
+                failure.s3_code.as_deref()
+            }
+            _ => None,
+        }
+    }
+
     /// The [`StorageError::Integrity`] of `reason`.
     pub(crate) fn integrity(reason: &str) -> Self {
         Self::Integrity(StorageIntegrityException::new(reason))
@@ -142,7 +257,17 @@ impl std::fmt::Display for StorageError {
         match self {
             Self::Invalid(message) => formatter.write_str(message),
             Self::NotFound(error) => error.fmt(formatter),
-            Self::S3(error) => error.fmt(formatter),
+            Self::Refused(_) => write!(formatter, "502: {}", StorageException::MESSAGE),
+            Self::Unavailable(_) => {
+                write!(formatter, "503: {}", StorageUnavailableException::MESSAGE)
+            }
+            Self::ObjectNotFound(_) => {
+                write!(
+                    formatter,
+                    "404: {}",
+                    StorageObjectNotFoundException::MESSAGE
+                )
+            }
             Self::Integrity(error) => write!(formatter, "500: {}", error.message()),
             Self::Disabled(error) => write!(formatter, "503: {}", error.message()),
             Self::TooLarge(error) => write!(formatter, "413: {}", error.message()),
@@ -156,7 +281,12 @@ impl std::error::Error for StorageError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(error) => Some(error),
-            Self::S3(error) => Some(error),
+            Self::Refused(failure) | Self::Unavailable(failure) | Self::ObjectNotFound(failure) => {
+                match &failure.cause {
+                    S3Cause::Answer(error) => Some(error),
+                    S3Cause::Status(..) | S3Cause::Transport(_) => None,
+                }
+            }
             _ => None,
         }
     }
@@ -176,10 +306,20 @@ impl From<StorageIntegrityException> for StorageError {
 
 impl From<StorageError> for AppError {
     /// The envelope of the exceptions (`500 STORAGE_INTEGRITY_ERROR`,
-    /// `503 INTEGRATION_DISABLED`, `413 FILE_TOO_LARGE`); anything else is
-    /// the logged `500` an unhandled Python exception becomes.
+    /// `503 INTEGRATION_DISABLED`, `413 FILE_TOO_LARGE`, the S3 trio, whose
+    /// `5xx` cause is logged); anything else is the logged `500` an
+    /// unhandled Python exception becomes.
     fn from(error: StorageError) -> Self {
         match error {
+            StorageError::Refused(failure) => {
+                tracing::error!(error = %failure.cause, "storage backend refused the request");
+                StorageException::default().into()
+            }
+            StorageError::Unavailable(failure) => {
+                tracing::error!(error = %failure.cause, "storage backend unavailable");
+                StorageUnavailableException::default().into()
+            }
+            StorageError::ObjectNotFound(_) => StorageObjectNotFoundException::default().into(),
             StorageError::Integrity(exception) => exception.into(),
             StorageError::Disabled(exception) => exception.into(),
             StorageError::TooLarge(exception) => exception.into(),
@@ -188,5 +328,68 @@ impl From<StorageError> for AppError {
                 Self::default()
             }
         }
+    }
+}
+
+#[cfg(all(test, feature = "s3"))]
+mod tests {
+    use super::{
+        AppError, S3_NOT_FOUND_CODES, S3_UNAVAILABLE_CODES, S3Error, StorageError,
+        UNAVAILABLE_HTTP_STATUSES,
+    };
+
+    fn answer(code: &str) -> StorageError {
+        StorageError::from_s3(S3Error {
+            status: 400,
+            code: Some(code.to_owned()),
+            ..S3Error::default()
+        })
+    }
+
+    #[test]
+    fn s3_codes_sort_as_translate_storage_error() {
+        for code in S3_NOT_FOUND_CODES {
+            assert!(
+                matches!(answer(code), StorageError::ObjectNotFound(_)),
+                "{code}"
+            );
+        }
+        for code in S3_UNAVAILABLE_CODES {
+            assert!(
+                matches!(answer(code), StorageError::Unavailable(_)),
+                "{code}"
+            );
+        }
+        for code in ["NoSuchBucket", "AccessDenied", "InvalidAccessKeyId"] {
+            let error: StorageError = answer(code);
+            assert_eq!(error.s3_code(), Some(code));
+            assert!(matches!(error, StorageError::Refused(_)), "{code}");
+        }
+        for status in UNAVAILABLE_HTTP_STATUSES {
+            let error: StorageError = StorageError::from_status(status, String::new());
+            assert!(matches!(error, StorageError::Unavailable(_)), "{status}");
+        }
+        assert!(matches!(
+            StorageError::from_status(400, String::new()),
+            StorageError::Refused(_)
+        ));
+        assert!(matches!(
+            StorageError::transport("refused"),
+            StorageError::Unavailable(_)
+        ));
+    }
+
+    #[test]
+    fn the_envelope_carries_no_s3_detail() {
+        let error: AppError = answer("NoSuchKey").into();
+        assert_eq!(error.status_code, 404);
+        assert_eq!(
+            error.envelope(),
+            r#"{"detail":"The requested object was not found","code":"STORAGE_OBJECT_NOT_FOUND","details":{}}"#
+        );
+        let error: AppError = answer("AccessDenied").into();
+        assert_eq!(error.status_code, 502);
+        let error: AppError = answer("SlowDown").into();
+        assert_eq!(error.status_code, 503);
     }
 }

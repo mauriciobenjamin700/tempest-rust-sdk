@@ -470,24 +470,19 @@ fn private_endpoints_match_python() {
     }
 }
 
-/// D11: Python's `\d` and `int()` take any Unicode decimal digit, so
-/// `LINKEDIN_API_VERSION=２０２５０５` (full-width) loads, and is sent in the
-/// `LinkedIn-Version` header, which only carries ASCII. Rust takes ASCII
-/// digits only and refuses it with the format message.
 #[test]
-fn deviation_linkedin_version_takes_ascii_digits_only() {
+fn linkedin_version_takes_ascii_digits_only() {
     let fixtures: Value = serde_json::from_str(FIXTURES).expect("valid JSON");
     let python: &Value = &fixtures["deviations"]["linkedin_unicode_digits"];
     let version: &str = "\u{ff12}\u{ff10}\u{ff12}\u{ff15}\u{ff10}\u{ff15}";
-    assert_eq!(python["ok"]["LINKEDIN_API_VERSION"], json!(version));
     let sources: SettingsSources = SettingsSources::new()
         .with_envs([("ENV", "development"), ("LINKEDIN_API_VERSION", version)]);
     let Err(SettingsError::Validation { errors, .. }) = ScrapingEnv::load_from(sources) else {
         panic!("a full-width version is refused");
     };
     assert_eq!(
-        errors[0].msg,
-        format!("Value error, LINKEDIN_API_VERSION must be in YYYYMM format, got '{version}'")
+        serde_json::to_value(&errors).expect("json"),
+        python["errors"]
     );
 }
 
@@ -519,12 +514,14 @@ fn secrets_never_print() {
 }
 
 #[test]
-#[expect(deprecated, reason = "the deprecated name is what this test pins")]
-fn minio_settings_is_storage_settings_under_its_old_name() {
+fn removed_minio_env_vars_refuse_startup() {
     let sources: SettingsSources =
         SettingsSources::new().with_envs([("MINIO_ENDPOINT", "old:9000")]);
-    let settings: tempest_rust_sdk::settings::MinioSettings =
-        tempest_rust_sdk::settings::MinioSettings::load_from(sources).expect("builds");
-    assert_eq!(settings.storage_endpoint, "old:9000");
-    assert_eq!(settings.minio_kwargs(), settings.storage_kwargs());
+    let Err(SettingsError::Source(message)) = StorageSettings::load_from(sources) else {
+        panic!("MINIO_ENDPOINT is a removed env var and must fail startup");
+    };
+    assert!(
+        message.contains("MINIO_ENDPOINT -> STORAGE_ENDPOINT"),
+        "{message}"
+    );
 }

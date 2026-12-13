@@ -52,7 +52,7 @@ pub(crate) fn md5sum_hash(data: &[u8]) -> String {
 }
 
 fn transport(error: &reqwest::Error) -> StorageError {
-    StorageError::Io(std::io::Error::other(error.to_string()))
+    StorageError::transport(error)
 }
 
 fn header(headers: &HeaderMap, name: &str) -> Option<String> {
@@ -77,8 +77,10 @@ impl Route {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] for an error answer, [`StorageError::Io`] for a
-    /// transport failure or a non-XML error body.
+    /// [`StorageError::Refused`], [`StorageError::Unavailable`] or
+    /// [`StorageError::ObjectNotFound`] for an error answer or a transport
+    /// failure; [`StorageError::Io`] for an error body that is not
+    /// well-formed XML.
     pub(crate) async fn execute(
         &self,
         http: &reqwest::Client,
@@ -216,29 +218,36 @@ impl Route {
             .any(|part| part == "application/xml");
         if method != "HEAD" && !is_xml {
             if status == 304 && body.is_empty() {
-                return StorageError::Io(std::io::Error::other(format!(
-                    "server failed with HTTP status code {status}"
-                )));
+                return StorageError::from_status(
+                    status,
+                    format!("server failed with HTTP status code {status}"),
+                );
             }
-            return StorageError::Io(std::io::Error::other(format!(
-                "non-XML response from server; Response code: {status}, Content-Type: {}, Body: {}",
-                content_type.as_deref().unwrap_or("None"),
-                if body.is_empty() {
-                    "None".to_owned()
-                } else {
-                    String::from_utf8_lossy(&body).into_owned()
-                }
-            )));
+            return StorageError::from_status(
+                status,
+                format!(
+                    "non-XML response from server; Response code: {status}, Content-Type: {}, Body: {}",
+                    content_type.as_deref().unwrap_or("None"),
+                    if body.is_empty() {
+                        "None".to_owned()
+                    } else {
+                        String::from_utf8_lossy(&body).into_owned()
+                    }
+                ),
+            );
         }
         if body.is_empty() && method != "HEAD" {
-            return StorageError::Io(std::io::Error::other(format!(
-                "non-XML response from server; Response code: {status}, Content-Type: {}, Body: None",
-                content_type.as_deref().unwrap_or("None"),
-            )));
+            return StorageError::from_status(
+                status,
+                format!(
+                    "non-XML response from server; Response code: {status}, Content-Type: {}, Body: None",
+                    content_type.as_deref().unwrap_or("None"),
+                ),
+            );
         }
         if !body.is_empty() {
             return match xml::parse(&String::from_utf8_lossy(&body)) {
-                Ok(element) => StorageError::S3(S3Error {
+                Ok(element) => StorageError::from_s3(S3Error {
                     status,
                     code: element.findtext("Code"),
                     message: element.findtext("Message"),
@@ -265,9 +274,10 @@ impl Route {
                 "The specified method is not allowed against this resource",
             ),
             _ => {
-                return StorageError::Io(std::io::Error::other(format!(
-                    "server failed with HTTP status code {status}"
-                )));
+                return StorageError::from_status(
+                    status,
+                    format!("server failed with HTTP status code {status}"),
+                );
             }
         };
         let mut message: String = message.to_owned();
@@ -276,7 +286,7 @@ impl Route {
         {
             message = format!("{message}; use region {region}");
         }
-        StorageError::S3(S3Error {
+        StorageError::from_s3(S3Error {
             status,
             code: Some(code.to_owned()),
             message: Some(message),

@@ -1,7 +1,7 @@
 # Chat: conversations, groups and messages
 
 `tempest_rust_sdk::chat` ports the service of `tempest_fastapi_sdk.chat`
-from 0.385.0: a direct thread between two people, a group with an owner and
+from 1.0.0: a direct thread between two people, a group with an owner and
 admins, messages with replies, attachments, reactions, forwards,
 delete-for-everyone, and the delivered and read watermarks, plus the HTTP
 router with a per-member SSE stream.

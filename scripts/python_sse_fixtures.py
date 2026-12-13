@@ -27,7 +27,8 @@ from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from starlette.responses import StreamingResponse
 
-from tempest_fastapi_sdk import JWTUtils, UnauthorizedException, register_exception_handlers
+from tempest_fastapi_sdk import UnauthorizedException, register_exception_handlers
+from tempest_fastapi_sdk.utils import JWTUtils
 from tempest_fastapi_sdk.sse import (
     BROADCAST_CHANNEL,
     DEFAULT_SSE_TICKET_TTL,
@@ -623,6 +624,14 @@ def _record_router() -> dict[str, Any]:
     }
 
 
+def _record_injection(case: dict[str, Any]) -> dict[str, Any]:
+    """Record either the encoded frame or the ``ValueError`` for an injection case."""
+    try:
+        return {"input": case, "encoded": _event(case).encode()}
+    except ValueError as error:
+        return {"input": case, "error": str(error)}
+
+
 def record_sse() -> dict[str, Any]:
     """Record every SSE section.
 
@@ -631,7 +640,7 @@ def record_sse() -> dict[str, Any]:
     """
     return {
         "encode": [{"input": case, "encoded": _event(case).encode()} for case in ENCODE_CASES],
-        "injection": [{"input": case, "encoded": _event(case).encode()} for case in INJECTION_CASES],
+        "injection": [_record_injection(case) for case in INJECTION_CASES],
         "streams": asyncio.run(_stream_scenarios()),
         "http": _record_http(),
         "broker": asyncio.run(_broker_scenarios()),

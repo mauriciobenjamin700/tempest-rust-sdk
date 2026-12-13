@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// The router prefix [`OAuthRedirectOptions`] defaults to: the
 /// `make_auth_router` default.
@@ -33,7 +33,7 @@ pub struct OAuthSettings {
     /// `OAUTH_GOOGLE_CLIENT_SECRET`: the matching secret, sent only
     /// server to server. Default: `""`.
     #[settings(default)]
-    pub oauth_google_client_secret: String,
+    pub oauth_google_client_secret: SecretStr,
     /// `OAUTH_GOOGLE_EXTRA_AUDIENCES`: the project's other Google client
     /// ids (Android, iOS), as JSON, whose ID tokens the token-in-hand
     /// endpoint accepts. Every entry is an application allowed to log
@@ -46,7 +46,7 @@ pub struct OAuthSettings {
     pub oauth_github_client_id: String,
     /// `OAUTH_GITHUB_CLIENT_SECRET`: the matching secret. Default: `""`.
     #[settings(default)]
-    pub oauth_github_client_secret: String,
+    pub oauth_github_client_secret: SecretStr,
 }
 
 /// Options of [`OAuthSettings::oauth_redirect_uri`],
@@ -117,7 +117,10 @@ impl OAuthSettings {
     pub fn google_kwargs(&self, options: &OAuthRedirectOptions) -> GoogleOAuthKwargs {
         GoogleOAuthKwargs {
             client_id: self.oauth_google_client_id.clone(),
-            client_secret: self.oauth_google_client_secret.clone(),
+            client_secret: self
+                .oauth_google_client_secret
+                .get_secret_value()
+                .to_owned(),
             redirect_uri: self.oauth_redirect_uri("google", options),
             extra_audiences: self.oauth_google_extra_audiences.clone(),
         }
@@ -129,7 +132,10 @@ impl OAuthSettings {
     pub fn github_kwargs(&self, options: &OAuthRedirectOptions) -> GitHubOAuthKwargs {
         GitHubOAuthKwargs {
             client_id: self.oauth_github_client_id.clone(),
-            client_secret: self.oauth_github_client_secret.clone(),
+            client_secret: self
+                .oauth_github_client_secret
+                .get_secret_value()
+                .to_owned(),
             redirect_uri: self.oauth_redirect_uri("github", options),
         }
     }

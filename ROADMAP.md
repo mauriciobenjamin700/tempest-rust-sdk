@@ -5,6 +5,8 @@ semântica e o mesmo contrato HTTP, na tradução fortemente tipada descrita em
 [`docs/internal/decisions.md`](./docs/internal/decisions.md) (D3). O mapa por
 módulo, com tamanho, feature e crates, está em
 [`docs/internal/parity-map.md`](./docs/internal/parity-map.md).
+A base do contrato é o `tempest-fastapi-sdk` **v1.0.0** (D73, 13/12/2026):
+toda fixture é gravada nessa tag.
 
 O roteiro repete o do `tempest-express-sdk`: primeiro a fundação, depois uma
 fatia por release. O express chegou à paridade na 0.20.0. Módulo cuja lib

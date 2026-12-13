@@ -1,6 +1,6 @@
 # CLI `tempest`
 
-O `tempest` do Python, portado do `tempest_fastapi_sdk.cli` 0.385.0: cria o
+O `tempest` do Python, portado do `tempest_fastapi_sdk.cli` 1.0.0: cria o
 serviço, gera e roda segredos, confere a configuração, testa as conexões e
 mexe nos usuários. Tudo atrás da feature `cli`.
 
@@ -62,7 +62,7 @@ O fluxo é o de sempre: router → controller → service → repository. O
 exemplo `service_info` (`GET /api/`) passa pelas quatro camadas; copie o
 padrão para o seu domínio.
 
-`--extras` liga as features do SDK (`auth`, `cache`, `queue`, `minio`,
+`--extras` liga as features do SDK (`auth`, `cache`, `queue`, `s3`,
 `email`; `admin` traz `auth`) e decide o que entra no compose. Com `auth`
 vem a tabela `users` e o comando `user`.
 
@@ -88,10 +88,7 @@ tempest secrets vapid                 # par VAPID para Web Push
 `init` só escreve chave ausente, vazia ou com cara de exemplo
 (`change-me`, `todo`, …); `--force` troca as que já têm valor. O `.env`
 escrito fica com modo `0600`, e o backup também.
-
-!!! note "Diferente do Python"
-    Uma linha `export Y=2` conta como `Y` definido. O Python não a
-    reconhece e acrescenta outro `Y=` no fim do arquivo (D11).
+Uma linha `export Y=2` conta como `Y` definido.
 
 ## Conferir a configuração
 
@@ -121,12 +118,14 @@ OK    database       sqlite+aiosqlite:///./app.db
 SKIP  redis          no REDIS_URL
 SKIP  rabbitmq       no RABBITMQ_URL
 SKIP  smtp           SMTP_HOST is still the mixin default
-SKIP  minio          no STORAGE_ENDPOINT
+SKIP  s3             no STORAGE_ENDPOINT
 OK    config checks  no error (2 warning(s))
 ```
 
 Cada sonda depende da feature: sem `cache`, a linha `redis` diz que a
-feature não está ligada. A senha das URLs sai mascarada (`***`).
+feature não está ligada. `REDIS_URL`, `RABBITMQ_URL`, `SMTP_HOST` e
+`STORAGE_ENDPOINT` ainda no default do mixin, sem variável definida, saem
+`SKIP`: a sonda não responde por um serviço que o projeto não configurou. A senha das URLs sai mascarada (`***`).
 
 ## Usuários
 

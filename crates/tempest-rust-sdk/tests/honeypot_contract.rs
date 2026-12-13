@@ -265,10 +265,9 @@ async fn an_encoded_question_mark_stays_in_the_path() {
     let requests: &Vec<Value> = divergent["requests"].as_array().expect("requests");
     assert_eq!(
         (requests[0]["status"].clone(), requests[1]["status"].clone()),
-        (json!(200), json!(403)),
-        "Python splits the decoded path at the ?"
+        (json!(403), json!(200)),
     );
-    assert_eq!(divergent["bans"][0]["reason"], "/foo?-d+x");
+    assert_eq!(divergent["bans"][0]["reason"], "/a?/.env");
     let store: RecordingStore = RecordingStore::default();
     let router: Router =
         app(HoneypotBanMiddleware::new(store.clone()).trusted_ip_header("x-real-ip"));

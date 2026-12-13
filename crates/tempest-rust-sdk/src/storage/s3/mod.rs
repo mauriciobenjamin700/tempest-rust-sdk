@@ -32,11 +32,11 @@ use crate::python::repr_str;
 use crate::storage::error::StorageError;
 use crate::storage::local::WallClock;
 
-/// The optional arguments of [`AsyncMinioClient::new`]: Python's keyword
+/// The optional arguments of [`AsyncS3Client::new`]: Python's keyword
 /// arguments with their defaults, plus `bucket_credentials` of
 /// `BucketRoutedMinIOClient`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MinioOptions {
+pub struct S3Options {
     /// Bucket of a call that names none. Default `"uploads"`.
     pub default_bucket: String,
     /// HTTPS to `endpoint`. Default `false`.
@@ -52,7 +52,7 @@ pub struct MinioOptions {
     /// HTTPS for `public_endpoint`; `None` falls back on the scheme, then
     /// on `secure`.
     pub public_secure: Option<bool>,
-    /// `true` makes [`AsyncMinioClient::serve_object`] answer with
+    /// `true` makes [`AsyncS3Client::serve_object`] answer with
     /// `X-Accel-Redirect`; `false` (default) streams through the app.
     pub accel_redirect: bool,
     /// The internal nginx location of `X-Accel-Redirect`. Must start with
@@ -68,7 +68,7 @@ pub struct MinioOptions {
     pub bucket_credentials: IndexMap<String, S3Credential>,
 }
 
-impl Default for MinioOptions {
+impl Default for S3Options {
     fn default() -> Self {
         Self {
             default_bucket: "uploads".to_owned(),
@@ -109,7 +109,7 @@ pub(crate) struct Inner {
 
 /// An S3-compatible object store: Python's `AsyncMinIOClient`, and its
 /// `BucketRoutedMinIOClient` subclass when built with
-/// [`MinioOptions::bucket_credentials`].
+/// [`S3Options::bucket_credentials`].
 ///
 /// It answers the calls of
 /// [`LocalObjectStorageClient`](crate::storage::LocalObjectStorageClient)
@@ -117,31 +117,31 @@ pub(crate) struct Inner {
 /// Cheap to clone: clones share the connection pool.
 ///
 /// ```
-/// use tempest_rust_sdk::storage::{AsyncMinioClient, MinioOptions, PresignedPutOptions};
+/// use tempest_rust_sdk::storage::{AsyncS3Client, S3Options, PresignedPutOptions};
 ///
-/// let storage = AsyncMinioClient::new(
+/// let storage = AsyncS3Client::new(
 ///     "localhost:9000",
 ///     "minioadmin",
 ///     "minioadmin",
-///     MinioOptions::default(),
+///     S3Options::default(),
 /// )?;
 /// let url: String = storage.presigned_put_url("avatar.png", &PresignedPutOptions::default())?;
 /// assert!(url.starts_with("http://localhost:9000/uploads/avatar.png?X-Amz-Algorithm="));
 /// # Ok::<(), tempest_rust_sdk::storage::StorageError>(())
 /// ```
 #[derive(Clone)]
-pub struct AsyncMinioClient {
+pub struct AsyncS3Client {
     pub(crate) inner: Arc<Inner>,
 }
 
-/// The name of Python's subclass: an [`AsyncMinioClient`] built with
-/// [`MinioOptions::bucket_credentials`].
-pub type BucketRoutedMinioClient = AsyncMinioClient;
+/// The name of Python's subclass: an [`AsyncS3Client`] built with
+/// [`S3Options::bucket_credentials`].
+pub type BucketRoutedS3Client = AsyncS3Client;
 
-impl std::fmt::Debug for AsyncMinioClient {
+impl std::fmt::Debug for AsyncS3Client {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
-            .debug_struct("AsyncMinioClient")
+            .debug_struct("AsyncS3Client")
             .field("endpoint", &self.inner.endpoint)
             .field("default_bucket", &self.inner.default_bucket)
             .field("region", &self.inner.region)
@@ -198,9 +198,9 @@ fn route(
     })
 }
 
-impl AsyncMinioClient {
+impl AsyncS3Client {
     /// Build the client: the primary credential, and one per bucket of
-    /// [`MinioOptions::bucket_credentials`].
+    /// [`S3Options::bucket_credentials`].
     ///
     /// # Errors
     ///
@@ -213,7 +213,7 @@ impl AsyncMinioClient {
         endpoint: &str,
         access_key: &str,
         secret_key: &str,
-        options: MinioOptions,
+        options: S3Options,
     ) -> Result<Self, StorageError> {
         check_accel_prefix(&options.accel_prefix)?;
         if options.bucket_credentials.keys().any(String::is_empty) {
@@ -292,7 +292,7 @@ impl AsyncMinioClient {
             &kwargs.endpoint,
             &kwargs.access_key,
             &kwargs.secret_key,
-            MinioOptions {
+            S3Options {
                 default_bucket: kwargs.default_bucket,
                 secure: kwargs.secure,
                 region: kwargs.region,

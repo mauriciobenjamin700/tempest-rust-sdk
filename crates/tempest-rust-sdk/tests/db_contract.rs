@@ -11,7 +11,7 @@ mod common;
 
 use common::{fixtures, product, seeded};
 use sea_orm::{DatabaseConnection, EntityTrait, QueryFilter};
-use serde_json::{Map, Value};
+use serde_json::Value;
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::db::{Filters, Q, filters_condition};
 
@@ -48,12 +48,6 @@ fn tree(node: &Value) -> Q {
     if and { left & right } else { left | right }
 }
 
-fn is_deviation(case: &Map<String, Value>) -> bool {
-    case.get("price__between")
-        .and_then(Value::as_array)
-        .is_some_and(|pair| pair.first().is_some_and(Value::is_string))
-}
-
 #[tokio::test]
 async fn filters_select_the_python_rows() {
     let fixture: Value = fixtures();
@@ -64,18 +58,6 @@ async fn filters_select_the_python_rows() {
             Ok(condition) => skus(&connection, condition).await,
             Err(error) => error_value(&error),
         };
-        if is_deviation(filters) {
-            assert_eq!(
-                actual["error"]["code"], "INVALID_FILTER_VALUE",
-                "D11: {filters:?}"
-            );
-            assert_eq!(
-                case["result"],
-                serde_json::json!({"skus": []}),
-                "Python {filters:?}"
-            );
-            continue;
-        }
         assert_eq!(actual, case["result"], "filters {filters:?}");
     }
     manager.disconnect().await.expect("disconnects");

@@ -259,12 +259,6 @@ mq.declare_retry_topology(&topology).await?;
 expirações). Quando ela chega a `max_attempts`, o `dead_letter` chama o
 *sink* **uma vez** e move a mensagem para `<canal>.dead`.
 
-!!! warning "Aqui o Rust difere do Python"
-    No Python 0.385.0 a mensagem que esgota o orçamento continua girando
-    entre a principal e a retry para sempre, e o *sink* roda a cada volta a
-    partir da última tentativa: nada a publica na `dead_exchange`. O Rust
-    faz o que a documentação do Python promete (D11).
-
 `replay_dead_letters` devolve o que está numa fila de dead-letter para a
 origem, sem o histórico `x-death` (orçamento novo), até `limit` mensagens:
 

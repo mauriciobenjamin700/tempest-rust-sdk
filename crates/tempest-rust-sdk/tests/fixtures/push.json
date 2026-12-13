@@ -2039,8 +2039,10 @@
             ]
           },
           "error": {
-            "class": "RefreshError",
-            "message": "('invalid_grant: bad', {'error': 'invalid_grant', 'error_description': 'bad'})"
+            "class": "PushError",
+            "message": "FCM credential refused while sending to ios/1a7674eb4ee7: RefreshError",
+            "masked_token": "ios/1a7674eb4ee7",
+            "status_code": null
           },
           "received": {
             "/token": [

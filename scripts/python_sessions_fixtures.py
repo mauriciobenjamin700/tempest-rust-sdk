@@ -34,7 +34,8 @@ from fastapi import Depends, FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from python_cache_fixtures import dump, flush, redis_url
-from tempest_fastapi_sdk import AsyncDatabaseManager, BaseUserModel, register_exception_handlers
+from tempest_fastapi_sdk import AsyncDatabaseManager, register_exception_handlers
+from tempest_fastapi_sdk.db import BaseUserModel
 from tempest_fastapi_sdk.cache import AsyncRedisManager
 from tempest_fastapi_sdk.exceptions import AppException
 from tempest_fastapi_sdk.sessions import (

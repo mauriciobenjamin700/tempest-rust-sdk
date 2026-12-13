@@ -114,6 +114,7 @@ mod settings {
                         assert_eq!(json!(mailer.from_addr), kwargs["from_addr"]);
                         assert_eq!(json!(mailer.use_tls()), kwargs["use_tls"]);
                         assert_eq!(json!(mailer.use_starttls()), kwargs["use_starttls"]);
+                        assert_eq!(json!(mailer.require_tls()), kwargs["require_tls"]);
                         assert_eq!(
                             mailer.enabled(),
                             kwargs.get("enabled").is_none_or(|value| value == true)

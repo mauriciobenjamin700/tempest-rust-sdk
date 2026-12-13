@@ -8,7 +8,7 @@
 //! presigned `GET`, `PUT`, `POST` policies and nginx hand-offs, plus the
 //! constructor and argument errors. Signing is local: no store is needed.
 
-#![cfg(feature = "minio")]
+#![cfg(feature = "s3")]
 
 mod s3_support;
 
@@ -18,7 +18,7 @@ use indexmap::IndexMap;
 use s3_support::{build, failure, fixtures, outcome};
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::storage::{
-    AccelRedirectOptions, AsyncMinioClient, PresignedGetOptions, PresignedGetUrlsOptions,
+    AccelRedirectOptions, AsyncS3Client, PresignedGetOptions, PresignedGetUrlsOptions,
     PresignedPost, PresignedPostOptions, PresignedPutOptions, StorageError, StreamOptions,
     download_overrides,
 };
@@ -54,7 +54,7 @@ fn accel_value(response: Response) -> Value {
     clippy::too_many_lines,
     reason = "one block per recorded presign family"
 )]
-fn presign_client(client: &AsyncMinioClient, cases: &Value) -> Value {
+fn presign_client(client: &AsyncS3Client, cases: &Value) -> Value {
     let mut get: Vec<Value> = Vec::new();
     for case in cases["get"].as_array().expect("get") {
         get.push(outcome(client.presigned_get_url(
@@ -166,7 +166,7 @@ fn presigned_links_match_python_byte_for_byte() {
     let results: &Map<String, Value> = recorded["results"].as_object().expect("results");
     assert_eq!(results.len(), 10);
     for (name, wanted) in results {
-        let client: AsyncMinioClient = build(&recorded["clients"][name]).expect("client");
+        let client: AsyncS3Client = build(&recorded["clients"][name]).expect("client");
         let got: Value = presign_client(&client, &cases);
         for part in [
             "attributes",
@@ -199,7 +199,7 @@ fn constructor_errors_match_python() {
 #[tokio::test]
 async fn a_disabled_client_refuses_like_python() {
     let recorded: Value = fixtures()["presign"]["disabled"].clone();
-    let client: AsyncMinioClient = build(&json!({
+    let client: AsyncS3Client = build(&json!({
         "endpoint": "localhost:9000", "access_key": "a", "secret_key": "b", "enabled": false,
     }))
     .expect("client");

@@ -76,7 +76,8 @@ impl EmailAlertChannel {
     }
 
     /// The subject line: `<prefix> [<environment>] <title>`, empty parts
-    /// left out, every `\n` turned into a space.
+    /// left out, every run of whitespace (`\r` and `\n` included) collapsed
+    /// to one space.
     #[must_use]
     pub fn subject(&self, alert: &AlertSchema) -> String {
         let environment: Option<String> = alert
@@ -84,17 +85,22 @@ impl EmailAlertChannel {
             .as_deref()
             .filter(|environment| !environment.is_empty())
             .map(|environment| format!("[{environment}]"));
-        [
+        let joined: String = [
             Some(self.subject_prefix.as_str()),
             environment.as_deref(),
             Some(alert.title.as_str()),
         ]
         .into_iter()
         .flatten()
-        .filter(|part| !part.is_empty())
         .collect::<Vec<&str>>()
-        .join(" ")
-        .replace('\n', " ")
+        .join(" ");
+        joined
+            .split(|character: char| {
+                character.is_whitespace() || ('\x1c'..='\x1f').contains(&character)
+            })
+            .filter(|word| !word.is_empty())
+            .collect::<Vec<&str>>()
+            .join(" ")
     }
 
     /// The plain-text body: summary, labelled details, held-back count and

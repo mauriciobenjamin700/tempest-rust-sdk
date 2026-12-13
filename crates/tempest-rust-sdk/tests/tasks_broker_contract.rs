@@ -254,9 +254,9 @@ async fn a_rabbitmq_worker_stores_retries_and_dead_letters_as_taskiq() {
     queue.connect().await.expect("connected");
     enqueue_all(&queue, &tasks).await;
     let (stop, worker) = spawn_worker(&queue);
-    until("six results and three dead letters", || {
+    until("six results and four dead letters", || {
         let letters: Letters = Arc::clone(&letters);
-        async move { result_keys(RESULT_DB).await == 6 && letters.lock().expect("letters").len() == 3 }
+        async move { result_keys(RESULT_DB).await == 6 && letters.lock().expect("letters").len() == 4 }
     })
     .await;
     let _ = stop.send(());
@@ -334,9 +334,9 @@ async fn redis_streams_carry_and_work_tasks_as_taskiq() {
     let letters: Letters = Arc::new(Mutex::new(Vec::new()));
     worker.dead_letter(sink(&letters), 3);
     let (stop, running) = spawn_worker(&worker);
-    until("six results and three dead letters", || {
+    until("six results and four dead letters", || {
         let letters: Letters = Arc::clone(&letters);
-        async move { result_keys(STREAM_DB).await == 6 && letters.lock().expect("letters").len() == 3 }
+        async move { result_keys(STREAM_DB).await == 6 && letters.lock().expect("letters").len() == 4 }
     })
     .await;
     let _ = stop.send(());

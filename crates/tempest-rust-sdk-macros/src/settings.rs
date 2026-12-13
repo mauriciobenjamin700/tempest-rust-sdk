@@ -56,6 +56,7 @@ struct ContainerArgs {
     disabled_integrations: Option<Expr>,
     deprecated_env_aliases: Option<Expr>,
     deprecated_env_converters: Option<Expr>,
+    removed_env_vars: Option<Expr>,
     model_validator: Option<Expr>,
 }
 
@@ -77,13 +78,15 @@ fn parse_container(input: &DeriveInput) -> syn::Result<ContainerArgs> {
                 &mut args.deprecated_env_aliases
             } else if meta.path.is_ident("deprecated_env_converters") {
                 &mut args.deprecated_env_converters
+            } else if meta.path.is_ident("removed_env_vars") {
+                &mut args.removed_env_vars
             } else if meta.path.is_ident("model_validator") {
                 &mut args.model_validator
             } else {
                 return Err(meta.error(
                     "expected `production_violations`, `production_violations_with_disabled`, \
                      `disabled_integrations`, `deprecated_env_aliases`, \
-                     `deprecated_env_converters` or `model_validator`",
+                     `deprecated_env_converters`, `removed_env_vars` or `model_validator`",
                 ));
             };
             *slot = Some(meta.value()?.parse()?);
@@ -103,6 +106,7 @@ struct Pieces {
     environment: Vec<TokenStream2>,
     aliases: Vec<TokenStream2>,
     converters: Vec<TokenStream2>,
+    removed: Vec<TokenStream2>,
     violations: Vec<TokenStream2>,
     integrations: Vec<TokenStream2>,
     validators: Vec<TokenStream2>,
@@ -132,6 +136,8 @@ impl Pieces {
             .push(quote!(#settings::deprecated_env_aliases(aliases);));
         self.converters
             .push(quote!(#settings::deprecated_env_converters(converters);));
+        self.removed
+            .push(quote!(#settings::removed_env_vars(removed);));
         self.violations.push(quote! {
             violations.extend(#root::BaseAppSettings::production_violations_within(
                 &self.#ident,
@@ -212,6 +218,12 @@ impl Pieces {
                 converters.extend_from_slice(declared);
             });
         }
+        if let Some(declared) = &container.removed_env_vars {
+            self.removed.push(quote! {
+                let declared: &[(&'static str, &'static str)] = #declared;
+                removed.extend_from_slice(declared);
+            });
+        }
         if let Some(hook) = &container.production_violations {
             self.violations
                 .push(quote!(violations = (#hook)(self, violations);));
@@ -274,6 +286,7 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
         environment,
         aliases,
         converters,
+        removed,
         violations,
         integrations,
         validators,
@@ -310,6 +323,12 @@ fn render(input: &DeriveInput, pieces: Pieces, root: &TokenStream2) -> TokenStre
                 converters: &mut ::std::vec::Vec<#root::DeprecatedEnvConverter>,
             ) {
                 #(#converters)*
+            }
+
+            fn removed_env_vars(
+                removed: &mut ::std::vec::Vec<(&'static str, &'static str)>,
+            ) {
+                #(#removed)*
             }
 
             fn from_object(

@@ -210,7 +210,7 @@ fn api_block(project: &str, extras: &BTreeSet<String>, port: u16) -> String {
     if extras.contains("tasks-redis") {
         environment.push("      TASKIQ_BROKER_URL: redis://redis:6379/0".to_owned());
     }
-    if extras.contains("minio") {
+    if extras.contains("s3") {
         environment.push("      STORAGE_ENDPOINT: minio:9000".to_owned());
         depends_on.push("      minio:\n        condition: service_healthy".to_owned());
         depends_on.push(
@@ -270,7 +270,7 @@ pub fn generate_compose(project: &str, extras: &str, port: u16) -> String {
         services.push(rabbitmq_block(project));
         volumes.push("rabbitmq-data");
     }
-    if extras.contains("minio") {
+    if extras.contains("s3") {
         services.push(minio_blocks(project));
         volumes.push("minio-data");
     }
@@ -360,7 +360,7 @@ TASKIQ_BROKER_URL=redis://localhost:6379/0
 ",
         );
     }
-    if extras.contains("minio") {
+    if extras.contains("s3") {
         blocks.push_str(
             "
 # MinIO container credentials — read by docker compose.

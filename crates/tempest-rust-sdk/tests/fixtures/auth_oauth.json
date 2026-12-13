@@ -760,10 +760,10 @@
               }
             ]
           },
-          "status": 500,
+          "status": 409,
           "location": null,
           "set_cookie": [],
-          "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+          "body": "{\"detail\":\"Email already registered to an account linked to another identity of this provider\",\"code\":\"OAUTH_EMAIL_TAKEN\",\"details\":{\"email\":\"bob@example.com\",\"provider\":\"google\"}}",
           "received": {
             "/google-oauth2/token": [
               {
@@ -1217,7 +1217,7 @@
           "set_cookie": [
             "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
           ],
-          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000011\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.Dbj_Ri3DjSy0_mU126yhR6fVRf1wpsOg4rTVkpFi6is\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}",
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000010\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTAiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.f0Xfk-V_Nr1GU0lUKD0vdbm0P1fx0VGRzMiVEqB1wSw\",\"refresh_token\":\"token-6\",\"mfa_required\":false,\"mfa_token\":null}",
           "received": {
             "/github-api/user": [
               {
@@ -1457,7 +1457,7 @@
           "status": 200,
           "location": null,
           "set_cookie": [],
-          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000011\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.Dbj_Ri3DjSy0_mU126yhR6fVRf1wpsOg4rTVkpFi6is\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}",
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000010\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTAiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.f0Xfk-V_Nr1GU0lUKD0vdbm0P1fx0VGRzMiVEqB1wSw\",\"refresh_token\":\"token-7\",\"mfa_required\":false,\"mfa_token\":null}",
           "received": {
             "/github-api/applications/gh-app/token": [
               {
@@ -1610,7 +1610,7 @@
           "set_cookie": [
             "oauth_state=\"\"; expires=<now>; HttpOnly; Max-Age=0; Path=/auth; SameSite=lax; Secure"
           ],
-          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000017\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTciLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.2B_rAoIlicW4Jn19P6dICqK3cB_xwneSdfCiRl_-5HM\",\"refresh_token\":\"token-8\",\"mfa_required\":false,\"mfa_token\":null}",
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000016\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTYiLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.REhiXyX0TA3kuAQ_9Ay-WWk1Q8rP4jhkkF3nRvCjhQ4\",\"refresh_token\":\"token-8\",\"mfa_required\":false,\"mfa_token\":null}",
           "received": {
             "/oidc/token": [
               {
@@ -1681,7 +1681,7 @@
           "status": 200,
           "location": null,
           "set_cookie": [],
-          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000017\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTciLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.2B_rAoIlicW4Jn19P6dICqK3cB_xwneSdfCiRl_-5HM\",\"refresh_token\":\"token-9\",\"mfa_required\":false,\"mfa_token\":null}",
+          "body": "{\"user_id\":\"00000000-0000-0000-0000-000000000016\",\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMTYiLCJlbWFpbCI6ImVyaW5AY29ycC50ZXN0IiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.REhiXyX0TA3kuAQ_9Ay-WWk1Q8rP4jhkkF3nRvCjhQ4\",\"refresh_token\":\"token-9\",\"mfa_required\":false,\"mfa_token\":null}",
           "received": {
             "/oidc/introspect": [
               {
@@ -2105,8 +2105,8 @@
             "locale": "en-US"
           },
           "result": {
-            "user_id": "00000000-0000-0000-0000-00000000001d",
-            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMWQiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.RCbg3hIN6H1XfEKzjeDLZXUOW4JrISAKhrYaHvO_g74",
+            "user_id": "00000000-0000-0000-0000-00000000001c",
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMWMiLCJlbWFpbCI6ImZyYW5rQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbImV4dCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.1KosVaOjJT4icSSr6-Hzn3XUWHzWKK37INrik01sYTA",
             "refresh_token": "token-10"
           },
           "error": null
@@ -2282,7 +2282,7 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000011",
+            "id": "00000000-0000-0000-0000-000000000010",
             "email": "carol@example.com",
             "name": "carol",
             "is_active": true,
@@ -2294,7 +2294,7 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000017",
+            "id": "00000000-0000-0000-0000-000000000016",
             "email": "erin@corp.test",
             "name": "erin",
             "is_active": true,
@@ -2306,7 +2306,7 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-00000000001d",
+            "id": "00000000-0000-0000-0000-00000000001c",
             "email": "frank@example.com",
             "name": "You",
             "is_active": false,
@@ -2334,7 +2334,7 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-00000000000e",
+            "id": "00000000-0000-0000-0000-00000000000d",
             "user_id": "00000000-0000-0000-0000-000000000001",
             "provider": "google",
             "subject": "g-1",
@@ -2348,8 +2348,8 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000012",
-            "user_id": "00000000-0000-0000-0000-000000000011",
+            "id": "00000000-0000-0000-0000-000000000011",
+            "user_id": "00000000-0000-0000-0000-000000000010",
             "provider": "github",
             "subject": "4242",
             "email": null,
@@ -2362,8 +2362,8 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000018",
-            "user_id": "00000000-0000-0000-0000-000000000017",
+            "id": "00000000-0000-0000-0000-000000000017",
+            "user_id": "00000000-0000-0000-0000-000000000016",
             "provider": "oidc:corp",
             "subject": "emp-7",
             "email": "erin@corp.test",
@@ -2376,8 +2376,8 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-00000000001e",
-            "user_id": "00000000-0000-0000-0000-00000000001d",
+            "id": "00000000-0000-0000-0000-00000000001d",
+            "user_id": "00000000-0000-0000-0000-00000000001c",
             "provider": "oidc:corp",
             "subject": "svc-1",
             "email": "frank@example.com",
@@ -2440,10 +2440,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000010",
+            "id": "00000000-0000-0000-0000-00000000000f",
             "user_id": "00000000-0000-0000-0000-000000000001",
             "token_hash": "6fcb1cf1b113a341db0fa49dc95fcb841140e6ef6e05ac4cf9b0a5b22a0f056c",
-            "family_id": "00000000-0000-0000-0000-00000000000f",
+            "family_id": "00000000-0000-0000-0000-00000000000e",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,
@@ -2452,10 +2452,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000014",
-            "user_id": "00000000-0000-0000-0000-000000000011",
+            "id": "00000000-0000-0000-0000-000000000013",
+            "user_id": "00000000-0000-0000-0000-000000000010",
             "token_hash": "47076dea039ec9db94fc55694f6864a1cfe47d4f93e41c010e4521e3378888e5",
-            "family_id": "00000000-0000-0000-0000-000000000013",
+            "family_id": "00000000-0000-0000-0000-000000000012",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,
@@ -2464,10 +2464,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000016",
-            "user_id": "00000000-0000-0000-0000-000000000011",
+            "id": "00000000-0000-0000-0000-000000000015",
+            "user_id": "00000000-0000-0000-0000-000000000010",
             "token_hash": "e7c9583f202a49ecd684b04f6435a3cfa6788f8f541e9c09965a857802757b17",
-            "family_id": "00000000-0000-0000-0000-000000000015",
+            "family_id": "00000000-0000-0000-0000-000000000014",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,
@@ -2476,10 +2476,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-00000000001a",
-            "user_id": "00000000-0000-0000-0000-000000000017",
+            "id": "00000000-0000-0000-0000-000000000019",
+            "user_id": "00000000-0000-0000-0000-000000000016",
             "token_hash": "fe1e004b2f1cd6bade61f13fc301ff4f8c5aea1b7b19fe9075a0be3b5706655c",
-            "family_id": "00000000-0000-0000-0000-000000000019",
+            "family_id": "00000000-0000-0000-0000-000000000018",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,
@@ -2488,10 +2488,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-00000000001c",
-            "user_id": "00000000-0000-0000-0000-000000000017",
+            "id": "00000000-0000-0000-0000-00000000001b",
+            "user_id": "00000000-0000-0000-0000-000000000016",
             "token_hash": "b97607173d82f4f5fc71f828aa26f14cfff17ac6f3f6d4a248fa85be851896d1",
-            "family_id": "00000000-0000-0000-0000-00000000001b",
+            "family_id": "00000000-0000-0000-0000-00000000001a",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,
@@ -2500,10 +2500,10 @@
             "updated_at": "<ts>"
           },
           {
-            "id": "00000000-0000-0000-0000-000000000020",
-            "user_id": "00000000-0000-0000-0000-00000000001d",
+            "id": "00000000-0000-0000-0000-00000000001f",
+            "user_id": "00000000-0000-0000-0000-00000000001c",
             "token_hash": "c85392400a91d8fa684a3ce008b63f5b6d4d2e758bdfcd2ef1900129a3d0889f",
-            "family_id": "00000000-0000-0000-0000-00000000001f",
+            "family_id": "00000000-0000-0000-0000-00000000001e",
             "expires_at": "2045-12-27T00:00:00",
             "used_at": null,
             "revoked_at": null,

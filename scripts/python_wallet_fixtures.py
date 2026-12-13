@@ -38,10 +38,10 @@ from tempest_fastapi_sdk import (
     AppException,
     BaseModel,
     NotFoundException,
-    PayoutRejectedException,
     UnauthorizedException,
     register_exception_handlers,
 )
+from tempest_fastapi_sdk.exceptions import PayoutRejectedException
 from tempest_fastapi_sdk.db.repository import BaseRepository
 from tempest_fastapi_sdk.integrations.payment.base import (
     PayoutRequest,

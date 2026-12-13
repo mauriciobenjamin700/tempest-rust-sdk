@@ -484,7 +484,7 @@ async fn a_subject_that_is_not_a_uuid_is_declined() {
         JwtSettings::load_from(settings_sources(root["jwt"].as_object().expect("jwt")))
             .expect("jwt settings");
     let tokens = tempest_rust_sdk::auth::JwtUtils::new(
-        &jwt_settings.jwt_secret,
+        jwt_settings.jwt_secret.get_secret_value(),
         jwt_settings.jwt_options().expect("hmac"),
     );
     let mut claims: Map<String, Value> = Map::new();

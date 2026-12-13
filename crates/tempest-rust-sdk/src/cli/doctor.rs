@@ -105,6 +105,26 @@ fn is_untouched_default(
     }
 }
 
+/// The `skip` of a probe whose URL is still the mixin default: Python
+/// checks it after the empty URL and before the driver import.
+fn untouched_url_skip(
+    io: &CliIo<'_>,
+    context: Option<&dyn CheckContext>,
+    check: &str,
+    field: &str,
+    url: &str,
+) -> Option<CheckOutcome> {
+    (!url.is_empty()
+        && context.is_some_and(|context| is_untouched_default(io, context, field, &[field])))
+    .then(|| {
+        CheckOutcome::new(
+            check,
+            DOCTOR_SKIP,
+            format!("{field} is still the mixin default"),
+        )
+    })
+}
+
 fn settings_check(loaded: Option<&Result<LoadedSettings, String>>) -> CheckOutcome {
     match loaded {
         Some(Ok(loaded)) => CheckOutcome::new("settings", DOCTOR_OK, loaded.name.clone()),
@@ -312,17 +332,17 @@ struct SmtpInputs {
     untouched: bool,
 }
 
-#[cfg(feature = "minio")]
-async fn minio_check(inputs: MinioInputs) -> CheckOutcome {
-    use crate::storage::{AsyncMinioClient, MinioOptions};
+#[cfg(feature = "s3")]
+async fn s3_check(inputs: S3Inputs) -> CheckOutcome {
+    use crate::storage::{AsyncS3Client, S3Options};
 
-    let client = AsyncMinioClient::new(
+    let client = AsyncS3Client::new(
         &inputs.endpoint,
         &inputs.access_key,
         &inputs.secret_key,
-        MinioOptions {
+        S3Options {
             secure: inputs.secure,
-            ..MinioOptions::default()
+            ..S3Options::default()
         },
     );
     let outcome = match client {
@@ -331,68 +351,59 @@ async fn minio_check(inputs: MinioInputs) -> CheckOutcome {
     };
     match outcome {
         Ok(buckets) => CheckOutcome::new(
-            "minio",
+            "s3",
             DOCTOR_OK,
             format!("{} ({} bucket(s))", inputs.endpoint, buckets.len()),
         ),
         Err(error) => CheckOutcome::new(
-            "minio",
+            "s3",
             DOCTOR_FAIL,
             format!("{} — StorageError: {error}", inputs.endpoint),
         ),
     }
 }
 
-#[cfg(not(feature = "minio"))]
+#[cfg(not(feature = "s3"))]
 #[expect(
     clippy::unused_async,
-    reason = "the same shape as the probe the minio feature compiles"
+    reason = "the same shape as the probe the s3 feature compiles"
 )]
-async fn minio_check(_inputs: MinioInputs) -> CheckOutcome {
-    CheckOutcome::new("minio", DOCTOR_SKIP, "the minio feature is not enabled")
+async fn s3_check(_inputs: S3Inputs) -> CheckOutcome {
+    CheckOutcome::new("s3", DOCTOR_SKIP, "the s3 feature is not enabled")
 }
 
 /// What the MinIO check reads from the settings, gathered up front.
 #[cfg_attr(
-    not(feature = "minio"),
-    expect(dead_code, reason = "read by the minio probe only")
+    not(feature = "s3"),
+    expect(dead_code, reason = "read by the s3 probe only")
 )]
-struct MinioInputs {
+struct S3Inputs {
     endpoint: String,
     access_key: String,
     secret_key: String,
     secure: bool,
 }
 
-fn minio_skip(io: &CliIo<'_>, context: Option<&dyn CheckContext>) -> Option<CheckOutcome> {
+fn s3_skip(io: &CliIo<'_>, context: Option<&dyn CheckContext>) -> Option<CheckOutcome> {
     let endpoint: String = text_attribute(context, "STORAGE_ENDPOINT");
     let enabled: bool = context
         .and_then(|context| context.attribute("STORAGE_ENABLED"))
         .is_none_or(|value| value != Value::Bool(false));
     if !enabled {
         return Some(CheckOutcome::new(
-            "minio",
+            "s3",
             DOCTOR_SKIP,
             "STORAGE_ENABLED=false",
         ));
     }
     if endpoint.is_empty() {
-        return Some(CheckOutcome::new(
-            "minio",
-            DOCTOR_SKIP,
-            "no STORAGE_ENDPOINT",
-        ));
+        return Some(CheckOutcome::new("s3", DOCTOR_SKIP, "no STORAGE_ENDPOINT"));
     }
     if context.is_some_and(|context| {
-        is_untouched_default(
-            io,
-            context,
-            "STORAGE_ENDPOINT",
-            &["STORAGE_ENDPOINT", "MINIO_ENDPOINT"],
-        )
+        is_untouched_default(io, context, "STORAGE_ENDPOINT", &["STORAGE_ENDPOINT"])
     }) {
         return Some(CheckOutcome::new(
-            "minio",
+            "s3",
             DOCTOR_SKIP,
             "STORAGE_ENDPOINT is still the mixin default",
         ));
@@ -458,8 +469,12 @@ fn outcomes(
         untouched: context
             .is_some_and(|context| is_untouched_default(io, context, "SMTP_HOST", &["SMTP_HOST"])),
     };
-    let minio_skipped: Option<CheckOutcome> = minio_skip(io, context);
-    let minio: MinioInputs = MinioInputs {
+    let redis_skipped: Option<CheckOutcome> =
+        untouched_url_skip(io, context, "redis", "REDIS_URL", &redis);
+    let rabbitmq_skipped: Option<CheckOutcome> =
+        untouched_url_skip(io, context, "rabbitmq", "RABBITMQ_URL", &rabbitmq);
+    let s3_skipped: Option<CheckOutcome> = s3_skip(io, context);
+    let s3: S3Inputs = S3Inputs {
         endpoint: text_attribute(context, "STORAGE_ENDPOINT"),
         access_key: text_attribute(context, "STORAGE_ACCESS_KEY"),
         secret_key: text_attribute(context, "STORAGE_SECRET_KEY"),
@@ -474,12 +489,18 @@ fn outcomes(
     let probes = runtime.block_on(async {
         (
             database_check(database, &io.cwd).await,
-            redis_check(redis, timeout).await,
-            rabbitmq_check(rabbitmq, timeout).await,
-            smtp_check(smtp, timeout).await,
-            match minio_skipped {
+            match redis_skipped {
                 Some(skipped) => skipped,
-                None => minio_check(minio).await,
+                None => redis_check(redis, timeout).await,
+            },
+            match rabbitmq_skipped {
+                Some(skipped) => skipped,
+                None => rabbitmq_check(rabbitmq, timeout).await,
+            },
+            smtp_check(smtp, timeout).await,
+            match s3_skipped {
+                Some(skipped) => skipped,
+                None => s3_check(s3).await,
             },
         )
     });

@@ -1985,7 +1985,6 @@
         "posts.title": "title",
         "tags.id": "tag",
         "nowhere.x": "x",
-        "people.id": "id",
         "posts.person_id": "person"
       },
       "tables": [
@@ -2338,6 +2337,10 @@
     "composite_root": {
       "error": "ValueError",
       "message": "root table 'order_lines' must have exactly one primary-key column, found 2"
+    },
+    "value_match_on_root": {
+      "error": "ValueError",
+      "message": "value_matches cannot list the root table 'users' (users.id): the root matches its primary key only, and erasing root rows by value deletes other subjects"
     },
     "exported_columns_outside": {
       "error": "KeyError",

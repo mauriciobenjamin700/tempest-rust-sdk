@@ -142,8 +142,8 @@
     {
       "method": "GET",
       "path": "/api/reviews/product/00000000-0000-4000-8000-0000000000c3/comments?page=0&page_size=2",
-      "status": 200,
-      "body": "{\"items\":[{\"id\":\"<id:1>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000a1\",\"body\":\"Great\",\"parent_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:2>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000b2\",\"body\":\"Agreed\",\"parent_id\":\"<id:1>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}],\"total\":3,\"page\":0,\"page_size\":2,\"pages\":2}"
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
     },
     {
       "method": "GET",
@@ -160,20 +160,20 @@
     {
       "method": "GET",
       "path": "/api/reviews/product/00000000-0000-4000-8000-0000000000c3/comments?page_size=0",
-      "status": 500,
-      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page_size\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
     },
     {
       "method": "GET",
       "path": "/api/reviews/product/00000000-0000-4000-8000-0000000000c3/comments?page_size=-1",
-      "status": 200,
-      "body": "{\"items\":[{\"id\":\"<id:1>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000a1\",\"body\":\"Great\",\"parent_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:2>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000b2\",\"body\":\"Agreed\",\"parent_id\":\"<id:1>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:3>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000b2\",\"body\":\"Third ç\",\"parent_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}],\"total\":3,\"page\":1,\"page_size\":-1,\"pages\":-1}"
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page_size\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"-1\",\"ctx\":{\"ge\":1}}]}"
     },
     {
       "method": "GET",
       "path": "/api/reviews/product/00000000-0000-4000-8000-0000000000c3/comments?page=-1&page_size=1000",
-      "status": 200,
-      "body": "{\"items\":[{\"id\":\"<id:1>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000a1\",\"body\":\"Great\",\"parent_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:2>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000b2\",\"body\":\"Agreed\",\"parent_id\":\"<id:1>\",\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"},{\"id\":\"<id:3>\",\"target_type\":\"product\",\"target_id\":\"00000000-0000-4000-8000-0000000000c3\",\"author_id\":\"00000000-0000-4000-8000-0000000000b2\",\"body\":\"Third ç\",\"parent_id\":null,\"created_at\":\"<ts:9999-99-99T99:99:99.999999Z>\"}],\"total\":3,\"page\":-1,\"page_size\":1000,\"pages\":1}"
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"-1\",\"ctx\":{\"ge\":1}},{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"page_size\"],\"msg\":\"Input should be less than or equal to 100\",\"input\":\"1000\",\"ctx\":{\"le\":100}}]}"
     },
     {
       "method": "GET",

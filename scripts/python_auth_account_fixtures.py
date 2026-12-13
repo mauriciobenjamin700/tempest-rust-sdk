@@ -39,17 +39,15 @@ from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-import tempest_fastapi_sdk.auth.service as service_module
+from python_auth_flows_fixtures import auth_service_patches
 import tempest_fastapi_sdk.utils.jwt as jwt_module
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk import BaseModel, register_exception_handlers
+from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
+from tempest_fastapi_sdk.utils import (
     AttemptThrottle,
-    BaseModel,
     InMemoryThrottleBackend,
     PasswordUtils,
-    UserAuthService,
     hash_opaque_token,
-    make_auth_router,
-    register_exception_handlers,
 )
 from tempest_fastapi_sdk.exceptions import EmailDeliveryException
 from tempest_fastapi_sdk.settings.mixins import AuthSettings, JWTSettings
@@ -199,9 +197,7 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     saved: dict[str, str] = {}
     environment = scenario.get("environment")
     patches = [
-        mock.patch.object(service_module, "utcnow", lambda: Clock.now),
-        mock.patch.object(service_module, "generate_opaque_token", counter.token),
-        mock.patch.object(service_module, "uuid4", counter.uuid),
+        *auth_service_patches(lambda: Clock.now, counter.token, counter.uuid),
         mock.patch.object(jwt_module, "datetime", ScenarioDatetime),
         mock.patch.dict(os.environ, {"ENV": environment} if environment else {}, clear=False),
     ]

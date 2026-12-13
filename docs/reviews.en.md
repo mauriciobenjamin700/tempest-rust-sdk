@@ -1,6 +1,6 @@
 # Reviews: comments and stars
 
-`tempest_rust_sdk::reviews` ports `tempest_fastapi_sdk.reviews` from 0.385.0:
+`tempest_rust_sdk::reviews` ports `tempest_fastapi_sdk.reviews` from 1.0.0:
 threaded comments and 0-to-5-star ratings on **any** target, one vote per
 user, and the aggregate a "4.3 ★ (128 reviews)" widget shows.
 

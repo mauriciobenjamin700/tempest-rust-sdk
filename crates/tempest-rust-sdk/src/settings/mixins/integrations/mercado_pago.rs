@@ -3,7 +3,7 @@
 
 use indexmap::IndexMap;
 
-use crate::settings::{HttpClientKwargs, Settings};
+use crate::settings::{HttpClientKwargs, SecretStr, Settings};
 
 /// The Mercado Pago API host, its single documented server.
 pub const MERCADO_PAGO_DEFAULT_BASE_URL: &str = "https://api.mercadopago.com";
@@ -20,11 +20,11 @@ pub struct MercadoPagoSettings {
     /// `MERCADOPAGO_ACCESS_TOKEN`: sent as `Authorization: Bearer
     /// <token>`. Default: `""`.
     #[settings(default)]
-    pub mercadopago_access_token: String,
+    pub mercadopago_access_token: SecretStr,
     /// `MERCADOPAGO_WEBHOOK_SECRET`: verifies incoming notifications;
     /// empty rejects every delivery. Default: `""`.
     #[settings(default)]
-    pub mercadopago_webhook_secret: String,
+    pub mercadopago_webhook_secret: SecretStr,
     /// `MERCADOPAGO_BASE_URL`: the host the client calls. Default:
     /// [`MERCADO_PAGO_DEFAULT_BASE_URL`].
     #[settings(default = MERCADO_PAGO_DEFAULT_BASE_URL)]
@@ -34,9 +34,12 @@ pub struct MercadoPagoSettings {
 impl MercadoPagoSettings {
     /// Refuse a host other than the provider's in production.
     fn foreign_host_in_production(&self, mut violations: Vec<String>) -> Vec<String> {
-        if self.mercadopago_base_url.trim_end_matches('/')
-            != MERCADO_PAGO_DEFAULT_BASE_URL.trim_end_matches('/')
-        {
+        let configured: &str = if self.mercadopago_base_url.is_empty() {
+            MERCADO_PAGO_DEFAULT_BASE_URL
+        } else {
+            &self.mercadopago_base_url
+        };
+        if configured.trim_end_matches('/') != MERCADO_PAGO_DEFAULT_BASE_URL.trim_end_matches('/') {
             violations.push(
                 "MERCADOPAGO_BASE_URL: not the Mercado Pago API host (the access token is sent \
                  there)"
@@ -57,11 +60,9 @@ impl MercadoPagoSettings {
             &self.mercadopago_base_url
         };
         let mut default_headers: IndexMap<String, String> = IndexMap::new();
-        if !self.mercadopago_access_token.is_empty() {
-            default_headers.insert(
-                "Authorization".to_owned(),
-                format!("Bearer {}", self.mercadopago_access_token),
-            );
+        let token: &str = self.mercadopago_access_token.get_secret_value();
+        if !token.is_empty() {
+            default_headers.insert("Authorization".to_owned(), format!("Bearer {token}"));
         }
         HttpClientKwargs {
             base_url: base_url.to_owned(),

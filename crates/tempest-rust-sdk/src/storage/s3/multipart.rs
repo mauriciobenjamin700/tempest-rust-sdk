@@ -210,10 +210,7 @@ impl Upload<'_> {
                 },
             )
             .await?;
-        response
-            .text()
-            .await
-            .map_err(|error| StorageError::Io(std::io::Error::other(error.to_string())))
+        response.text().await.map_err(StorageError::transport)
     }
 
     async fn upload_parts<R: AsyncRead + Unpin>(

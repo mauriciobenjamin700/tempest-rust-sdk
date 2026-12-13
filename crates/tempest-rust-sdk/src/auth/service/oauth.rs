@@ -236,6 +236,17 @@ impl<U: AuthUserModel> UserAuthService<U> {
                 }
                 .into());
             }
+            let existing_link: Option<AccountModel> = Account::find()
+                .filter(AccountColumn::UserId.eq(user_id::<U>(&existing)))
+                .filter(AccountColumn::Provider.eq(provider.as_str()))
+                .one(session.transaction().await?)
+                .await?;
+            if existing_link.is_some() {
+                let mut error: AppError = OAuthEmailTakenException { email, provider }.into();
+                "Email already registered to an account linked to another identity of this provider"
+                    .clone_into(&mut error.message);
+                return Err(error);
+            }
             return Ok(existing);
         }
         if !allow_account_creation {

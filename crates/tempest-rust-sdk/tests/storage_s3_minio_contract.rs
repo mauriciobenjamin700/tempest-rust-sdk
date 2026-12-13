@@ -13,7 +13,7 @@
 //! The test fails without `TEMPEST_TEST_MINIO_ENDPOINT`: run it through
 //! `make test`, which starts the container.
 
-#![cfg(feature = "minio")]
+#![cfg(feature = "s3")]
 
 mod s3_support;
 
@@ -34,8 +34,8 @@ use sha2::{Digest, Sha256};
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::exceptions::AppError;
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, BatchOptions, CopyObjectOptions, DownloadOptions, MinioOptions, ObjectStat,
-    PutObjectItem, PutObjectOptions, S3Credential, StorageError, StreamOptions,
+    AsyncS3Client, BatchOptions, CopyObjectOptions, DownloadOptions, ObjectStat, PutObjectItem,
+    PutObjectOptions, S3Credential, S3Options, StorageError, StreamOptions,
 };
 use tower::ServiceExt;
 
@@ -47,15 +47,15 @@ fn env(name: &str) -> String {
     })
 }
 
-fn client(bucket_credentials: IndexMap<String, S3Credential>) -> AsyncMinioClient {
-    AsyncMinioClient::new(
+fn client(bucket_credentials: IndexMap<String, S3Credential>) -> AsyncS3Client {
+    AsyncS3Client::new(
         &env("TEMPEST_TEST_MINIO_ENDPOINT"),
         &env("TEMPEST_TEST_MINIO_ACCESS_KEY"),
         &env("TEMPEST_TEST_MINIO_SECRET_KEY"),
-        MinioOptions {
+        S3Options {
             default_bucket: "tempest-ops".to_owned(),
             bucket_credentials,
-            ..MinioOptions::default()
+            ..S3Options::default()
         },
     )
     .expect("client")
@@ -108,7 +108,7 @@ fn put_options(
 }
 
 async fn chunks(
-    client: &AsyncMinioClient,
+    client: &AsyncS3Client,
     key: &str,
     options: StreamOptions,
 ) -> Result<Vec<u64>, StorageError> {
@@ -140,8 +140,8 @@ impl Recorder {
     reason = "one step per recorded Python call, in order"
 )]
 async fn run_operations(scratch: &std::path::Path) -> Vec<Value> {
-    let ops: AsyncMinioClient = client(IndexMap::new());
-    let routed: AsyncMinioClient = client(IndexMap::from([
+    let ops: AsyncS3Client = client(IndexMap::new());
+    let routed: AsyncS3Client = client(IndexMap::from([
         (
             "routed-bucket".to_owned(),
             S3Credential::new(
@@ -606,7 +606,7 @@ fn percent_encode(text: &str) -> String {
 }
 
 async fn serve(
-    axum::extract::State(store): axum::extract::State<AsyncMinioClient>,
+    axum::extract::State(store): axum::extract::State<AsyncS3Client>,
     Path(key): Path<String>,
     request: Request,
 ) -> Result<Response, AppError> {
@@ -661,7 +661,7 @@ const DOWNLOAD_HEADERS: [&str; 10] = [
 /// when Starlette sent none (D11, the same normalisation as
 /// `storage_http_contract.rs`).
 async fn run_downloads(recorded: &Value) -> Value {
-    let store: AsyncMinioClient = client(IndexMap::new());
+    let store: AsyncS3Client = client(IndexMap::new());
     let etag: String = format!(
         "\"{}\"",
         store

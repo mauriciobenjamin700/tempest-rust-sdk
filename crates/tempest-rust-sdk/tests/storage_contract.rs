@@ -242,7 +242,9 @@ fn outcome<T: Into<Value>>(result: Result<T, StorageError>) -> Value {
             let kind: &str = match &error {
                 StorageError::Invalid(_) => "ValueError",
                 StorageError::NotFound(_) => "LocalObjectNotFoundError",
-                StorageError::S3(_) => "S3Error",
+                StorageError::Refused(_) => "StorageException",
+                StorageError::Unavailable(_) => "StorageUnavailableException",
+                StorageError::ObjectNotFound(_) => "StorageObjectNotFoundException",
                 StorageError::Disabled(_) => "IntegrationDisabledException",
                 StorageError::Integrity(_) => "StorageIntegrityException",
                 StorageError::TooLarge(_) => "FileTooLargeException",

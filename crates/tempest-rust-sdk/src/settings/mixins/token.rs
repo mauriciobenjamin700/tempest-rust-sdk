@@ -1,7 +1,7 @@
 //! `TokenSettings`: the shared `X-Token` secret.
 
 use crate::python::strip;
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// Shared-secret `X-Token` configuration for service-to-service calls,
 /// read by [`TokenAuth`](crate::api::TokenAuth). Each field reads the
@@ -18,13 +18,13 @@ pub struct TokenSettings {
     /// `TokenAuth` unless `allow_unauthenticated` is set (local runs
     /// only). Default: `""`.
     #[settings(default)]
-    pub token_secret: String,
+    pub token_secret: SecretStr,
 }
 
 impl TokenSettings {
     /// Refuse an empty shared secret.
     fn empty_secret_in_production(&self, mut violations: Vec<String>) -> Vec<String> {
-        if strip(&self.token_secret).is_empty() {
+        if strip(self.token_secret.get_secret_value()).is_empty() {
             violations.push("TOKEN_SECRET: empty, which disables the X-Token check".to_owned());
         }
         violations

@@ -13,7 +13,8 @@ use indexmap::IndexMap;
 use serde_json::{Map, Value};
 
 use super::env_aliases::{
-    EnvSources, Resolution, deprecation_notices, format_clash_error, format_strict_error, resolve,
+    EnvSources, Resolution, deprecation_notices, format_clash_error, format_removed_error,
+    format_strict_error, resolve,
 };
 use super::{AppEnvironment, BaseAppSettings, DeprecatedEnvConverter, EnvDecode, EnvField};
 use super::{SettingsError, dotenv};
@@ -213,23 +214,30 @@ fn pinned_test(environment_field: Option<&str>, sources: &SettingsSources) -> bo
     explicit.is_some_and(|value| strip(value) == "test")
 }
 
-/// The declared renames and converters, a later declaration of the same
-/// key winning in the position of the first.
+/// Old variable name to new, for the renamed and the removed variables.
+type EnvRenames = IndexMap<&'static str, &'static str>;
+
+/// The declared renames, converters and removed variables, a later
+/// declaration of the same key winning in the position of the first.
 fn declared<T: BaseAppSettings>() -> (
-    IndexMap<&'static str, &'static str>,
+    EnvRenames,
     IndexMap<&'static str, DeprecatedEnvConverter>,
+    EnvRenames,
 ) {
     let mut alias_list: Vec<(&'static str, &'static str)> = Vec::new();
     T::deprecated_env_aliases(&mut alias_list);
     let mut converter_list: Vec<DeprecatedEnvConverter> = Vec::new();
     T::deprecated_env_converters(&mut converter_list);
-    (
-        alias_list.into_iter().collect(),
-        converter_list
-            .into_iter()
-            .map(|converter| (converter.canonical, converter))
-            .collect(),
-    )
+    let mut removed_list: Vec<(&'static str, &'static str)> = Vec::new();
+    T::removed_env_vars(&mut removed_list);
+    let aliases: IndexMap<&'static str, &'static str> = alias_list.into_iter().collect();
+    let converters: IndexMap<&'static str, DeprecatedEnvConverter> = converter_list
+        .into_iter()
+        .map(|converter| (converter.canonical, converter))
+        .collect();
+    let mut removed: IndexMap<&'static str, &'static str> = removed_list.into_iter().collect();
+    removed.retain(|old, _| !aliases.contains_key(old));
+    (aliases, converters, removed)
 }
 
 /// The production guard of `EnvironmentSettings`: every violation,
@@ -297,7 +305,18 @@ fn build_into<T: BaseAppSettings>(
         process: &sources.env,
         dotenv: (!skip_dotenv).then_some(&file_values),
     };
-    let (aliases, converters) = declared::<T>();
+    let (aliases, converters, removed) = declared::<T>();
+    if !removed.is_empty() {
+        let mut found: Vec<String> = removed
+            .iter()
+            .filter(|(old, _)| env_sources.lookup(old).is_some())
+            .map(|(old, new)| format!("{old} -> {new}"))
+            .collect();
+        if !found.is_empty() {
+            found.sort();
+            return Err(SettingsError::Source(format_removed_error(&found)));
+        }
+    }
     let resolution: Resolution = if aliases.is_empty() && converters.is_empty() {
         Resolution::default()
     } else {

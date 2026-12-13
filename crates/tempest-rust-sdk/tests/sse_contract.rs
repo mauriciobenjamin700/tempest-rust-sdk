@@ -82,9 +82,8 @@ fn every_frame_encodes_as_python() {
 #[test]
 fn a_line_break_cannot_inject_a_field() {
     let fixtures: Value = fixtures();
-    let rust: Vec<String> = fixtures["injection"]
-        .as_array()
-        .expect("injection")
+    let cases: &Vec<Value> = fixtures["injection"].as_array().expect("injection");
+    let rust: Vec<String> = cases
         .iter()
         .map(|case| event_from(&case["input"]).encode())
         .collect();
@@ -96,20 +95,9 @@ fn a_line_break_cannot_inject_a_field() {
             ": line one\n: line two\n\n",
         ]
     );
-    let python: Vec<&str> = fixtures["injection"]
-        .as_array()
-        .expect("injection")
-        .iter()
-        .map(|case| case["encoded"].as_str().expect("encoded"))
-        .collect();
-    assert_eq!(
-        python,
-        vec![
-            "event: a\ndata: injected\ndata: \n\n",
-            "id: 1\r\nevent: evil\n\n",
-            ": line one\nline two\n\n",
-        ]
-    );
+    assert!(cases[0]["error"].as_str().is_some());
+    assert!(cases[1]["error"].as_str().is_some());
+    assert_eq!(cases[2]["encoded"], rust[2]);
 }
 
 fn stream_options(options: &Value) -> EventStreamOptions {
@@ -362,14 +350,7 @@ async fn every_response_matches_starlette() {
                 .to_vec(),
         )
         .expect("utf-8");
-        let mut expected_headers: Vec<(String, String)> = sorted_pairs(&case["headers"]);
-        if path == "/lowercase" {
-            assert!(
-                expected_headers.contains(&("cache-control".to_owned(), "max-age=5".to_owned()))
-            );
-            expected_headers
-                .retain(|pair| pair != &("cache-control".to_owned(), "max-age=5".to_owned()));
-        }
+        let expected_headers: Vec<(String, String)> = sorted_pairs(&case["headers"]);
         assert_eq!(json!(status), case["status"], "{path}");
         assert_eq!(headers, expected_headers, "{path}");
         assert_eq!(json!(body), case["body"], "{path}");

@@ -178,6 +178,55 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 - `sqlite` liga `sea-orm/sqlite-use-returning-for-3_35`: o SQLite usa
   `RETURNING` (3.35+), como o SQLAlchemy (D61).
+- **Base do contrato: `tempest-fastapi-sdk` v1.0.0** (era v0.385.0; D73).
+  Toda fixture foi regravada na tag nova e o Rust acompanha o que mudou:
+  - **Quebra: MinIO vira S3.** Feature `minio` → `s3`;
+    `AsyncMinioClient` → `AsyncS3Client`, `BucketRoutedMinioClient` →
+    `BucketRoutedS3Client`, `MinioOptions` → `S3Options`;
+    `ArtifactRegistry`/`ArtifactRegistryOptions::minio` → `s3`; sai o alias
+    `MinioSettings` e o `minio_kwargs()`. Um `MINIO_*` ainda definido
+    recusa a carga dos settings (`removed_env_vars`, o `REMOVED_ENV_VARS`
+    do Python), nomeando a variável nova. `tempest new --extras s3` liga o
+    MinIO do compose e o `tempest doctor` chama a linha de `s3`.
+  - **Quebra: erro do S3 traduzido.** `StorageError::S3` sai; o cliente S3
+    devolve `StorageError::Refused` (`502 STORAGE_ERROR`),
+    `StorageError::Unavailable` (`503 STORAGE_UNAVAILABLE`, inclusive falha
+    de conexão) ou `StorageError::ObjectNotFound` (`404
+    STORAGE_OBJECT_NOT_FOUND`), com `s3_code` e a causa (`S3Cause`) fora
+    do corpo. Novas `StorageException`, `StorageUnavailableException` e
+    `StorageObjectNotFoundException`, `S3_NOT_FOUND_CODES`,
+    `S3_UNAVAILABLE_CODES` e `UNAVAILABLE_HTTP_STATUSES`.
+  - **Quebra: segredos dos settings são `SecretStr`** (`jwt_secret`,
+    `token_secret`, `storage_secret_key`, chaves de API e de webhook das
+    integrações, `smtp_password`, `genai_hf_token`, as chaves de
+    `storage_local_encryption_keys`). Os `*_kwargs()` seguem devolvendo o
+    texto. Os checks de sistema leem o valor, não a máscara.
+  - **Quebra em literal de struct/enum:** `EmailSettings::email_require_tls`
+    e `EmailUtilsOptions::require_tls` (STARTTLS obrigatório, violação de
+    produção sem TLS fora de loopback), `MfaConfirmOptions::throttle` (sem
+    `Copy`/`Eq`), `OrderByNotAllowedException::reason`, `LengthKind::Value`.
+  - Auth: `401` com `WWW-Authenticate`; `DEFAULT_LEGACY_TYPE_CLAIMS`
+    (`type`, `token_type`) por padrão, então `{"type":"refresh"}` não passa
+    como token de acesso; `mfa_confirm` responde `409 MFA_ALREADY_ENROLLED`
+    e passa pelo throttle; OAuth recusa e-mail de conta ligada a outra
+    identidade do mesmo provedor; introspecção e Firebase respondem `401`
+    em vez de `500` para resposta ilegível.
+  - `cursor_paginate` recusa coluna anulável (`422`, `reason: nullable`);
+    `Link` preserva a query do `base_url`; `reviews` valida `page` e
+    `page_size`.
+  - Fila e tasks: `declare_topology` declara também as cadeias de retry já
+    declaradas; mensagem que o worker não roda (corpo inválido ou task não
+    registrada) vai aos sinks de dead letter (`unknown_task_error`,
+    `UNKNOWN_TASK_ERROR`) e é confirmada, e sem sink a task desconhecida
+    fica pendente.
+  - CLI: `secrets init` reconhece `export KEY=`; `doctor` pula Redis e
+    RabbitMQ ainda no default; `user create` ecoa o e-mail em minúsculas.
+  - Outros: CSV do export do admin neutraliza fórmula depois de `;`, `\r`
+    e `\n`; `route_prefix` `/` recusado no storage local; SSE quebra linha
+    só em CR/LF/CRLF; CORS, links de e-mail, egress e endpoint de storage
+    endurecidos contra IPv4 abreviado, IPv4 mapeado e NAT64; redação de
+    segredo não para em `]`/`}`; CSRF troca cookie vazio; Web Push
+    descarta chave inutilizável (`Gone`); cotas recusam janela não finita.
 
 ## [0.1.0] — 2026-12-08
 

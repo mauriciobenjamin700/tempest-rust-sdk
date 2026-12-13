@@ -334,15 +334,12 @@ Rust e mostra o do Python.
 | `publish` / `handler` de aridade errada | `TypeError`: o do `publish` no construtor do `OutboxRelay`, o do `handler` quando a projeção chama. | `OutboxPublish` / `ProjectionHandler` tipados: não compila. |
 | `expected_version` como texto (`"exists"`) ou de outro tipo | Aceita o texto; `TypeError` para o resto. | `ExpectedVersion`: só `Exact(i64)` ou `StreamStateEnum`. |
 | dois tipos no mesmo `event_type` | `is already registered to OrderPlaced` (nome da classe). | O caminho do tipo Rust (`app::events::OrderPlaced`); `a_second_type_under_one_name_reports_the_rust_type_path`. |
-| `TUS_UPLOAD_ID_PATTERN` com `\n` final | O `$` do `re` casa antes de um `\n` final: `TUS_UPLOAD_ID_PATTERN.match("a"*16 + "\n")` casa, e `PATCH /api/uploads/aaaaaaaaaaaaaaaa%0A` chega ao store (que não acha o arquivo e responde `404`). | Recusado: o id inteiro precisa casar. `tests/storage_tus_contract.rs::upload_ids_are_validated_as_python_but_a_final_newline`. |
-| nome do arquivo do tus com sinal vocálico índico | `str.isalnum` é falso para as marcas com `Other_Alphabetic` (`ि`, `ा`): `किताब.pdf` vira `कतब.pdf`. | `char::is_alphanumeric` (Unicode `Alphabetic`) mantém `किताब.pdf`. O nome continua sem separador nem controle. `file_names_are_sanitized_as_python_but_vowel_signs`. |
 | `current_user_id` do `make_tus_router` | Dependência do FastAPI; o dono é o `str()` do resultado, e outro tipo que não `str`/`int`/`UUID` levanta `TypeError`. | `TusCurrentUserId`: `Fn(&Parts)` que devolve `Result<Option<String>, AppError>`; o tipo errado não compila. |
 | `tags`, `include_in_schema` do `make_tus_router` | Parâmetros do `APIRouter`. | Não portados: as rotas tus não entram no OpenAPI. |
 | `S3TusStore(client, ...)` | *Duck typing*: qualquer cliente com `put_object`, `stream_object`, `list_objects`, `remove_object`. | `Arc<dyn TusObjectClient>`, implementado por `AsyncMinioClient` e `LocalObjectStorageClient`. |
 | relógio do tus | `datetime.now(UTC)` no router e no `is_expired`. | `TusRouterOptions::clock` (padrão `Utc::now`); `purge_expired(Option<now>)`, como o `now=` do Python. |
 | `204` do tus | Sem `Content-Length`. | `content-length: 0` (o axum põe); o contrato remove só esse cabeçalho quando o Python não o mandou. |
 | `app_id` da mensagem publicada | `faststream-0.7.5`. | `tempest-rust-sdk-<versão>` (`queue::APP_ID`). O contrato troca só esse campo; `the_app_id_names_the_rust_sdk`. |
-| orçamento de retentativa esgotado (`retry_queues` + `dead_letter`) | O middleware chama o *sink* e relança: a mensagem volta à retry e gira para sempre, e o *sink* roda a cada entrega a partir da última tentativa. Nada publica na `dead_exchange` (repro no relatório da D42). | O *sink* roda uma vez, a mensagem é publicada na `dead_exchange` da cadeia (registrada pelo `declare_retry_topology`) e confirmada. `the_retry_budget_matches_python_then_dead_letters_once`: as três primeiras entregas são as do Python, a quarta não existe. |
 | `DeadLetter.kwargs["body"]` | `bytes`. | Texto quando o corpo é UTF-8; senão a lista de bytes. `a_failed_message_is_dead_lettered_as_python`. |
 | `AckPolicy.MANUAL` | Existe; a recusa numa fila com dead-letter sugere `REJECT_ON_ERROR (the default) or MANUAL`. | Não portado (o handler não recebe a mensagem para confirmar); a recusa termina em `(the default).`. `the_ack_policy_checks_match_python`, `the_ack_policy_has_no_manual_member`. |
 | `register` sem assinatura | `declares no @subscribe method and no channel — pass channel=...`. | `<Tipo> declares no subscription; return at least one from Consumer::subscriptions.`: o Rust tem uma forma só (`Consumer::subscriptions`). `registering_a_consumer_without_subscriptions_is_refused`. |
@@ -405,7 +402,6 @@ Rust e mostra o do Python.
 | FCM `2xx` sem `name` no corpo | `KeyError` dentro do `firebase-admin`. | Entregue. `a_success_without_a_message_name_is_delivered`. |
 | conexão recusada pelo FCM | O `urllib3` tenta de novo uma vez (`connect=1`) antes do `UnavailableError`. | `UnavailableError` sem nova tentativa de conexão: a política de retry do `HttpClient` cobre só `500`/`503`. Mesmo resultado no cenário `fcm_unreachable`. |
 | `/admin/m/{slug}/{identity}` com identidade que não é UUID | `_identity_value` devolve a string, que vai para a coluna UUID: `StatementError`, **500**. | `404 record not found`: o lookup numa coluna UUID com valor que não é UUID não acha a linha. `tests/admin_contract.rs` (passo `detail_not_uuid` e `python_answers_500_for_an_identity_that_is_not_a_uuid`). |
-| `tempest secrets init` com `export Y=2` | `_read_env_values` guarda a chave `export Y`: `Y` conta como ausente e ganha outra linha `Y=` no fim do arquivo, com `set Y (was missing)`. | `export ` é prefixo: `Y` está definido (`kept Y (already set)`) e a reescrita mantém o prefixo. `tests/cli_contract.rs::secrets_init_reads_an_exported_key_as_set`. |
 | `tempest` sem projeto | Acha os settings por import (`src.core.settings`) e o model por caminho pontuado; `--settings`, `--model`, `--import`. | O binário do serviço registra os tipos no builder `Tempest` (`settings::<S>()`, `users::<U>()`, `command`); as opções de caminho não existem. No binário global, `check-config` avisa `NO_SETTINGS_HINT`, `doctor` diz `NO_SETTINGS_DETAIL` e `user` sai `2` com `NO_USER_ENTITY`. `tests/cli_contract.rs` fixa os três textos. |
 | `tempest doctor` | Primeira linha `python` (versão e caminho do interpretador); `sdk` é `tempest-fastapi-sdk X`. | Sem a linha `python`; `sdk` é `tempest-rust-sdk X`. Sonda de feature desligada vira `skip`. O detalhe de `fail` é o erro do driver Rust. `doctor_drops_the_interpreter_line_and_names_the_crate`. |
 | erro de uso (valor inválido, faixa) | Painel Rich do Typer, ajuda no stdout e `Error: ...` no stderr, saída `2`. | Erro do `clap` no stderr, saída `2`. O `--fail-level` desconhecido repete a última linha do Python. `secrets_reject_out_of_range_values_before_running`. |
@@ -426,14 +422,10 @@ cursor por coluna anulável perde as linhas com `NULL`
 O teste de contrato fixa o comportamento atual (`cursor` por `price`); a
 correção sai nos dois juntos, porque o cursor passa de um para o outro.
 
-O mesmo vale para o CSV do export do admin: o `_csv_cell` neutraliza só o
-começo da célula, e o `csv` do Python não põe aspas em `;`. O Excel com `;`
-como separador de lista (pt-BR, de-DE) abre o arquivo separando nos `;`, e o
-pedaço depois de `Fee;=1+1` vira a célula `=1+1`. O contrato fixa o
-comportamento atual (`Fee;=1+1` em `export_prices`); pôr aspas em `;` não
-basta (a aspa só conta no começo do campo, e o `;` de uma célula do meio da
-linha corta o campo antes dela), então a correção é de desenho e sai nos dois
-juntos.
+O defeito do CSV do export do admin (`Fee;=1+1` virava a célula `=1+1` no
+Excel com `;` como separador de lista) foi corrigido nos dois na base
+v1.0.0 (D73): o `_csv_cell` também neutraliza o gatilho depois de `;`, `\r`
+ou `\n`, e `Fee;=1+1` sai `Fee;'=1+1`.
 
 ## D12 — Filtros são o dicionário JSON do Python (2026-12-05)
 
@@ -3225,3 +3217,84 @@ Base: `fk_fields`, `fk_label`, `AdminModel(autocomplete_fields=...)`,
   escopo do alvo e fora dele, rota `autocomplete` com busca por nome/e-mail,
   sem tokenização, escape `%`, escape HTML/`tojson`, `403` e `404`) e as
   linhas finais.
+
+## D73 — Base do contrato: `tempest-fastapi-sdk` v1.0.0 (2026-12-13)
+
+**Contexto.** O Python lançou a v1.0.0 (280 commits depois da v0.385.0):
+a raiz do pacote exporta só o núcleo, os nomes depreciados saem, os
+retornos públicos se estreitam e a superfície MinIO vira S3. As fixtures
+eram gravadas na v0.385.0.
+
+**Decisão.** O `TAG` de `scripts/python_sdk.sh` passa a `v1.0.0`; toda
+fixture foi regravada e todo contrato passa nela. Onde o Python mudou de
+comportamento, o Rust acompanha (a fonte é o código da tag, não a doc).
+
+- **Gravadores.** Importam dos subpacotes (`.db`, `.auth`, `.api`,
+  `.sessions`, `.exceptions`...), não da raiz; os módulos partidos no
+  #1064 (`auth._service_*`, `admin._routes_*`) são corrigidos módulo a
+  módulo (`auth_service_patches()`).
+- **MinIO → S3 (D3: mesmo nome do Python).** Feature `minio` → `s3`,
+  `AsyncS3Client`, `BucketRoutedS3Client`, `S3Options`,
+  `ArtifactRegistry::s3`; saem `MinioSettings` e `minio_kwargs()`. Os oito
+  `MINIO_*` saem dos `deprecated_env_aliases` e entram no novo atributo
+  `removed_env_vars` do derive (`BaseAppSettings::removed_env_vars`): uma
+  variável velha ainda definida falha a carga com `OLD -> NEW`, sem valor.
+  O serviço e as imagens do servidor MinIO no compose mantêm o nome do
+  produto, como no Python.
+- **Erro do S3 traduzido (`storage._errors` do Python).** A tradução fica
+  no transporte, onde nasce o erro: `StorageError::from_s3` ordena pelo
+  código (`S3_NOT_FOUND_CODES` → `ObjectNotFound` 404,
+  `S3_UNAVAILABLE_CODES` → `Unavailable` 503, resto → `Refused` 502),
+  resposta que não é documento S3 vai por status
+  (`UNAVAILABLE_HTTP_STATUSES` → 503, resto 502) e falha de conexão ou de
+  leitura do corpo é 503. O `s3_code` e a causa (`S3Cause`) ficam na
+  variante para log e para quem decide (`bucket_exists` olha
+  `NoSuchBucket`; o `S3TusStore` trata `ObjectNotFound` como ausente, o
+  `FileNotFoundError` do Python); o corpo HTTP leva só o envelope. XML de
+  erro malformado continua `Io`, como o `minio` deixa escapar o
+  `ParseError`.
+- **Segredo é `SecretStr`.** Os campos que o Python passou a `SecretStr`
+  (#993) mudam de tipo. Os checks de sistema comparam o valor
+  (`get_secret_value()`): o `CheckContext` dos settings serializa com
+  `with_revealed_secrets`, flag por thread que só o `SecretStr` lê; o dump
+  comum continua mascarado.
+- **Correções do Python que fecham desvios D11** (linhas removidas da
+  tabela): `export Y=2` no `secrets init`; id do tus com `\n` final e nome
+  com sinal vocálico índico; a mensagem de retry que girava para sempre
+  em vez de ir para a `dead_exchange`; o CSV do export com `;=` (agora
+  `;'=` nos dois).
+- **Comportamento novo portado:** `401` com `WWW-Authenticate`,
+  `DEFAULT_LEGACY_TYPE_CLAIMS`, throttle e `409` no `mfa_confirm`,
+  `OAuthEmailTaken` para identidade irmã, `EMAIL_REQUIRE_TLS`,
+  `cursor_paginate` recusando coluna anulável (`reason`), `Link` que
+  preserva a query, SSE por CR/LF/CRLF, endurecimentos de IP (CORS, links,
+  egress, endpoint de storage, NAT64), redação, CSRF com cookie vazio, Web
+  Push com chave inutilizável, cotas com janela não finita, `doctor` que
+  pula Redis/RabbitMQ no default, `user create` em minúsculas,
+  `route_prefix` raiz recusado, `declare_topology` com as cadeias de retry
+  lembradas e o *undeliverable guard* do worker de tasks.
+- **Undeliverable guard.** O Python embrulha o `listen` do broker; em Rust
+  o mesmo vive no `TaskQueue::handle_message`, por onde passam todas as
+  entregas. O erro do corpo que não decodifica é `ValueError("Cannot parse
+  message: ...")`: o Python entrega o erro do formatter (pydantic ou
+  `json`), ambos `ValueError`.
+
+**Diferente do Python (D11).**
+
+- `EmailUtils` com `require_tls` e os dois TLS desligados falha no envio
+  (`TransportFailure`, `smtp`); o Python recusa na configuração.
+
+**Fora desta fatia** (novidade da v0.386..v1.0.0 ainda não portada):
+dependencies de lifespan dos managers, `EndpointDoc`, filtro de período e
+cartão de série nas métricas do admin, alerta por e-mail na falha terminal
+de task e de consumidor (#1053), `DbDeadLetterSink` para dado pessoal
+(#1054), `tempest mercado-pago fake-api --state-file`,
+`GracefulShutdownMiddleware.wrap`, `BaseRepository.reload_after_insert` e
+o `COUNT(*)` sem `ORDER BY` do `paginate`. Entram com o módulo dono, cada
+um com o contrato dele.
+
+**Consequências.** Quem usa a feature `minio`, `StorageError::S3`, os
+segredos como `String` ou constrói `EmailUtilsOptions`,
+`MfaConfirmOptions` e `OrderByNotAllowedException` por literal quebra (o
+crate é 0.x; o CHANGELOG lista a troca). Subir a base de novo é o mesmo
+roteiro: trocar o `TAG`, `make fixtures`, contrato a contrato.

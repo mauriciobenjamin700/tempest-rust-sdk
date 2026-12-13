@@ -1,6 +1,6 @@
 # S3 and MinIO storage
 
-The `minio` feature talks to any S3-compatible store (MinIO, AWS S3, Aliyun
+The `s3` feature talks to any S3-compatible store (MinIO, AWS S3, Aliyun
 OSS…) behind the same interface as [local storage](storage.md):
 `put_object`, `stat_object`, `stream_object`, `list_objects`,
 `download_response`, plus what only a remote bucket has: SigV4 presigned
@@ -10,7 +10,7 @@ per-bucket credentials. It is the port of `tempest_fastapi_sdk`'s
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["minio"] }
+tempest-rust-sdk = { version = "0.0.0", features = ["s3"] }
 ```
 
 The name is the Python extra's (`pip install "tempest-fastapi-sdk[minio]"`).
@@ -26,17 +26,17 @@ shared.
 
 ## The client
 
-`AsyncMinioClient::new` takes the endpoint (`host:port`, no scheme), the
+`AsyncS3Client::new` takes the endpoint (`host:port`, no scheme), the
 access key and the secret:
 
 ```rust
-use tempest_rust_sdk::storage::{AsyncMinioClient, MinioOptions};
+use tempest_rust_sdk::storage::{AsyncS3Client, S3Options};
 
-let storage: AsyncMinioClient = AsyncMinioClient::new(
+let storage: AsyncS3Client = AsyncS3Client::new(
     "minio:9000",
     "my-key",
     "my-secret",
-    MinioOptions::default(),
+    S3Options::default(),
 )
 .unwrap();
 
@@ -45,7 +45,7 @@ assert_eq!(storage.region(), "us-east-1");
 assert!(!storage.secure());
 ```
 
-`MinioOptions` holds the rest, with Python's defaults:
+`S3Options` holds the rest, with Python's defaults:
 
 | Field | Default | What for |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ assert!(!storage.secure());
 | `enabled` | `true` | `false` answers `503` to every operation |
 | `bucket_credentials` | empty | a bucket's own credential (see below) |
 
-With the `settings` feature, `AsyncMinioClient::from_kwargs(settings.storage_kwargs())`
+With the `settings` feature, `AsyncS3Client::from_kwargs(settings.storage_kwargs())`
 builds the client from the `STORAGE_*` variables, like Python's
 `AsyncMinIOClient(**settings.storage_kwargs())`.
 
@@ -68,12 +68,12 @@ builds the client from the `STORAGE_*` variables, like Python's
 
 ```rust
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, MinioOptions, ObjectStat, PutObjectOptions, StreamOptions,
+    AsyncS3Client, S3Options, ObjectStat, PutObjectOptions, StreamOptions,
 };
 
 # async fn run() -> Result<(), Box<dyn std::error::Error>> {
-let storage: AsyncMinioClient =
-    AsyncMinioClient::new("minio:9000", "key", "secret", MinioOptions::default())?;
+let storage: AsyncS3Client =
+    AsyncS3Client::new("minio:9000", "key", "secret", S3Options::default())?;
 storage.ensure_bucket(None).await?;
 
 let etag: String = storage
@@ -123,18 +123,18 @@ through the service:
 ```rust
 use chrono::TimeDelta;
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, MinioOptions, PresignedGetOptions, PresignedPost, PresignedPostOptions,
+    AsyncS3Client, S3Options, PresignedGetOptions, PresignedPost, PresignedPostOptions,
     PresignedPutOptions,
 };
 
-let storage: AsyncMinioClient = AsyncMinioClient::new(
+let storage: AsyncS3Client = AsyncS3Client::new(
     "minio:9000",
     "key",
     "secret",
-    MinioOptions {
+    S3Options {
         public_endpoint: Some("files.example.com".to_owned()),
         public_secure: Some(true),
-        ..MinioOptions::default()
+        ..S3Options::default()
     },
 )
 .unwrap();
@@ -192,10 +192,10 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
 use tempest_rust_sdk::AppError;
-use tempest_rust_sdk::storage::{AsyncMinioClient, DownloadOptions};
+use tempest_rust_sdk::storage::{AsyncS3Client, DownloadOptions};
 
 async fn download_invoice(
-    State(storage): State<AsyncMinioClient>,
+    State(storage): State<AsyncS3Client>,
     Path(id): Path<u64>,
     headers: HeaderMap,
 ) -> Result<Response, AppError> {
@@ -234,18 +234,18 @@ A bucket with another owner (another account, another key) goes into
 
 ```rust
 use indexmap::IndexMap;
-use tempest_rust_sdk::storage::{AsyncMinioClient, MinioOptions, S3Credential};
+use tempest_rust_sdk::storage::{AsyncS3Client, S3Options, S3Credential};
 
-let storage: AsyncMinioClient = AsyncMinioClient::new(
+let storage: AsyncS3Client = AsyncS3Client::new(
     "minio:9000",
     "main-key",
     "main-secret",
-    MinioOptions {
+    S3Options {
         bucket_credentials: IndexMap::from([(
             "reports".to_owned(),
             S3Credential::new("reports-key", "reports-secret"),
         )]),
-        ..MinioOptions::default()
+        ..S3Options::default()
     },
 )
 .unwrap();
@@ -253,17 +253,23 @@ let storage: AsyncMinioClient = AsyncMinioClient::new(
 assert_eq!(storage.routed_buckets(), vec!["reports".to_owned()]);
 ```
 
-It is Python's `BucketRoutedMinIOClient` (`BucketRoutedMinioClient` is an
+It is Python's `BucketRoutedMinIOClient` (`BucketRoutedS3Client` is an
 alias of the same type). `copy_object` across buckets of different
 credentials downloads to a temporary file and uploads again, since neither
 key reads and writes both sides.
 
 ## Errors
 
-A store error arrives as `StorageError::S3(S3Error)`, with `code`,
-`message`, `resource`, `bucket_name`, `object_name` and the HTTP `status`.
-The text is Python's (`S3 operation failed; code: NoSuchKey, ...`). A network
-failure and a non-XML answer are `StorageError::Io`. A call refused before
+A store error arrives translated, as in Python 1.0:
+`StorageError::ObjectNotFound` (`404 STORAGE_OBJECT_NOT_FOUND`) for
+`NoSuchKey`, `NoSuchObject` and `NoSuchVersion`;
+`StorageError::Unavailable` (`503 STORAGE_UNAVAILABLE`) for a network
+failure, the "try later" codes (`SlowDown`, `ServiceUnavailable`...) and a
+non-S3 `500`/`502`/`503`/`504`; `StorageError::Refused` (`502
+STORAGE_ERROR`) for the rest, `NoSuchBucket` and a refused credential
+included. The variant keeps the `s3_code` and the cause (`S3Cause`, with
+the whole `S3Error`); the HTTP envelope carries no bucket, key or S3
+message. A call refused before
 the network (invalid bucket name, `expires` out of range) is
 `StorageError::Invalid`; a disabled client, `StorageError::Disabled`.
 
@@ -276,21 +282,20 @@ waiting 0, 0.4, 0.8, 1.6 and 3.2 s.
 | Where | Python | Rust |
 | --- | --- | --- |
 | Region without `region` | `GET ?location` per bucket. | `us-east-1` directly (what MinIO answers). |
-| Retries exhausted | Honours `Retry-After`; when spent, `MaxRetryError`. | Backoff only; when spent, the last answer's `S3Error`. |
+| Retries exhausted | Honours `Retry-After`; when spent, `StorageUnavailableException`. | Backoff only; when spent, the last answer, translated. |
 | Copy over 5 GiB on one credential | `compose_object` (multipart copy). | `StorageError::Invalid`. |
 | Remove one version | `remove_object(..., version_id=)`. | `remove_object_version`. |
 | Upload an open file | `put_object(data=<file>, length=-1)`. | `put_object_stream` with an `AsyncRead`. |
 | Multipart parts | 3 threads. | Sequential; the `ETag` is the same. |
-| `BucketRoutedMinIOClient` | Subclass. | Alias; routes live in `MinioOptions::bucket_credentials`. |
+| `BucketRoutedS3Client` | Subclass. | Alias; routes live in `S3Options::bucket_credentials`. |
 | `presigned_get_urls` | `async`. | Synchronous: signing does no I/O. |
-| `InvalidResponseError` | Its own type. | `StorageError::Io`, same message. |
 | Download `304`/`416` | No `Content-Length`. | `content-length: 0` (axum adds it). |
 | Resumable upload (tus) | `S3TusStore`, `make_tus_router`. | The same: [resumable upload](storage-tus.md). |
 
 ## Recap
 
-- `AsyncMinioClient::new(endpoint, key, secret, MinioOptions)`; feature
-  `minio`.
+- `AsyncS3Client::new(endpoint, key, secret, S3Options)`; feature
+  `s3`.
 - `put_object` (with multipart), `stat_object`, `stream_object`,
   `list_objects`, `copy_object`, `remove_object(s)` talk to the store.
 - `presigned_get_url`, `presigned_put_url` and `presigned_post_policy` sign

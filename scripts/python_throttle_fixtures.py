@@ -9,12 +9,8 @@ import asyncio
 from typing import Any
 
 from python_rate_limit_clock import FakeClock
-from tempest_fastapi_sdk import (
-    AttemptThrottle,
-    InMemoryThrottleBackend,
-    TooManyRequestsException,
-    login_throttle_key,
-)
+from tempest_fastapi_sdk.exceptions import TooManyRequestsException
+from tempest_fastapi_sdk.utils import AttemptThrottle, InMemoryThrottleBackend, login_throttle_key
 
 
 class FailingBackend:

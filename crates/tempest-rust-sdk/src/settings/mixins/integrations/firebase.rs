@@ -1,6 +1,6 @@
 //! `FirebaseSettings`: the service account of Firebase Admin.
 
-use crate::settings::{FirebaseKwargs, Settings};
+use crate::settings::{FirebaseKwargs, SecretStr, Settings};
 
 /// Firebase Admin credentials for ID token verification and FCM: the
 /// Python `FirebaseSettings`. Each field reads the variable of the same
@@ -30,7 +30,7 @@ pub struct FirebaseSettings {
     /// `FIREBASE_CREDENTIALS_JSON`: the service-account JSON inline.
     /// Default: `""`.
     #[settings(default)]
-    pub firebase_credentials_json: String,
+    pub firebase_credentials_json: SecretStr,
 }
 
 impl FirebaseSettings {
@@ -46,9 +46,9 @@ impl FirebaseSettings {
                 ..FirebaseKwargs::default()
             };
         }
-        let filled = |value: &String| (!value.is_empty()).then(|| value.clone());
+        let filled = |value: &str| (!value.is_empty()).then(|| value.to_owned());
         FirebaseKwargs {
-            credentials_json: filled(&self.firebase_credentials_json),
+            credentials_json: filled(self.firebase_credentials_json.get_secret_value()),
             credentials_path: filled(&self.firebase_credentials_path),
             project_id: filled(&self.firebase_project_id),
             enabled: None,
