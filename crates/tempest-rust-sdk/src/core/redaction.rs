@@ -195,8 +195,11 @@ fn build_key_value_pattern(replacement: &str) -> Regex {
     } else {
         format!("{}|", fancy_regex::escape(replacement))
     };
+    let bare: String = format!(r#"[^{PY_SPACE}"',;&}}\]]"#);
+    let group: String = format!(r#"\[[^{PY_SPACE}"',;&}}\[\]]*\]"#);
+    let closers: String = format!(r"[\]}}]+(?={bare})");
     compile(&format!(
-        r#"(?i)(?<![{PY_WORD}-])(?P<key>[{PY_WORD}-]++)(?P<sep>["']?[{PY_SPACE}]*[=:][{PY_SPACE}]*["']?)(?P<value>(?:(?:basic|bearer|digest|token)[{PY_SPACE}]+)?(?:{marker}[^{PY_SPACE}"',;&}}\]])+)"#
+        r#"(?i)(?<![{PY_WORD}-])(?P<key>[{PY_WORD}-]++)(?P<sep>["']?[{PY_SPACE}]*[=:][{PY_SPACE}]*["']?)(?P<value>(?:(?:basic|bearer|digest|token)[{PY_SPACE}]+)?(?:{marker}{group}|{bare}|{closers})++)"#
     ))
 }
 

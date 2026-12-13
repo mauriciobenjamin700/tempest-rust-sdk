@@ -41,26 +41,20 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.pool import StaticPool
 
-import tempest_fastapi_sdk.auth.service as service_module
+from python_auth_flows_fixtures import auth_service_patches
 import tempest_fastapi_sdk.utils.jwt as jwt_module
-from tempest_fastapi_sdk import (
-    BaseModel,
+from tempest_fastapi_sdk import BaseModel, register_exception_handlers
+from tempest_fastapi_sdk.api import GitHubOAuthClient, GoogleOAuthClient, OAuthUser, OIDCProvider
+from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
+from tempest_fastapi_sdk.db import (
     BaseUserModel,
-    GitHubOAuthClient,
-    GoogleOAuthClient,
-    HTTPClient,
     MFAMixin,
-    OAuthUser,
-    OIDCProvider,
-    PasswordUtils,
-    UserAuthService,
-    make_auth_router,
     make_user_oauth_account_model,
     make_user_recovery_code_model,
     make_user_refresh_token_model,
     make_user_token_model,
-    register_exception_handlers,
 )
+from tempest_fastapi_sdk.utils import HTTPClient, PasswordUtils
 from tempest_fastapi_sdk.exceptions import AppException
 from tempest_fastapi_sdk.settings.mixins import AuthSettings, JWTSettings
 
@@ -354,9 +348,7 @@ async def _run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     saved: dict[str, str] = {}
     states: list[str] = []
     patches = [
-        mock.patch.object(service_module, "utcnow", lambda: FIXED_NOW),
-        mock.patch.object(service_module, "generate_opaque_token", counter.token),
-        mock.patch.object(service_module, "uuid4", counter.uuid),
+        *auth_service_patches(lambda: FIXED_NOW, counter.token, counter.uuid),
         mock.patch.object(jwt_module, "datetime", FixedDatetime),
         mock.patch.dict(os.environ, {"ENV": "test"}, clear=False),
     ]

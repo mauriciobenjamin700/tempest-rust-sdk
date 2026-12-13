@@ -134,7 +134,10 @@ mod routes {
                         &mut session,
                         &user,
                         &payload.code,
-                        MfaConfirmOptions::default(),
+                        MfaConfirmOptions {
+                            throttle: state.mfa_throttle.clone(),
+                            ..MfaConfirmOptions::default()
+                        },
                     )
                     .await?;
                 let (access, refresh): (String, String) = service(&state)

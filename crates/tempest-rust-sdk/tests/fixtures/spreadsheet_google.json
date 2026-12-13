@@ -73,12 +73,12 @@
     {
       "input": "https://docs.google.com/spreadsheets/d/1AbC-_9z/edit?gid=12%0A",
       "format": "csv",
-      "url": "https://docs.google.com/spreadsheets/d/1AbC-_9z/export?format=csv&gid=12\n"
+      "value_error": "gid must be a number, got '12\\n'."
     },
     {
       "input": "https://docs.google.com/spreadsheets/d/1AbC-_9z/edit?gid=12%0A",
       "format": "xlsx",
-      "url": "https://docs.google.com/spreadsheets/d/1AbC-_9z/export?format=xlsx&gid=12\n"
+      "value_error": "gid must be a number, got '12\\n'."
     },
     {
       "input": "https://docs.google.com/spreadsheets/d/1AbC-_9z/edit?gid=1+2",

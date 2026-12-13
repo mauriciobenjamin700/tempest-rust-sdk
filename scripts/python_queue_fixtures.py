@@ -43,7 +43,7 @@ from tempest_fastapi_sdk.queue import (
     delivery_attempt,
     retry_queues,
 )
-from tempest_fastapi_sdk.queue.broker import _replay_route, _subscriber_ack_policy
+from tempest_fastapi_sdk.queue._broker_support import _replay_route, _subscriber_ack_policy
 from tempest_fastapi_sdk.queue.dedup import message_key
 from tempest_fastapi_sdk.queue.reliability import replay_headers
 from tempest_fastapi_sdk.queue.topology import rabbit_arguments, require_supported, unsupported_fields

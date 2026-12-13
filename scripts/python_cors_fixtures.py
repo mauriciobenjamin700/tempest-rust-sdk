@@ -12,7 +12,8 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 from fastapi.testclient import TestClient
 
-from tempest_fastapi_sdk import CORSSettings, apply_cors
+from tempest_fastapi_sdk.api import apply_cors
+from tempest_fastapi_sdk.settings import CORSSettings
 
 RECORDED_HEADERS: tuple[str, ...] = (
     "access-control-allow-origin",

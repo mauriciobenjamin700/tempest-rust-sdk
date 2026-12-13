@@ -25,13 +25,13 @@ from fastapi.testclient import TestClient
 from prometheus_client import generate_latest
 
 import tempest_fastapi_sdk.api.routers.metrics as sdk_metrics
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk import register_exception_handlers
+from tempest_fastapi_sdk.api import (
     BusinessMetrics,
     PrometheusMiddleware,
     make_prometheus_registry,
     make_prometheus_router,
     make_token_dependency,
-    register_exception_handlers,
 )
 
 CREATED_START: float = 1765065600.0

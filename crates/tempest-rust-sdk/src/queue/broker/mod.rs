@@ -4,7 +4,7 @@
 mod consume;
 mod declare;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fmt;
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -160,7 +160,7 @@ pub(crate) struct Inner {
     specs: Mutex<IndexMap<String, QueueSpec>>,
     subscriptions: Mutex<Vec<Subscription>>,
     middlewares: Mutex<Vec<Arc<dyn ConsumeMiddleware>>>,
-    retry_topologies: Mutex<HashMap<String, RetryTopology>>,
+    retry_topologies: Mutex<IndexMap<String, RetryTopology>>,
 }
 
 fn locked<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -215,7 +215,7 @@ impl MessageBroker {
                 specs: Mutex::new(IndexMap::new()),
                 subscriptions: Mutex::new(Vec::new()),
                 middlewares: Mutex::new(Vec::new()),
-                retry_topologies: Mutex::new(HashMap::new()),
+                retry_topologies: Mutex::new(IndexMap::new()),
             }),
         }
     }
@@ -232,6 +232,15 @@ impl MessageBroker {
     #[must_use]
     pub fn specs(&self) -> IndexMap<String, QueueSpec> {
         locked(&self.inner.specs).clone()
+    }
+
+    /// The retry chains [`declare_retry_topology`](Self::declare_retry_topology)
+    /// declared, in declaration order.
+    fn retry_chains(&self) -> Vec<RetryTopology> {
+        locked(&self.inner.retry_topologies)
+            .values()
+            .cloned()
+            .collect()
     }
 
     fn bind(&self, channel: &Channel) -> Result<(), QueueError> {
@@ -410,7 +419,7 @@ impl MessageBroker {
             .confirm_select(ConfirmSelectOptions::default())
             .await?;
         if self.inner.options.declare_topology {
-            declare::declare_dead_letters(&channel, &self.specs()).await?;
+            declare::declare_dead_letters(&channel, &self.specs(), &self.retry_chains()).await?;
         }
         let subscriptions: Vec<Subscription> = locked(&self.inner.subscriptions).clone();
         let middlewares: Arc<[Arc<dyn ConsumeMiddleware>]> =

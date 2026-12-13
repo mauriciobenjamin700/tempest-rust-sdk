@@ -1,8 +1,7 @@
 //! RFC 5988 `Link` headers for paginated responses.
 
+use std::collections::HashSet;
 use std::fmt::Write;
-
-use indexmap::IndexMap;
 
 /// Options of [`build_pagination_link_header`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -121,12 +120,10 @@ fn split_url(url: &str) -> (String, &str, &str) {
 /// Build the `Link` header for page `page` of `pages`.
 ///
 /// `first` and `prev` from the second page on, `next` and `last` until the
-/// last page, and an empty string when there are no pages. The query of
-/// `base_url` is kept, decoded once and encoded again.
-///
-/// Python encodes that query a second time (`q=a%20b` becomes
-/// `q=a%2520b`), so its `next` link sends the literal `a%20b`. This port
-/// does not reproduce the bug.
+/// last page, and an empty string when there are no pages. Existing query
+/// parameters on `base_url` are kept in order (repeated keys included),
+/// decoded once and encoded again; an existing `page_param` or `size_param`
+/// is replaced in place rather than duplicated.
 ///
 /// ```
 /// use tempest_rust_sdk::{LinkHeaderOptions, build_pagination_link_header};
@@ -155,18 +152,48 @@ pub fn build_pagination_link_header(
         return String::new();
     }
     let (prefix, query, fragment) = split_url(base_url);
-    let mut params: IndexMap<String, String> = options.extra_params.iter().cloned().collect();
+    let mut existing_pairs: Vec<(String, String)> = Vec::new();
     if !query.is_empty() {
         for pair in query.split('&') {
+            if pair.is_empty() {
+                continue;
+            }
             let (key, value): (&str, &str) = pair.split_once('=').unwrap_or((pair, ""));
-            params.insert(unquote_plus(key), unquote_plus(value));
+            existing_pairs.push((unquote_plus(key), unquote_plus(value)));
+        }
+    }
+    let existing_keys: HashSet<String> =
+        existing_pairs.iter().map(|(key, _)| key.clone()).collect();
+    let mut base_pairs: Vec<(String, String)> = existing_pairs;
+    for (key, value) in &options.extra_params {
+        if !existing_keys.contains(key) {
+            base_pairs.push((key.clone(), value.clone()));
         }
     }
     let url_for = |target: i64| -> String {
-        let mut target_params: IndexMap<String, String> = params.clone();
-        target_params.insert(options.page_param.clone(), target.to_string());
-        target_params.insert(options.size_param.clone(), page_size.to_string());
-        let encoded: String = target_params
+        let overrides: [(&str, String); 2] = [
+            (options.page_param.as_str(), target.to_string()),
+            (options.size_param.as_str(), page_size.to_string()),
+        ];
+        let mut params: Vec<(String, String)> = Vec::with_capacity(base_pairs.len() + 2);
+        let mut placed: HashSet<&str> = HashSet::new();
+        for (key, value) in &base_pairs {
+            if let Some((override_key, override_value)) =
+                overrides.iter().find(|(name, _)| *name == key.as_str())
+            {
+                if placed.insert(*override_key) {
+                    params.push(((*override_key).to_owned(), override_value.clone()));
+                }
+                continue;
+            }
+            params.push((key.clone(), value.clone()));
+        }
+        for (key, value) in &overrides {
+            if !placed.contains(*key) {
+                params.push(((*key).to_owned(), value.clone()));
+            }
+        }
+        let encoded: String = params
             .iter()
             .map(|(key, value)| format!("{}={}", quote_plus(key), quote_plus(value)))
             .collect::<Vec<String>>()

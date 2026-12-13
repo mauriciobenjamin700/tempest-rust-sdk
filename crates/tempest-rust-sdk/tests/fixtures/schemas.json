@@ -1,5 +1,5 @@
 {
-  "python_sdk_version": "0.385.0",
+  "python_sdk_version": "1.0.0",
   "datetimes": [
     {
       "input": "2024-01-01T12:00:00Z",
@@ -150,7 +150,7 @@
         "tag": "y",
         "s": "a b/c&d=é"
       },
-      "expected": "<https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=1&page_size=10#frag>; rel=\"first\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=1&page_size=10#frag>; rel=\"prev\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=3&page_size=10#frag>; rel=\"next\", <https://x.io/api/items?tag=x&s=a+b%2Fc%26d%3D%C3%A9&flag=&page=3&page_size=10#frag>; rel=\"last\""
+      "expected": "<https://x.io/api/items?tag=x&flag=&s=a+b%2Fc%26d%3D%C3%A9&page=1&page_size=10#frag>; rel=\"first\", <https://x.io/api/items?tag=x&flag=&s=a+b%2Fc%26d%3D%C3%A9&page=1&page_size=10#frag>; rel=\"prev\", <https://x.io/api/items?tag=x&flag=&s=a+b%2Fc%26d%3D%C3%A9&page=3&page_size=10#frag>; rel=\"next\", <https://x.io/api/items?tag=x&flag=&s=a+b%2Fc%26d%3D%C3%A9&page=3&page_size=10#frag>; rel=\"last\""
     },
     {
       "base_url": "/relative?page=9",
@@ -167,7 +167,7 @@
       "page_size": 10,
       "pages": 2,
       "python_bug": true,
-      "expected": "<https://x.io/api/items?q=a%2520b&page=2&page_size=10>; rel=\"next\", <https://x.io/api/items?q=a%2520b&page=2&page_size=10>; rel=\"last\""
+      "expected": "<https://x.io/api/items?q=a+b&page=2&page_size=10>; rel=\"next\", <https://x.io/api/items?q=a+b&page=2&page_size=10>; rel=\"last\""
     }
   ],
   "validate": [

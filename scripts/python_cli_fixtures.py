@@ -41,7 +41,7 @@ from typing import Any
 
 from typer.testing import CliRunner
 
-from tempest_fastapi_sdk import BaseUserModel
+from tempest_fastapi_sdk.db import BaseUserModel
 from tempest_fastapi_sdk.cli import docker_compose
 from tempest_fastapi_sdk.cli import secrets as secrets_module
 from tempest_fastapi_sdk.cli.main import app
@@ -103,7 +103,7 @@ already hold tables of these names on the SDK's shared metadata, so they are
 set aside while the project imports and put back afterwards."""
 
 USER_MODELS: str = '''\
-from tempest_fastapi_sdk import BaseUserModel
+from tempest_fastapi_sdk.db import BaseUserModel
 from tempest_fastapi_sdk.db import make_user_refresh_token_model
 
 
@@ -408,7 +408,9 @@ COMPOSE_EXTRAS: list[str] = [
     "",
     "cache",
     "queue,email",
+    "s3",
     "minio",
+    "cache,queue,s3,email",
     "cache,queue,minio,email",
     " Cache , tasks-redis ",
     "tasks",

@@ -26,7 +26,9 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 from python_rate_limit_clock import START, FakeClock
 from python_rate_limit_fixtures import SECRET, answer, key_func, run_steps, token
-from tempest_fastapi_sdk import JWTUtils, RateLimitMiddleware, register_exception_handlers
+from tempest_fastapi_sdk import register_exception_handlers
+from tempest_fastapi_sdk.api import RateLimitMiddleware
+from tempest_fastapi_sdk.utils import JWTUtils
 from tempest_fastapi_sdk.api.middlewares.quota import (
     MemoryQuotaStore,
     PlanRateLimitPolicy,
@@ -138,7 +140,7 @@ def config_errors() -> list[dict[str, Any]]:
             elif target == "static":
                 StaticRateLimitPolicy([])
             else:
-                from tempest_fastapi_sdk import MemoryRateLimitStore
+                from tempest_fastapi_sdk.api import MemoryRateLimitStore
 
                 RateLimitMiddleware(
                     FastAPI(),

@@ -558,10 +558,10 @@
             "é"
           ]
         ],
-        "status": 500,
-        "content_type": "text/plain; charset=utf-8",
-        "content_length": "21",
-        "body": "Internal Server Error"
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
       },
       {
         "configuration": "defaults",
@@ -577,10 +577,10 @@
             "é"
           ]
         ],
-        "status": 500,
+        "status": 200,
         "content_type": "text/plain; charset=utf-8",
-        "content_length": "21",
-        "body": "Internal Server Error"
+        "content_length": "6",
+        "body": "passed"
       },
       {
         "configuration": "custom names",
@@ -1698,10 +1698,10 @@
             "é"
           ]
         ],
-        "status": 500,
-        "content_type": "text/plain; charset=utf-8",
-        "content_length": "21",
-        "body": "Internal Server Error"
+        "status": 403,
+        "content_type": "application/json",
+        "content_length": "78",
+        "body": "{\"detail\":\"CSRF token mismatch.\",\"code\":\"CSRF_VALIDATION_FAILED\",\"details\":{}}"
       },
       {
         "configuration": "excluded",
@@ -1717,10 +1717,10 @@
             "é"
           ]
         ],
-        "status": 500,
+        "status": 200,
         "content_type": "text/plain; charset=utf-8",
-        "content_length": "21",
-        "body": "Internal Server Error"
+        "content_length": "6",
+        "body": "passed"
       }
     ],
     "dependency": [
@@ -1761,9 +1761,11 @@
         "options": {},
         "cookie": "csrf_token=",
         "status": 200,
-        "set_cookie": [],
+        "set_cookie": [
+          "csrf_token=minted-token; Path=/; SameSite=lax; Secure"
+        ],
         "body": {
-          "token": ""
+          "token": "minted-token"
         }
       },
       {
@@ -1831,9 +1833,11 @@
         },
         "cookie": "csrf_token=",
         "status": 200,
-        "set_cookie": [],
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=3600; Path=/; SameSite=strict"
+        ],
         "body": {
-          "token": ""
+          "token": "minted-token"
         }
       },
       {
@@ -1901,9 +1905,11 @@
         },
         "cookie": "csrf_token=",
         "status": 200,
-        "set_cookie": [],
+        "set_cookie": [
+          "csrf_token=minted-token; Max-Age=0; Path=/; SameSite=none; Secure"
+        ],
         "body": {
-          "token": ""
+          "token": "minted-token"
         }
       },
       {
@@ -3074,25 +3080,25 @@
         {
           "path": "/a%3F/.env",
           "ip": "203.0.113.20",
-          "status": 200,
-          "content_type": "text/plain; charset=utf-8",
-          "content_length": "17",
-          "body": "served /a%3F/.env"
-        },
-        {
-          "path": "/foo%3F-d+x",
-          "ip": "203.0.113.21",
           "status": 403,
           "content_type": "application/json",
           "content_length": "23",
           "body": "{\"detail\": \"Forbidden\"}"
+        },
+        {
+          "path": "/foo%3F-d+x",
+          "ip": "203.0.113.21",
+          "status": 200,
+          "content_type": "text/plain; charset=utf-8",
+          "content_length": "18",
+          "body": "served /foo%3F-d+x"
         }
       ],
       "bans": [
         {
-          "ip": "203.0.113.21",
+          "ip": "203.0.113.20",
           "ttl_seconds": 86400,
-          "reason": "/foo?-d+x"
+          "reason": "/a?/.env"
         }
       ]
     },

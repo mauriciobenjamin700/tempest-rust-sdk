@@ -1,5 +1,5 @@
 //! Object storage on the local disk, with encryption at rest and signed
-//! links to the app's own routes, and (feature `minio`) on an
+//! links to the app's own routes, and (feature `s3`) on an
 //! S3-compatible store, plus the tus resumable-upload server: Python's
 //! `tempest_fastapi_sdk.storage`.
 
@@ -8,7 +8,7 @@ mod download;
 mod error;
 mod local;
 mod router;
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 mod s3;
 mod stream;
 mod tus;
@@ -29,7 +29,10 @@ pub use download::{
     ObjectStat, StreamOptions, build_content_disposition, guess_media_type,
     object_download_response,
 };
-pub use error::{LocalObjectNotFoundError, S3Error, StorageError};
+pub use error::{
+    LocalObjectNotFoundError, S3_NOT_FOUND_CODES, S3_UNAVAILABLE_CODES, S3Cause, S3Error,
+    StorageBackendError, StorageError, UNAVAILABLE_HTTP_STATUSES,
+};
 pub use local::{
     DEFAULT_LOCAL_MAX_UPLOAD_BYTES, DEFAULT_LOCAL_STORAGE_ROUTE_PREFIX, LOCAL_GET_LINK_PARAMS,
     LOCAL_META_SUFFIX, LOCAL_POST_LINK_PARAMS, LOCAL_PRESIGN_MAX_EXPIRES, LOCAL_STORAGE_CHUNK_SIZE,
@@ -42,11 +45,10 @@ pub use router::{
     LocalStorageRouterOptions, POST_FORM_MAX_FIELDS, POST_FORM_OVERHEAD_BYTES,
     make_local_storage_router,
 };
-#[cfg(feature = "minio")]
+#[cfg(feature = "s3")]
 pub use s3::{
-    AccelRedirectOptions, AsyncMinioClient, BatchOptions, BucketRoutedMinioClient,
-    CopyObjectOptions, MinioOptions, PresignedGetUrlsOptions, PutObjectItem, S3Credential,
-    download_overrides,
+    AccelRedirectOptions, AsyncS3Client, BatchOptions, BucketRoutedS3Client, CopyObjectOptions,
+    PresignedGetUrlsOptions, PutObjectItem, S3Credential, S3Options, download_overrides,
 };
 pub use stream::ObjectStream;
 pub use tus::{

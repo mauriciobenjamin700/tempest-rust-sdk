@@ -28,7 +28,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use axum::http::request::Parts;
 
 use super::keys::{JwtDecoder, RateLimitKeyFn, bearer_token};
-use super::store::RateLimitConfigError;
+use super::store::{RateLimitConfigError, validate_window};
 use crate::core::{BoxError, BoxFuture, Clock, monotonic_clock};
 use crate::python;
 
@@ -86,17 +86,10 @@ impl RateLimitRule {
         burst: Option<u64>,
         scope: &str,
     ) -> Result<Self, RateLimitConfigError> {
-        if max_requests < 1 {
-            return Err(RateLimitConfigError("max_requests must be >= 1".to_owned()));
-        }
-        if window_seconds.is_nan() || window_seconds <= 0.0 {
-            return Err(RateLimitConfigError(
-                "window_seconds must be > 0".to_owned(),
-            ));
-        }
+        validate_window(max_requests, window_seconds)?;
         if burst == Some(0) {
             return Err(RateLimitConfigError(
-                "burst must be >= 1 when set".to_owned(),
+                "burst must be a finite number >= 1 when set".to_owned(),
             ));
         }
         Ok(Self {

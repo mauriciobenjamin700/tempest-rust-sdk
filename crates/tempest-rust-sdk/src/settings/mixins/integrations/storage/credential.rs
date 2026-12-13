@@ -132,12 +132,12 @@ impl SettingsField for StorageBucketCredential {}
 
 /// Decode the base64 keys of `STORAGE_LOCAL_ENCRYPTION_KEYS`, in order.
 pub(super) fn decode_local_encryption_keys(
-    value: &IndexMap<String, String>,
+    value: &IndexMap<String, SecretStr>,
 ) -> Result<IndexMap<String, Vec<u8>>, String> {
     value
         .iter()
         .map(|(key_id, encoded)| {
-            decode_base64_validated(encoded)
+            decode_base64_validated(encoded.get_secret_value())
                 .map(|key| (key_id.clone(), key))
                 .ok_or_else(|| {
                     format!(

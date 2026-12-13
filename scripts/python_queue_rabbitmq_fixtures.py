@@ -737,10 +737,14 @@ def record_retry() -> dict[str, Any]:
         try:
             await mq.declare_retry_topology(topology)
             await mq.publish("orders", "o-1", exchange="mx")
-            await until(lambda: len(deliveries) >= 5 and len(sunk) >= 3, "five deliveries")
+            await until(
+                lambda: len(deliveries) >= 3 and len(sunk) >= 1 and depth("retry", topology.dead.name) == 1,
+                "three deliveries and dead-letter routing",
+            )
+            dead = take("retry", topology.dead.name)
         finally:
             await mq.disconnect()
-        return {"deliveries": deliveries[:5], "sunk": sunk[:3]}
+        return {"deliveries": deliveries, "sunk": sunk, "dead": dead}
 
     return in_vhost("retry", body)
 

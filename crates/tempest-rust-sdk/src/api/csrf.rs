@@ -124,7 +124,7 @@ pub struct CsrfToken {
 
 impl CsrfToken {
     /// The token of a request with these headers: the cookie's value when
-    /// the cookie is present, even empty, or a fresh token and the
+    /// the cookie is present and non-empty, or a fresh token and the
     /// `Set-Cookie` header that stores it.
     ///
     /// # Errors
@@ -132,7 +132,9 @@ impl CsrfToken {
     /// The random source failed, or `cookie_name` holds a character a
     /// cookie name cannot (Python's `CookieError`).
     pub fn from_headers(headers: &HeaderMap, options: &CsrfTokenOptions) -> io::Result<Self> {
-        if let Some(token) = request_cookie(headers, &options.cookie_name) {
+        if let Some(token) =
+            request_cookie(headers, &options.cookie_name).filter(|token| !token.is_empty())
+        {
             return Ok(Self {
                 token,
                 set_cookie: None,

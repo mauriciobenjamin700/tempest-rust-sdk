@@ -523,9 +523,38 @@ where
             _ => Err(OrderByNotAllowedException {
                 order_by: order_by.to_owned(),
                 allowed: allowed.cloned(),
+                reason: None,
             }
             .into()),
         }
+    }
+
+    /// The column `order_by` names for cursor pagination: allowed and
+    /// non-nullable, since keyset comparisons skip `NULL` rows.
+    pub(crate) fn resolve_cursor_order_column(
+        &self,
+        order_by: &str,
+    ) -> Result<E::Column, AppError> {
+        let column: E::Column = self.resolve_order_column(order_by)?;
+        if !column.def().is_null() {
+            return Ok(column);
+        }
+        let cursor_allowed: Option<Vec<String>> =
+            self.options.orderable_columns.as_ref().map(|names| {
+                names
+                    .iter()
+                    .filter(|name| {
+                        column_named::<E>(name).is_some_and(|candidate| !candidate.def().is_null())
+                    })
+                    .cloned()
+                    .collect()
+            });
+        Err(OrderByNotAllowedException {
+            order_by: order_by.to_owned(),
+            allowed: cursor_allowed,
+            reason: Some("nullable".to_owned()),
+        }
+        .into())
     }
 
     /// The `WHERE` of a read: the filters, the extra condition and, on a

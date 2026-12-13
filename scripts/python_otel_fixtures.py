@@ -273,7 +273,7 @@ def _capture(logger_name: str) -> io.StringIO:
     Returns:
         io.StringIO: The buffer.
     """
-    from tempest_fastapi_sdk import JSONFormatter
+    from tempest_fastapi_sdk.core import JSONFormatter
 
     sink: io.StringIO = io.StringIO()
     logger: logging.Logger = logging.getLogger(logger_name)

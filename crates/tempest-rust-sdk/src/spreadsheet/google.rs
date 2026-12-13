@@ -174,10 +174,8 @@ fn python_space(character: char) -> bool {
     character.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&character)
 }
 
-/// `re.match(r"^\d+$")` on ASCII digits; `$` also matches before a final
-/// newline.
+/// `re.fullmatch(r"^\d+$")` on ASCII digits.
 fn digits(text: &str) -> bool {
-    let text: &str = text.strip_suffix('\n').unwrap_or(text);
     !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 

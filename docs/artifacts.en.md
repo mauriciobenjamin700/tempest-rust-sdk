@@ -1,7 +1,7 @@
 # Versioned artifacts
 
 `tempest_rust_sdk::artifacts` ports `tempest_fastapi_sdk.artifacts` from
-0.385.0: a "one current version per name" registry. An ONNX model, a rules
+1.0.0: a "one current version per name" registry. An ONNX model, a rules
 bundle or a configuration file gets many uploaded versions, and the
 service serves one.
 
@@ -11,7 +11,7 @@ tempest-rust-sdk = { version = "0.1", features = ["sqlite"] }
 ```
 
 The table and the registry need `db`; `file_digest` is in every build;
-`object_digest` needs `minio`.
+`object_digest` needs `s3`.
 
 ## The table
 

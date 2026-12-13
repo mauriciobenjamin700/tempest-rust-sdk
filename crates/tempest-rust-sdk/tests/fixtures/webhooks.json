@@ -915,9 +915,9 @@
         ]
       ],
       "body": "{\"event\":\"invoice.paid\",\"id\":42}",
-      "status": 500,
+      "status": 401,
       "content_type": "application/json",
-      "response": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}"
+      "response": "{\"detail\":\"Invalid webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
     {
       "path": "/prefixed",
@@ -1875,23 +1875,11 @@
               ],
               [
                 "content-type",
-                "text/plain"
-              ],
-              [
-                "content-type",
                 "application/json"
               ],
               [
                 "x-signature",
-                "forged"
-              ],
-              [
-                "x-signature",
                 "6d3bb6a35ccd41cb545a9c319806864a955b3f8bee2aae65fa38c28d743ca554"
-              ],
-              [
-                "x-webhook-event",
-                "spoofed"
               ],
               [
                 "x-webhook-event",

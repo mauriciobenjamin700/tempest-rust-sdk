@@ -1,5 +1,5 @@
 {
-  "python_sdk_version": "0.385.0",
+  "python_sdk_version": "1.0.0",
   "rows": [
     {
       "id": "00000000-0000-4000-8000-000000000001",
@@ -374,7 +374,13 @@
         ]
       },
       "result": {
-        "skus": []
+        "error": {
+          "code": "INVALID_FILTER_VALUE",
+          "details": {
+            "filter": "price__between",
+            "value": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+          }
+        }
       }
     },
     {
@@ -1051,26 +1057,15 @@
         "order_by": "price"
       },
       "result": {
-        "pages": [
-          {
-            "items": [
-              "A1",
-              "A2"
-            ],
-            "next_cursor": "eyJ2YWx1ZSI6NDAwMCwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDIifQ",
-            "has_more": true,
-            "limit": 2
-          },
-          {
-            "items": [
-              "C1",
-              "B1"
-            ],
-            "next_cursor": null,
-            "has_more": false,
-            "limit": 2
+        "error": {
+          "status": 422,
+          "code": "ORDER_BY_NOT_ALLOWED",
+          "message": "Cannot order by this field",
+          "details": {
+            "order_by": "price",
+            "reason": "nullable"
           }
-        ]
+        }
       }
     },
     {

@@ -33,6 +33,36 @@ const ADMIN_SPREADSHEET_EXTRA: &str = "tempest-fastapi-sdk[spreadsheet]";
 /// set OWASP lists for CSV injection: Python's `_CSV_FORMULA_TRIGGERS`.
 const CSV_FORMULA_TRIGGERS: [char; 6] = ['=', '+', '-', '@', '\t', '\r'];
 
+/// Neutralize a formula at the start of a cell or after `;`, `\r` or `\n`
+/// (with optional intervening `"`): Python's `_csv_cell`.
+fn neutralize_csv_formula(text: &str) -> String {
+    let mut out: String = String::with_capacity(text.len() + 2);
+    let chars: Vec<char> = text.chars().collect();
+    let mut index: usize = 0;
+    while index < chars.len() {
+        let ch: char = chars[index];
+        out.push(ch);
+        index += 1;
+        if matches!(ch, ';' | '\r' | '\n') {
+            let mut look: usize = index;
+            while look < chars.len() && chars[look] == '"' {
+                look += 1;
+            }
+            if look < chars.len() && CSV_FORMULA_TRIGGERS.contains(&chars[look]) {
+                while index < look {
+                    out.push('"');
+                    index += 1;
+                }
+                out.push('\'');
+            }
+        }
+    }
+    if out.starts_with(CSV_FORMULA_TRIGGERS) {
+        out.insert(0, '\'');
+    }
+    out
+}
+
 /// Characters that make Python's `csv` writer quote a cell: the
 /// delimiter, the quote and the line breaks. A `;` is not quoted, as in
 /// Python; the defect both SDKs share is in D11.
@@ -100,7 +130,9 @@ impl ExportCell {
     }
 
     /// The text Python's `csv` writer puts in the cell, a formula already
-    /// neutralized with a leading `'` (`_csv_cell`); numbers keep their sign.
+    /// neutralized with a leading `'` (`_csv_cell`), including triggers
+    /// after `;`, `\r` or `\n` (and optional `"` quotes); numbers keep
+    /// their sign.
     fn csv_text(&self) -> String {
         match self {
             Self::None => String::new(),
@@ -108,8 +140,7 @@ impl ExportCell {
             Self::Bool(false) => "False".to_owned(),
             Self::Integer(digits) => digits.clone(),
             Self::Float(number) => repr_float(*number),
-            Self::Text(text) if text.starts_with(CSV_FORMULA_TRIGGERS) => format!("'{text}"),
-            Self::Text(text) => text.clone(),
+            Self::Text(text) => neutralize_csv_formula(text),
         }
     }
 
@@ -317,7 +348,11 @@ mod tests {
         ])];
         assert_eq!(
             to_csv(&columns, &rows),
-            "label,n\r\n\"a,\"\"b\"\";c\",x;=1+1\r\n"
+            "label,n\r\n\"a,\"\"b\"\";c\",x;'=1+1\r\n"
+        );
+        assert_eq!(
+            ExportCell::Text("a\n\"\"=b;-c".to_owned()).csv_text(),
+            "a\n\"\"'=b;'-c"
         );
     }
 

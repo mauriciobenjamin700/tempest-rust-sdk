@@ -1,6 +1,6 @@
 # The `tempest` CLI
 
-Python's `tempest`, ported from `tempest_fastapi_sdk.cli` 0.385.0: it
+Python's `tempest`, ported from `tempest_fastapi_sdk.cli` 1.0.0: it
 scaffolds the service, generates and rotates secrets, checks the
 configuration, tests the connections and manages users. All of it behind the
 `cli` feature.
@@ -61,7 +61,7 @@ The flow is the usual one: router → controller → service → repository. The
 `service_info` example (`GET /api/`) goes through the four layers; copy the
 pattern for your domain.
 
-`--extras` turns on SDK features (`auth`, `cache`, `queue`, `minio`,
+`--extras` turns on SDK features (`auth`, `cache`, `queue`, `s3`,
 `email`; `admin` brings `auth`) and decides what goes into the compose file.
 With `auth` come the `users` table and the `user` command.
 
@@ -88,10 +88,7 @@ tempest secrets vapid                 # VAPID pair for Web Push
 `init` only writes a key that is missing, empty or looks like a template
 (`change-me`, `todo`, …); `--force` replaces the ones that have a value.
 The written `.env` gets mode `0600`, and so does the backup.
-
-!!! note "Different from Python"
-    An `export Y=2` line counts as `Y` being set. Python does not recognize
-    it and appends another `Y=` at the end of the file (D11).
+An `export Y=2` line counts as `Y` being set.
 
 ## Check the configuration
 
@@ -121,12 +118,15 @@ OK    database       sqlite+aiosqlite:///./app.db
 SKIP  redis          no REDIS_URL
 SKIP  rabbitmq       no RABBITMQ_URL
 SKIP  smtp           SMTP_HOST is still the mixin default
-SKIP  minio          no STORAGE_ENDPOINT
+SKIP  s3             no STORAGE_ENDPOINT
 OK    config checks  no error (2 warning(s))
 ```
 
 Each probe depends on its feature: without `cache`, the `redis` line says
-the feature is not enabled. URL passwords are masked (`***`).
+the feature is not enabled. `REDIS_URL`, `RABBITMQ_URL`, `SMTP_HOST` and
+`STORAGE_ENDPOINT` still at the mixin default, with no variable set, are
+`SKIP`: the probe does not answer for a service the project never
+configured. URL passwords are masked (`***`).
 
 ## Users
 

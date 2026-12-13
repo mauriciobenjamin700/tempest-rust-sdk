@@ -20,10 +20,10 @@ use serde_json::{Map, Value, json};
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::auth::{
     ACCESS_TOKEN_TYPE, ACT_CLAIM, AMR_CLAIM, AMR_EMAIL_LINK, AMR_EXTERNAL, AMR_HARDWARE_KEY,
-    AMR_OTP, AMR_PASSWORD, BearerToken, BearerTokenAuth, BearerTokenOptions, JwtOptions, JwtUtils,
-    MFA_AMR, MFA_AMR_METHODS, MFA_TOKEN_TYPE, MfaRequiredAuth, MfaRequiredOptions, MfaToken,
-    PASSWORD_AMR, REFRESH_TOKEN_TYPE, STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr,
-    token_type_allowed,
+    AMR_OTP, AMR_PASSWORD, BearerToken, BearerTokenAuth, BearerTokenOptions,
+    DEFAULT_LEGACY_TYPE_CLAIMS, JwtOptions, JwtUtils, MFA_AMR, MFA_AMR_METHODS, MFA_TOKEN_TYPE,
+    MfaRequiredAuth, MfaRequiredOptions, MfaToken, PASSWORD_AMR, REFRESH_TOKEN_TYPE,
+    STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr, token_type_allowed,
 };
 use tempest_rust_sdk::{AppError, MISSING_TOKEN_MESSAGE};
 use tower::ServiceExt;
@@ -55,6 +55,7 @@ fn constants_match_python() {
         "AMR_HARDWARE_KEY": AMR_HARDWARE_KEY,
         "AMR_OTP": AMR_OTP,
         "AMR_PASSWORD": AMR_PASSWORD,
+        "DEFAULT_LEGACY_TYPE_CLAIMS": DEFAULT_LEGACY_TYPE_CLAIMS,
         "MFA_AMR": MFA_AMR,
         "MFA_AMR_METHODS": MFA_AMR_METHODS,
         "MFA_TOKEN_TYPE": MFA_TOKEN_TYPE,

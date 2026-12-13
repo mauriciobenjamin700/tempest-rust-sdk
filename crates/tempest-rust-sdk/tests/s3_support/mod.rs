@@ -8,7 +8,7 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
-use tempest_rust_sdk::storage::{AsyncMinioClient, MinioOptions, S3Credential, StorageError};
+use tempest_rust_sdk::storage::{AsyncS3Client, S3Credential, S3Options, StorageError};
 
 const FIXTURES: &str = include_str!("../fixtures/storage_s3.json");
 
@@ -30,8 +30,8 @@ fn text(spec: &Value, name: &str) -> Option<String> {
 
 /// The client a recorded spec builds (`bucket_credentials` as
 /// `[access_key, secret_key]` pairs), dating signatures with [`now`].
-pub fn build(spec: &Value) -> Result<AsyncMinioClient, StorageError> {
-    let defaults: MinioOptions = MinioOptions::default();
+pub fn build(spec: &Value) -> Result<AsyncS3Client, StorageError> {
+    let defaults: S3Options = S3Options::default();
     let credentials: IndexMap<String, S3Credential> = spec
         .get("bucket_credentials")
         .and_then(Value::as_object)
@@ -50,7 +50,7 @@ pub fn build(spec: &Value) -> Result<AsyncMinioClient, StorageError> {
                 .collect()
         })
         .unwrap_or_default();
-    let options: MinioOptions = MinioOptions {
+    let options: S3Options = S3Options {
         default_bucket: text(spec, "default_bucket").unwrap_or(defaults.default_bucket),
         secure: spec.get("secure").and_then(Value::as_bool).unwrap_or(false),
         region: text(spec, "region").unwrap_or(defaults.region),
@@ -65,7 +65,7 @@ pub fn build(spec: &Value) -> Result<AsyncMinioClient, StorageError> {
         enabled: spec.get("enabled").and_then(Value::as_bool).unwrap_or(true),
         bucket_credentials: credentials,
     };
-    Ok(AsyncMinioClient::new(
+    Ok(AsyncS3Client::new(
         spec["endpoint"].as_str().expect("endpoint"),
         spec["access_key"].as_str().expect("access_key"),
         spec["secret_key"].as_str().expect("secret_key"),
@@ -74,24 +74,17 @@ pub fn build(spec: &Value) -> Result<AsyncMinioClient, StorageError> {
     .with_clock(Arc::new(now)))
 }
 
-/// The recorder's `failure`: type name and message, plus the stable
-/// `S3Error` fields.
+/// The recorder's `failure`: the Python type name and `str(exc)`.
 pub fn failure(error: &StorageError) -> Value {
-    match error {
-        StorageError::S3(error) => json!({
-            "error": "S3Error",
-            "code": error.code,
-            "message": error.message,
-            "resource": error.resource,
-            "bucket_name": error.bucket_name,
-            "object_name": error.object_name,
-        }),
-        StorageError::Invalid(_) => json!({"error": "ValueError", "message": error.to_string()}),
-        StorageError::Disabled(_) => {
-            json!({"error": "IntegrationDisabledException", "message": error.to_string()})
-        }
-        other => json!({"error": "OSError", "message": other.to_string()}),
-    }
+    let kind: &str = match error {
+        StorageError::Invalid(_) => "ValueError",
+        StorageError::Disabled(_) => "IntegrationDisabledException",
+        StorageError::Refused(_) => "StorageException",
+        StorageError::Unavailable(_) => "StorageUnavailableException",
+        StorageError::ObjectNotFound(_) => "StorageObjectNotFoundException",
+        _ => "OSError",
+    };
+    json!({"error": kind, "message": error.to_string()})
 }
 
 /// The recorder's `outcome`.

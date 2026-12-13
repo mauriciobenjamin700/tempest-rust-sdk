@@ -31,6 +31,8 @@ mod mixins;
 mod sources;
 mod values;
 
+pub(crate) use values::with_revealed_secrets;
+
 use std::fmt;
 
 use serde_json::{Map, Value};
@@ -46,11 +48,6 @@ pub use kwargs::{
     HostedGenAiKwargs, HttpClientKwargs, LocalStorageKwargs, OpenAiKwargs, OpenAiSpeechKwargs,
     RemoteHostBridgeKwargs, StorageKwargs, WebPushKwargs,
 };
-#[expect(
-    deprecated,
-    reason = "re-exported so the deprecated name keeps resolving"
-)]
-pub use mixins::MinioSettings;
 #[cfg(all(feature = "webauthn", feature = "api", feature = "db"))]
 pub(crate) use mixins::split_scheme_host;
 pub use mixins::{
@@ -196,6 +193,10 @@ pub trait BaseAppSettings: Sized {
     /// Append the converters this struct declares, fragments first:
     /// `DEPRECATED_ENV_CONVERTERS` collected across the MRO.
     fn deprecated_env_converters(converters: &mut Vec<DeprecatedEnvConverter>);
+
+    /// Append the `(old, new)` removed variables this struct refuses,
+    /// fragments first: `REMOVED_ENV_VARS` collected across the MRO.
+    fn removed_env_vars(_removed: &mut Vec<(&'static str, &'static str)>) {}
 
     /// Parse the merged sources, recording every error.
     fn from_object(

@@ -415,7 +415,6 @@ async fn guard_matches_python() {
         FeatureFlagsOptions::default(),
     );
     let app: Router = guard_app(&flags);
-    let mut deviations: usize = 0;
     for case in cases {
         if let Some(before) = case.get("before") {
             flags
@@ -449,17 +448,6 @@ async fn guard_matches_python() {
             .expect("body");
         let body: String = String::from_utf8(bytes.to_vec()).expect("UTF-8");
         let context: String = format!("{case}");
-        if case.get("payload").and_then(Value::as_str) == Some("{not json") {
-            deviations += 1;
-            assert_eq!(case["status"], 422, "{context}");
-            assert_eq!(status, StatusCode::NOT_FOUND, "{context}");
-            assert_eq!(
-                body,
-                r#"{"detail":"Feature not available","code":"FEATURE_DISABLED","details":{}}"#,
-                "{context}"
-            );
-            continue;
-        }
         assert_eq!(status.as_u16(), case["status"], "{context}");
         assert_eq!(
             content_type.as_deref(),
@@ -468,7 +456,6 @@ async fn guard_matches_python() {
         );
         assert_eq!(body, text(&case["body"]), "{context}");
     }
-    assert_eq!(deviations, 1);
 }
 
 #[tokio::test]

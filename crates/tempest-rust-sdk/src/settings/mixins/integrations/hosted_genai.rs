@@ -13,7 +13,7 @@ use crate::schemas::input::{FromInput, InputErrors};
 use crate::settings::values::literal;
 use crate::settings::{
     AnthropicKwargs, DeepSeekKwargs, GeminiKwargs, HostedGenAiKwargs, OpenAiKwargs,
-    OpenAiSpeechKwargs, Settings, SettingsField,
+    OpenAiSpeechKwargs, SecretStr, Settings, SettingsField,
 };
 
 /// Effort values translated to Gemini's `reasoning_effort`: `xhigh` and
@@ -140,13 +140,13 @@ pub struct HostedGenAiSettings {
     pub genai_provider: Option<HostedProvider>,
     /// `GENAI_API_KEY`: key for `GENAI_PROVIDER`. Default: `""`.
     #[settings(default)]
-    pub genai_api_key: String,
+    pub genai_api_key: SecretStr,
     /// `GENAI_BASE_URL`: API root for `GENAI_PROVIDER`. Default: `""`.
     #[settings(default)]
     pub genai_base_url: String,
     /// `ANTHROPIC_API_KEY`. Default: `""`.
     #[settings(default)]
-    pub anthropic_api_key: String,
+    pub anthropic_api_key: SecretStr,
     /// `ANTHROPIC_BASE_URL`. Default: `https://api.anthropic.com`.
     #[settings(default = "https://api.anthropic.com")]
     pub anthropic_base_url: String,
@@ -155,7 +155,7 @@ pub struct HostedGenAiSettings {
     pub anthropic_model: String,
     /// `OPENAI_API_KEY`. Default: `""`.
     #[settings(default)]
-    pub openai_api_key: String,
+    pub openai_api_key: SecretStr,
     /// `OPENAI_BASE_URL`. Default: `https://api.openai.com/v1`.
     #[settings(default = "https://api.openai.com/v1")]
     pub openai_base_url: String,
@@ -169,7 +169,7 @@ pub struct HostedGenAiSettings {
     pub openai_stt_model: String,
     /// `DEEPSEEK_API_KEY`. Default: `""`.
     #[settings(default)]
-    pub deepseek_api_key: String,
+    pub deepseek_api_key: SecretStr,
     /// `DEEPSEEK_BASE_URL`. Default: `https://api.deepseek.com`.
     #[settings(default = "https://api.deepseek.com")]
     pub deepseek_base_url: String,
@@ -178,7 +178,7 @@ pub struct HostedGenAiSettings {
     pub deepseek_model: String,
     /// `GOOGLE_API_KEY`. Default: `""`.
     #[settings(default)]
-    pub google_api_key: String,
+    pub google_api_key: SecretStr,
     /// `GOOGLE_BASE_URL`: Gemini's OpenAI-compatible root. Default:
     /// `https://generativelanguage.googleapis.com/v1beta/openai`.
     #[settings(default = "https://generativelanguage.googleapis.com/v1beta/openai")]
@@ -202,10 +202,22 @@ impl HostedGenAiSettings {
     /// The provider's own key and API root.
     fn provider_credentials(&self, provider: HostedProvider) -> (&str, &str) {
         match provider {
-            HostedProvider::Anthropic => (&self.anthropic_api_key, &self.anthropic_base_url),
-            HostedProvider::Openai => (&self.openai_api_key, &self.openai_base_url),
-            HostedProvider::Google => (&self.google_api_key, &self.google_base_url),
-            HostedProvider::Deepseek => (&self.deepseek_api_key, &self.deepseek_base_url),
+            HostedProvider::Anthropic => (
+                self.anthropic_api_key.get_secret_value(),
+                &self.anthropic_base_url,
+            ),
+            HostedProvider::Openai => (
+                self.openai_api_key.get_secret_value(),
+                &self.openai_base_url,
+            ),
+            HostedProvider::Google => (
+                self.google_api_key.get_secret_value(),
+                &self.google_base_url,
+            ),
+            HostedProvider::Deepseek => (
+                self.deepseek_api_key.get_secret_value(),
+                &self.deepseek_base_url,
+            ),
         }
     }
 
@@ -216,10 +228,11 @@ impl HostedGenAiSettings {
         let Some(provider) = self.genai_provider else {
             return "";
         };
-        if self.genai_api_key.is_empty() {
+        let key: &str = self.genai_api_key.get_secret_value();
+        if key.is_empty() {
             self.provider_credentials(provider).0
         } else {
-            &self.genai_api_key
+            key
         }
     }
 
@@ -241,7 +254,7 @@ impl HostedGenAiSettings {
     pub fn anthropic_kwargs(&self) -> AnthropicKwargs {
         AnthropicKwargs {
             model: self.anthropic_model.clone(),
-            api_key: self.anthropic_api_key.clone(),
+            api_key: self.anthropic_api_key.get_secret_value().to_owned(),
             base_url: self.anthropic_base_url.clone(),
         }
     }
@@ -260,7 +273,7 @@ impl HostedGenAiSettings {
         }
         Ok(OpenAiKwargs {
             model: self.openai_model.clone(),
-            api_key: self.openai_api_key.clone(),
+            api_key: self.openai_api_key.get_secret_value().to_owned(),
             base_url: self.openai_base_url.clone(),
             provider: "openai".to_owned(),
             max_tokens_field: "max_completion_tokens".to_owned(),
@@ -284,7 +297,7 @@ impl HostedGenAiSettings {
         }
         Ok(OpenAiSpeechKwargs {
             model: self.openai_stt_model.clone(),
-            api_key: self.openai_api_key.clone(),
+            api_key: self.openai_api_key.get_secret_value().to_owned(),
             base_url: self.openai_base_url.clone(),
             provider: "openai".to_owned(),
         })
@@ -296,7 +309,7 @@ impl HostedGenAiSettings {
     pub fn deepseek_kwargs(&self) -> DeepSeekKwargs {
         DeepSeekKwargs {
             model: self.deepseek_model.clone(),
-            api_key: self.deepseek_api_key.clone(),
+            api_key: self.deepseek_api_key.get_secret_value().to_owned(),
             base_url: self.deepseek_base_url.clone(),
             provider: "deepseek".to_owned(),
             structured_output: "json_object".to_owned(),
@@ -323,7 +336,7 @@ impl HostedGenAiSettings {
             .collect();
         Ok(GeminiKwargs {
             model: self.google_model.clone(),
-            api_key: self.google_api_key.clone(),
+            api_key: self.google_api_key.get_secret_value().to_owned(),
             base_url: self.google_base_url.clone(),
             provider: "google".to_owned(),
             structured_output: "json_schema".to_owned(),
@@ -371,10 +384,11 @@ impl HostedGenAiSettings {
                 )));
             }
             let (own_key, own_url) = self.provider_credentials(chosen);
-            let api_key: &str = if self.genai_api_key.is_empty() {
+            let override_key: &str = self.genai_api_key.get_secret_value();
+            let api_key: &str = if override_key.is_empty() {
                 own_key
             } else {
-                &self.genai_api_key
+                override_key
             };
             let base_url: &str = if self.genai_base_url.is_empty() {
                 own_url

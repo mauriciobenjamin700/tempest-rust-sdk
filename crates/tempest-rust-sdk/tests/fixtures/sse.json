@@ -20,13 +20,13 @@
       "input": {
         "data": "trailing\n"
       },
-      "encoded": "data: trailing\n\n"
+      "encoded": "data: trailing\ndata: \n\n"
     },
     {
       "input": {
         "data": "\n"
       },
-      "encoded": "data: \n\n"
+      "encoded": "data: \ndata: \n\n"
     },
     {
       "input": {
@@ -38,7 +38,7 @@
       "input": {
         "data": "a bc\u001cd\u000be\ff\u001dg\u001eh i"
       },
-      "encoded": "data: a\ndata: b\ndata: c\ndata: d\ndata: e\ndata: f\ndata: g\ndata: h\ndata: i\n\n"
+      "encoded": "data: a bc\u001cd\u000be\ff\u001dg\u001eh i\n\n"
     },
     {
       "input": {
@@ -236,19 +236,19 @@
       "input": {
         "event": "a\ndata: injected"
       },
-      "encoded": "event: a\ndata: injected\ndata: \n\n"
+      "error": "SSE 'event' must not contain a line break (CR or LF); it would inject fields into the frame: 'a\\ndata: injected'"
     },
     {
       "input": {
         "id": "1\r\nevent: evil"
       },
-      "encoded": "id: 1\r\nevent: evil\n\n"
+      "error": "SSE 'id' must not contain a line break (CR or LF); it would inject fields into the frame: '1\\r\\nevent: evil'"
     },
     {
       "input": {
         "comment": "line one\nline two"
       },
-      "encoded": ": line one\nline two\n\n"
+      "encoded": ": line one\n: line two\n\n"
     }
   ],
   "streams": [
@@ -576,12 +576,12 @@
           "no-cache"
         ],
         [
-          "x-accel-buffering",
-          "no"
-        ],
-        [
           "connection",
           "keep-alive"
+        ],
+        [
+          "x-accel-buffering",
+          "no"
         ],
         [
           "content-type",
@@ -595,10 +595,6 @@
       "path": "/lowercase",
       "status": 200,
       "headers": [
-        [
-          "cache-control",
-          "max-age=5"
-        ],
         [
           "cache-control",
           "no-cache"

@@ -134,14 +134,6 @@ const SECRETS_FILES: [&str; 6] = [
     "fresh.env.bak",
 ];
 
-/// The only `secrets` case whose answer differs: `init` on a file whose
-/// `Y` is written `export Y=2` (D11).
-fn is_export_case(case: &Value) -> bool {
-    case["files_before"]
-        .get("conf/app.env")
-        .is_some_and(|text| text.as_str().is_some_and(|text| text.contains("export Y")))
-}
-
 fn run_secrets_case(case: &Value) -> (Outcome, Value) {
     let root: PathBuf = workdir("secrets");
     write_files(&root, &case["files_before"]);
@@ -163,9 +155,6 @@ fn secrets_answer_as_python() {
     let cases: Value = fixtures()["secrets"].clone();
     let mut compared: usize = 0;
     for case in cases.as_array().expect("cases") {
-        if is_export_case(case) {
-            continue;
-        }
         let (outcome, files) = run_secrets_case(case);
         assert_eq!(
             outcome.stdout,
@@ -188,36 +177,7 @@ fn secrets_answer_as_python() {
         assert_eq!(files, case["files_after"], "{}", case["args"]);
         compared += 1;
     }
-    assert_eq!(compared, 24);
-}
-
-#[test]
-fn secrets_init_reads_an_exported_key_as_set() {
-    let cases: Value = fixtures()["secrets"].clone();
-    let case: &Value = cases
-        .as_array()
-        .expect("cases")
-        .iter()
-        .find(|case| is_export_case(case))
-        .expect("the export case");
-    assert_eq!(
-        case["stdout"],
-        "set Y (was missing)\nset Z (was missing)\nkept X (already set)\n"
-    );
-    assert_eq!(
-        case["files_after"]["conf/app.env"]["text"],
-        "  X=1\nexport Y=2\nY=tok1_48\nZ=tok2_48\n"
-    );
-    let (outcome, files) = run_secrets_case(case);
-    assert_eq!(
-        outcome.stdout,
-        "set Z (was missing)\nkept X (already set)\nkept Y (already set)\n"
-    );
-    assert_eq!(outcome.exit_code, 0);
-    assert_eq!(
-        files["conf/app.env"]["text"],
-        "  X=1\nexport Y=2\nZ=tok1_48\n"
-    );
+    assert_eq!(compared, 25);
 }
 
 #[test]

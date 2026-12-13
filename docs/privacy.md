@@ -238,7 +238,7 @@ assert_eq!(graph.violations(), Vec::<String>::new());
 
 `SubjectObjectStorage` guarda cada objeto em `<prefixo>/<titular>/<nome>`,
 sobre qualquer `SubjectStorageClient` (`LocalObjectStorageClient` ou, com
-`minio`, `AsyncMinioClient`). O prefixo do titular termina em `/`: o titular
+`s3`, `AsyncS3Client`). O prefixo do titular termina em `/`: o titular
 `1` nunca casa com os objetos do `10`. Nome com `..`, segmento vazio ou `/`
 no começo é recusado antes de chegar ao store.
 

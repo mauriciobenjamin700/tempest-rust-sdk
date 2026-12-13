@@ -25,8 +25,6 @@ pub struct FlagDependencyOptions {
     /// absent; `403` says it exists but is closed.
     pub status_code: u16,
     /// `detail` of the error envelope. Default `"Feature not available"`.
-    /// Empty answers `"Internal server error"`, as Python's
-    /// `message or cls.message` does.
     pub detail: String,
     /// `code` of the error envelope. Default `"FEATURE_DISABLED"`.
     pub code: String,
@@ -124,15 +122,12 @@ impl FlagDependency {
         {
             return Ok(());
         }
-        let mut error: AppError = AppError {
+        Err(AppError {
             status_code: gate.options.status_code,
             code: gate.options.code.clone(),
+            message: gate.options.detail.clone(),
             ..AppError::default()
-        };
-        if !gate.options.detail.is_empty() {
-            error.message.clone_from(&gate.options.detail);
-        }
-        Err(error)
+        })
     }
 }
 

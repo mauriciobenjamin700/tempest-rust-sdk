@@ -297,7 +297,7 @@ later, in its own phase.
 | `WebPushSettings` | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `WEBPUSH_DEFAULT_TTL_SECONDS` |
 | `FirebaseSettings` | `FIREBASE_ENABLED`, `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS_PATH`, `FIREBASE_CREDENTIALS_JSON` |
 | `PushSettings` | both of the above, with `web_enabled()`, `mobile_enabled()` and `enabled()` |
-| `StorageSettings` (and the old name `MinioSettings`) | `STORAGE_*`; the eight that were `MINIO_*` still read the old name |
+| `StorageSettings` | `STORAGE_*`; a `MINIO_*` still set refuses the load, naming the new variable |
 | `GenAiSettings` (`GenAISettings`) | `GENAI_CACHE_DIR`, `GENAI_OFFLINE`, `GENAI_HF_TOKEN` |
 | `HostedGenAiSettings` (`HostedGenAISettings`) | `GENAI_PROVIDER`, `GENAI_API_KEY`, `GENAI_BASE_URL` and `<PROVIDER>_API_KEY`/`_BASE_URL`/`_MODEL` of Anthropic, OpenAI, DeepSeek and Google |
 | `OpenPixSettings` | `OPENPIX_APP_ID`, `OPENPIX_ENVIRONMENT` (`sandbox`) |
@@ -326,7 +326,7 @@ struct AppSettings {
 
 let settings: AppSettings = AppSettings::load_from(SettingsSources::new().with_envs([
     ("ENV", "development"),
-    ("MINIO_ENDPOINT", "minio:9000"),
+    ("STORAGE_ENDPOINT", "minio:9000"),
     ("GENAI_PROVIDER", " openai "),
     ("OPENAI_API_KEY", "sk-test"),
 ]))
@@ -839,9 +839,6 @@ assert_eq!(values["LOGIN_URL"].as_deref(), Some("https://app.example.com/login")
   attribute.
 - `LINKEDIN_API_VERSION` takes ASCII digits only. Python takes any Unicode
   digit (`２０２５０５`), which then does not fit the header.
-- `MinioSettings` is a `#[deprecated]` type alias: the warning comes at
-  compile time, not at boot, and the `MINIO_*` read attributes do not exist
-  (read `storage_*`). The `MINIO_*` variables keep working.
 - The `*_kwargs()` return structs (`StorageKwargs`, `HttpClientKwargs`...)
   with Python's key names; the `ValueError` of `openai_kwargs`,
   `openai_speech_kwargs`, `gemini_kwargs` and `hosted_kwargs` is a

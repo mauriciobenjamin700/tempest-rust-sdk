@@ -33,13 +33,9 @@ use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
 
 const FIXTURES: &str = include_str!("fixtures/http.json");
 
-/// Scenarios where the Rust client differs from Python's on purpose (D11),
-/// each fixed by its own test below.
-const DEVIATIONS: [&str; 3] = [
-    "relative_path_without_slash_and_a_port",
-    "a_dropped_connection_is_not_retried_nor_counted",
-    "a_stream_client_error_trips_the_breaker",
-];
+/// Scenario where the Rust client differs from Python's on purpose (D11),
+/// fixed by its own test below.
+const DEVIATIONS: [&str; 1] = ["a_dropped_connection_is_not_retried_nor_counted"];
 
 fn fixtures() -> Value {
     serde_json::from_str(FIXTURES).expect("valid JSON")
@@ -288,21 +284,6 @@ async fn every_client_scenario_matches_python() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_relative_path_without_slash_joins_the_base_url() {
-    let scenario: Value = scenario("relative_path_without_slash_and_a_port");
-    assert_eq!(scenario["results"][0]["outcome"]["error"], "InvalidURL");
-    let (results, requests) = client::run(&scenario).await;
-    assert_eq!(
-        json!(results),
-        json!([{"outcome": {"status": 200, "body": ""}, "sleeps": []}])
-    );
-    assert_eq!(
-        requests,
-        json!({"/health": [{"method": "GET", "target": "/health", "headers": [], "body": ""}]})
-    );
-}
-
-#[tokio::test(flavor = "multi_thread")]
 async fn a_dropped_connection_counts_against_the_breaker() {
     let scenario: Value = scenario("a_dropped_connection_is_not_retried_nor_counted");
     assert_eq!(scenario["results"][1]["outcome"]["status"], 200);
@@ -317,23 +298,6 @@ async fn a_dropped_connection_counts_against_the_breaker() {
     assert_eq!(
         requests,
         json!({"/drop": [{"method": "GET", "target": "/drop", "headers": [], "body": ""}]})
-    );
-}
-
-#[tokio::test(flavor = "multi_thread")]
-async fn a_stream_client_error_does_not_trip_the_breaker() {
-    let scenario: Value = scenario("a_stream_client_error_trips_the_breaker");
-    assert_eq!(
-        scenario["results"][1]["outcome"]["error"],
-        "CircuitOpenError"
-    );
-    let (results, _) = client::run(&scenario).await;
-    assert_eq!(
-        json!(results),
-        json!([
-            {"outcome": {"error": "HTTPStatusError", "status": 404, "body": "", "read": []}, "sleeps": []},
-            {"outcome": {"status": 200, "body": ""}, "sleeps": []},
-        ])
     );
 }
 

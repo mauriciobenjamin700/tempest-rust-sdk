@@ -36,11 +36,6 @@ pub use mercado_pago::{MERCADO_PAGO_DEFAULT_BASE_URL, MercadoPagoSettings};
 pub use openpix::{OpenPixEnvironmentEnum, OpenPixSettings};
 pub use push::PushSettings;
 pub use revenuecat::{REVENUECAT_API_BASE_URL, RevenueCatSettings};
-#[expect(
-    deprecated,
-    reason = "re-exported so the deprecated name keeps resolving"
-)]
-pub use storage::MinioSettings;
 pub use storage::{
     DEFAULT_LOCAL_MAX_UPLOAD_BYTES, DEFAULT_LOCAL_STORAGE_ROUTE_PREFIX,
     DEV_LOCAL_STORAGE_SIGNING_SECRET, LOCAL_ENCRYPTION_KEY_BYTES,

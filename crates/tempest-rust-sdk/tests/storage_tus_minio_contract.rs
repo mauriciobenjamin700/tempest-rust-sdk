@@ -8,7 +8,7 @@
 //! Run through `make test`: without `TEMPEST_TEST_MINIO_ENDPOINT` the test
 //! fails.
 
-#![cfg(feature = "minio")]
+#![cfg(feature = "s3")]
 
 mod tus_support;
 
@@ -19,7 +19,7 @@ use axum::Router;
 use serde_json::{Value, json};
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, MinioOptions, ObjectStat, S3TusStore, S3TusStoreOptions, TusObjectClient,
+    AsyncS3Client, ObjectStat, S3Options, S3TusStore, S3TusStoreOptions, TusObjectClient,
     TusRouterOptions, TusStore, make_tus_router,
 };
 use tus_support::{
@@ -28,23 +28,23 @@ use tus_support::{
 
 const BUCKET: &str = "tus-contract";
 
-fn client() -> AsyncMinioClient {
+fn client() -> AsyncS3Client {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("{name} is unset: run through `make test`"))
     };
-    AsyncMinioClient::new(
+    AsyncS3Client::new(
         &variable("TEMPEST_TEST_MINIO_ENDPOINT"),
         &variable("TEMPEST_TEST_MINIO_ACCESS_KEY"),
         &variable("TEMPEST_TEST_MINIO_SECRET_KEY"),
-        MinioOptions {
+        S3Options {
             default_bucket: BUCKET.to_owned(),
-            ..MinioOptions::default()
+            ..S3Options::default()
         },
     )
     .expect("client")
 }
 
-async fn objects(client: &AsyncMinioClient) -> Value {
+async fn objects(client: &AsyncS3Client) -> Value {
     let mut found: BTreeMap<String, Value> = BTreeMap::new();
     for key in client.list_objects("", None, true).await.expect("list") {
         let stat: ObjectStat = client.stat_object(&key, None).await.expect("stat");
@@ -57,7 +57,7 @@ async fn objects(client: &AsyncMinioClient) -> Value {
     json!(found)
 }
 
-async fn empty_bucket(client: &AsyncMinioClient) {
+async fn empty_bucket(client: &AsyncS3Client) {
     if client.bucket_exists(None).await.expect("exists") {
         for key in client.list_objects("", None, true).await.expect("list") {
             client.remove_object(&key, None).await.expect("remove");
@@ -68,7 +68,7 @@ async fn empty_bucket(client: &AsyncMinioClient) {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn every_request_and_stored_object_matches_fastapi() {
-    let minio: AsyncMinioClient = client();
+    let minio: AsyncS3Client = client();
     empty_bucket(&minio).await;
     minio.ensure_bucket(None).await.expect("bucket");
     let clock: ScriptClock = ScriptClock::new();

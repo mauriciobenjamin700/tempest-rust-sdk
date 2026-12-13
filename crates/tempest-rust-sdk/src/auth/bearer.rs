@@ -18,7 +18,8 @@ use serde_json::{Map, Value};
 
 use super::jwt::JwtUtils;
 use super::token_types::{
-    ACCESS_TOKEN_TYPE, MFA_AMR_METHODS, TokenTypeOptions, token_amr, token_type_allowed,
+    ACCESS_TOKEN_TYPE, DEFAULT_LEGACY_TYPE_CLAIMS, MFA_AMR_METHODS, TokenTypeOptions, token_amr,
+    token_type_allowed,
 };
 use crate::exceptions::{
     AppError, AppException, MISSING_TOKEN_MESSAGE, MfaRequiredException, UnauthorizedException,
@@ -26,6 +27,36 @@ use crate::exceptions::{
 };
 use crate::python::{request_cookie, strip};
 use crate::schemas::input::query_pairs;
+
+pub(crate) const BEARER_CHALLENGE: &str = "Bearer";
+pub(crate) const INVALID_TOKEN_CHALLENGE: &str = r#"Bearer error="invalid_token""#;
+
+pub(crate) fn with_www_authenticate(mut error: AppError, challenge: &str) -> AppError {
+    if let Some((_, value)) = error
+        .headers
+        .iter_mut()
+        .find(|(name, _)| name.eq_ignore_ascii_case("www-authenticate"))
+    {
+        challenge.clone_into(value);
+    } else {
+        error
+            .headers
+            .push(("WWW-Authenticate".to_owned(), challenge.to_owned()));
+    }
+    error
+}
+
+fn present(value: &str) -> Option<String> {
+    let trimmed: &str = strip(value);
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
+
+fn default_legacy_claims() -> Vec<String> {
+    DEFAULT_LEGACY_TYPE_CLAIMS
+        .iter()
+        .map(|claim| (*claim).to_owned())
+        .collect()
+}
 
 /// The keyword arguments of Python's `make_bearer_token_dependency`.
 ///
@@ -59,7 +90,7 @@ impl Default for BearerTokenOptions {
             query_param: None,
             accepted_typ: vec![ACCESS_TOKEN_TYPE.to_owned()],
             strict: false,
-            legacy_claims: Vec::new(),
+            legacy_claims: default_legacy_claims(),
             error_message: MISSING_TOKEN_MESSAGE.to_owned(),
         }
     }
@@ -115,7 +146,7 @@ impl BearerTokenAuth {
     }
 
     /// The raw token: the `Authorization: Bearer` header, then the cookie,
-    /// then the query parameter, first hit wins.
+    /// then the query parameter, first non-empty hit wins.
     fn raw_token(&self, parts: &Parts) -> Option<String> {
         let options: &BearerTokenOptions = &self.inner.options;
         bearer_credentials(parts)
@@ -124,6 +155,8 @@ impl BearerTokenAuth {
                     .cookie_name
                     .as_deref()
                     .and_then(|name| request_cookie(&parts.headers, name))
+                    .as_deref()
+                    .and_then(present)
             })
             .or_else(|| {
                 let name: &str = options.query_param.as_deref()?;
@@ -131,6 +164,8 @@ impl BearerTokenAuth {
                     .into_iter()
                     .rev()
                     .find_map(|(key, value)| (key == name).then_some(value))
+                    .as_deref()
+                    .and_then(present)
             })
     }
 
@@ -146,28 +181,38 @@ impl BearerTokenAuth {
         )
     }
 
-    fn unauthorized(&self) -> AppError {
-        UnauthorizedException {
-            message: Some(self.inner.options.error_message.clone()),
-            ..UnauthorizedException::default()
-        }
-        .into()
+    fn unauthorized(&self, challenge: &str) -> AppError {
+        with_www_authenticate(
+            UnauthorizedException {
+                message: Some(self.inner.options.error_message.clone()),
+                ..UnauthorizedException::default()
+            }
+            .into(),
+            challenge,
+        )
     }
 
     /// The claims of the request's token.
     ///
     /// # Errors
     ///
-    /// `401 UNAUTHORIZED` with [`BearerTokenOptions::error_message`] when no
-    /// token is found or its type is refused; `401 INVALID_TOKEN` or
-    /// `401 TOKEN_EXPIRED` when it does not verify.
+    /// `401 UNAUTHORIZED` with `WWW-Authenticate: Bearer` when no token is
+    /// found, or `WWW-Authenticate: Bearer error="invalid_token"` when its
+    /// type is refused or it does not verify (`INVALID_TOKEN` /
+    /// `TOKEN_EXPIRED`).
     pub fn verify(&self, parts: &Parts) -> Result<Map<String, Value>, AppError> {
-        let raw: String = self.raw_token(parts).ok_or_else(|| self.unauthorized())?;
-        let claims: Map<String, Value> = self.inner.tokens.decode(&raw)?;
+        let raw: String = self
+            .raw_token(parts)
+            .ok_or_else(|| self.unauthorized(BEARER_CHALLENGE))?;
+        let claims: Map<String, Value> = self
+            .inner
+            .tokens
+            .decode(&raw)
+            .map_err(|error| with_www_authenticate(error.into(), INVALID_TOKEN_CHALLENGE))?;
         if self.type_allowed(&claims) {
             Ok(claims)
         } else {
-            Err(self.unauthorized())
+            Err(self.unauthorized(INVALID_TOKEN_CHALLENGE))
         }
     }
 
@@ -271,7 +316,7 @@ impl Default for MfaRequiredOptions {
                 .collect(),
             cookie_name: None,
             strict: false,
-            legacy_claims: Vec::new(),
+            legacy_claims: default_legacy_claims(),
             unauthorized_message: MISSING_TOKEN_MESSAGE.to_owned(),
             forbidden_message: MfaRequiredException::MESSAGE.to_owned(),
         }

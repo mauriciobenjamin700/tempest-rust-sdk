@@ -223,7 +223,10 @@ impl FcmTransport {
             return Ok(Self::disabled());
         }
         let text: String = if !settings.firebase_credentials_json.is_empty() {
-            settings.firebase_credentials_json.clone()
+            settings
+                .firebase_credentials_json
+                .get_secret_value()
+                .to_owned()
         } else if !settings.firebase_credentials_path.is_empty() {
             std::fs::read_to_string(&settings.firebase_credentials_path).map_err(|_| {
                 FcmConfigError(format!(
@@ -330,12 +333,18 @@ impl Inner {
         let failed = |class: &str| {
             PushError::failed(format!("FCM delivery failed for {masked}: {class}"), device)
         };
+        let credential_refused = || {
+            PushError::failed(
+                format!("FCM credential refused while sending to {masked}: RefreshError"),
+                device,
+            )
+        };
         let body: Vec<u8> = self.message(device, payload);
         let mut token: String = self
             .session
             .token(false)
             .await
-            .map_err(|RefreshError| failed("RefreshError"))?;
+            .map_err(|RefreshError| credential_refused())?;
         let mut refreshes: u32 = 0;
         loop {
             let response: HttpResponse = match self.post(&token, &body).await {
@@ -350,7 +359,7 @@ impl Inner {
                     .session
                     .token(true)
                     .await
-                    .map_err(|RefreshError| failed("RefreshError"))?;
+                    .map_err(|RefreshError| credential_refused())?;
                 continue;
             }
             if response.is_success() {

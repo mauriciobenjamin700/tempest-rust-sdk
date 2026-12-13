@@ -239,8 +239,8 @@ assert_eq!(graph.violations(), Vec::<String>::new());
 ## The subject's files
 
 `SubjectObjectStorage` keeps each object at `<prefix>/<subject>/<name>`, over
-any `SubjectStorageClient` (`LocalObjectStorageClient` or, with `minio`,
-`AsyncMinioClient`). The subject prefix ends in `/`: subject `1` never
+any `SubjectStorageClient` (`LocalObjectStorageClient` or, with `s3`,
+`AsyncS3Client`). The subject prefix ends in `/`: subject `1` never
 matches the objects of `10`. A name with `..`, an empty segment or a leading
 `/` is refused before it reaches the store.
 

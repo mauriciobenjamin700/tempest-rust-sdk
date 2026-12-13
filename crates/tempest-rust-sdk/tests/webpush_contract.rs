@@ -291,24 +291,6 @@ async fn check_endpoint_applies_the_egress_policy() {
     }
 }
 
-/// Cases where Python raises something other than a `WebPushError`, or a
-/// configuration error, and Rust answers differently (D11): the index of
-/// the case in `sends` and the reason.
-const SEND_DEVIATIONS: [(&str, &str); 3] = [
-    (
-        "/s/32",
-        "invalid p256dh point: Python ValueError escapes, Rust a Delivery error (HTTP None)",
-    ),
-    (
-        "/s/33",
-        "auth not base64: Python binascii.Error escapes, Rust a Delivery error (HTTP None)",
-    ),
-    (
-        "/s/34",
-        "IPv6 literal aud: Python cannot sign (WebPushConfigurationError), Rust signs and sends",
-    ),
-];
-
 async fn send_case(
     fixture: &Value,
     server: &FakePushServer,
@@ -385,12 +367,6 @@ async fn send_matches_pywebpush_byte_for_byte() {
     let mut compared: usize = 0;
     for case in fixture["sends"].as_array().expect("sends") {
         let endpoint: String = text(&case["endpoint"]);
-        if SEND_DEVIATIONS
-            .iter()
-            .any(|(suffix, _)| endpoint.ends_with(suffix))
-        {
-            continue;
-        }
         let (outcome, received, pinned) = send_case(&fixture, &server, closed, case).await;
         assert_eq!(outcome, case["error"], "{endpoint}");
         assert_eq!(received, case["received"], "{endpoint}");
@@ -399,60 +375,7 @@ async fn send_matches_pywebpush_byte_for_byte() {
         }
         compared += 1;
     }
-    assert_eq!(
-        compared,
-        fixture["sends"].as_array().expect("sends").len() - SEND_DEVIATIONS.len()
-    );
-}
-
-#[tokio::test]
-async fn unusable_subscription_keys_are_a_delivery_error_not_a_crash() {
-    let fixture: Value = fixtures();
-    let server: FakePushServer = FakePushServer::start().await;
-    let closed: u16 = closed_port().await;
-    for case in fixture["sends"].as_array().expect("sends") {
-        let endpoint: String = text(&case["endpoint"]);
-        if !(endpoint.ends_with("/s/32") || endpoint.ends_with("/s/33")) {
-            continue;
-        }
-        assert!(
-            !case["error"]["class"]
-                .as_str()
-                .expect("class")
-                .starts_with("WebPush"),
-            "{case}"
-        );
-        let (outcome, received, _) = send_case(&fixture, &server, closed, case).await;
-        assert_eq!(outcome["class"], "WebPushError", "{endpoint}");
-        assert!(
-            outcome["message"]
-                .as_str()
-                .expect("message")
-                .ends_with("(HTTP None)"),
-            "{outcome}"
-        );
-        assert_eq!(received, json!({}));
-    }
-}
-
-#[tokio::test]
-async fn an_ipv6_literal_endpoint_is_signed_with_its_bracketed_origin() {
-    let fixture: Value = fixtures();
-    let server: FakePushServer = FakePushServer::start().await;
-    let case: &Value = fixture["sends"]
-        .as_array()
-        .expect("sends")
-        .iter()
-        .find(|case| text(&case["endpoint"]).ends_with("/s/34"))
-        .expect("the IPv6 case");
-    assert_eq!(case["error"]["class"], "WebPushConfigurationError");
-    let (outcome, received, pinned) = send_case(&fixture, &server, 0, case).await;
-    assert_eq!(outcome, Value::Null);
-    assert_eq!(pinned, json!([null]));
-    let header: String = text(&received["/s/34"][0]["headers"][0][1]);
-    let claims_b64: &str = header.split('.').nth(1).expect("claims");
-    let claims: Value = serde_json::from_slice(&unb64(claims_b64)).expect("claims JSON");
-    assert_eq!(claims["aud"], "https://[2606:4700::6810:84e5]");
+    assert_eq!(compared, fixture["sends"].as_array().expect("sends").len());
 }
 
 #[tokio::test]

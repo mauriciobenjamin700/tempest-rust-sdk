@@ -169,10 +169,10 @@
             },
             "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImFuYUBleGFtcGxlLmNvbSIsInR5cCI6ImFjY2VzcyIsImFtciI6WyJwd2QiXSwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjIwODI1ODU2MDB9.L5r8Yj5iBtPtn4q2FxO37BrUIzTmEQc4CA04RAE3G-o"
           },
-          "status": 401,
+          "status": 409,
           "set_cookie": [],
           "retry_after": null,
-          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+          "body": "{\"detail\":\"MFA is already active — disable it before enrolling again\",\"code\":\"MFA_ALREADY_ENROLLED\",\"details\":{}}"
         },
         {
           "advance": 0,
@@ -1415,10 +1415,10 @@
             },
             "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
           },
-          "status": 401,
+          "status": 429,
           "set_cookie": [],
-          "retry_after": null,
-          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
         },
         {
           "advance": 0,
@@ -1431,10 +1431,10 @@
             },
             "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
           },
-          "status": 401,
+          "status": 429,
           "set_cookie": [],
-          "retry_after": null,
-          "body": "{\"detail\":\"invalid MFA code\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
         },
         {
           "advance": 30,
@@ -1447,10 +1447,10 @@
             },
             "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwIjoiYWNjZXNzIiwiYW1yIjpbInB3ZCJdLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6MjA4MjU4NTYwMH0.knwNACkSuN8aVeZ3YoBUuGfF0itiwLpwou2z-WFSxH4"
           },
-          "status": 204,
+          "status": 429,
           "set_cookie": [],
-          "retry_after": null,
-          "body": ""
+          "retry_after": "900",
+          "body": "{\"detail\":\"too many invalid MFA codes, try again later\",\"code\":\"MFA_THROTTLED\",\"details\":{\"retry_after_seconds\":900}}"
         }
       ],
       "rows": {
@@ -1461,15 +1461,43 @@
             "is_active": true,
             "hashed_password": "<bcrypt>",
             "last_login_at": null,
-            "totp_secret": null,
-            "totp_enabled_at": null,
-            "totp_last_step": null,
+            "totp_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2026-01-01T00:00:00",
+            "totp_last_step": 58907520,
             "created_at": "<ts>",
             "updated_at": "<ts>"
           }
         ],
         "user_refresh_tokens": [],
-        "user_recovery_codes": []
+        "user_recovery_codes": [
+          {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "3f08aace122ee2368432c1ca23a049bc640bafbf00fdf33a52429f38ba12dbf9",
+            "used_at": null,
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "0f6bffa9661cb5dd2f3f7b2929f33061f58a7ba7fdd689530b1a306f8ed8f3ec",
+            "used_at": null,
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "user_id": "00000000-0000-0000-0000-000000000001",
+            "code_hash": "a2f2b0b588bcc84fbf4d2ac8cc086b6f84de3e00fa3c1ba11e38ac078eb03192",
+            "used_at": null,
+            "is_active": true,
+            "created_at": "<ts>",
+            "updated_at": "<ts>"
+          }
+        ]
       }
     },
     {

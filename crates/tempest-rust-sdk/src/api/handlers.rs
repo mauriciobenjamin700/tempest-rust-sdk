@@ -356,16 +356,35 @@ fn replace_body(mut response: Response, body: String) -> Response {
 }
 
 fn unhandled(facts: &RequestFacts, panic: &(dyn Any + Send)) -> Response {
+    let message: &str = panic_message(panic);
     tracing::error!(
         request_id = facts.request_id(),
         path = facts.path,
-        panic = panic_message(panic),
+        panic = message,
         http_500 = true,
         "Unhandled exception during {} {}",
         facts.method,
         facts.path,
     );
-    facts.report(500, "panic".to_owned(), panic_message(panic).to_owned());
+    #[cfg(feature = "otel")]
+    {
+        use opentelemetry::KeyValue;
+        use opentelemetry::trace::{Status, TraceContextExt as _};
+        let context: opentelemetry::Context = opentelemetry::Context::current();
+        let span = context.span();
+        if span.is_recording() {
+            span.add_event(
+                "exception",
+                vec![
+                    KeyValue::new("exception.type", "panic"),
+                    KeyValue::new("exception.message", message.to_owned()),
+                    KeyValue::new("exception.escaped", "False"),
+                ],
+            );
+            span.set_status(Status::error(""));
+        }
+    }
+    facts.report(500, "panic".to_owned(), message.to_owned());
     json_response(
         StatusCode::INTERNAL_SERVER_ERROR,
         &json!({

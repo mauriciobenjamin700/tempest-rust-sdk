@@ -9,8 +9,10 @@ use serde_json::{Map, Value};
 use super::error::{TaskError, TaskQueueError};
 use super::labels::{LabelValue, Labels, label_flag, merge_under};
 use super::message::TaskiqMessage;
-use super::observability::{DeadLetter, DeadLetterSink, attempt, is_terminal_failure, max_retries};
-use super::queue::{TaskCall, TaskHandler, TaskQueue, Transport, read};
+use super::observability::{
+    DeadLetter, DeadLetterSink, attempt, is_terminal_failure, max_retries, unknown_task_error,
+};
+use super::queue::{TaskCall, TaskHandler, TaskQueue, Transport, read, write};
 use super::result::{ResultBackend, TaskiqResult, round_seconds};
 use super::transport::{Ack, Deliveries};
 use crate::core::BoxFuture;
@@ -68,11 +70,17 @@ impl TaskQueue {
     /// `Receiver.callback`, public so a test (or a custom transport) can
     /// feed a worker bytes directly.
     ///
-    /// A body that does not parse, or names no registered task, is logged
-    /// and left unacknowledged, as `TaskIQ` leaves it. Otherwise the task
-    /// runs with the registered labels merged under the message's, under
-    /// its `timeout`; a failure goes through the dead-letter and retry
-    /// behaviour; the result is stored unless a retry was sent.
+    /// A message the worker cannot run is settled as Python's
+    /// `install_undeliverable_guard` settles it: a body that does not
+    /// parse goes to every dead-letter sink (`ValueError`, empty
+    /// `task_name`, `retries` `0`) and is acknowledged, with or without a
+    /// sink; a task name not registered goes to the sinks as
+    /// [`unknown_task_error`] and is acknowledged only when a sink exists,
+    /// otherwise it stays unacknowledged for a newer worker and a warning
+    /// is logged once per task name. Otherwise the task runs with the
+    /// registered labels merged under the message's, under its `timeout`;
+    /// a failure goes through the dead-letter and retry behaviour; the
+    /// result is stored unless a retry was sent.
     pub async fn process(&self, body: &[u8]) {
         self.handle_message(body, None).await;
     }
@@ -85,20 +93,44 @@ impl TaskQueue {
         Box::pin(async move {
             let mut ack: Option<Ack> = ack;
             let Some(mut message) = TaskiqMessage::decode(body) else {
-                tracing::warn!(
-                    "Cannot parse message: {}. Skipping execution.",
-                    String::from_utf8_lossy(body)
-                );
+                let letter: DeadLetter = DeadLetter {
+                    task_name: String::new(),
+                    task_id: String::new(),
+                    exception: TaskError::value_error(format!(
+                        "Cannot parse message: {}",
+                        String::from_utf8_lossy(body)
+                    )),
+                    retries: 0,
+                    args: Vec::new(),
+                    kwargs: Map::new(),
+                };
+                self.settle_undeliverable(letter, &mut ack).await;
                 return;
             };
             let found: Option<(Labels, TaskHandler)> = read(&self.inner.tasks)
                 .get(&message.task_name)
                 .map(|task| (task.labels.clone(), Arc::clone(&task.handler)));
             let Some((registered, handler)) = found else {
-                tracing::warn!(
-                    "task \"{}\" is not found. Maybe you forgot to import it?",
-                    message.task_name
-                );
+                if read(&self.inner.dead_letters).is_empty() {
+                    if write(&self.inner.unknown_warned).insert(message.task_name.clone()) {
+                        tracing::warn!(
+                            "Task {} is not registered on this worker and no dead-letter sink is \
+                             set; leaving its messages unacknowledged for the broker to redeliver. \
+                             Logged once per task name.",
+                            crate::python::repr_str(&message.task_name)
+                        );
+                    }
+                    return;
+                }
+                let letter: DeadLetter = DeadLetter {
+                    task_name: message.task_name.clone(),
+                    task_id: message.task_id.clone(),
+                    exception: unknown_task_error(&message.task_name),
+                    retries: 0,
+                    args: message.args.clone(),
+                    kwargs: message.kwargs.clone(),
+                };
+                self.settle_undeliverable(letter, &mut ack).await;
                 return;
             };
             message.labels = merge_under(&registered, &message.labels);
@@ -193,6 +225,27 @@ impl TaskQueue {
                 error: Some(error.repr().clone()),
             },
         }
+    }
+
+    /// Hand `letter` to every sink, in installation order, then acknowledge:
+    /// Python's `_settle`. A failing sink is logged and does not stop the
+    /// acknowledgement.
+    async fn settle_undeliverable(&self, letter: DeadLetter, ack: &mut Option<Ack>) {
+        tracing::warn!(
+            "Undeliverable task message settled without running (task {}): {}",
+            crate::python::repr_str(&letter.task_name),
+            letter.exception.repr().exc_type
+        );
+        let sinks: Vec<(Arc<dyn DeadLetterSink>, i64)> = read(&self.inner.dead_letters).clone();
+        for (sink, _) in &sinks {
+            if let Err(failure) = sink.send(letter.clone()).await {
+                tracing::error!(
+                    "Dead-letter sink failed for undeliverable task {}: {failure}",
+                    crate::python::repr_str(&letter.task_name)
+                );
+            }
+        }
+        settle(ack).await;
     }
 
     /// The `on_error` middlewares, last installed first: dead letters, then
@@ -394,5 +447,75 @@ mod tests {
             .process(&task.message(Vec::new(), Map::new()).encode())
             .await;
         assert_eq!(taken(&events), ["second", "first"]);
+    }
+
+    fn recording_ack(events: &Events) -> Ack {
+        let acked: Events = Arc::clone(events);
+        Box::new(move || Box::pin(async move { push(&acked, "ack") }))
+    }
+
+    fn ghost() -> Vec<u8> {
+        TaskiqMessage {
+            task_id: "g".to_owned(),
+            task_name: "ghost".to_owned(),
+            labels: Labels::new(),
+            args: vec![Value::from(1)],
+            kwargs: Map::new(),
+        }
+        .encode()
+    }
+
+    #[tokio::test]
+    async fn an_unknown_task_waits_for_a_sink_and_bad_bodies_never_do() {
+        let queue: TaskQueue = TaskQueue::memory();
+        let events: Events = Arc::new(Mutex::new(Vec::new()));
+        queue
+            .handle_message(&ghost(), Some(recording_ack(&events)))
+            .await;
+        assert!(taken(&events).is_empty());
+        queue
+            .handle_message(b"not json", Some(recording_ack(&events)))
+            .await;
+        assert_eq!(taken(&events), ["ack"]);
+        let seen: Events = Arc::clone(&events);
+        let sink = move |letter: DeadLetter| {
+            let seen: Events = Arc::clone(&seen);
+            async move {
+                push(
+                    &seen,
+                    &format!(
+                        "{}:{}:{}",
+                        letter.task_name,
+                        letter.exception.repr().exc_type,
+                        letter.retries
+                    ),
+                );
+                Ok(())
+            }
+        };
+        queue.dead_letter(Arc::new(sink), 3);
+        queue
+            .handle_message(&ghost(), Some(recording_ack(&events)))
+            .await;
+        queue
+            .handle_message(b"[]", Some(recording_ack(&events)))
+            .await;
+        assert_eq!(
+            taken(&events),
+            [
+                "ack",
+                "ghost:UnknownTaskError:0",
+                "ack",
+                ":ValueError:0",
+                "ack"
+            ]
+        );
+        assert_eq!(
+            unknown_task_error("ghost").repr().exc_message,
+            [Value::from(
+                "task 'ghost' is not registered on this worker; was it renamed, removed, or not \
+                 imported by the worker module?"
+            )]
+        );
     }
 }

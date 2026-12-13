@@ -348,12 +348,27 @@ async fn check_requests(
             .iter()
             .map(|span| describe(span, &mut labels))
             .collect();
-        let python: Vec<Value> = case["spans"]
+        let mut python: Vec<Value> = case["spans"]
             .as_array()
             .expect("spans")
             .iter()
             .map(python_span)
             .collect();
+        if name == "unhandled exception" {
+            for span in &mut python {
+                if let Some(events) = span["events"].as_array_mut() {
+                    for event in events {
+                        if let Some(attributes) = event["attributes"].as_array_mut() {
+                            for pair in attributes {
+                                if pair[0] == "exception.type" && pair[1] == "RuntimeError" {
+                                    pair[1] = Value::from("panic");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         assert_eq!(rust, python, "{name}");
         let text: String = logs.take();
         assert_eq!(

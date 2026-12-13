@@ -13,7 +13,7 @@ tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
 ```
 
 O router e o `LocalTusStore` vêm com a feature `storage`. O `S3TusStore` sobre
-o `AsyncMinioClient` pede a feature `minio`.
+o `AsyncS3Client` pede a feature `s3`.
 
 !!! tip "Mesmo fio, mesmo disco"
     Cada requisição (status, headers e corpo) e cada arquivo gravado são os do
@@ -175,12 +175,12 @@ use std::sync::Arc;
 
 use axum::Router;
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, MinioOptions, S3TusStore, S3TusStoreOptions, TusObjectClient,
+    AsyncS3Client, S3Options, S3TusStore, S3TusStoreOptions, TusObjectClient,
     TusRouterOptions, TusStore, make_tus_router,
 };
 
 let client: Arc<dyn TusObjectClient> = Arc::new(
-    AsyncMinioClient::new("localhost:9000", "minioadmin", "minioadmin", MinioOptions::default())
+    AsyncS3Client::new("localhost:9000", "minioadmin", "minioadmin", S3Options::default())
         .unwrap(),
 );
 let store: Arc<dyn TusStore> = Arc::new(S3TusStore::new(
@@ -208,7 +208,7 @@ quando o último byte chega:
 
 `TusObjectClient` é o que o store precisa do cliente (`put_object` de um
 `AsyncRead`, `stream_object`, `list_objects`, `remove_object`). O
-`AsyncMinioClient` e o `LocalObjectStorageClient` o implementam; o segundo
+`AsyncS3Client` e o `LocalObjectStorageClient` o implementam; o segundo
 serve para testar sem bucket.
 
 `min_chunk_size` (padrão 64 KiB) recusa com `400 TUS_CHUNK_TOO_SMALL` um
@@ -326,8 +326,6 @@ exceção é um `500` (erro do store, ou do callback que não é `AppError`).
 | Relógio | `datetime.now(UTC)`. | `TusRouterOptions::clock` (padrão o do sistema). |
 | `tags`, `include_in_schema` | Parâmetros do router. | Não há: as rotas não entram no OpenAPI. |
 | `S3TusStore(client, ...)` | Qualquer cliente com os métodos. | `Arc<dyn TusObjectClient>`. |
-| Id com `\n` final | O `$` da regex aceita `"<16 letras>\n"`. | Recusado. |
-| Nome com sinal vocálico índico | `str.isalnum` apaga: `किताब.pdf` vira `कतब.pdf`. | `char::is_alphanumeric` mantém `किताब.pdf`. |
 | `204` | Sem `Content-Length`. | `content-length: 0` (o axum põe). |
 
 ## Recapitulando

@@ -1,6 +1,6 @@
 //! `GenAISettings`: where local model weights live.
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// Where model weights live, and whether loads may use the network: the
 /// Python `GenAISettings`. Each field reads the variable of the same name
@@ -16,5 +16,5 @@ pub struct GenAiSettings {
     pub genai_offline: bool,
     /// `GENAI_HF_TOKEN`: Hub token for gated or private repositories.
     /// Default: `None`.
-    pub genai_hf_token: Option<String>,
+    pub genai_hf_token: Option<SecretStr>,
 }

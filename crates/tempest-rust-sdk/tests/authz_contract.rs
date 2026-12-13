@@ -691,9 +691,6 @@ async fn send(app: Router, case: &Value) -> (StatusCode, HeaderMap, String) {
     )
 }
 
-/// Cases where the Rust answer deviates on purpose (D11).
-const DEVIATIONS: [&str; 1] = ["/x-token non-ascii"];
-
 #[tokio::test]
 async fn responses_match_python() {
     let fixtures: Value = fixtures();
@@ -703,9 +700,6 @@ async fn responses_match_python() {
     let mut failures: Vec<String> = Vec::new();
     for case in cases {
         let name: &str = case["name"].as_str().expect("name");
-        if DEVIATIONS.contains(&name) {
-            continue;
-        }
         let (status, headers, body) = send(app.clone(), case).await;
         let expected_status: u64 = case["status"].as_u64().expect("status");
         if u64::from(status.as_u16()) != expected_status {
@@ -728,15 +722,15 @@ async fn responses_match_python() {
 }
 
 #[tokio::test]
-async fn a_non_ascii_x_token_is_a_401_not_python_500() {
+async fn a_non_ascii_x_token_is_a_401() {
     let fixtures: Value = fixtures();
     let case: &Value = fixtures["cases"]
         .as_array()
         .expect("cases")
         .iter()
-        .find(|case| case["name"] == DEVIATIONS[0])
+        .find(|case| case["name"] == "/x-token non-ascii")
         .expect("case");
-    assert_eq!(case["status"], 500);
+    assert_eq!(case["status"], 401);
     let (status, _, body) = send(build_app(&fixtures), case).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     assert_eq!(

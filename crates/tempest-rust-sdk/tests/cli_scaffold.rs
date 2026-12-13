@@ -15,7 +15,7 @@ use std::process::{Command, Output};
 use tempest_rust_sdk::cli::{CliIo, ScaffoldFile, ScaffoldOptions, Tempest, scaffold_files};
 
 /// The extras each snapshot is rendered with, by snapshot name.
-const VARIANTS: [(&str, &str); 2] = [("plain", ""), ("full", "auth,cache,queue,minio,email")];
+const VARIANTS: [(&str, &str); 2] = [("plain", ""), ("full", "auth,cache,queue,s3,email")];
 
 fn render(files: &[ScaffoldFile]) -> String {
     let mut rendered: String = String::new();
@@ -221,7 +221,7 @@ fn build(name: &str, extras: &str) -> PathBuf {
 #[test]
 fn scaffolded_services_build_and_pass_their_smoke_test() {
     build("plain", "");
-    let project: PathBuf = build("full", "auth,cache,queue,minio,email");
+    let project: PathBuf = build("full", "auth,cache,queue,s3,email");
     fs::copy(project.join(".env.example"), project.join(".env")).expect("copies .env");
     let tool = |args: &[&str]| -> Output {
         let mut full: Vec<&str> = vec!["run", "--offline", "--quiet", "--bin", "tempest", "--"];

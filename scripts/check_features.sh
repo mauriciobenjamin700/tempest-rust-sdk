@@ -31,7 +31,7 @@ COMBINATIONS=(
     auth,api,postgres,settings,email
     cli,auth,api,sqlite
     storage,settings
-    minio,settings
+    s3,settings
     queue,cache
     queue,otel
     tasks,cache

@@ -699,6 +699,8 @@
     {
       "name": "retry",
       "declared": [
+        "dx",
+        "mx",
         "rx"
       ],
       "broker": {
@@ -1011,72 +1013,6 @@
           "x-last-death-queue": "orders.retry",
           "x-last-death-reason": "expired"
         }
-      },
-      {
-        "attempt": 4,
-        "headers": {
-          "x-death": [
-            {
-              "count": 3,
-              "reason": "expired",
-              "queue": "orders.retry",
-              "time": "<time>",
-              "exchange": "rx",
-              "routing-keys": [
-                "orders"
-              ]
-            },
-            {
-              "count": 3,
-              "reason": "rejected",
-              "queue": "orders",
-              "time": "<time>",
-              "exchange": "mx",
-              "routing-keys": [
-                "orders"
-              ]
-            }
-          ],
-          "x-first-death-exchange": "mx",
-          "x-first-death-queue": "orders",
-          "x-first-death-reason": "rejected",
-          "x-last-death-exchange": "rx",
-          "x-last-death-queue": "orders.retry",
-          "x-last-death-reason": "expired"
-        }
-      },
-      {
-        "attempt": 5,
-        "headers": {
-          "x-death": [
-            {
-              "count": 4,
-              "reason": "expired",
-              "queue": "orders.retry",
-              "time": "<time>",
-              "exchange": "rx",
-              "routing-keys": [
-                "orders"
-              ]
-            },
-            {
-              "count": 4,
-              "reason": "rejected",
-              "queue": "orders",
-              "time": "<time>",
-              "exchange": "mx",
-              "routing-keys": [
-                "orders"
-              ]
-            }
-          ],
-          "x-first-death-exchange": "mx",
-          "x-first-death-queue": "orders",
-          "x-first-death-reason": "rejected",
-          "x-last-death-exchange": "rx",
-          "x-last-death-queue": "orders.retry",
-          "x-last-death-reason": "expired"
-        }
       }
     ],
     "sunk": [
@@ -1084,16 +1020,54 @@
         "task_name": "orders",
         "retries": 2,
         "at_delivery": 3
-      },
+      }
+    ],
+    "dead": [
       {
-        "task_name": "orders",
-        "retries": 2,
-        "at_delivery": 4
-      },
-      {
-        "task_name": "orders",
-        "retries": 2,
-        "at_delivery": 5
+        "payload": "o-1",
+        "payload_encoding": "string",
+        "exchange": "dx",
+        "routing_key": "orders",
+        "redelivered": true,
+        "properties": {
+          "app_id": "faststream-0.7.5",
+          "timestamp": "<now>",
+          "message_id": "<uuid4>",
+          "correlation_id": "<uuid4>",
+          "priority": 0,
+          "delivery_mode": 2,
+          "headers": {
+            "x-death": [
+              {
+                "count": 2,
+                "exchange": "rx",
+                "queue": "orders.retry",
+                "reason": "expired",
+                "routing-keys": [
+                  "orders"
+                ],
+                "time": "<time>"
+              },
+              {
+                "count": 2,
+                "exchange": "mx",
+                "queue": "orders",
+                "reason": "rejected",
+                "routing-keys": [
+                  "orders"
+                ],
+                "time": "<time>"
+              }
+            ],
+            "x-first-death-exchange": "mx",
+            "x-first-death-queue": "orders",
+            "x-first-death-reason": "rejected",
+            "x-last-death-exchange": "rx",
+            "x-last-death-queue": "orders.retry",
+            "x-last-death-reason": "expired"
+          },
+          "content_type": "text/plain"
+        }
       }
     ]
   },

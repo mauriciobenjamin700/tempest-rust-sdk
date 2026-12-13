@@ -323,7 +323,7 @@ impl<U: AuthUserModel> UserAuthService<U> {
         let jwt: Arc<JwtUtils> = match options.jwt {
             Some(jwt) => jwt,
             None => Arc::new(JwtUtils::new(
-                &jwt_settings.jwt_secret,
+                jwt_settings.jwt_secret.get_secret_value(),
                 jwt_settings.jwt_options()?,
             )),
         };

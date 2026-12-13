@@ -389,7 +389,10 @@ impl<U: AuthUserModel> EntityUserCommands<U> {
             return Err(1);
         }
         let role: &str = if is_admin { "admin" } else { "user" };
-        io.echo(&format!("Created {role}: {} (id={id})", args.email));
+        io.echo(&format!(
+            "Created {role}: {} (id={id})",
+            args.email.to_lowercase()
+        ));
         Ok(())
     }
 

@@ -17,8 +17,6 @@ use tempest_rust_sdk::settings::{
 
 const FIXTURES: &str = include_str!("fixtures/settings_auth.json");
 
-const UNREACHABLE: &str = "e-mailed link points at a local or reserved host";
-
 #[derive(Debug, Settings)]
 #[settings(disabled_integrations = Self::email_off)]
 struct EmailStandIn {
@@ -122,31 +120,12 @@ fn expected_of(case: &Value) -> Value {
     expected
 }
 
-/// Whether Python aborted the production guard with a `urlsplit`
-/// `ValueError`: a root `value_error` that is not the guard's list.
-fn is_urlsplit_abort(case: &Value) -> bool {
-    case["errors"].as_array().is_some_and(|errors| {
-        errors.iter().any(|item| {
-            item["loc"] == json!([])
-                && !item["ctx"]["error"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .starts_with("ENV=production")
-        })
-    })
-}
-
 #[test]
 fn every_build_matches_pydantic_settings() {
     let fixtures: Value = fixtures();
     let cases: &Vec<Value> = fixtures["cases"].as_array().expect("cases");
     let mut failures: Vec<String> = Vec::new();
-    let mut compared: usize = 0;
     for (index, case) in cases.iter().enumerate() {
-        if is_urlsplit_abort(case) {
-            continue;
-        }
-        compared += 1;
         let actual: Value = build(case);
         let expected: Value = expected_of(case);
         if actual != expected {
@@ -156,42 +135,12 @@ fn every_build_matches_pydantic_settings() {
             ));
         }
     }
-    assert_eq!(
-        compared + 1,
-        cases.len(),
-        "one urlsplit abort, pinned below"
-    );
     assert!(
         failures.is_empty(),
         "{} of {} cases differ:\n{}",
         failures.len(),
         cases.len(),
         failures.join("\n")
-    );
-}
-
-/// D11: a link template `urlsplit` cannot parse raises `ValueError` inside
-/// Python's production guard, and the build fails with that message alone
-/// (`Value error, Invalid IPv6 URL`), hiding every other violation. A Rust
-/// hook cannot raise, so the template is refused as an unreachable host in
-/// the guard's list.
-#[test]
-fn deviation_unparsable_link_is_an_unreachable_host() {
-    let fixtures: Value = fixtures();
-    let case: &Value = fixtures["cases"]
-        .as_array()
-        .expect("cases")
-        .iter()
-        .find(|case| is_urlsplit_abort(case))
-        .expect("the urlsplit case");
-    assert_eq!(case["errors"][0]["msg"], "Value error, Invalid IPv6 URL");
-    let error: SettingsError = AuthApp::load_from(sources_of(case)).expect_err("refused");
-    assert_eq!(
-        error.to_string(),
-        format!(
-            "1 validation error for AuthApp\n  Value error, ENV=production refuses development \
-             values:\n- AUTH_PASSWORD_RESET_URL_TEMPLATE: {UNREACHABLE} [type=value_error]"
-        )
     );
 }
 
@@ -244,10 +193,8 @@ fn email_links_are_judged_as_python() {
         .expect("builds");
         let mut actual: Vec<String> = settings.production_violations();
         actual.sort();
-        let expected: Vec<String> = match case.get("expected") {
-            Some(expected) => serde_json::from_value(expected.clone()).expect("strings"),
-            None => vec![format!("AUTH_ACTIVATION_URL_TEMPLATE: {UNREACHABLE}")],
-        };
+        let expected: Vec<String> =
+            serde_json::from_value(case["expected"].clone()).expect("strings");
         if actual != expected {
             failures.push(format!(
                 "{template:?}\n  python: {expected:?} {}\n  rust:   {actual:?}",

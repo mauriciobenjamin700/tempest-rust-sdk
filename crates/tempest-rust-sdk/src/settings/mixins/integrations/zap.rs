@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// `ZapHttpKwargs`: the zap-api HTTP client's options.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -35,11 +35,11 @@ pub struct ZapSettings {
     pub zap_base_url: String,
     /// `ZAP_API_KEY`: sent in `x-api-key`. Default: `""`.
     #[settings(default)]
-    pub zap_api_key: String,
+    pub zap_api_key: SecretStr,
     /// `ZAP_WEBHOOK_SECRET`: HMAC-SHA256 secret of `x-zap-signature`.
     /// Default: `""`.
     #[settings(default)]
-    pub zap_webhook_secret: String,
+    pub zap_webhook_secret: SecretStr,
     /// `ZAP_TIMEOUT`: seconds per request, finite and above zero. Default:
     /// `10.0`.
     #[settings(default = 10.0, gt = 0, allow_inf_nan = false)]
@@ -50,7 +50,7 @@ impl ZapSettings {
     /// `ZAP_WEBHOOK_SECRET`, or `None` when empty.
     #[must_use]
     pub fn zap_webhook_secret(&self) -> Option<&str> {
-        Some(self.zap_webhook_secret.as_str()).filter(|secret| !secret.is_empty())
+        Some(self.zap_webhook_secret.get_secret_value()).filter(|secret| !secret.is_empty())
     }
 
     /// The HTTP client's options.
@@ -58,7 +58,7 @@ impl ZapSettings {
     pub fn zap_http_kwargs(&self) -> ZapHttpKwargs {
         ZapHttpKwargs {
             base_url: self.zap_base_url.clone(),
-            api_key: self.zap_api_key.clone(),
+            api_key: self.zap_api_key.get_secret_value().to_owned(),
             timeout: self.zap_timeout,
         }
     }

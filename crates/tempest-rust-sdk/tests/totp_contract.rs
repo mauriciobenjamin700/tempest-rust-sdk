@@ -16,11 +16,9 @@ fn fixtures() -> Value {
     serde_json::from_str(FIXTURES).expect("valid JSON")
 }
 
-/// Codes that are digits for Python's `str.isdigit` but not ASCII: Python
-/// passes them to `hmac.compare_digest`, which raises `TypeError` (a 500).
-/// Rust answers `None` (D11).
 fn is_non_ascii_digit_case(case: &Value) -> bool {
-    case["error_type"] == "TypeError"
+    let code: &str = case["code"].as_str().unwrap_or_default();
+    !code.is_ascii() && code.chars().all(char::is_numeric)
 }
 
 #[test]
@@ -54,9 +52,7 @@ fn matching_step_matches_pyotp() {
             Ok(step) => json!({"step": step}),
             Err(error) => json!({"error": error.to_string()}),
         };
-        let expected: Value = if is_non_ascii_digit_case(case) {
-            json!({"step": null})
-        } else if let Some(error) = case.get("error") {
+        let expected: Value = if let Some(error) = case.get("error") {
             json!({"error": error})
         } else {
             json!({"step": case["step"]})
@@ -81,17 +77,18 @@ fn matching_step_matches_pyotp() {
 }
 
 #[test]
-fn deviation_non_ascii_digits_are_no_match() {
+fn non_ascii_digits_are_no_match() {
     let fixtures: Value = fixtures();
-    let deviations: Vec<&Value> = fixtures["matching"]
+    let cases: Vec<&Value> = fixtures["matching"]
         .as_array()
         .expect("cases")
         .iter()
         .filter(|case| is_non_ascii_digit_case(case))
         .collect();
-    assert_eq!(deviations.len(), 2);
+    assert_eq!(cases.len(), 2);
     let helper: TotpHelper = TotpHelper::new("Tempest").with_clock(|| 1_900_000_015);
-    for case in deviations {
+    for case in cases {
+        assert_eq!(case["step"], Value::Null, "{case}");
         assert_eq!(
             helper.matching_step(
                 case["secret"].as_str().expect("secret"),

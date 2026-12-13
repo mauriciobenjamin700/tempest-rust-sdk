@@ -385,7 +385,7 @@
       },
       {
         "address": "fec0::1",
-        "expected": true
+        "expected": false
       },
       {
         "address": "fc00::1",
@@ -461,7 +461,7 @@
       },
       {
         "address": "64:ff9b::7f00:1",
-        "expected": true
+        "expected": false
       },
       {
         "address": "64:ff9b:1::1",
@@ -509,11 +509,11 @@
       },
       {
         "address": "::127.0.0.1",
-        "expected": true
+        "expected": false
       },
       {
         "address": "::8.8.8.8",
-        "expected": true
+        "expected": false
       },
       {
         "address": "8.8.8.8%x",
@@ -676,7 +676,7 @@
       {
         "url": "http://nat64.test/",
         "allow_private_networks": false,
-        "expected": "64:ff9b::a9fe:a9fe"
+        "expected": "blocked"
       },
       {
         "url": "http://café.test/",
@@ -3253,12 +3253,22 @@
       "results": [
         {
           "outcome": {
-            "error": "InvalidURL"
+            "status": 200,
+            "body": ""
           },
           "sleeps": []
         }
       ],
-      "requests": {}
+      "requests": {
+        "/health": [
+          {
+            "method": "GET",
+            "target": "/health",
+            "headers": [],
+            "body": ""
+          }
+        ]
+      }
     },
     {
       "name": "a_dropped_connection_is_not_retried_nor_counted",
@@ -3292,9 +3302,12 @@
       "results": [
         {
           "outcome": {
-            "error": "RemoteProtocolError"
+            "status": 200,
+            "body": ""
           },
-          "sleeps": []
+          "sleeps": [
+            0.5
+          ]
         },
         {
           "outcome": {
@@ -3314,6 +3327,12 @@
           }
         ],
         "/drop": [
+          {
+            "method": "GET",
+            "target": "/drop",
+            "headers": [],
+            "body": ""
+          },
           {
             "method": "GET",
             "target": "/drop",
@@ -3364,13 +3383,21 @@
         },
         {
           "outcome": {
-            "error": "CircuitOpenError",
-            "message": "circuit open for host '127.0.0.1'"
+            "status": 200,
+            "body": ""
           },
           "sleeps": []
         }
       ],
       "requests": {
+        "/after": [
+          {
+            "method": "GET",
+            "target": "/after",
+            "headers": [],
+            "body": ""
+          }
+        ],
         "/missing": [
           {
             "method": "GET",

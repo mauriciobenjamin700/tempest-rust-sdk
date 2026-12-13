@@ -2,7 +2,7 @@
 
 use indexmap::IndexMap;
 
-use crate::settings::{HttpClientKwargs, Settings};
+use crate::settings::{HttpClientKwargs, SecretStr, Settings};
 
 /// Base URL of the RevenueCat REST API v1.
 pub const REVENUECAT_API_BASE_URL: &str = "https://api.revenuecat.com/v1";
@@ -26,15 +26,15 @@ pub struct RevenueCatSettings {
     /// `REVENUECAT_WEBHOOK_SECRET`: the webhook's `Authorization` value;
     /// empty skips the header check. Default: `""`.
     #[settings(default)]
-    pub revenuecat_webhook_secret: String,
+    pub revenuecat_webhook_secret: SecretStr,
     /// `REVENUECAT_WEBHOOK_SIGNING_SECRET`: the HMAC signing secret; empty
     /// skips the signature check. Default: `""`.
     #[settings(default)]
-    pub revenuecat_webhook_signing_secret: String,
+    pub revenuecat_webhook_signing_secret: SecretStr,
     /// `REVENUECAT_API_KEY`: a secret API key (`sk_...`); empty disables
     /// reconciliation. Default: `""`.
     #[settings(default)]
-    pub revenuecat_api_key: String,
+    pub revenuecat_api_key: SecretStr,
 }
 
 impl RevenueCatSettings {
@@ -47,7 +47,7 @@ impl RevenueCatSettings {
             default_headers: IndexMap::from([
                 (
                     "Authorization".to_owned(),
-                    format!("Bearer {}", self.revenuecat_api_key),
+                    format!("Bearer {}", self.revenuecat_api_key.get_secret_value()),
                 ),
                 ("Accept".to_owned(), "application/json".to_owned()),
             ]),
@@ -57,8 +57,11 @@ impl RevenueCatSettings {
     /// Refuse a production boot that would reject every webhook.
     fn webhook_refused_in_production(&self, mut violations: Vec<String>) -> Vec<String> {
         if self.revenuecat_enabled
-            && self.revenuecat_webhook_secret.is_empty()
-            && self.revenuecat_webhook_signing_secret.is_empty()
+            && self.revenuecat_webhook_secret.get_secret_value().is_empty()
+            && self
+                .revenuecat_webhook_signing_secret
+                .get_secret_value()
+                .is_empty()
         {
             violations.push(
                 "REVENUECAT_WEBHOOK_SECRET: empty, so every RevenueCat webhook is refused"

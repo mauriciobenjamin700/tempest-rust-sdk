@@ -71,23 +71,9 @@ fn upload_metadata_encodes_as_python() {
     }
 }
 
-/// Python's `str.isalnum` drops the vowel signs of Indic scripts (marks
-/// with `Other_Alphabetic`), so `किताब` loses two letters; Rust's
-/// `char::is_alphanumeric` keeps them (D11).
 #[test]
-fn file_names_are_sanitized_as_python_but_vowel_signs() {
+fn file_names_are_sanitized_as_python() {
     for case in models()["filenames"].as_array().expect("filenames") {
-        if case["name"] == "\u{915}\u{93f}\u{924}\u{93e}\u{92c}.pdf" {
-            assert_eq!(
-                case["result"], "\u{915}\u{924}\u{92c}.pdf",
-                "Python drops the signs"
-            );
-            assert_eq!(
-                sanitize_upload_filename(case["name"].as_str()).as_deref(),
-                Some("\u{915}\u{93f}\u{924}\u{93e}\u{92c}.pdf")
-            );
-            continue;
-        }
         assert_eq!(
             json!(sanitize_upload_filename(case["name"].as_str())),
             case["result"],
@@ -97,21 +83,14 @@ fn file_names_are_sanitized_as_python_but_vowel_signs() {
     }
 }
 
-/// Python's `$` matches before a final `\n`, so `TUS_UPLOAD_ID_PATTERN`
-/// accepts an id ending in a newline; Rust does not (D11).
 #[test]
-fn upload_ids_are_validated_as_python_but_a_final_newline() {
+fn upload_ids_are_validated_as_python() {
     for case in models()["ids"].as_array().expect("ids") {
         let upload_id: &str = case["id"].as_str().expect("id");
-        if upload_id.ends_with('\n') {
-            assert_eq!(case["valid"], true, "Python accepts the final newline");
-            assert!(!valid_upload_id(upload_id));
-            continue;
-        }
         assert_eq!(
             json!(valid_upload_id(upload_id)),
             case["valid"],
-            "{upload_id}"
+            "{upload_id:?}"
         );
     }
 }

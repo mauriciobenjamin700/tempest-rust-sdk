@@ -49,7 +49,7 @@
         "FIREBASE_CREDENTIALS_PATH": "",
         "FIREBASE_CREDENTIALS_JSON": "",
         "VAPID_PUBLIC_KEY": "",
-        "VAPID_PRIVATE_KEY": "k",
+        "VAPID_PRIVATE_KEY": "**********",
         "VAPID_SUBJECT": "https://example.com",
         "WEBPUSH_DEFAULT_TTL_SECONDS": 86400,
         "ENV": "development"
@@ -222,7 +222,7 @@
         "FIREBASE_ENABLED": false,
         "FIREBASE_PROJECT_ID": "",
         "FIREBASE_CREDENTIALS_PATH": "",
-        "FIREBASE_CREDENTIALS_JSON": "{}",
+        "FIREBASE_CREDENTIALS_JSON": "**********",
         "VAPID_PUBLIC_KEY": "",
         "VAPID_PRIVATE_KEY": "",
         "VAPID_SUBJECT": "mailto:admin@example.com",
@@ -322,7 +322,7 @@
       },
       "ok": {
         "VAPID_PUBLIC_KEY": "",
-        "VAPID_PRIVATE_KEY": "k",
+        "VAPID_PRIVATE_KEY": "**********",
         "VAPID_SUBJECT": "mailto:a@b.co trailing junk",
         "WEBPUSH_DEFAULT_TTL_SECONDS": 86400
       },
@@ -346,7 +346,7 @@
       },
       "ok": {
         "VAPID_PUBLIC_KEY": "",
-        "VAPID_PRIVATE_KEY": "k",
+        "VAPID_PRIVATE_KEY": "**********",
         "VAPID_SUBJECT": "MAILTO:A@LOCALHOST",
         "WEBPUSH_DEFAULT_TTL_SECONDS": 86400
       },
@@ -371,7 +371,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -383,7 +383,7 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
@@ -459,7 +459,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "a",
-        "STORAGE_SECRET_KEY": "s",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": true,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -471,7 +471,7 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
@@ -523,7 +523,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "bucket:9000",
         "STORAGE_ACCESS_KEY": "a",
-        "STORAGE_SECRET_KEY": "s",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -535,7 +535,7 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
@@ -651,7 +651,7 @@
         "STORAGE_ENABLED": false,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -663,7 +663,7 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
@@ -743,7 +743,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -755,10 +755,10 @@
         "STORAGE_LOCAL_DIR": "/var/lib/app",
         "STORAGE_LOCAL_PUBLIC_URL": "HTTPS://api.example.com",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "long-secret",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {
-          "k1": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+          "k1": "**********"
         },
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
         "STORAGE_BUCKET_CREDENTIALS": {},
@@ -892,66 +892,8 @@
         "MINIO_ENDPOINT": "old:9000",
         "MINIO_SECURE": "1"
       },
-      "ok": {
-        "STORAGE_ENABLED": true,
-        "STORAGE_ENDPOINT": "old:9000",
-        "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
-        "STORAGE_SECURE": true,
-        "STORAGE_REGION": "us-east-1",
-        "STORAGE_DEFAULT_BUCKET": "uploads",
-        "STORAGE_PUBLIC_ENDPOINT": null,
-        "STORAGE_PUBLIC_SECURE": null,
-        "STORAGE_ACCEL_REDIRECT": false,
-        "STORAGE_ACCEL_PREFIX": "/_bucket/",
-        "STORAGE_BACKEND": "s3",
-        "STORAGE_LOCAL_DIR": "var/storage",
-        "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
-        "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
-        "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
-        "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
-        "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
-        "STORAGE_BUCKET_CREDENTIALS": {},
-        "ENV": "development"
-      },
-      "extras": {
-        "violations": [
-          "STORAGE_ACCESS_KEY: still the MinIO default credential",
-          "STORAGE_SECRET_KEY: still the MinIO default credential"
-        ],
-        "disabled": [],
-        "storage_kwargs": {
-          "endpoint": "old:9000",
-          "access_key": "minioadmin",
-          "secret_key": "minioadmin",
-          "default_bucket": "uploads",
-          "secure": true,
-          "region": "us-east-1",
-          "public_endpoint": null,
-          "public_secure": null,
-          "accel_redirect": false,
-          "accel_prefix": "/_bucket/"
-        },
-        "local_storage_kwargs": {
-          "base_dir": "var/storage",
-          "public_url": "http://127.0.0.1:8000",
-          "signing_secret": "tempest-local-storage-dev-only",
-          "default_bucket": "uploads",
-          "route_prefix": "/storage",
-          "max_upload_bytes": 26214400
-        },
-        "private_plain_http_allowed": false,
-        "local_storage_violations": [
-          "STORAGE_LOCAL_SIGNING_SECRET: empty or still the development placeholder",
-          "STORAGE_LOCAL_PUBLIC_URL: local links over plain HTTP",
-          "STORAGE_LOCAL_DIR: relative path (use an absolute one)"
-        ]
-      },
-      "warnings": [
-        "Environment variable 'MINIO_ENDPOINT' is deprecated; migrate to 'STORAGE_ENDPOINT'.",
-        "Environment variable 'MINIO_SECURE' is deprecated; migrate to 'STORAGE_SECURE'."
-      ]
+      "settings_error": "Environment variables that are no longer read are set:\n  - MINIO_ENDPOINT -> STORAGE_ENDPOINT\n  - MINIO_SECURE -> STORAGE_SECURE\nEach one used to fill the setting on its right, which now falls back to its default. Rename it in the environment and the .env file.",
+      "warnings": []
     },
     {
       "settings": "StorageEnv",
@@ -960,7 +902,7 @@
         "MINIO_ENDPOINT": "old:9000",
         "STORAGE_ENDPOINT": "new:9000"
       },
-      "settings_error": "Conflicting environment variables: STORAGE_ENDPOINT and MINIO_ENDPOINT. Each pair is one setting under its current and its deprecated name, set to different values. Remove the deprecated name (the second of each pair) from the environment and the .env file.",
+      "settings_error": "Environment variables that are no longer read are set:\n  - MINIO_ENDPOINT -> STORAGE_ENDPOINT\nEach one used to fill the setting on its right, which now falls back to its default. Rename it in the environment and the .env file.",
       "warnings": []
     },
     {
@@ -975,7 +917,7 @@
         "STORAGE_ENABLED": false,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -987,11 +929,11 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {
-          "k1": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
-          "k2": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8="
+          "k1": "**********",
+          "k2": "**********"
         },
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": true,
         "STORAGE_BUCKET_CREDENTIALS": {},
@@ -1187,7 +1129,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -1199,10 +1141,10 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {
-          "k1": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9="
+          "k1": "**********"
         },
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
         "STORAGE_BUCKET_CREDENTIALS": {},
@@ -1497,7 +1439,7 @@
         "STORAGE_ENABLED": true,
         "STORAGE_ENDPOINT": "localhost:9000",
         "STORAGE_ACCESS_KEY": "minioadmin",
-        "STORAGE_SECRET_KEY": "minioadmin",
+        "STORAGE_SECRET_KEY": "**********",
         "STORAGE_SECURE": false,
         "STORAGE_REGION": "us-east-1",
         "STORAGE_DEFAULT_BUCKET": "uploads",
@@ -1509,7 +1451,7 @@
         "STORAGE_LOCAL_DIR": "var/storage",
         "STORAGE_LOCAL_PUBLIC_URL": "http://127.0.0.1:8000",
         "STORAGE_LOCAL_ROUTE_PREFIX": "/storage",
-        "STORAGE_LOCAL_SIGNING_SECRET": "tempest-local-storage-dev-only",
+        "STORAGE_LOCAL_SIGNING_SECRET": "**********",
         "STORAGE_LOCAL_MAX_UPLOAD_BYTES": 26214400,
         "STORAGE_LOCAL_ENCRYPTION_KEYS": {},
         "STORAGE_LOCAL_ALLOW_PLAINTEXT_READ": false,
@@ -1717,14 +1659,14 @@
       "ok": {
         "GENAI_CACHE_DIR": "/models",
         "GENAI_OFFLINE": true,
-        "GENAI_HF_TOKEN": "hf_x",
+        "GENAI_HF_TOKEN": "**********",
         "GENAI_PROVIDER": null,
         "GENAI_API_KEY": "",
         "GENAI_BASE_URL": "",
-        "ANTHROPIC_API_KEY": "sk-ant",
+        "ANTHROPIC_API_KEY": "**********",
         "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
         "ANTHROPIC_MODEL": "claude-opus-5-5",
-        "OPENAI_API_KEY": "sk-oai",
+        "OPENAI_API_KEY": "**********",
         "OPENAI_BASE_URL": "https://api.openai.com/v1",
         "OPENAI_MODEL": "gpt-5",
         "OPENAI_STT_MODEL": "whisper",
@@ -1859,7 +1801,7 @@
         "ANTHROPIC_API_KEY": "",
         "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
         "ANTHROPIC_MODEL": "claude-opus-5-5",
-        "OPENAI_API_KEY": "sk-oai",
+        "OPENAI_API_KEY": "**********",
         "OPENAI_BASE_URL": "https://api.openai.com/v1",
         "OPENAI_MODEL": "",
         "OPENAI_STT_MODEL": "",
@@ -1958,7 +1900,7 @@
         "GENAI_OFFLINE": false,
         "GENAI_HF_TOKEN": null,
         "GENAI_PROVIDER": "anthropic",
-        "GENAI_API_KEY": "g",
+        "GENAI_API_KEY": "**********",
         "GENAI_BASE_URL": "https://proxy",
         "ANTHROPIC_API_KEY": "",
         "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
@@ -2248,7 +2190,7 @@
         "DEEPSEEK_API_KEY": "",
         "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
         "DEEPSEEK_MODEL": "deepseek-flash",
-        "GOOGLE_API_KEY": "AIza",
+        "GOOGLE_API_KEY": "**********",
         "GOOGLE_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai",
         "GOOGLE_MODEL": "",
         "ENV": "production"
@@ -2490,17 +2432,16 @@
         "REVENUECAT_ENABLED": true,
         "REVENUECAT_WEBHOOK_SECRET": "",
         "REVENUECAT_WEBHOOK_SIGNING_SECRET": "",
-        "REVENUECAT_API_KEY": "sk_1",
-        "MERCADOPAGO_ACCESS_TOKEN": "tok",
+        "REVENUECAT_API_KEY": "**********",
+        "MERCADOPAGO_ACCESS_TOKEN": "**********",
         "MERCADOPAGO_WEBHOOK_SECRET": "",
         "MERCADOPAGO_BASE_URL": "",
-        "OPENPIX_APP_ID": "app",
+        "OPENPIX_APP_ID": "**********",
         "OPENPIX_ENVIRONMENT": "production",
         "ENV": "development"
       },
       "extras": {
         "violations": [
-          "MERCADOPAGO_BASE_URL: not the Mercado Pago API host (the access token is sent there)",
           "REVENUECAT_WEBHOOK_SECRET: empty, so every RevenueCat webhook is refused"
         ],
         "disabled": [],
@@ -2579,7 +2520,7 @@
       "ok": {
         "REVENUECAT_ENABLED": true,
         "REVENUECAT_WEBHOOK_SECRET": "",
-        "REVENUECAT_WEBHOOK_SIGNING_SECRET": "h",
+        "REVENUECAT_WEBHOOK_SIGNING_SECRET": "**********",
         "REVENUECAT_API_KEY": "",
         "MERCADOPAGO_ACCESS_TOKEN": "",
         "MERCADOPAGO_WEBHOOK_SECRET": "",
@@ -3378,7 +3319,7 @@
       },
       "ok": {
         "REVENUECAT_ENABLED": true,
-        "REVENUECAT_WEBHOOK_SECRET": "w",
+        "REVENUECAT_WEBHOOK_SECRET": "**********",
         "REVENUECAT_WEBHOOK_SIGNING_SECRET": "",
         "REVENUECAT_API_KEY": "",
         "HOST_ALLOWED_BASE_PATHS": [],
@@ -3640,87 +3581,20 @@
   ],
   "deviations": {
     "linkedin_unicode_digits": {
-      "ok": {
-        "GMAPS_SCRAPER_ENABLED": false,
-        "GMAPS_SCRAPER_URL": "",
-        "GMAPS_SCRAPER_TIMEOUT": 30.0,
-        "GMAPS_SCRAPER_POLL_SECONDS": 2.0,
-        "GMAPS_SCRAPER_WAIT_SECONDS": 600.0,
-        "GMAPS_SCRAPER_MAX_TIME_SECONDS": 180,
-        "GOOGLE_PLACES_ENABLED": true,
-        "GOOGLE_PLACES_API_KEY": "",
-        "GOOGLE_PLACES_BASE_URL": "https://places.googleapis.com",
-        "GOOGLE_PLACES_TIMEOUT": 10.0,
-        "GOOGLE_DRIVE_CREDENTIALS_PATH": "",
-        "GOOGLE_DRIVE_CREDENTIALS_JSON": "",
-        "GOOGLE_DRIVE_FOLDER_ID": "",
-        "GOOGLE_DRIVE_DRIVE_ID": "",
-        "ZAP_ENABLED": true,
-        "ZAP_BASE_URL": "",
-        "ZAP_API_KEY": "",
-        "ZAP_WEBHOOK_SECRET": "",
-        "ZAP_TIMEOUT": 10.0,
-        "LINKEDIN_ENABLED": true,
-        "LINKEDIN_CLIENT_ID": "",
-        "LINKEDIN_CLIENT_SECRET": "",
-        "LINKEDIN_API_VERSION": "２０２５０５",
-        "LINKEDIN_TIMEOUT": 30.0,
-        "APIFY_ENABLED": true,
-        "APIFY_API_TOKEN": "",
-        "APIFY_BASE_URL": "https://api.apify.com/v2",
-        "APIFY_TIMEOUT": 120.0,
-        "ENV": "development"
-      },
-      "extras": {
-        "violations": [
-          "APIFY_API_TOKEN: empty while APIFY_ENABLED is true",
-          "GOOGLE_PLACES_API_KEY: empty while GOOGLE_PLACES_ENABLED is true",
-          "LINKEDIN_CLIENT_ID: empty, so LinkedIn OAuth cannot run",
-          "LINKEDIN_CLIENT_SECRET: empty, so LinkedIn OAuth cannot exchange authorization codes",
-          "ZAP_API_KEY: empty, so every zap-api call would be rejected",
-          "ZAP_BASE_URL: empty, so zap-api calls cannot target a gateway"
-        ],
-        "disabled": [
-          "gmaps_scraper"
-        ],
-        "apify_http_kwargs": {
-          "api_token": "",
-          "base_url": "https://api.apify.com/v2",
-          "timeout": 120.0
-        },
-        "linkedin_oauth_kwargs": {
-          "client_id": "",
-          "client_secret": "",
-          "timeout": 30.0,
-          "enabled": true
-        },
-        "linkedin_http_kwargs": {
-          "access_token": "member-token",
-          "api_version": "２０２５０５",
-          "timeout": 30.0
-        },
-        "zap_http_kwargs": {
-          "base_url": "",
-          "api_key": "",
-          "timeout": 10.0
-        },
-        "zap_webhook_secret": null,
-        "google_drive_kwargs": {
-          "folder_id": "",
-          "credentials_path": null,
-          "credentials_json": null,
-          "drive_id": null
-        },
-        "google_places_http_kwargs": {
-          "api_key": "",
-          "base_url": "https://places.googleapis.com",
-          "timeout": 10.0
-        },
-        "gmaps_scraper_http_kwargs": {
-          "base_url": "",
-          "timeout": 30.0
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [
+            "LINKEDIN_API_VERSION"
+          ],
+          "msg": "Value error, LINKEDIN_API_VERSION must be in YYYYMM format, got '２０２５０５'",
+          "input": "２０２５０５",
+          "ctx": {
+            "error": "LINKEDIN_API_VERSION must be in YYYYMM format, got '２０２５０５'"
+          }
         }
-      },
+      ],
+      "str": "1 validation error for ScrapingEnv\nLINKEDIN_API_VERSION\n  Value error, LINKEDIN_API_VERSION must be in YYYYMM format, got '２０２５０５' [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
       "warnings": []
     }
   },
@@ -3795,7 +3669,7 @@
     },
     {
       "endpoint": "::ffff:10.0.0.1",
-      "private": false
+      "private": true
     },
     {
       "endpoint": "http://bucket:9000/path",
@@ -3827,7 +3701,7 @@
     },
     {
       "endpoint": "bucket:9000:1",
-      "private": true
+      "private": false
     }
   ]
 }

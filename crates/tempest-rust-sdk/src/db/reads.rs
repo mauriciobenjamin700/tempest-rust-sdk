@@ -146,7 +146,7 @@ where
         options: CursorPaginateOptions,
     ) -> Result<CursorPaginationSchema<E::Model>, AppError> {
         self.check_page_size(options.limit)?;
-        let column: E::Column = self.resolve_order_column(&options.order_by)?;
+        let column: E::Column = self.resolve_cursor_order_column(&options.order_by)?;
         let id_column: E::Column = E::id_column();
         let mut condition: Condition = self.scoped(filters_condition::<E>(filters)?);
         if let Some(extra) = extra {

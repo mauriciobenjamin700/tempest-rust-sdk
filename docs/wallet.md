@@ -1,7 +1,7 @@
 # Carteira: saldo, extrato e saque Pix
 
 `tempest_rust_sdk::wallet` é o porte de `tempest_fastapi_sdk.wallet` da
-0.385.0: saldo em centavos inteiros, extrato (ledger), crédito com carência
+1.0.0: saldo em centavos inteiros, extrato (ledger), crédito com carência
 e saque Pix.
 
 ```toml

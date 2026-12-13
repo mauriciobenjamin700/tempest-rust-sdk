@@ -497,7 +497,7 @@ async fn a_route_without_any_key_is_not_limited() {
 }
 
 #[test]
-fn a_nan_window_is_refused_where_python_accepts_it() {
+fn a_nan_window_is_refused() {
     assert_eq!(
         RateLimitMiddleware::new(RateLimitOptions {
             window_seconds: f64::NAN,
@@ -506,7 +506,7 @@ fn a_nan_window_is_refused_where_python_accepts_it() {
         .err()
         .map(|error| error.to_string())
         .as_deref(),
-        Some("window_seconds must be > 0")
+        Some("window_seconds must be a finite number > 0")
     );
 }
 

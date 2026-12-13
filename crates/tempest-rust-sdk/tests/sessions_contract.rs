@@ -447,12 +447,10 @@ async fn every_scenario_matches_fastapi() {
 }
 
 /// The Python store shrinks the user index to the TTL of the session it
-/// touches: at "the expiry instant" without sliding the index has 1 s left
-/// while a newer session of the same user has 2600 s, so after that second
-/// `revoke_all` and the session list no longer see it. The Rust store only
-/// grows the index TTL (D11).
+/// Both Python v1.0.0 and Rust only grow the user-index TTL so a shorter
+/// or older session never hides a live newer session.
 #[test]
-fn python_shrinks_the_user_index_below_a_live_session() {
+fn user_index_ttl_never_shrinks_below_a_live_session() {
     let fixed: &Value = &FIXTURE["scenarios"][1];
     assert_eq!(fixed["sliding"], false);
     let step: &Value = fixed["steps"]
@@ -471,7 +469,7 @@ fn python_shrinks_the_user_index_below_a_live_session() {
         .filter_map(|entry| entry["ttl"].as_i64())
         .max()
         .expect("sessions");
-    assert_eq!((index_ttl, longest), (1, 2600));
+    assert_eq!((index_ttl, longest), (3600, 2600));
 }
 
 #[tokio::test]

@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// `ApifyHttpKwargs`: the Apify HTTP client's options.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -33,7 +33,7 @@ pub struct ApifySettings {
     /// `APIFY_API_TOKEN`: sent as `Authorization: Bearer <token>`.
     /// Default: `""`.
     #[settings(default)]
-    pub apify_api_token: String,
+    pub apify_api_token: SecretStr,
     /// `APIFY_BASE_URL`. Default: `https://api.apify.com/v2`.
     #[settings(default = "https://api.apify.com/v2")]
     pub apify_base_url: String,
@@ -47,7 +47,7 @@ impl ApifySettings {
     #[must_use]
     pub fn apify_http_kwargs(&self) -> ApifyHttpKwargs {
         ApifyHttpKwargs {
-            api_token: self.apify_api_token.clone(),
+            api_token: self.apify_api_token.get_secret_value().to_owned(),
             base_url: self.apify_base_url.clone(),
             timeout: self.apify_timeout,
         }

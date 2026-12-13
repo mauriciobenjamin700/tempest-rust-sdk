@@ -26,8 +26,8 @@ use tempest_rust_sdk::UnauthorizedException;
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::db::{AsyncDatabaseManager, BaseRepository, DatabaseOptions};
 use tempest_rust_sdk::reviews::{
-    AddCommentOptions, ListCommentsOptions, RATING_UNIQUE_CONSTRAINT, ReviewService,
-    ReviewsRouterOptions, make_reviews_router, rating_unique_index,
+    ListCommentsOptions, RATING_UNIQUE_CONSTRAINT, ReviewService, ReviewsRouterOptions,
+    make_reviews_router, rating_unique_index,
 };
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -221,9 +221,6 @@ async fn replay(connection: &DatabaseConnection, marker: &mut Marker) {
         if step.get("raw").is_some() {
             body = body.replace(SERDE_REASON, PYTHON_REASON);
         }
-        if below_one(step) {
-            continue;
-        }
         let expected: u64 = step["status"].as_u64().expect("status");
         assert_eq!(u64::from(status.as_u16()), expected, "{step}");
         assert_eq!(body, step["body"].as_str().expect("body"), "{step}");
@@ -294,7 +291,7 @@ async fn the_router_and_service_answer_as_python() {
 }
 
 #[tokio::test]
-async fn page_sizes_below_one_answer_an_empty_page_where_python_breaks() {
+async fn page_sizes_below_one_answer_422_as_in_python() {
     let recorded: Value = fixtures();
     let steps: Vec<&Value> = recorded["requests"]
         .as_array()
@@ -303,37 +300,21 @@ async fn page_sizes_below_one_answer_an_empty_page_where_python_breaks() {
         .filter(|step| below_one(step))
         .collect();
     assert_eq!(steps.len(), 2);
-    assert_eq!(steps[0]["status"], 500);
-    assert_eq!(steps[1]["status"], 200);
-    assert!(
-        steps[1]["body"]
-            .as_str()
-            .expect("body")
-            .ends_with(r#""total":3,"page":1,"page_size":-1,"pages":-1}"#)
-    );
     let (_manager, connection) = database().await;
-    service(&connection)
-        .add_comment(
-            "product",
-            PRODUCT.parse().expect("uuid"),
-            ANA.parse().expect("uuid"),
-            "kept out of the page",
-            AddCommentOptions::default(),
-        )
-        .await
-        .expect("comment");
-    for (step, page_size) in steps.into_iter().zip([0, -1]) {
+    for step in steps {
+        assert_eq!(step["status"], 422, "{step}");
         let response = app(&connection)
             .oneshot(request(step, &Marker::new()))
             .await
             .expect("infallible");
-        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
         let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
             .await
             .expect("body");
         assert_eq!(
             String::from_utf8(bytes.to_vec()).expect("utf-8"),
-            format!(r#"{{"items":[],"total":1,"page":1,"page_size":{page_size},"pages":0}}"#)
+            step["body"].as_str().expect("body"),
+            "{step}"
         );
     }
 }

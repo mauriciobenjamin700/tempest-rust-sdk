@@ -14,7 +14,7 @@ tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
 ```
 
 The router and `LocalTusStore` come with the `storage` feature. `S3TusStore`
-over `AsyncMinioClient` needs the `minio` feature.
+over `AsyncS3Client` needs the `s3` feature.
 
 !!! tip "Same wire, same disk"
     Every request (status, headers and body) and every stored file match
@@ -176,12 +176,12 @@ use std::sync::Arc;
 
 use axum::Router;
 use tempest_rust_sdk::storage::{
-    AsyncMinioClient, MinioOptions, S3TusStore, S3TusStoreOptions, TusObjectClient,
+    AsyncS3Client, S3Options, S3TusStore, S3TusStoreOptions, TusObjectClient,
     TusRouterOptions, TusStore, make_tus_router,
 };
 
 let client: Arc<dyn TusObjectClient> = Arc::new(
-    AsyncMinioClient::new("localhost:9000", "minioadmin", "minioadmin", MinioOptions::default())
+    AsyncS3Client::new("localhost:9000", "minioadmin", "minioadmin", S3Options::default())
         .unwrap(),
 );
 let store: Arc<dyn TusStore> = Arc::new(S3TusStore::new(
@@ -208,7 +208,7 @@ it starts at, and the file is assembled once, when the last byte arrives:
 
 `TusObjectClient` is what the store needs from the client (`put_object` from
 an `AsyncRead`, `stream_object`, `list_objects`, `remove_object`).
-`AsyncMinioClient` and `LocalObjectStorageClient` implement it; the latter is
+`AsyncS3Client` and `LocalObjectStorageClient` implement it; the latter is
 for testing without a bucket.
 
 `min_chunk_size` (default 64 KiB) refuses with `400 TUS_CHUNK_TOO_SMALL` a
@@ -328,8 +328,6 @@ is not an `AppError`).
 | Clock | `datetime.now(UTC)`. | `TusRouterOptions::clock` (system clock by default). |
 | `tags`, `include_in_schema` | Router parameters. | None: the routes are not in the OpenAPI. |
 | `S3TusStore(client, ...)` | Any client with the methods. | `Arc<dyn TusObjectClient>`. |
-| Id with a final `\n` | The regex `$` accepts `"<16 letters>\n"`. | Refused. |
-| Name with an Indic vowel sign | `str.isalnum` drops it: `किताब.pdf` becomes `कतब.pdf`. | `char::is_alphanumeric` keeps `किताब.pdf`. |
 | `204` | No `Content-Length`. | `content-length: 0` (axum adds it). |
 
 ## Recap

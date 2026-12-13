@@ -426,8 +426,7 @@ impl FirebaseAuth {
     /// `503 INTEGRATION_DISABLED` when disabled; `401
     /// FIREBASE_TOKEN_EXPIRED` past `exp`; `401 FIREBASE_UNAVAILABLE` when
     /// the keys cannot be fetched; `401 FIREBASE_TOKEN_INVALID` for
-    /// anything else that fails; `500` when `iat` or `exp` is not a number,
-    /// as Python's comparison raises `TypeError`.
+    /// anything else that fails (including non-numeric `iat` or `exp`).
     pub async fn verify(&self, token: &str) -> Result<FirebaseIdentity, AppError> {
         if !self.enabled() {
             return Err(Self::disabled());
@@ -564,8 +563,7 @@ impl FirebaseAuth {
     ///
     /// # Errors
     ///
-    /// `503` when disabled; any refusal that is not a `401` (the `500` of
-    /// a non-numeric `iat` / `exp`).
+    /// `503` when disabled; any refusal that is not a `401`.
     pub async fn optional_identity(
         &self,
         parts: &Parts,
@@ -590,12 +588,9 @@ impl FirebaseAuth {
 /// A time claim as Python compares it: a number, or a `bool` as `0` / `1`.
 fn seconds(value: &Value) -> Result<f64, Refusal> {
     match value {
-        Value::Number(number) => number.as_f64().ok_or(Refusal::Internal),
+        Value::Number(number) => number.as_f64().ok_or(Refusal::Invalid),
         Value::Bool(flag) => Ok(f64::from(u8::from(*flag))),
-        _ => {
-            tracing::error!(claim = %value, "a Firebase time claim is not a number");
-            Err(Refusal::Internal)
-        }
+        _ => Err(Refusal::Invalid),
     }
 }
 

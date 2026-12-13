@@ -11,7 +11,7 @@
 //! browser `EventSource` cannot send a header.
 //!
 //! The frames are written by hand rather than by `axum::response::sse`:
-//! the bytes follow the Python SDK (field order, `str.splitlines`, control
+//! the bytes follow the Python SDK (field order, line breaks on CR/LF/CRLF only, control
 //! frames without `data:`), which axum's `Event` does not.
 
 mod broker;

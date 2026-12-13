@@ -71,18 +71,14 @@ const HEADERS: [&str; 7] = [
 /// (D11): the `Numeric` column is a float in Rust, not a `Decimal`. Each
 /// pair is Python's text and Rust's.
 const PRICE_STEPS: [(&str, &[(&str, &str)]); 2] = [
-    (
-        "export_prices_csv",
-        &[("'-7.25", "-7.25"), ("12.50", "12.5")],
-    ),
+    ("export_prices_csv", &[("12.50", "12.5")]),
     (
         "export_prices_json",
         &[("\"-7.25\"", "-7.25"), ("\"12.50\"", "12.5")],
     ),
 ];
 
-/// The step Python answers `500` and Rust `404 record not found` (D11):
-/// an identity that is not a UUID, looked up in a UUID column.
+/// An identity that is not a UUID, looked up in a UUID column.
 const NOT_UUID_STEP: &str = "detail_not_uuid";
 
 fn fixtures() -> Value {
@@ -266,11 +262,6 @@ async fn run(scenario: &Value) {
         let label: String = format!("{name}/{}", step["name"].as_str().expect("step"));
         *built.clock.lock().unwrap_or_else(PoisonError::into_inner) = parse_now(&step["now"]);
         let answer: Answer = send(&built.app, &step["request"]).await;
-        if step["name"] == NOT_UUID_STEP {
-            assert_eq!(answer.status, 404, "{label}: D11 deviation");
-            assert_eq!(answer.body, br#"{"detail":"record not found"}"#, "{label}");
-            continue;
-        }
         let text: String = String::from_utf8_lossy(&answer.body).into_owned();
         let deviations: &[(&str, &str)] = PRICE_STEPS
             .iter()
@@ -384,7 +375,7 @@ fn exclude_fields_clashing_with_autocomplete_fields_is_refused() {
 }
 
 #[tokio::test]
-async fn python_exports_a_decimal_as_text_and_leaves_semicolons_bare() {
+async fn python_exports_a_decimal_as_text_and_neutralizes_semicolons() {
     let fixture: Value = export_fixtures();
     let steps: &Vec<Value> = fixture["scenarios"][0]["steps"].as_array().expect("steps");
     let body = |name: &str| -> String {
@@ -395,8 +386,8 @@ async fn python_exports_a_decimal_as_text_and_leaves_semicolons_bare() {
             .expect("recorded")
     };
     let csv: String = body("export_prices_csv");
-    assert!(csv.contains("\r\nFee;=1+1,12.50,"), "{csv}");
-    assert!(csv.contains("\r\nRefund,'-7.25,"), "{csv}");
+    assert!(csv.contains("\r\nFee;'=1+1,12.50,"), "{csv}");
+    assert!(csv.contains("\r\nRefund,-7.25,"), "{csv}");
     assert!(body("export_prices_json").contains(r#""amount": "12.50""#));
 }
 
@@ -433,7 +424,7 @@ async fn every_recorded_scenario_is_replayed() {
 }
 
 #[tokio::test]
-async fn python_answers_500_for_an_identity_that_is_not_a_uuid() {
+async fn not_uuid_identity_answers_404_as_in_python() {
     let fixture: Value = fixtures();
     let step: &Value = fixture["scenarios"][0]["steps"]
         .as_array()
@@ -441,6 +432,6 @@ async fn python_answers_500_for_an_identity_that_is_not_a_uuid() {
         .iter()
         .find(|step| step["name"] == NOT_UUID_STEP)
         .expect("recorded");
-    assert_eq!(step["status"], 500);
-    assert_eq!(step["body"], "Internal Server Error");
+    assert_eq!(step["status"], 404);
+    assert_eq!(step["body"], r#"{"detail":"record not found"}"#);
 }

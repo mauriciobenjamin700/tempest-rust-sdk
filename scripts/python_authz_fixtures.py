@@ -30,16 +30,18 @@ from fastapi.testclient import TestClient
 
 from tempest_fastapi_sdk import (
     ForbiddenException,
-    JWTUtils,
     NotFoundException,
     UnauthorizedException,
+    register_exception_handlers,
+)
+from tempest_fastapi_sdk.api import (
     make_jwt_user_dependency,
     make_permission_dependency,
     make_role_dependency,
     make_token_dependency,
-    register_exception_handlers,
     require_x_token,
 )
+from tempest_fastapi_sdk.utils import JWTUtils
 from tempest_fastapi_sdk.auth.guards import (
     make_flag_guard,
     make_value_guard,

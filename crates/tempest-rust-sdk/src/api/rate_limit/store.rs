@@ -167,7 +167,7 @@ impl RateLimitStore for FailOpenRateLimitStore {
                     );
                     Ok(RateLimitResult {
                         allowed: true,
-                        remaining: max_requests,
+                        remaining: max_requests.saturating_sub(1),
                         retry_after: 0,
                     })
                 }
@@ -189,17 +189,20 @@ impl fmt::Display for RateLimitConfigError {
 
 impl std::error::Error for RateLimitConfigError {}
 
-/// Reject a ceiling under one request or a window that is not positive.
+/// Reject a ceiling under one request or a window that is not a finite
+/// positive number.
 pub(crate) fn validate_window(
     max_requests: u64,
     window_seconds: f64,
 ) -> Result<(), RateLimitConfigError> {
     if max_requests < 1 {
-        return Err(RateLimitConfigError("max_requests must be >= 1".to_owned()));
-    }
-    if window_seconds.is_nan() || window_seconds <= 0.0 {
         return Err(RateLimitConfigError(
-            "window_seconds must be > 0".to_owned(),
+            "max_requests must be a finite number >= 1".to_owned(),
+        ));
+    }
+    if !window_seconds.is_finite() || window_seconds <= 0.0 {
+        return Err(RateLimitConfigError(
+            "window_seconds must be a finite number > 0".to_owned(),
         ));
     }
     Ok(())

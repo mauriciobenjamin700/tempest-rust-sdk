@@ -78,6 +78,7 @@ fn check_order_by(order_by: &str, allowed: Option<&[&str]>) -> Result<(), Valida
             OrderByNotAllowedException {
                 order_by: order_by.to_owned(),
                 allowed: Some(columns.iter().map(|column| (*column).to_owned()).collect()),
+                reason: None,
             },
         ))),
         _ => Ok(()),

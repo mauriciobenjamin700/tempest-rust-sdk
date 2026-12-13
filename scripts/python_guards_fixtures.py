@@ -24,7 +24,7 @@ from fastapi.responses import PlainTextResponse
 from fastapi.testclient import TestClient
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk.api import (
     CSRFMiddleware,
     GracefulShutdownMiddleware,
     HoneypotBanMiddleware,

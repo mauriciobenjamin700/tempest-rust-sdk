@@ -121,8 +121,8 @@ Writes these files:
   format, ``LocalObjectStorageClient`` calls and every request to
   ``make_local_storage_router`` (``scripts/python_storage_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/storage_s3.json``: presigned
-  links at a frozen instant, the calls of ``AsyncMinIOClient`` and
-  ``BucketRoutedMinIOClient`` against the disposable MinIO and its
+  links at a frozen instant, the calls of ``AsyncS3Client`` and
+  ``BucketRoutedS3Client`` against the disposable MinIO and its
   downloads (``scripts/python_storage_s3_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/storage_tus.json``: the tus
   header codecs, the tus exceptions and every request to
@@ -260,22 +260,24 @@ from tempest_fastapi_sdk import (
     AppException,
     ConflictException,
     ForbiddenException,
+    NotFoundException,
+    UnauthorizedException,
+    register_exception_handlers,
+)
+from tempest_fastapi_sdk.exceptions import (
     InvalidFilterValueException,
     MFARequiredException,
-    NotFoundException,
     OrderByNotAllowedException,
     PageSizeTooLargeException,
     TooManyRequestsException,
-    UnauthorizedException,
     UnknownFilterKeyException,
     ValidationException,
     default_message_catalog,
     parse_accept_language,
-    register_exception_handlers,
 )
-from tempest_fastapi_sdk import (
+from tempest_fastapi_sdk import BaseResponseSchema
+from tempest_fastapi_sdk.schemas import (
     BasePaginationFilterSchema,
-    BaseResponseSchema,
     BaseSearchSchema,
     CompactPaginationFilterSchema,
     CursorPaginationFilterSchema,

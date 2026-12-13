@@ -70,8 +70,8 @@ CALLS: list[tuple[str, list[Any], dict[str, Any], bool]] = [
 ]
 """``(task, args, kwargs, by_name)`` enqueued by every broker scenario."""
 
-DELIVERIES: int = 9
-"""Messages a worker handles for ``CALLS``: two extra for the retries."""
+DELIVERIES: int = 8
+"""Messages a worker handles for ``CALLS``: two extra for retries, minus ``ghost:task`` which the undeliverable guard handles."""
 
 
 def redis_url(db: int) -> str:

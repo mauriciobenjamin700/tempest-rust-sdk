@@ -82,9 +82,6 @@ async fn every_middleware_case_matches_python() {
     let mut failures: Vec<String> = Vec::new();
     let mut compared: usize = 0;
     for case in fixtures()["middleware"].as_array().expect("cases") {
-        if case["status"] == 500 {
-            continue;
-        }
         let app: Router = Router::new().fallback(|| async { "passed" }).layer(guard(
             case["configuration"].as_str().expect("configuration"),
         ));
@@ -106,7 +103,7 @@ async fn every_middleware_case_matches_python() {
             ));
         }
     }
-    assert_eq!(compared, 101);
+    assert_eq!(compared, 105);
     assert!(
         failures.is_empty(),
         "{} mismatches:\n{}",
@@ -121,29 +118,23 @@ async fn a_non_ascii_token_is_compared_not_a_500() {
         .as_array()
         .expect("cases")
         .iter()
-        .filter(|case| case["status"] == 500)
+        .filter(|case| {
+            case["headers"].as_array().is_some_and(|headers| {
+                headers
+                    .iter()
+                    .any(|pair| !pair[1].as_str().unwrap_or_default().is_ascii())
+            })
+        })
         .cloned()
         .collect();
-    assert_eq!(cases.len(), 4, "Python answers 500 to a non-ASCII token");
+    assert_eq!(cases.len(), 6);
     for case in cases {
+        assert_ne!(case["status"], 500, "{case}");
         let app: Router = Router::new().fallback(|| async { "passed" }).layer(guard(
             case["configuration"].as_str().expect("configuration"),
         ));
         let actual: Value = send(app, &case).await;
-        let equal: bool = case["headers"][0][1].as_str().expect("cookie")
-            == format!(
-                "csrf_token={}",
-                case["headers"][1][1].as_str().expect("header")
-            );
-        if equal {
-            assert_eq!(actual["status"], 200, "{case}");
-        } else {
-            assert_eq!(actual["status"], 403, "{case}");
-            assert_eq!(
-                actual["body"],
-                r#"{"detail":"CSRF token mismatch.","code":"CSRF_VALIDATION_FAILED","details":{}}"#
-            );
-        }
+        assert_eq!(actual["status"], case["status"], "{case}");
     }
 }
 

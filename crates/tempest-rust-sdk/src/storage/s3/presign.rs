@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use super::sigv4::{SIGN_V4_ALGORITHM, amz_date, credential_string, post_presign_v4, presign_v4};
 use super::transport::Route;
 use super::url::{SplitUrl, check_bucket_name, check_object_name};
-use super::{AsyncMinioClient, check_accel_prefix};
+use super::{AsyncS3Client, check_accel_prefix};
 use crate::encoding::encode_base64_standard;
 use crate::python::{dumps_ascii, repr_str};
 use crate::storage::download::{DownloadOptions, build_content_disposition};
@@ -80,7 +80,7 @@ pub fn download_overrides(
     Ok(overrides)
 }
 
-/// Options of [`AsyncMinioClient::accel_redirect_response`].
+/// Options of [`AsyncS3Client::accel_redirect_response`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccelRedirectOptions {
     /// Source bucket; `None` for the default.
@@ -119,7 +119,7 @@ impl Default for AccelRedirectOptions {
     }
 }
 
-impl AsyncMinioClient {
+impl AsyncS3Client {
     /// `minio`'s `get_presigned_url` on `route`.
     fn presign(
         &self,

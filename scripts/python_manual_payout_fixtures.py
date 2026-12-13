@@ -35,13 +35,8 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from tempest_fastapi_sdk import (
-    AppException,
-    BaseModel,
-    ConflictException,
-    EmailDeliveryException,
-    IntegrationDisabledException,
-)
+from tempest_fastapi_sdk import AppException, BaseModel, ConflictException
+from tempest_fastapi_sdk.exceptions import EmailDeliveryException, IntegrationDisabledException
 from tempest_fastapi_sdk.db.repository import BaseRepository
 from tempest_fastapi_sdk.integrations.payment.base import PayoutRequest
 from tempest_fastapi_sdk.utils.regex import PixKeyType

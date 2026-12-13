@@ -1,6 +1,6 @@
 //! `EmailSettings`: the SMTP configuration.
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// Default of `SMTP_HOST`, compared by the production rule.
 const DEFAULT_SMTP_HOST: &str = "localhost";
@@ -58,6 +58,10 @@ pub(crate) fn is_reserved_domain(domain: &str) -> bool {
 /// `SMTP_USE_TLS` on 465). `EMAIL_ENABLED=false` skips the rule and lists
 /// `"email"` in `disabled_integrations()`.
 #[derive(Debug, Clone, PartialEq, Settings)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the flags are the Python fields, one environment variable each"
+)]
 #[settings(
     production_violations = Self::development_mail_in_production,
     disabled_integrations = Self::email_disabled
@@ -77,7 +81,7 @@ pub struct EmailSettings {
     /// `SMTP_USERNAME`: auth username; `None` disables SMTP auth.
     pub smtp_username: Option<String>,
     /// `SMTP_PASSWORD`: auth password, paired with the username.
-    pub smtp_password: Option<String>,
+    pub smtp_password: Option<SecretStr>,
     /// `SMTP_FROM_ADDR`: default `From` address. Default:
     /// `"noreply@example.com"`.
     #[settings(default = DEFAULT_SMTP_FROM_ADDR)]
@@ -94,6 +98,12 @@ pub struct EmailSettings {
     /// `30.0`.
     #[settings(default = 30.0, gt = 0)]
     pub smtp_timeout_seconds: f64,
+    /// `EMAIL_REQUIRE_TLS`: refuse to send when the server does not
+    /// advertise `STARTTLS`, instead of falling back to clear text.
+    /// Required in production unless `SMTP_USE_SSL` is on or `SMTP_HOST` is
+    /// loopback. Default: `false`.
+    #[settings(default)]
+    pub email_require_tls: bool,
 }
 
 impl EmailSettings {
@@ -113,9 +123,13 @@ impl EmailSettings {
             self.smtp_from_addr.clone(),
             crate::email::EmailUtilsOptions {
                 username: self.smtp_username.clone(),
-                password: self.smtp_password.clone(),
+                password: self
+                    .smtp_password
+                    .as_ref()
+                    .map(|secret| secret.get_secret_value().to_owned()),
                 use_tls: self.smtp_use_ssl,
                 use_starttls: self.smtp_use_tls,
+                require_tls: self.email_require_tls,
                 timeout: std::time::Duration::from_secs_f64(self.smtp_timeout_seconds),
                 enabled: self.email_enabled,
                 template_dir: None,
@@ -164,6 +178,17 @@ impl EmailSettings {
         }
         if let Some(violation) = self.tls_mode_violation() {
             violations.push(violation.to_owned());
+        }
+        if !(self.smtp_use_ssl
+            || self.email_require_tls
+            || LOOPBACK_SMTP_HOSTS.contains(&host.as_str()))
+        {
+            violations.push(
+                "EMAIL_REQUIRE_TLS: STARTTLS is opportunistic, so a man in the middle can strip \
+                 it and read the AUTH in clear text; set EMAIL_REQUIRE_TLS=true (587) or \
+                 SMTP_USE_SSL=true (465)"
+                    .to_owned(),
+            );
         }
         violations
     }

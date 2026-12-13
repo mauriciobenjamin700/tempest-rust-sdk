@@ -249,6 +249,17 @@ pub(super) fn resolve(
     resolution
 }
 
+/// The removed-variables message: every `(old, new)` pair found, no value.
+pub(super) fn format_removed_error(found: &[String]) -> String {
+    let table: Vec<String> = found.iter().map(|entry| format!("  - {entry}")).collect();
+    format!(
+        "Environment variables that are no longer read are set:\n{}\n\
+         Each one used to fill the setting on its right, which now falls back to its default. \
+         Rename it in the environment and the .env file.",
+        table.join("\n")
+    )
+}
+
 /// The conflict message, naming every pair and no value.
 pub(super) fn format_clash_error(clashes: &[String]) -> String {
     format!(

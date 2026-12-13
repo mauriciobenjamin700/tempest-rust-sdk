@@ -26,8 +26,8 @@ use crate::storage::{
 /// The object-storage calls [`SubjectObjectStorage`] makes: Python's
 /// `SubjectStorageClient` protocol.
 ///
-/// [`LocalObjectStorageClient`] and (feature `minio`)
-/// [`AsyncMinioClient`](crate::storage::AsyncMinioClient) implement it, with
+/// [`LocalObjectStorageClient`] and (feature `s3`)
+/// [`AsyncS3Client`](crate::storage::AsyncS3Client) implement it, with
 /// the signatures of their own methods.
 pub trait SubjectStorageClient: Send + Sync {
     /// Upload one object and return its `ETag`.
@@ -193,8 +193,8 @@ macro_rules! subject_storage_client {
 }
 
 subject_storage_client!(LocalObjectStorageClient);
-#[cfg(feature = "minio")]
-subject_storage_client!(crate::storage::AsyncMinioClient);
+#[cfg(feature = "s3")]
+subject_storage_client!(crate::storage::AsyncS3Client);
 
 /// The store refused to delete some of a subject's objects: Python's
 /// `SubjectErasureError`.

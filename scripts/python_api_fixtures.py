@@ -16,12 +16,10 @@ from tempest_fastapi_sdk import (
     BaseSchema,
     ConflictException,
     NotFoundException,
-    RequestIDMiddleware,
-    default_message_catalog,
-    make_health_router,
-    make_locale_resolver,
     register_exception_handlers,
 )
+from tempest_fastapi_sdk.api import RequestIDMiddleware, make_health_router, make_locale_resolver
+from tempest_fastapi_sdk.exceptions import default_message_catalog
 
 RECORDED_HEADERS: tuple[str, ...] = ("x-request-id", "allow", "content-type", "retry-after")
 """Response headers compared by the Rust tests."""

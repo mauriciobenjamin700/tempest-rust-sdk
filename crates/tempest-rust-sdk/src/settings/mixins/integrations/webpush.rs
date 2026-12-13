@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::python::{repr_str, strip};
-use crate::settings::{Settings, WebPushKwargs};
+use crate::settings::{SecretStr, Settings, WebPushKwargs};
 
 /// The pattern a VAPID `sub` claim must match, case-insensitively: the
 /// Python `VAPID_SUBJECT_PATTERN`.
@@ -85,7 +85,7 @@ pub struct WebPushSettings {
     /// `VAPID_PRIVATE_KEY`: URL-safe base64 private key; empty turns
     /// sending off. Default: `""`.
     #[settings(default)]
-    pub vapid_private_key: String,
+    pub vapid_private_key: SecretStr,
     /// `VAPID_SUBJECT`: `mailto:` or `https://` contact in the VAPID JWT.
     /// Default: `mailto:admin@example.com`.
     #[settings(default = "mailto:admin@example.com")]
@@ -110,7 +110,7 @@ impl WebPushSettings {
     #[must_use]
     pub fn webpush_kwargs(&self) -> WebPushKwargs {
         WebPushKwargs {
-            vapid_private_key: self.vapid_private_key.clone(),
+            vapid_private_key: self.vapid_private_key.get_secret_value().to_owned(),
             vapid_subject: self.vapid_subject.clone(),
             ttl_seconds: self.webpush_default_ttl_seconds,
         }

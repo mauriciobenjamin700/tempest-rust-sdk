@@ -174,7 +174,7 @@ async fn the_gated_router_answers_as_python_plus_no_store() {
     let app: Router =
         register_exception_handlers(routes, ExceptionHandlerOptions::default()).layer(middleware);
     for expected in fixtures["http"]["gated"].as_array().expect("gated") {
-        let mut actual: Value = send(
+        let actual: Value = send(
             &app,
             expected["method"].as_str().expect("method"),
             expected["path"].as_str().expect("path"),
@@ -182,12 +182,7 @@ async fn the_gated_router_answers_as_python_plus_no_store() {
         )
         .await;
         if actual["status"] == 200 && expected["path"] == "/internal/metrics" {
-            assert_eq!(
-                actual["cache_control"], "no-store",
-                "D11: the gate's no-store survives"
-            );
-            assert!(expected["cache_control"].is_null());
-            actual["cache_control"] = Value::Null;
+            assert_eq!(actual["cache_control"], "no-store");
         }
         let mut expected: Value = expected.clone();
         let fields = expected.as_object_mut().expect("object");

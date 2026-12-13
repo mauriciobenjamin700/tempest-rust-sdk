@@ -7,6 +7,8 @@
 //! `auth::BearerToken` (feature `api`) accepts only [`ACCESS_TOKEN_TYPE`]
 //! unless told otherwise.
 
+use std::sync::LazyLock;
+
 use serde_json::{Map, Value};
 
 /// `typ` of a token that authorizes API calls.
@@ -21,6 +23,20 @@ pub const MFA_TOKEN_TYPE: &str = "mfa";
 /// `typ` of a short-lived SSE ticket: it opens one event stream and
 /// authorizes nothing else.
 pub const STREAM_TOKEN_TYPE: &str = "stream";
+
+/// Claim names read as the token type, in order, when `typ` is absent.
+///
+/// Covers the two legacy spellings (`type`, `token_type`) so a migrated
+/// `{"type": "refresh"}` token is classified as a refresh token by default
+/// rather than reaching the untyped fallback.
+pub const DEFAULT_LEGACY_TYPE_CLAIMS: &[&str] = &["type", "token_type"];
+
+static DEFAULT_LEGACY_CLAIMS_OWNED: LazyLock<Vec<String>> = LazyLock::new(|| {
+    DEFAULT_LEGACY_TYPE_CLAIMS
+        .iter()
+        .map(|claim| (*claim).to_owned())
+        .collect()
+});
 
 /// Claim listing how the session was authenticated (RFC 8176, `amr`).
 pub const AMR_CLAIM: &str = "amr";
@@ -61,25 +77,36 @@ pub const MFA_AMR_METHODS: &[&str] = &[AMR_OTP];
 pub const ACT_CLAIM: &str = "act";
 
 /// The keyword arguments of [`token_type_allowed`].
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TokenTypeOptions<'a> {
     /// Refuse a payload whose type cannot be determined instead of
     /// accepting it. Closes the migration window at the cost of logging out
     /// sessions minted before `typ`.
     pub strict: bool,
     /// Extra claim names to read the type from, in order, when `typ` is
-    /// absent: for a consumer whose own tokens spell it differently.
+    /// absent: defaults to [`DEFAULT_LEGACY_TYPE_CLAIMS`] (`type`,
+    /// `token_type`). Pass `&[]` to read none.
     pub legacy_claims: &'a [String],
+}
+
+impl Default for TokenTypeOptions<'_> {
+    fn default() -> Self {
+        Self {
+            strict: false,
+            legacy_claims: DEFAULT_LEGACY_CLAIMS_OWNED.as_slice(),
+        }
+    }
 }
 
 /// Whether a decoded token's type is one of `accepted`.
 ///
 /// `typ` decides when it is a string; otherwise the first string among
-/// `legacy_claims`. Without either, the markers the SDK stamped before `typ`
-/// existed classify the token: `refresh: true` is a refresh token,
-/// `purpose: "mfa_pending"` an MFA-pending one, and any other `purpose` is a
-/// single-purpose token that passes only where that purpose is accepted. A
-/// token with none of these passes unless `strict`.
+/// `legacy_claims` (default [`DEFAULT_LEGACY_TYPE_CLAIMS`]). Without either,
+/// the markers the SDK stamped before `typ` existed classify the token:
+/// `refresh: true` is a refresh token, `purpose: "mfa_pending"` an
+/// MFA-pending one, and any other `purpose` is a single-purpose token that
+/// passes only where that purpose is accepted. A token with none of these
+/// passes unless `strict`.
 ///
 /// ```
 /// use serde_json::json;
@@ -90,10 +117,13 @@ pub struct TokenTypeOptions<'a> {
 /// assert!(!token_type_allowed(reset.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], options));
 ///
 /// let legacy = json!({"type": "refresh"});
-/// let claims: Vec<String> = vec!["type".to_owned()];
+/// assert!(!token_type_allowed(legacy.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], options));
+///
+/// let custom = json!({"kind": "refresh"});
+/// let claims: Vec<String> = vec!["kind".to_owned()];
 /// let strict = TokenTypeOptions { strict: true, legacy_claims: &claims };
-/// assert!(token_type_allowed(legacy.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], options));
-/// assert!(!token_type_allowed(legacy.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], strict));
+/// assert!(token_type_allowed(custom.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], options));
+/// assert!(!token_type_allowed(custom.as_object().unwrap(), &[ACCESS_TOKEN_TYPE], strict));
 /// ```
 #[must_use]
 pub fn token_type_allowed<S: AsRef<str>>(

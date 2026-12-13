@@ -370,8 +370,8 @@
     {
       "path": "/bound/claims",
       "authorization": "Bearer dict-app",
-      "status": 200,
-      "body": "{\"sub\":\"12345678-1234-5678-1234-567812345678\",\"aud\":\"svc\",\"access_apps\":{\"app1\":true}}",
+      "status": 403,
+      "body": "{\"detail\":\"Application access is not granted for this user\",\"code\":\"FORBIDDEN\",\"details\":{}}",
       "upstream_calls": [
         {
           "path": "/userinfo",
@@ -382,8 +382,8 @@
     {
       "path": "/bound/claims",
       "authorization": "Bearer number-app",
-      "status": 500,
-      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "status": 403,
+      "body": "{\"detail\":\"Application access is not granted for this user\",\"code\":\"FORBIDDEN\",\"details\":{}}",
       "upstream_calls": [
         {
           "path": "/userinfo",
@@ -478,8 +478,8 @@
     {
       "path": "/bound/claims",
       "authorization": "Bearer list",
-      "status": 500,
-      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "status": 401,
+      "body": "{\"detail\":\"Authentication provider returned an unreadable response\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
       "upstream_calls": [
         {
           "path": "/userinfo",
@@ -490,8 +490,8 @@
     {
       "path": "/bound/claims",
       "authorization": "Bearer not-json",
-      "status": 500,
-      "body": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "status": 401,
+      "body": "{\"detail\":\"Authentication provider returned an unreadable response\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
       "upstream_calls": [
         {
           "path": "/userinfo",

@@ -161,11 +161,8 @@ fn tokens_are_the_python_bytes() {
         let ttl: Option<TimeDelta> = case["ttl_seconds"].as_i64().map(TimeDelta::seconds);
         let payload: &Map<String, Value> = case["payload"].as_object().expect("payload");
         let token: String = utils.encode_at(payload, ttl, now);
+        assert_eq!(token, case["token"], "{case}");
         if ttl == Some(TimeDelta::zero()) {
-            assert_ne!(
-                token, case["token"],
-                "D11: Python's `ttl or default` turns 0 into 1 h"
-            );
             assert_eq!(utils.decode_at(&token, now), Err(TokenError::Expired));
             assert_eq!(
                 utils.decode_at(&token, now - TimeDelta::seconds(1)),

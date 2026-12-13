@@ -91,8 +91,8 @@ pub use roles::{
 };
 pub use token_types::{
     ACCESS_TOKEN_TYPE, ACT_CLAIM, AMR_CLAIM, AMR_EMAIL_LINK, AMR_EXTERNAL, AMR_HARDWARE_KEY,
-    AMR_OTP, AMR_PASSWORD, MFA_AMR, MFA_AMR_METHODS, MFA_TOKEN_TYPE, PASSWORD_AMR,
-    REFRESH_TOKEN_TYPE, STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr,
+    AMR_OTP, AMR_PASSWORD, DEFAULT_LEGACY_TYPE_CLAIMS, MFA_AMR, MFA_AMR_METHODS, MFA_TOKEN_TYPE,
+    PASSWORD_AMR, REFRESH_TOKEN_TYPE, STREAM_TOKEN_TYPE, TokenTypeOptions, token_actor, token_amr,
     token_type_allowed,
 };
 #[cfg(feature = "mfa")]

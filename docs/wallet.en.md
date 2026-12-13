@@ -1,6 +1,6 @@
 # Wallet: balance, statement and Pix withdrawal
 
-`tempest_rust_sdk::wallet` ports `tempest_fastapi_sdk.wallet` from 0.385.0:
+`tempest_rust_sdk::wallet` ports `tempest_fastapi_sdk.wallet` from 1.0.0:
 a balance in integer cents, a statement (the ledger), credits on hold and
 Pix withdrawals.
 

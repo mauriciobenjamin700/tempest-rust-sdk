@@ -1,6 +1,6 @@
 //! `JwtSettings`: the JWT signing secret, algorithm and lifetimes.
 
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// The public placeholder `JWT_SECRET` defaults to, refused in production.
 const JWT_SECRET_PLACEHOLDER: &str = "change-me-change-me-change-me-32";
@@ -17,8 +17,8 @@ pub struct JwtSettings {
     /// `JWT_SECRET`: the shared signing secret, at least 32 characters;
     /// override the default at deploy time. Default:
     /// `change-me-change-me-change-me-32`.
-    #[settings(default = JWT_SECRET_PLACEHOLDER, min_length = 32)]
-    pub jwt_secret: String,
+    #[settings(default = SecretStr::new(JWT_SECRET_PLACEHOLDER), min_length = 32)]
+    pub jwt_secret: SecretStr,
     /// `JWT_ALGORITHM`: the JOSE algorithm that signs and verifies tokens.
     /// Default: `HS256`.
     #[settings(default = "HS256")]
@@ -37,7 +37,7 @@ pub struct JwtSettings {
 impl JwtSettings {
     /// Refuse the placeholder secret.
     fn placeholder_secret_in_production(&self, mut violations: Vec<String>) -> Vec<String> {
-        if self.jwt_secret == JWT_SECRET_PLACEHOLDER {
+        if self.jwt_secret.get_secret_value() == JWT_SECRET_PLACEHOLDER {
             violations.push(
                 "JWT_SECRET: still the public placeholder declared by JWTSettings".to_owned(),
             );
@@ -62,7 +62,7 @@ impl JwtSettings {
     /// .unwrap();
     /// let options: JwtOptions = settings.jwt_options().unwrap();
     /// assert_eq!(options.default_ttl.num_seconds(), 900);
-    /// let tokens: JwtUtils = JwtUtils::new(&settings.jwt_secret, options);
+    /// let tokens: JwtUtils = JwtUtils::new(settings.jwt_secret.get_secret_value(), options);
     /// # let _ = tokens;
     /// ```
     ///

@@ -36,10 +36,8 @@ from typing import Any
 
 import redis as redis_sync
 
-from tempest_fastapi_sdk import (
-    AttemptThrottle,
-    TooManyRequestsException,
-)
+from tempest_fastapi_sdk.exceptions import TooManyRequestsException
+from tempest_fastapi_sdk.utils import AttemptThrottle
 from tempest_fastapi_sdk.api.middlewares.honeypot import RedisBanStore
 from tempest_fastapi_sdk.api.middlewares.idempotency import CachedResponse, RedisIdempotencyStore
 from tempest_fastapi_sdk.api.middlewares.rate_limit import _SLIDING_WINDOW_LUA, RedisRateLimitStore

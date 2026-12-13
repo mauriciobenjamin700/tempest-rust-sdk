@@ -243,7 +243,7 @@ async fn deviations_from_python_are_pinned() {
     for (path, token, expected) in [
         ("/claims", "super", 403),
         ("/claims", "exact", 200),
-        ("/plain", "list", 500),
+        ("/plain", "list", 401),
     ] {
         let response: Response = app
             .clone()

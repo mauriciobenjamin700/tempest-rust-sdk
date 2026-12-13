@@ -225,6 +225,21 @@
           "kwargs": {}
         },
         {
+          "task_name": "ghost:task",
+          "task_id": "00000000000000000000000000000006",
+          "exception": [
+            "UnknownTaskError",
+            [
+              "task 'ghost:task' is not registered on this worker; was it renamed, removed, or not imported by the worker module?"
+            ]
+          ],
+          "retries": 0,
+          "args": [
+            1
+          ],
+          "kwargs": {}
+        },
+        {
           "task_name": "fail:value",
           "task_id": "00000000000000000000000000000003",
           "exception": [
@@ -240,26 +255,7 @@
           "kwargs": {}
         }
       ],
-      "left": [
-        {
-          "payload": "{\"task_id\": \"00000000000000000000000000000006\", \"task_name\": \"ghost:task\", \"labels\": {}, \"labels_types\": {}, \"args\": [1], \"kwargs\": {}}",
-          "payload_encoding": "string",
-          "exchange": "taskiq",
-          "routing_key": "taskiq",
-          "redelivered": true,
-          "properties": {
-            "message_id": "<uuid4-hex>",
-            "priority": 0,
-            "delivery_mode": 2,
-            "headers": {
-              "task_id": "00000000000000000000000000000006",
-              "task_name": "ghost:task",
-              "x-acquired-count": 1,
-              "x-delivery-count": 1
-            }
-          }
-        }
-      ],
+      "left": [],
       "dead_letter_queue": []
     },
     "retry_message": {
@@ -425,7 +421,7 @@
         "groups": [
           {
             "name": "taskiq",
-            "pending": 1,
+            "pending": 0,
             "last-delivered-id": "1767225600000-8"
           }
         ]
@@ -490,6 +486,21 @@
         ],
         "retries": 1,
         "args": [],
+        "kwargs": {}
+      },
+      {
+        "task_name": "ghost:task",
+        "task_id": "00000000000000000000000000000006",
+        "exception": [
+          "UnknownTaskError",
+          [
+            "task 'ghost:task' is not registered on this worker; was it renamed, removed, or not imported by the worker module?"
+          ]
+        ],
+        "retries": 0,
+        "args": [
+          1
+        ],
         "kwargs": {}
       },
       {

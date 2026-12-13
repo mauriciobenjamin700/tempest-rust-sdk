@@ -46,7 +46,7 @@ impl ObjectStream {
 
     /// A stream fed by an async producer through the returned sender; the
     /// stream ends when the sender is dropped.
-    #[cfg(feature = "minio")]
+    #[cfg(feature = "s3")]
     pub(crate) fn channel() -> (mpsc::Sender<Result<Bytes, StorageError>>, Self) {
         let (sender, receiver) = mpsc::channel(READ_AHEAD);
         (sender, Self { receiver })

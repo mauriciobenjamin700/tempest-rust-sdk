@@ -10,6 +10,10 @@
     "AMR_HARDWARE_KEY": "hwk",
     "AMR_OTP": "otp",
     "AMR_PASSWORD": "pwd",
+    "DEFAULT_LEGACY_TYPE_CLAIMS": [
+      "type",
+      "token_type"
+    ],
     "MFA_AMR": [
       "pwd",
       "otp"
@@ -10651,7 +10655,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10706,7 +10710,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10717,7 +10721,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10728,7 +10732,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10739,7 +10743,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10750,7 +10754,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10761,7 +10765,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10772,7 +10776,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
     },
@@ -10783,7 +10787,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
     },
@@ -10794,7 +10798,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Token expired\",\"code\":\"TOKEN_EXPIRED\",\"details\":{}}"
     },
@@ -10805,7 +10809,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10816,7 +10820,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10827,7 +10831,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10849,7 +10853,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10860,7 +10864,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10871,7 +10875,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10879,12 +10883,12 @@
       "name": "own type claim passes",
       "path": "/me",
       "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInR5cGUiOiJyZWZyZXNoIiwiZXhwIjoxMDAwMDAwMDAwMH0.jbz7ZbIViFLqN_1-ttlrjD85seZ_m2Z409VMKv7sBB8",
-      "status": 200,
+      "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
-      "body": "{\"claims\":{\"sub\":\"42\",\"type\":\"refresh\",\"exp\":10000000000}}"
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
     {
       "name": "refresh route takes refresh",
@@ -10904,7 +10908,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10926,7 +10930,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10937,7 +10941,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10969,7 +10973,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10980,7 +10984,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Faça login\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -10991,7 +10995,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
     },
@@ -11111,9 +11115,9 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
-      "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
     {
       "name": "cookie other name",
@@ -11122,7 +11126,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11134,7 +11138,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
     },
@@ -11186,9 +11190,9 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
-      "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
+      "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
     {
       "name": "cookie wins over query",
@@ -11207,7 +11211,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11218,7 +11222,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11239,7 +11243,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11316,7 +11320,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11327,7 +11331,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Token expired\",\"code\":\"TOKEN_EXPIRED\",\"details\":{}}"
     },
@@ -11338,7 +11342,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Invalid token\",\"code\":\"INVALID_TOKEN\",\"details\":{}}"
     },
@@ -11349,7 +11353,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Authorization token is missing or invalid\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11392,7 +11396,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11414,7 +11418,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer error=\"invalid_token\""
       },
       "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     },
@@ -11424,7 +11428,7 @@
       "status": 401,
       "headers": {
         "content-type": "application/json",
-        "www-authenticate": null
+        "www-authenticate": "Bearer"
       },
       "body": "{\"detail\":\"Sem token\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
     }

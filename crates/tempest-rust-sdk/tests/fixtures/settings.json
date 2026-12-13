@@ -2141,7 +2141,7 @@
         {
           "type": "value_error",
           "loc": [],
-          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature",
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature",
           "input": {
             "CORS_ORIGINS": [
               "*",
@@ -2154,11 +2154,11 @@
             "ENV": "production"
           },
           "ctx": {
-            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature"
+            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature"
           }
         }
       ],
-      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with \"*\" in CORS_ORIGINS (every origin is echoed back with credentials)\n- CORS_ALLOW_CREDENTIALS: true with \"null\" in CORS_ORIGINS (any sandboxed document sends that origin)\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)\n- CORS_ORIGINS: contains \"*\" (list the trusted frontend origins)\n- DATABASE_URL: points at SQLite (the development default)\n- SERVER_DEBUG: debug mode is on (verbose errors leak internals)\n- SERVER_RELOAD: uvicorn auto-reload is a development feature [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
       "warnings": []
     },
     {
@@ -2264,7 +2264,7 @@
         {
           "type": "value_error",
           "loc": [],
-          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+          "msg": "Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)",
           "input": {
             "CORS_ORIGINS": [
               "https://a.com"
@@ -2275,11 +2275,11 @@
             "ENV": "production"
           },
           "ctx": {
-            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)"
+            "error": "ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)"
           }
         }
       ],
-      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "str": "1 validation error for FullSettings\n  Value error, ENV=production refuses development values:\n- CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains) [type=value_error]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
       "warnings": []
     },
     {
@@ -3263,7 +3263,7 @@
         "CORS_ORIGIN_REGEX": "https?://.*"
       },
       "expected": [
-        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)",
         "DATABASE_URL: points at SQLite (the development default)"
       ]
     },
@@ -3288,7 +3288,7 @@
         "CORS_ORIGIN_REGEX": "[a-z]+://.+"
       },
       "expected": [
-        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)",
         "DATABASE_URL: points at SQLite (the development default)"
       ]
     },
@@ -3313,7 +3313,7 @@
         "CORS_ORIGIN_REGEX": "https://\\w+-cors-probe\\.invalid"
       },
       "expected": [
-        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins (anchor it to your domains)",
+        "CORS_ALLOW_CREDENTIALS: true with a CORS_ORIGIN_REGEX that accepts arbitrary origins such as https://tempest-cors-probe.invalid (anchor it to your domains)",
         "DATABASE_URL: points at SQLite (the development default)"
       ]
     },

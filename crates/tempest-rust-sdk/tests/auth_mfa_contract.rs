@@ -523,16 +523,13 @@ async fn the_qr_code_is_left_to_the_client() {
     assert_eq!(qr_codes, 1, "Python drew the QR code");
 }
 
-/// Deviation (D11): Python's `/mfa/disable` checks the code outside the
-/// `mfa_throttle` budget, so whoever holds an access token and the password
-/// can guess TOTP codes there without limit. Rust spends the same
-/// `mfa:<user_id>` budget as `/mfa/verify`: past three wrong codes it is
-/// `429 MFA_THROTTLED`, even for the right code.
+/// `/mfa/disable` spends the same `mfa:<user_id>` budget as `/mfa/verify`:
+/// past three wrong codes it answers `429 MFA_THROTTLED`, even for the
+/// right code, matching Python v1.0.0.
 #[tokio::test]
 async fn disable_draws_on_the_mfa_budget() {
     let root: Value = serde_json::from_str(FIXTURES).expect("fixture is valid JSON");
     let scenario: &Value = &root["scenarios"][2];
-    assert_eq!(scenario["deviation"], "mfa_disable_throttle");
     let built: Scenario = build(scenario, &root).await;
     let steps: &[Value] = scenario["steps"].as_array().expect("steps");
     let (_, statuses, _) = replay(&built, "disable", steps).await;
@@ -540,7 +537,7 @@ async fn disable_draws_on_the_mfa_budget() {
         .iter()
         .map(|step| step["status"].as_u64().expect("status"))
         .collect();
-    assert_eq!(python, vec![201, 200, 200, 401, 401, 401, 401, 401, 204]);
+    assert_eq!(python, vec![201, 200, 200, 401, 401, 401, 429, 429, 429]);
     assert_eq!(statuses, vec![201, 200, 200, 401, 401, 401, 429, 429, 429]);
 }
 

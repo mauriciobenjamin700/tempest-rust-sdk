@@ -10,11 +10,11 @@ use indexmap::IndexMap;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
-use super::AsyncMinioClient;
+use super::AsyncS3Client;
 use crate::storage::error::StorageError;
 use crate::storage::local::{PresignedGetOptions, PutObjectOptions};
 
-/// One object of an [`AsyncMinioClient::put_objects`] batch: Python's
+/// One object of an [`AsyncS3Client::put_objects`] batch: Python's
 /// `PutObjectItem`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PutObjectItem {
@@ -45,8 +45,8 @@ impl PutObjectItem {
     }
 }
 
-/// Options of [`AsyncMinioClient::put_objects`] and
-/// [`AsyncMinioClient::get_objects_bytes`].
+/// Options of [`AsyncS3Client::put_objects`] and
+/// [`AsyncS3Client::get_objects_bytes`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BatchOptions {
     /// Bucket of every object; `None` for the default.
@@ -64,7 +64,7 @@ impl Default for BatchOptions {
     }
 }
 
-/// Options of [`AsyncMinioClient::presigned_get_urls`].
+/// Options of [`AsyncS3Client::presigned_get_urls`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PresignedGetUrlsOptions {
     /// Bucket of every key; `None` for the default.
@@ -145,7 +145,7 @@ where
     Ok(results.into_iter().flatten().collect())
 }
 
-impl AsyncMinioClient {
+impl AsyncS3Client {
     /// Presigned download URLs for many keys (duplicates collapse), in key
     /// order.
     ///

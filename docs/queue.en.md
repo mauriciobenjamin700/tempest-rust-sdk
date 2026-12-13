@@ -263,12 +263,6 @@ rejections, not the expirations). When it reaches `max_attempts`,
 `dead_letter` calls the sink **once** and moves the message into
 `<channel>.dead`.
 
-!!! warning "Rust differs from Python here"
-    In Python 0.385.0 a message whose budget is spent keeps cycling between
-    the main and the retry queue forever, and the sink runs on every round
-    from the last attempt on: nothing publishes it to the `dead_exchange`.
-    Rust does what Python's documentation promises (D11).
-
 `replay_dead_letters` moves what sits in a dead-letter queue back to its
 origin, without the `x-death` history (a fresh budget), up to `limit`
 messages:

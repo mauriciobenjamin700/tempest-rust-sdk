@@ -318,9 +318,9 @@ impl IntrospectionAuth {
     /// # Errors
     ///
     /// `401 UNAUTHORIZED` when the upstream is unreachable, answers `401` /
-    /// `403` (the token also leaves the cache) or any other non-`200`, or
-    /// answers for a token issued to another client. `500` when a `200`
-    /// carries no JSON object (D11).
+    /// `403` (the token also leaves the cache) or any other non-`200`,
+    /// answers `200` with a body that is not a JSON object, or answers for
+    /// a token issued to another client.
     pub async fn fetch_userinfo(&self, token: &str) -> Result<Map<String, Value>, AppError> {
         if let Some(claims) = self.cache_get(token) {
             return Ok(claims);
@@ -351,10 +351,14 @@ impl IntrospectionAuth {
         if response.status != 200 {
             return Err(unauthorized("Invalid or expired token"));
         }
-        let claims: Map<String, Value> = response.json().map_err(|error: serde_json::Error| {
-            tracing::error!(error = %error, "the userinfo endpoint answered no JSON object");
-            AppError::default()
-        })?;
+        let claims: Map<String, Value> = match response.json::<Value>() {
+            Ok(Value::Object(claims)) => claims,
+            Ok(_) | Err(_) => {
+                return Err(unauthorized(
+                    "Authentication provider returned an unreadable response",
+                ));
+            }
+        };
         self.check_audience(&claims)?;
         self.cache_set(token, &claims);
         Ok(claims)
@@ -367,15 +371,13 @@ impl IntrospectionAuth {
     ///
     /// `401` when no bearer was sent or it does not validate (see
     /// [`fetch_userinfo`](Self::fetch_userinfo)); `403 FORBIDDEN` when
-    /// [`IntrospectionOptions::required_app`] is not in the app claim;
-    /// `500` when that claim is a number or `true`, as Python's `in`
-    /// raises on them.
+    /// [`IntrospectionOptions::required_app`] is not named by the app claim.
     pub async fn claims(&self, parts: &Parts) -> Result<Map<String, Value>, AppError> {
         let token: String =
             bearer_credentials(parts).ok_or_else(|| unauthorized("Authentication required"))?;
         let claims: Map<String, Value> = self.fetch_userinfo(&token).await?;
         if let Some(required) = &self.inner.options.required_app
-            && !app_granted(claims.get(&self.inner.options.app_claim), required)?
+            && !app_granted(claims.get(&self.inner.options.app_claim), required)
         {
             return Err(ForbiddenException {
                 message: Some("Application access is not granted for this user".to_owned()),
@@ -402,23 +404,17 @@ impl IntrospectionAuth {
     }
 }
 
-/// Whether the app claim grants `required`: Python's
-/// `required_app in (claims.get(app_claim) or [])`.
-///
-/// A list holds it as an element and an object as a key. A string is one
-/// application name and must equal it, where Python's `in` tests a
-/// substring (D11). A falsy value grants nothing.
-fn app_granted(claim: Option<&Value>, required: &str) -> Result<bool, AppError> {
+/// Whether the app claim names `required`: a single string compared by
+/// equality, or an array of strings containing `required`. Any other shape
+/// (mapping, non-string element, number, boolean, missing) grants nothing.
+fn app_granted(claim: Option<&Value>, required: &str) -> bool {
     match claim {
-        None | Some(Value::Null | Value::Bool(false)) => Ok(false),
-        Some(Value::Array(items)) => Ok(items.iter().any(|item| item.as_str() == Some(required))),
-        Some(Value::Object(entries)) => Ok(entries.contains_key(required)),
-        Some(Value::String(text)) => Ok(text == required),
-        Some(Value::Number(number)) if number.as_f64() == Some(0.0) => Ok(false),
-        Some(other) => {
-            tracing::error!(claim = %other, "the app claim is not a collection");
-            Err(AppError::default())
+        Some(Value::String(text)) => text == required,
+        Some(Value::Array(items)) => {
+            items.iter().all(Value::is_string)
+                && items.iter().any(|item| item.as_str() == Some(required))
         }
+        _ => false,
     }
 }
 
@@ -473,33 +469,28 @@ mod tests {
 
     #[test]
     fn a_string_app_claim_is_one_name_not_a_substring() {
-        assert!(app_granted(Some(&json!("admin")), "admin").unwrap());
-        assert!(!app_granted(Some(&json!("superadmin")), "admin").unwrap());
+        assert!(app_granted(Some(&json!("admin")), "admin"));
+        assert!(!app_granted(Some(&json!("superadmin")), "admin"));
     }
 
     #[test]
     fn the_app_claim_follows_python_membership() {
-        assert!(app_granted(Some(&json!(["a", "admin"])), "admin").unwrap());
-        assert!(app_granted(Some(&json!({"admin": 1})), "admin").unwrap());
-        assert!(!app_granted(Some(&json!([1, "b"])), "admin").unwrap());
-        for falsy in [
+        assert!(app_granted(Some(&json!(["a", "admin"])), "admin"));
+        assert!(!app_granted(Some(&json!({"admin": 1})), "admin"));
+        assert!(!app_granted(Some(&json!([1, "admin"])), "admin"));
+        for denied in [
             json!(null),
             json!(false),
+            json!(true),
             json!(0),
             json!(0.0),
+            json!(3),
+            json!(1.5),
             json!(""),
             json!([]),
         ] {
-            assert!(!app_granted(Some(&falsy), "admin").unwrap(), "{falsy}");
+            assert!(!app_granted(Some(&denied), "admin"), "{denied}");
         }
-        assert!(!app_granted(None, "admin").unwrap());
-        for invalid in [json!(true), json!(3), json!(1.5)] {
-            assert_eq!(
-                app_granted(Some(&invalid), "admin")
-                    .unwrap_err()
-                    .status_code,
-                500
-            );
-        }
+        assert!(!app_granted(None, "admin"));
     }
 }

@@ -35,9 +35,10 @@ impl CheckContext for Map<String, Value> {
 #[cfg(feature = "settings")]
 impl<T: crate::settings::BaseAppSettings> CheckContext for T {
     /// The field of that variable name, as `model_dump(mode="json")`
-    /// writes it (a `SecretStr` reads `**********`, as Python's `str()`).
+    /// writes it, but a `SecretStr` reads its value: the checks compare
+    /// `get_secret_value()`, as Python's `check_secrets`.
     fn attribute(&self, name: &str) -> Option<Value> {
-        self.model_dump()
+        crate::settings::with_revealed_secrets(|| self.model_dump())
             .shift_remove(name)
             .filter(|value| !value.is_null())
     }
@@ -49,12 +50,14 @@ impl<T: crate::settings::BaseAppSettings> CheckContext for T {
     /// declines a `default_factory`, a factory default is reported: the
     /// Rust derive does not tell the two apart.
     fn declared_default(&self, name: &str) -> Option<Value> {
-        let mut values: Map<String, Value> = self.model_dump();
-        values.shift_remove(name)?;
-        let input: Value = Value::Object(values.clone());
-        let mut errors: crate::schemas::input::InputErrors =
-            crate::schemas::input::InputErrors::default();
-        let parsed: Option<T> = T::from_object(&values, &mut errors, &input);
-        errors.finish(parsed).ok()?.model_dump().shift_remove(name)
+        crate::settings::with_revealed_secrets(|| {
+            let mut values: Map<String, Value> = self.model_dump();
+            values.shift_remove(name)?;
+            let input: Value = Value::Object(values.clone());
+            let mut errors: crate::schemas::input::InputErrors =
+                crate::schemas::input::InputErrors::default();
+            let parsed: Option<T> = T::from_object(&values, &mut errors, &input);
+            errors.finish(parsed).ok()?.model_dump().shift_remove(name)
+        })
     }
 }

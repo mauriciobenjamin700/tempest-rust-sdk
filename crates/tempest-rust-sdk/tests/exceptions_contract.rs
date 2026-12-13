@@ -75,6 +75,7 @@ fn rust_cases() -> BTreeMap<&'static str, AppError> {
             OrderByNotAllowedException {
                 order_by: "hashed_password".to_owned(),
                 allowed: Some(vec!["name".to_owned(), "created_at".to_owned()]),
+                reason: None,
             }
             .into(),
         ),
@@ -83,6 +84,7 @@ fn rust_cases() -> BTreeMap<&'static str, AppError> {
             OrderByNotAllowedException {
                 order_by: "hashed_password".to_owned(),
                 allowed: None,
+                reason: None,
             }
             .into(),
         ),

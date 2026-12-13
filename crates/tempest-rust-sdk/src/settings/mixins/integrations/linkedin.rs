@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use crate::python::{repr_str, strip};
-use crate::settings::Settings;
+use crate::settings::{SecretStr, Settings};
 
 /// `LinkedInOAuthKwargs`: the LinkedIn OAuth client's options.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -52,7 +52,7 @@ pub struct LinkedInSettings {
     pub linkedin_client_id: String,
     /// `LINKEDIN_CLIENT_SECRET`: the OAuth 2.0 client secret. Default: `""`.
     #[settings(default)]
-    pub linkedin_client_secret: String,
+    pub linkedin_client_secret: SecretStr,
     /// `LINKEDIN_API_VERSION`: `YYYYMM` sent in `LinkedIn-Version`, ASCII
     /// digits, month `01`-`12`. Default: `202505`.
     #[settings(default = "202505", validate = Self::check_api_version)]
@@ -90,7 +90,7 @@ impl LinkedInSettings {
     pub fn linkedin_oauth_kwargs(&self) -> LinkedInOAuthKwargs {
         LinkedInOAuthKwargs {
             client_id: self.linkedin_client_id.clone(),
-            client_secret: self.linkedin_client_secret.clone(),
+            client_secret: self.linkedin_client_secret.get_secret_value().to_owned(),
             timeout: self.linkedin_timeout,
             enabled: self.linkedin_enabled,
         }

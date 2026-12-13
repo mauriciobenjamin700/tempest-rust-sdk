@@ -9,7 +9,7 @@ use tokio::io::AsyncRead;
 use super::multipart::{MAX_PART_SIZE, Upload, object_headers};
 use super::transport::{Route, S3Request};
 use super::url::{check_bucket_name, check_object_name, queryencode};
-use super::{AsyncMinioClient, xml};
+use super::{AsyncS3Client, xml};
 use crate::api::http_cache::parse_http_date;
 use crate::core::BoxFuture;
 use crate::python::quote;
@@ -24,7 +24,7 @@ use crate::storage::stream::ObjectStream;
 /// Keys per `DeleteObjects` request.
 const DELETE_BATCH: usize = 1000;
 
-/// Options of [`AsyncMinioClient::copy_object`].
+/// Options of [`AsyncS3Client::copy_object`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CopyObjectOptions {
     /// Source bucket; `None` for the default.
@@ -34,7 +34,7 @@ pub struct CopyObjectOptions {
 }
 
 fn io_error(error: impl std::fmt::Display) -> StorageError {
-    StorageError::Io(std::io::Error::other(error.to_string()))
+    StorageError::transport(error)
 }
 
 async fn body_text(response: reqwest::Response) -> Result<String, StorageError> {
@@ -49,7 +49,7 @@ fn header(response: &reqwest::Response, name: &str) -> Option<String> {
         .map(ToOwned::to_owned)
 }
 
-impl AsyncMinioClient {
+impl AsyncS3Client {
     pub(crate) async fn send(
         &self,
         route: &Route,
@@ -68,7 +68,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] for an answer other than `NoSuchBucket`,
+    /// the translated S3 failure of an answer other than `NoSuchBucket`,
     /// [`StorageError::Invalid`] for an invalid name,
     /// [`StorageError::Disabled`].
     pub async fn bucket_exists(&self, bucket: Option<&str>) -> Result<bool, StorageError> {
@@ -87,9 +87,7 @@ impl AsyncMinioClient {
             .await
         {
             Ok(_) => Ok(true),
-            Err(StorageError::S3(error)) if error.code.as_deref() == Some("NoSuchBucket") => {
-                Ok(false)
-            }
+            Err(error) if error.s3_code() == Some("NoSuchBucket") => Ok(false),
             Err(error) => Err(error),
         }
     }
@@ -134,7 +132,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`], [`StorageError::Io`],
+    /// a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]), [`StorageError::Io`],
     /// [`StorageError::Disabled`].
     pub async fn list_buckets(&self) -> Result<Vec<String>, StorageError> {
         let route: &Route = self.primary_server()?;
@@ -163,7 +161,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] when it is missing or not empty,
+    /// a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]) when it is missing or not empty,
     /// [`StorageError::Disabled`].
     pub async fn remove_bucket(&self, bucket: Option<&str>) -> Result<(), StorageError> {
         let target: &str = self.bucket(bucket);
@@ -188,7 +186,7 @@ impl AsyncMinioClient {
     /// # Errors
     ///
     /// [`StorageError::Invalid`] for an invalid name, part size or
-    /// metadata value, [`StorageError::S3`], [`StorageError::Io`],
+    /// metadata value, a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]), [`StorageError::Io`],
     /// [`StorageError::Disabled`].
     pub async fn put_object(
         &self,
@@ -286,7 +284,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] (`NoSuchKey`), [`StorageError::Io`],
+    /// [`StorageError::ObjectNotFound`], [`StorageError::Io`],
     /// [`StorageError::Disabled`].
     pub async fn get_object_bytes(
         &self,
@@ -426,7 +424,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] (`NoSuchKey`), [`StorageError::Invalid`],
+    /// [`StorageError::ObjectNotFound`], [`StorageError::Invalid`],
     /// [`StorageError::Disabled`].
     pub async fn stat_object(
         &self,
@@ -484,7 +482,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] (`NoSuchBucket`), [`StorageError::Invalid`],
+    /// [`StorageError::Refused`] (`NoSuchBucket`), [`StorageError::Invalid`],
     /// [`StorageError::Disabled`].
     pub async fn list_objects(
         &self,
@@ -584,7 +582,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`], [`StorageError::Invalid`],
+    /// a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]), [`StorageError::Invalid`],
     /// [`StorageError::Disabled`].
     pub async fn remove_object(&self, key: &str, bucket: Option<&str>) -> Result<(), StorageError> {
         self.delete_object(key, bucket, None).await
@@ -611,7 +609,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] when a whole batch fails,
+    /// a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]) when a whole batch fails,
     /// [`StorageError::Disabled`].
     pub async fn remove_objects<I, K>(
         &self,
@@ -683,7 +681,7 @@ impl AsyncMinioClient {
     ///
     /// # Errors
     ///
-    /// [`StorageError::S3`] when the source is missing or a side refuses,
+    /// a translated S3 failure ([`StorageError::Refused`], [`StorageError::Unavailable`]) when the source is missing or a side refuses,
     /// [`StorageError::Invalid`] for a source over 5 GiB on one credential
     /// (the multipart copy is not ported), [`StorageError::Disabled`].
     pub async fn copy_object(
@@ -765,7 +763,7 @@ impl AsyncMinioClient {
     }
 }
 
-impl DownloadableStore for AsyncMinioClient {
+impl DownloadableStore for AsyncS3Client {
     fn stat_object<'a>(
         &'a self,
         key: &'a str,

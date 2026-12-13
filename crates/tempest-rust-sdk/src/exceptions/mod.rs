@@ -79,7 +79,10 @@ pub use spreadsheet::{
     GoogleSheetAccessError, GoogleSheetRowError, InvalidSpreadsheetError, SheetNotFoundError,
     SpreadsheetRowError, SpreadsheetTooLargeError,
 };
-pub use storage::{FileTooLargeException, FileTooSmallException, StorageIntegrityException};
+pub use storage::{
+    FileTooLargeException, FileTooSmallException, StorageException, StorageIntegrityException,
+    StorageObjectNotFoundException, StorageUnavailableException,
+};
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;
 pub use tus::{
