@@ -1433,6 +1433,71 @@ fn main() {
     the **database user**: point the console at a connection whose role
     has only `SELECT` on the tables it may read.
 
+## Tasks and logs: `tasks` and `show_logs`
+
+Two pages that are not about one model. `show_logs: true` mounts `/logs`
+(a paginated list, filtered by source and by message, traceback folded)
+and `/logs/export` (markdown or JSON, up to 500 records), reading the JSON
+files `configure_logging` writes to `log_dir`. `tasks` mounts `/tasks`
+(persisted runs and the declared schedule), `/tasks/{job_id}` and the
+cancel action `POST /tasks/{job_id}/cancel`.
+
+The panel reads runs from an `AdminJobStore`, the trait with the three
+methods of Python's `JobStore` (`list_recent`, `get`, `cancel`): the crate
+does not port `JobStore`, so you implement it over your job table. With
+the `tasks` feature, `TaskPanelService::from_queue` (or `with_queue`) also
+shows the schedule the `TaskQueue` declares.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{
+    AdminJob, AdminJobStore, AdminSurface, AdminSurfacePolicy, TaskPanelService,
+};
+use tempest_rust_sdk::core::BoxFuture;
+use tempest_rust_sdk::exceptions::AppError;
+use uuid::Uuid;
+
+struct NoJobs;
+
+impl AdminJobStore for NoJobs {
+    fn list_recent<'a>(
+        &'a self,
+        _status: Option<&'a str>,
+        _limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminJob>, AppError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn get(&self, _job_id: Uuid) -> BoxFuture<'_, Result<Option<AdminJob>, AppError>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn cancel(&self, _job_id: Uuid) -> BoxFuture<'_, Result<Option<AdminJob>, AppError>> {
+        Box::pin(async { Ok(None) })
+    }
+}
+
+fn main() {
+    let panel = TaskPanelService::from_job_store(Arc::new(NoJobs)).with_recent_limit(10);
+    assert!(panel.shows_runs());
+    let logs_only: AdminSurfacePolicy<String> =
+        Arc::new(|_principal: &String, surface| surface == AdminSurface::Logs);
+    assert!(logs_only(&"ana".to_owned(), AdminSurface::Logs));
+}
+```
+
+On `AdminRouterOptions`, set `show_logs`, `log_dir`, `tasks` and, if you
+want, `surface_policy`. With no policy both pages open to every admin;
+with only an `access_policy` they stay closed (`403`) until a
+`surface_policy` opens them, as in Python. The sidebar link shows only to
+whoever may open the page.
+
+!!! note "Cancelling is cooperative"
+    Cancelling only flips the row's status; the worker notices at its next
+    checkpoint. The page the `303` lands on may still say `running` for a
+    moment.
+
 ## Display timezone
 
 `display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the
@@ -1547,4 +1612,4 @@ for byte.
 ## Not ported yet
 
 Left for the next slice (full map in D51): location maps and the
-storage, tasks and logs pages.
+storage page.

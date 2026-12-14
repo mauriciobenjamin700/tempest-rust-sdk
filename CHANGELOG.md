@@ -20,6 +20,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Páginas de tarefas e logs no admin (D101): `AdminRouterOptions` ganha
+  `tasks` (`TaskPanelService` sobre um `AdminJobStore` e, com a feature
+  `tasks`, a agenda do `TaskQueue`), `show_logs` e `log_dir`, e as
+  superfícies `AdminSurface::Tasks` e `AdminSurface::Logs` entram no
+  `surface_policy` da D99; rotas `/tasks`, `/tasks/{job_id}`,
+  `POST /tasks/{job_id}/cancel`, `/logs` e `/logs/export`. `tasks` ganha
+  `task_inventory` e `TaskInfo`. O leitor de logs passa a pular registro
+  que o `LogEntrySchema` recusa, como o Python v1.0.0.
 - Console SQL no admin (D100), feature `admin-sql`:
   `AdminRouterOptions::sql_shell` com um `SqlShellService` monta
   `/sql`, com análise por `sqlparser` (`analyze_sql`, `check_policy`),

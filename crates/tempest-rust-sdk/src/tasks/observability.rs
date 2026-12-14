@@ -130,3 +130,61 @@ pub(crate) fn max_retries(labels: &Labels, default_max_retries: i64) -> i64 {
         .and_then(LabelValue::as_int)
         .unwrap_or(default_max_retries)
 }
+
+/// One registered task's declared shape: Python's `TaskInfo`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TaskInfo {
+    /// The registered task name.
+    pub name: String,
+    /// The schedule entries; empty for an on-demand task.
+    pub schedule: Vec<super::ScheduleEntry>,
+    /// Whether the task opts into retries: `bool()` of its
+    /// `retry_on_error` label.
+    pub retry_on_error: bool,
+    /// The `max_retries` label, when the task set one.
+    pub max_retries: Option<i64>,
+}
+
+/// Every task registered on `queue`, sorted by name: Python's
+/// `task_inventory`. Reads the declared task set, no live queue state.
+#[must_use]
+pub fn task_inventory(queue: &super::TaskQueue) -> Vec<TaskInfo> {
+    let tasks = super::queue::read(&queue.inner.tasks);
+    let mut infos: Vec<TaskInfo> = tasks
+        .iter()
+        .map(|(name, registered)| TaskInfo {
+            name: name.clone(),
+            schedule: registered.schedule.clone(),
+            retry_on_error: registered
+                .labels
+                .get("retry_on_error")
+                .is_some_and(python_bool),
+            max_retries: registered.labels.get("max_retries").and_then(python_int),
+        })
+        .collect();
+    infos.sort_by(|left, right| left.name.cmp(&right.name));
+    infos
+}
+
+/// Python's `bool(value)` of a label.
+fn python_bool(value: &LabelValue) -> bool {
+    match value {
+        LabelValue::Str(text) | LabelValue::Repr(text) => !text.is_empty(),
+        other => label_flag(Some(other)).unwrap_or(false),
+    }
+}
+
+/// Python's `int(value)` of a label, `None` where `int()` would raise.
+fn python_int(value: &LabelValue) -> Option<i64> {
+    match value {
+        LabelValue::Int(number) => Some(*number),
+        LabelValue::Bool(flag) => Some(i64::from(*flag)),
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "Python's int() truncates a float toward zero"
+        )]
+        LabelValue::Float(number) => Some(number.trunc() as i64),
+        LabelValue::Str(text) => text.trim().parse().ok(),
+        _ => None,
+    }
+}

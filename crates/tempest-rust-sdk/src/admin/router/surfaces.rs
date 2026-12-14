@@ -21,7 +21,9 @@ impl<B: AdminAuthBackend> AdminState<B> {
         #[cfg(not(feature = "admin-sql"))]
         let sql: bool = false;
         [
+            (AdminSurface::Logs, self.show_logs),
             (AdminSurface::Sql, sql),
+            (AdminSurface::Tasks, self.tasks.is_some()),
             (AdminSurface::Metrics, !self.site.metrics_areas().is_empty()),
         ]
         .into_iter()
@@ -72,7 +74,10 @@ pub(super) fn require_surface(nav: &Nav, surface: AdminSurface) -> Result<(), Ad
 
 /// The routes of the surface pages.
 pub(super) fn routes<B: AdminAuthBackend>(prefix: &str, state: &Arc<AdminState<B>>) -> Router {
-    let router: Router = Router::new().merge(super::metrics::routes(prefix, state));
+    let router: Router = Router::new()
+        .merge(super::metrics::routes(prefix, state))
+        .merge(super::logs::routes(prefix, state))
+        .merge(super::tasks::routes(prefix, state));
     #[cfg(feature = "admin-sql")]
     let router: Router = if state.sql_shell.is_some() {
         router.merge(super::sql_shell::routes(prefix, state))

@@ -43,15 +43,15 @@ impl AdminPermission {
 }
 
 /// An admin panel that is not about one model: Python's
-/// `AdminSurfaceEnum`. [`Sql`](Self::Sql) and [`Metrics`](Self::Metrics)
-/// are mounted by this port; the others name the panels still to come.
+/// `AdminSurfaceEnum`. Every value but [`Storage`](Self::Storage) is
+/// mounted by this port; the storage browser is still to come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AdminSurface {
     /// The SQL console, behind the `admin-sql` feature.
     Sql,
-    /// The task panel (not ported).
+    /// The task panel.
     Tasks,
-    /// The logs page (not ported).
+    /// The logs page.
     Logs,
     /// The storage browser (not ported).
     Storage,
