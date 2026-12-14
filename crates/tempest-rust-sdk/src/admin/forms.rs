@@ -170,7 +170,8 @@ pub fn fk_label(admin: &AdminModel, row: &AdminRow) -> String {
 /// A re-drawn form (`submitted`) shows what was posted; an edit form
 /// (`instance`) the stored values; a blank create form nothing. Columns in
 /// `admin.options.autocomplete_fields` become `autocomplete` widgets; other
-/// foreign keys present in `fk_options` become `select` widgets.
+/// foreign keys present in `fk_options` become `select` widgets, and so do
+/// the columns `choices` lists.
 #[must_use]
 pub fn build_form_fields(
     admin: &AdminModel,
@@ -197,6 +198,9 @@ pub fn build_form_fields(
             } else if let Some(choices) = fk_options.get(&name) {
                 widget = "select";
                 options.clone_from(choices);
+            } else if let Some(choices) = admin.choices_for(&name) {
+                widget = "select";
+                options = choices.to_vec();
             }
             let mut value: String = String::new();
             let mut checked: bool = false;
@@ -347,6 +351,15 @@ pub fn parse_submission(
             } else if column.nullable {
                 data.push((name.clone(), AdminValue::None));
             }
+            continue;
+        }
+        if let Some(allowed) = admin.choices_for(&name)
+            && !allowed.iter().any(|(value, _)| value == raw)
+        {
+            errors.insert(
+                name.clone(),
+                admin_text(locale, "form.error.choice", &label()),
+            );
             continue;
         }
         if widget == "json" {

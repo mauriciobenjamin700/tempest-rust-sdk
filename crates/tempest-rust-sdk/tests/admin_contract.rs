@@ -35,7 +35,8 @@
 //! (`scripts/python_admin_artifact_fixtures.py`) drives
 //! `make_activate_artifact_action`. `tests/fixtures/admin_payout.json`
 //! (`scripts/python_admin_payout_fixtures.py`) drives the manual payout
-//! actions.
+//! actions. `tests/fixtures/admin_choices.json`
+//! (`scripts/python_admin_choices_fixtures.py`) drives `choices`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -83,6 +84,7 @@ const TIMEZONE_FIXTURES: &str = include_str!("fixtures/admin_timezone.json");
 const ACTIONS_FIXTURES: &str = include_str!("fixtures/admin_actions.json");
 const ARTIFACT_FIXTURES: &str = include_str!("fixtures/admin_artifact.json");
 const PAYOUT_FIXTURES: &str = include_str!("fixtures/admin_payout.json");
+const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -469,6 +471,34 @@ async fn artifact_action_scenario_matches_python() {
 async fn payout_actions_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(PAYOUT_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn choices_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(CHOICES_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn choices_on_an_unknown_column_or_empty_are_refused() {
+    let unknown = AdminModel::new::<admin_support::ch_tickets::Entity>(AdminModelOptions {
+        choices: vec![("nope".to_owned(), vec![("a".to_owned(), "a".to_owned())])],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        unknown.to_string(),
+        "AdminModel `choices` names 'nope', which is not a column of ChTicket"
+    );
+    let empty = AdminModel::new::<admin_support::ch_tickets::Entity>(AdminModelOptions {
+        choices: vec![("status".to_owned(), Vec::new())],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        empty.to_string(),
+        "AdminModel `choices` entries need at least one value"
+    );
 }
 
 #[test]

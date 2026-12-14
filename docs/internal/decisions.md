@@ -3578,3 +3578,26 @@ sem comprovante, já finalizado), marcar de novo, recusar três (uma
 estornada com `WITHDRAW_REFUND`, sem motivo, já finalizado) e recusar de
 novo. As colunas de data que o serviço carimba com o próprio relógio
 ficam fora da comparação.
+
+## D83 — Admin: `choices` (2026-12-14)
+
+Base: `choices` do `AdminModel` (`_config_parts._normalize_choices`,
+`_choice_options`), `forms.build_form_fields` / `parse_submission` e
+`_router_scope._filter_specs` da v1.0.0.
+
+- **Pares, em ordem.** `AdminModelOptions::choices` é
+  `Vec<(String, Vec<(String, String)>)>`: coluna e seus `(valor, rótulo)`.
+  O `ChoiceSource` do Python aceita também uma classe `Enum` (valores
+  rotulados pelo `humanize_field` do nome do membro) ou valores soltos;
+  aqui um enum vira pares escritos por quem registra, e um valor solto é
+  `(v, v)`. A referência de coluna (`Model.campo`) vira o nome.
+- **Mesmas recusas.** Coluna que o model não tem e lista vazia são
+  `AdminConfigError` com as mensagens do `ValueError` do Python.
+- **Mesma precedência.** No formulário, autocomplete e chave estrangeira
+  vêm antes de `choices`; no filtro, `choices` vem logo depois das datas e
+  antes de chave estrangeira e booleano. A validação roda depois do
+  obrigatório, sobre o valor sem espaços.
+
+**Consequências.** Contrato `admin_choices.json`: lista com o filtro
+(nenhum e um ativo), formulário de criação, envio fora das listas,
+dois válidos (um com espaços, um sem prioridade) e formulário de edição.
