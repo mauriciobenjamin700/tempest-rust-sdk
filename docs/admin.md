@@ -789,6 +789,15 @@ fn main() {
   `audit_redact`: senão a auditoria guardaria o valor que o painel
   esconde (`AdminConfigError`).
 
+O painel grava a auditoria sozinho em dois casos, como o Python:
+
+- a **edição em massa** escreve uma entrada `update` por linha, na mesma
+  transação da escrita, com o diff (coluna em `audit_redact` vira
+  `[redacted]`);
+- o **"entrar como"** escreve o evento `admin.impersonate` antes de chamar
+  o handler (sem registro, não há credencial) e, se o handler recusa,
+  `admin.impersonate.failed` com o motivo em `context["reason"]`.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do

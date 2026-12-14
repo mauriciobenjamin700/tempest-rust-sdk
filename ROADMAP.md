@@ -155,9 +155,10 @@ D74, e formset editável, D75) e o muitos-para-muitos (D76) o filtro de data (D7
 filhos `related_counts` (D86), as abas `lenses` (D87) e a edição em massa
 `bulk_edit_fields` (D88), as senhas `password_fields` (D89), o "entrar
 como" `impersonate` (D90), o carimbo `created_by`/`updated_by` (D91) e o
-histórico `audit_model` com restauração (D92) em 14/12/2026.
+histórico `audit_model` com restauração (D92) e a gravação de auditoria
+pela edição em massa e pelo impersonation (D93) em 14/12/2026.
 Falta:
-upload, gravação de auditoria pelo painel (edição em massa e impersonation), ações com `schema=`, import, métricas, SQL shell e as páginas de storage,
+upload, ações com `schema=`, import, métricas, SQL shell e as páginas de storage,
 tasks e logs.
 
 ## 0.7.0 — Identidade e notificação
