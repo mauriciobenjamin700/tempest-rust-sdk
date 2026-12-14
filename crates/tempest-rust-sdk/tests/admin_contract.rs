@@ -50,7 +50,10 @@
 //! `tests/fixtures/admin_passwords.json`
 //! (`scripts/python_admin_passwords_fixtures.py`) `password_fields`, and
 //! `tests/fixtures/admin_impersonate.json`
-//! (`scripts/python_admin_impersonate_fixtures.py`) `impersonate`.
+//! (`scripts/python_admin_impersonate_fixtures.py`) `impersonate`, and
+//! `tests/fixtures/admin_actors.json`
+//! (`scripts/python_admin_actors_fixtures.py`) the `created_by` /
+//! `updated_by` stamps.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -107,6 +110,7 @@ const LENSES_FIXTURES: &str = include_str!("fixtures/admin_lenses.json");
 const BULK_EDIT_FIXTURES: &str = include_str!("fixtures/admin_bulk_edit.json");
 const PASSWORDS_FIXTURES: &str = include_str!("fixtures/admin_passwords.json");
 const IMPERSONATE_FIXTURES: &str = include_str!("fixtures/admin_impersonate.json");
+const ACTORS_FIXTURES: &str = include_str!("fixtures/admin_actors.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -559,6 +563,12 @@ fn without_credential(cookie: &str) -> String {
 #[tokio::test]
 async fn passwords_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(PASSWORDS_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn actors_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(ACTORS_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 

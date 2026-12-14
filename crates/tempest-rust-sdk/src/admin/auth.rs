@@ -107,6 +107,14 @@ pub trait AdminAuthBackend: Send + Sync + 'static {
         Box::pin(async { Ok(false) })
     }
 
+    /// The `MODEL_NAME` of the entity principals are rows of, so the
+    /// detail page can find its admin and name an author only inside that
+    /// admin's `row_scope`; `None` (the default) for a principal that is
+    /// not a model row (an LDAP entry, an IAM identity).
+    fn principal_model_name(&self) -> Option<&'static str> {
+        None
+    }
+
     /// Whether `row` is an account that can itself use the admin, so the
     /// impersonation flow refuses it. The default reads a truthy
     /// `is_admin` column, which `BaseUserModel` carries; override it when
@@ -255,6 +263,10 @@ where
                 .await?
                 .unwrap_or(user)))
         })
+    }
+
+    fn principal_model_name(&self) -> Option<&'static str> {
+        Some(U::MODEL_NAME)
     }
 
     fn is_admin_identity<'a>(

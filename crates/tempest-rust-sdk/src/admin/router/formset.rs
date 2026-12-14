@@ -127,6 +127,8 @@ impl Target<'_> {
         if !errors.is_empty() {
             return Ok(Some(((key.to_owned(), values.clone(), errors), None)));
         }
+        let stamps = super::actors::stamps(state, self.child, principal, current.is_none());
+        data.extend(stamps);
         Ok(write_row(state, self, current.as_ref(), data)
             .await
             .map(|message| {

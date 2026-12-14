@@ -710,6 +710,26 @@ assert!(impersonate.contains_key("customers"));
     `audit_model`, nada é gravado em tabela de auditoria (o log fica no
     `tracing`).
 
+## Quem mudou: `created_by` e `updated_by`
+
+Model com as colunas `created_by` e `updated_by` (o `AuditMixin` do
+Python: duas colunas `Uuid` anuláveis) ganha o carimbo do operador em
+toda escrita do painel: a criação grava as duas, a edição, a edição em
+massa e o formset do inline gravam `updated_by` (a linha nova do formset,
+as duas). Principal cujo id não é UUID não carimba nada.
+
+O painel "Auditoria" do detalhe mostra o nome do autor
+(`AdminAuthBackend::display_name`), ou o id quando:
+
+- o backend não carrega mais esse principal (inativo, sem acesso ao
+  admin);
+- o model dos principais está registrado e o `row_scope` esconde esse
+  autor do operador (ou a política nega `View`), para o painel não
+  vazar usuário de outro tenant.
+
+O model dos principais vem de `AdminAuthBackend::principal_model_name`,
+que o `UserModelAuthBackend` responde com o `MODEL_NAME` da entidade.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
@@ -1052,7 +1072,7 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): upload,
-histórico de auditoria e restauração, impersonation, ações com formulário de
-entrada (`schema=`) e edição em massa, importação CSV/XLSX,
+histórico de auditoria e restauração, ações com formulário de
+entrada (`schema=`), importação CSV/XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.
