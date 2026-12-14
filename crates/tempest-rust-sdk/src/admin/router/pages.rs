@@ -21,6 +21,7 @@ use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::{AdminCountStrategy, AdminModel, python_title};
 use crate::admin::entity::{AdminRow, ColumnKind, PageQuery};
 use crate::admin::forms::fk_label;
+use crate::admin::lens::AdminLens;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::{PaginationObject, zoned_cell_value};
 use crate::admin::value::AdminValue;
@@ -422,6 +423,34 @@ fn sort_state(admin: &AdminModel, query: &ListQuery, base: &[(String, String)]) 
     Value::from(Serde(state))
 }
 
+/// The lens tabs of the list: "All", then one per lens, empty when the
+/// admin has none.
+fn lens_tabs<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    admin: &AdminModel,
+    active: Option<&AdminLens>,
+) -> Vec<Json> {
+    if admin.options.lenses.is_empty() {
+        return Vec::new();
+    }
+    let base: String = format!("{}/m/{}/", state.prefix, admin.get_slug());
+    let active_slug: Option<String> = active.map(AdminLens::slug);
+    let mut tabs: Vec<Json> = vec![json!({
+        "label": state.text("list.lens_all"),
+        "url": base,
+        "active": active.is_none(),
+    })];
+    for defined in &admin.options.lenses {
+        let slug: String = defined.slug();
+        tabs.push(json!({
+            "label": defined.get_label(),
+            "url": format!("{base}?lens={slug}"),
+            "active": active_slug.as_deref() == Some(slug.as_str()),
+        }));
+    }
+    tabs
+}
+
 fn row_object(admin: &AdminModel, columns: &[String], row: &AdminRow, related: Vec<Json>) -> Value {
     let text = |name: &str| {
         row.get(name)
@@ -463,6 +492,64 @@ fn page_param(incoming: &Incoming) -> Result<i64, AdminError> {
     })
 }
 
+/// Apply the lens `slug` names to `query`: Python's `active_lens` branch.
+///
+/// Its filters go under the user's (the user's value wins on the same
+/// key) and its ordering applies unless the URL carries a `sort`. An
+/// empty or unknown slug is no lens.
+fn apply_lens<'a>(
+    admin: &'a AdminModel,
+    slug: &str,
+    sort: &str,
+    query: &mut ListQuery,
+) -> Option<&'a AdminLens> {
+    if slug.is_empty() {
+        return None;
+    }
+    let active: &AdminLens = admin.get_lens(slug)?;
+    let mut merged: Filters = active.filters.clone();
+    merged.extend(std::mem::take(&mut query.filters));
+    query.filters = merged;
+    if let Some(order_by) = active.order_by.as_deref().filter(|order| !order.is_empty())
+        && sort.is_empty()
+    {
+        query.order = Some(match order_by.strip_prefix('-') {
+            Some(descending) => (descending.to_owned(), false),
+            None => (order_by.to_owned(), true),
+        });
+    }
+    Some(active)
+}
+
+/// The list's row objects with their related-count cells, and the
+/// related-count column heads.
+async fn list_rows<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    admin: &AdminModel,
+    principal: &B::Principal,
+    columns: &[String],
+    rows: &[AdminRow],
+) -> Result<(Vec<Value>, Vec<Json>), AdminError> {
+    let related_columns: Vec<related::RelatedColumn> =
+        related::related_columns(state, admin, principal, rows).await?;
+    let objects: Vec<Value> = rows
+        .iter()
+        .enumerate()
+        .map(|(index, row)| {
+            let cells: Vec<Json> = related_columns
+                .iter()
+                .map(|column| column.cells[index].clone())
+                .collect();
+            row_object(admin, columns, row, cells)
+        })
+        .collect();
+    let heads: Vec<Json> = related_columns
+        .iter()
+        .map(|column| json!({"label": column.label, "cells": column.cells}))
+        .collect();
+    Ok((objects, heads))
+}
+
 async fn list_view<B: AdminAuthBackend>(
     state: Arc<AdminState<B>>,
     incoming: Incoming,
@@ -478,36 +565,26 @@ async fn list_view<B: AdminAuthBackend>(
     let sort: &str = incoming.query_param("sort").unwrap_or_default();
     let direction: &str = incoming.query_param("dir").unwrap_or("asc");
     let parent_fields: Vec<String> = related::parent_filter_fields(&state, admin);
-    let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction, &parent_fields);
+    let mut query: ListQuery =
+        resolve_list_query(admin, &incoming, sort, direction, &parent_fields);
+    let lens: &str = incoming.query_param("lens").unwrap_or_default();
+    let active_lens: Option<&AdminLens> = apply_lens(admin, lens, sort, &mut query);
     let page: u64 = u64::try_from(page.max(1)).unwrap_or(1);
     let size: u64 = u64::try_from(admin.options.page_size.max(1)).unwrap_or(1);
     let search: Option<Condition> =
         all_of(list_search(admin, &q)?, state.scope_for(&principal, admin));
     let fetched: ListPage = fetch_page(&state, admin, &query, search, page, size).await?;
     let columns: Vec<String> = admin.resolved_list_display();
-    let related_columns: Vec<related::RelatedColumn> =
-        related::related_columns(&state, admin, &principal, &fetched.rows).await?;
-    let rows: Vec<Value> = fetched
-        .rows
-        .iter()
-        .enumerate()
-        .map(|(index, row)| {
-            let cells: Vec<Json> = related_columns
-                .iter()
-                .map(|column| column.cells[index].clone())
-                .collect();
-            row_object(admin, &columns, row, cells)
-        })
-        .collect();
-    let related_heads: Vec<Json> = related_columns
-        .iter()
-        .map(|column| json!({"label": column.label, "cells": column.cells}))
-        .collect();
+    let (rows, related_heads): (Vec<Value>, Vec<Json>) =
+        list_rows(&state, admin, &principal, &columns, &fetched.rows).await?;
     let parent_filters: Vec<Json> =
         related::parent_filter_chips(&state, admin, &principal, &incoming, &parent_fields).await?;
     let mut query_params: Vec<(String, String)> = Vec::new();
     if !q.is_empty() {
         query_params.push(("q".to_owned(), q.clone()));
+    }
+    if active_lens.is_some() {
+        query_params.push(("lens".to_owned(), lens.to_owned()));
     }
     query_params.extend(query.active_filters.iter().cloned());
     let sort_base: Vec<(String, String)> = query_params.clone();
@@ -534,7 +611,10 @@ async fn list_view<B: AdminAuthBackend>(
         ),
         ("columns", Value::from(columns.clone())),
         ("rows", Value::from(rows)),
-        ("lens_tabs", Value::from(Vec::<Value>::new())),
+        (
+            "lens_tabs",
+            Value::from(Serde(lens_tabs(&state, admin, active_lens))),
+        ),
         ("export_query", Value::from(urlencode(&query_params))),
         ("pagination", pagination(page, size, &fetched, query_params)),
         ("query", Value::from(Serde(json!({"q": q})))),

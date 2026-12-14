@@ -569,6 +569,32 @@ fn main() {
 A column without a foreign key, one pointing at another table, or the
 same column twice is an `AdminConfigError`.
 
+## Saved filter tabs: `lenses`
+
+An `AdminLens` bundles filters and an ordering under a name and becomes
+a tab above the list (`?lens=<slug>`), with the "All" tab first:
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::admin::AdminLens;
+
+let triage = AdminLens::new("Support queue")
+    .with_filter("status", json!("open"))
+    .with_filter("priority__gte", json!(3))
+    .with_order_by("-priority")
+    .with_label("Triage");
+assert_eq!(triage.slug(), "support-queue");
+```
+
+- The filters follow the `BaseRepository` conventions (a list is `IN`,
+  `null` is `IS NULL`, `<column>__<op>` applies an operator) and add up
+  with the user's search and filters; on the same key, the user's filter
+  wins.
+- The lens ordering holds until the user clicks a column.
+- An unknown `?lens=` shows the plain list.
+- A filter key with an unknown column or operator is an
+  `AdminConfigError` at construction.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's

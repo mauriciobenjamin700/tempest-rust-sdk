@@ -42,7 +42,9 @@
 //! `validate_edit`. `tests/fixtures/admin_duplicate.json`
 //! (`scripts/python_admin_duplicate_fixtures.py`) drives `can_duplicate`,
 //! and `tests/fixtures/admin_related.json`
-//! (`scripts/python_admin_related_fixtures.py`) `related_counts`.
+//! (`scripts/python_admin_related_fixtures.py`) `related_counts`, and
+//! `tests/fixtures/admin_lenses.json`
+//! (`scripts/python_admin_lenses_fixtures.py`) `lenses`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -94,6 +96,7 @@ const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
 const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
 const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
 const RELATED_FIXTURES: &str = include_str!("fixtures/admin_related.json");
+const LENSES_FIXTURES: &str = include_str!("fixtures/admin_lenses.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -504,6 +507,31 @@ async fn duplicate_scenario_matches_python() {
 async fn related_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(RELATED_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn lenses_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(LENSES_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn lens_on_an_unknown_key_is_refused() {
+    let error = AdminModel::new::<admin_support::ln_tickets::Entity>(AdminModelOptions {
+        lenses: vec![
+            tempest_rust_sdk::admin::AdminLens::new("Broken")
+                .with_filter("start_in", Value::Null)
+                .with_filter("statuz", Value::from("open"))
+                .with_filter("priority__near", Value::from(1))
+                .with_filter("priority__gte", Value::from(1)),
+        ],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "AdminModel lens 'Broken' filters on keys LnTicket cannot resolve: priority__near, statuz"
+    );
 }
 
 #[test]
