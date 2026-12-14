@@ -18,7 +18,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, actors, bulk_edit, fk, impersonation, inlines, m2m};
+use super::{actions, actors, bulk_edit, fk, history, impersonation, inlines, m2m};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -44,7 +44,7 @@ const VERSION_FIELD: &str = "_row_version";
 const AUDIT_FIELDS: [&str; 4] = ["created_at", "updated_at", "created_by", "updated_by"];
 
 /// Python's `_version_token`: the stored `updated_at` as `isoformat()`.
-fn version_token(admin: &AdminModel, row: &AdminRow) -> Option<String> {
+pub(super) fn version_token(admin: &AdminModel, row: &AdminRow) -> Option<String> {
     admin.column("updated_at")?;
     match row.get("updated_at") {
         Some(AdminValue::DateTime(value)) => Some(isoformat(value)),
@@ -119,20 +119,21 @@ async fn hash_passwords(
 }
 
 /// What every form page renders besides its fields.
-struct FormPage<'a> {
-    admin: &'a AdminModel,
-    mode: &'static str,
-    identity: Option<&'a str>,
-    fields: Vec<FormField>,
-    action_url: String,
-    back_url: String,
-    form_error: Option<String>,
-    version: Option<String>,
-    title: Option<String>,
+pub(super) struct FormPage<'a> {
+    pub(super) admin: &'a AdminModel,
+    pub(super) mode: &'static str,
+    pub(super) identity: Option<&'a str>,
+    pub(super) fields: Vec<FormField>,
+    pub(super) action_url: String,
+    pub(super) back_url: String,
+    pub(super) form_error: Option<String>,
+    pub(super) version: Option<String>,
+    pub(super) intro: Option<String>,
+    pub(super) title: Option<String>,
 }
 
 impl<B: AdminAuthBackend> AdminState<B> {
-    fn render_form(
+    pub(super) fn render_form(
         &self,
         incoming: &Incoming,
         session: &AdminSession,
@@ -152,6 +153,9 @@ impl<B: AdminAuthBackend> AdminState<B> {
         ]);
         if let Some(identity) = page.identity {
             context.insert("identity", Value::from(identity));
+        }
+        if let Some(intro) = page.intro {
+            context.insert("form_intro", Value::from(intro));
         }
         if let Some(title) = page.title {
             context.insert("form_title", Value::from(title));
@@ -211,6 +215,7 @@ async fn create_form<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error: None,
         version: None,
+        intro: None,
         title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
@@ -300,6 +305,7 @@ async fn create_submit<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error,
         version: None,
+        intro: None,
         title: None,
     };
     state.render_form(
@@ -398,22 +404,7 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
             detail_value(column.kind, value, admin.display_zone()),
         ]));
     }
-    let stamp = |name: &str| {
-        zoned_cell_value(
-            row.get(name).unwrap_or(&AdminValue::None),
-            admin.display_zone(),
-        )
-    };
-    let (created_by, updated_by) = actors::labels(state, principal, row).await?;
-    let has_actors: bool =
-        admin.column("created_by").is_some() || admin.column("updated_by").is_some();
-    let audit: Value = Value::from(std::collections::BTreeMap::from([
-        ("created_at", stamp("created_at")),
-        ("updated_at", stamp("updated_at")),
-        ("created_by", created_by),
-        ("updated_by", updated_by),
-        ("has_actors", Value::from(has_actors)),
-    ]));
+    let audit: Value = actors::audit_panel(state, principal, admin, row).await?;
     let can_edit: bool =
         admin.options.can_edit && state.allows(principal, admin, AdminPermission::Edit);
     let can_delete: bool =
@@ -437,7 +428,10 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
             Value::from(admin.options.readonly_fields.clone()),
         ),
         ("audit", audit),
-        ("history", Value::from(Vec::<Value>::new())),
+        (
+            "history",
+            history::history(state, principal, admin, row, identity, can_edit).await?,
+        ),
         ("inlines", Value::from(inline_blocks)),
         ("inline_error", Value::from(inline_error)),
         ("can_edit", Value::from(can_edit)),
@@ -528,6 +522,7 @@ async fn duplicate_form<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error: None,
         version: None,
+        intro: None,
         title: Some(crate::admin::i18n::admin_text(
             state.locale(),
             "form.title.duplicate",
@@ -583,6 +578,7 @@ async fn edit_form<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error: None,
         version: version_token(admin, &row),
+        intro: None,
         title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
@@ -685,6 +681,7 @@ async fn edit_submit<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error,
         version,
+        intro: None,
         title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, status)

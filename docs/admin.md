@@ -730,6 +730,65 @@ O painel "Auditoria" do detalhe mostra o nome do autor
 O model dos principais vem de `AdminAuthBackend::principal_model_name`,
 que o `UserModelAuthBackend` responde com o `MODEL_NAME` da entidade.
 
+## Histórico: `audit_model`
+
+Com `audit_model`, o detalhe ganha a linha do tempo da linha, lida da
+tabela de auditoria (`#[model(..., audit_log)]`) por `entity` = nome do
+model e `entity_id` = id da linha, da mais nova para a mais velha, até
+`ADMIN_AUDIT_HISTORY_LIMIT` (50). Quem grava é o serviço, pelo próprio
+repositório auditado, como no Python.
+
+```rust
+mod item {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ItemModel", audit_redact = ["secret"])]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "items")]
+    pub struct Model {
+        pub title: String,
+        pub secret: Option<String>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod audit_log {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "AuditLogModel", audit_log)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "audit_log")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminAuditLog, AdminModel, AdminModelOptions};
+
+fn main() {
+    let items = AdminModel::new::<item::Entity>(AdminModelOptions {
+        exclude_fields: vec!["secret".to_owned()],
+        audit_model: Some(AdminAuditLog::new::<audit_log::Entity>()),
+        ..AdminModelOptions::default()
+    })
+    .expect("secret is redacted, so hiding it is fine");
+    assert!(items.options.audit_model.is_some());
+}
+```
+
+- Cada entrada mostra a ação (criação, edição, exclusão, "entrou como" ou
+  o nome do evento), a hora, o autor (como em [Quem mudou](#quem-mudou-created_by-e-updated_by))
+  e a tabela antes/depois, sem as colunas escondidas.
+- Edição que trocou colunas que o formulário de edição aceita ganha
+  "Restaurar": abre a edição já preenchida com os valores de antes. Valor
+  redigido (`[redacted]`) não volta; nada muda até salvar.
+- `exclude_fields` num model auditado só aceita coluna em
+  `audit_redact`: senão a auditoria guardaria o valor que o painel
+  esconde (`AdminConfigError`).
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
@@ -1072,7 +1131,7 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): upload,
-histórico de auditoria e restauração, ações com formulário de
+ações com formulário de
 entrada (`schema=`), importação CSV/XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.

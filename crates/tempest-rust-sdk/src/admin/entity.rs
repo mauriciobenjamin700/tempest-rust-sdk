@@ -1,7 +1,7 @@
 //! The bridge between a `SeaORM` entity and the panel: column metadata,
 //! and the reads and writes the routes run, over typed [`AdminValue`]s.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::marker::PhantomData;
 
@@ -104,8 +104,7 @@ pub struct AdminColumn {
     pub has_default: bool,
     /// The first foreign key declared on this column, if any.
     pub foreign_key: Option<AdminForeignKey>,
-    /// Whether the column is declared `unique`: a copy of a row leaves it
-    /// blank.
+    /// Whether the column is `unique`: a copy of a row leaves it blank.
     pub unique: bool,
 }
 
@@ -167,6 +166,8 @@ pub trait AdminEntity: Send + Sync {
     fn model_name(&self) -> &'static str;
     /// The table name, the model's URL slug.
     fn table_name(&self) -> String;
+    /// Python's `audit_redacted_columns`: never stored by an audit entry.
+    fn audit_redacted(&self) -> BTreeSet<&'static str>;
     /// Every column, in Python's mapper order.
     fn columns(&self) -> &[AdminColumn];
     /// Columns never shown: Python's `get_secret_columns()`.
@@ -624,6 +625,10 @@ where
 
     fn table_name(&self) -> String {
         E::default().table_name().to_owned()
+    }
+
+    fn audit_redacted(&self) -> BTreeSet<&'static str> {
+        crate::db::audit_redacted_columns::<E>()
     }
 
     fn columns(&self) -> &[AdminColumn] {

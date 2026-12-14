@@ -739,6 +739,65 @@ The detail page's "Audit" panel shows the author's name
 The principals' model comes from `AdminAuthBackend::principal_model_name`,
 which `UserModelAuthBackend` answers with the entity's `MODEL_NAME`.
 
+## History: `audit_model`
+
+With `audit_model`, the detail page gains the row's timeline, read from
+the audit table (`#[model(..., audit_log)]`) by `entity` = model name and
+`entity_id` = row id, newest first, up to `ADMIN_AUDIT_HISTORY_LIMIT`
+(50). The service writes it, through its own audited repository, as in
+Python.
+
+```rust
+mod item {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ItemModel", audit_redact = ["secret"])]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "items")]
+    pub struct Model {
+        pub title: String,
+        pub secret: Option<String>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod audit_log {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "AuditLogModel", audit_log)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "audit_log")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminAuditLog, AdminModel, AdminModelOptions};
+
+fn main() {
+    let items = AdminModel::new::<item::Entity>(AdminModelOptions {
+        exclude_fields: vec!["secret".to_owned()],
+        audit_model: Some(AdminAuditLog::new::<audit_log::Entity>()),
+        ..AdminModelOptions::default()
+    })
+    .expect("secret is redacted, so hiding it is fine");
+    assert!(items.options.audit_model.is_some());
+}
+```
+
+- Each entry shows the action (create, update, delete, "logged in as" or
+  the event name), the time, the author (as in [Who changed it](#who-changed-it-created_by-and-updated_by))
+  and the before/after table, without the hidden columns.
+- An update that changed columns the edit form takes gains "Restore": it
+  opens the edit form filled with the previous values. A redacted value
+  (`[redacted]`) does not come back; nothing changes until you save.
+- `exclude_fields` on an audited model only takes columns in
+  `audit_redact`: otherwise the audit would store the value the panel
+  hides (`AdminConfigError`).
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's
@@ -1081,7 +1140,6 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): uploads, the audit history and
-restore, actions with an input form (`schema=`), CSV/XLSX import,
+Left for the next slice (full map in D51): uploads, actions with an input form (`schema=`), CSV/XLSX import,
 metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

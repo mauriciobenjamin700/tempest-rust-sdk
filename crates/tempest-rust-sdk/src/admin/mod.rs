@@ -18,6 +18,7 @@
 //! for the full map.
 
 mod actions;
+mod audit;
 mod auth;
 mod config;
 mod display;
@@ -43,6 +44,7 @@ pub use actions::{
     AdminAction, AdminActionContext, AdminActionFuture, AdminActionHandler, AdminActionOutcome,
     AdminActionPolicy, AdminActionResult, AdminSecret,
 };
+pub use audit::{ADMIN_AUDIT_HISTORY_LIMIT, AdminAuditEntry, AdminAuditLog};
 pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
 pub use config::{
     AdminConfigError, AdminCountStrategy, AdminEditValidator, AdminModel, AdminModelOptions,
@@ -64,8 +66,9 @@ pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
 };
 pub use impersonation::{
-    ADMIN_IMPERSONATION_TTL, AdminImpersonateHandler, AdminImpersonateHandlers, AdminImpersonation,
-    AdminImpersonationError, IMPERSONATION_TOKEN_PLACEHOLDER, make_jwt_impersonation_handler,
+    ADMIN_IMPERSONATION_EVENT, ADMIN_IMPERSONATION_FAILED_EVENT, ADMIN_IMPERSONATION_TTL,
+    AdminImpersonateHandler, AdminImpersonateHandlers, AdminImpersonation, AdminImpersonationError,
+    IMPERSONATION_TOKEN_PLACEHOLDER, make_jwt_impersonation_handler,
 };
 pub use inline::{ADMIN_INLINE_ROW_LIMIT, AdminInline};
 pub use lens::AdminLens;
