@@ -59,7 +59,8 @@
 //! (`scripts/python_admin_audit_writes_fixtures.py`) the entries the admin
 //! writes. `tests/fixtures/admin_action_schema.json`
 //! (`scripts/python_admin_action_schema_fixtures.py`) drives a custom
-//! action with an input form.
+//! action with an input form, and `tests/fixtures/admin_create_handler.json`
+//! (`scripts/python_admin_create_handler_fixtures.py`) the `create_handler`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -121,6 +122,7 @@ const ACTORS_FIXTURES: &str = include_str!("fixtures/admin_actors.json");
 const AUDIT_FIXTURES: &str = include_str!("fixtures/admin_audit.json");
 const AUDIT_WRITES_FIXTURES: &str = include_str!("fixtures/admin_audit_writes.json");
 const ACTION_SCHEMA_FIXTURES: &str = include_str!("fixtures/admin_action_schema.json");
+const CREATE_HANDLER_FIXTURES: &str = include_str!("fixtures/admin_create_handler.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -597,6 +599,20 @@ async fn action_schema_scenario_matches_python() {
     let fixture: Value =
         serde_json::from_str(ACTION_SCHEMA_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn create_handler_scenario_matches_python() {
+    let fixture: Value =
+        serde_json::from_str(CREATE_HANDLER_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn create_handler_replaces_the_column_form() {
+    let keys: AdminModel = admin_support::create_handler_keys();
+    assert!(keys.creates());
+    assert!(!keys.options.can_create);
 }
 
 #[test]

@@ -1076,6 +1076,74 @@ fn main() {
 !!! note "Diferente do Python"
     O handler recebe a transação, não um repository (D79).
 
+## Criar por handler: `create_handler`
+
+Linha que nasce de um serviço, não digitada (uma chave de API gerada e
+mostrada uma vez), usa `AdminModelOptions::create_handler`: o "+ Novo"
+abre um formulário gerado do schema, e o envio válido chama o handler
+com um `AdminActionContext` de `ids` vazio. A resposta é a de uma ação:
+o flash na lista, ou os segredos uma vez.
+
+- Substitui o formulário de colunas: `can_create` vira `false`, e
+  `can_duplicate` junto é `AdminConfigError`.
+- `with_label` troca o texto do botão e o título do formulário.
+- Campo do schema com nome de coluna de chave estrangeira passa pela mesma
+  checagem de `row_scope` do alvo (`form.error.fk_missing`).
+- Com `row_scope`, uma linha do model gravada fora do escopo desfaz tudo
+  e volta com `error.out_of_scope`.
+- `Err` do handler volta ao formulário com a mensagem; nonce de uso
+  único, como na ação.
+- `ctx.uuid_factory` gera o `id` como o painel gera.
+
+```rust
+mod api_key {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ApiKeyModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "api_keys")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::admin::{
+    AdminActionResult, AdminCreateHandler, AdminModel, AdminModelOptions, AdminSecret,
+};
+
+#[derive(Schema)]
+struct NewKey {
+    #[schema(min_length = 2)]
+    name: String,
+}
+
+fn main() {
+    let handler = AdminCreateHandler::new(|input: NewKey, _ctx| async move {
+        let secret = AdminSecret {
+            label: input.name,
+            value: "sk-123".to_owned(),
+        };
+        Ok(Some(AdminActionResult::new("Key created.").with_secrets(vec![secret])))
+    })
+    .with_label("New key");
+    let keys = AdminModel::new::<api_key::Entity>(AdminModelOptions {
+        create_handler: Some(handler),
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(keys.creates());
+}
+```
+
+!!! note "Diferente do Python"
+    O Python confere cada linha que a sessão grava (`before_flush`); aqui
+    o painel conta as linhas do model fora do escopo antes e depois do
+    handler, na mesma transação (D95).
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o

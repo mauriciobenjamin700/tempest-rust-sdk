@@ -44,7 +44,7 @@ mod zone;
 
 pub use actions::{
     AdminAction, AdminActionContext, AdminActionFuture, AdminActionHandler, AdminActionOutcome,
-    AdminActionPolicy, AdminActionResult, AdminSecret,
+    AdminActionPolicy, AdminActionResult, AdminCreateHandler, AdminSecret,
 };
 pub use audit::{
     ADMIN_AUDIT_HISTORY_LIMIT, AdminAuditEntry, AdminAuditLog, AdminAuditRecord, AdminAuditWrite,

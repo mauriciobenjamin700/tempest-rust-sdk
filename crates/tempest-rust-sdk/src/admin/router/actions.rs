@@ -298,6 +298,7 @@ pub(super) async fn run<B: AdminAuthBackend>(
         txn: Arc::clone(&txn),
         principal_id: session.principal_id.clone(),
         now: state.now(),
+        uuid_factory: Arc::clone(&state.uuid_factory),
     };
     let with_input: bool = input.is_some();
     let outcome = run.action.call(input, context).await;
@@ -355,7 +356,7 @@ pub(super) async fn run<B: AdminAuthBackend>(
 
 /// Python's `secrets_response`: the message and each secret once, never
 /// stored by a cache and never sent on as a `Referer`.
-async fn secrets_page<B: AdminAuthBackend>(
+pub(super) async fn secrets_page<B: AdminAuthBackend>(
     state: &Arc<AdminState<B>>,
     incoming: &Incoming,
     session: &AdminSession,
