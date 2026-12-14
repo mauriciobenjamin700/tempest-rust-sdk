@@ -11,10 +11,10 @@ numbers, a JSON column holding text, numbers and containers, and every
 character a spreadsheet reads as a formula: ``=``, ``+``, ``-``, ``@``, tab
 and carriage return); ``export_prices`` holds a ``Numeric`` column, which
 Python reads as ``Decimal`` and Rust as a float (D11). The steps export
-CSV and JSON with and without ``q``/``sort``/filters, under the
+CSV, JSON and ``.xlsx`` with and without ``q``/``sort``/filters, under the
 ``export_max_rows`` cap, and the refusals: no session, unknown admin,
-unsupported format, a model the policy hides, and ``.xlsx`` without the
-spreadsheet extra.
+unsupported format and a model the policy hides. An ``.xlsx`` answer is
+recorded as ``openpyxl`` reads it back (``xlsx``), not as bytes.
 """
 
 from __future__ import annotations
@@ -210,6 +210,8 @@ EXPORT_STEPS: list[dict[str, Any]] = [
     _get("export_csv_empty", f"{ENTRIES}/export.csv?q=zzz"),
     _get("export_json_empty", f"{ENTRIES}/export.json?q=zzz"),
     _get("export_xlsx", f"{ENTRIES}/export.xlsx?q=in"),
+    _get("export_xlsx_all", f"{ENTRIES}/export.xlsx?sort=rank"),
+    _get("export_xlsx_empty", f"{ENTRIES}/export.xlsx?q=zzz"),
     _get("export_unsupported", f"{ENTRIES}/export.pdf"),
     _get("export_upper_case", f"{ENTRIES}/export.CSV"),
     _get("export_unknown_admin", "/admin/m/nope/export.csv"),
@@ -217,6 +219,7 @@ EXPORT_STEPS: list[dict[str, Any]] = [
     _get("export_denied", "/admin/m/admin_users/export.csv"),
     _get("export_prices_csv", "/admin/m/export_prices/export.csv?q=zzz"),
     _get("export_prices_json", "/admin/m/export_prices/export.json"),
+    _get("export_prices_xlsx", "/admin/m/export_prices/export.xlsx"),
 ]
 
 EXPORT_SCENARIO: dict[str, Any] = {

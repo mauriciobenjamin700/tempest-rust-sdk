@@ -165,13 +165,13 @@ runtime.block_on(async {
 
 ## Exporting the list
 
-The list's "Export CSV" and "Export JSON" buttons call
-`GET /admin/m/<slug>/export.csv` and `.../export.json`, with the same
+The list's "Export CSV", "Export JSON" and "Export XLSX" buttons call
+`GET /admin/m/<slug>/export.csv`, `.../export.json` and `.../export.xlsx`, with the same
 search (`q`), filters (`filter_<field>`) and order (`sort`/`dir`) as the
 open page. The answer is an attachment
 (`content-disposition: attachment; filename="<slug>.csv"`) holding the
 `list_display` columns, as `text/csv; charset=utf-8` or
-`application/json; charset=utf-8`.
+`application/json; charset=utf-8` or the `.xlsx` type.
 
 - It needs a session and the model's `View` permission: no session is a
   `303` to the login, no permission is `403`. An unknown model and a format
@@ -188,10 +188,13 @@ open page. The answer is an attachment
   (`2025-06-01T08:30:00.123456+00:00`); UUIDs, dates and a JSON column
   holding an object or list are text (Python's `str()`); booleans and
   numbers keep their type in the JSON.
-- `.xlsx` is not there yet: it comes with the `spreadsheet` feature
-  (`rust_xlsxwriter`, D9). Until then the panel answers as Python without
-  the `[spreadsheet]` extra: a `303` back to the list with the catalog's
-  error message, and the list shows no "Export XLSX" button.
+- The `.xlsx` needs the `spreadsheet` feature (Python's `[spreadsheet]`
+  extra). It is one sheet named after the slug (without the characters
+  Excel refuses, at most 31), a frozen header in the `SheetWriter` style,
+  and the CSV's cells without the `'` (an `.xlsx` text cell never runs);
+  a `Numeric` is a number. Without the feature, the panel answers as
+  Python without the extra: a `303` back to the list with the catalog's
+  error message, and the list shows no button (D81).
 
 ## Who may do what
 
@@ -696,7 +699,7 @@ for byte.
   constraint handles missing rows); return `Some(Condition::all())` to keep
   the target marked as scoped for a superuser (D72).
 - The dashboard has no metrics, cards or recent activity.
-- A `Numeric` column reads as `f64`, not `Decimal`: the export writes `12.5`
+- A `Numeric` column reads as `f64`, not `Decimal`: the CSV/JSON export writes `12.5`
   where Python writes `12.50` (and `"12.50"` in the JSON), and a negative
   value stays a number, without the `'` Python puts in front (D11).
 - A zero `export_max_rows` is refused when the router is built; Python
@@ -708,6 +711,6 @@ for byte.
 ## Not ported yet
 
 Left for the next slice (full map in D51): uploads, the audit history and
-restore, impersonation, actions with an input form (`schema=`) and bulk edit, CSV/XLSX import and
-XLSX export, metrics and maps, the SQL
+restore, impersonation, actions with an input form (`schema=`) and bulk edit, CSV/XLSX import,
+metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

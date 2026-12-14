@@ -523,7 +523,7 @@ async fn list_view<B: AdminAuthBackend>(
         ("filters", Value::from(Serde(filters))),
         ("related_columns", Value::from(Vec::<Value>::new())),
         ("parent_filters", Value::from(Vec::<Value>::new())),
-        ("xlsx_available", Value::from(false)),
+        ("xlsx_available", Value::from(cfg!(feature = "spreadsheet"))),
     ]);
     state.render(&incoming, "list.html", context, StatusCode::OK, Some(&nav))
 }
