@@ -13,9 +13,11 @@ use super::actions::AdminAction;
 use super::entity::{AdminColumn, AdminEntity, AdminRow, EntityAdapter};
 use super::forms::FormValues;
 use super::inline::AdminInline;
+use super::lens::AdminLens;
 use super::m2m::AdminManyToMany;
 use super::related::AdminRelatedCount;
 use super::zone::DisplayZone;
+use crate::db::FILTER_OPERATORS;
 use crate::db::TempestModel;
 
 /// How a list counts its rows: Python's `AdminCountStrategyEnum`.
@@ -173,6 +175,10 @@ pub struct AdminModelOptions {
     /// List columns counting the child rows that reference each row
     /// ([`AdminRelatedCount`]), one `GROUP BY` query per page.
     pub related_counts: Vec<AdminRelatedCount>,
+    /// Named list presets rendered as tabs above the list
+    /// ([`AdminLens`]), each applying its filters and ordering through
+    /// `?lens=<slug>`.
+    pub lenses: Vec<AdminLens>,
 }
 
 impl Default for AdminModelOptions {
@@ -203,6 +209,7 @@ impl Default for AdminModelOptions {
             readonly_fields_for: None,
             can_duplicate: false,
             related_counts: Vec::new(),
+            lenses: Vec::new(),
         }
     }
 }
@@ -366,6 +373,46 @@ fn check_related_counts(
     Ok(())
 }
 
+/// Refuse a lens filter key the repository would refuse on every request:
+/// Python's lens branch of `_check_filter_keys`.
+///
+/// The `start_in` / `end_in` range keys are repository sugar, not
+/// columns, so a lens may carry them unchecked.
+///
+/// # Errors
+///
+/// [`AdminConfigError`] naming the lens and its unknown keys, sorted.
+fn check_lenses(
+    options: &AdminModelOptions,
+    known: &BTreeSet<&str>,
+    name: &str,
+) -> Result<(), AdminConfigError> {
+    for lens in &options.lenses {
+        let mut unknown: Vec<&str> = lens
+            .filters
+            .keys()
+            .map(String::as_str)
+            .filter(|key| !matches!(*key, "start_in" | "end_in"))
+            .filter(|key| {
+                let (base, operator) = key
+                    .rsplit_once("__")
+                    .map_or((*key, None), |(base, operator)| (base, Some(operator)));
+                operator.is_some_and(|operator| !FILTER_OPERATORS.contains(&operator))
+                    || !known.contains(base)
+            })
+            .collect();
+        unknown.sort_unstable();
+        if !unknown.is_empty() {
+            return Err(AdminConfigError(format!(
+                "AdminModel lens {} filters on keys {name} cannot resolve: {}",
+                crate::python::repr_str(&lens.name),
+                unknown.join(", ")
+            )));
+        }
+    }
+    Ok(())
+}
+
 impl AdminModel {
     /// Register the `SeaORM` entity `E` with `options`.
     ///
@@ -430,6 +477,7 @@ impl AdminModel {
         }
         check_form_options(&options, &known, name)?;
         check_related_counts(&options, &entity.table_name(), name)?;
+        check_lenses(&options, &known, name)?;
         let excluded: BTreeSet<&str> = options.exclude_fields.iter().map(String::as_str).collect();
         let mut autocomplete_clash: Vec<&str> = options
             .autocomplete_fields
@@ -516,6 +564,13 @@ impl AdminModel {
     #[must_use]
     pub fn entity(&self) -> &dyn AdminEntity {
         self.entity.as_ref()
+    }
+
+    /// The lens whose [`slug`](AdminLens::slug) is `slug`: Python's
+    /// `get_lens`.
+    #[must_use]
+    pub fn get_lens(&self, slug: &str) -> Option<&AdminLens> {
+        self.options.lenses.iter().find(|lens| lens.slug() == slug)
     }
 
     /// The default order column, `None` for newest first.

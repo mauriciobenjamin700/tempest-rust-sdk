@@ -564,6 +564,31 @@ fn main() {
 Uma coluna sem chave estrangeira, ou que aponta para outra tabela, ou a
 mesma coluna duas vezes, é `AdminConfigError`.
 
+## Abas de filtro salvo: `lenses`
+
+Uma `AdminLens` junta filtros e uma ordenação sob um nome e vira aba
+acima da listagem (`?lens=<slug>`), com a aba "Todos" na frente:
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::admin::AdminLens;
+
+let triage = AdminLens::new("Fila de suporte")
+    .with_filter("status", json!("open"))
+    .with_filter("priority__gte", json!(3))
+    .with_order_by("-priority")
+    .with_label("Triagem");
+assert_eq!(triage.slug(), "fila-de-suporte");
+```
+
+- Os filtros seguem as convenções do `BaseRepository` (lista é `IN`,
+  `null` é `IS NULL`, `<coluna>__<op>` aplica operador) e somam com a busca
+  e os filtros do usuário; na mesma chave, o filtro do usuário vence.
+- A ordenação da lens vale enquanto o usuário não clica numa coluna.
+- `?lens=` desconhecido mostra a listagem comum.
+- Chave de filtro com coluna ou operador desconhecido é
+  `AdminConfigError` na construção.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do

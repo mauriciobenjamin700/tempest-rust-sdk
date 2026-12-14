@@ -237,6 +237,8 @@ Writes these files:
   ``can_duplicate`` (``scripts/python_admin_duplicate_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_related.json``: the admin
   ``related_counts`` (``scripts/python_admin_related_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_lenses.json``: the admin
+  ``lenses`` (``scripts/python_admin_lenses_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -379,6 +381,7 @@ from python_admin_actions_fixtures import record_admin_actions
 from python_admin_artifact_fixtures import record_admin_artifact
 from python_admin_choices_fixtures import record_admin_choices
 from python_admin_duplicate_fixtures import record_admin_duplicate
+from python_admin_lenses_fixtures import record_admin_lenses
 from python_admin_related_fixtures import record_admin_related
 from python_admin_locks_fixtures import record_admin_locks
 from python_admin_payout_fixtures import record_admin_payout
@@ -778,6 +781,7 @@ def main() -> None:
         ("admin_locks.json", record_admin_locks),
         ("admin_duplicate.json", record_admin_duplicate),
         ("admin_related.json", record_admin_related),
+        ("admin_lenses.json", record_admin_lenses),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

@@ -14,6 +14,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `AdminLens` e `AdminModelOptions::lenses` (D87): abas de filtro salvo
+  acima da listagem (`?lens=<slug>`), com filtros somados aos do usuário e
+  ordenação própria; `AdminModel::get_lens`. Contrato em
+  `tests/admin_contract.rs` (`admin_lenses.json`).
+
 - `AdminRelatedCount` e `AdminModelOptions::related_counts` (D86): coluna
   da listagem com a contagem de filhos (um `GROUP BY` por página, no
   `row_scope` do filho), link para a lista do filho filtrada pelo pai e o

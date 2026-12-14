@@ -26,6 +26,7 @@ mod forms;
 mod i18n;
 mod inline;
 mod junction;
+mod lens;
 mod m2m;
 mod manual_payout;
 mod related;
@@ -61,6 +62,7 @@ pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
 };
 pub use inline::{ADMIN_INLINE_ROW_LIMIT, AdminInline};
+pub use lens::AdminLens;
 pub use m2m::{AdminLinks, AdminManyToMany};
 pub use manual_payout::{
     MARK_PAID_ACTION, RECEIPT_CONTENT_TYPES, REJECT_ACTION, STATUS_LABELS, make_mark_paid_action,

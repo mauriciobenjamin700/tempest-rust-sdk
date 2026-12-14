@@ -3673,3 +3673,26 @@ de `_router_relations.py`, e o `extra_fk_filters` de
 duas contagens (com e sem link, rótulo explícito e plural), link seguido
 com chip, chip com busca e ordenação preservadas, id inexistente e export
 filtrado.
+
+## D87 — Admin: `lenses` (2026-12-14)
+
+Base: `Lens` de `_config_parts.py`, o ramo de lens de
+`_check_filter_keys` e o `list_view` de `_routes_list.py` da v1.0.0.
+
+- **Nome e forma.** `Lens` vira `AdminLens`, com os campos públicos do
+  Python (`name`, `filters`, `order_by`, `label`) e construtores
+  `with_filter`/`with_order_by`/`with_label`. `filters` é o `Filters` do
+  `BaseRepository`, com as mesmas convenções.
+- **Checagem.** Chave cuja coluna não existe ou cujo operador não está em
+  `FILTER_OPERATORS` é recusada na construção com a mensagem do Python;
+  `start_in`/`end_in` passam. O Python também recusa uma lens que filtra
+  ou ordena por coluna de `exclude_fields`; essa checagem cruzada ainda
+  não existe no Rust para nenhuma opção além de `autocomplete_fields`.
+- **Lista.** Filtros da lens por baixo dos do usuário (o usuário vence na
+  mesma chave), ordenação da lens só sem `sort` na URL, `lens` entra nos
+  parâmetros da paginação e do link de export. O export, como no Python,
+  não aplica a lens.
+
+**Consequências.** Contrato `admin_lenses.json`: lista com as abas, cada
+lens, lens sob ordenação do usuário, sob filtro do usuário (somado e
+sobrescrito), com busca e lens desconhecida.
