@@ -36,13 +36,17 @@ struct Children {
 }
 
 /// The columns an inline formset edits: Python's `inline_editable_names`
-/// minus the parent key. Upload and password columns are not ported, so
-/// only `autocomplete_fields` drop out besides the key.
+/// minus the parent key: `upload_fields` and `autocomplete_fields` drop
+/// out besides the key.
 pub(super) fn inline_editable_names(child: &AdminModel, fk_field: &str) -> Vec<String> {
     child
         .editable_field_names(false)
         .into_iter()
-        .filter(|name| name != fk_field && !child.options.autocomplete_fields.contains(name))
+        .filter(|name| {
+            name != fk_field
+                && !child.options.autocomplete_fields.contains(name)
+                && !child.options.upload_fields.contains(name)
+        })
         .collect()
 }
 

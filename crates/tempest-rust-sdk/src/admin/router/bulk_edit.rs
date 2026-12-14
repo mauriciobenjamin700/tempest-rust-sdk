@@ -308,6 +308,7 @@ async fn form_step<B: AdminAuthBackend>(
                 display_label: String::new(),
                 selected: Vec::new(),
                 timezone: None,
+                accept: None,
             };
             (vec![field], state.text("bulk_edit.next"), none())
         }

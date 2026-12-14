@@ -19,6 +19,7 @@ mod multipart;
 mod pages;
 mod records;
 mod related;
+mod uploads;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -429,7 +430,7 @@ pub(crate) fn admin_object(admin: &AdminModel) -> Value {
             ("list_filter", strings(&admin.options.list_filter)),
             ("can_import", Value::from(admin.options.can_import)),
             ("can_create", Value::from(admin.options.can_create)),
-            ("upload_fields", Value::from(Vec::<String>::new())),
+            ("upload_fields", strings(&admin.options.upload_fields)),
             (
                 "audit_model",
                 admin
@@ -931,6 +932,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(impersonation::routes(&prefix, &state))
         .merge(history::routes(&prefix, &state))
         .merge(import::routes(&prefix, &state))
+        .merge(uploads::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

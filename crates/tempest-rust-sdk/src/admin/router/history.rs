@@ -123,7 +123,7 @@ fn restorable(
     let editable: Vec<String> = admin
         .editable_field_names_for(row)
         .into_iter()
-        .filter(|name| !hidden.contains(name))
+        .filter(|name| !hidden.contains(name) && !admin.options.upload_fields.contains(name))
         .collect();
     let mut names: Vec<&String> = fields.keys().collect();
     names.sort();

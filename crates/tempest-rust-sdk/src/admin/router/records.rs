@@ -17,7 +17,9 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, actors, bulk_edit, create_handler, fk, history, impersonation, inlines, m2m};
+use super::{
+    actions, actors, bulk_edit, create_handler, fk, history, impersonation, inlines, m2m, uploads,
+};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -248,8 +250,10 @@ async fn create_submit<B: AdminAuthBackend>(
         return create_handler::submit(&state, &creating).await;
     }
     let form: FormValues = incoming.form_values();
-    let (data, mut errors) = parse_submission(admin, &form, true, None, state.locale());
+    let (mut data, mut errors) = parse_submission(admin, &form, true, None, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
+    let uploaded: Vec<String> =
+        uploads::save_uploads(&state, admin, &incoming, &mut data, &mut errors, true).await?;
     let (passwords, password_errors) =
         parse_password_submission(admin, &form, true, state.locale());
     errors.extend(password_errors);
@@ -288,6 +292,7 @@ async fn create_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
+    uploads::discard_uploads(admin, &uploaded).await;
     let mut fields: Vec<FormField> = fk::form_fields(
         &state,
         admin,
@@ -435,7 +440,19 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
         ("json_columns", Value::from(json_columns)),
         (
             "upload_urls",
-            Value::from(std::collections::BTreeMap::<String, String>::new()),
+            Value::from(
+                admin
+                    .options
+                    .upload_fields
+                    .iter()
+                    .filter(|name| row.get(*name).is_some_and(AdminValue::is_truthy))
+                    .map(|name| {
+                        let url: String =
+                            format!("{}/m/{slug}/{identity}/upload/{name}", state.prefix);
+                        (name.clone(), url)
+                    })
+                    .collect::<std::collections::BTreeMap<String, String>>(),
+            ),
         ),
         (
             "readonly",
@@ -598,6 +615,42 @@ async fn edit_form<B: AdminAuthBackend>(
     state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
 }
 
+/// The inputs of an edit form re-drawn with what `incoming` posted.
+async fn posted_edit_fields<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    admin: &AdminModel,
+    principal: &B::Principal,
+    incoming: &Incoming,
+    errors: &IndexMap<String, String>,
+    editable: &[String],
+    locked: &[String],
+) -> Result<Vec<FormField>, AdminError> {
+    let form: FormValues = incoming.form_values();
+    let mut fields: Vec<FormField> = fk::form_fields(
+        state,
+        admin,
+        principal,
+        None,
+        Some(&form),
+        errors,
+        FormKind::Edit(editable),
+    )
+    .await?;
+    fields.extend(
+        m2m::form_fields(
+            state,
+            admin,
+            principal,
+            None,
+            Some(incoming),
+            errors,
+            locked,
+        )
+        .await?,
+    );
+    Ok(fields)
+}
+
 async fn edit_submit<B: AdminAuthBackend>(
     state: Arc<AdminState<B>>,
     incoming: Incoming,
@@ -621,6 +674,8 @@ async fn edit_submit<B: AdminAuthBackend>(
         errors.extend(validator.check(&row, &form));
     }
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
+    let uploaded: Vec<String> =
+        uploads::save_uploads(&state, admin, &incoming, &mut data, &mut errors, false).await?;
     let (passwords, password_errors) =
         parse_password_submission(admin, &form, false, state.locale());
     errors.extend(password_errors);
@@ -664,28 +719,11 @@ async fn edit_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
-    let mut fields: Vec<FormField> = fk::form_fields(
-        &state,
-        admin,
-        &principal,
-        None,
-        Some(&form),
-        &errors,
-        FormKind::Edit(&editable),
+    uploads::discard_uploads(admin, &uploaded).await;
+    let fields: Vec<FormField> = posted_edit_fields(
+        &state, admin, &principal, &incoming, &errors, &editable, &locked,
     )
     .await?;
-    fields.extend(
-        m2m::form_fields(
-            &state,
-            admin,
-            &principal,
-            None,
-            Some(&incoming),
-            &errors,
-            &locked,
-        )
-        .await?,
-    );
     let page = FormPage {
         admin,
         mode: "edit",
