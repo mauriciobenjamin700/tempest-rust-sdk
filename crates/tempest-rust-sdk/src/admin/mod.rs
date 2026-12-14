@@ -14,7 +14,7 @@
 //! editable formset (D75), many-to-many multi-selects (D76) and upload
 //! fields (D98). The audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
-//! import, date filters, metrics, the SQL shell and the storage, tasks and
+//! import, date filters, metrics (D99), the SQL shell and the storage, tasks and
 //! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
 //! for the full map.
 
@@ -24,6 +24,7 @@ mod auth;
 mod column;
 mod config;
 mod csv_import;
+mod dashboard;
 mod display;
 mod entity;
 mod forms;
@@ -34,9 +35,11 @@ mod junction;
 mod lens;
 mod m2m;
 mod manual_payout;
+mod metrics;
 mod related;
 mod router;
 mod schema_form;
+mod series;
 mod session;
 mod site;
 mod templates;
@@ -59,6 +62,10 @@ pub use config::{
 };
 pub use csv_import::{
     ADMIN_IMPORT_MAX_BYTES, ADMIN_IMPORT_PREVIEW_MAX_AGE_SECONDS, ADMIN_IMPORT_PREVIEW_ROWS,
+};
+pub use dashboard::{
+    CardCompute, CardData, CardFuture, MetricCard, MetricPartition, MetricTrend, MetricValue,
+    card_entry, card_kind,
 };
 pub use display::{
     ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
@@ -87,6 +94,11 @@ pub use manual_payout::{
     MARK_PAID_ACTION, RECEIPT_CONTENT_TYPES, REJECT_ACTION, STATUS_LABELS, make_mark_paid_action,
     make_reject_action,
 };
+pub use metrics::{
+    DateRange, DateRangeError, DateRangeFilter, DateRangeProblem, MetricField, MetricFieldValue,
+    MetricLevel, MetricsArea, MetricsAreaOptions, MetricsConfigError, MetricsFuture, MetricsPage,
+    MetricsProvider, MetricsRecord, Threshold, build_metrics_page,
+};
 pub use related::AdminRelatedCount;
 pub use router::{
     ADMIN_AUTOCOMPLETE_LIMIT, ADMIN_EXPORT_MAX_ROWS, ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS,
@@ -97,6 +109,9 @@ pub use router::{
     make_admin_router,
 };
 pub use schema_form::{parse_schema_submission, schema_form_fields};
+pub use series::{
+    MARKER_LIMIT, MAX_TICKS, MetricSeries, MetricSeriesKind, SeriesLabel, series_view, tick_indices,
+};
 pub use session::{
     ADMIN_CREDENTIAL_DIGEST_SALT, ADMIN_LOGIN_CSRF_COOKIE, ADMIN_LOGIN_CSRF_MAX_AGE_SECONDS,
     ADMIN_LOGIN_CSRF_SALT, ADMIN_SESSION_MAX_AGE_SECONDS, ADMIN_SESSION_REVOKED_PREFIX,
@@ -106,6 +121,7 @@ pub use session::{
 };
 pub use site::{
     AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSiteError, AdminSiteOptions,
+    AdminSurface, AdminSurfacePolicy,
 };
 pub use theme::{
     AdminTheme, AdminThemeError, DARK_CHROME_BG, DARK_TEXT, DEFAULT_HEADER_BG, LIGHT_TEXT,

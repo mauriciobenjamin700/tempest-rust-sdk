@@ -255,6 +255,8 @@ Writes these files:
   import (``scripts/python_admin_import_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_upload.json``: the
   upload fields (``scripts/python_admin_upload_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_metrics.json``: the admin
+  dashboard cards and indicator areas (``scripts/python_admin_metrics_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_action_schema.json``: a
   custom action declared with ``schema=``
   (``scripts/python_admin_action_schema_fixtures.py``).
@@ -406,6 +408,7 @@ from python_admin_action_schema_fixtures import record_admin_action_schema
 from python_admin_create_handler_fixtures import record_admin_create_handler
 from python_admin_import_fixtures import record_admin_import
 from python_admin_upload_fixtures import record_admin_upload
+from python_admin_metrics_fixtures import record_admin_metrics
 from python_admin_audit_writes_fixtures import record_admin_audit_writes
 from python_admin_bulk_edit_fixtures import record_admin_bulk_edit
 from python_admin_choices_fixtures import record_admin_choices
@@ -823,6 +826,7 @@ def main() -> None:
         ("admin_create_handler.json", record_admin_create_handler),
         ("admin_import.json", record_admin_import),
         ("admin_upload.json", record_admin_upload),
+        ("admin_metrics.json", record_admin_metrics),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

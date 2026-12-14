@@ -27,6 +27,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `{slug}/{campo}/{uuid}{ext}`, recusam tipo fora da lista (declarado e
   pelos bytes) e servem o download em `/m/{slug}/{id}/upload/{campo}`.
   `FormField` ganha `accept`; a feature `admin` liga `tokio/fs`.
+- Métricas no admin (D99): `AdminSiteOptions::dashboard_cards` com
+  `MetricCard` (valor, tendência, partição e série em SVG inline) no topo do
+  dashboard, e `AdminSiteOptions::metrics_areas` com `MetricsArea` em
+  `/metrics/{slug}` (um cartão por `MetricField`, `Threshold` verde/amarelo/
+  vermelho, unidades e filtro de período `DateRangeFilter` no
+  `display_timezone`). Novo `AdminSurface` e
+  `AdminRouterOptions::surface_policy`; `AdminSiteError::MetricsSlug`.
 - Importação CSV no admin (D96): `AdminModelOptions::can_import` abre
   `/m/{slug}/import`, com prévia validada numa transação desfeita (linhas
   aceitas, erros por linha, conflito de unique e `row_scope`), token

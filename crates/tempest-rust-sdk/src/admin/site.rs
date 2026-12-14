@@ -6,7 +6,9 @@ use std::fmt;
 use indexmap::IndexMap;
 
 use super::config::{AdminConfigError, AdminModel};
+use super::dashboard::MetricCard;
 use super::i18n::{ADMIN_LOCALES, DEFAULT_ADMIN_LOCALE, admin_text};
+use super::metrics::MetricsArea;
 use super::theme::{AdminTheme, AdminThemeError};
 use super::zone::DisplayZone;
 
@@ -39,6 +41,45 @@ impl AdminPermission {
         }
     }
 }
+
+/// An admin panel that is not about one model: Python's
+/// `AdminSurfaceEnum`. Only [`Metrics`](Self::Metrics) is mounted by this
+/// port; the others name the panels still to come.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AdminSurface {
+    /// The SQL console (not ported).
+    Sql,
+    /// The task panel (not ported).
+    Tasks,
+    /// The logs page (not ported).
+    Logs,
+    /// The storage browser (not ported).
+    Storage,
+    /// The indicator areas.
+    Metrics,
+}
+
+impl AdminSurface {
+    /// The Python enum value.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sql => "sql",
+            Self::Tasks => "tasks",
+            Self::Logs => "logs",
+            Self::Storage => "storage",
+            Self::Metrics => "metrics",
+        }
+    }
+}
+
+/// Decides whether `principal` may open `surface`: Python's
+/// `AdminSurfacePolicy`, synchronous.
+///
+/// Without one, every surface is open when there is no `access_policy`
+/// either, and closed when there is: a principal the model policy limits
+/// does not reach a whole-site panel by default.
+pub type AdminSurfacePolicy<P> = std::sync::Arc<dyn Fn(&P, AdminSurface) -> bool + Send + Sync>;
 
 /// Decides whether `principal` may do `permission` on `admin`: Python's
 /// `AdminAccessPolicy`, synchronous.
@@ -74,6 +115,10 @@ pub struct AdminSiteOptions {
     /// IANA zone every registered model without a `display_timezone` of
     /// its own reads and writes datetimes in.
     pub display_timezone: Option<String>,
+    /// Business-metric cards at the top of the dashboard.
+    pub dashboard_cards: Vec<MetricCard>,
+    /// Indicator pages listed under "Metrics" in the sidebar.
+    pub metrics_areas: Vec<MetricsArea>,
 }
 
 impl Default for AdminSiteOptions {
@@ -85,6 +130,8 @@ impl Default for AdminSiteOptions {
             theme: AdminTheme::default(),
             locale: DEFAULT_ADMIN_LOCALE.to_owned(),
             display_timezone: None,
+            dashboard_cards: Vec::new(),
+            metrics_areas: Vec::new(),
         }
     }
 }
@@ -100,12 +147,16 @@ pub enum AdminSiteError {
     Config(AdminConfigError),
     /// The `display_timezone` is not a zone the host's tz database knows.
     Timezone(String),
+    /// Two metrics areas share a URL slug.
+    MetricsSlug(String),
 }
 
 impl fmt::Display for AdminSiteError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Locale(message) | Self::Timezone(message) => formatter.write_str(message),
+            Self::Locale(message) | Self::Timezone(message) | Self::MetricsSlug(message) => {
+                formatter.write_str(message)
+            }
             Self::Theme(error) => error.fmt(formatter),
             Self::Config(error) => error.fmt(formatter),
         }
@@ -141,6 +192,8 @@ pub struct AdminSite {
     /// The zone models without their own inherit.
     pub display_timezone: Option<String>,
     display_zone: Option<DisplayZone>,
+    dashboard_cards: Vec<MetricCard>,
+    metrics_areas: Vec<MetricsArea>,
     registry: IndexMap<String, AdminModel>,
 }
 
@@ -152,7 +205,8 @@ impl AdminSite {
     /// [`AdminSiteError::Locale`] for a locale the catalog lacks;
     /// [`AdminSiteError::Theme`] for a theme value that would break the
     /// page; [`AdminSiteError::Timezone`] for a `display_timezone` the
-    /// host's tz database does not know.
+    /// host's tz database does not know; [`AdminSiteError::MetricsSlug`]
+    /// when two `metrics_areas` share a URL slug.
     pub fn new(
         title: impl Into<String>,
         options: AdminSiteOptions,
@@ -178,6 +232,25 @@ impl AdminSite {
                 ))
             })?),
         };
+        let mut duplicated: Vec<String> = options
+            .metrics_areas
+            .iter()
+            .enumerate()
+            .filter(|(index, area)| {
+                options.metrics_areas[..*index]
+                    .iter()
+                    .any(|earlier| earlier.slug == area.slug)
+            })
+            .map(|(_, area)| crate::python::repr_str(&area.slug))
+            .collect();
+        duplicated.sort();
+        duplicated.dedup();
+        if !duplicated.is_empty() {
+            return Err(AdminSiteError::MetricsSlug(format!(
+                "AdminSite metrics_areas share the URL slug [{}]; give them distinct titles",
+                duplicated.join(", ")
+            )));
+        }
         Ok(Self {
             title: title.into(),
             brand: options.brand,
@@ -189,8 +262,31 @@ impl AdminSite {
             locale: options.locale,
             display_timezone: options.display_timezone,
             display_zone,
+            dashboard_cards: options.dashboard_cards,
+            metrics_areas: options.metrics_areas,
             registry: IndexMap::new(),
         })
+    }
+
+    /// The dashboard's business-metric cards, in order.
+    #[must_use]
+    pub fn dashboard_cards(&self) -> &[MetricCard] {
+        &self.dashboard_cards
+    }
+
+    /// The indicator areas, in sidebar order.
+    #[must_use]
+    pub fn metrics_areas(&self) -> &[MetricsArea] {
+        &self.metrics_areas
+    }
+
+    /// The day `instant` falls on in the site's `display_timezone`, UTC
+    /// when unset: Python's `today_in(site.display_tzinfo)`.
+    #[must_use]
+    pub fn day_of(&self, instant: chrono::DateTime<chrono::Utc>) -> chrono::NaiveDate {
+        self.display_zone
+            .as_ref()
+            .map_or_else(|| instant.date_naive(), |zone| zone.day_of(instant))
     }
 
     /// The header's brand text: Python's `brand_text`.

@@ -327,7 +327,7 @@ fn python_datetime(text: &str, zone: Option<&DisplayZone>) -> Option<DateTime<Ut
 }
 
 /// Python's `date.fromisoformat`: `YYYY-MM-DD` or `YYYYMMDD`.
-fn python_date(text: &str) -> Option<NaiveDate> {
+pub(crate) fn python_date(text: &str) -> Option<NaiveDate> {
     if text.len() == 10 {
         return NaiveDate::parse_from_str(text, "%Y-%m-%d").ok();
     }
