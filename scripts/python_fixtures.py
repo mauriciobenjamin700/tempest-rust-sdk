@@ -239,6 +239,8 @@ Writes these files:
   ``related_counts`` (``scripts/python_admin_related_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_lenses.json``: the admin
   ``lenses`` (``scripts/python_admin_lenses_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_bulk_edit.json``: the admin
+  ``bulk_edit_fields`` (``scripts/python_admin_bulk_edit_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -379,6 +381,7 @@ from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
 from python_admin_actions_fixtures import record_admin_actions
 from python_admin_artifact_fixtures import record_admin_artifact
+from python_admin_bulk_edit_fixtures import record_admin_bulk_edit
 from python_admin_choices_fixtures import record_admin_choices
 from python_admin_duplicate_fixtures import record_admin_duplicate
 from python_admin_lenses_fixtures import record_admin_lenses
@@ -782,6 +785,7 @@ def main() -> None:
         ("admin_duplicate.json", record_admin_duplicate),
         ("admin_related.json", record_admin_related),
         ("admin_lenses.json", record_admin_lenses),
+        ("admin_bulk_edit.json", record_admin_bulk_edit),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

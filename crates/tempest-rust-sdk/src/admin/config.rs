@@ -179,6 +179,10 @@ pub struct AdminModelOptions {
     /// ([`AdminLens`]), each applying its filters and ordering through
     /// `?lens=<slug>`.
     pub lenses: Vec<AdminLens>,
+    /// Columns the list's selection can set on every checked row at once
+    /// ("Edit field"), validated like the edit form and written with one
+    /// `UPDATE` rolled back when a row leaves the scope. Needs `can_edit`.
+    pub bulk_edit_fields: Vec<String>,
 }
 
 impl Default for AdminModelOptions {
@@ -210,6 +214,7 @@ impl Default for AdminModelOptions {
             can_duplicate: false,
             related_counts: Vec::new(),
             lenses: Vec::new(),
+            bulk_edit_fields: Vec::new(),
         }
     }
 }
@@ -518,13 +523,15 @@ impl AdminModel {
                 ))
             })?),
         };
-        Ok(Self {
+        let admin: Self = Self {
             entity,
             options,
             order_key,
             order_ascending,
             display_zone,
-        })
+        };
+        admin.check_bulk_edit_fields()?;
+        Ok(admin)
     }
 
     /// The fixed `(value, label)` pairs of `name`, when `choices` lists it.
@@ -564,6 +571,36 @@ impl AdminModel {
     #[must_use]
     pub fn entity(&self) -> &dyn AdminEntity {
         self.entity.as_ref()
+    }
+
+    /// Refuse a `bulk_edit_fields` entry the edit form would not take:
+    /// Python's `_check_bulk_edit_fields`.
+    fn check_bulk_edit_fields(&self) -> Result<(), AdminConfigError> {
+        if self.options.bulk_edit_fields.is_empty() {
+            return Ok(());
+        }
+        let name: &str = self.entity.model_name();
+        if !self.options.can_edit {
+            return Err(AdminConfigError(format!(
+                "AdminModel for {name}: `bulk_edit_fields` needs can_edit=True"
+            )));
+        }
+        let editable: Vec<String> = self.editable_field_names(false);
+        let mut refused: Vec<&str> = self
+            .options
+            .bulk_edit_fields
+            .iter()
+            .filter(|field| !editable.contains(field))
+            .map(String::as_str)
+            .collect();
+        refused.sort_unstable();
+        if refused.is_empty() {
+            return Ok(());
+        }
+        Err(AdminConfigError(format!(
+            "AdminModel `bulk_edit_fields` names {}, which {name}'s edit form does not take as a plain column (not editable, an upload or a password field)",
+            refused.join(", ")
+        )))
     }
 
     /// The lens whose [`slug`](AdminLens::slug) is `slug`: Python's

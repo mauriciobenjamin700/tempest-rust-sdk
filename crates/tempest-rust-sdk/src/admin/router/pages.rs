@@ -296,6 +296,12 @@ fn bulk_actions<B: AdminAuthBackend>(
         actions.push(json!(["activate", state.text("list.activate"), plain]));
         actions.push(json!(["deactivate", state.text("list.deactivate"), plain]));
     }
+    if admin.options.can_edit
+        && !admin.options.bulk_edit_fields.is_empty()
+        && state.allows(principal, admin, AdminPermission::Edit)
+    {
+        actions.push(json!(["bulk_edit", state.text("list.bulk_edit"), plain]));
+    }
     if admin.options.can_delete && state.allows(principal, admin, AdminPermission::Delete) {
         let label: String = state.text("common.delete");
         let confirm: String = crate::admin::i18n::admin_text(
