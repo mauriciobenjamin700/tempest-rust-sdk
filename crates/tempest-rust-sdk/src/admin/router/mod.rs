@@ -8,6 +8,7 @@ mod dates;
 mod export;
 mod fk;
 mod formset;
+mod impersonation;
 mod inlines;
 mod m2m;
 mod pages;
@@ -36,6 +37,7 @@ use serde_json::{Value as Json, json};
 use super::actions::{AdminAction, AdminActionPolicy};
 use super::auth::AdminAuthBackend;
 use super::config::AdminModel;
+use super::impersonation::AdminImpersonateHandlers;
 use super::session::{
     ADMIN_SESSION_MAX_AGE_SECONDS, AdminClock, AdminLoginCsrf, AdminRevocations, AdminSession,
     AdminTokenFactory, SignedCookieSessionStore, admin_credential_digest, token_urlsafe,
@@ -108,6 +110,10 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub row_scope: Option<AdminRowScope<B::Principal>>,
     /// Who may run each custom action; `None` asks `Edit` on the model.
     pub action_policy: Option<AdminActionPolicy<B::Principal>>,
+    /// The "log in as" handler of each admin slug: Python's
+    /// `AdminModel(impersonate=...)`. Needs the `Impersonate` permission,
+    /// which no admin has without an `access_policy`.
+    pub impersonate: AdminImpersonateHandlers<B::Principal>,
     /// Budget of wrong `/mfa` codes per principal.
     pub mfa_throttle: Option<AttemptThrottle>,
     /// Budget of `/login` attempts per identifier.
@@ -153,6 +159,7 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             access_policy: None,
             row_scope: None,
             action_policy: None,
+            impersonate: AdminImpersonateHandlers::new(),
             mfa_throttle: None,
             login_throttle: AdminThrottle::Default,
             login_ip_throttle: AdminThrottle::Default,
@@ -188,6 +195,7 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) access_policy: Option<AdminAccessPolicy<B::Principal>>,
     pub(crate) row_scope: Option<AdminRowScope<B::Principal>>,
     pub(crate) action_policy: Option<AdminActionPolicy<B::Principal>>,
+    pub(crate) impersonate: AdminImpersonateHandlers<B::Principal>,
     pub(crate) store: SignedCookieSessionStore,
     pub(crate) login_csrf: AdminLoginCsrf,
     pub(crate) revocations: AdminRevocations,
@@ -757,8 +765,21 @@ fn static_file(content: &'static str, content_type: &'static str) -> Response {
 
 /// The limits `make_admin_router` refuses: Python's `ValueError`s.
 fn check_options<B: AdminAuthBackend>(
+    site: &AdminSite,
     options: &AdminRouterOptions<B>,
 ) -> Result<(), AdminRouterError> {
+    let unknown: Vec<&str> = options
+        .impersonate
+        .keys()
+        .filter(|slug| site.get(slug).is_none())
+        .map(String::as_str)
+        .collect();
+    if !unknown.is_empty() {
+        return Err(AdminRouterError(format!(
+            "make_admin_router `impersonate` names admins the site does not have: {}",
+            unknown.join(", ")
+        )));
+    }
     if options.search_results_per_model < 1 {
         return Err(AdminRouterError(
             "make_admin_router `search_results_per_model` must be >= 1".to_owned(),
@@ -787,13 +808,14 @@ fn check_options<B: AdminAuthBackend>(
 ///
 /// # Errors
 ///
-/// [`AdminRouterError`] when `secret_key` is shorter than 32 bytes, or
-/// `search_results_per_model` or `export_max_rows` is 0.
+/// [`AdminRouterError`] when `secret_key` is shorter than 32 bytes,
+/// `search_results_per_model` or `export_max_rows` is 0, or `impersonate`
+/// names a slug the site does not register.
 pub fn make_admin_router<B: AdminAuthBackend>(
     site: AdminSite,
     options: AdminRouterOptions<B>,
 ) -> Result<Router, AdminRouterError> {
-    check_options(&options)?;
+    check_options(&site, &options)?;
     let prefix: String = options.prefix.clone();
     let clock: AdminClock = Arc::clone(&options.clock);
     let login_throttle: Option<AttemptThrottle> = match options.login_throttle {
@@ -849,6 +871,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         access_policy: options.access_policy,
         row_scope: options.row_scope,
         action_policy: options.action_policy,
+        impersonate: options.impersonate,
         mfa_throttle,
         login_throttle,
         login_ip_throttle,
@@ -882,6 +905,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(export::routes(&prefix, &state))
         .merge(fk::routes(&prefix, &state))
         .merge(formset::routes(&prefix, &state))
+        .merge(impersonation::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

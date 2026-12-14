@@ -3752,3 +3752,38 @@ e o ramo de senha de `build_form_fields` em `forms.py`, e o uso em
 formulário de criação, senha em branco e curta recusadas, criação,
 detalhe, formulário de edição, edição em branco (mantém o hash),
 dispositivo sem pin (coluna anulável) e login com a senha criada.
+
+## D90 — Admin: impersonation (2026-12-14)
+
+Base: `admin/impersonation.py`, `_routes_impersonation.py`,
+`impersonation_account`/`impersonation_refused`/`may_impersonate` de
+`_router_detail.py` e `is_admin_account`/`is_admin_identity` de
+`admin/auth.py`, da v1.0.0.
+
+- **Handler no router, por slug.** O Python guarda `impersonate` no
+  `AdminModel`, que lá é genérico no principal. O `AdminModel` do Rust não
+  é, então o handler vai em `AdminRouterOptions::impersonate`
+  (`BTreeMap<slug, AdminImpersonateHandler<P>>`), como `row_scope` e
+  `access_policy`. Slug que o site não registra é `AdminRouterError`.
+- **Contrato do handler.** Recebe `AdminImpersonation { operator,
+  operator_id, account }` e devolve `Result<String, AppError>`. `Err` é o
+  `AppException` do Python (página com a mensagem, `400`); URL vazia é o
+  `TypeError` (`500`). O Python deixa outra exceção virar `500`; no Rust
+  todo erro do handler é `AppError`.
+- **Recusa.** `AdminAuthBackend` ganha `is_admin_account(row)` (padrão:
+  coluna `is_admin` verdadeira) e `is_admin_identity(db, id)` (padrão:
+  `load_principal` acha alguém). O `UserModelAuthBackend` sobrescreve o
+  segundo para olhar o usuário sem o filtro de login (inativo, sem MFA),
+  como o `load_account` do Python.
+- **Fora desta fatia.** `impersonate_account`: o Rust não tem relação
+  lazy para resolver a conta a partir da linha, então a conta é sempre a
+  própria linha. A auditoria (`ADMIN_IMPERSONATION_EVENT`) espera o
+  `audit_model`; as constantes de evento entram com ele.
+- `make_jwt_impersonation_handler` recebe `Arc<JwtUtils>` (o `JwtUtils`
+  do Rust não é `Clone`), com as mesmas claims e os mesmos erros.
+
+**Consequências.** Contrato `admin_impersonate.json`: botão no detalhe,
+confirmação, nonce ausente (`422`), CSRF errado (`403`), redirecionamento
+com `no-store`/`no-referrer`, reenvio (já processado), conta admin e
+identidade de admin recusadas, mensagem do handler, linha inexistente e
+modelo sem handler.

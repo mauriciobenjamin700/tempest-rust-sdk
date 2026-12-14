@@ -661,6 +661,55 @@ fn main() {
 - Coluna inexistente é `AdminConfigError`, e `bulk_edit_fields` não aceita
   coluna de senha.
 
+## Entrar como: `impersonate`
+
+`AdminRouterOptions::impersonate` liga um handler a um slug: o detalhe da
+linha ganha o botão "Log in as", que abre uma confirmação e, no envio,
+redireciona para a URL que o handler devolve.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{
+    ADMIN_IMPERSONATION_TTL, AdminImpersonateHandlers, make_jwt_impersonation_handler,
+};
+use tempest_rust_sdk::auth::{JwtOptions, JwtUtils};
+
+let jwt = Arc::new(JwtUtils::new(
+    "the-secret-your-app-verifies-tokens-with",
+    JwtOptions::default(),
+));
+let mut impersonate: AdminImpersonateHandlers<String> = AdminImpersonateHandlers::new();
+impersonate.insert(
+    "customers".to_owned(),
+    make_jwt_impersonation_handler(
+        jwt,
+        "https://app.example.com/enter#token={token}",
+        ADMIN_IMPERSONATION_TTL,
+    )
+    .expect("valid template"),
+);
+assert!(impersonate.contains_key("customers"));
+```
+
+- Precisa da permissão `AdminPermission::Impersonate`, que nenhum admin
+  tem sem `access_policy`.
+- Linha com `is_admin` verdadeiro, ou cujo `id` é de um admin
+  (`AdminAuthBackend::is_admin_identity`), é recusada com `403`.
+- O formulário leva um nonce de uso único: recarregar o envio não chama o
+  handler de novo.
+- `Err(AppError)` do handler redesenha a confirmação com a mensagem
+  (`400`). A URL não é logada: costuma levar credencial.
+- `make_jwt_impersonation_handler` assina um token de acesso de 15 minutos
+  com `sub` (o `id` da linha), `email` e `act = {"sub": <operador>}`.
+
+!!! note "Diferente do Python"
+    O handler fica no `AdminRouterOptions`, por slug, e não no
+    `AdminModel`: é ele que conhece o tipo do principal. Sem
+    `impersonate_account`, a conta é sempre a própria linha; sem
+    `audit_model`, nada é gravado em tabela de auditoria (o log fica no
+    `tracing`).
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
