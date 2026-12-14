@@ -11,7 +11,7 @@ use sea_orm::sea_query::{ColumnType, Expr, Func, LikeExpr, StringLen};
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait,
     DatabaseConnection, DatabaseTransaction, EntityTrait, IntoActiveModel, Iterable, ModelTrait,
-    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, QueryTrait, RelationTrait,
+    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, QueryTrait, RelationTrait, SqlErr,
     TransactionTrait, Value,
 };
 use uuid::Uuid;
@@ -146,6 +146,18 @@ pub enum AdminUpdate {
     OutOfScope,
 }
 
+/// What [`AdminEntity::update_many`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AdminBulkUpdate {
+    /// How many rows the `UPDATE` touched.
+    Updated(u64),
+    /// The new value took a row out of the row scope; rolled back.
+    OutOfScope,
+    /// The database refused the value (a unique or foreign-key
+    /// constraint); rolled back.
+    Refused,
+}
+
 /// The reads and writes the panel runs on one model, object safe so a
 /// site holds models of different types.
 ///
@@ -250,6 +262,18 @@ pub trait AdminEntity: Send + Sync {
         ids: Vec<AdminValue>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<u64, AppError>>;
+    /// Set `values` (and `updated_at`) on the rows `ids` inside `scope`
+    /// with one `UPDATE ... WHERE id IN (...)`, in a transaction rolled
+    /// back when the change takes a row out of `scope` or the database
+    /// refuses it.
+    fn update_many<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+        values: Vec<(String, AdminValue)>,
+        now: DateTime<Utc>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminBulkUpdate, AppError>>;
     /// How many rows inside `scope` hold each of `keys` in `column`: one
     /// `SELECT column, COUNT(*) ... WHERE column IN (keys) GROUP BY column`.
     /// A key no row holds is left out.
@@ -836,6 +860,53 @@ where
                 .exec(db)
                 .await?
                 .rows_affected)
+        })
+    }
+
+    fn update_many<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        ids: Vec<AdminValue>,
+        values: Vec<(String, AdminValue)>,
+        now: DateTime<Utc>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminBulkUpdate, AppError>> {
+        Box::pin(async move {
+            let condition: Condition = self.ids_condition(&ids)?;
+            let mut update = E::update_many().col_expr(E::updated_at_column(), Expr::value(now));
+            for (name, value) in &values {
+                let (column, _) = self.column(name)?;
+                update = update.col_expr(column, Expr::value(self.sea_value(name, value)?));
+            }
+            let filter: Condition = match &scope {
+                Some(scope) => condition.clone().add(scope.clone()),
+                None => condition.clone(),
+            };
+            let transaction: DatabaseTransaction = db.begin().await?;
+            let touched: u64 = match update.filter(filter).exec(&transaction).await {
+                Ok(result) => result.rows_affected,
+                Err(error)
+                    if matches!(
+                        error.sql_err(),
+                        Some(
+                            SqlErr::UniqueConstraintViolation(_)
+                                | SqlErr::ForeignKeyConstraintViolation(_)
+                        )
+                    ) =>
+                {
+                    transaction.rollback().await?;
+                    return Ok(AdminBulkUpdate::Refused);
+                }
+                Err(error) => return Err(error.into()),
+            };
+            if let Some(scope) = scope
+                && Self::reachable(&transaction, condition, scope).await? < touched
+            {
+                transaction.rollback().await?;
+                return Ok(AdminBulkUpdate::OutOfScope);
+            }
+            transaction.commit().await?;
+            Ok(AdminBulkUpdate::Updated(touched))
         })
     }
 

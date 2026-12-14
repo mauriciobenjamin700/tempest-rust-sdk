@@ -98,7 +98,10 @@ pub(super) async fn reachable_ids<B: AdminAuthBackend>(
 }
 
 /// Python's `already_processed`: back to the list with a warning.
-fn already_processed<B: AdminAuthBackend>(state: &AdminState<B>, slug: &str) -> Response {
+pub(super) fn already_processed<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    slug: &str,
+) -> Response {
     let query: String = urlencode(&[
         ("flash".to_owned(), state.text("flash.already_submitted")),
         ("flash_cat".to_owned(), "warning".to_owned()),

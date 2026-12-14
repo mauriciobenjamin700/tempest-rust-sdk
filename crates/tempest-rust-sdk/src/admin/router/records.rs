@@ -13,11 +13,12 @@ use minijinja::value::Serde;
 use sea_orm::Condition;
 
 use super::fk::FormKind;
+use super::m2m::parse_id;
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, fk, inlines, m2m};
+use super::{actions, bulk_edit, fk, inlines, m2m};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -38,10 +39,6 @@ const VERSION_FIELD: &str = "_row_version";
 /// The bookkeeping columns the detail view shows apart: Python's
 /// `_AUDIT_FIELDS`.
 const AUDIT_FIELDS: [&str; 4] = ["created_at", "updated_at", "created_by", "updated_by"];
-
-/// The bulk action Python routes to its "Edit field" flow, which this
-/// slice does not port.
-const BULK_EDIT_ACTION: &str = "bulk_edit";
 
 /// Python's `_version_token`: the stored `updated_at` as `isoformat()`.
 fn version_token(admin: &AdminModel, row: &AdminRow) -> Option<String> {
@@ -672,7 +669,7 @@ async fn bulk_action<B: AdminAuthBackend>(
     let (csrf_token, action) = (&fields[0], fields[1].as_str());
     let slug: &str = param(&params, "slug");
     let admin: &AdminModel = state.known_admin(slug)?;
-    let (principal, _) = state.resolve_principal(&session).await?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
     let custom: Option<&AdminAction> = if let Some(name) = action.strip_prefix("custom:") {
         Some(actions::resolve(&state, &principal, admin, name)?)
     } else {
@@ -685,13 +682,30 @@ async fn bulk_action<B: AdminAuthBackend>(
         None
     };
     AdminState::<B>::check_csrf(&session, csrf_token)?;
-    if action == BULK_EDIT_ACTION {
-        return Err(AdminError::http(
-            StatusCode::BAD_REQUEST,
-            "bulk edit disabled",
-        ));
-    }
     let scope: Option<Condition> = state.scope_for(&principal, admin);
+    if action == bulk_edit::BULK_EDIT_ACTION {
+        let posted: Vec<String> = incoming.form_list("ids");
+        let ids: Vec<AdminValue> =
+            actions::reachable_ids(&state, admin, &posted, scope.clone()).await?;
+        let reached: Vec<String> = ids.iter().map(AdminValue::python_str).collect();
+        let raw_ids: Vec<String> = posted
+            .into_iter()
+            .filter(|raw| {
+                parse_id(admin, raw).is_some_and(|value| reached.contains(&value.python_str()))
+            })
+            .collect();
+        let edit = bulk_edit::BulkEdit {
+            incoming: &incoming,
+            session: &session,
+            principal: &principal,
+            nav: &nav,
+            admin,
+            raw_ids,
+            ids,
+            scope,
+        };
+        return bulk_edit::run(&state, edit).await;
+    }
     if let Some(custom) = custom {
         let ids: Vec<AdminValue> =
             actions::reachable_ids(&state, admin, &incoming.form_list("ids"), scope).await?;

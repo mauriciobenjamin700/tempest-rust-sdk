@@ -3696,3 +3696,28 @@ Base: `Lens` de `_config_parts.py`, o ramo de lens de
 **Consequências.** Contrato `admin_lenses.json`: lista com as abas, cada
 lens, lens sob ordenação do usuário, sob filtro do usuário (somado e
 sobrescrito), com busca e lens desconhecida.
+
+## D88 — Admin: edição em massa (`bulk_edit_fields`) (2026-12-14)
+
+Base: `bulk_edit_fields` e `_check_bulk_edit_fields` do `AdminModel`, e
+`_bulk_edit` / `_bulk_edit_form` de `_routes_bulk.py`, da v1.0.0.
+
+- **Mesmo fluxo.** Três `POST` na rota de ação em massa (`bulk_field`,
+  `bulk_input=1`, nonce), as mesmas recusas na mesma ordem (parse com
+  `required`, escopo da FK, trava por linha com a contagem no plural,
+  `validate_edit` até a primeira linha recusada), os mesmos `flash`.
+- **`AdminEntity::update_many`.** Um `UPDATE` com `updated_at`, filtrado
+  pelo escopo, numa transação; devolve `AdminBulkUpdate` (`Updated`,
+  `OutOfScope`, `Refused`). `Refused` é o `IntegrityError` do Python,
+  reconhecido pelo `SqlErr` do SeaORM (chave única ou estrangeira); outro
+  erro do banco sobe como `500`. É método obrigatório novo do trait.
+- **Fora do Rust por ora.** `updated_by` (o Python grava o ator quando a
+  coluna existe; o Rust não grava ator em nenhuma escrita do admin),
+  auditoria por linha (`audit_model` não existe) e a recusa de campos de
+  upload e senha, que ainda não existem.
+
+**Consequências.** Contrato `admin_bulk_edit.json`: escolha da coluna
+(seleção filtrada pelo escopo), coluna inválida, passo do valor, valor
+ausente, recusa do validador, trava, sem nonce, gravação, nonce
+repetido, valor fora do escopo, chave única recusada, widget de FK,
+admin de um campo só, seleção vazia e admin sem a opção.

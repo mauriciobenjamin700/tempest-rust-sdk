@@ -595,6 +595,28 @@ assert_eq!(triage.slug(), "support-queue");
 - A filter key with an unknown column or operator is an
   `AdminConfigError` at construction.
 
+## Bulk edit: `bulk_edit_fields`
+
+With `bulk_edit_fields: vec!["status".into(), "owner_id".into()]` (and
+`can_edit`), the list's "Edit field" bulk action writes one value on
+every checked row, in three steps on the same `POST .../bulk`: which
+column (skipped when there is only one), the value in the column's own
+widget (foreign-key select and autocomplete included) and the write.
+
+- The value goes through the edit form's rules (`choices`, required),
+  the foreign key through the target's scope, and a column that
+  `readonly_fields_for` locks on any checked row refuses the whole edit;
+  `validate_edit` is asked row by row.
+- The write is one `UPDATE ... WHERE id IN (...)` on the rows in scope,
+  in a transaction rolled back when the value takes a row out of the
+  scope or the database refuses it (unique key, foreign key).
+  `updated_at` moves, so an edit form opened before reports the
+  conflict.
+- The value step carries a single-use nonce: posting the same form again
+  does not write again.
+- A column outside the edit form, or `bulk_edit_fields` without
+  `can_edit`, is an `AdminConfigError`.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's
