@@ -3488,3 +3488,27 @@ com "já enviado", ação sem retorno, página de segredos com e sem nonce
 (`reload_safe`) e seus cabeçalhos, ação desconhecida (`400`), negada
 (`403`), seleção vazia após escopo, sem ids e CSRF errado. O gravador ganha
 `router_extra` para passar `action_policy` ao `make_admin_router`.
+
+## D80 — `artifacts`: ação de ativar versão no admin (2026-12-14)
+
+Base: `tempest_fastapi_sdk.artifacts.actions.make_activate_artifact_action`
+da v1.0.0.
+
+- **Genérica na entidade.** O Python lê `ctx.repository.model`; o
+  `AdminActionContext` do Rust não carrega o model, então a função é
+  `make_activate_artifact_action::<E>()` com `E: ArtifactVersionMixin`.
+- **Argumentos viram campos.** `label=`, `name=` e `dangerous=` são os
+  defaults (`Activate version`, `activate_artifact`, `false`); quem quer
+  outro valor muda `name`/`label` da `AdminAction` devolvida ou chama
+  `.dangerous()`.
+- **Carimbo.** O `update` do SQLAlchemy aplica o `onupdate` de
+  `updated_at` às irmãs e ao alvo; aqui as duas escritas gravam
+  `ctx.now`, o relógio do painel, o mesmo instante.
+- **Commit.** O Python faz `session.commit()` dentro do handler e o painel
+  faz de novo; aqui só o painel faz, no `Ok`.
+- Fica atrás de `admin` (que já liga `db`); nenhuma combinação nova em
+  `check_features.sh`.
+
+**Consequências.** Contrato `admin_artifact.json`: duas versões
+selecionadas (aviso, nada gravado), uma (ativada, irmãs limpas, outro
+`name` intocado, `updated_at` com o relógio do passo) e seleção inválida.

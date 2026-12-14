@@ -150,6 +150,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(tz_events::Entity),
         schema.create_table_from_entity(tz_slots::Entity),
         schema.create_table_from_entity(act_orders::Entity),
+        schema.create_table_from_entity(aa_versions::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -469,6 +470,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("dates") => date_models(),
         Some("timezone") => timezone_models(),
         Some("actions") => actions::action_models(),
+        Some("artifact") => actions::artifact_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -521,7 +523,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates" | "timezone" | "actions") => Arc::new(
+        Some("dates" | "timezone" | "actions" | "artifact") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
             },

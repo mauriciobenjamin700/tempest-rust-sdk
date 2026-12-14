@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `artifacts::make_activate_artifact_action::<E>()` (D80), com a feature
+  `admin`: a ação customizada que torna atual a versão selecionada,
+  limpando as irmãs do mesmo `name`. Contrato em `tests/admin_contract.rs`
+  (`admin_artifact.json`).
+
 - `admin`, ações customizadas (D79): `AdminAction` (`new`, `.dangerous()`)
   em `AdminModelOptions::actions`, `AdminActionContext` (ids no escopo,
   transação, `principal_id`, `now`), `AdminActionResult` (flash ou `secrets`
