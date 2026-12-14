@@ -82,6 +82,7 @@ pub fn schema_form_fields(
                 display_label: String::new(),
                 selected: Vec::new(),
                 timezone: None,
+                accept: None,
             }
         })
         .collect()

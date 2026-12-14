@@ -17,6 +17,7 @@ use super::inline::AdminInline;
 use super::lens::AdminLens;
 use super::m2m::AdminManyToMany;
 use super::related::AdminRelatedCount;
+use super::upload::UploadStorage;
 use super::zone::DisplayZone;
 use crate::auth::PasswordPolicy;
 use crate::db::FILTER_OPERATORS;
@@ -202,6 +203,16 @@ pub struct AdminModelOptions {
     /// A create flow driven by a schema and a handler instead of the
     /// columns: "+ New" opens the schema's form. Python's `create_handler`.
     pub create_handler: Option<AdminCreateHandler>,
+    /// String columns drawn as file inputs; the file goes to
+    /// `upload_storage` and the column stores the returned key. Python's
+    /// `upload_fields`.
+    pub upload_fields: Vec<String>,
+    /// Where the files of `upload_fields` go; required with them.
+    pub upload_storage: Option<Arc<dyn UploadStorage>>,
+    /// The MIME types an upload field takes
+    /// (`{"receipt_key": ["application/pdf"]}`); a field left out takes
+    /// any file. Python's `upload_accept`.
+    pub upload_accept: IndexMap<String, Vec<String>>,
 }
 
 impl Default for AdminModelOptions {
@@ -239,6 +250,9 @@ impl Default for AdminModelOptions {
             password_policy: None,
             audit_model: None,
             create_handler: None,
+            upload_fields: Vec::new(),
+            upload_storage: None,
+            upload_accept: IndexMap::new(),
         }
     }
 }
@@ -487,6 +501,30 @@ fn check_lenses(
     Ok(())
 }
 
+/// Refuse `upload_fields` without a storage and an `upload_accept` entry
+/// for a field that is not an upload.
+fn check_uploads(options: &AdminModelOptions) -> Result<(), AdminConfigError> {
+    if !options.upload_fields.is_empty() && options.upload_storage.is_none() {
+        return Err(AdminConfigError(
+            "AdminModel `upload_fields` requires an `upload_storage` (e.g. LocalUploadStorage / S3UploadStorage).".to_owned(),
+        ));
+    }
+    let mut stray: Vec<&str> = options
+        .upload_accept
+        .keys()
+        .map(String::as_str)
+        .filter(|field| !options.upload_fields.iter().any(|upload| upload == field))
+        .collect();
+    stray.sort_unstable();
+    if stray.is_empty() {
+        return Ok(());
+    }
+    Err(AdminConfigError(format!(
+        "AdminModel `upload_accept` names fields that are not `upload_fields`: {}",
+        stray.join(", ")
+    )))
+}
+
 impl AdminModel {
     /// Register the `SeaORM` entity `E` with `options`.
     ///
@@ -587,6 +625,7 @@ impl AdminModel {
                 )));
             }
         }
+        check_uploads(&options)?;
         let display_zone: Option<DisplayZone> = match options.display_timezone.as_deref() {
             None => None,
             Some(zone) => Some(DisplayZone::resolve(zone).ok_or_else(|| {
@@ -664,7 +703,9 @@ impl AdminModel {
             .bulk_edit_fields
             .iter()
             .filter(|field| {
-                !editable.contains(field) || self.options.password_fields.contains(field)
+                !editable.contains(field)
+                    || self.options.upload_fields.contains(field)
+                    || self.options.password_fields.contains(field)
             })
             .map(String::as_str)
             .collect();

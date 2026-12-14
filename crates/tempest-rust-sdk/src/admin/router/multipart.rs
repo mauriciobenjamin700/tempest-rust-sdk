@@ -9,6 +9,8 @@ pub(crate) struct UploadedFile {
     pub(crate) name: String,
     /// The name the browser sent.
     pub(crate) filename: String,
+    /// The part's `Content-Type`, when it sent one.
+    pub(crate) content_type: Option<String>,
     /// The bytes.
     pub(crate) bytes: Vec<u8>,
 }
@@ -74,20 +76,24 @@ pub(crate) fn parse(body: &[u8], boundary: &str) -> (Vec<(String, String)>, Vec<
             break;
         };
         let headers: String = String::from_utf8_lossy(&body[start..headers_end]).into_owned();
-        let disposition: Option<&str> = headers.split("\r\n").find_map(|line| {
-            let (name, value) = line.split_once(':')?;
-            name.trim()
-                .eq_ignore_ascii_case("content-disposition")
-                .then_some(value.trim())
-        });
+        let header = |wanted: &str| {
+            headers.split("\r\n").find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.trim()
+                    .eq_ignore_ascii_case(wanted)
+                    .then(|| value.trim().to_owned())
+            })
+        };
+        let disposition: Option<String> = header("content-disposition");
         let content: &[u8] = &body[content_start..next];
-        if let Some(disposition) = disposition
+        if let Some(disposition) = disposition.as_deref()
             && let Some(name) = disposition_param(disposition, "name")
         {
             match disposition_param(disposition, "filename") {
                 Some(filename) => files.push(UploadedFile {
                     name,
                     filename,
+                    content_type: header("content-type"),
                     bytes: content.to_vec(),
                 }),
                 None => fields.push((name, String::from_utf8_lossy(content).into_owned())),
@@ -112,6 +118,7 @@ mod tests {
             [UploadedFile {
                 name: "file".to_owned(),
                 filename: "rows.csv".to_owned(),
+                content_type: Some("text/csv".to_owned()),
                 bytes: b"title\r\nA\r\n".to_vec(),
             }]
         );

@@ -3999,3 +3999,67 @@ falhar. O arquivo vai da prévia à confirmação num token
 `.xlsx` sem extra, CSV ilegível, prévia com erro de parse, conflito,
 fora do escopo e linha curta, prévia limpa com BOM e aspas, token forjado,
 confirmação, nonce repetido) e testes unitários do leitor e do token.
+
+## D98 — Admin: campos de upload (2026-12-14)
+
+**Contexto.** O Python desenha `upload_fields` como `<input type="file">`
+e grava o arquivo no `upload_storage` (`config.py`, `_save_uploads`,
+`_upload_refusal`, `_uploaded_keys` e `_discard_uploads` em
+`_router_records.py`, o uso em `create_submit`/`edit_submit`,
+`upload_urls` em `_router_detail.py` e `upload_download` em
+`_routes_detail.py`, v1.0.0). O protocolo `UploadStorage` e os backends
+`LocalUploadStorage`/`S3UploadStorage` moram em
+`utils/storage_backends.py`, e o `sniff_mime` em `utils/upload.py`; o
+`UploadUtils` não foi portado.
+
+**Decisão.**
+
+- **Trait no admin, sem a feature `storage`.** O painel só precisa
+  gravar, apagar, testar e linkar uma chave; o `src/storage` (cliente de
+  objetos com bucket, cifra e links assinados) é outro contrato. O trait
+  `UploadStorage` e o `LocalUploadStorage` ficam em `admin` (a feature
+  liga `tokio/fs`); o `S3UploadStorage` embrulha o `AsyncS3Client` só com
+  `admin` + `s3` (combinação nova no `check_features.sh`). Mesmo nome do
+  Python, módulo diferente: `utils` porta sob demanda.
+- **`write_stream` recebe os bytes.** O `Incoming` já lê o corpo
+  multipart inteiro (D96), então não há iterador de chunks;
+  `max_size_bytes`, `validator` e `metadata` ficam de fora porque o
+  admin não os usa. Os `runtime_checkable` do download viram métodos com
+  default: `web_view_link` (`SupportsWebViewLink`) e `local_path` (o
+  `isinstance(storage, LocalUploadStorage)`). `presigned_url` devolve
+  `Ok(None)` quando não há link; o `PresignedUrlUnsupportedException` não
+  existe.
+- **Chave do `uuid_factory`.** A chave é
+  `{slug}/{campo}/{uuid hex}{sufixo}`; o Rust tira o uuid do
+  `uuid_factory` do router, e o gravador troca o `uuid4` de
+  `_router_records` pelo contador da cena, então chave e id de linha se
+  intercalam igual nos dois lados (a criação recusada por outro campo
+  também gasta um uuid, porque o Python grava e depois apaga).
+- **Mesma ordem do Python.** Criação: `parse_submission` (que pula os
+  uploads), FK, uploads, senhas, m2m; edição só grava arquivo se nada
+  falhou antes. Toda resposta que não redireciona apaga o que gravou.
+  `Path(filename).suffix` e o `content_type or
+  "application/octet-stream"` do Starlette seguem iguais; vale a última
+  parte multipart com o nome, e nome de arquivo vazio é "sem arquivo".
+- **Upload fora dos outros fluxos.** Como no Python, upload sai do
+  formset inline, da cópia de `can_duplicate`, da restauração do
+  histórico e é recusado em `bulk_edit_fields`.
+- **Download local sem `etag`.** O `FileResponse` do Starlette manda
+  `etag` (MD5 de mtime e tamanho) e `last-modified`; o Rust manda tipo,
+  `content-disposition` de anexo, tamanho, `accept-ranges` e `nosniff`,
+  sem puxar `md-5` para a feature `admin`. O contrato cobre o `303` do
+  link; o caminho do disco tem teste unitário.
+- **Lint pré-existente.** `similar_names` do clippy 1.96 reprovava o
+  `encoder`/`encoded` do `csv_import.rs` (D96); o binding virou `zlib`.
+
+**Consequências.** Contrato `admin_upload.json` (formulário com
+`accept=` e `enctype`, criação sem arquivo, tipo declarado recusado, PDF
+que não é PDF, criação com outro erro, criação com dois arquivos, links
+do detalhe, downloads, campo desconhecido, linha sem arquivo, dica do
+arquivo atual na edição, edição que mantém, recusa, edição com outro
+erro, troca de arquivo e a lista), teste das mensagens de configuração e
+testes unitários do `sniff_mime`, do `LocalUploadStorage` e do anexo. As
+páginas de storage do painel (`_routes_storage.py`) ficam para outra
+fatia, e o preset `manual_payout_admin` ainda não declara o
+`receipt_key` como upload (o Python declara, com
+`RECEIPT_CONTENT_TYPES`).

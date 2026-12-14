@@ -1189,6 +1189,54 @@ fn main() {
 `.xlsx` is not read yet: the upload answers with the spreadsheet extra's
 message.
 
+## Files: `upload_fields`
+
+`upload_fields` draws the text columns it names as `<input type="file">`
+and the form switches to `multipart/form-data`. The file goes to
+`upload_storage`, and the column stores the returned key,
+`{slug}/{field}/{uuid hex}{extension}`. `upload_accept` restricts a
+field's types: the declared type must be listed and, when the list holds
+a type recognized from the bytes (PDF, JPEG, PNG, GIF, BMP, WebP, HEIC),
+the start of the file must match too. A refused file is a field error and
+is never stored.
+
+```rust
+use std::sync::Arc;
+
+use indexmap::IndexMap;
+use tempest_rust_sdk::admin::{AdminModelOptions, LocalUploadStorage, UploadStorage};
+
+fn main() -> std::io::Result<()> {
+    let storage: Arc<dyn UploadStorage> =
+        Arc::new(LocalUploadStorage::new(std::env::temp_dir().join("uploads"))?);
+    let options = AdminModelOptions {
+        upload_fields: vec!["receipt_key".to_owned()],
+        upload_storage: Some(storage),
+        upload_accept: IndexMap::from([(
+            "receipt_key".to_owned(),
+            vec!["application/pdf".to_owned()],
+        )]),
+        ..AdminModelOptions::default()
+    };
+    assert_eq!(options.upload_fields, ["receipt_key"]);
+    Ok(())
+}
+```
+
+- With no file, an edit keeps the stored key; on create, a `NOT NULL`
+  column without a file is a required field. The edit form shows the
+  current key and does not ask for a new upload.
+- A create refused by another field deletes the file it stored; an edit
+  stores only once the rest of the form passed. The file an edit
+  replaces stays in the storage, as in Python.
+- The detail shows "Download" next to the key:
+  `GET /m/{slug}/{id}/upload/{field}` answers `303` to the temporary URL
+  (`S3UploadStorage`, feature `s3`) or, without one, to the permanent
+  link (`web_view_link`); `LocalUploadStorage` serves the file from disk
+  as an attachment, with `nosniff`.
+- Another backend implements the `UploadStorage` trait (`write_stream`,
+  `delete`, `exists`, `presigned_url`).
+
 ## Display timezone
 
 `display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the
@@ -1293,9 +1341,11 @@ for byte.
 - The `can_duplicate` copy blanks the columns declared `unique` on
   themselves; those of a composite unique index, which Python blanks too,
   are copied (SeaORM does not expose the composite key) (D85).
+- The `LocalUploadStorage` download sends no `etag` or `last-modified`,
+  which Starlette's `FileResponse` sends (D98).
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): uploads, XLSX import,
+Left for the next slice (full map in D51): XLSX import,
 metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

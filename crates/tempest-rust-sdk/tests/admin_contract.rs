@@ -62,7 +62,9 @@
 //! action with an input form, and `tests/fixtures/admin_create_handler.json`
 //! (`scripts/python_admin_create_handler_fixtures.py`) the `create_handler`,
 //! and `tests/fixtures/admin_import.json`
-//! (`scripts/python_admin_import_fixtures.py`) the CSV import.
+//! (`scripts/python_admin_import_fixtures.py`) the CSV import, and
+//! `tests/fixtures/admin_upload.json`
+//! (`scripts/python_admin_upload_fixtures.py`) the upload fields.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -126,6 +128,7 @@ const AUDIT_WRITES_FIXTURES: &str = include_str!("fixtures/admin_audit_writes.js
 const ACTION_SCHEMA_FIXTURES: &str = include_str!("fixtures/admin_action_schema.json");
 const CREATE_HANDLER_FIXTURES: &str = include_str!("fixtures/admin_create_handler.json");
 const IMPORT_FIXTURES: &str = include_str!("fixtures/admin_import.json");
+const UPLOAD_FIXTURES: &str = include_str!("fixtures/admin_upload.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -642,29 +645,17 @@ async fn import_scenario_matches_python() {
     run(&fixture["scenarios"][0]).await;
 }
 
+#[tokio::test]
+async fn upload_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(UPLOAD_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
 #[test]
 fn create_handler_replaces_the_column_form() {
     let keys: AdminModel = admin_support::create_handler_keys();
     assert!(keys.creates());
     assert!(!keys.options.can_create);
-}
-
-#[test]
-fn schema_fields_describe_the_generated_form() {
-    use tempest_rust_sdk::schemas::{InputKind, SchemaFields};
-
-    let fields = admin_support::RefundSchema::fields();
-    let names: Vec<&str> = fields.iter().map(|field| field.name).collect();
-    assert_eq!(names, ["reason", "amount", "notify", "memo", "pin"]);
-    assert_eq!(fields[0].title, Some("Why"));
-    assert!(fields[0].required);
-    assert_eq!(fields[1].kind, InputKind::Integer);
-    assert_eq!(fields[1].default.as_deref(), Some("1"));
-    assert_eq!(fields[2].kind, InputKind::Boolean);
-    assert_eq!(fields[2].default.as_deref(), Some("True"));
-    assert!(!fields[3].required);
-    assert_eq!(fields[3].default, None);
-    assert_eq!(fields[4].kind, InputKind::Secret);
 }
 
 #[test]

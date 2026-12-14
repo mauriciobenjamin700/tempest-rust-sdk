@@ -45,6 +45,7 @@ COMBINATIONS=(
     sse,cache
     websocket,auth
     websocket,settings
+    admin,s3
 )
 
 log="$(mktemp)"

@@ -32,7 +32,8 @@ pub struct FormField {
     /// The label.
     pub label: String,
     /// `text`, `textarea`, `number`, `checkbox`, `date`, `datetime`,
-    /// `time`, `json`, `select`, `autocomplete` or `multiselect`.
+    /// `time`, `json`, `select`, `autocomplete`, `multiselect`, `password`
+    /// or `file`.
     pub widget: &'static str,
     /// The value drawn in the input.
     pub value: String,
@@ -56,13 +57,16 @@ pub struct FormField {
     /// The `display_timezone` a `datetime` input is read in, for the hint
     /// under it.
     pub timezone: Option<String>,
+    /// The `accept=` of a `file` input: the field's `upload_accept` types,
+    /// comma-joined.
+    pub accept: Option<String>,
 }
 
 impl Serialize for FormField {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
 
-        let mut state = serializer.serialize_struct("FormField", 12)?;
+        let mut state = serializer.serialize_struct("FormField", 13)?;
         state.serialize_field("name", &self.name)?;
         state.serialize_field("label", &self.label)?;
         state.serialize_field("widget", self.widget)?;
@@ -79,6 +83,7 @@ impl Serialize for FormField {
         state.serialize_field("autocomplete_url", &self.autocomplete_url)?;
         state.serialize_field("display_label", &self.display_label)?;
         state.serialize_field("timezone", &self.timezone)?;
+        state.serialize_field("accept", &self.accept)?;
         state.end()
     }
 }
@@ -206,6 +211,10 @@ pub fn build_form_fields(
                 widget = "select";
                 options = choices.to_vec();
             }
+            let upload: bool = admin.options.upload_fields.contains(&name);
+            if upload {
+                widget = "file";
+            }
             let password: bool = admin.options.password_fields.contains(&name);
             let mut required: bool = !column.is_optional();
             let mut label: String = humanize_field(&name);
@@ -217,6 +226,14 @@ pub fn build_form_fields(
             let mut value: String = String::new();
             let mut checked: bool = false;
             if password {
+            } else if upload {
+                if let Some(current) = instance
+                    .and_then(|row| row.get(&name))
+                    .filter(|current| current.is_truthy())
+                {
+                    value = current.python_str();
+                    required = false;
+                }
             } else if let Some(form) = submitted {
                 if widget == "checkbox" {
                     checked = truthy(form.get(&name));
@@ -246,6 +263,12 @@ pub fn build_form_fields(
                 timezone: (widget == "datetime")
                     .then(|| admin.options.display_timezone.clone())
                     .flatten(),
+                accept: admin
+                    .options
+                    .upload_accept
+                    .get(&name)
+                    .filter(|_| upload)
+                    .map(|types| types.join(",")),
                 name,
             })
         })
@@ -340,7 +363,8 @@ fn coerce(kind: ColumnKind, raw: &str, zone: Option<&DisplayZone>) -> Option<Adm
 ///
 /// Every column the create form takes, written the way the edit form
 /// shows it, except the ones a copy must not carry: the identity, the
-/// `unique` columns, the model's secret columns and the audit columns
+/// `unique` columns, the upload and password fields, the model's secret
+/// columns and the audit columns
 /// (`created_at`, `updated_at`, `created_by`, `updated_by`), which stay
 /// out. A checkbox is `"true"` or `""`.
 #[must_use]
@@ -359,6 +383,7 @@ pub fn duplicate_values(admin: &AdminModel, row: &AdminRow) -> FormValues {
             .iter()
             .map(|name| (*name).to_owned()),
     );
+    skip.extend(admin.options.upload_fields.iter().cloned());
     skip.extend(admin.options.password_fields.iter().cloned());
     skip.push(admin.options.identity_field.clone());
     skip.extend(
@@ -440,6 +465,7 @@ pub fn parse_submission(
     let mut errors: IndexMap<String, String> = IndexMap::new();
     for name in admin.editable_field_names(creating) {
         if only.is_some_and(|only| !only.contains(&name))
+            || admin.options.upload_fields.contains(&name)
             || admin.options.password_fields.contains(&name)
         {
             continue;
