@@ -18,6 +18,7 @@ use uuid::Uuid;
 mod actions;
 mod bulk_edit;
 mod choices;
+mod impersonate;
 mod lenses;
 mod models;
 mod passwords;
@@ -26,6 +27,7 @@ mod related;
 pub use actions::action_policy;
 
 pub use bulk_edit::{be_items, be_owners, be_tags};
+pub use impersonate::{im_customers, im_plain, impersonate_handlers};
 pub use lenses::ln_tickets;
 pub use models::*;
 pub use passwords::pw_devices;
@@ -175,6 +177,8 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(be_items::Entity),
         schema.create_table_from_entity(be_tags::Entity),
         schema.create_table_from_entity(pw_devices::Entity),
+        schema.create_table_from_entity(im_customers::Entity),
+        schema.create_table_from_entity(im_plain::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -504,6 +508,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("lenses") => lenses::lenses_models(),
         Some("bulk_edit") => bulk_edit::bulk_edit_models(),
         Some("passwords") => passwords::passwords_models(),
+        Some("impersonate") => impersonate::impersonate_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -527,6 +532,11 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
     }
     if scenario["name"] == "related" {
         return related::related_extra_models();
+    }
+    if scenario["name"] == "impersonate" {
+        return vec![
+            AdminModel::new::<users::Entity>(AdminModelOptions::default()).expect("users"),
+        ];
     }
     if scenario["name"] == "inline" {
         return vec![
@@ -564,7 +574,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         ),
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
-            | "duplicate" | "related" | "lenses" | "bulk_edit",
+            | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"

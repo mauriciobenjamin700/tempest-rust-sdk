@@ -16,7 +16,7 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 11] = [
+const TEMPLATES: [(&str, &str); 12] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
@@ -36,6 +36,10 @@ const TEMPLATES: [(&str, &str); 11] = [
     ),
     ("detail.html", include_str!("assets/templates/detail.html")),
     ("form.html", include_str!("assets/templates/form.html")),
+    (
+        "impersonate.html",
+        include_str!("assets/templates/impersonate.html"),
+    ),
     ("list.html", include_str!("assets/templates/list.html")),
     ("login.html", include_str!("assets/templates/login.html")),
     ("mfa.html", include_str!("assets/templates/mfa.html")),

@@ -1,0 +1,618 @@
+{
+  "secret_key": "contract-admin-secret-with-at-least-32-bytes",
+  "password": "Str0ng-pass!",
+  "mfa_secret": "JBSWY3DPEHPK3PXP",
+  "scenarios": [
+    {
+      "name": "impersonate",
+      "locale": "en",
+      "site": {
+        "title": "Contract Admin",
+        "locale": "en",
+        "theme": null
+      },
+      "cookie_secure": false,
+      "policy": true,
+      "ip_throttle": false,
+      "seed": {
+        "admin_users": [
+          {
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": "Ana",
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "email": "ana@example.com",
+            "created_at": "2026-01-01T03:00:00+00:00"
+          },
+          {
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a2",
+            "email": "bob@example.com",
+            "created_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "is_active": false,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a3",
+            "email": "ina@example.com",
+            "created_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": "JBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2025-12-31T16:00:00+00:00",
+            "totp_last_step": null,
+            "name": null,
+            "id": "00000000-0000-0000-0000-0000000000a4",
+            "email": "mia@example.com",
+            "created_at": "2026-01-01T06:00:00+00:00"
+          }
+        ],
+        "im_customers": [
+          {
+            "id": "00000000-0000-0000-0000-000000000c01",
+            "is_active": true,
+            "created_at": "2025-12-31T01:00:00+00:00",
+            "email": "cora@example.com",
+            "is_admin": false
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000c02",
+            "is_active": true,
+            "created_at": "2025-12-31T01:00:00+00:00",
+            "email": "root@example.com",
+            "is_admin": true
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000c03",
+            "is_active": true,
+            "created_at": "2025-12-31T01:00:00+00:00",
+            "email": "blocked@example.com",
+            "is_admin": false
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "is_active": true,
+            "created_at": "2025-12-31T01:00:00+00:00",
+            "email": "twin@example.com",
+            "is_admin": false
+          }
+        ],
+        "im_plain": [
+          {
+            "id": "00000000-0000-0000-0000-000000000d01",
+            "is_active": true,
+            "created_at": "2025-12-31T01:00:00+00:00",
+            "label": "Plain"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "name": "login_form",
+          "now": "2026-01-01T12:00:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/login",
+            "cookie": null,
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [
+            "tempest_admin_login_csrf=t1x32.aVZhwA.1b_MR0ZTwcg5z7TJ_RqxIWk2BwA; HttpOnly; Max-Age=3600; Path=/admin; SameSite=lax"
+          ],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Sign in · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--guest\">\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-login\">\n  <div class=\"tempest-admin-login__brand\">\n    \n    <span class=\"tempest-admin-mark tempest-admin-mark--lg\" aria-hidden=\"true\">C</span>\n    <span>Contract Admin</span>\n    \n  </div>\n  <h1>Sign in</h1>\n  <p class=\"tempest-admin-login__subtitle\">Site administration</p>\n  \n  <form method=\"post\" action=\"http://testserver/admin/login\" class=\"tempest-admin-login__form\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t1x32\">\n    <label>\n      <span>Email</span>\n      <input type=\"email\" name=\"identifier\" autocomplete=\"username\" required autofocus>\n    </label>\n    <label>\n      <span>Password</span>\n      <input type=\"password\" name=\"password\" autocomplete=\"current-password\" required>\n    </label>\n    <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--block\">Sign in</button>\n  </form>\n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 2211
+        },
+        {
+          "name": "login_ok",
+          "now": "2026-01-01T12:01:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/login",
+            "form": [
+              [
+                "identifier",
+                "ana@example.com"
+              ],
+              [
+                "password",
+                "Str0ng-pass!"
+              ],
+              [
+                "csrf_token",
+                "t1x32"
+              ]
+            ],
+            "cookie": "tempest_admin_login_csrf=t1x32.aVZhwA.1b_MR0ZTwcg5z7TJ_RqxIWk2BwA",
+            "body": "identifier=ana%40example.com&password=Str0ng-pass%21&csrf_token=t1x32"
+          },
+          "status": 303,
+          "headers": {
+            "location": "/admin/"
+          },
+          "set_cookie": [
+            "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"; HttpOnly; Max-Age=28800; Path=/admin; SameSite=lax",
+            "tempest_admin_login_csrf=\"\"; expires=<now>; Max-Age=0; Path=/admin; SameSite=lax"
+          ],
+          "body": "",
+          "sha256": null,
+          "length": 0
+        },
+        {
+          "name": "list",
+          "now": "2026-01-01T12:02:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Im Customers · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-list\">\n  <header class=\"tempest-admin-list__header\">\n    <div class=\"tempest-admin-page-title\">\n      <h1>Im Customers</h1>\n      <span class=\"tempest-admin-count\">4 records</span>\n    </div>\n    <div class=\"tempest-admin-list__actions\">\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"http://testserver/admin/m/im_customers/export.csv\">Export CSV</a>\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"http://testserver/admin/m/im_customers/export.json\">Export JSON</a>\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"http://testserver/admin/m/im_customers/export.xlsx\">Export XLSX</a>\n      \n      <a class=\"tempest-admin-btn tempest-admin-list__new\" href=\"/admin/m/im_customers/new\">+ New Im Customer</a>\n    </div>\n  </header>\n  \n  <div class=\"tempest-admin-list__toolbar\">\n    <form method=\"get\" class=\"tempest-admin-list__filters\">\n      \n      \n      \n    </form>\n  </div>\n  \n  \n  \n  \n  <form method=\"post\" action=\"/admin/m/im_customers/bulk\" class=\"tempest-admin-bulk\" onsubmit=\"var s = this.querySelector('select[name=action]'); return confirm(s.options[s.selectedIndex].dataset.confirm);\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n    <input type=\"hidden\" name=\"submission_nonce\" value=\"t4x32\">\n    <div class=\"tempest-admin-bulk__bar\">\n      <select name=\"action\" aria-label=\"Bulk action\">\n        \n        <option value=\"activate\" data-confirm=\"Apply the selected action to the checked rows?\">Activate</option>\n        \n        <option value=\"deactivate\" data-confirm=\"Apply the selected action to the checked rows?\">Deactivate</option>\n        \n        <option value=\"delete\" data-confirm=\"Run &#34;Delete&#34; on the checked rows? This cannot be undone.\">Delete</option>\n        \n      </select>\n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--secondary\">Apply to selected</button>\n    </div>\n  \n    <div class=\"tempest-admin-table-wrap\">\n      <table class=\"tempest-admin-list__table\">\n        <thead>\n          <tr>\n            <th class=\"tempest-admin-list__check\"><input type=\"checkbox\" data-select-all aria-label=\"Select all\"></th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?sort=email&amp;dir=asc\">\n                <span>Email</span>\n                \n              </a>\n              \n            </th>\n            \n            <th>\n              \n              \n              <a class=\"tempest-sort \" href=\"?sort=is_admin&amp;dir=asc\">\n                <span>Is admin</span>\n                \n              </a>\n              \n            </th>\n            \n            \n            <th class=\"tempest-admin-list__rowaction\"><span class=\"tempest-admin-sr\">Actions</span></th>\n          </tr>\n        </thead>\n        <tbody>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-000000000c01\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c01\">cora@example.com</a></td><td><span class=\"tempest-admin-badge tempest-admin-badge--no\">No</span></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c01\">View</a>\n            </td>\n          </tr>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-000000000c02\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c02\">root@example.com</a></td><td><span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c02\">View</a>\n            </td>\n          </tr>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-000000000c03\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\">blocked@example.com</a></td><td><span class=\"tempest-admin-badge tempest-admin-badge--no\">No</span></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\">View</a>\n            </td>\n          </tr>\n          \n          <tr>\n            <td class=\"tempest-admin-list__check\"><input type=\"checkbox\" name=\"ids\" value=\"00000000-0000-0000-0000-0000000000a1\" data-row-check aria-label=\"Select row\"></td>\n            \n            <td><a class=\"tempest-admin-list__primary\" href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-0000000000a1\">twin@example.com</a></td><td><span class=\"tempest-admin-badge tempest-admin-badge--no\">No</span></td>\n            \n            <td class=\"tempest-admin-list__rowaction\">\n              <a href=\"http://testserver/admin/m/im_customers/00000000-0000-0000-0000-0000000000a1\">View</a>\n            </td>\n          </tr>\n          \n        </tbody>\n      </table>\n    </div>\n  \n  </form>\n  <script>\n    (function () {\n      var master = document.querySelector('[data-select-all]');\n      if (!master) return;\n      master.addEventListener('change', function () {\n        document.querySelectorAll('[data-row-check]').forEach(function (box) {\n          box.checked = master.checked;\n        });\n      });\n    })();\n  </script>\n  \n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 8914
+        },
+        {
+          "name": "detail",
+          "now": "2026-01-01T12:03:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Im Customer · 00000000</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-detail\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"http://testserver/admin/m/im_customers/\">← Im Customers</a>\n      <h1>Im Customer <code class=\"tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000c01\">00000000</code></h1>\n    </div>\n    <div class=\"tempest-admin-detail__actions\">\n      <a class=\"tempest-admin-btn tempest-admin-btn--ghost\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate\">Log in as</a>\n      <a class=\"tempest-admin-btn\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/edit\">Edit</a>\n      \n      \n      <form method=\"post\" action=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/delete\" class=\"tempest-admin-detail__delete\" data-confirm=\"Delete this record? This cannot be undone.\" onsubmit=\"return confirm(this.dataset.confirm);\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Delete</button>\n      </form>\n      \n    </div>\n  </header>\n  <dl class=\"tempest-admin-detail__fields\">\n    \n    <dt>Email</dt>\n    <dd>\n      cora@example.com\n    </dd>\n    \n    <dt>Is admin</dt>\n    <dd>\n      <span class=\"tempest-admin-badge tempest-admin-badge--no\">No</span>\n    </dd>\n    \n    <dt>ID</dt>\n    <dd>\n      <code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000c01\">00000000-0000-0000-0000-000000000c01</code>\n    </dd>\n    \n    <dt>Is active</dt>\n    <dd>\n      <span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span>\n    </dd>\n    \n    \n  </dl>\n  \n  \n  \n  <h2 class=\"tempest-admin-detail__audit-title\">Audit</h2>\n  <dl class=\"tempest-admin-detail__fields tempest-admin-detail__audit\">\n    <dt>Created at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n    <dt>Updated at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n  </dl>\n  \n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 5383
+        },
+        {
+          "name": "confirm_form",
+          "now": "2026-01-01T12:04:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__intro\">You are about to enter the application as Im Customer cora@example.com. Everything you do there acts as this account.</p>\n  <p class=\"tempest-admin-impersonate__note\">This access is recorded with your name and the time.</p>\n  \n  <form method=\"post\" action=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate\" class=\"tempest-admin-form__form\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n    <input type=\"hidden\" name=\"submission_nonce\" value=\"t5x32\">\n    <div class=\"tempest-admin-form__actions\">\n      <a href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c01\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-form__cancel\">Cancel</a>\n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Log in as this user</button>\n    </div>\n  </form>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 4208
+        },
+        {
+          "name": "missing_nonce",
+          "now": "2026-01-01T12:05:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "t2x32"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=t2x32"
+          },
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"submission_nonce\"],\"msg\":\"Field required\",\"input\":null}]}",
+          "sha256": null,
+          "length": 101
+        },
+        {
+          "name": "bad_csrf",
+          "now": "2026-01-01T12:06:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "forged"
+              ],
+              [
+                "submission_nonce",
+                "t5x32"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=forged&submission_nonce=t5x32"
+          },
+          "status": 403,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"csrf token mismatch\"}",
+          "sha256": null,
+          "length": 32
+        },
+        {
+          "name": "enter",
+          "now": "2026-01-01T12:07:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "t2x32"
+              ],
+              [
+                "submission_nonce",
+                "t5x32"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=t2x32&submission_nonce=t5x32"
+          },
+          "status": 303,
+          "headers": {
+            "location": "https://app.example.com/as/00000000-0000-0000-0000-000000000c01?by=00000000-0000-0000-0000-0000000000a1",
+            "cache-control": "no-store",
+            "referrer-policy": "no-referrer"
+          },
+          "set_cookie": [],
+          "body": "",
+          "sha256": null,
+          "length": 0
+        },
+        {
+          "name": "replay",
+          "now": "2026-01-01T12:08:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c01/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "t2x32"
+              ],
+              [
+                "submission_nonce",
+                "t5x32"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=t2x32&submission_nonce=t5x32"
+          },
+          "status": 303,
+          "headers": {
+            "location": "/admin/m/im_customers/?flash=This+form+was+already+submitted%3B+it+did+not+run+again.&flash_cat=warning"
+          },
+          "set_cookie": [],
+          "body": "",
+          "sha256": null,
+          "length": 0
+        },
+        {
+          "name": "admin_detail",
+          "now": "2026-01-01T12:09:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c02",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Im Customer · 00000000</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-detail\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"http://testserver/admin/m/im_customers/\">← Im Customers</a>\n      <h1>Im Customer <code class=\"tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000c02\">00000000</code></h1>\n    </div>\n    <div class=\"tempest-admin-detail__actions\">\n      \n      <a class=\"tempest-admin-btn\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c02/edit\">Edit</a>\n      \n      \n      <form method=\"post\" action=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c02/delete\" class=\"tempest-admin-detail__delete\" data-confirm=\"Delete this record? This cannot be undone.\" onsubmit=\"return confirm(this.dataset.confirm);\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Delete</button>\n      </form>\n      \n    </div>\n  </header>\n  <dl class=\"tempest-admin-detail__fields\">\n    \n    <dt>Email</dt>\n    <dd>\n      root@example.com\n    </dd>\n    \n    <dt>Is admin</dt>\n    <dd>\n      <span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span>\n    </dd>\n    \n    <dt>ID</dt>\n    <dd>\n      <code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000c02\">00000000-0000-0000-0000-000000000c02</code>\n    </dd>\n    \n    <dt>Is active</dt>\n    <dd>\n      <span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span>\n    </dd>\n    \n    \n  </dl>\n  \n  \n  \n  <h2 class=\"tempest-admin-detail__audit-title\">Audit</h2>\n  <dl class=\"tempest-admin-detail__fields tempest-admin-detail__audit\">\n    <dt>Created at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n    <dt>Updated at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n  </dl>\n  \n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 5240
+        },
+        {
+          "name": "admin_form",
+          "now": "2026-01-01T12:10:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c02/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 403,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c02\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__error\">This account can sign into the admin itself; logging in as it is not allowed.</p>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 3465
+        },
+        {
+          "name": "admin_submit",
+          "now": "2026-01-01T12:11:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c02/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "t2x32"
+              ],
+              [
+                "submission_nonce",
+                "any"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=t2x32&submission_nonce=any"
+          },
+          "status": 403,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c02\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__error\">This account can sign into the admin itself; logging in as it is not allowed.</p>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 3465
+        },
+        {
+          "name": "twin_form",
+          "now": "2026-01-01T12:12:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-0000000000a1/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 403,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-0000000000a1\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__error\">This account can sign into the admin itself; logging in as it is not allowed.</p>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 3465
+        },
+        {
+          "name": "blocked_form",
+          "now": "2026-01-01T12:13:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c03/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__intro\">You are about to enter the application as Im Customer blocked@example.com. Everything you do there acts as this account.</p>\n  <p class=\"tempest-admin-impersonate__note\">This access is recorded with your name and the time.</p>\n  \n  <form method=\"post\" action=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03/impersonate\" class=\"tempest-admin-form__form\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n    <input type=\"hidden\" name=\"submission_nonce\" value=\"t6x32\">\n    <div class=\"tempest-admin-form__actions\">\n      <a href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-form__cancel\">Cancel</a>\n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Log in as this user</button>\n    </div>\n  </form>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 4211
+        },
+        {
+          "name": "blocked_submit",
+          "now": "2026-01-01T12:14:00+00:00",
+          "request": {
+            "method": "POST",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c03/impersonate",
+            "form": [
+              [
+                "csrf_token",
+                "t2x32"
+              ],
+              [
+                "submission_nonce",
+                "t6x32"
+              ]
+            ],
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": "csrf_token=t2x32&submission_nonce=t6x32"
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log in as user · Contract Admin</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-form tempest-admin-impersonate\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\">← Back</a>\n      <h1>Log in as user</h1>\n    </div>\n  </header>\n  \n  <p class=\"tempest-admin-form__intro\">You are about to enter the application as Im Customer blocked@example.com. Everything you do there acts as this account.</p>\n  <p class=\"tempest-admin-impersonate__note\">This access is recorded with your name and the time.</p>\n  \n  <p class=\"tempest-admin-form__error\">This customer is locked.</p>\n  \n  <form method=\"post\" action=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03/impersonate\" class=\"tempest-admin-form__form\">\n    <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n    <input type=\"hidden\" name=\"submission_nonce\" value=\"t7x32\">\n    <div class=\"tempest-admin-form__actions\">\n      <a href=\"/admin/m/im_customers/00000000-0000-0000-0000-000000000c03\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-form__cancel\">Cancel</a>\n      <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Log in as this user</button>\n    </div>\n  </form>\n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 4282
+        },
+        {
+          "name": "missing_row",
+          "now": "2026-01-01T12:15:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_customers/00000000-0000-0000-0000-000000000c99/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"record not found\"}",
+          "sha256": null,
+          "length": 29
+        },
+        {
+          "name": "no_handler",
+          "now": "2026-01-01T12:16:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_plain/00000000-0000-0000-0000-000000000d01/impersonate",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "set_cookie": [],
+          "body": "{\"detail\":\"not found\"}",
+          "sha256": null,
+          "length": 22
+        },
+        {
+          "name": "plain_detail",
+          "now": "2026-01-01T12:17:00+00:00",
+          "request": {
+            "method": "GET",
+            "path": "/admin/m/im_plain/00000000-0000-0000-0000-000000000d01",
+            "cookie": "tempest_admin=\"{\\\"pid\\\":\\\"00000000-0000-0000-0000-0000000000a1\\\"\\054\\\"iat\\\":1767268860.0\\054\\\"csrf\\\":\\\"t2x32\\\"\\054\\\"mfap\\\":false\\054\\\"sid\\\":\\\"t3x16\\\"\\054\\\"cfp\\\":\\\"29ef30ab9e9e2420b86658b77c5624b7\\\"}.aVZh_A.Aci-ctxl5De42OfudM_KrqkkuuY\"",
+            "body": null
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "set_cookie": [],
+          "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Im Plain · 00000000</title>\n  \n  <link rel=\"stylesheet\" href=\"/admin/static/admin.css?v=e53a874fe14b\">\n  <style>:root {\n  --tempest-accent: #2563eb;\n  --tempest-accent-hover: #1d4ed8;\n  --tempest-danger: #b91c1c;\n  --tempest-bg: #ffffff;\n  --tempest-bg-soft: #ffffff;\n  --tempest-chrome-fg: #0f172a;\n  --tempest-chrome-fg-soft: #475569;\n  --tempest-sidebar-fg: #0f172a;\n  --tempest-sidebar-fg-soft: #475569;\n  --tempest-radius: 8px;\n}</style>\n  \n  <script src=\"/admin/_ssr/htmx.js\" defer></script>\n</head>\n<body class=\"tempest-admin--app\">\n  \n  <input type=\"checkbox\" id=\"tempest-nav-toggle\" class=\"tempest-admin-navtoggle\" hidden>\n  \n  <header class=\"tempest-admin-header\">\n    <div class=\"tempest-admin-header__left\">\n      \n      <label for=\"tempest-nav-toggle\" class=\"tempest-admin-burger\" aria-label=\"Toggle navigation\">\n        <span></span><span></span><span></span>\n      </label>\n      \n      <div class=\"tempest-admin-header__brand\">\n        <a href=\"http://testserver/admin/\">\n          \n          <span class=\"tempest-admin-mark\" aria-hidden=\"true\">C</span>\n          <span class=\"tempest-admin-header__brandtext\">Contract Admin</span>\n          \n        </a>\n      </div>\n    </div>\n    \n    \n    <nav class=\"tempest-admin-header__nav\">\n      <span class=\"tempest-admin-header__user\">\n        <span class=\"tempest-admin-avatar\" aria-hidden=\"true\">A</span>\n        <span class=\"tempest-admin-header__username\">ana@example.com</span>\n      </span>\n      \n      <form method=\"post\" action=\"http://testserver/admin/logout\" class=\"tempest-admin-header__logout\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--ghost tempest-admin-btn--sm\">Logout</button>\n      </form>\n    </nav>\n    \n  </header>\n  <div class=\"tempest-admin-layout\">\n    \n    \n    <label for=\"tempest-nav-toggle\" class=\"tempest-admin-scrim\" aria-hidden=\"true\"></label>\n    <aside class=\"tempest-admin-sidebar\">\n      <nav class=\"tempest-admin-sidebar__nav\" aria-label=\"Admin navigation\">\n        <a href=\"/admin/\"\n           class=\"tempest-admin-sidebar__link\">\n          Dashboard\n        </a>\n        \n        <span class=\"tempest-admin-sidebar__heading\">Models</span>\n        \n        <a href=\"/admin/m/im_customers/\"\n           class=\"tempest-admin-sidebar__link\">\n          Im Customers\n        </a>\n        \n        <a href=\"/admin/m/im_plain/\"\n           class=\"tempest-admin-sidebar__link tempest-admin-sidebar__link--active\">\n          Im Plains\n        </a>\n        \n        \n        \n        \n        \n        \n        \n        \n        \n      </nav>\n    </aside>\n    \n    <main class=\"tempest-admin-main\">\n      \n      \n<section class=\"tempest-admin-detail\">\n  <header class=\"tempest-admin-detail__header\">\n    <div class=\"tempest-admin-page-title\">\n      <a class=\"tempest-admin-crumb\" href=\"http://testserver/admin/m/im_plain/\">← Im Plains</a>\n      <h1>Im Plain <code class=\"tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000d01\">00000000</code></h1>\n    </div>\n    <div class=\"tempest-admin-detail__actions\">\n      \n      <a class=\"tempest-admin-btn\" href=\"/admin/m/im_plain/00000000-0000-0000-0000-000000000d01/edit\">Edit</a>\n      \n      \n      <form method=\"post\" action=\"/admin/m/im_plain/00000000-0000-0000-0000-000000000d01/delete\" class=\"tempest-admin-detail__delete\" data-confirm=\"Delete this record? This cannot be undone.\" onsubmit=\"return confirm(this.dataset.confirm);\">\n        <input type=\"hidden\" name=\"csrf_token\" value=\"t2x32\">\n        <button type=\"submit\" class=\"tempest-admin-btn tempest-admin-btn--danger\">Delete</button>\n      </form>\n      \n    </div>\n  </header>\n  <dl class=\"tempest-admin-detail__fields\">\n    \n    <dt>Label</dt>\n    <dd>\n      Plain\n    </dd>\n    \n    <dt>ID</dt>\n    <dd>\n      <code class=\"tempest-admin-value tempest-admin-value--uuid\" title=\"00000000-0000-0000-0000-000000000d01\">00000000-0000-0000-0000-000000000d01</code>\n    </dd>\n    \n    <dt>Is active</dt>\n    <dd>\n      <span class=\"tempest-admin-badge tempest-admin-badge--yes\">Yes</span>\n    </dd>\n    \n    \n  </dl>\n  \n  \n  \n  <h2 class=\"tempest-admin-detail__audit-title\">Audit</h2>\n  <dl class=\"tempest-admin-detail__fields tempest-admin-detail__audit\">\n    <dt>Created at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n    <dt>Updated at</dt>\n    <dd><time class=\"tempest-admin-value tempest-admin-value--datetime\" datetime=\"2025-12-31T01:00:00+00:00\" title=\"2025-12-31T01:00:00+00:00\">2025-12-31 01:00 <small class=\"tempest-admin-value__tz\">UTC</small></time></dd>\n    \n  </dl>\n  \n  \n</section>\n\n      <footer class=\"tempest-admin-footer\">\n        <small>Powered by tempest-fastapi-sdk</small>\n      </footer>\n    </main>\n  </div>\n</body>\n</html>",
+          "sha256": null,
+          "length": 5086
+        }
+      ],
+      "rows": {
+        "admin_users": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": "2026-01-01T12:01:00+00:00",
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T03:00:00+00:00",
+            "updated_at": "2026-01-01T12:01:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a2",
+            "email": "bob@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": false,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T04:00:00+00:00",
+            "updated_at": "2026-01-01T04:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a3",
+            "email": "ina@example.com",
+            "name": null,
+            "is_active": false,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": null,
+            "totp_enabled_at": null,
+            "totp_last_step": null,
+            "created_at": "2026-01-01T05:00:00+00:00",
+            "updated_at": "2026-01-01T05:00:00+00:00"
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a4",
+            "email": "mia@example.com",
+            "name": null,
+            "is_active": true,
+            "is_admin": true,
+            "hashed_password": "$2b$04$abcdefghijklmnopqrstuuAWbtOWAAjfmMsvhxvJVojxzW7Qlgwn2",
+            "last_login_at": null,
+            "email_verified_at": null,
+            "totp_secret": "JBSWY3DPEHPK3PXP",
+            "totp_enabled_at": "2025-12-31T16:00:00+00:00",
+            "totp_last_step": null,
+            "created_at": "2026-01-01T06:00:00+00:00",
+            "updated_at": "2026-01-01T06:00:00+00:00"
+          }
+        ],
+        "im_customers": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "email": "twin@example.com",
+            "is_admin": false
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000c01",
+            "email": "cora@example.com",
+            "is_admin": false
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000c02",
+            "email": "root@example.com",
+            "is_admin": true
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000c03",
+            "email": "blocked@example.com",
+            "is_admin": false
+          }
+        ],
+        "im_plain": [
+          {
+            "id": "00000000-0000-0000-0000-000000000d01",
+            "label": "Plain"
+          }
+        ]
+      }
+    }
+  ]
+}

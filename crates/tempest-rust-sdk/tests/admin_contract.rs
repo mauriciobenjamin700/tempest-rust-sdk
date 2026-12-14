@@ -48,7 +48,9 @@
 //! `tests/fixtures/admin_bulk_edit.json`
 //! (`scripts/python_admin_bulk_edit_fixtures.py`) `bulk_edit_fields`, and
 //! `tests/fixtures/admin_passwords.json`
-//! (`scripts/python_admin_passwords_fixtures.py`) `password_fields`.
+//! (`scripts/python_admin_passwords_fixtures.py`) `password_fields`, and
+//! `tests/fixtures/admin_impersonate.json`
+//! (`scripts/python_admin_impersonate_fixtures.py`) `impersonate`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -67,10 +69,11 @@ use sea_orm::DatabaseConnection;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
-    ADMIN_EXPORT_MAX_ROWS, AdminAction, AdminInline, AdminModel, AdminModelOptions,
-    AdminRelatedCount, AdminRouterOptions, AdminSite, AdminSiteOptions, AdminThrottle,
-    UserModelAuthBackend, make_admin_router,
+    ADMIN_EXPORT_MAX_ROWS, ADMIN_IMPERSONATION_TTL, AdminAction, AdminInline, AdminModel,
+    AdminModelOptions, AdminRelatedCount, AdminRouterOptions, AdminSite, AdminSiteOptions,
+    AdminThrottle, UserModelAuthBackend, make_admin_router, make_jwt_impersonation_handler,
 };
+use tempest_rust_sdk::auth::{JwtOptions, JwtUtils};
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tempest_rust_sdk::throttle::{
     AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend,
@@ -79,9 +82,9 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use admin_support::{
-    User, action_policy, create_tables, extra_models, fk_work_items, inline_tasks, parse_now,
-    scenario_models, scenario_policy, scenario_scope, seed, site_options, stored_rows, strings,
-    text,
+    User, action_policy, create_tables, extra_models, fk_work_items, impersonate_handlers,
+    inline_tasks, parse_now, scenario_models, scenario_policy, scenario_scope, seed, site_options,
+    stored_rows, strings, text,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
@@ -103,6 +106,7 @@ const RELATED_FIXTURES: &str = include_str!("fixtures/admin_related.json");
 const LENSES_FIXTURES: &str = include_str!("fixtures/admin_lenses.json");
 const BULK_EDIT_FIXTURES: &str = include_str!("fixtures/admin_bulk_edit.json");
 const PASSWORDS_FIXTURES: &str = include_str!("fixtures/admin_passwords.json");
+const IMPERSONATE_FIXTURES: &str = include_str!("fixtures/admin_impersonate.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -230,6 +234,9 @@ async fn build(scenario: &Value) -> Scenario {
     options.row_scope = scenario_scope(scenario);
     if scenario["name"] == "actions" {
         options.action_policy = Some(action_policy());
+    }
+    if scenario["name"] == "impersonate" {
+        options.impersonate = impersonate_handlers();
     }
     if let Some(cap) = scenario["export_max_rows"].as_u64() {
         options.export_max_rows = cap;
@@ -555,6 +562,12 @@ async fn passwords_scenario_matches_python() {
     run(&fixture["scenarios"][0]).await;
 }
 
+#[tokio::test]
+async fn impersonate_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(IMPERSONATE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
 #[test]
 fn password_field_on_an_unknown_column_is_refused() {
     let error = AdminModel::new::<admin_support::pw_devices::Entity>(AdminModelOptions {
@@ -766,6 +779,52 @@ async fn python_exports_a_decimal_as_text_and_neutralizes_semicolons() {
     assert!(csv.contains("\r\nFee;'=1+1,12.50,"), "{csv}");
     assert!(csv.contains("\r\nRefund,-7.25,"), "{csv}");
     assert!(body("export_prices_json").contains(r#""amount": "12.50""#));
+}
+
+#[tokio::test]
+async fn impersonate_on_an_unknown_slug_or_a_bad_template_is_refused() {
+    let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+    manager.connect().await.expect("connects");
+    let mut options = AdminRouterOptions::new(
+        manager.connection().expect("connected"),
+        UserModelAuthBackend::<User>::new("Contract"),
+        fixtures()["secret_key"].as_str().expect("secret"),
+    );
+    options.impersonate = impersonate_handlers();
+    let site: AdminSite =
+        AdminSite::new("Admin", site_options(&json!({"locale": "en"}))).expect("site");
+    let error = make_admin_router(site, options).expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "make_admin_router `impersonate` names admins the site does not have: im_customers"
+    );
+    let jwt = Arc::new(JwtUtils::new(
+        fixtures()["secret_key"].as_str().expect("secret"),
+        JwtOptions::default(),
+    ));
+    let missing = make_jwt_impersonation_handler::<User>(
+        Arc::clone(&jwt),
+        "https://app.example.com/enter",
+        ADMIN_IMPERSONATION_TTL,
+    )
+    .err()
+    .expect("refused");
+    assert_eq!(
+        missing.to_string(),
+        "make_jwt_impersonation_handler `redirect_url` must contain {token} where the token goes"
+    );
+    let ttl = make_jwt_impersonation_handler::<User>(
+        jwt,
+        "https://app.example.com/enter#token={token}",
+        chrono::TimeDelta::zero(),
+    )
+    .err()
+    .expect("refused");
+    assert_eq!(
+        ttl.to_string(),
+        "make_jwt_impersonation_handler `ttl` must be positive"
+    );
+    assert_eq!(ADMIN_IMPERSONATION_TTL, chrono::TimeDelta::minutes(15));
 }
 
 #[tokio::test]

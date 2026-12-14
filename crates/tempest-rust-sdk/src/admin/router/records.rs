@@ -18,7 +18,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, bulk_edit, fk, inlines, m2m};
+use super::{actions, bulk_edit, fk, impersonation, inlines, m2m};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -460,7 +460,14 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
                 none()
             },
         ),
-        ("impersonate_url", none()),
+        (
+            "impersonate_url",
+            if impersonation::may_impersonate(state, principal, admin, row).await? {
+                Value::from(format!("{}/m/{slug}/{identity}/impersonate", state.prefix))
+            } else {
+                none()
+            },
+        ),
     ]);
     state.render(incoming, "detail.html", context, status, Some(nav))
 }
