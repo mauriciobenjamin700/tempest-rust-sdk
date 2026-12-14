@@ -16,7 +16,7 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 12] = [
+const TEMPLATES: [(&str, &str); 13] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
@@ -40,6 +40,7 @@ const TEMPLATES: [(&str, &str); 12] = [
         "impersonate.html",
         include_str!("assets/templates/impersonate.html"),
     ),
+    ("import.html", include_str!("assets/templates/import.html")),
     ("list.html", include_str!("assets/templates/list.html")),
     ("login.html", include_str!("assets/templates/login.html")),
     ("mfa.html", include_str!("assets/templates/mfa.html")),
@@ -286,7 +287,7 @@ fn tojson_filter(value: &Value) -> Result<Value, Error> {
 }
 
 /// The method calls Jinja2 resolves on Python objects that `minijinja`
-/// values lack: `str.startswith` and `dict.get`.
+/// values lack: `str.startswith`, `dict.get` and `dict.items`.
 fn python_methods(
     _state: &mut State<'_, '_>,
     value: &Value,
@@ -307,6 +308,16 @@ fn python_methods(
                 .ok()
                 .filter(|item| !item.is_undefined());
             Ok(found.unwrap_or_else(|| args.get(1).cloned().unwrap_or_else(|| Value::from(()))))
+        }
+        "items" if value.kind() == ValueKind::Map => {
+            let pairs: Vec<Value> = value
+                .try_iter()?
+                .map(|key| {
+                    let item: Value = value.get_item(&key).unwrap_or_default();
+                    Value::from(vec![key, item])
+                })
+                .collect();
+            Ok(Value::from(pairs))
         }
         other => Err(Error::new(
             ErrorKind::UnknownMethod,

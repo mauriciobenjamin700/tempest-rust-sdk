@@ -60,7 +60,9 @@
 //! writes. `tests/fixtures/admin_action_schema.json`
 //! (`scripts/python_admin_action_schema_fixtures.py`) drives a custom
 //! action with an input form, and `tests/fixtures/admin_create_handler.json`
-//! (`scripts/python_admin_create_handler_fixtures.py`) the `create_handler`.
+//! (`scripts/python_admin_create_handler_fixtures.py`) the `create_handler`,
+//! and `tests/fixtures/admin_import.json`
+//! (`scripts/python_admin_import_fixtures.py`) the CSV import.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -123,6 +125,7 @@ const AUDIT_FIXTURES: &str = include_str!("fixtures/admin_audit.json");
 const AUDIT_WRITES_FIXTURES: &str = include_str!("fixtures/admin_audit_writes.json");
 const ACTION_SCHEMA_FIXTURES: &str = include_str!("fixtures/admin_action_schema.json");
 const CREATE_HANDLER_FIXTURES: &str = include_str!("fixtures/admin_create_handler.json");
+const IMPORT_FIXTURES: &str = include_str!("fixtures/admin_import.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -295,7 +298,10 @@ fn request(recorded: &Value) -> Request {
     }
     let body: Body = match recorded["body"].as_str() {
         Some(content) => {
-            builder = builder.header("content-type", "application/x-www-form-urlencoded");
+            let kind: &str = recorded["content_type"]
+                .as_str()
+                .unwrap_or("application/x-www-form-urlencoded");
+            builder = builder.header("content-type", kind);
             Body::from(content.to_owned())
         }
         None => Body::empty(),
@@ -415,6 +421,15 @@ async fn replay(scenario: &Value) {
                 assert_eq!(ours, theirs, "{label}: xlsx cell");
             }
             assert_eq!(&ours, workbook, "{label}: xlsx");
+            continue;
+        }
+        if step["payload_varies"].as_bool().unwrap_or(false) {
+            let expected: &str = step["body"].as_str().expect("body");
+            assert_eq!(
+                without_payload(&text),
+                without_payload(expected),
+                "{label}: body without payload"
+            );
             continue;
         }
         if let Some(expected) = step["body"].as_str() {
@@ -566,6 +581,19 @@ async fn bulk_edit_scenario_matches_python() {
 /// A session cookie without its `cfp` (a digest of the stored bcrypt
 /// hash, whose salt is random) and the signature over it; every other
 /// field and attribute stays.
+/// `body` with the value of its `payload` hidden input blanked: the
+/// import preview's signed, zlib-compressed CSV.
+fn without_payload(body: &str) -> String {
+    const MARKER: &str = "name=\"payload\" value=\"";
+    let Some(start) = body.find(MARKER).map(|index| index + MARKER.len()) else {
+        return body.to_owned();
+    };
+    let end: usize = body[start..]
+        .find('"')
+        .map_or(body.len(), |index| start + index);
+    format!("{}{}", &body[..start], &body[end..])
+}
+
 fn without_credential(cookie: &str) -> String {
     match (cookie.find("cfp"), cookie.rfind("\"; ")) {
         (Some(start), Some(end)) if start < end => {
@@ -605,6 +633,12 @@ async fn action_schema_scenario_matches_python() {
 async fn create_handler_scenario_matches_python() {
     let fixture: Value =
         serde_json::from_str(CREATE_HANDLER_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn import_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(IMPORT_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 

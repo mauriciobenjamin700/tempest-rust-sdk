@@ -137,6 +137,9 @@ pub struct AdminModelOptions {
     pub can_create: bool,
     /// Whether rows can be edited.
     pub can_edit: bool,
+    /// Whether the CSV import page exists (it also needs `can_create`).
+    /// Python's `can_import`.
+    pub can_import: bool,
     /// Whether rows can be deleted.
     pub can_delete: bool,
     /// Whether the bulk activate/deactivate actions exist.
@@ -214,6 +217,7 @@ impl Default for AdminModelOptions {
             verbose_name: None,
             verbose_name_plural: None,
             can_create: true,
+            can_import: false,
             can_edit: true,
             can_delete: true,
             can_toggle_active: true,
@@ -359,7 +363,8 @@ fn check_audit_redaction(
 }
 
 /// Refuse the form options that contradict the model: `password_fields`
-/// on an unknown column, `can_duplicate` without `can_create`, and
+/// on an unknown column or with `can_import`, `can_duplicate` without
+/// `can_create`, and
 /// `choices` on an unknown column or without values.
 ///
 /// # Errors
@@ -382,6 +387,11 @@ fn check_form_options(
             "AdminModel `password_fields` names columns {name} does not have: {}",
             unknown.join(", ")
         )));
+    }
+    if !options.password_fields.is_empty() && options.can_import {
+        return Err(AdminConfigError(
+            "AdminModel cannot combine `password_fields` with `can_import=True`: hashing a plaintext column read from a file is a separate decision, and the importer would post rows with no password at all. Import without the password column and set it per row, or set can_import=False.".to_owned(),
+        ));
     }
     if options.can_duplicate && !options.can_create {
         return Err(AdminConfigError(format!(

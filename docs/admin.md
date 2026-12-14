@@ -1144,6 +1144,41 @@ fn main() {
     o painel conta as linhas do model fora do escopo antes e depois do
     handler, na mesma transação (D95).
 
+## Importar CSV: `can_import`
+
+`can_import: true` (junto de `can_create`) põe "Importar" na lista e abre
+`/m/{slug}/import`. A importação tem dois passos:
+
+1. O upload lê o CSV (UTF-8, BOM aceito, até
+   `ADMIN_IMPORT_MAX_BYTES` = 512 KiB) e valida cada linha com as regras
+   do formulário de criação, a checagem de `row_scope` nas chaves
+   estrangeiras e a gravação numa transação **desfeita**. A prévia mostra
+   as primeiras `ADMIN_IMPORT_PREVIEW_ROWS` linhas aceitas e os erros por
+   linha (contando o cabeçalho como linha 1).
+2. Sem erro, a prévia traz um botão de confirmação com o arquivo num token
+   assinado (válido por uma hora, preso ao model e ao operador). Confirmar
+   refaz o passe e grava **tudo ou nada**.
+
+```rust
+use tempest_rust_sdk::admin::AdminModelOptions;
+
+fn main() {
+    let options = AdminModelOptions {
+        can_import: true,
+        ..AdminModelOptions::default()
+    };
+    assert!(options.can_import && options.can_create);
+}
+```
+
+!!! note "Senha não se importa"
+    `can_import` junto de `password_fields` é recusado no `register`: o
+    arquivo traria a senha em texto puro, e a importação grava a linha sem
+    senha nenhuma.
+
+`.xlsx` ainda não é lido: o upload responde com a mensagem do extra de
+planilha.
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -1251,6 +1286,6 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): upload,
-importação CSV/XLSX,
+importação XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.

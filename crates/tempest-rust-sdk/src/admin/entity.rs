@@ -63,6 +63,18 @@ pub enum AdminUpdate {
     OutOfScope,
 }
 
+/// What [`AdminEntity::insert_in`] did with one row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AdminInsert {
+    /// The row went in.
+    Inserted,
+    /// The row fell outside the scope; its savepoint was rolled back.
+    OutOfScope,
+    /// The database refused it (a unique or foreign-key constraint); its
+    /// savepoint was rolled back.
+    Refused,
+}
+
 /// What [`AdminEntity::update_many`] did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AdminBulkUpdate {
@@ -157,6 +169,14 @@ pub trait AdminEntity: Send + Sync {
         links: Vec<AdminLinks>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
+    /// Insert a row inside `transaction`, in a savepoint of its own so a
+    /// refused row leaves the others usable: one row of an import.
+    fn insert_in<'a>(
+        &'a self,
+        transaction: &'a DatabaseTransaction,
+        values: Vec<(String, AdminValue)>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminInsert, AppError>>;
     /// Update the row `id` and replace its `links`; a row that leaves
     /// `scope` is rolled back, links included.
     #[expect(
@@ -222,6 +242,15 @@ pub trait AdminEntity: Send + Sync {
         now: DateTime<Utc>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<u64>, AppError>>;
+}
+
+/// Whether the database refused a write on a unique or foreign-key
+/// constraint: SQLAlchemy's `IntegrityError`.
+fn refused(error: &sea_orm::DbErr) -> bool {
+    matches!(
+        error.sql_err(),
+        Some(SqlErr::UniqueConstraintViolation(_) | SqlErr::ForeignKeyConstraintViolation(_))
+    )
 }
 
 /// `condition AND scope`, either side optional.
@@ -658,6 +687,39 @@ where
             }
             transaction.commit().await?;
             Ok(Some(row))
+        })
+    }
+
+    fn insert_in<'a>(
+        &'a self,
+        transaction: &'a DatabaseTransaction,
+        values: Vec<(String, AdminValue)>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<AdminInsert, AppError>> {
+        Box::pin(async move {
+            let mut active: E::ActiveModel = E::ActiveModel::default();
+            for (name, value) in &values {
+                self.assign(&mut active, name, value)?;
+            }
+            let savepoint: DatabaseTransaction = transaction.begin().await?;
+            let stored: E::Model = match active.insert(&savepoint).await {
+                Ok(stored) => stored,
+                Err(error) if refused(&error) => {
+                    savepoint.rollback().await?;
+                    return Ok(AdminInsert::Refused);
+                }
+                Err(error) => return Err(error.into()),
+            };
+            if let Some(scope) = scope {
+                let key: Condition =
+                    Condition::all().add(E::id_column().eq(stored.get(E::id_column())));
+                if Self::reachable(&savepoint, key, scope).await? == 0 {
+                    savepoint.rollback().await?;
+                    return Ok(AdminInsert::OutOfScope);
+                }
+            }
+            savepoint.commit().await?;
+            Ok(AdminInsert::Inserted)
         })
     }
 

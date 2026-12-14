@@ -12,8 +12,10 @@ mod fk;
 mod formset;
 mod history;
 mod impersonation;
+mod import;
 mod inlines;
 mod m2m;
+mod multipart;
 mod pages;
 mod records;
 mod related;
@@ -307,6 +309,7 @@ pub(crate) struct Incoming {
     pub(crate) path: String,
     pub(crate) query: Vec<(String, String)>,
     pub(crate) form: Vec<(String, String)>,
+    pub(crate) files: Vec<multipart::UploadedFile>,
     pub(crate) url_base: String,
 }
 
@@ -323,10 +326,20 @@ impl Incoming {
             .or_else(|| parts.uri.authority().map(ToString::to_string))
             .unwrap_or_default();
         let scheme: String = parts.uri.scheme_str().unwrap_or("http").to_owned();
+        let boundary: Option<String> = parts
+            .headers
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .and_then(multipart::boundary);
+        let (form, files) = match boundary {
+            Some(boundary) => multipart::parse(&bytes, &boundary),
+            None => (query_pairs(&String::from_utf8_lossy(&bytes)), Vec::new()),
+        };
         Ok(Self {
             path: parts.uri.path().to_owned(),
             query: parts.uri.query().map(query_pairs).unwrap_or_default(),
-            form: query_pairs(&String::from_utf8_lossy(&bytes)),
+            form,
+            files,
             url_base: format!("{scheme}://{host}{prefix}"),
             headers: parts.headers,
             extensions: parts.extensions,
@@ -414,7 +427,7 @@ pub(crate) fn admin_object(admin: &AdminModel) -> Value {
         attributes: BTreeMap::from([
             ("search_fields", strings(&admin.options.search_fields)),
             ("list_filter", strings(&admin.options.list_filter)),
-            ("can_import", Value::from(false)),
+            ("can_import", Value::from(admin.options.can_import)),
             ("can_create", Value::from(admin.options.can_create)),
             ("upload_fields", Value::from(Vec::<String>::new())),
             (
@@ -917,6 +930,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(formset::routes(&prefix, &state))
         .merge(impersonation::routes(&prefix, &state))
         .merge(history::routes(&prefix, &state))
+        .merge(import::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 
