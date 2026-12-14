@@ -11,8 +11,8 @@ use sea_orm::sea_query::{ColumnType, Expr, Func, LikeExpr, StringLen};
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait,
     DatabaseConnection, DatabaseTransaction, EntityTrait, IntoActiveModel, Iterable, ModelTrait,
-    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, RelationTrait, TransactionTrait,
-    Value,
+    Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, QueryTrait, RelationTrait,
+    TransactionTrait, Value,
 };
 use uuid::Uuid;
 
@@ -250,6 +250,16 @@ pub trait AdminEntity: Send + Sync {
         ids: Vec<AdminValue>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<u64, AppError>>;
+    /// How many rows inside `scope` hold each of `keys` in `column`: one
+    /// `SELECT column, COUNT(*) ... WHERE column IN (keys) GROUP BY column`.
+    /// A key no row holds is left out.
+    fn count_by<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        column: &'a str,
+        keys: Vec<AdminValue>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Vec<(AdminValue, u64)>, AppError>>;
     /// Set `is_active` on the rows `ids` inside `scope`, bumping
     /// `updated_at`; how many changed, or `Ok(None)` when the change took
     /// a row out of `scope` and was rolled back.
@@ -826,6 +836,47 @@ where
                 .exec(db)
                 .await?
                 .rows_affected)
+        })
+    }
+
+    fn count_by<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        column: &'a str,
+        keys: Vec<AdminValue>,
+        scope: Option<Condition>,
+    ) -> BoxFuture<'a, Result<Vec<(AdminValue, u64)>, AppError>> {
+        Box::pin(async move {
+            let (found, kind) = self.column(column)?;
+            let values: Vec<Value> = keys
+                .iter()
+                .map(|key| self.sea_value(column, key))
+                .collect::<Result<_, _>>()?;
+            let condition: Condition = scoped(Condition::all().add(found.is_in(values)), scope);
+            let statement = E::find()
+                .select_only()
+                .column_as(found, "key")
+                .column_as(Expr::from(Func::count(Expr::col(found))), "total")
+                .filter(condition)
+                .group_by(found)
+                .build(db.get_database_backend());
+            let mut counts: Vec<(AdminValue, u64)> = Vec::new();
+            for row in db.query_all_raw(statement).await? {
+                let key: AdminValue = match kind {
+                    ColumnKind::Uuid => row
+                        .try_get::<Option<Uuid>>("", "key")?
+                        .map_or(AdminValue::None, AdminValue::Uuid),
+                    ColumnKind::Int => row
+                        .try_get::<Option<i64>>("", "key")?
+                        .map_or(AdminValue::None, AdminValue::Int),
+                    _ => row
+                        .try_get::<Option<String>>("", "key")?
+                        .map_or(AdminValue::None, AdminValue::Text),
+                };
+                let total: i64 = row.try_get("", "total")?;
+                counts.push((key, u64::try_from(total).unwrap_or_default()));
+            }
+            Ok(counts)
         })
     }
 
