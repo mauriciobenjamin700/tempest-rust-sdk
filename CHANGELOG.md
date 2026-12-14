@@ -14,6 +14,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `AdminModelOptions::password_fields` e `password_policy` (D89): caixa
+  de senha que grava o hash bcrypt (em branco na edição mantém o hash),
+  com política e coluna escondida de toda leitura;
+  `admin::parse_password_submission` e `AdminModel::password_policy`.
+  Contrato em `tests/admin_contract.rs` (`admin_passwords.json`).
+
 - `AdminModelOptions::bulk_edit_fields` (D88): a ação em massa "Editar
   campo" grava um valor nas linhas marcadas (escolha da coluna, valor no
   widget dela, gravação num `UPDATE` só), com as regras do formulário de

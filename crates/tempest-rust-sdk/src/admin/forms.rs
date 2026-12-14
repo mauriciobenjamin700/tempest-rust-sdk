@@ -13,6 +13,7 @@ use super::entity::{AdminColumn, AdminRow, ColumnKind};
 use super::i18n::admin_text;
 use super::value::AdminValue;
 use super::zone::DisplayZone;
+use crate::auth::{PasswordPolicy, check_password_policy};
 use crate::python::{dumps_indent, parse_float, sort_keys, strip};
 
 /// A posted form, last value of a repeated name winning: Starlette's
@@ -205,9 +206,18 @@ pub fn build_form_fields(
                 widget = "select";
                 options = choices.to_vec();
             }
+            let password: bool = admin.options.password_fields.contains(&name);
+            let mut required: bool = !column.is_optional();
+            let mut label: String = humanize_field(&name);
+            if password {
+                widget = "password";
+                label = humanize_field(name.strip_prefix("hashed_").unwrap_or(&name));
+                required = instance.is_none() && !column.nullable;
+            }
             let mut value: String = String::new();
             let mut checked: bool = false;
-            if let Some(form) = submitted {
+            if password {
+            } else if let Some(form) = submitted {
                 if widget == "checkbox" {
                     checked = truthy(form.get(&name));
                 } else {
@@ -222,10 +232,10 @@ pub fn build_form_fields(
                 }
             }
             Some(FormField {
-                label: humanize_field(&name),
+                label,
                 widget,
                 value,
-                required: !column.is_optional(),
+                required,
                 checked,
                 step,
                 options,
@@ -349,6 +359,7 @@ pub fn duplicate_values(admin: &AdminModel, row: &AdminRow) -> FormValues {
             .iter()
             .map(|name| (*name).to_owned()),
     );
+    skip.extend(admin.options.password_fields.iter().cloned());
     skip.push(admin.options.identity_field.clone());
     skip.extend(
         ["id", "created_at", "updated_at", "created_by", "updated_by"]
@@ -377,6 +388,43 @@ pub fn duplicate_values(admin: &AdminModel, row: &AdminRow) -> FormValues {
     .collect()
 }
 
+/// The plaintext typed into each password field, and the per-field
+/// errors: Python's `parse_password_submission`.
+///
+/// Blank means two things by mode: on create a `NOT NULL` column must be
+/// filled, on edit it means *keep the stored hash*. A filled value must
+/// pass [`AdminModel::password_policy`]; a violation keeps the policy's
+/// own message. The router hashes the values before the write.
+#[must_use]
+pub fn parse_password_submission(
+    admin: &AdminModel,
+    form: &FormValues,
+    creating: bool,
+    locale: &str,
+) -> (IndexMap<String, String>, IndexMap<String, String>) {
+    let policy: PasswordPolicy = admin.password_policy();
+    let mut values: IndexMap<String, String> = IndexMap::new();
+    let mut errors: IndexMap<String, String> = IndexMap::new();
+    for name in &admin.options.password_fields {
+        let Some(column) = admin.column(name) else {
+            continue;
+        };
+        let plain: &str = form.get(name).map_or("", |raw| strip(raw));
+        if plain.is_empty() {
+            if creating && !column.nullable {
+                errors.insert(name.clone(), admin_text(locale, "form.error.required", &[]));
+            }
+            continue;
+        }
+        if let Some(violation) = check_password_policy(plain, &policy) {
+            errors.insert(name.clone(), violation.message);
+            continue;
+        }
+        values.insert(name.clone(), plain.to_owned());
+    }
+    (values, errors)
+}
+
 /// The column values and the per-field errors of a posted form: Python's
 /// `parse_submission`. `only` reads just the columns it names; a value
 /// posted for any other is ignored.
@@ -391,7 +439,9 @@ pub fn parse_submission(
     let mut data: Vec<(String, AdminValue)> = Vec::new();
     let mut errors: IndexMap<String, String> = IndexMap::new();
     for name in admin.editable_field_names(creating) {
-        if only.is_some_and(|only| !only.contains(&name)) {
+        if only.is_some_and(|only| !only.contains(&name))
+            || admin.options.password_fields.contains(&name)
+        {
             continue;
         }
         let Some(column) = admin.column(&name) else {

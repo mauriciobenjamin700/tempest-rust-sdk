@@ -23,12 +23,15 @@ use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
-use crate::admin::forms::{FormField, FormValues, duplicate_values, parse_submission};
+use crate::admin::forms::{
+    FormField, FormValues, duplicate_values, parse_password_submission, parse_submission,
+};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::zoned_cell_value;
 use crate::admin::value::AdminValue;
 use crate::admin::zone::DisplayZone;
+use crate::auth::PasswordUtils;
 use crate::python::{dumps_indent, isoformat, sort_keys};
 use crate::schemas::link_headers::urlencode;
 
@@ -82,6 +85,37 @@ pub(super) async fn find_record<B: AdminAuthBackend>(
         )
         .await?
         .ok_or_else(|| AdminError::http(StatusCode::NOT_FOUND, "record not found"))
+}
+
+/// The bcrypt hash of each `password_fields` plaintext, computed off the
+/// async runtime: Python's `apply_password_fields` through
+/// `asyncio.to_thread`.
+async fn hash_passwords(
+    passwords: IndexMap<String, String>,
+) -> Result<Vec<(String, AdminValue)>, AdminError> {
+    if passwords.is_empty() {
+        return Ok(Vec::new());
+    }
+    tokio::task::spawn_blocking(move || {
+        let hasher: PasswordUtils = PasswordUtils::default();
+        passwords
+            .into_iter()
+            .map(|(name, plain)| {
+                hasher
+                    .hash(&plain)
+                    .map(|hashed| (name, AdminValue::Text(hashed)))
+            })
+            .collect::<Result<Vec<_>, _>>()
+    })
+    .await
+    .map_err(|error| {
+        tracing::error!(%error, "admin password hashing task failed");
+        AdminError::Internal
+    })?
+    .map_err(|violation| {
+        tracing::error!(message = %violation.message, "admin password could not be hashed");
+        AdminError::Internal
+    })
 }
 
 /// What every form page renders besides its fields.
@@ -197,6 +231,9 @@ async fn create_submit<B: AdminAuthBackend>(
     let form: FormValues = incoming.form_values();
     let (data, mut errors) = parse_submission(admin, &form, true, None, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
+    let (passwords, password_errors) =
+        parse_password_submission(admin, &form, true, state.locale());
+    errors.extend(password_errors);
     let (links, link_errors) = m2m::parse(
         &state,
         admin,
@@ -218,6 +255,7 @@ async fn create_submit<B: AdminAuthBackend>(
             }
         }
         values.extend(data);
+        values.extend(hash_passwords(passwords).await?);
         let scope: Option<Condition> = state.scope_for(&principal, admin);
         match admin.entity().insert(&state.db, values, links, scope).await {
             Ok(None) => form_error = Some(state.text("error.out_of_scope")),
@@ -558,11 +596,15 @@ async fn edit_submit<B: AdminAuthBackend>(
     let form: FormValues = incoming.form_values();
     let editable: Vec<String> = admin.editable_field_names_for(&row);
     let locked: Vec<String> = admin.readonly_field_names_for(&row);
-    let (data, mut errors) = parse_submission(admin, &form, false, Some(&editable), state.locale());
+    let (mut data, mut errors) =
+        parse_submission(admin, &form, false, Some(&editable), state.locale());
     if let Some(validator) = &admin.options.validate_edit {
         errors.extend(validator.check(&row, &form));
     }
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
+    let (passwords, password_errors) =
+        parse_password_submission(admin, &form, false, state.locale());
+    errors.extend(password_errors);
     let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
     let (links, link_errors) =
         m2m::parse(&state, admin, &principal, &incoming, Some(&id), &locked).await?;
@@ -575,6 +617,7 @@ async fn edit_submit<B: AdminAuthBackend>(
     let mut form_error: Option<String> = None;
     let mut status: StatusCode = StatusCode::BAD_REQUEST;
     if errors.is_empty() {
+        data.extend(hash_passwords(passwords).await?);
         match admin
             .entity()
             .update(

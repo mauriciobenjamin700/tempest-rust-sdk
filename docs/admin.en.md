@@ -617,6 +617,58 @@ widget (foreign-key select and autocomplete included) and the write.
 - A column outside the edit form, or `bulk_edit_fields` without
   `can_edit`, is an `AdminConfigError`.
 
+## Passwords: `password_fields`
+
+A column in `password_fields` becomes a password box on the forms: it
+takes the plaintext and stores the bcrypt hash. Without it no user
+(`hashed_password` is `NOT NULL`) could be created through the panel.
+
+```rust
+mod operator {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "Operator")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "operators")]
+    pub struct Model {
+        pub email: String,
+        pub hashed_password: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+use tempest_rust_sdk::auth::PasswordPolicy;
+
+fn main() {
+    let operators = AdminModel::new::<operator::Entity>(AdminModelOptions {
+        password_fields: vec!["hashed_password".to_owned()],
+        password_policy: Some(PasswordPolicy {
+            min_length: 12,
+            ..PasswordPolicy::default()
+        }),
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(operators.hidden_field_names().contains("hashed_password"));
+    assert!(operators.editable_field_names(true).contains(&"hashed_password".to_owned()));
+}
+```
+
+- On create, a blank `NOT NULL` column is "required"; on edit, blank
+  keeps the stored hash.
+- The plaintext goes through `password_policy`
+  (`PasswordPolicy::default()` when `None`) and a violation shows the
+  policy's message.
+- The hash runs off the async runtime (`spawn_blocking`), at
+  `PasswordUtils`' default cost.
+- The column leaves every read surface (list, export, detail, inline),
+  even an explicit `list_display`; the label drops the `hashed_` prefix.
+- An unknown column is an `AdminConfigError`, and `bulk_edit_fields`
+  refuses a password column.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's

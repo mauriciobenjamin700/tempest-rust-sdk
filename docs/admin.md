@@ -610,6 +610,57 @@ coluna (pulado quando só há uma), o valor no widget da própria coluna
 - Coluna fora do formulário de edição, ou `bulk_edit_fields` sem
   `can_edit`, é `AdminConfigError`.
 
+## Senhas: `password_fields`
+
+Uma coluna em `password_fields` vira caixa de senha nos formulários:
+recebe o texto puro e grava o hash bcrypt. Sem isso nenhum usuário
+(`hashed_password` é `NOT NULL`) poderia ser criado pelo painel.
+
+```rust
+mod operator {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "Operator")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "operators")]
+    pub struct Model {
+        pub email: String,
+        pub hashed_password: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+use tempest_rust_sdk::auth::PasswordPolicy;
+
+fn main() {
+    let operators = AdminModel::new::<operator::Entity>(AdminModelOptions {
+        password_fields: vec!["hashed_password".to_owned()],
+        password_policy: Some(PasswordPolicy {
+            min_length: 12,
+            ..PasswordPolicy::default()
+        }),
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(operators.hidden_field_names().contains("hashed_password"));
+    assert!(operators.editable_field_names(true).contains(&"hashed_password".to_owned()));
+}
+```
+
+- Na criação, coluna `NOT NULL` em branco é "obrigatório"; na edição,
+  em branco mantém o hash gravado.
+- O texto passa pela `password_policy` (`PasswordPolicy::default()`
+  quando `None`) e a violação mostra a mensagem da política.
+- O hash roda fora do runtime async (`spawn_blocking`), com o custo
+  padrão do `PasswordUtils`.
+- A coluna some de toda leitura (lista, export, detalhe, inline), mesmo
+  num `list_display` explícito; o rótulo tira o prefixo `hashed_`.
+- Coluna inexistente é `AdminConfigError`, e `bulk_edit_fields` não aceita
+  coluna de senha.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
