@@ -130,6 +130,8 @@ pub(super) async fn run<B: AdminAuthBackend>(
     if !state.revocations.consume_nonce(edit.session, nonce).await {
         return Ok(super::actions::already_processed(state, &admin.get_slug()));
     }
+    let mut data: Vec<(String, AdminValue)> = data;
+    data.extend(super::actors::stamps(state, admin, edit.principal, false));
     let row_ids: Vec<AdminValue> = rows
         .iter()
         .filter_map(|row| row.get("id").cloned())

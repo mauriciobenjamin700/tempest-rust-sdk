@@ -14,6 +14,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Carimbo de autor no admin (D91): criação, edição, edição em massa e
+  formset gravam `created_by`/`updated_by` quando o model tem as colunas,
+  e o painel de auditoria do detalhe nomeia o autor dentro do `row_scope`
+  do model de usuários (`AdminAuthBackend::principal_model_name`).
+  Contrato em `tests/admin_contract.rs` (`admin_actors.json`).
+
 - Impersonation no admin (D90): `AdminRouterOptions::impersonate` (handler
   por slug), página de confirmação com nonce de uso único, recusa de conta
   admin (`AdminAuthBackend::is_admin_account` e `is_admin_identity`) e

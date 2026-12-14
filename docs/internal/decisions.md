@@ -3787,3 +3787,33 @@ confirmação, nonce ausente (`422`), CSRF errado (`403`), redirecionamento
 com `no-store`/`no-referrer`, reenvio (já processado), conta admin e
 identidade de admin recusadas, mensagem do handler, linha inexistente e
 modelo sem handler.
+
+## D91 — Admin: carimbo `created_by` / `updated_by` (2026-12-14)
+
+Base: `_stamp_audit` de `_router_records.py`, seus usos em
+`_routes_create.py`, `_routes_edit.py` (edição e formset) e
+`_routes_bulk.py`, e `actor_label` de `_router_relations.py`, da v1.0.0.
+
+- **Escrita.** `actors::stamps` devolve os pares a juntar aos valores da
+  escrita: `created_by` só na criação, `updated_by` sempre, cada um só se
+  a coluna existe, e nada se o `principal_id` não é UUID. Fecha a lacuna
+  anotada na D88.
+- **Leitura.** `actor_label`: sem valor, `None`; principal que o backend
+  não carrega mais, o id; senão o `display_name`, salvo quando o model dos
+  principais está registrado com escopo que esconde o autor (ou sem
+  `View`), caso em que volta o id.
+- **Achar o model dos principais.** O Python faz `site.get(type(actor))`.
+  O principal do Rust é genérico, então o trait ganha
+  `principal_model_name()` (padrão `None`; o `UserModelAuthBackend`
+  responde `U::MODEL_NAME`) e o admin é o de mesmo `model_name`.
+- **"Tem `row_scope`".** O Python pergunta se o admin dos usuários declara
+  `row_scope`; aqui o escopo é uma função para todos os models, e a
+  pergunta vira "ela restringe esse admin" (`scope_for` não `None`). A
+  diferença só aparece com um `row_scope` do Python que devolve `None`
+  para o operador e a política negando `View` nos usuários: o Python
+  mostra o id, o Rust o nome.
+
+**Consequências.** Contrato `admin_actors.json`: autor por nome, por id
+(não admin, inativo, fora do escopo), sem autor, e os carimbos da
+criação, edição, edição em massa e formset (linha editada e linha nova)
+nas linhas gravadas.
