@@ -16,7 +16,8 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{fk, inlines, m2m};
+use super::{actions, fk, inlines, m2m};
+use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
@@ -518,16 +519,17 @@ async fn bulk_action<B: AdminAuthBackend>(
     let slug: &str = param(&params, "slug");
     let admin: &AdminModel = state.known_admin(slug)?;
     let (principal, _) = state.resolve_principal(&session).await?;
-    if action.starts_with("custom:") {
-        state.require_access(&principal, admin, AdminPermission::Edit)?;
-        return Err(AdminError::http(StatusCode::BAD_REQUEST, "unknown action"));
-    }
-    let needed: AdminPermission = if action == "delete" {
-        AdminPermission::Delete
+    let custom: Option<&AdminAction> = if let Some(name) = action.strip_prefix("custom:") {
+        Some(actions::resolve(&state, &principal, admin, name)?)
     } else {
-        AdminPermission::Edit
+        let needed: AdminPermission = if action == "delete" {
+            AdminPermission::Delete
+        } else {
+            AdminPermission::Edit
+        };
+        state.require_access(&principal, admin, needed)?;
+        None
     };
-    state.require_access(&principal, admin, needed)?;
     AdminState::<B>::check_csrf(&session, csrf_token)?;
     if action == BULK_EDIT_ACTION {
         return Err(AdminError::http(
@@ -535,12 +537,25 @@ async fn bulk_action<B: AdminAuthBackend>(
             "bulk edit disabled",
         ));
     }
+    let scope: Option<Condition> = state.scope_for(&principal, admin);
+    if let Some(custom) = custom {
+        let ids: Vec<AdminValue> =
+            actions::reachable_ids(&state, admin, &incoming.form_list("ids"), scope).await?;
+        if ids.is_empty() {
+            return Ok(redirect(&format!("{}/m/{slug}/", state.prefix)));
+        }
+        let run = actions::Run {
+            admin,
+            action: custom,
+            ids,
+        };
+        return actions::run(&state, &incoming, &session, &principal, run).await;
+    }
     let ids: Vec<AdminValue> = incoming
         .form_list("ids")
         .iter()
         .map(|raw| identity_value(raw))
         .collect();
-    let scope: Option<Condition> = state.scope_for(&principal, admin);
     let mut target: String = format!("{}/m/{slug}/", state.prefix);
     if !ids.is_empty() {
         match action {

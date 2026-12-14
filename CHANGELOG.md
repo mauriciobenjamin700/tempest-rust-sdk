@@ -7,6 +7,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, ações customizadas (D79): `AdminAction` (`new`, `.dangerous()`)
+  em `AdminModelOptions::actions`, `AdminActionContext` (ids no escopo,
+  transação, `principal_id`, `now`), `AdminActionResult` (flash ou `secrets`
+  mostrados uma vez com `no-store`/`no-referrer`), `AdminSecret`,
+  `AdminActionPolicy` em `AdminRouterOptions::action_policy`, nonce de uso
+  único no formulário da lista e `ADMIN_SUBMISSION_NONCE_MAX_LENGTH`. Commit
+  no `Ok`, rollback no `Err`. Contrato em `tests/admin_contract.rs`
+  (`admin_actions.json`). **Quebra:** `AdminModelOptions` ganha `actions` e
+  `AdminRouterOptions` ganha `action_policy`.
+
 - `admin`, `display_timezone` (D78): no `AdminSiteOptions` (herdado no
   `register`) e no `AdminModelOptions`. Lista, detalhe e carimbos mostram a
   hora local com o offset; o formulário de edição preenche e lê o

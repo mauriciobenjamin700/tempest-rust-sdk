@@ -1,6 +1,7 @@
 //! The panel's routes: the port of the core of
 //! `tempest_fastapi_sdk.admin.router.make_admin_router`.
 
+mod actions;
 mod auth_routes;
 mod dates;
 mod export;
@@ -30,6 +31,7 @@ use minijinja::{Environment, Value};
 use sea_orm::DatabaseConnection;
 use serde_json::{Value as Json, json};
 
+use super::actions::{AdminAction, AdminActionPolicy};
 use super::auth::AdminAuthBackend;
 use super::config::AdminModel;
 use super::session::{
@@ -102,6 +104,8 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub access_policy: Option<AdminAccessPolicy<B::Principal>>,
     /// The rows each principal reaches per model; `None` reaches all.
     pub row_scope: Option<AdminRowScope<B::Principal>>,
+    /// Who may run each custom action; `None` asks `Edit` on the model.
+    pub action_policy: Option<AdminActionPolicy<B::Principal>>,
     /// Budget of wrong `/mfa` codes per principal.
     pub mfa_throttle: Option<AttemptThrottle>,
     /// Budget of `/login` attempts per identifier.
@@ -146,6 +150,7 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             cookie_secure: true,
             access_policy: None,
             row_scope: None,
+            action_policy: None,
             mfa_throttle: None,
             login_throttle: AdminThrottle::Default,
             login_ip_throttle: AdminThrottle::Default,
@@ -180,6 +185,7 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) prefix: String,
     pub(crate) access_policy: Option<AdminAccessPolicy<B::Principal>>,
     pub(crate) row_scope: Option<AdminRowScope<B::Principal>>,
+    pub(crate) action_policy: Option<AdminActionPolicy<B::Principal>>,
     pub(crate) store: SignedCookieSessionStore,
     pub(crate) login_csrf: AdminLoginCsrf,
     pub(crate) revocations: AdminRevocations,
@@ -519,6 +525,23 @@ impl<B: AdminAuthBackend> AdminState<B> {
         }
     }
 
+    /// Python's `allows_custom_action`: `Edit` without an action policy,
+    /// else `View` and the policy's approval.
+    pub(crate) fn allows_custom_action(
+        &self,
+        principal: &B::Principal,
+        admin: &AdminModel,
+        action: &AdminAction,
+    ) -> bool {
+        match &self.action_policy {
+            None => self.allows(principal, admin, AdminPermission::Edit),
+            Some(policy) => {
+                self.allows(principal, admin, AdminPermission::View)
+                    && policy(principal, admin, action)
+            }
+        }
+    }
+
     /// Python's `AdminModel.scope_for`: the condition the principal's rows
     /// of `admin` match, `None` when unrestricted.
     pub(crate) fn scope_for(
@@ -823,6 +846,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         prefix: prefix.clone(),
         access_policy: options.access_policy,
         row_scope: options.row_scope,
+        action_policy: options.action_policy,
         mfa_throttle,
         login_throttle,
         login_ip_throttle,

@@ -222,6 +222,8 @@ Writes these files:
   date-range list filters (``scripts/python_admin_dates_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_timezone.json``: the admin
   ``display_timezone`` (``scripts/python_admin_timezone_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_actions.json``: the admin
+  custom actions (``scripts/python_admin_actions_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -360,6 +362,7 @@ from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
+from python_admin_actions_fixtures import record_admin_actions
 from python_admin_dates_fixtures import record_admin_dates
 from python_admin_fk_fixtures import record_admin_fk
 from python_admin_formset_fixtures import record_admin_formset
@@ -749,6 +752,7 @@ def main() -> None:
         ("admin_m2m.json", record_admin_m2m),
         ("admin_dates.json", record_admin_dates),
         ("admin_timezone.json", record_admin_timezone),
+        ("admin_actions.json", record_admin_actions),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

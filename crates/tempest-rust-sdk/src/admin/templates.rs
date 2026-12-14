@@ -16,10 +16,14 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 10] = [
+const TEMPLATES: [(&str, &str); 11] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
+    ),
+    (
+        "action_secrets.html",
+        include_str!("assets/templates/action_secrets.html"),
     ),
     (
         "autocomplete.html",

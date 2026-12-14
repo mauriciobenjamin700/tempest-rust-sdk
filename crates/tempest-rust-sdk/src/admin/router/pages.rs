@@ -281,6 +281,7 @@ fn bulk_actions<B: AdminAuthBackend>(
         );
         actions.push(json!(["delete", label, confirm]));
     }
+    actions.extend(super::actions::menu_entries(state, principal, admin));
     actions
 }
 
