@@ -23,6 +23,7 @@ use indexmap::IndexMap;
 use super::forms::FormValues;
 use super::schema_form::parse_schema_submission;
 use super::value::AdminValue;
+use crate::core::UuidFactory;
 use crate::exceptions::AppError;
 use crate::schemas::input::{SchemaField, SchemaFields};
 
@@ -54,6 +55,9 @@ pub struct AdminActionContext {
     /// The panel's clock when the action started: the `updated_at` a write
     /// stamps, as the repository's `utcnow` does in Python.
     pub now: DateTime<Utc>,
+    /// Mints row ids the way the panel does (the router's
+    /// `uuid_factory`), so a handler's inserts follow the same source.
+    pub uuid_factory: UuidFactory,
 }
 
 impl fmt::Debug for AdminActionContext {
@@ -161,11 +165,137 @@ pub(crate) type ParsedInput = Result<Result<ActionInput, IndexMap<String, String
 #[derive(Clone)]
 enum Handler {
     Plain(AdminActionHandler),
-    Input {
-        fields: fn() -> Vec<SchemaField>,
-        parse: fn(&[SchemaField], &FormValues) -> ParsedInput,
-        run: Arc<dyn Fn(ActionInput, AdminActionContext) -> AdminActionFuture + Send + Sync>,
-    },
+    Input(SchemaHandler),
+}
+
+/// A handler that takes a validated schema first: Python's
+/// `SchemaActionHandler` and `CreateHandlerFunc`, with the schema type
+/// erased behind its fields, its parse and a downcast.
+#[derive(Clone)]
+pub(crate) struct SchemaHandler {
+    fields: fn() -> Vec<SchemaField>,
+    parse: fn(&[SchemaField], &FormValues) -> ParsedInput,
+    run: Arc<dyn Fn(ActionInput, AdminActionContext) -> AdminActionFuture + Send + Sync>,
+}
+
+impl SchemaHandler {
+    /// Erase `S` from `handler`.
+    fn new<S, F, Fut>(handler: F) -> Self
+    where
+        S: SchemaFields + Send + 'static,
+        F: Fn(S, AdminActionContext) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = AdminActionOutcome> + Send + 'static,
+    {
+        let run = move |input: ActionInput, context: AdminActionContext| -> AdminActionFuture {
+            match input.downcast::<S>() {
+                Ok(input) => Box::pin(handler(*input, context)),
+                Err(_) => Box::pin(async { Err(AppError::default()) }),
+            }
+        };
+        Self {
+            fields: S::fields,
+            parse: parse_boxed::<S>,
+            run: Arc::new(run),
+        }
+    }
+
+    /// The schema's fields.
+    pub(crate) fn fields(&self) -> Vec<SchemaField> {
+        (self.fields)()
+    }
+
+    /// Validate a submitted form against the schema.
+    pub(crate) fn parse(&self, form: &FormValues) -> ParsedInput {
+        (self.parse)(&self.fields(), form)
+    }
+
+    /// Run the handler on a validated input.
+    pub(crate) fn call(
+        &self,
+        input: ActionInput,
+        context: AdminActionContext,
+    ) -> AdminActionFuture {
+        (self.run)(input, context)
+    }
+}
+
+/// A create flow driven by a schema and a handler instead of the columns:
+/// Python's `AdminCreateHandler`, set as `AdminModelOptions::create_handler`.
+///
+/// Some rows are born from a service rather than typed in (an API key
+/// minted and shown once). The list's "+ New" opens a form generated from
+/// the schema; on a valid submission the panel calls the handler with an
+/// [`AdminActionContext`] whose `ids` is empty, and answers as a custom
+/// action does: the flash, or the secrets once. An `Err` re-renders the
+/// form with its message.
+#[derive(Clone)]
+pub struct AdminCreateHandler {
+    /// Text of the "+ New" button and the form heading; `None` uses
+    /// `New <verbose name>`.
+    pub label: Option<String>,
+    handler: SchemaHandler,
+}
+
+impl fmt::Debug for AdminCreateHandler {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AdminCreateHandler")
+            .field("label", &self.label)
+            .finish_non_exhaustive()
+    }
+}
+
+impl AdminCreateHandler {
+    /// The create flow asking for an `S` and running `handler` on it.
+    ///
+    /// ```
+    /// use tempest_rust_sdk::Schema;
+    /// use tempest_rust_sdk::admin::{AdminActionResult, AdminCreateHandler, AdminSecret};
+    ///
+    /// #[derive(Schema)]
+    /// struct NewKey {
+    ///     name: String,
+    /// }
+    ///
+    /// let handler = AdminCreateHandler::new(|input: NewKey, _ctx| async move {
+    ///     let secret = AdminSecret {
+    ///         label: input.name,
+    ///         value: "sk-123".to_owned(),
+    ///     };
+    ///     Ok(Some(AdminActionResult::new("Key created.").with_secrets(vec![secret])))
+    /// })
+    /// .with_label("New key");
+    /// assert_eq!(handler.input_fields().len(), 1);
+    /// ```
+    pub fn new<S, F, Fut>(handler: F) -> Self
+    where
+        S: SchemaFields + Send + 'static,
+        F: Fn(S, AdminActionContext) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = AdminActionOutcome> + Send + 'static,
+    {
+        Self {
+            label: None,
+            handler: SchemaHandler::new(handler),
+        }
+    }
+
+    /// The same flow with `label` on the button and the heading.
+    #[must_use]
+    pub fn with_label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// The fields of the form.
+    #[must_use]
+    pub fn input_fields(&self) -> Vec<SchemaField> {
+        self.handler.fields()
+    }
+
+    /// The type-erased handler.
+    pub(crate) const fn schema_handler(&self) -> &SchemaHandler {
+        &self.handler
+    }
 }
 
 /// [`parse_schema_submission`] with the result boxed.
@@ -246,21 +376,11 @@ impl AdminAction {
         F: Fn(S, AdminActionContext) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = AdminActionOutcome> + Send + 'static,
     {
-        let run = move |input: ActionInput, context: AdminActionContext| -> AdminActionFuture {
-            match input.downcast::<S>() {
-                Ok(input) => Box::pin(handler(*input, context)),
-                Err(_) => Box::pin(async { Err(AppError::default()) }),
-            }
-        };
         Self {
             name: name.into(),
             label: label.into(),
             dangerous: false,
-            handler: Handler::Input {
-                fields: S::fields,
-                parse: parse_boxed::<S>,
-                run: Arc::new(run),
-            },
+            handler: Handler::Input(SchemaHandler::new(handler)),
         }
     }
 
@@ -270,7 +390,7 @@ impl AdminAction {
     pub fn input_fields(&self) -> Option<Vec<SchemaField>> {
         match &self.handler {
             Handler::Plain(_) => None,
-            Handler::Input { fields, .. } => Some(fields()),
+            Handler::Input(handler) => Some(handler.fields()),
         }
     }
 
@@ -278,7 +398,7 @@ impl AdminAction {
     pub(crate) fn parse_input(&self, form: &FormValues) -> Option<ParsedInput> {
         match &self.handler {
             Handler::Plain(_) => None,
-            Handler::Input { fields, parse, .. } => Some(parse(&fields(), form)),
+            Handler::Input(handler) => Some(handler.parse(form)),
         }
     }
 
@@ -298,8 +418,8 @@ impl AdminAction {
     ) -> AdminActionFuture {
         match (&self.handler, input) {
             (Handler::Plain(handler), _) => handler(context),
-            (Handler::Input { run, .. }, Some(input)) => run(input, context),
-            (Handler::Input { .. }, None) => Box::pin(async { Err(AppError::default()) }),
+            (Handler::Input(handler), Some(input)) => handler.call(input, context),
+            (Handler::Input(_), None) => Box::pin(async { Err(AppError::default()) }),
         }
     }
 }

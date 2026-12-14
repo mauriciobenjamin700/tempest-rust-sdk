@@ -631,7 +631,15 @@ async fn list_view<B: AdminAuthBackend>(
                 admin.creates() && state.allows(&principal, admin, AdminPermission::Create),
             ),
         ),
-        ("new_label", none()),
+        (
+            "new_label",
+            admin
+                .options
+                .create_handler
+                .as_ref()
+                .and_then(|handler| handler.label.as_deref())
+                .map_or_else(none, Value::from),
+        ),
         (
             "new_url",
             Value::from(format!("{}/m/{slug}/new", state.prefix)),

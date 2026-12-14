@@ -3917,3 +3917,39 @@ título, default, checkbox marcado e senha; erros de `min_length` e `ge`
 com eco do digitado e senha vazia; nonce ausente; recusa do handler;
 execução e nonce repetido) e teste dos `fields()` gerados. A mesma base
 serve ao `create_handler`.
+
+## D95 — Admin: `create_handler` (2026-12-14)
+
+Base: `AdminCreateHandler` (`actions.py`), `handler_form` e
+`run_create_handler` (`_router_forms.py`), `inserts_in_scope` e
+`fk_scope_errors` (`_router_scope.py`) e o desvio de `create_form` /
+`create_submit` (`_routes_create.py`), da v1.0.0.
+
+- **Mesmo motor da D94.** `AdminCreateHandler` guarda o mesmo
+  `SchemaHandler` da ação com `schema=`; o fluxo é o do Python: valida
+  (inválido não gasta o nonce), checa as chaves estrangeiras, exige e
+  consome o nonce, roda na transação, mostra os segredos ou faz o flash.
+- **`can_create` sem `None`.** O Python aceita `can_create=None` e só
+  recusa `True` explícito junto do handler. Em Rust o campo é `bool` com
+  default `true`, então o handler força `false` em vez de recusar; a
+  checagem de `can_duplicate` continua com a mensagem do Python.
+- **`inserts_in_scope` por contagem.** Sem `before_flush` no SeaORM, o
+  painel conta, na mesma transação, as linhas do model fora do escopo
+  (`total − dentro`) antes e depois do handler; mais depois desfaz tudo
+  com `error.out_of_scope`. Pega insert e edição que tira a linha do
+  escopo; o Python também deixa passar escrita por Core e outros models.
+  Não existe o caso "o handler já commitou": a transação é do painel.
+- **FK do schema pelo texto enviado.** O Python passa o `model_dump()` ao
+  `fk_scope_errors`; aqui vão os campos do schema com nome de coluna de
+  chave estrangeira, como o texto do formulário (vazio fica de fora), que
+  `identity_value` converte.
+- **`ctx.uuid_factory`.** O handler cria a linha por conta própria; para
+  ela ter o `id` que o painel daria (e a fixture com ids fixos bater), o
+  contexto passa a levar a `uuid_factory` do router.
+- **`count_in` no `AdminEntity`.** Contagem dentro da transação, para ver
+  o que o handler gravou.
+
+**Consequências.** Contrato `admin_create_handler.json` (rótulo do
+"+ Novo", formulário, inválido, FK fora do escopo, nonce ausente,
+recusa, linha fora do escopo, segredos, nonce repetido, flash simples) e
+teste de configuração.

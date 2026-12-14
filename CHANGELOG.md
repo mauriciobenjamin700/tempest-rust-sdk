@@ -8,6 +8,9 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Alterado
 
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
+- `AdminActionContext` ganha `uuid_factory`; `AdminEntity` ganha o
+  método obrigatório `count_in`; `AdminModel::creates()` também conta o
+  `create_handler`.
 - `#[derive(Schema)]` também implementa `SchemaFields`, e `FromInput`
   ganha `input_kind` e `input_text` (com default).
 - `AdminEntity` ganha os métodos obrigatórios `count_by`, `update_many` e
@@ -16,6 +19,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- `create_handler` no admin (D95): `AdminCreateHandler::new::<S>()`
+  (`with_label`) em `AdminModelOptions::create_handler` troca o
+  formulário de colunas do "+ Novo" por um gerado do schema, com checagem
+  de `row_scope` nas chaves estrangeiras e nas linhas gravadas, nonce de
+  uso único e segredos uma vez. Contrato em `tests/admin_contract.rs`
+  (`admin_create_handler.json`).
 
 - Ação customizada com formulário de entrada (D94):
   `AdminAction::with_schema` abre um formulário gerado do schema antes de

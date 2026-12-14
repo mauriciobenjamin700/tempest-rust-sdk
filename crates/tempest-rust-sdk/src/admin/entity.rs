@@ -126,6 +126,13 @@ pub trait AdminEntity: Send + Sync {
         filters: &'a Filters,
         condition: Option<Condition>,
     ) -> BoxFuture<'a, Result<u64, AppError>>;
+    /// How many rows match `condition`, read inside `transaction` so the
+    /// writes it holds count.
+    fn count_in<'a>(
+        &'a self,
+        transaction: &'a DatabaseTransaction,
+        condition: Option<Condition>,
+    ) -> BoxFuture<'a, Result<u64, AppError>>;
     /// One page of rows.
     fn page<'a>(
         &'a self,
@@ -553,6 +560,19 @@ where
                 filter = filter.add(extra);
             }
             Ok(E::find().filter(filter).count(db).await?)
+        })
+    }
+
+    fn count_in<'a>(
+        &'a self,
+        transaction: &'a DatabaseTransaction,
+        condition: Option<Condition>,
+    ) -> BoxFuture<'a, Result<u64, AppError>> {
+        Box::pin(async move {
+            Ok(E::find()
+                .filter(condition.unwrap_or_else(Condition::all))
+                .count(transaction)
+                .await?)
         })
     }
 
