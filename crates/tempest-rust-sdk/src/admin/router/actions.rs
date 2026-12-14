@@ -13,14 +13,23 @@ use minijinja::value::Serde;
 use sea_orm::{Condition, DatabaseTransaction, TransactionTrait};
 use serde_json::json;
 
+use indexmap::IndexMap;
+
+use super::fk;
 use super::m2m::{ids_condition, parse_id};
-use super::{AdminError, AdminResult, AdminState, Incoming, admin_object, redirect};
-use crate::admin::actions::{AdminAction, AdminActionContext, AdminActionResult};
+use super::{AdminError, AdminResult, AdminState, Incoming, admin_object, none, redirect};
+use crate::admin::actions::{ActionInput, AdminAction, AdminActionContext, AdminActionResult};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
+use crate::admin::forms::{FormField, FormValues};
+use crate::admin::i18n::admin_plural;
+use crate::admin::schema_form::schema_form_fields;
 use crate::admin::session::AdminSession;
 use crate::admin::value::AdminValue;
 use crate::schemas::link_headers::urlencode;
+
+/// The hidden marker an input form posts: Python's `_ACTION_INPUT_FIELD`.
+const ACTION_INPUT_FIELD: &str = "action_input";
 
 /// The bulk-action menu entries of the custom actions `principal` may run:
 /// `(value, label, confirm)` as Python's `_bulk_actions` writes them.
@@ -114,11 +123,152 @@ pub(super) struct Run<'a> {
     pub(super) admin: &'a AdminModel,
     pub(super) action: &'a AdminAction,
     pub(super) ids: Vec<AdminValue>,
+    /// The reachable ids as the list posted them, carried by the input
+    /// form.
+    pub(super) raw_ids: Vec<String>,
 }
 
-/// Run `run.action`: consume the form's nonce, call the handler inside a
-/// transaction committed on `Ok` and rolled back on `Err`, then flash the
-/// message or show the secrets once.
+/// The posted ids whose value `ids` holds, in the order they were posted.
+pub(super) fn reached_raw(
+    admin: &AdminModel,
+    posted: Vec<String>,
+    ids: &[AdminValue],
+) -> Vec<String> {
+    let reached: Vec<String> = ids.iter().map(AdminValue::python_str).collect();
+    posted
+        .into_iter()
+        .filter(|raw| {
+            parse_id(admin, raw).is_some_and(|value| reached.contains(&value.python_str()))
+        })
+        .collect()
+}
+
+/// A re-render of an action's input form.
+struct InputForm<'a> {
+    submitted: Option<&'a FormValues>,
+    errors: IndexMap<String, String>,
+    form_error: Option<String>,
+    status: StatusCode,
+}
+
+/// Python's `_custom_action_form`: the input form of an action declared
+/// with a schema, posting back to the bulk route with the action, the
+/// selection and the `action_input` marker, plus a fresh nonce.
+async fn input_form<B: AdminAuthBackend>(
+    state: &Arc<AdminState<B>>,
+    incoming: &Incoming,
+    session: &AdminSession,
+    principal: &B::Principal,
+    run: &Run<'_>,
+    form: InputForm<'_>,
+) -> AdminResult {
+    let (_, nav) = state.resolve_principal(session).await?;
+    let admin: &AdminModel = run.admin;
+    let slug: String = admin.get_slug();
+    let mut fields: Vec<FormField> = schema_form_fields(
+        &run.action.input_fields().unwrap_or_default(),
+        &admin.options.autocomplete_fields,
+        form.submitted,
+        &form.errors,
+    );
+    if !admin.options.autocomplete_fields.is_empty() {
+        fk::decorate_autocomplete_fields(state, admin, &mut fields, principal).await?;
+    }
+    let mut hidden: Vec<(String, String)> = vec![
+        ("action".to_owned(), format!("custom:{}", run.action.name)),
+        (ACTION_INPUT_FIELD.to_owned(), "1".to_owned()),
+    ];
+    hidden.extend(
+        run.raw_ids
+            .iter()
+            .map(|raw| ("ids".to_owned(), raw.clone())),
+    );
+    let form_error: Option<String> = form
+        .form_error
+        .or_else(|| form.errors.get("__all__").cloned());
+    let mut context = state.user_context(session, principal);
+    context.extend([
+        ("admin", admin_object(admin)),
+        ("mode", Value::from("action")),
+        ("form_title", Value::from(run.action.label.as_str())),
+        (
+            "form_intro",
+            Value::from(admin_plural(
+                state.locale(),
+                "action.rows_selected",
+                i64::try_from(run.raw_ids.len()).unwrap_or(i64::MAX),
+                &[],
+            )),
+        ),
+        ("form_fields", Value::from(Serde(&fields))),
+        ("hidden_inputs", Value::from(Serde(&hidden))),
+        ("submit_label", Value::from(run.action.label.as_str())),
+        (
+            "action_url",
+            Value::from(format!("{}/m/{slug}/bulk", state.prefix)),
+        ),
+        (
+            "back_url",
+            Value::from(format!("{}/m/{slug}/", state.prefix)),
+        ),
+        ("form_error", form_error.map_or_else(none, Value::from)),
+        ("submission_nonce", Value::from(state.token(32))),
+    ]);
+    state.render(incoming, "form.html", context, form.status, Some(&nav))
+}
+
+/// The validated input of an action declared with a schema: `Ok(None)`
+/// for one without, `Err` with the answer while there is none (the form,
+/// or the form again with its errors). A valid submission still needs a
+/// nonce.
+async fn take_input<B: AdminAuthBackend>(
+    state: &Arc<AdminState<B>>,
+    incoming: &Incoming,
+    session: &AdminSession,
+    principal: &B::Principal,
+    run: &Run<'_>,
+    submitted: &FormValues,
+) -> Result<Result<Option<ActionInput>, Response>, AdminError> {
+    let mut form = InputForm {
+        submitted: None,
+        errors: IndexMap::new(),
+        form_error: None,
+        status: StatusCode::OK,
+    };
+    let data: ActionInput = match run.action.parse_input(submitted) {
+        None => return Ok(Ok(None)),
+        Some(_) if incoming.form_field(ACTION_INPUT_FIELD) != Some("1") => {
+            return input_form(state, incoming, session, principal, run, form)
+                .await
+                .map(Err);
+        }
+        Some(Ok(Ok(data))) => data,
+        Some(Ok(Err(errors))) => {
+            form.submitted = Some(submitted);
+            form.errors = errors;
+            form.status = StatusCode::BAD_REQUEST;
+            return input_form(state, incoming, session, principal, run, form)
+                .await
+                .map(Err);
+        }
+        Some(Err(error)) => return Ok(Err(error.into_response())),
+    };
+    if incoming
+        .form_field("submission_nonce")
+        .is_none_or(str::is_empty)
+    {
+        return Err(AdminError::http(
+            StatusCode::BAD_REQUEST,
+            "missing submission nonce",
+        ));
+    }
+    Ok(Ok(Some(data)))
+}
+
+/// Run `run.action`: for one declared with a schema, answer its input form
+/// until a valid submission comes; consume the form's nonce, call the
+/// handler inside a transaction committed on `Ok` and rolled back on
+/// `Err`, then flash the message or show the secrets once.
 pub(super) async fn run<B: AdminAuthBackend>(
     state: &Arc<AdminState<B>>,
     incoming: &Incoming,
@@ -127,6 +277,12 @@ pub(super) async fn run<B: AdminAuthBackend>(
     run: Run<'_>,
 ) -> AdminResult {
     let slug: String = run.admin.get_slug();
+    let submitted: FormValues = incoming.form_values();
+    let input: Option<ActionInput> =
+        match take_input(state, incoming, session, principal, &run, &submitted).await? {
+            Ok(input) => input,
+            Err(answer) => return Ok(answer),
+        };
     let nonce: Option<&str> = incoming.form_field("submission_nonce");
     if let Some(nonce) = nonce
         && !state.revocations.consume_nonce(session, nonce).await
@@ -138,12 +294,13 @@ pub(super) async fn run<B: AdminAuthBackend>(
         AdminError::Internal
     })?);
     let context: AdminActionContext = AdminActionContext {
-        ids: run.ids,
+        ids: run.ids.clone(),
         txn: Arc::clone(&txn),
         principal_id: session.principal_id.clone(),
         now: state.now(),
     };
-    let outcome = run.action.call(context).await;
+    let with_input: bool = input.is_some();
+    let outcome = run.action.call(input, context).await;
     let Ok(txn) = Arc::try_unwrap(txn) else {
         tracing::error!(action = %run.action.name, "admin action kept its transaction");
         return Err(AdminError::Internal);
@@ -158,6 +315,15 @@ pub(super) async fn run<B: AdminAuthBackend>(
         }
         Err(error) => {
             let _ = txn.rollback().await;
+            if with_input {
+                let form = InputForm {
+                    submitted: Some(&submitted),
+                    errors: IndexMap::new(),
+                    form_error: Some(error.message),
+                    status: StatusCode::BAD_REQUEST,
+                };
+                return input_form(state, incoming, session, principal, &run, form).await;
+            }
             return Ok(error.into_response());
         }
     };

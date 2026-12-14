@@ -5,8 +5,11 @@
 //! a welcome email", "mark as shipped") is an [`AdminAction`] registered
 //! with `AdminModelOptions::actions`: an async handler that receives the
 //! selected ids and a database transaction, and returns an optional
-//! [`AdminActionResult`] whose message is flashed on the list.
+//! [`AdminActionResult`] whose message is flashed on the list. One built
+//! with [`AdminAction::with_schema`] first asks the operator for input on
+//! a form generated from a [`Schema`](crate::schemas::Schema).
 
+use std::any::Any;
 use std::fmt;
 use std::future::Future;
 use std::pin::Pin;
@@ -15,8 +18,13 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 use sea_orm::DatabaseTransaction;
 
+use indexmap::IndexMap;
+
+use super::forms::FormValues;
+use super::schema_form::parse_schema_submission;
 use super::value::AdminValue;
 use crate::exceptions::AppError;
+use crate::schemas::input::{SchemaField, SchemaFields};
 
 /// What a custom action handler returns: an optional result, or an error
 /// that rolls the transaction back.
@@ -138,7 +146,34 @@ pub struct AdminAction {
     pub label: String,
     /// Marks the action destructive: a stronger confirm prompt.
     pub dangerous: bool,
-    handler: AdminActionHandler,
+    handler: Handler,
+}
+
+/// A validated input, type-erased until the handler takes it back.
+pub(crate) type ActionInput = Box<dyn Any + Send>;
+
+/// What validating a submitted input form gives: the input, or field name
+/// to message.
+pub(crate) type ParsedInput = Result<Result<ActionInput, IndexMap<String, String>>, AppError>;
+
+/// The handler behind an action: Python's `ActionHandler`, or the
+/// `SchemaActionHandler` of one declared with `schema=`.
+#[derive(Clone)]
+enum Handler {
+    Plain(AdminActionHandler),
+    Input {
+        fields: fn() -> Vec<SchemaField>,
+        parse: fn(&[SchemaField], &FormValues) -> ParsedInput,
+        run: Arc<dyn Fn(ActionInput, AdminActionContext) -> AdminActionFuture + Send + Sync>,
+    },
+}
+
+/// [`parse_schema_submission`] with the result boxed.
+fn parse_boxed<S: SchemaFields + Send + 'static>(
+    fields: &[SchemaField],
+    form: &FormValues,
+) -> ParsedInput {
+    Ok(parse_schema_submission::<S>(fields, form)?.map(|data| Box::new(data) as ActionInput))
 }
 
 impl fmt::Debug for AdminAction {
@@ -172,7 +207,78 @@ impl AdminAction {
             name: name.into(),
             label: label.into(),
             dangerous: false,
-            handler: Arc::new(move |context| Box::pin(handler(context))),
+            handler: Handler::Plain(Arc::new(move |context| Box::pin(handler(context)))),
+        }
+    }
+
+    /// The action `name`, shown as `label`, that asks for an `S` first:
+    /// Python's `admin_action(schema=...)`.
+    ///
+    /// Picking it on the list opens a form generated from `S` with the
+    /// selection carried along; `handler` runs only on a valid submission.
+    /// An invalid one re-renders the form with `400`, and an `Err` from
+    /// the handler rolls back and re-renders it with the message. The form
+    /// carries a single-use nonce, so resubmitting it does not run the
+    /// action again.
+    ///
+    /// ```
+    /// use tempest_rust_sdk::Schema;
+    /// use tempest_rust_sdk::admin::{AdminAction, AdminActionResult};
+    ///
+    /// #[derive(Schema)]
+    /// struct Reason {
+    ///     #[schema(title = "Why", min_length = 3)]
+    ///     reason: String,
+    /// }
+    ///
+    /// let action = AdminAction::with_schema("refund", "Refund", |input: Reason, ctx| async move {
+    ///     Ok(Some(AdminActionResult::new(format!("{}: {}", ctx.ids.len(), input.reason))))
+    /// });
+    /// assert!(action.input_fields().is_some());
+    /// ```
+    pub fn with_schema<S, F, Fut>(
+        name: impl Into<String>,
+        label: impl Into<String>,
+        handler: F,
+    ) -> Self
+    where
+        S: SchemaFields + Send + 'static,
+        F: Fn(S, AdminActionContext) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = AdminActionOutcome> + Send + 'static,
+    {
+        let run = move |input: ActionInput, context: AdminActionContext| -> AdminActionFuture {
+            match input.downcast::<S>() {
+                Ok(input) => Box::pin(handler(*input, context)),
+                Err(_) => Box::pin(async { Err(AppError::default()) }),
+            }
+        };
+        Self {
+            name: name.into(),
+            label: label.into(),
+            dangerous: false,
+            handler: Handler::Input {
+                fields: S::fields,
+                parse: parse_boxed::<S>,
+                run: Arc::new(run),
+            },
+        }
+    }
+
+    /// The fields of the input form, or `None` for an action that runs
+    /// straight from the list.
+    #[must_use]
+    pub fn input_fields(&self) -> Option<Vec<SchemaField>> {
+        match &self.handler {
+            Handler::Plain(_) => None,
+            Handler::Input { fields, .. } => Some(fields()),
+        }
+    }
+
+    /// Validate a submitted input form; `None` for an action without one.
+    pub(crate) fn parse_input(&self, form: &FormValues) -> Option<ParsedInput> {
+        match &self.handler {
+            Handler::Plain(_) => None,
+            Handler::Input { fields, parse, .. } => Some(parse(&fields(), form)),
         }
     }
 
@@ -183,9 +289,18 @@ impl AdminAction {
         self
     }
 
-    /// Run the handler on `context`.
-    pub(crate) fn call(&self, context: AdminActionContext) -> AdminActionFuture {
-        (self.handler)(context)
+    /// Run the handler on `context`, with the validated `input` of an
+    /// action declared with a schema.
+    pub(crate) fn call(
+        &self,
+        input: Option<ActionInput>,
+        context: AdminActionContext,
+    ) -> AdminActionFuture {
+        match (&self.handler, input) {
+            (Handler::Plain(handler), _) => handler(context),
+            (Handler::Input { run, .. }, Some(input)) => run(input, context),
+            (Handler::Input { .. }, None) => Box::pin(async { Err(AppError::default()) }),
+        }
     }
 }
 

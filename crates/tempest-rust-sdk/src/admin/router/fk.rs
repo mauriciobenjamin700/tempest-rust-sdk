@@ -112,7 +112,7 @@ pub(super) async fn fk_filter_options<B: AdminAuthBackend>(
 
 /// Fill `autocomplete_url` and `display_label` on autocomplete widgets:
 /// Python's `_decorate_autocomplete_fields`.
-async fn decorate_autocomplete_fields<B: AdminAuthBackend>(
+pub(super) async fn decorate_autocomplete_fields<B: AdminAuthBackend>(
     state: &AdminState<B>,
     admin: &AdminModel,
     fields: &mut [FormField],

@@ -312,6 +312,7 @@ As restrições são as do `Field` do Pydantic:
 | `min_length`, `max_length` | `String` | `string_too_short`, `string_too_long` |
 | `min_length`, `max_length` | `Vec` | `too_short`, `too_long` |
 | `default`, `default = expr` | qualquer | o campo deixa de ser obrigatório |
+| `title = "..."` | qualquer | nenhum: é o rótulo do formulário gerado (`SchemaFields`) |
 
 Um campo `Option` é opcional e vale `None` quando falta. Os tipos aceitos são
 `String`, inteiros, `f32`/`f64`, `bool`, `Uuid`, `DateTime<Utc>`, `Vec`,

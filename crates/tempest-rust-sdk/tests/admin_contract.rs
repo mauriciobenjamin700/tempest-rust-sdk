@@ -57,7 +57,9 @@
 //! (`scripts/python_admin_audit_fixtures.py`) the `audit_model` timeline,
 //! and `tests/fixtures/admin_audit_writes.json`
 //! (`scripts/python_admin_audit_writes_fixtures.py`) the entries the admin
-//! writes.
+//! writes. `tests/fixtures/admin_action_schema.json`
+//! (`scripts/python_admin_action_schema_fixtures.py`) drives a custom
+//! action with an input form.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -118,6 +120,7 @@ const IMPERSONATE_FIXTURES: &str = include_str!("fixtures/admin_impersonate.json
 const ACTORS_FIXTURES: &str = include_str!("fixtures/admin_actors.json");
 const AUDIT_FIXTURES: &str = include_str!("fixtures/admin_audit.json");
 const AUDIT_WRITES_FIXTURES: &str = include_str!("fixtures/admin_audit_writes.json");
+const ACTION_SCHEMA_FIXTURES: &str = include_str!("fixtures/admin_action_schema.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -587,6 +590,31 @@ async fn audit_writes_scenario_matches_python() {
     let fixture: Value =
         serde_json::from_str(AUDIT_WRITES_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn action_schema_scenario_matches_python() {
+    let fixture: Value =
+        serde_json::from_str(ACTION_SCHEMA_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn schema_fields_describe_the_generated_form() {
+    use tempest_rust_sdk::schemas::{InputKind, SchemaFields};
+
+    let fields = admin_support::RefundSchema::fields();
+    let names: Vec<&str> = fields.iter().map(|field| field.name).collect();
+    assert_eq!(names, ["reason", "amount", "notify", "memo", "pin"]);
+    assert_eq!(fields[0].title, Some("Why"));
+    assert!(fields[0].required);
+    assert_eq!(fields[1].kind, InputKind::Integer);
+    assert_eq!(fields[1].default.as_deref(), Some("1"));
+    assert_eq!(fields[2].kind, InputKind::Boolean);
+    assert_eq!(fields[2].default.as_deref(), Some("True"));
+    assert!(!fields[3].required);
+    assert_eq!(fields[3].default, None);
+    assert_eq!(fields[4].kind, InputKind::Secret);
 }
 
 #[test]

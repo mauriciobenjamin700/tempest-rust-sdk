@@ -3882,3 +3882,38 @@ Base: o ramo `audit_model` de `bulk_edit_submit` (`_routes_bulk.py`) e de
 `update` da edição em massa (com `[redacted]` fora do diff quando a
 coluna não muda), a tentativa de impersonation, a tentativa e a falha do
 handler, e o histórico dos detalhes.
+
+## D94 — Admin: ação com formulário de entrada (`schema=`) (2026-12-14)
+
+Base: `admin_action(schema=...)` (`actions.py`), o ramo `schema` de
+`bulk_action` (`_routes_bulk.py`), `custom_action_form`
+(`_router_forms.py`) e `schema_form_fields` / `parse_schema_submission`
+(`forms.py`), da v1.0.0.
+
+- **Metadado vem do derive.** O Python lê `model_fields` em runtime; aqui
+  `#[derive(Schema)]` gera também `SchemaFields::fields()`: nome,
+  `title` (novo argumento de `#[schema]`), obrigatório (sem `default` e
+  `when_missing()` vazio), o controle e o default como texto. Trait
+  separado, não método novo de `Schema`, para não quebrar `Schema`
+  implementado à mão.
+- **O controle vem do tipo.** `FromInput` ganha `input_kind()` (default
+  `Text`) e `input_text()` (default `None`), com o mapeamento do
+  `_schema_widget`: `bool`, inteiros, floats, `SecretStr`, `NaiveDate`,
+  `DateTime<Utc>`; `Option<T>` delega. Enum de string implementa
+  `input_kind` com `InputKind::Choice`; não há derive de enum ainda.
+- **Tipo apagado na ação.** `AdminAction` guarda `fn() -> Vec<SchemaField>`,
+  um `fn` de parse que devolve `Box<dyn Any + Send>` e o handler que faz
+  o downcast para `S`; a API pública é só `with_schema::<S>` e
+  `input_fields()`.
+- **Mesma ordem do Python.** Sem o marcador `action_input`, o formulário
+  (`200`); com ele, valida (inválido: `400` com erros); válido sem nonce:
+  `400 missing submission nonce`; nonce gasto: "já enviado"; `Err` do
+  handler: rollback e o formulário com `form_error`, `400`.
+- **Texto do default.** `str()` do Python: `True`/`False`, `repr` de
+  float, data ISO, datetime com espaço.
+
+**Consequências.** Contrato `admin_action_schema.json` (formulário com
+título, default, checkbox marcado e senha; erros de `min_length` e `ge`
+com eco do digitado e senha vazia; nonce ausente; recusa do handler;
+execução e nonce repetido) e teste dos `fields()` gerados. A mesma base
+serve ao `create_handler`.

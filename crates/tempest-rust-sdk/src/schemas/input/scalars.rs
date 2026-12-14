@@ -14,6 +14,10 @@ use super::{FromInput, InputErrors};
 use crate::schemas::validation::Loc;
 
 impl FromInput for String {
+    fn input_text(&self) -> Option<String> {
+        Some(self.clone())
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         if let Value::String(text) = input {
             return Some(text.trim().to_owned());
@@ -93,6 +97,14 @@ fn int_input(input: &Value) -> IntInput {
 macro_rules! integer_input {
     ($($ty:ty),* $(,)?) => {$(
         impl FromInput for $ty {
+            fn input_kind() -> super::InputKind {
+                super::InputKind::Integer
+            }
+
+            fn input_text(&self) -> Option<String> {
+                Some(self.to_string())
+            }
+
             fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
                 match int_input(input) {
                     IntInput::Value(value) => {
@@ -170,12 +182,28 @@ fn float_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<f
 }
 
 impl FromInput for f64 {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::Number
+    }
+
+    fn input_text(&self) -> Option<String> {
+        Some(crate::python::repr_float(*self))
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         float_input(input, loc, errors)
     }
 }
 
 impl FromInput for f32 {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::Number
+    }
+
+    fn input_text(&self) -> Option<String> {
+        Some(crate::python::repr_float(f64::from(*self)))
+    }
+
     #[allow(clippy::cast_possible_truncation)]
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         float_input(input, loc, errors).map(|value| value as Self)
@@ -194,6 +222,14 @@ fn bool_parsing(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<
 }
 
 impl FromInput for bool {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::Boolean
+    }
+
+    fn input_text(&self) -> Option<String> {
+        Some(if *self { "True" } else { "False" }.to_owned())
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         match input {
             Value::Bool(flag) => Some(*flag),
@@ -286,6 +322,10 @@ fn legacy_uuid_error(input: &str) -> String {
 }
 
 impl FromInput for Uuid {
+    fn input_text(&self) -> Option<String> {
+        Some(self.to_string())
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         let Value::String(text) = input else {
             errors.push(
@@ -350,6 +390,14 @@ impl<T: FromInput> FromInput for Option<T> {
 
     fn when_missing() -> Option<Self> {
         Some(None)
+    }
+
+    fn input_kind() -> super::InputKind {
+        T::input_kind()
+    }
+
+    fn input_text(&self) -> Option<String> {
+        self.as_ref().and_then(T::input_text)
     }
 }
 

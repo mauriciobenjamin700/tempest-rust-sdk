@@ -249,6 +249,9 @@ Writes these files:
   ``created_by`` / ``updated_by`` stamps (``scripts/python_admin_actors_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_audit.json``: the admin
   ``audit_model`` timeline and restore form (``scripts/python_admin_audit_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_action_schema.json``: a
+  custom action declared with ``schema=``
+  (``scripts/python_admin_action_schema_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_audit_writes.json``: the
   audit entries the admin writes (``scripts/python_admin_audit_writes_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
@@ -393,6 +396,7 @@ from python_admin_actions_fixtures import record_admin_actions
 from python_admin_artifact_fixtures import record_admin_artifact
 from python_admin_actors_fixtures import record_admin_actors
 from python_admin_audit_fixtures import record_admin_audit
+from python_admin_action_schema_fixtures import record_admin_action_schema
 from python_admin_audit_writes_fixtures import record_admin_audit_writes
 from python_admin_bulk_edit_fixtures import record_admin_bulk_edit
 from python_admin_choices_fixtures import record_admin_choices
@@ -806,6 +810,7 @@ def main() -> None:
         ("admin_actors.json", record_admin_actors),
         ("admin_audit.json", record_admin_audit),
         ("admin_audit_writes.json", record_admin_audit_writes),
+        ("admin_action_schema.json", record_admin_action_schema),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

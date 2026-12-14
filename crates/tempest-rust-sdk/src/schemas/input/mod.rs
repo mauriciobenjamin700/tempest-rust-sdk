@@ -116,6 +116,72 @@ pub trait FromInput: Sized {
     fn when_missing() -> Option<Self> {
         None
     }
+
+    /// The control a form draws for the type: Python's `_schema_widget`
+    /// reading the annotation. A plain text box unless the type says
+    /// otherwise; a string `Enum` returns [`InputKind::Choice`].
+    #[must_use]
+    fn input_kind() -> InputKind {
+        InputKind::Text
+    }
+
+    /// The value as a form pre-fills it, Python's `str(value)` (an `Enum`
+    /// member's `.value`), or `None` for an empty box.
+    #[must_use]
+    fn input_text(&self) -> Option<String> {
+        None
+    }
+}
+
+/// The control a form draws for a schema field: Python's
+/// `_schema_widget`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum InputKind {
+    /// A text box: `str` and anything without a better control.
+    Text,
+    /// A whole-number box (`step="1"`): `int`.
+    Integer,
+    /// A number box (`step="any"`): `float` and `Decimal`.
+    Number,
+    /// A checkbox: `bool`. Unticked submits nothing and parses as `false`.
+    Boolean,
+    /// A password box never echoed back: `SecretStr`.
+    Secret,
+    /// A date picker: `date`.
+    Date,
+    /// A date-and-time picker: `datetime`.
+    DateTime,
+    /// A time picker: `time`.
+    Time,
+    /// A select of `(value, label)` options: a string `Enum`, labelled
+    /// with each member's name humanized.
+    Choice(Vec<(String, String)>),
+}
+
+/// One field of a schema, as a generated form shows it: Pydantic's
+/// `model_fields[name]`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SchemaField {
+    /// The field name, the input name.
+    pub name: &'static str,
+    /// `#[schema(title = "...")]`, Pydantic's `Field(title=...)`; the form
+    /// humanizes the name without it.
+    pub title: Option<&'static str>,
+    /// Whether the field has no default.
+    pub required: bool,
+    /// The control the type asks for.
+    pub kind: InputKind,
+    /// The default as the form pre-fills it, or `None` for an empty box.
+    pub default: Option<String>,
+}
+
+/// The fields of a schema, in declaration order: what
+/// [`derive(Schema)`](macro@crate::Schema) generates next to [`Schema`]
+/// so a form can be drawn from the struct.
+pub trait SchemaFields: Schema {
+    /// Every field, in declaration order.
+    #[must_use]
+    fn fields() -> Vec<SchemaField>;
 }
 
 /// A struct deriving [`Schema`](macro@crate::Schema).

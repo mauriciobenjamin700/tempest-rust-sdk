@@ -33,6 +33,8 @@ pub struct FieldArgs {
     /// `before = path`: a `fn(&Value) -> Value` run on the raw input before
     /// parsing, as a `field_validator(mode="before")`.
     pub before: Option<Expr>,
+    /// `title = "..."`: the form label, Pydantic's `Field(title=...)`.
+    title: Option<syn::LitStr>,
 }
 
 impl FieldArgs {
@@ -59,6 +61,8 @@ impl FieldArgs {
             self.validate = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("before") {
             self.before = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("title") {
+            self.title = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("default") {
             self.default = if meta.input.peek(syn::Token![=]) {
                 FieldDefault::Expr(meta.value()?.parse()?)
@@ -68,10 +72,46 @@ impl FieldArgs {
         } else {
             return Err(meta.error(
                 "expected `gt`, `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length`, \
-                 `validate`, `before` or `default`",
+                 `validate`, `before`, `title` or `default`",
             ));
         }
         Ok(())
+    }
+}
+
+/// The `SchemaField` of one field: its title, whether it is required, its
+/// control and its default as the form pre-fills it.
+fn field_info(ty: &syn::Type, name: &str, root: &TokenStream2, args: &FieldArgs) -> TokenStream2 {
+    let title: TokenStream2 = args.title.as_ref().map_or_else(
+        || quote!(::core::option::Option::None),
+        |title| quote!(::core::option::Option::Some(#title)),
+    );
+    let (required, default): (TokenStream2, TokenStream2) = match &args.default {
+        FieldDefault::Required => (
+            quote!(<#ty as #root::FromInput>::when_missing().is_none()),
+            quote!(<#ty as #root::FromInput>::when_missing()
+                .and_then(|value| #root::FromInput::input_text(&value))),
+        ),
+        FieldDefault::Trait => (
+            quote!(false),
+            quote!(#root::FromInput::input_text(&<#ty as ::core::default::Default>::default())),
+        ),
+        FieldDefault::Expr(expr) => (
+            quote!(false),
+            quote!({
+                let value: #ty = (#expr).into();
+                #root::FromInput::input_text(&value)
+            }),
+        ),
+    };
+    quote! {
+        #root::SchemaField {
+            name: #name,
+            title: #title,
+            required: #required,
+            kind: <#ty as #root::FromInput>::input_kind(),
+            default: #default,
+        }
     }
 }
 
@@ -214,6 +254,7 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let mut names: Vec<String> = Vec::new();
     let mut types: Vec<syn::Type> = Vec::new();
     let mut parses: Vec<TokenStream2> = Vec::new();
+    let mut infos: Vec<TokenStream2> = Vec::new();
     for field in &fields.named {
         let ident: syn::Ident = field.ident.clone().expect("named field");
         let name: String = ident.to_string().trim_start_matches("r#").to_owned();
@@ -224,6 +265,7 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
             }
         }
         parses.push(field_parse(field, &ident, &name, &root, &args));
+        infos.push(field_info(&field.ty, &name, &root, &args));
         idents.push(ident);
         names.push(name);
         types.push(field.ty.clone());
@@ -262,6 +304,12 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
                 let value: Self = Self { #(#idents),* };
                 #after
                 ::core::option::Option::Some(value)
+            }
+        }
+
+        impl #impl_generics #root::SchemaFields for #name #type_generics #where_clause {
+            fn fields() -> ::std::vec::Vec<#root::SchemaField> {
+                ::std::vec![#(#infos),*]
             }
         }
 
