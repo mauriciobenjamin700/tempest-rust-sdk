@@ -16,6 +16,7 @@ use tempest_rust_sdk::db::Filters;
 use uuid::Uuid;
 
 mod actions;
+mod choices;
 mod models;
 
 pub use actions::action_policy;
@@ -154,6 +155,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(ap_users::Entity),
         schema.create_table_from_entity(ap_entries::Entity),
         schema.create_table_from_entity(ap_payouts::Entity),
+        schema.create_table_from_entity(ch_tickets::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -476,6 +478,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("actions") => actions::action_models(),
         Some("artifact") => actions::artifact_models(),
         Some("payout") => actions::payout_models(),
+        Some("choices") => choices::choices_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -531,7 +534,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates" | "timezone" | "actions" | "artifact" | "payout") => Arc::new(
+        Some("dates" | "timezone" | "actions" | "artifact" | "payout" | "choices") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
             },

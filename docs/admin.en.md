@@ -374,6 +374,57 @@ fn main() {
 }
 ```
 
+## Fixed values: `choices`
+
+A text column holding an enum, or a vocabulary the panel should restrict,
+goes in `AdminModelOptions::choices` with its `(value, label)` pairs, in
+order:
+
+- the form shows a `<select>` of the pairs (a foreign key keeps its own
+  options);
+- a submitted value outside the list comes back as the field error
+  `form.error.choice`; an empty one follows the usual rule (required or
+  `None`);
+- when the column is also in `list_filter`, the filter is the same
+  `<select>`.
+
+A column the model lacks, or an empty list, is an `AdminConfigError`.
+
+```rust
+mod ticket {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TicketModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tickets")]
+    pub struct Model {
+        pub title: String,
+        pub status: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+
+fn main() {
+    let tickets = AdminModel::new::<ticket::Entity>(AdminModelOptions {
+        list_filter: vec!["status".to_owned()],
+        choices: vec![(
+            "status".to_owned(),
+            vec![
+                ("open".to_owned(), "Aberto".to_owned()),
+                ("closed".to_owned(), "Fechado".to_owned()),
+            ],
+        )],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert_eq!(tickets.choices_for("status").map(<[_]>::len), Some(2));
+}
+```
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's
@@ -707,6 +758,9 @@ for byte.
 - An `AdminInline` whose `fk_field` is not a child column is refused at
   construction; Python takes it and fails when the parent's detail page
   opens (D11).
+- `choices` takes `(value, label)` pairs only; Python also takes an
+  `Enum` class (labels from the member names) or bare values, written
+  here as pairs (D83).
 
 ## Not ported yet
 

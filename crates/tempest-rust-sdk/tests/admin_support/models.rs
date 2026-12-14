@@ -641,3 +641,22 @@ pub mod ap_payouts {
     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
     pub enum Relation {}
 }
+
+pub mod ch_tickets {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ChTicket")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "ch_tickets")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub title: String,
+        #[sea_orm(column_type = "String(StringLen::N(20))")]
+        pub status: String,
+        #[sea_orm(column_type = "String(StringLen::N(20))", nullable)]
+        pub priority: Option<String>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
