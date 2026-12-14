@@ -4000,6 +4000,55 @@ falhar. O arquivo vai da prévia à confirmação num token
 fora do escopo e linha curta, prévia limpa com BOM e aspas, token forjado,
 confirmação, nonce repetido) e testes unitários do leitor e do token.
 
+## D97 — Admin: importação XLSX (2026-12-14)
+
+**Contexto.** No Python (v1.0.0), `import_submit` (`_routes_create.py`)
+manda um `.xlsx` (nome ou assinatura `PK\x03\x04`) para `xlsx_to_csv`
+(`admin/spreadsheet_io.py`): `read_xlsx` lê a primeira aba com limites
+próprios (`ADMIN_XLSX_IMPORT_MAX_ROWS` = 32 768,
+`ADMIN_XLSX_IMPORT_MAX_UNCOMPRESSED_BYTES` = 16 MiB),
+`_uncached_formulas` recusa fórmula sem valor calculado, e `_cell_text`
+escreve cada célula como texto de CSV; daí em diante é o caminho do CSV
+(D96). Sem `openpyxl`, `spreadsheet_available()` é falso e o `.xlsx` é
+recusado com `import.error.xlsx_extra`.
+
+**Decisão.**
+
+- **`spreadsheet_available()` é `cfg!(feature = "spreadsheet")`.** Com
+  `admin` + `spreadsheet` (nova entrada em `COMBINATIONS`), o upload lê a
+  planilha com o `read_xlsx` do crate e a converte em CSV pelo mesmo
+  `csv_row` do export; sem a feature, o comportamento da D96 fica.
+- **`_uncached_formulas` no leitor.** A varredura da primeira aba entra
+  em `spreadsheet/workbook.rs` (atrás de `admin`), reusando a lista de
+  abas do leitor. O Python acha a primeira aba pelo `_rels/.rels`; aqui
+  pelo `[Content_Types].xml`, como o leitor. Só um pacote quebrado (que o
+  leitor aceitou e não tem `_rels/.rels`) distingue os dois: o Python dá
+  500 (`KeyError`), o Rust passa sem recusar fórmula.
+- **Mesmo semáforo.** Conversão e varredura rodam juntas no pool
+  bloqueante, atrás do semáforo dos leitores (`guarded`), como o
+  `_read_semaphore` do Python.
+- **Fixture da D96 regravada.** O gravador desligava
+  `spreadsheet_available` em todo cenário, porque o Rust só lia CSV. Com a
+  leitura portada, o patch sai do `_run_scenario`: em `admin_import.json`
+  a página passa a aceitar `.xlsx` e o passo `xlsx` (dois bytes `PK`)
+  responde `import.error.unreadable_xlsx` em vez do aviso do extra. O
+  teste de contrato roda com todas as features, então o caminho sem
+  `spreadsheet` fica coberto só pelo `cargo hack`.
+- **Upload binário no harness.** `_multipart` aceita o conteúdo de um
+  arquivo como `{"base64": ...}` e então monta o corpo em bytes; o passo
+  grava `body_base64` no lugar de `body`, e o `request` do harness Rust
+  decodifica. Passos de texto ficam idênticos. As planilhas são geradas
+  pelo openpyxl no gravador e reescritas com data fixa nos membros do ZIP
+  e no `docProps/core.xml`, para a fixture sair igual a cada gravação.
+
+**Consequências.** Contrato `admin_import_xlsx.json`: página com `.xlsx`
+aceito, prévia limpa com texto, inteiro, float inteiro, data, hora,
+duração, booleano, linha em branco e coluna ignorada (nome `upload.bin`,
+detectado pela assinatura), prévia com célula vazia e float fracionário
+recusados, fórmulas sem valor (seis, mais uma em coluna sem cabeçalho),
+planilha só com cabeçalho, arquivo corrompido, planilha acima de 16 MiB
+descompactados, confirmação e lista final. Teste unitário de `_cell_text`.
+
 ## D98 — Admin: campos de upload (2026-12-14)
 
 **Contexto.** O Python desenha `upload_fields` como `<input type="file">`

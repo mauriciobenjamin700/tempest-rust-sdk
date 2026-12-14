@@ -653,9 +653,32 @@ fn row_error(number: u32, title: &str, errors: &[Value]) -> SpreadsheetReadError
     .into()
 }
 
+/// The admin import's `_uncached_formulas`: formula cells of the first
+/// tab without a calculated value (see `workbook::uncached_formulas`).
+/// Run after [`read_xlsx`] accepted `bytes`, so the archive is within
+/// its limits.
+///
+/// # Errors
+///
+/// [`InvalidSpreadsheetError`] when a part cannot be read.
+#[cfg(feature = "admin")]
+pub(crate) fn uncached_formulas(bytes: &[u8]) -> Result<Vec<String>, SpreadsheetReadError> {
+    let reader: Box<dyn ReadSeek + '_> = Box::new(Cursor::new(bytes));
+    let mut archive: Archive<'_> =
+        ZipArchive::new(reader).map_err(|error| invalid(error.to_string()))?;
+    let (sheets, _) = workbook::sheets(&mut archive).map_err(invalid)?;
+    let Some(first) = sheets.first() else {
+        return Ok(Vec::new());
+    };
+    if archive.index_for_name(&first.path).is_none() {
+        return Ok(Vec::new());
+    }
+    workbook::uncached_formulas(&mut archive, &first.path).map_err(invalid)
+}
+
 /// Run `job` on the blocking pool once `semaphore` (or the shared one)
 /// gives a permit.
-async fn guarded<T: Send + 'static>(
+pub(crate) async fn guarded<T: Send + 'static>(
     semaphore: Option<Arc<Semaphore>>,
     job: impl FnOnce() -> Result<T, SpreadsheetReadError> + Send + 'static,
 ) -> Result<T, SpreadsheetReadError> {

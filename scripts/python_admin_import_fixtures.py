@@ -5,9 +5,9 @@ Imported by ``scripts/python_fixtures.py``, which writes the result to
 
 ``im_items`` (row scope: ``owner`` is the signed-in email, ``title``
 unique) has ``can_import=True``. The steps cover the list link, the
-upload page, an ``.xlsx`` without the spreadsheet extra (recorded with
-``spreadsheet_available`` patched off, as the Rust port reads CSV only),
-an unparseable CSV, a preview with every kind of refused row, a clean
+upload page, a two-byte ``.xlsx`` the reader refuses (the workbooks
+themselves are in ``python_admin_import_xlsx_fixtures.py``), an
+unparseable CSV, a preview with every kind of refused row, a clean
 preview, a forged payload, the commit and a replayed nonce. The clean
 preview is marked ``payload_varies``: zlib output is not specified byte for
 byte, so the Rust test compares that page with the signed payload masked,
@@ -20,7 +20,6 @@ import asyncio
 import datetime
 import uuid
 from typing import Any
-from unittest import mock
 
 import bcrypt
 from sqlalchemy import String
@@ -165,20 +164,16 @@ def record_admin_import() -> dict[str, Any]:
     """Record the CSV import scenario."""
     hashed = bcrypt.hashpw(PASSWORD.encode(), BCRYPT_SALT).decode()
     built = {**IM_SCENARIO, "site": _site_arguments(IM_SCENARIO["site"])}
-    with mock.patch(
-        "tempest_fastapi_sdk.admin._routes_create.spreadsheet_available",
-        return_value=False,
-    ):
-        result = asyncio.run(
-            _run_scenario(
-                built,
-                hashed,
-                tables=IM_TABLES,
-                seed_rows=_im_seed,
-                build_site=_build_im_site,
-                policy=_policy,
-            )
+    result = asyncio.run(
+        _run_scenario(
+            built,
+            hashed,
+            tables=IM_TABLES,
+            seed_rows=_im_seed,
+            build_site=_build_im_site,
+            policy=_policy,
         )
+    )
     result["site"] = IM_SCENARIO["site"]
     for step in result["steps"]:
         if step["name"] == "clean":

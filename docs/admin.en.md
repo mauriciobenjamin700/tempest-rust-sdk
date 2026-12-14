@@ -1186,8 +1186,43 @@ fn main() {
     the file would carry the password in plain text, and the import would
     save the row with no password at all.
 
-`.xlsx` is not read yet: the upload answers with the spreadsheet extra's
-message.
+### Import `.xlsx`
+
+With the `spreadsheet` feature the same upload takes an `.xlsx` (by its
+name or its ZIP signature). The first sheet becomes the CSV the two steps
+above already validate, preview and sign, so a workbook goes through the
+same rules:
+
+- row 1 is the header; blank rows are skipped;
+- an empty cell becomes `""`, a boolean `true`/`false`, a date or time ISO
+  8601 (`2026-01-15T00:00:00`), a whole number stored as a float loses its
+  `.0` (`3.0` is `3`), a duration is Python's `str()` (`1 day, 2:00:00`);
+- reading stops at 32 768 rows and 16 MiB decompressed (the message asks
+  to split the file), and the resulting CSV must also fit the 512 KiB;
+- a formula **with no calculated value** (what openpyxl and pandas write)
+  refuses the file naming the cells, instead of silently importing
+  `NULL`; open and save it in Excel or LibreOffice first.
+
+Without the feature an `.xlsx` is refused with the spreadsheet extra's
+message, as Python does without `openpyxl`. The reader is the
+`spreadsheet` module's own `read_xlsx`:
+
+```rust
+use tempest_rust_sdk::spreadsheet::{read_xlsx, Workbook, XlsxCellValue, XlsxLimits, XlsxSource};
+
+fn main() {
+    let mut workbook = Workbook::new();
+    let sheet = workbook.add_worksheet();
+    sheet.write_string(0, 0, "title").expect("cell");
+    sheet.write_string(0, 1, "qty").expect("cell");
+    sheet.write_string(1, 0, "Alpha").expect("cell");
+    sheet.write_number(1, 1, 3.0).expect("cell");
+    let bytes: Vec<u8> = workbook.save_to_buffer().expect("xlsx");
+    let rows = read_xlsx(&XlsxSource::Bytes(bytes), 0, &XlsxLimits::default()).expect("rows");
+    assert_eq!(rows[0]["title"], XlsxCellValue::Text("Alpha".to_owned()));
+    assert_eq!(rows[0]["qty"], XlsxCellValue::Int(3));
+}
+```
 
 ## Files: `upload_fields`
 
@@ -1437,6 +1472,5 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): XLSX import,
-location maps, the SQL
+Left for the next slice (full map in D51): location maps, the SQL
 shell and the storage, tasks and logs pages.

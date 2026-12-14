@@ -57,6 +57,8 @@ pub use reader::{
     XlsxSource, read_xlsx, read_xlsx_as, read_xlsx_as_async, read_xlsx_async, read_xlsx_sheets,
     read_xlsx_sheets_async,
 };
+#[cfg(all(feature = "spreadsheet", feature = "admin"))]
+pub(crate) use reader::{guarded, uncached_formulas};
 #[cfg(feature = "spreadsheet")]
 pub use rust_xlsxwriter::{Workbook, Worksheet, XlsxError};
 pub use styles::SheetStyle;

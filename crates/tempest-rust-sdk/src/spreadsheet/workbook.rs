@@ -512,3 +512,138 @@ pub(super) fn rows<R: Read + Seek, E>(
         buffer.clear();
     }
 }
+
+#[cfg(feature = "admin")]
+/// Column letters of a 1-based column index (`1` is `A`): `_letters_for`.
+fn letters(mut column: u32) -> String {
+    let mut out: Vec<char> = Vec::new();
+    while column > 0 {
+        let remainder: u32 = (column - 1) % 26;
+        column = (column - 1) / 26;
+        out.push(char::from_u32(u32::from('A') + remainder).unwrap_or('A'));
+    }
+    out.iter().rev().collect()
+}
+
+#[cfg(feature = "admin")]
+/// What `_uncached_formulas` looks at in one `<c>`: its direct `<v>`
+/// (and whether it holds text), `<is>` and `<f>`.
+#[derive(Default)]
+struct FormulaCell {
+    column: u32,
+    string_typed: bool,
+    value: Option<bool>,
+    inline: bool,
+    formula: bool,
+}
+
+#[cfg(feature = "admin")]
+impl FormulaCell {
+    /// Whether the formula, if any, stored its result.
+    fn cached(&self) -> bool {
+        self.value == Some(true) || (self.value.is_some() && self.string_typed)
+    }
+}
+
+#[cfg(feature = "admin")]
+/// `_uncached_formulas` over the sheet at `path`: the coordinates (`B2`),
+/// in sheet order, of formula cells with no calculated value in a column
+/// whose row-1 cell has one. A formula counts as cached when its `<v>`
+/// holds text, or is empty on a `t="str"` cell (a formula that evaluated
+/// to empty text).
+pub(super) fn uncached_formulas<R: Read + Seek>(
+    archive: &mut ZipArchive<R>,
+    path: &str,
+) -> Result<Vec<String>, Reason> {
+    let file = archive.by_name(path).map_err(|error| error.to_string())?;
+    let mut reader: Reader<BufReader<_>> = Reader::from_reader(BufReader::new(file));
+    let mut buffer: Vec<u8> = Vec::new();
+    let mut headed: HashSet<u32> = HashSet::new();
+    let mut missing: Vec<(u32, String)> = Vec::new();
+    let mut row_counter: u32 = 0;
+    let mut column_counter: u32 = 0;
+    let mut cell: Option<FormulaCell> = None;
+    let mut depth: u32 = 0;
+    let mut in_value: bool = false;
+    loop {
+        let event = reader
+            .read_event_into(&mut buffer)
+            .map_err(|error| error.to_string())?;
+        let empty: bool = matches!(event, Event::Empty(_));
+        match event {
+            Event::Start(start) | Event::Empty(start) if cell.is_none() => {
+                match local(start.name().as_ref().as_bytes()) {
+                    b"row" => {
+                        row_counter = row_number(&start, row_counter);
+                        column_counter = 0;
+                    }
+                    b"c" => {
+                        column_counter = column_number(&start, column_counter);
+                        if !empty {
+                            cell = Some(FormulaCell {
+                                column: column_counter,
+                                string_typed: attribute(&start, "t").as_deref() == Some("str"),
+                                ..FormulaCell::default()
+                            });
+                            depth = 0;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Event::Start(start) | Event::Empty(start) => {
+                if depth == 0
+                    && let Some(cell) = cell.as_mut()
+                {
+                    match local(start.name().as_ref().as_bytes()) {
+                        b"v" => {
+                            cell.value = Some(false);
+                            in_value = !empty;
+                        }
+                        b"is" => cell.inline = true,
+                        b"f" => cell.formula = true,
+                        _ => {}
+                    }
+                }
+                if !empty {
+                    depth += 1;
+                }
+            }
+            Event::Text(content) if in_value && depth == 1 && !content.is_empty() => {
+                if let Some(cell) = cell.as_mut() {
+                    cell.value = Some(true);
+                }
+            }
+            Event::GeneralRef(_) if in_value && depth == 1 => {
+                if let Some(cell) = cell.as_mut() {
+                    cell.value = Some(true);
+                }
+            }
+            Event::End(_) if depth > 0 => {
+                depth -= 1;
+                in_value = in_value && depth > 0;
+            }
+            Event::End(end) if local(end.name().as_ref().as_bytes()) == b"c" => {
+                if let Some(done) = cell.take() {
+                    let has_value: bool = done.value.is_some() || done.inline;
+                    if row_counter == 1 {
+                        if has_value {
+                            headed.insert(done.column);
+                        }
+                    } else if done.formula && !done.cached() {
+                        let reference: String = format!("{}{row_counter}", letters(done.column));
+                        missing.push((done.column, reference));
+                    }
+                }
+            }
+            Event::Eof => break,
+            _ => {}
+        }
+        buffer.clear();
+    }
+    Ok(missing
+        .into_iter()
+        .filter(|(column, _)| headed.contains(column))
+        .map(|(_, reference)| reference)
+        .collect())
+}

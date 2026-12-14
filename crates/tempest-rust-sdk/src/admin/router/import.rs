@@ -1,5 +1,9 @@
 //! The CSV import pages: Python's `import_form`, `import_submit`,
-//! `import_confirm`, `_import_page` and `_import_pass`.
+//! `import_confirm`, `_import_page` and `_import_pass`. With the
+//! `spreadsheet` feature an `.xlsx` upload is read too ([`xlsx`]).
+
+#[cfg(feature = "spreadsheet")]
+mod xlsx;
 
 use std::sync::Arc;
 
@@ -36,6 +40,7 @@ const ZIP_SIGNATURE: &[u8] = b"PK\x03\x04";
 
 /// The extra Python names when `.xlsx` cannot be read: Python's
 /// `ADMIN_SPREADSHEET_EXTRA`.
+#[cfg(not(feature = "spreadsheet"))]
 const SPREADSHEET_EXTRA: &str = "tempest-fastapi-sdk[spreadsheet]";
 
 /// Who is importing into which admin.
@@ -105,7 +110,7 @@ fn render<B: AdminAuthBackend>(
         ("payload", page.payload.map_or_else(none, Value::from)),
         ("submission_nonce", nonce),
         ("max_bytes", Value::from(ADMIN_IMPORT_MAX_BYTES)),
-        ("xlsx_available", Value::from(false)),
+        ("xlsx_available", Value::from(cfg!(feature = "spreadsheet"))),
         ("form_error", page.form_error.map_or_else(none, Value::from)),
     ]);
     state.render(
@@ -231,28 +236,100 @@ async fn import_form<B: AdminAuthBackend>(
 }
 
 /// The uploaded file as CSV text, or the message the page shows instead:
-/// the size cap, `.xlsx` (read only with the spreadsheet extra), UTF-8.
-fn upload_text<B: AdminAuthBackend>(
+/// the size cap, `.xlsx` (read only with the `spreadsheet` feature, and
+/// then turned into CSV, which must fit the cap too), UTF-8.
+async fn upload_text<B: AdminAuthBackend>(
     state: &AdminState<B>,
     filename: &str,
     raw: &[u8],
-) -> Result<String, String> {
-    if raw.len() > ADMIN_IMPORT_MAX_BYTES {
-        return Err(admin_text(
+) -> Result<Result<String, String>, AdminError> {
+    let too_large = || {
+        admin_text(
             state.locale(),
             "import.error.too_large",
             &[("max_kib", (ADMIN_IMPORT_MAX_BYTES / 1024).to_string())],
-        ));
+        )
+    };
+    if raw.len() > ADMIN_IMPORT_MAX_BYTES {
+        return Ok(Err(too_large()));
     }
+    let converted: Vec<u8>;
+    let mut raw: &[u8] = raw;
     if filename.to_lowercase().ends_with(".xlsx") || raw.starts_with(ZIP_SIGNATURE) {
-        return Err(admin_text(
-            state.locale(),
-            "import.error.xlsx_extra",
-            &[("extra", SPREADSHEET_EXTRA.to_owned())],
-        ));
+        converted = match xlsx_text(state, raw).await? {
+            Ok(text) if text.len() > ADMIN_IMPORT_MAX_BYTES => return Ok(Err(too_large())),
+            Ok(text) => text.into_bytes(),
+            Err(message) => return Ok(Err(message)),
+        };
+        raw = &converted;
     }
     let raw: &[u8] = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(raw);
-    String::from_utf8(raw.to_vec()).map_err(|_| state.text("import.error.unreadable"))
+    Ok(String::from_utf8(raw.to_vec()).map_err(|_| state.text("import.error.unreadable")))
+}
+
+/// Without the `spreadsheet` feature an `.xlsx` is refused, naming the
+/// extra, as Python does without `openpyxl`.
+#[cfg(not(feature = "spreadsheet"))]
+#[allow(clippy::unused_async)]
+async fn xlsx_text<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    _raw: &[u8],
+) -> Result<Result<String, String>, AdminError> {
+    Ok(Err(admin_text(
+        state.locale(),
+        "import.error.xlsx_extra",
+        &[("extra", SPREADSHEET_EXTRA.to_owned())],
+    )))
+}
+
+/// The first tab of an `.xlsx` as CSV text, or the refusal the page
+/// shows: formulas without a cached value (the first
+/// [`xlsx::FORMULA_CELLS_SHOWN`] named), a reader limit, not a workbook.
+#[cfg(feature = "spreadsheet")]
+async fn xlsx_text<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    raw: &[u8],
+) -> Result<Result<String, String>, AdminError> {
+    use xlsx::{
+        ADMIN_XLSX_IMPORT_MAX_ROWS, ADMIN_XLSX_IMPORT_MAX_UNCOMPRESSED_BYTES, FORMULA_CELLS_SHOWN,
+        XlsxRefusal,
+    };
+    let refusal: XlsxRefusal = match xlsx::xlsx_to_csv(raw.to_vec()).await {
+        Ok(text) => return Ok(Ok(text)),
+        Err(refusal) => refusal,
+    };
+    let message: String = match refusal {
+        XlsxRefusal::UncachedFormula(cells) => {
+            let mut shown: String = cells
+                .iter()
+                .take(FORMULA_CELLS_SHOWN)
+                .cloned()
+                .collect::<Vec<String>>()
+                .join(", ");
+            if cells.len() > FORMULA_CELLS_SHOWN {
+                shown.push_str(", …");
+            }
+            admin_text(
+                state.locale(),
+                "import.error.xlsx_formula",
+                &[("cells", shown)],
+            )
+        }
+        XlsxRefusal::TooLarge => admin_text(
+            state.locale(),
+            "import.error.xlsx_too_large",
+            &[
+                ("max_rows", ADMIN_XLSX_IMPORT_MAX_ROWS.to_string()),
+                (
+                    "max_mib",
+                    (ADMIN_XLSX_IMPORT_MAX_UNCOMPRESSED_BYTES / (1024 * 1024)).to_string(),
+                ),
+            ],
+        ),
+        XlsxRefusal::Unreadable => state.text("import.error.unreadable_xlsx"),
+        XlsxRefusal::Internal(error) => return Err(AdminError::from(error)),
+    };
+    Ok(Err(message))
 }
 
 async fn import_submit<B: AdminAuthBackend>(
@@ -277,7 +354,7 @@ async fn import_submit<B: AdminAuthBackend>(
         nav: &nav,
         admin,
     };
-    let text: String = match upload_text(&state, &file.filename, &file.bytes) {
+    let text: String = match upload_text(&state, &file.filename, &file.bytes).await? {
         Ok(text) => text,
         Err(message) => return render(&state, &importing, ImportPage::refused(message)),
     };
