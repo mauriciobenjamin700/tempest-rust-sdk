@@ -68,9 +68,12 @@
 //! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics,
 //! `tests/fixtures/admin_import_xlsx.json`
 //! (`scripts/python_admin_import_xlsx_fixtures.py`) the `.xlsx` import,
-//! whose uploads are recorded as `body_base64`, and
+//! whose uploads are recorded as `body_base64`,
 //! `tests/fixtures/admin_sql_shell.json`
-//! (`scripts/python_admin_sql_shell_fixtures.py`) the SQL console.
+//! (`scripts/python_admin_sql_shell_fixtures.py`) the SQL console, and
+//! `tests/fixtures/admin_tasks_logs.json`
+//! (`scripts/python_admin_tasks_logs_fixtures.py`) the task panel and the
+//! logs page.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -138,6 +141,7 @@ const UPLOAD_FIXTURES: &str = include_str!("fixtures/admin_upload.json");
 const METRICS_FIXTURES: &str = include_str!("fixtures/admin_metrics.json");
 const IMPORT_XLSX_FIXTURES: &str = include_str!("fixtures/admin_import_xlsx.json");
 const SQL_SHELL_FIXTURES: &str = include_str!("fixtures/admin_sql_shell.json");
+const TASKS_LOGS_FIXTURES: &str = include_str!("fixtures/admin_tasks_logs.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -226,6 +230,8 @@ async fn build(scenario: &Value) -> Scenario {
         AdminThrottle::Disabled
     };
     options.mfa_throttle = Some(throttle(&clock, 2, 600));
+    #[cfg(feature = "tasks")]
+    admin_support::tasks_logs_options(scenario, &mut options, &clock);
     let now: Arc<Mutex<DateTime<Utc>>> = Arc::clone(&clock);
     options.clock = Arc::new(move || *now.lock().unwrap_or_else(PoisonError::into_inner));
     options.token_factory = Arc::new(move |nbytes: usize| {
@@ -568,6 +574,14 @@ async fn create_handler_scenario_matches_python() {
     let fixture: Value =
         serde_json::from_str(CREATE_HANDLER_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[cfg(feature = "tasks")]
+#[tokio::test]
+async fn tasks_logs_scenarios_match_python() {
+    let fixture: Value = serde_json::from_str(TASKS_LOGS_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+    run(&fixture["scenarios"][1]).await;
 }
 
 #[tokio::test]

@@ -261,6 +261,8 @@ Writes these files:
   ``.xlsx`` import (``scripts/python_admin_import_xlsx_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_sql_shell.json``: the SQL
   console and its analyser (``scripts/python_admin_sql_shell_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_tasks_logs.json``: the task
+  panel and the logs page (``scripts/python_admin_tasks_logs_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_action_schema.json``: a
   custom action declared with ``schema=``
   (``scripts/python_admin_action_schema_fixtures.py``).
@@ -415,6 +417,7 @@ from python_admin_upload_fixtures import record_admin_upload
 from python_admin_metrics_fixtures import record_admin_metrics
 from python_admin_import_xlsx_fixtures import record_admin_import_xlsx
 from python_admin_sql_shell_fixtures import record_admin_sql_shell
+from python_admin_tasks_logs_fixtures import record_admin_tasks_logs
 from python_admin_audit_writes_fixtures import record_admin_audit_writes
 from python_admin_bulk_edit_fixtures import record_admin_bulk_edit
 from python_admin_choices_fixtures import record_admin_choices
@@ -835,6 +838,7 @@ def main() -> None:
         ("admin_metrics.json", record_admin_metrics),
         ("admin_import_xlsx.json", record_admin_import_xlsx),
         ("admin_sql_shell.json", record_admin_sql_shell),
+        ("admin_tasks_logs.json", record_admin_tasks_logs),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

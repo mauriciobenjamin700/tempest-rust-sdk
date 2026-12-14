@@ -15,6 +15,7 @@ mod history;
 mod impersonation;
 mod import;
 mod inlines;
+mod logs;
 mod m2m;
 mod metrics;
 mod multipart;
@@ -24,11 +25,13 @@ mod related;
 #[cfg(feature = "admin-sql")]
 mod sql_shell;
 mod surfaces;
+mod tasks;
 mod uploads;
 
 use std::collections::BTreeMap;
 use std::fmt;
 use std::future::Future;
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 
@@ -56,6 +59,7 @@ use super::session::{
 use super::site::{
     AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSurface, AdminSurfacePolicy,
 };
+use super::tasks::TaskPanelService;
 use super::templates::{TemplateObject, URL_BASE_KEY, environment};
 use crate::core::UuidFactory;
 use crate::encoding::sha256_hex;
@@ -152,6 +156,13 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub token_factory: AdminTokenFactory,
     /// Mints the `id` of a created row.
     pub uuid_factory: UuidFactory,
+    /// Mounts `GET /logs` and its export over `log_dir`: Python's
+    /// `show_logs`.
+    pub show_logs: bool,
+    /// The directory of `configure_logging`'s JSON files.
+    pub log_dir: PathBuf,
+    /// Mounts the task panel at `/tasks`: Python's `tasks`.
+    pub tasks: Option<TaskPanelService>,
 }
 
 impl<B: AdminAuthBackend> fmt::Debug for AdminRouterOptions<B> {
@@ -191,6 +202,9 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             clock: Arc::new(crate::db::utc_now),
             token_factory: Arc::new(token_urlsafe),
             uuid_factory: Arc::new(uuid::Uuid::new_v4),
+            show_logs: false,
+            log_dir: PathBuf::from("logs"),
+            tasks: None,
         }
     }
 }
@@ -235,6 +249,9 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) clock: AdminClock,
     pub(crate) token_factory: AdminTokenFactory,
     pub(crate) uuid_factory: UuidFactory,
+    pub(crate) show_logs: bool,
+    pub(crate) log_dir: PathBuf,
+    pub(crate) tasks: Option<TaskPanelService>,
 }
 
 /// What a route reads off the request.
@@ -640,9 +657,9 @@ impl<B: AdminAuthBackend> AdminState<B> {
                     none()
                 },
             ),
-            ("nav_logs_url", none()),
+            ("nav_logs_url", self.surface_url(nav, AdminSurface::Logs)),
             ("nav_sql_url", self.surface_url(nav, AdminSurface::Sql)),
-            ("nav_tasks_url", none()),
+            ("nav_tasks_url", self.surface_url(nav, AdminSurface::Tasks)),
             ("nav_metrics_areas", self.nav_metrics_areas(nav)),
             ("nav_storage_url", none()),
             (
@@ -850,25 +867,11 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         clock,
         token_factory: options.token_factory,
         uuid_factory: options.uuid_factory,
+        show_logs: options.show_logs,
+        log_dir: options.log_dir,
+        tasks: options.tasks,
     });
-    let path = |tail: &str| format!("{prefix}{tail}");
-    Ok(Router::new()
-        .route(
-            &path("/static/{*path}"),
-            get(
-                |axum::extract::Path(file): axum::extract::Path<String>| async move {
-                    if file == "admin.css" {
-                        static_file(ADMIN_CSS, "text/css; charset=utf-8")
-                    } else {
-                        AdminError::http(StatusCode::NOT_FOUND, "not found").into_response()
-                    }
-                },
-            ),
-        )
-        .route(
-            &path("/_ssr/htmx.js"),
-            get(|| async { static_file(HTMX_JS, "application/javascript") }),
-        )
+    Ok(static_routes(&prefix)
         .merge(auth_routes::routes(&prefix, &state))
         .merge(pages::routes(&prefix, &state))
         .merge(export::routes(&prefix, &state))
@@ -880,6 +883,27 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(uploads::routes(&prefix, &state))
         .merge(surfaces::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
+}
+
+/// The bundled stylesheet and HTMX, served under the prefix.
+fn static_routes(prefix: &str) -> Router {
+    Router::new()
+        .route(
+            &format!("{prefix}/static/{{*path}}"),
+            get(
+                |axum::extract::Path(file): axum::extract::Path<String>| async move {
+                    if file == "admin.css" {
+                        static_file(ADMIN_CSS, "text/css; charset=utf-8")
+                    } else {
+                        AdminError::http(StatusCode::NOT_FOUND, "not found").into_response()
+                    }
+                },
+            ),
+        )
+        .route(
+            &format!("{prefix}/_ssr/htmx.js"),
+            get(|| async { static_file(HTMX_JS, "application/javascript") }),
+        )
 }
 
 /// A route's path parameters, decoded, in declaration order.

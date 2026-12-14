@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
-use minijinja::value::{Kwargs, Object, ObjectRepr, Serde, ValueKind};
+use minijinja::value::{Enumerator, Kwargs, Object, ObjectRepr, Serde, ValueKind};
 use minijinja::{Environment, Error, ErrorKind, State, Value};
 
 use super::display::{cell_view, format_number, humanize_field, short_identity};
@@ -16,7 +16,7 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 15] = [
+const TEMPLATES: [(&str, &str); 18] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
@@ -43,6 +43,7 @@ const TEMPLATES: [(&str, &str); 15] = [
     ("import.html", include_str!("assets/templates/import.html")),
     ("list.html", include_str!("assets/templates/list.html")),
     ("login.html", include_str!("assets/templates/login.html")),
+    ("logs.html", include_str!("assets/templates/logs.html")),
     (
         "metrics_area.html",
         include_str!("assets/templates/metrics_area.html"),
@@ -53,7 +54,20 @@ const TEMPLATES: [(&str, &str); 15] = [
         "sql_shell.html",
         include_str!("assets/templates/sql_shell.html"),
     ),
+    (
+        "task_detail.html",
+        include_str!("assets/templates/task_detail.html"),
+    ),
+    ("tasks.html", include_str!("assets/templates/tasks.html")),
 ];
+
+/// The list literal `logs.html` appends to, and what replaces it.
+///
+/// Jinja2 lists are mutable and the template builds each record's context
+/// fields with `{% set _ = ctx.append(...) %}`; a `minijinja` list literal
+/// is immutable. The bundled file stays a byte-for-byte copy of Python's,
+/// and only this literal is swapped, at load time, for a [`MutableList`].
+const LOGS_LIST_LITERAL: (&str, &str) = ("{% set ctx = [] %}", "{% set ctx = mutable_list() %}");
 
 /// Context key holding the absolute URL of the admin prefix, which
 /// `url_for` prepends as Starlette's `request.url_for` does.
@@ -129,6 +143,57 @@ impl Object for TemplateObject {
             .get(method)
             .cloned()
             .ok_or_else(|| Error::new(ErrorKind::UnknownMethod, format!("no method {method}")))
+    }
+}
+
+/// A list `append` can grow: Python's `list`, as `logs.html` uses it.
+#[derive(Debug, Default)]
+pub(crate) struct MutableList(std::sync::Mutex<Vec<Value>>);
+
+impl MutableList {
+    fn items(&self) -> Vec<Value> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Object for MutableList {
+    fn repr(self: &Arc<Self>) -> ObjectRepr {
+        ObjectRepr::Seq
+    }
+
+    fn get_value(self: &Arc<Self>, key: &Value) -> Option<Value> {
+        let index: usize = key.as_usize()?;
+        self.items().get(index).cloned()
+    }
+
+    fn enumerate(self: &Arc<Self>) -> Enumerator {
+        Enumerator::Values(self.items())
+    }
+
+    fn is_true(self: &Arc<Self>) -> bool {
+        !self.items().is_empty()
+    }
+
+    fn call_method(
+        self: &Arc<Self>,
+        _state: &mut State<'_, '_>,
+        method: &str,
+        args: &[Value],
+    ) -> Result<Value, Error> {
+        if method != "append" {
+            return Err(Error::new(
+                ErrorKind::UnknownMethod,
+                format!("no method {method}"),
+            ));
+        }
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(args.first().cloned().unwrap_or_default());
+        Ok(Value::from(()))
     }
 }
 
@@ -347,10 +412,21 @@ pub(crate) fn environment(locale: &str) -> Environment<'static> {
     environment.set_formatter(formatter);
     environment.set_unknown_method_callback(python_methods);
     for (name, source) in TEMPLATES {
+        let (literal, mutable) = LOGS_LIST_LITERAL;
+        let source: String = if name == "logs.html" {
+            assert!(source.contains(literal), "logs.html builds `ctx` as before");
+            source.replace(literal, mutable)
+        } else {
+            source.to_owned()
+        };
         environment
-            .add_template(name, source)
+            .add_template_owned(name, source)
             .unwrap_or_else(|error| panic!("bundled admin template {name}: {error}"));
     }
+    environment.add_function(
+        "mutable_list",
+        || Value::from_object(MutableList::default()),
+    );
     let cell_locale: String = locale.to_owned();
     environment.add_filter("cell", move |value: Value| -> Value {
         let view = match value.downcast_object_ref::<CellValue>() {

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ t("nav.tasks") }} · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="tempest-admin-tasks">
+  <div class="tempest-admin-list__header">
+    <h1>{{ t("nav.tasks") }}</h1>
+  </div>
+
+  <p class="tempest-admin-tasks__scope">
+    {{ t("tasks.scope") }}
+  </p>
+
+  {% if shows_runs %}
+  <h2 class="tempest-admin-tasks__heading">{{ t("tasks.runs") }}</h2>
+  <form method="get" action="{{ tasks_url }}" class="tempest-admin-list__filters">
+    <label>
+      <span>{{ t("tasks.col.status") }}</span>
+      <select name="status">
+        <option value=""{% if not status_filter %} selected{% endif %}>{{ t("tasks.all") }}</option>
+        {% for value in statuses %}
+        <option value="{{ value.value }}"{% if value.value == status_filter %} selected{% endif %}>{{ value.value }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">{{ t("common.filter") }}</button>
+  </form>
+
+  {% if runs %}
+  <div class="tempest-admin-table-wrap">
+    <table class="tempest-admin-list__table">
+      <thead>
+        <tr>
+          <th>{{ t("tasks.col.kind") }}</th>
+          <th>{{ t("tasks.col.status") }}</th>
+          <th>{{ t("tasks.col.progress") }}</th>
+          <th>{{ t("tasks.col.stage") }}</th>
+          <th>{{ t("tasks.col.attempts") }}</th>
+          <th>{{ t("tasks.col.requested") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in runs %}
+        <tr>
+          <td><a href="{{ tasks_url }}/{{ job.id }}">{{ job.kind }}</a></td>
+          <td><span class="tempest-admin-tasks__status tempest-admin-tasks__status--{{ job.status }}">{{ job.status }}</span></td>
+          <td>
+            <span class="tempest-admin-tasks__bar" role="img" aria-label="{{ t('tasks.percent', value=(job.progress * 100) | round(0) | int) }}">
+              <span class="tempest-admin-tasks__bar-fill" style="width: {{ (job.progress * 100) | round(0) | int }}%"></span>
+            </span>
+          </td>
+          <td>{{ job.stage or "—" }}</td>
+          <td>{{ job.attempts }}/{{ job.max_attempts }}</td>
+          <td>{{ job.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="tempest-admin-tasks__empty">
+    {{ t("tasks.no_runs.lead") }}
+    <code>JobStore</code> {{ t("tasks.no_runs.tail") }}
+  </p>
+  {% endif %}
+  {% endif %}
+
+  {% if shows_schedule %}
+  <h2 class="tempest-admin-tasks__heading">{{ t("tasks.schedule") }}</h2>
+  {% if schedule %}
+  <div class="tempest-admin-table-wrap">
+    <table class="tempest-admin-list__table">
+      <thead>
+        <tr>
+          <th>{{ t("tasks.col.task") }}</th>
+          <th>{{ t("tasks.schedule") }}</th>
+          <th>{{ t("tasks.col.retries") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in schedule %}
+        <tr>
+          <td>{{ task.name }}</td>
+          <td>
+            {%- if task.triggers %}
+            {%- for trigger in task.triggers %}
+            <div class="tempest-admin-tasks__trigger">
+              {%- if trigger.cron %}<code>{{ trigger.cron }}</code>
+              {%- if trigger.cron_offset_label %} <span class="tempest-admin-tasks__offset">{{ trigger.cron_offset_label }}</span>{% endif %}
+              {%- elif trigger.interval_seconds %}{{ t("tasks.every", seconds=trigger.interval_seconds | int) }}
+              {%- elif trigger.run_at %}{{ t("tasks.once_at", at=trigger.run_at) }}
+              {%- else %}—
+              {%- endif %}
+            </div>
+            {%- endfor %}
+            {%- else %}{{ t("tasks.on_demand") }}
+            {%- endif %}
+          </td>
+          <td>
+            {% if task.retry_on_error %}
+              {{ t("tasks.up_to", max=task.max_retries if task.max_retries is not none else t("tasks.default")) }}
+            {% else %}
+              {{ t("tasks.off") }}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="tempest-admin-tasks__empty">
+    {{ t("tasks.no_schedule") }}
+  </p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
