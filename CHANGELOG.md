@@ -34,6 +34,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   vermelho, unidades e filtro de período `DateRangeFilter` no
   `display_timezone`). Novo `AdminSurface` e
   `AdminRouterOptions::surface_policy`; `AdminSiteError::MetricsSlug`.
+- Importação XLSX no admin (D97), com a feature `spreadsheet`: o upload de
+  `/m/{slug}/import` aceita `.xlsx` (nome ou assinatura ZIP), lê a
+  primeira aba com os limites do Python (32 768 linhas, 16 MiB
+  descompactados) e a converte no CSV da prévia; fórmula sem valor
+  calculado recusa o arquivo nomeando as células.
 - Importação CSV no admin (D96): `AdminModelOptions::can_import` abre
   `/m/{slug}/import`, com prévia validada numa transação desfeita (linhas
   aceitas, erros por linha, conflito de unique e `row_scope`), token

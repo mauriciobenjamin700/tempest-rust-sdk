@@ -28,6 +28,7 @@ same bytes Jinja2 does.
 from __future__ import annotations
 
 import asyncio
+import base64
 import datetime
 import decimal
 import hashlib
@@ -53,7 +54,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 import tempest_fastapi_sdk.admin._router_scope as admin_router_scope_module
 import tempest_fastapi_sdk.admin._routes_auth as admin_routes_auth_module
-import tempest_fastapi_sdk.admin._routes_create as admin_routes_create_module
 import tempest_fastapi_sdk.admin._routes_pages as admin_routes_pages_module
 import tempest_fastapi_sdk.admin.auth as admin_auth_module
 import tempest_fastapi_sdk.admin.router as admin_router_module
@@ -535,7 +535,6 @@ async def _run_scenario(
         mock.patch.object(admin_routes_pages_module, "datetime", moving),
         mock.patch.object(admin_router_scope_module, "datetime", moving),
         mock.patch.object(admin_auth_module, "utcnow", lambda: clock.now),
-        mock.patch.object(admin_routes_create_module, "spreadsheet_available", lambda: False),
         mock.patch.object(itsdangerous_timed, "time", types.SimpleNamespace(time=clock.timestamp)),
         mock.patch.object(totp_module, "time", types.SimpleNamespace(time=clock.timestamp)),
         mock.patch.object(secrets, "token_urlsafe", counter.token),
@@ -552,7 +551,7 @@ async def _run_scenario(
                 request = _substitute(step["request"], saved, clock.now)
                 sent_cookies = {**cookies, **request.get("cookies", {})}
                 headers: dict[str, str] = {}
-                content: str | None = None
+                content: str | bytes | None = None
                 content_type: str | None = None
                 if "files" in request:
                     content = _multipart(request.get("form", []), request["files"])
@@ -600,7 +599,8 @@ async def _run_scenario(
                         "request": {
                             **request,
                             "cookie": headers.get("cookie"),
-                            "body": content,
+                            "body": content if not isinstance(content, bytes) else None,
+                            **({"body_base64": base64.b64encode(content).decode()} if isinstance(content, bytes) else {}),
                             **({"content_type": content_type} if content_type else {}),
                         },
                         "status": response.status_code,
@@ -641,30 +641,41 @@ MULTIPART_BOUNDARY: str = "tempest-contract-boundary"
 """The boundary of every multipart step, so both SDKs get the same bytes."""
 
 
-def _multipart(form: list[list[str]], files: list[list[str]]) -> str:
+def _multipart(form: list[list[str]], files: list[list[Any]]) -> str | bytes:
     """A ``multipart/form-data`` body: the text fields, then each file.
+
+    A file's content is text, or ``{"base64": ...}`` for binary content
+    (an ``.xlsx``); the step keeps the base64 so the fixture stays JSON.
 
     Args:
         form (list[list[str]]): ``[name, value]`` text fields.
-        files (list[list[str]]): ``[name, filename, content_type, text]``.
+        files (list[list[Any]]): ``[name, filename, content_type, content]``.
 
     Returns:
-        str: The body, CRLF-delimited on :data:`MULTIPART_BOUNDARY`.
+        str | bytes: The body, CRLF-delimited on :data:`MULTIPART_BOUNDARY`;
+        ``bytes`` when a file is binary, ``str`` otherwise.
     """
-    parts: list[str] = [
+    parts: list[str | bytes] = [
         f'--{MULTIPART_BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'
         for name, value in form
     ]
-    parts.extend(
-        f'--{MULTIPART_BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"; '
-        f'filename="{filename}"\r\nContent-Type: {kind}\r\n\r\n{text}\r\n'
-        for name, filename, kind, text in files
-    )
-    return "".join(parts) + f"--{MULTIPART_BOUNDARY}--\r\n"
+    for name, filename, kind, content in files:
+        head = (
+            f'--{MULTIPART_BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"; '
+            f'filename="{filename}"\r\nContent-Type: {kind}\r\n\r\n'
+        )
+        if isinstance(content, dict):
+            parts.extend([head, base64.b64decode(content["base64"]), "\r\n"])
+        else:
+            parts.append(f"{head}{content}\r\n")
+    parts.append(f"--{MULTIPART_BOUNDARY}--\r\n")
+    if all(isinstance(part, str) for part in parts):
+        return "".join(part for part in parts if isinstance(part, str))
+    return b"".join(part.encode() if isinstance(part, str) else part for part in parts)
 
 
 def _upload(
-    name: str, path: str, form: list[list[str]], files: list[list[str]], **extra: Any
+    name: str, path: str, form: list[list[str]], files: list[list[Any]], **extra: Any
 ) -> dict[str, Any]:
     """A POST step with a multipart body carrying ``files``."""
     return {

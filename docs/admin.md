@@ -1176,8 +1176,44 @@ fn main() {
     arquivo traria a senha em texto puro, e a importação grava a linha sem
     senha nenhuma.
 
-`.xlsx` ainda não é lido: o upload responde com a mensagem do extra de
-planilha.
+### Importar `.xlsx`
+
+Com a feature `spreadsheet`, o mesmo upload aceita `.xlsx` (pelo nome ou
+pela assinatura ZIP do arquivo). A primeira aba vira o CSV que os dois
+passos acima já validam, mostram e assinam, então a planilha passa pelas
+mesmas regras:
+
+- a linha 1 é o cabeçalho; linha em branco é pulada;
+- célula vazia vira `""`, booleano `true`/`false`, data e hora ISO 8601
+  (`2026-01-15T00:00:00`), número inteiro gravado como float sem o `.0`
+  (`3.0` vira `3`), duração como o `str()` do Python (`1 day, 2:00:00`);
+- a leitura para em 32 768 linhas e 16 MiB descompactados (a mensagem
+  pede para dividir o arquivo), e o CSV resultante também precisa caber
+  nos 512 KiB;
+- fórmula **sem valor calculado** (o que openpyxl e pandas gravam) recusa
+  o arquivo nomeando as células, em vez de importar `NULL` calado; abra e
+  salve no Excel ou LibreOffice antes.
+
+Sem a feature, o `.xlsx` é recusado com a mensagem do extra de planilha,
+como o Python sem `openpyxl`. O leitor é o mesmo `read_xlsx` do módulo
+`spreadsheet`:
+
+```rust
+use tempest_rust_sdk::spreadsheet::{read_xlsx, Workbook, XlsxCellValue, XlsxLimits, XlsxSource};
+
+fn main() {
+    let mut workbook = Workbook::new();
+    let sheet = workbook.add_worksheet();
+    sheet.write_string(0, 0, "title").expect("cell");
+    sheet.write_string(0, 1, "qty").expect("cell");
+    sheet.write_string(1, 0, "Alpha").expect("cell");
+    sheet.write_number(1, 1, 3.0).expect("cell");
+    let bytes: Vec<u8> = workbook.save_to_buffer().expect("xlsx");
+    let rows = read_xlsx(&XlsxSource::Bytes(bytes), 0, &XlsxLimits::default()).expect("rows");
+    assert_eq!(rows[0]["title"], XlsxCellValue::Text("Alpha".to_owned()));
+    assert_eq!(rows[0]["qty"], XlsxCellValue::Int(3));
+}
+```
 
 ## Arquivos: `upload_fields`
 
@@ -1428,6 +1464,5 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51):
-importação XLSX,
 mapas de localização, SQL shell e as páginas de storage,
 tasks e logs.

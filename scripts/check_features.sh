@@ -40,6 +40,7 @@ COMBINATIONS=(
     firebase,webpush
     spreadsheet,api
     spreadsheet,http
+    admin,spreadsheet
     sse,auth
     db,sse
     sse,cache
