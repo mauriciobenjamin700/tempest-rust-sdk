@@ -10,13 +10,14 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use tempest_rust_sdk::admin::{
     AdminAction, AdminActionPolicy, AdminActionResult, AdminModel, AdminModelOptions, AdminSecret,
-    AdminValue,
+    AdminValue, make_mark_paid_action, make_reject_action,
 };
 use tempest_rust_sdk::artifacts::make_activate_artifact_action;
 use tempest_rust_sdk::exceptions::AppError;
+use tempest_rust_sdk::wallet::{ManualPayoutHooks, WalletLedgerOptions};
 use uuid::Uuid;
 
-use super::models::{aa_versions, act_orders, users};
+use super::models::{aa_versions, act_orders, ap_entries, ap_payouts, ap_users, users};
 use super::strings;
 
 fn shipped_at() -> DateTime<Utc> {
@@ -101,6 +102,35 @@ pub fn artifact_models() -> Vec<AdminModel> {
             ..AdminModelOptions::default()
         })
         .expect("aa_versions"),
+    ]
+}
+
+pub fn payout_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<users::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<ap_payouts::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["correlation_id", "amount_cents", "status"])),
+            actions: vec![
+                make_mark_paid_action::<ap_payouts::Entity>(ManualPayoutHooks::default()),
+                make_reject_action::<ap_payouts::Entity, ap_users::Entity, ap_entries::Entity>(
+                    WalletLedgerOptions::default(),
+                    ManualPayoutHooks::default(),
+                ),
+            ],
+            ..AdminModelOptions::default()
+        })
+        .expect("ap_payouts"),
+    ]
+}
+
+pub fn payout_extra_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<ap_users::Entity>(AdminModelOptions::default()).expect("ap_users"),
+        AdminModel::new::<ap_entries::Entity>(AdminModelOptions::default()).expect("ap_entries"),
     ]
 }
 
