@@ -22,7 +22,7 @@ use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
-use crate::admin::forms::{FormField, FormValues, parse_submission};
+use crate::admin::forms::{FormField, FormValues, duplicate_values, parse_submission};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
 use crate::admin::templates::zoned_cell_value;
@@ -97,6 +97,7 @@ struct FormPage<'a> {
     back_url: String,
     form_error: Option<String>,
     version: Option<String>,
+    title: Option<String>,
 }
 
 impl<B: AdminAuthBackend> AdminState<B> {
@@ -120,6 +121,9 @@ impl<B: AdminAuthBackend> AdminState<B> {
         ]);
         if let Some(identity) = page.identity {
             context.insert("identity", Value::from(identity));
+        }
+        if let Some(title) = page.title {
+            context.insert("form_title", Value::from(title));
         }
         context.insert("version_field", Value::from(VERSION_FIELD));
         context.insert("version_token", page.version.map_or_else(none, Value::from));
@@ -176,6 +180,7 @@ async fn create_form<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error: None,
         version: None,
+        title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
 }
@@ -259,6 +264,7 @@ async fn create_submit<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/", state.prefix),
         form_error,
         version: None,
+        title: None,
     };
     state.render_form(
         &incoming,
@@ -408,10 +414,83 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
             Value::from(format!("{}/m/{slug}/{identity}/delete", state.prefix)),
         ),
         ("links", Value::from(links)),
-        ("duplicate_url", none()),
+        (
+            "duplicate_url",
+            if admin.options.can_duplicate
+                && admin.options.can_create
+                && state.allows(principal, admin, AdminPermission::Create)
+            {
+                Value::from(format!("{}/m/{slug}/{identity}/duplicate", state.prefix))
+            } else {
+                none()
+            },
+        ),
         ("impersonate_url", none()),
     ]);
     state.render(incoming, "detail.html", context, status, Some(nav))
+}
+
+/// `GET {prefix}/m/{slug}/{identity}/duplicate`: the create form filled
+/// with a copy of one row: Python's `duplicate_form`.
+///
+/// The values come from [`duplicate_values`], plus the source's
+/// many-to-many links the principal reaches. The form posts to the
+/// ordinary create route, so the copy passes every check a new row does.
+async fn duplicate_form<B: AdminAuthBackend>(
+    state: Arc<AdminState<B>>,
+    incoming: Incoming,
+    params: Params,
+) -> AdminResult {
+    let session: AdminSession = state.require_session(&incoming.headers).await?;
+    let slug: &str = param(&params, "slug");
+    let identity: &str = param(&params, "identity");
+    let admin: &AdminModel = state.require_admin(slug, |admin| {
+        admin.options.can_duplicate && admin.options.can_create
+    })?;
+    let (principal, nav) = state.resolve_principal(&session).await?;
+    state.require_access(&principal, admin, AdminPermission::View)?;
+    state.require_access(&principal, admin, AdminPermission::Create)?;
+    let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
+    let prefill: FormValues = duplicate_values(admin, &row);
+    let mut fields: Vec<FormField> = fk::form_fields(
+        &state,
+        admin,
+        &principal,
+        None,
+        Some(&prefill),
+        &IndexMap::new(),
+        FormKind::Create,
+    )
+    .await?;
+    let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+    fields.extend(
+        m2m::form_fields(
+            &state,
+            admin,
+            &principal,
+            Some(&id),
+            None,
+            &IndexMap::new(),
+            &admin.options.readonly_fields,
+        )
+        .await?,
+    );
+    let page = FormPage {
+        admin,
+        mode: "create",
+        identity: None,
+        fields,
+        action_url: format!("{}/m/{slug}/new", state.prefix),
+        back_url: format!("{}/m/{slug}/{identity}", state.prefix),
+        form_error: None,
+        version: None,
+        title: Some(crate::admin::i18n::admin_text(
+            state.locale(),
+            "form.title.duplicate",
+            &[("model", admin.get_verbose_name())],
+        )),
+    };
+    state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
 }
 
 async fn edit_form<B: AdminAuthBackend>(
@@ -460,6 +539,7 @@ async fn edit_form<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error: None,
         version: version_token(admin, &row),
+        title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, StatusCode::OK)
 }
@@ -555,6 +635,7 @@ async fn edit_submit<B: AdminAuthBackend>(
         back_url: format!("{}/m/{slug}/{identity}", state.prefix),
         form_error,
         version,
+        title: None,
     };
     state.render_form(&incoming, &session, &principal, &nav, page, status)
 }
@@ -681,6 +762,10 @@ pub(super) fn routes<B: AdminAuthBackend>(prefix: &str, state: &Arc<AdminState<B
         .route(
             &format!("{prefix}/m/{{slug}}/{{identity}}/edit"),
             get(endpoint(state, edit_form::<B>)).post(endpoint(state, edit_submit::<B>)),
+        )
+        .route(
+            &format!("{prefix}/m/{{slug}}/{{identity}}/duplicate"),
+            get(endpoint(state, duplicate_form::<B>)),
         )
         .route(
             &format!("{prefix}/m/{{slug}}/{{identity}}/delete"),

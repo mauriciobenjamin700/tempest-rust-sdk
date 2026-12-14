@@ -104,6 +104,9 @@ pub struct AdminColumn {
     pub has_default: bool,
     /// The first foreign key declared on this column, if any.
     pub foreign_key: Option<AdminForeignKey>,
+    /// Whether the column is declared `unique`: a copy of a row leaves it
+    /// blank.
+    pub unique: bool,
 }
 
 impl AdminColumn {
@@ -449,6 +452,7 @@ where
                     has_default: definition.get_column_default().is_some()
                         || MIXIN_DEFAULTS.contains(&name.as_str()),
                     foreign_key,
+                    unique: definition.is_unique(),
                     name,
                 })
             })

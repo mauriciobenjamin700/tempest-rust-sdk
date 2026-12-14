@@ -3625,3 +3625,25 @@ e `editable_field_names(instance=)` do `AdminModel`, e o `edit_form` /
 **Consequências.** Contrato `admin_locks.json`: formulário de uma linha
 aberta e de uma fechada, salvar a fechada com `reason` (ignorado), recusar
 `note` nela e salvar a aberta.
+
+## D85 — Admin: duplicar registro (2026-12-14)
+
+Base: `can_duplicate` do `AdminModel`, `forms.duplicate_values` /
+`unique_field_names` e `duplicate_form` de `_routes_edit.py` da v1.0.0.
+
+- **`AdminColumn::unique`.** Vem do `ColumnDef::is_unique` do SeaORM. O
+  Python junta também as colunas de um `UniqueConstraint` ou índice único
+  composto; o SeaORM guarda a chave composta (`unique_key`) sem getter
+  público, então essas colunas são copiadas. O banco ainda recusa a cópia
+  que repete a tupla, com o erro de conflito do formulário.
+- **O resto igual.** Botão só com `can_duplicate`, `can_create` e
+  `Create`; rota exige `View` e `Create`, linha no escopo (`404` fora
+  dele); título `form.title.duplicate`; o envio vai para a criação comum.
+  Upload e senha, que o Python também pula, não existem ainda no Rust.
+- **Muitos-para-muitos.** O formulário lê os vínculos da linha de origem
+  pelo mesmo caminho do formulário de edição.
+
+**Consequências.** `AdminColumn` ganha um campo (quem implementa
+`AdminEntity` à mão quebra). Contrato `admin_duplicate.json`: detalhe com e
+sem botão, formulário de cópia, linha inexistente, model sem a opção e o
+envio da cópia.

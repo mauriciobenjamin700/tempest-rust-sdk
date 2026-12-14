@@ -52,7 +52,10 @@ pub use display::{
 pub use entity::{
     AdminColumn, AdminEntity, AdminForeignKey, AdminRow, AdminUpdate, ColumnKind, PageQuery,
 };
-pub use forms::{FormField, FormValues, build_form_fields, fk_fields, fk_label, parse_submission};
+pub use forms::{
+    FormField, FormValues, build_form_fields, duplicate_values, fk_fields, fk_label,
+    parse_submission,
+};
 pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
 };
