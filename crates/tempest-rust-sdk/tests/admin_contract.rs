@@ -36,7 +36,10 @@
 //! `make_activate_artifact_action`. `tests/fixtures/admin_payout.json`
 //! (`scripts/python_admin_payout_fixtures.py`) drives the manual payout
 //! actions. `tests/fixtures/admin_choices.json`
-//! (`scripts/python_admin_choices_fixtures.py`) drives `choices`.
+//! (`scripts/python_admin_choices_fixtures.py`) drives `choices`, and
+//! `tests/fixtures/admin_locks.json`
+//! (`scripts/python_admin_locks_fixtures.py`) `readonly_fields_for` and
+//! `validate_edit`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -85,6 +88,7 @@ const ACTIONS_FIXTURES: &str = include_str!("fixtures/admin_actions.json");
 const ARTIFACT_FIXTURES: &str = include_str!("fixtures/admin_artifact.json");
 const PAYOUT_FIXTURES: &str = include_str!("fixtures/admin_payout.json");
 const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
+const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -476,6 +480,12 @@ async fn payout_actions_scenario_matches_python() {
 #[tokio::test]
 async fn choices_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(CHOICES_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn locks_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(LOCKS_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 

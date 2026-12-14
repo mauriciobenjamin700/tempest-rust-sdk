@@ -164,9 +164,10 @@ pub(super) async fn form_fields<B: AdminAuthBackend>(
     source: Option<&AdminValue>,
     submitted: Option<&Incoming>,
     errors: &IndexMap<String, String>,
+    locked: &[String],
 ) -> Result<Vec<FormField>, AdminError> {
     let mut fields: Vec<FormField> = Vec::new();
-    for target in targets(state, admin, principal, &admin.options.readonly_fields) {
+    for target in targets(state, admin, principal, locked) {
         let name: &str = target.field.name();
         let rows: Vec<AdminRow> = target.options(state, principal, None).await?;
         let mut options: Vec<(String, String)> = rows
@@ -234,10 +235,11 @@ pub(super) async fn parse<B: AdminAuthBackend>(
     principal: &B::Principal,
     form: &Incoming,
     source: Option<&AdminValue>,
+    locked: &[String],
 ) -> Result<(Vec<AdminLinks>, IndexMap<String, String>), AdminError> {
     let mut links: Vec<AdminLinks> = Vec::new();
     let mut errors: IndexMap<String, String> = IndexMap::new();
-    for target in targets(state, admin, principal, &admin.options.readonly_fields) {
+    for target in targets(state, admin, principal, locked) {
         let name: &str = target.field.name();
         let mut posted: Vec<String> = Vec::new();
         for raw in form.form_list(name) {

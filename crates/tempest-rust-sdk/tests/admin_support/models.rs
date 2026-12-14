@@ -660,3 +660,24 @@ pub mod ch_tickets {
     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
     pub enum Relation {}
 }
+
+pub mod lk_items {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "LkItem")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "lk_items")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub title: String,
+        #[sea_orm(column_type = "String(StringLen::N(20))")]
+        pub status: String,
+        #[sea_orm(column_type = "String(StringLen::N(80))", nullable)]
+        pub reason: Option<String>,
+        #[sea_orm(column_type = "String(StringLen::N(80))", nullable)]
+        pub note: Option<String>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}

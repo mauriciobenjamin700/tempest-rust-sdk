@@ -160,10 +160,18 @@ fn row_fields(
     submitted: Option<&FormValues>,
     errors: &IndexMap<String, String>,
 ) -> Vec<FormField> {
-    build_form_fields(child, instance, submitted, errors, &IndexMap::new(), false)
-        .into_iter()
-        .filter(|field| names.contains(&field.name))
-        .collect()
+    build_form_fields(
+        child,
+        instance,
+        submitted,
+        errors,
+        &IndexMap::new(),
+        false,
+        None,
+    )
+    .into_iter()
+    .filter(|field| names.contains(&field.name))
+    .collect()
 }
 
 /// Python's `EditableInlineBlock`: the first rows as a formset.

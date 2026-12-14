@@ -425,6 +425,66 @@ fn main() {
 }
 ```
 
+## Row locks: `readonly_fields_for` and `validate_edit`
+
+A rule that depends on the row's state does not fit `readonly_fields`:
+
+- `readonly_fields_for` gets the stored row when the edit form is drawn
+  and when it is submitted; the columns it returns are locked for that row
+  like `readonly_fields` (out of the form, a posted value ignored,
+  many-to-many included). It covers the row's own form, not an inline
+  formset.
+- `validate_edit` gets the stored row and the posted form; a non-empty
+  `{field: message}` map refuses the save with those errors.
+
+```rust
+mod payout {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "PayoutModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "payouts")]
+    pub struct Model {
+        pub status: String,
+        pub reason: Option<String>,
+        pub receipt: Option<String>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use indexmap::IndexMap;
+use tempest_rust_sdk::admin::{
+    AdminEditValidator, AdminModel, AdminModelOptions, AdminReadonlyFieldsFor, AdminRow,
+    AdminValue,
+};
+
+fn is_final(row: &AdminRow) -> bool {
+    row.get("status") != Some(&AdminValue::Text("pending".to_owned()))
+}
+
+fn main() {
+    let payouts = AdminModel::new::<payout::Entity>(AdminModelOptions {
+        readonly_fields_for: Some(AdminReadonlyFieldsFor::new(|row| {
+            if is_final(row) { vec!["reason".to_owned()] } else { Vec::new() }
+        })),
+        validate_edit: Some(AdminEditValidator::new(|row, form| {
+            let mut errors = IndexMap::new();
+            if is_final(row) && form.get("receipt").is_some_and(|value| !value.is_empty()) {
+                errors.insert("receipt".to_owned(), "O comprovante não muda mais.".to_owned());
+            }
+            errors
+        })),
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    let mut row = AdminRow::new();
+    row.insert("status".to_owned(), AdminValue::Text("completed".to_owned()));
+    assert!(!payouts.editable_field_names_for(&row).contains(&"reason".to_owned()));
+}
+```
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's

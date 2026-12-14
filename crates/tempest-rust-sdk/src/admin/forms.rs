@@ -171,7 +171,8 @@ pub fn fk_label(admin: &AdminModel, row: &AdminRow) -> String {
 /// (`instance`) the stored values; a blank create form nothing. Columns in
 /// `admin.options.autocomplete_fields` become `autocomplete` widgets; other
 /// foreign keys present in `fk_options` become `select` widgets, and so do
-/// the columns `choices` lists.
+/// the columns `choices` lists. `only` keeps just the columns it names, as
+/// an edit form passes [`AdminModel::editable_field_names_for`].
 #[must_use]
 pub fn build_form_fields(
     admin: &AdminModel,
@@ -180,10 +181,12 @@ pub fn build_form_fields(
     errors: &IndexMap<String, String>,
     fk_options: &IndexMap<String, Vec<(String, String)>>,
     creating: bool,
+    only: Option<&[String]>,
 ) -> Vec<FormField> {
     admin
         .editable_field_names(creating)
         .into_iter()
+        .filter(|name| only.is_none_or(|only| only.contains(name)))
         .filter_map(|name| {
             let column: &AdminColumn = admin.column(&name)?;
             let (mut widget, step) = widget_for(column);
@@ -324,17 +327,22 @@ fn coerce(kind: ColumnKind, raw: &str, zone: Option<&DisplayZone>) -> Option<Adm
 }
 
 /// The column values and the per-field errors of a posted form: Python's
-/// `parse_submission`.
+/// `parse_submission`. `only` reads just the columns it names; a value
+/// posted for any other is ignored.
 #[must_use]
 pub fn parse_submission(
     admin: &AdminModel,
     form: &FormValues,
     creating: bool,
+    only: Option<&[String]>,
     locale: &str,
 ) -> (Vec<(String, AdminValue)>, IndexMap<String, String>) {
     let mut data: Vec<(String, AdminValue)> = Vec::new();
     let mut errors: IndexMap<String, String> = IndexMap::new();
     for name in admin.editable_field_names(creating) {
+        if only.is_some_and(|only| !only.contains(&name)) {
+            continue;
+        }
         let Some(column) = admin.column(&name) else {
             continue;
         };
