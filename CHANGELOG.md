@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Admin: export `.xlsx` da lista (D81), com a feature `spreadsheet`: botão
+  "Export XLSX", uma aba com o slug, cabeçalho do `SheetWriter` congelado e
+  as células do CSV sem a guarda de fórmula. Sem a feature continua o
+  `303` do Python sem o extra.
+- `spreadsheet::CellValue::Bool` e `From<bool>`: célula booleana.
+
 - `artifacts::make_activate_artifact_action::<E>()` (D80), com a feature
   `admin`: a ação customizada que torna atual a versão selecionada,
   limpando as irmãs do mesmo `name`. Contrato em `tests/admin_contract.rs`

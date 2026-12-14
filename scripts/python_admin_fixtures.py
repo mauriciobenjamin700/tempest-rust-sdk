@@ -54,7 +54,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 import tempest_fastapi_sdk.admin._router_scope as admin_router_scope_module
 import tempest_fastapi_sdk.admin._routes_auth as admin_routes_auth_module
 import tempest_fastapi_sdk.admin._routes_create as admin_routes_create_module
-import tempest_fastapi_sdk.admin._routes_list as admin_routes_list_module
 import tempest_fastapi_sdk.admin._routes_pages as admin_routes_pages_module
 import tempest_fastapi_sdk.admin.auth as admin_auth_module
 import tempest_fastapi_sdk.admin.router as admin_router_module
@@ -72,6 +71,9 @@ from tempest_fastapi_sdk.admin import (
     UserModelAuthBackend,
     make_admin_router,
 )
+from tempest_fastapi_sdk.admin.spreadsheet_io import XLSX_MEDIA_TYPE
+
+from python_spreadsheet_fixtures import dump as dump_workbook
 
 ADMIN_SOURCE: pathlib.Path = pathlib.Path(admin_router_module.__file__).resolve().parent
 """The Python admin package the assets are copied from."""
@@ -533,7 +535,6 @@ async def _run_scenario(
         mock.patch.object(admin_routes_pages_module, "datetime", moving),
         mock.patch.object(admin_router_scope_module, "datetime", moving),
         mock.patch.object(admin_auth_module, "utcnow", lambda: clock.now),
-        mock.patch.object(admin_routes_list_module, "spreadsheet_available", lambda: False),
         mock.patch.object(admin_routes_create_module, "spreadsheet_available", lambda: False),
         mock.patch.object(itsdangerous_timed, "time", types.SimpleNamespace(time=clock.timestamp)),
         mock.patch.object(totp_module, "time", types.SimpleNamespace(time=clock.timestamp)),
@@ -574,7 +575,10 @@ async def _run_scenario(
                 body_bytes = response.content
                 body: str | None = None
                 digest: str | None = None
-                if step.get("digest"):
+                workbook: list[dict[str, Any]] | None = None
+                if response.headers.get("content-type") == XLSX_MEDIA_TYPE:
+                    workbook = dump_workbook(body_bytes)
+                elif step.get("digest"):
                     digest = hashlib.sha256(body_bytes).hexdigest()
                 else:
                     body = response.text
@@ -594,7 +598,8 @@ async def _run_scenario(
                         "set_cookie": [_canonical_cookie(value) for value in set_cookie],
                         "body": body,
                         "sha256": digest,
-                        "length": len(body_bytes),
+                        "length": None if workbook is not None else len(body_bytes),
+                        **({"xlsx": workbook} if workbook is not None else {}),
                     }
                 )
         rows = await _rows(db, tables)

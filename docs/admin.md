@@ -166,13 +166,13 @@ runtime.block_on(async {
 
 ## Exportar a lista
 
-Os botões "Export CSV" e "Export JSON" da lista chamam
-`GET /admin/m/<slug>/export.csv` e `.../export.json`, com a mesma busca
+Os botões "Export CSV", "Export JSON" e "Export XLSX" da lista chamam
+`GET /admin/m/<slug>/export.csv`, `.../export.json` e `.../export.xlsx`, com a mesma busca
 (`q`), os mesmos filtros (`filter_<campo>`) e a mesma ordenação
 (`sort`/`dir`) da página aberta. A resposta é um anexo
 (`content-disposition: attachment; filename="<slug>.csv"`) com as colunas de
 `list_display`, em `text/csv; charset=utf-8` ou
-`application/json; charset=utf-8`.
+`application/json; charset=utf-8` ou o tipo do `.xlsx`.
 
 - Exige sessão e a permissão `View` do model: sem sessão é `303` para o
   login, sem permissão é `403`. Model desconhecido e formato fora de
@@ -189,10 +189,13 @@ Os botões "Export CSV" e "Export JSON" da lista chamam
   8601 (`2025-06-01T08:30:00.123456+00:00`); UUID, data e coluna JSON com
   objeto ou lista saem como texto (o `str()` do Python); booleano e número
   mantêm o tipo no JSON.
-- `.xlsx` ainda não existe: chega com a feature `spreadsheet`
-  (`rust_xlsxwriter`, D9). Até lá o painel responde como o Python sem o
-  extra `[spreadsheet]`: `303` de volta para a lista com a mensagem de erro
-  do catálogo, e a lista não mostra o botão "Export XLSX".
+- O `.xlsx` precisa da feature `spreadsheet` (o extra `[spreadsheet]` do
+  Python). É uma aba com o nome do slug (sem os caracteres que o Excel
+  recusa, até 31), cabeçalho no estilo do `SheetWriter` e congelado, e as
+  mesmas células do CSV, sem o `'` (célula de texto de `.xlsx` não é
+  executada); `Numeric` é número. Sem a feature, o painel responde como o
+  Python sem o extra: `303` de volta para a lista com a mensagem de erro do
+  catálogo, e a lista não mostra o botão (D81).
 
 ## Quem pode o quê
 
@@ -693,7 +696,7 @@ Python byte a byte.
   um superusuário (D72).
 - O dashboard não tem métricas, cartões nem atividade recente.
 - Coluna `Numeric` é lida como `f64`, não como `Decimal`: a exportação
-  escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
+  CSV/JSON escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
   valor negativo sai como número, sem o `'` que o Python põe na frente
   (D11).
 - `export_max_rows` zero é recusado na construção do router; o Python
@@ -705,6 +708,6 @@ Python byte a byte.
 
 Fica para a próxima fatia (mapa completo na D51): upload,
 histórico de auditoria e restauração, impersonation, ações com formulário de
-entrada (`schema=`) e edição em massa, importação CSV/XLSX e exportação XLSX,
+entrada (`schema=`) e edição em massa, importação CSV/XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.

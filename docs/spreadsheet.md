@@ -234,6 +234,8 @@ O corpo é contado enquanto chega: passou de 10 MiB (CSV) ou 32 MiB
 - Um `title_block` de uma coluna só não mescla: o `rust_xlsxwriter` recusa
   intervalo mesclado de uma célula.
 - `Decimal` não existe: dinheiro vai como `f64` com o formato de moeda.
+- `CellValue::Bool` é a célula booleana que o openpyxl grava para um `bool`
+  (D81).
 - A fonte é `XlsxSource`: bytes ou caminho. Objeto de arquivo não entra;
   leia o upload para `Vec<u8>`.
 - A leitura não usa engine pronta: lê o XML com `zip` e `quick-xml` para
