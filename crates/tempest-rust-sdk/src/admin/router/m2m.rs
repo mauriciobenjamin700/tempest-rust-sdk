@@ -60,14 +60,14 @@ fn targets<'a, B: AdminAuthBackend>(
 }
 
 /// `<target>.id IN (ids)`.
-fn ids_condition(target: &AdminModel, ids: &[AdminValue]) -> Condition {
+pub(super) fn ids_condition(target: &AdminModel, ids: &[AdminValue]) -> Condition {
     let column = Expr::col((Alias::new(target.get_slug()), Alias::new("id")));
     Condition::all().add(column.is_in(ids.iter().map(link_value)))
 }
 
 /// Python's `_identity_value` on the target's `id`: `None` when `raw` is
 /// not a key of that type.
-fn parse_id(target: &AdminModel, raw: &str) -> Option<AdminValue> {
+pub(super) fn parse_id(target: &AdminModel, raw: &str) -> Option<AdminValue> {
     match target.column("id").map(|column| column.kind) {
         Some(ColumnKind::Uuid) => Uuid::parse_str(raw).ok().map(AdminValue::Uuid),
         Some(ColumnKind::Int) => raw.trim().parse().ok().map(AdminValue::Int),

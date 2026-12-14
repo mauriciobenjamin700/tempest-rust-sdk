@@ -574,3 +574,22 @@ pub mod tz_slots {
     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
     pub enum Relation {}
 }
+
+pub mod act_orders {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ActOrder")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "act_orders")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(40))")]
+        pub code: String,
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub owner: String,
+        #[sea_orm(column_type = "String(StringLen::N(20))")]
+        pub status: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}

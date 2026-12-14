@@ -31,6 +31,9 @@ pub const ADMIN_SESSION_REVOKED_PREFIX: &str = "admin-session-revoked:";
 /// Key prefix under which a used submission nonce is recorded.
 pub const ADMIN_SUBMISSION_NONCE_PREFIX: &str = "admin-submission-nonce:";
 
+/// Longest submission nonce accepted; a 32-byte token is 43 characters.
+pub const ADMIN_SUBMISSION_NONCE_MAX_LENGTH: usize = 64;
+
 /// HMAC salt of [`admin_credential_digest`], distinct from the cookie's.
 pub const ADMIN_CREDENTIAL_DIGEST_SALT: &[u8] = b"tempest-admin-credential";
 
@@ -356,6 +359,23 @@ impl AdminRevocations {
         if self.backend.incr(&key).await.is_ok() {
             let _ = self.backend.expire(&key, self.ttl_seconds).await;
         }
+    }
+
+    /// Python's `AdminSubmissionNonces.consume`: `true` only on the first
+    /// submission of `nonce` by `session`.
+    pub(crate) async fn consume_nonce(&self, session: &AdminSession, nonce: &str) -> bool {
+        if nonce.is_empty() || nonce.len() > ADMIN_SUBMISSION_NONCE_MAX_LENGTH {
+            return false;
+        }
+        let key: String = format!(
+            "{ADMIN_SUBMISSION_NONCE_PREFIX}{}:{nonce}",
+            session.session_id
+        );
+        let Ok(count) = self.backend.incr(&key).await else {
+            return false;
+        };
+        let _ = self.backend.expire(&key, self.ttl_seconds).await;
+        count == 1
     }
 
     pub(crate) async fn is_revoked(&self, session: &AdminSession) -> bool {

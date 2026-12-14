@@ -3451,3 +3451,40 @@ lista, detalhe com microssegundos, formulário com dica, edição sem offset e
 com offset, re-render com erro, criação, filtro de data pelo dia local e o
 export em UTC. O modelo do gravador usa `UtcDateTime`, que devolve aware no
 SQLite como o `DateTimeUtc` do Rust.
+
+## D79 — `admin`: ações customizadas (2026-12-13)
+
+Base: `actions.py` (`AdminAction`, `AdminActionContext`,
+`AdminActionResult`, `AdminSecret`, `admin_action`), o ramo `custom:` de
+`bulk_action`, `call_custom_action`, `allows_custom_action`,
+`secrets_response`, `already_processed`, `AdminSubmissionNonces` e
+`action_secrets.html` da v1.0.0.
+
+- **Construtor, não decorator.** `@admin_action(label=, name=,
+  dangerous=)` vira `AdminAction::new(name, label, handler)` e
+  `.dangerous()`. O `name` é obrigatório: Rust não tem `__name__` de
+  closure.
+- **Transação em vez de repository.** O Python dá `ctx.repository` e
+  `ctx.db_session` e faz commit/rollback da sessão. Aqui o contexto leva
+  `txn: Arc<DatabaseTransaction>`; o painel faz `commit` no `Ok` e
+  `rollback` no `Err`. Handler que guarda o `Arc` depois do futuro não deixa
+  o painel fechar a transação: ela cai no drop (rollback) e a resposta é
+  `500`. `principal_id` entra no lugar do `principal` (o `AdminModel` não é
+  genérico no principal), e `now` (o relógio do painel) no lugar do
+  `utcnow` que o repository do Python usa para `updated_at`.
+- **Erro do handler.** O Python repropaga a exceção para o handler de
+  exceção do app. Aqui o `AppError` vira a própria resposta (é o que o
+  handler do SDK faz), depois do rollback. O contrato não cobre esse caso:
+  depende do app.
+- **`action_policy` síncrona**, como a `access_policy` do Rust.
+- **Fora desta fatia:** ação com `schema=` (formulário de entrada gerado de
+  um model Pydantic, que não tem equivalente em Rust ainda), `bulk_edit` e o
+  `make_activate_artifact_action` dos artefatos.
+
+**Consequências.** Contrato `admin_actions.json`: menu com as ações
+permitidas (a negada pela política some), escrita na transação com id fora
+do escopo e id inválido descartados, nonce reusado e nonce vazio voltando
+com "já enviado", ação sem retorno, página de segredos com e sem nonce
+(`reload_safe`) e seus cabeçalhos, ação desconhecida (`400`), negada
+(`403`), seleção vazia após escopo, sem ids e CSRF errado. O gravador ganha
+`router_extra` para passar `action_policy` ao `make_admin_router`.

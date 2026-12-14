@@ -15,7 +15,10 @@ use tempest_rust_sdk::admin::{
 use tempest_rust_sdk::db::Filters;
 use uuid::Uuid;
 
+mod actions;
 mod models;
+
+pub use actions::action_policy;
 
 pub use models::*;
 
@@ -146,6 +149,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(date_events::Entity),
         schema.create_table_from_entity(tz_events::Entity),
         schema.create_table_from_entity(tz_slots::Entity),
+        schema.create_table_from_entity(act_orders::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -464,6 +468,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("m2m") => m2m_models(),
         Some("dates") => date_models(),
         Some("timezone") => timezone_models(),
+        Some("actions") => actions::action_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -516,7 +521,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates" | "timezone") => Arc::new(
+        Some("dates" | "timezone" | "actions") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
             },
@@ -538,6 +543,11 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
 
 pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
     match scenario["name"].as_str() {
+        Some("actions") => Some(Arc::new(|principal: &users::Model, admin: &AdminModel| {
+            (admin.get_slug() == "act_orders").then(|| {
+                Condition::all().add(act_orders::Column::Owner.eq(principal.email.clone()))
+            })
+        })),
         Some("scope") => Some(Arc::new(
             |principal: &users::Model, admin: &AdminModel| match admin.get_slug().as_str() {
                 "scoped_notes" => {

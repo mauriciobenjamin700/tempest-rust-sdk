@@ -81,6 +81,7 @@ CRATE: pathlib.Path = pathlib.Path(__file__).resolve().parents[1] / "crates" / "
 
 TEMPLATES: tuple[str, ...] = (
     "_macros.html",
+    "action_secrets.html",
     "autocomplete.html",
     "base.html",
     "dashboard.html",
@@ -468,12 +469,14 @@ async def _run_scenario(
     seed_rows: Callable[[str], dict[str, list[dict[str, Any]]]] = _seed,
     build_site: Callable[[dict[str, Any]], AdminSite] = _build_site,
     policy: Callable[[Any, AdminModel[Any], AdminPermissionEnum], bool] = _deny_policy,
+    router_extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the scenario's app, replay its steps and record everything.
 
     ``tables``, ``seed_rows``, ``build_site`` and ``policy`` default to this
     module's; the export recorder passes its own. ``export_max_rows`` goes to
-    ``make_admin_router`` when the scenario sets it.
+    ``make_admin_router`` when the scenario sets it, and ``router_extra``
+    (an ``action_policy``, say) always.
     """
     counter = Counter()
     clock = Clock()
@@ -512,6 +515,7 @@ async def _run_scenario(
                 InMemoryThrottleBackend(clock=throttle_clock), max_attempts=2, window_seconds=600
             ),
             **extra,
+            **(router_extra or {}),
         )
     )
 

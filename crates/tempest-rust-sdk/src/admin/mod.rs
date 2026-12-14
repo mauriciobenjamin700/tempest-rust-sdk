@@ -17,6 +17,7 @@
 //! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
 //! for the full map.
 
+mod actions;
 mod auth;
 mod config;
 mod display;
@@ -34,6 +35,10 @@ mod theme;
 mod value;
 mod zone;
 
+pub use actions::{
+    AdminAction, AdminActionContext, AdminActionFuture, AdminActionHandler, AdminActionOutcome,
+    AdminActionPolicy, AdminActionResult, AdminSecret,
+};
 pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
 pub use config::{AdminConfigError, AdminCountStrategy, AdminModel, AdminModelOptions};
 pub use display::{
@@ -60,8 +65,9 @@ pub use router::{
 pub use session::{
     ADMIN_CREDENTIAL_DIGEST_SALT, ADMIN_LOGIN_CSRF_COOKIE, ADMIN_LOGIN_CSRF_MAX_AGE_SECONDS,
     ADMIN_LOGIN_CSRF_SALT, ADMIN_SESSION_MAX_AGE_SECONDS, ADMIN_SESSION_REVOKED_PREFIX,
-    ADMIN_SESSION_SALT, ADMIN_SUBMISSION_NONCE_PREFIX, AdminClock, AdminSession, AdminTokenFactory,
-    SignedCookieSessionStore, admin_credential_digest, token_urlsafe,
+    ADMIN_SESSION_SALT, ADMIN_SUBMISSION_NONCE_MAX_LENGTH, ADMIN_SUBMISSION_NONCE_PREFIX,
+    AdminClock, AdminSession, AdminTokenFactory, SignedCookieSessionStore, admin_credential_digest,
+    token_urlsafe,
 };
 pub use site::{
     AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSiteError, AdminSiteOptions,
