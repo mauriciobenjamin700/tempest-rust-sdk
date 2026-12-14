@@ -9,6 +9,8 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::Response;
 use axum::routing::get;
 use minijinja::Value;
+use sea_orm::{DatabaseTransaction, TransactionTrait};
+use serde_json::{Map, Value as Json};
 
 use super::actions::already_processed;
 use super::records::find_record;
@@ -16,14 +18,20 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
+use crate::admin::audit::AdminAuditRecord;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::AdminRow;
 use crate::admin::forms::fk_label;
-use crate::admin::impersonation::{AdminImpersonateHandler, AdminImpersonation};
+use crate::admin::impersonation::{
+    ADMIN_IMPERSONATION_EVENT, ADMIN_IMPERSONATION_FAILED_EVENT, AdminImpersonateHandler,
+    AdminImpersonation,
+};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
 use crate::admin::value::AdminValue;
+use crate::db::AuditActionEnum;
+use crate::exceptions::AppError;
 
 /// Python's `impersonation_refused`: the row is an admin account, or its
 /// `id` names one.
@@ -90,6 +98,71 @@ async fn target<'a, B: AdminAuthBackend>(
         nav,
         row,
     })
+}
+
+/// Python's `_impersonation_audit_entry`, committed on its own: the
+/// attempt (`admin.impersonate`) before the handler runs, or the failure
+/// (`admin.impersonate.failed`, with `reason`) after. Nothing without an
+/// `audit_model`.
+async fn record_event<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    target: &Target<'_, B>,
+    entity_id: &str,
+    event: &str,
+    reason: Option<&str>,
+) -> Result<(), AppError> {
+    let Some(log) = &target.admin.options.audit_model else {
+        return Ok(());
+    };
+    let mut context: Map<String, Json> = Map::new();
+    context.insert("event".to_owned(), Json::from(event));
+    context.insert(
+        "operator".to_owned(),
+        Json::from(state.backend.display_name(&target.principal)),
+    );
+    if let Some(reason) = reason {
+        context.insert("reason".to_owned(), Json::from(reason));
+    }
+    let record = AdminAuditRecord {
+        id: (state.uuid_factory)(),
+        at: state.now(),
+        entity: target.admin.entity().model_name().to_owned(),
+        entity_id: entity_id.to_owned(),
+        action: AuditActionEnum::Event,
+        changes: Json::Object(Map::new()),
+        actor: Some(state.backend.principal_id(&target.principal)),
+        context: Some(context),
+    };
+    let transaction: DatabaseTransaction = state.db.begin().await?;
+    log.record(&transaction, record).await?;
+    transaction.commit().await?;
+    Ok(())
+}
+
+/// The failure entry, logged rather than raised when it cannot be
+/// written: Python's `_record_failure`.
+async fn record_failure<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    target: &Target<'_, B>,
+    entity_id: &str,
+    reason: &str,
+) {
+    if let Err(error) = record_event(
+        state,
+        target,
+        entity_id,
+        ADMIN_IMPERSONATION_FAILED_EVENT,
+        Some(reason),
+    )
+    .await
+    {
+        tracing::error!(
+            error = %error.message,
+            model = %target.admin.get_slug(),
+            target = %entity_id,
+            "admin could not record the failed impersonation"
+        );
+    }
 }
 
 /// How the confirmation page is drawn.
@@ -213,6 +286,7 @@ async fn impersonate_submit<B: AdminAuthBackend>(
         .row
         .get("id")
         .map_or_else(|| identity.to_owned(), AdminValue::python_str);
+    record_event(&state, &target, &target_id, ADMIN_IMPERSONATION_EVENT, None).await?;
     let outcome = (target.handler)(AdminImpersonation {
         operator: target.principal.clone(),
         operator_id: operator_id.clone(),
@@ -228,6 +302,7 @@ async fn impersonate_submit<B: AdminAuthBackend>(
                 reason = %error.message,
                 "admin impersonation refused by the handler"
             );
+            record_failure(&state, &target, &target_id, &error.message).await;
             page(
                 &state,
                 &incoming,
@@ -246,6 +321,7 @@ async fn impersonate_submit<B: AdminAuthBackend>(
                 model = %slug,
                 "admin impersonate handler must return the redirect URL as a non-empty str"
             );
+            record_failure(&state, &target, &target_id, "TypeError").await;
             Err(AdminError::Internal)
         }
         Ok(url) => {

@@ -20,6 +20,7 @@
 mod actions;
 mod audit;
 mod auth;
+mod column;
 mod config;
 mod display;
 mod entity;
@@ -44,7 +45,9 @@ pub use actions::{
     AdminAction, AdminActionContext, AdminActionFuture, AdminActionHandler, AdminActionOutcome,
     AdminActionPolicy, AdminActionResult, AdminSecret,
 };
-pub use audit::{ADMIN_AUDIT_HISTORY_LIMIT, AdminAuditEntry, AdminAuditLog};
+pub use audit::{
+    ADMIN_AUDIT_HISTORY_LIMIT, AdminAuditEntry, AdminAuditLog, AdminAuditRecord, AdminAuditWrite,
+};
 pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
 pub use config::{
     AdminConfigError, AdminCountStrategy, AdminEditValidator, AdminModel, AdminModelOptions,

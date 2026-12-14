@@ -798,6 +798,15 @@ fn main() {
   `audit_redact`: otherwise the audit would store the value the panel
   hides (`AdminConfigError`).
 
+The panel writes the audit itself in two cases, as Python does:
+
+- a **bulk edit** writes one `update` entry per row, in the same
+  transaction as the write, with the diff (a column in `audit_redact`
+  becomes `[redacted]`);
+- **"log in as"** writes the `admin.impersonate` event before calling the
+  handler (no record, no credential) and, when the handler refuses,
+  `admin.impersonate.failed` with the reason in `context["reason"]`.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's

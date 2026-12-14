@@ -31,7 +31,7 @@ pub use audit::{
     AUDIT_EVENT_MAX_LENGTH, AUDIT_IP_MAX_LENGTH, AUDIT_REDACTED, AUDIT_RESERVED_COLUMNS,
     AUDIT_USER_AGENT_MAX_LENGTH, AuditActionEnum, AuditEntryError, AuditEntryOptions,
     AuditRequestContext, BaseAuditLogModel, DEFAULT_AUDIT_REDACT, audit_redacted_columns,
-    diff_snapshots, redact_snapshot, snapshot_model,
+    audit_update_changes, diff_snapshots, redact_snapshot, snapshot_model,
 };
 pub use backup::{BACKUP_DIR_MODE, BACKUP_FILE_MODE, BackupError, DatabaseBackup};
 pub use bulk::UpsertConflict;

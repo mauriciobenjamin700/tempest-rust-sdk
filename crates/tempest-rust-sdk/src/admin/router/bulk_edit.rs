@@ -12,6 +12,7 @@ use sea_orm::Condition;
 use super::fk::{self, FormKind};
 use super::m2m::ids_condition;
 use super::{AdminError, AdminResult, AdminState, Incoming, Nav, admin_object, none, redirect};
+use crate::admin::audit::AdminAuditWrite;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::display::humanize_field;
@@ -130,6 +131,20 @@ pub(super) async fn run<B: AdminAuthBackend>(
     if !state.revocations.consume_nonce(edit.session, nonce).await {
         return Ok(super::actions::already_processed(state, &admin.get_slug()));
     }
+    apply(state, &edit, chosen, &rows, data, &list_url).await
+}
+
+/// Write the value to the selected rows, stamped and (with an
+/// `audit_model`) audited, and go back to the list with the outcome.
+async fn apply<B: AdminAuthBackend>(
+    state: &Arc<AdminState<B>>,
+    edit: &BulkEdit<'_, B>,
+    chosen: &str,
+    rows: &[AdminRow],
+    data: Vec<(String, AdminValue)>,
+    list_url: &str,
+) -> AdminResult {
+    let admin: &AdminModel = edit.admin;
     let mut data: Vec<(String, AdminValue)> = data;
     data.extend(super::actors::stamps(state, admin, edit.principal, false));
     let row_ids: Vec<AdminValue> = rows
@@ -139,7 +154,23 @@ pub(super) async fn run<B: AdminAuthBackend>(
     let label: String = humanize_field(chosen);
     let (flash, category): (String, &str) = match admin
         .entity()
-        .update_many(&state.db, row_ids, data, state.now(), edit.scope.clone())
+        .update_many(
+            &state.db,
+            row_ids,
+            data,
+            state.now(),
+            edit.scope.clone(),
+            admin
+                .options
+                .audit_model
+                .clone()
+                .map(|log| AdminAuditWrite {
+                    log,
+                    actor: Some(state.backend.principal_id(edit.principal)),
+                    uuid_factory: Arc::clone(&state.uuid_factory),
+                    at: state.now(),
+                }),
+        )
         .await?
     {
         AdminBulkUpdate::Updated(touched) => (
