@@ -39,7 +39,8 @@
 //! (`scripts/python_admin_choices_fixtures.py`) drives `choices`, and
 //! `tests/fixtures/admin_locks.json`
 //! (`scripts/python_admin_locks_fixtures.py`) `readonly_fields_for` and
-//! `validate_edit`.
+//! `validate_edit`. `tests/fixtures/admin_duplicate.json`
+//! (`scripts/python_admin_duplicate_fixtures.py`) drives `can_duplicate`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -89,6 +90,7 @@ const ARTIFACT_FIXTURES: &str = include_str!("fixtures/admin_artifact.json");
 const PAYOUT_FIXTURES: &str = include_str!("fixtures/admin_payout.json");
 const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
 const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
+const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -487,6 +489,26 @@ async fn choices_scenario_matches_python() {
 async fn locks_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(LOCKS_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn duplicate_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(DUPLICATE_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn duplicate_without_create_is_refused() {
+    let error = AdminModel::new::<admin_support::dp_items::Entity>(AdminModelOptions {
+        can_duplicate: true,
+        can_create: false,
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "AdminModel for DpItem: `can_duplicate` opens the column create form, so it needs can_create=True and no create_handler."
+    );
 }
 
 #[test]

@@ -165,6 +165,10 @@ pub struct AdminModelOptions {
     /// `readonly_fields`: left out of the form, a posted value ignored.
     /// It covers the row's own edit form, not an inline formset.
     pub readonly_fields_for: Option<AdminReadonlyFieldsFor>,
+    /// Show a "Duplicate" button on the detail page that opens the create
+    /// form filled with the row's values, minus the identity, the unique,
+    /// secret and audit columns. Needs `can_create`.
+    pub can_duplicate: bool,
 }
 
 impl Default for AdminModelOptions {
@@ -193,6 +197,7 @@ impl Default for AdminModelOptions {
             choices: Vec::new(),
             validate_edit: None,
             readonly_fields_for: None,
+            can_duplicate: false,
         }
     }
 }
@@ -290,6 +295,39 @@ fn pluralize_name(name: &str) -> String {
     format!("{name}s")
 }
 
+/// Refuse the form options that contradict the model: `can_duplicate`
+/// without `can_create`, and `choices` on an unknown column or without
+/// values.
+///
+/// # Errors
+///
+/// [`AdminConfigError`] with the Python message of the first problem.
+fn check_form_options(
+    options: &AdminModelOptions,
+    known: &BTreeSet<&str>,
+    name: &str,
+) -> Result<(), AdminConfigError> {
+    if options.can_duplicate && !options.can_create {
+        return Err(AdminConfigError(format!(
+            "AdminModel for {name}: `can_duplicate` opens the column create form, so it needs can_create=True and no create_handler."
+        )));
+    }
+    for (key, pairs) in &options.choices {
+        if !known.contains(key.as_str()) {
+            return Err(AdminConfigError(format!(
+                "AdminModel `choices` names {}, which is not a column of {name}",
+                crate::python::repr_str(key)
+            )));
+        }
+        if pairs.is_empty() {
+            return Err(AdminConfigError(
+                "AdminModel `choices` entries need at least one value".to_owned(),
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl AdminModel {
     /// Register the `SeaORM` entity `E` with `options`.
     ///
@@ -352,19 +390,7 @@ impl AdminModel {
                 unknown.join(", ")
             )));
         }
-        for (key, pairs) in &options.choices {
-            if !known.contains(key.as_str()) {
-                return Err(AdminConfigError(format!(
-                    "AdminModel `choices` names {}, which is not a column of {name}",
-                    crate::python::repr_str(key)
-                )));
-            }
-            if pairs.is_empty() {
-                return Err(AdminConfigError(
-                    "AdminModel `choices` entries need at least one value".to_owned(),
-                ));
-            }
-        }
+        check_form_options(&options, &known, name)?;
         let excluded: BTreeSet<&str> = options.exclude_fields.iter().map(String::as_str).collect();
         let mut autocomplete_clash: Vec<&str> = options
             .autocomplete_fields

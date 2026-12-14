@@ -485,6 +485,17 @@ fn main() {
 }
 ```
 
+## Duplicating a row
+
+With `can_duplicate: true` (and `can_create`), the detail page shows the
+"Duplicate" button to whoever has `Create`, which opens
+`GET /admin/m/<slug>/<id>/duplicate`: the create form filled with the
+row's values (`duplicate_values`), without the identity, the `unique`,
+secret and audit columns, plus the many-to-many links the principal
+reaches. The submission is an ordinary create, with every check. A row
+outside the scope or missing is a `404`, as is a model without the
+option. `can_duplicate` without `can_create` is an `AdminConfigError`.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's
@@ -821,6 +832,9 @@ for byte.
 - `choices` takes `(value, label)` pairs only; Python also takes an
   `Enum` class (labels from the member names) or bare values, written
   here as pairs (D83).
+- The `can_duplicate` copy blanks the columns declared `unique` on
+  themselves; those of a composite unique index, which Python blanks too,
+  are copied (SeaORM does not expose the composite key) (D85).
 
 ## Not ported yet
 

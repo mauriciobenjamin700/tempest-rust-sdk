@@ -7,10 +7,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
 - `admin::build_form_fields` e `admin::parse_submission` ganham `only`,
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- `AdminModelOptions::can_duplicate`, `admin::duplicate_values` e a rota
+  `GET …/{identity}/duplicate` (D85): o botão "Duplicar" do detalhe abre o
+  formulário de criação com a cópia da linha. Contrato em
+  `tests/admin_contract.rs` (`admin_duplicate.json`).
 
 - `AdminModelOptions::readonly_fields_for` (`AdminReadonlyFieldsFor`) e
   `AdminModelOptions::validate_edit` (`AdminEditValidator`) (D84): colunas

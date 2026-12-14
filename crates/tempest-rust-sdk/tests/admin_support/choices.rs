@@ -1,13 +1,14 @@
 //! The form-rule scenarios: the tickets admin with its two fixed-value
 //! columns (`scripts/python_admin_choices_fixtures.py`) and the items admin
-//! with its row locks (`scripts/python_admin_locks_fixtures.py`).
+//! with its row locks (`scripts/python_admin_locks_fixtures.py`), and the
+//! items that duplicate (`scripts/python_admin_duplicate_fixtures.py`).
 
 use indexmap::IndexMap;
 use tempest_rust_sdk::admin::{
     AdminEditValidator, AdminModel, AdminModelOptions, AdminReadonlyFieldsFor, AdminValue,
 };
 
-use super::models::{ch_tickets, lk_items, users};
+use super::models::{ch_tickets, dp_items, dp_plain, lk_items, users};
 use super::strings;
 
 fn pairs(values: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -76,5 +77,26 @@ pub fn locks_models() -> Vec<AdminModel> {
             ..AdminModelOptions::default()
         })
         .expect("lk_items"),
+    ]
+}
+
+pub fn duplicate_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<users::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<dp_items::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name", "sku", "price"])),
+            can_duplicate: true,
+            ..AdminModelOptions::default()
+        })
+        .expect("dp_items"),
+        AdminModel::new::<dp_plain::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("dp_plain"),
     ]
 }

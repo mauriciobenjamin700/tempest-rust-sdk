@@ -681,3 +681,39 @@ pub mod lk_items {
     #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
     pub enum Relation {}
 }
+
+pub mod dp_items {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "DpItem")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "dp_items")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub name: String,
+        #[sea_orm(column_type = "String(StringLen::N(20))", unique)]
+        pub sku: String,
+        #[sea_orm(nullable)]
+        pub price: Option<f64>,
+        #[sea_orm(default_value = false)]
+        pub featured: bool,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+pub mod dp_plain {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "DpPlain")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "dp_plain")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
