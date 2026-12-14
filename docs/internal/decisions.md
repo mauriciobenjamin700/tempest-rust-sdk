@@ -4171,3 +4171,87 @@ que falha, área com campo faltando, slug desconhecido),
 `metrics_policy` (`access_policy` sem `surface_policy`: sem entrada na
 barra lateral e `403`) e `metrics_surface` (`pt-BR`, `surface_policy`
 abrindo `METRICS`, datas em `dd/mm`).
+## D100 — Admin: console SQL (2026-12-14)
+
+**Contexto.** O Python monta o console SQL quando recebe
+`make_admin_router(sql_shell=SqlShellService(...))` (`admin/sql_shell.py`,
+as rotas `sql_console` e `sql_console_run` de `_routes_tools.py` e o
+template `sql_shell.html`, v1.0.0). Cada envio passa por `analyze_sql`
+(`sqlglot`), `check_policy` e roda numa transação desfeita sob política só
+de leitura; toda tentativa vai para o auditor. Quem abre o console é o
+`surface_policy` (`AdminSurfaceEnum.SQL`), que nega tudo quando só há
+`access_policy`.
+
+**Decisão.**
+
+- **`sqlparser` 0.64 na feature `admin-sql`**, o nome do extra do Python.
+  Passa na D9 (Apache DataFusion, release em 2026-11) e é um parser de
+  verdade, como o `sqlglot`; escrever um à mão não daria a mesma
+  classificação. Entra com `default-features = false` e `visitor`.
+- **Mesma classificação, provada por corpus.** O gravador grava
+  `analyze_sql(dialect="sqlite")` + `check_policy` de 31 comandos (CTE que
+  apaga, `PRAGMA` de leitura, atribuição e ação, `EXPLAIN`, `VALUES`,
+  DDL, transação, erro de parse, entrada vazia); o Rust dá a mesma
+  capacidade, tabelas, `WHERE` e recusa
+  (`tests/admin_sql_shell_contract.rs`). As regras portadas: `EXPLAIN` e
+  `SHOW` são `Admin` fora do `mysql` (o `sqlglot` 30 cai em `Command`),
+  `VALUES` solto e `REPLACE INTO` também; o nó mais privilegiado decide e
+  é dele que se lê o `WHERE`; nome de CTE sai das tabelas; o alvo de
+  `DROP`/`TRUNCATE` entra.
+- **`PRAGMA nome(identificador)`** não passa no `sqlparser`, que só aceita
+  literal. Quando o parse falha, `PRAGMA table_info(t)` é reescrito como
+  `PRAGMA table_info('t')` (o SQLite lê igual) e analisado de novo.
+- **Executa o comando reescrito pelo parser**, como o Python executa o
+  `expression.sql()`: o que a política julgou é o que roda. O texto vem do
+  `Display` do `sqlparser`, não do `sqlglot`, então o nome de coluna de
+  uma expressão sem alias pode mudar (`count(*)` aqui, `COUNT(*)` lá).
+  Só o primeiro comando roda, como no Python.
+- **Mensagens do parser e do banco são outras.** Erro de parse diz
+  `could not parse SQL: ` + a mensagem do `sqlparser`; erro do banco é a
+  mensagem do driver (`no such table: x`), não a string do SQLAlchemy. O
+  contrato marca esses passos `error_varies` e compara a página com a
+  mensagem mascarada.
+- **Células.** O valor é decodificado tentando inteiro, real, booleano,
+  texto, bytes, UUID e data; `SqlCell::python_str` imprime como o `str()`
+  do Python (`2.0`, `b'\x00'`, `True`). Tipo fora dessa lista (`numeric`,
+  `timestamptz`, `json`, array no PostgreSQL) sai `?`. O SQLite é coberto
+  inteiro.
+- **Resultado vazio** traz as colunas do statement preparado (`prepare` do
+  `sqlx`, depois da transação), como o `cursor.keys()`; comando que não é
+  `Read` roda com `execute` e mostra linhas afetadas, então um `DELETE ...
+  RETURNING` liberado mostra a contagem, não as linhas.
+- **Tipos fechados.** `SqlCapability` (ordem de privilégio no `Ord`),
+  `SqlDialect` (`Sqlite`, `Postgres`, `Mysql`; `None` é o genérico),
+  `SqlShellError::{Denied, Failed}` no lugar da subclasse
+  `SqlShellDenied`. `SqlShellService::new` recusa `max_rows`,
+  `max_statements` ou `statement_timeout_ms` zero (o `gt=0` do Pydantic).
+  O auditor devolve um future e não falha; o relógio do `seconds` é
+  injetável (`SqlShellServiceOptions::monotonic`), o que o gravador faz
+  com `mock.patch` no `time`.
+- **Superfícies.** O console reusa o `AdminSurface`, o
+  `AdminSurfacePolicy` (síncrona) e o `AdminRouterOptions::surface_policy`
+  da D99 (nome sem o sufixo `Enum`, como `AdminPermission`): `Sql` entra
+  no `_mounted_surfaces` quando há `sql_shell`, e o `nav_sql_url` sai do
+  `Nav`. Um só `router/surfaces.rs` guarda `mounted_surfaces` (na ordem
+  do Python), `allows_surface`, `require_surface` (o `403`) e
+  `surface_url` (o link da barra), e monta as rotas das superfícies
+  (métricas e console).
+- **O console tem o próprio banco no contrato.** No Python, o console
+  sobre o mesmo SQLite em memória do admin falha com `cannot start a
+  transaction within a transaction` (a sessão do request segura a única
+  conexão). O gravador dá ao console um banco em memória semeado com
+  `console_seed`, que é o arranjo que o módulo recomenda (um papel
+  restrito), e o Rust faz igual.
+- Para caber no limite de 1000 linhas, `AdminError` saiu de
+  `router/mod.rs` para `router/errors.rs`, e as máscaras do harness
+  (inclusive o `without_payload` da importação) para
+  `tests/admin_support/masks.rs`.
+
+**Consequências.** Contrato `admin_sql_shell.json` com dois cenários:
+`sql_shell` (link na barra, página, `SELECT` com inteiro, real, `NULL` e
+texto escapado, resultado cortado em `max_rows`, resultado vazio, escrita
+recusada, dois comandos, tabela negada, envio em branco, erro de parse,
+erro do banco, CSRF forjado e ausente, e um admin sem a superfície: sem
+link e `403` nas duas rotas) e `sql_shell_default` (`access_policy` sem
+`surface_policy`: `403` para todos). Mais o corpus do analisador e testes
+da política, do commit sob política de escrita e do auditor.

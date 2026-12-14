@@ -7,6 +7,7 @@ mod auth_routes;
 mod bulk_edit;
 mod create_handler;
 mod dates;
+mod errors;
 mod export;
 mod fk;
 mod formset;
@@ -20,6 +21,9 @@ mod multipart;
 mod pages;
 mod records;
 mod related;
+#[cfg(feature = "admin-sql")]
+mod sql_shell;
+mod surfaces;
 mod uploads;
 
 use std::collections::BTreeMap;
@@ -55,7 +59,6 @@ use super::site::{
 use super::templates::{TemplateObject, URL_BASE_KEY, environment};
 use crate::core::UuidFactory;
 use crate::encoding::sha256_hex;
-use crate::exceptions::AppError;
 use crate::python::compare_digest;
 use crate::schemas::input::query_pairs;
 use crate::schemas::link_headers::unquote;
@@ -63,6 +66,7 @@ use crate::throttle::{
     AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend, ThrottleBackend,
 };
 
+pub(crate) use errors::{AdminError, AdminResult};
 pub use export::ADMIN_EXPORT_MAX_ROWS;
 pub use fk::{ADMIN_AUTOCOMPLETE_LIMIT, FK_OPTION_CAP};
 
@@ -126,6 +130,9 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     /// `AdminModel(impersonate=...)`. Needs the `Impersonate` permission,
     /// which no admin has without an `access_policy`.
     pub impersonate: AdminImpersonateHandlers<B::Principal>,
+    /// The SQL console, mounted at `{prefix}/sql` when set.
+    #[cfg(feature = "admin-sql")]
+    pub sql_shell: Option<crate::admin::SqlShellService>,
     /// Budget of wrong `/mfa` codes per principal.
     pub mfa_throttle: Option<AttemptThrottle>,
     /// Budget of `/login` attempts per identifier.
@@ -173,6 +180,8 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             action_policy: None,
             surface_policy: None,
             impersonate: AdminImpersonateHandlers::new(),
+            #[cfg(feature = "admin-sql")]
+            sql_shell: None,
             mfa_throttle: None,
             login_throttle: AdminThrottle::Default,
             login_ip_throttle: AdminThrottle::Default,
@@ -210,6 +219,8 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) action_policy: Option<AdminActionPolicy<B::Principal>>,
     pub(crate) surface_policy: Option<AdminSurfacePolicy<B::Principal>>,
     pub(crate) impersonate: AdminImpersonateHandlers<B::Principal>,
+    #[cfg(feature = "admin-sql")]
+    pub(crate) sql_shell: Option<crate::admin::SqlShellService>,
     pub(crate) store: SignedCookieSessionStore,
     pub(crate) login_csrf: AdminLoginCsrf,
     pub(crate) revocations: AdminRevocations,
@@ -225,91 +236,6 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) token_factory: AdminTokenFactory,
     pub(crate) uuid_factory: UuidFactory,
 }
-
-/// A refusal as FastAPI writes it: `HTTPException`, a `422`, or a `500`.
-#[derive(Debug)]
-pub(crate) enum AdminError {
-    Http {
-        status: StatusCode,
-        detail: String,
-        location: Option<String>,
-    },
-    Validation(Vec<Json>),
-    Internal,
-}
-
-impl AdminError {
-    pub(crate) fn http(status: StatusCode, detail: &str) -> Self {
-        Self::Http {
-            status,
-            detail: detail.to_owned(),
-            location: None,
-        }
-    }
-
-    pub(crate) fn see_other(detail: &str, location: String) -> Self {
-        Self::Http {
-            status: StatusCode::SEE_OTHER,
-            detail: detail.to_owned(),
-            location: Some(location),
-        }
-    }
-
-    pub(crate) fn missing(location: &str, name: &str) -> Json {
-        json!({"type": "missing", "loc": [location, name], "msg": "Field required", "input": null})
-    }
-}
-
-impl From<AppError> for AdminError {
-    fn from(error: AppError) -> Self {
-        tracing::error!(status = error.status_code, message = %error.message, "admin route failed");
-        Self::Internal
-    }
-}
-
-fn json_response(status: StatusCode, body: &Json) -> Response {
-    let mut response: Response =
-        Response::new(Body::from(crate::python::dumps_compact(body, false)));
-    *response.status_mut() = status;
-    response
-        .headers_mut()
-        .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
-    response
-}
-
-impl IntoResponse for AdminError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::Http {
-                status,
-                detail,
-                location,
-            } => {
-                let mut response: Response = json_response(status, &json!({"detail": detail}));
-                if let Some(target) =
-                    location.and_then(|target| HeaderValue::from_str(&target).ok())
-                {
-                    response.headers_mut().insert(LOCATION, target);
-                }
-                response
-            }
-            Self::Validation(items) => {
-                json_response(StatusCode::UNPROCESSABLE_ENTITY, &json!({"detail": items}))
-            }
-            Self::Internal => {
-                let mut response: Response = Response::new(Body::from("Internal Server Error"));
-                *response.status_mut() = StatusCode::INTERNAL_SERVER_ERROR;
-                response.headers_mut().insert(
-                    CONTENT_TYPE,
-                    HeaderValue::from_static("text/plain; charset=utf-8"),
-                );
-                response
-            }
-        }
-    }
-}
-
-pub(crate) type AdminResult = Result<Response, AdminError>;
 
 /// What a route reads off the request.
 pub(crate) struct Incoming {
@@ -715,7 +641,7 @@ impl<B: AdminAuthBackend> AdminState<B> {
                 },
             ),
             ("nav_logs_url", none()),
-            ("nav_sql_url", none()),
+            ("nav_sql_url", self.surface_url(nav, AdminSurface::Sql)),
             ("nav_tasks_url", none()),
             ("nav_metrics_areas", self.nav_metrics_areas(nav)),
             ("nav_storage_url", none()),
@@ -913,6 +839,8 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         action_policy: options.action_policy,
         surface_policy: options.surface_policy,
         impersonate: options.impersonate,
+        #[cfg(feature = "admin-sql")]
+        sql_shell: options.sql_shell,
         mfa_throttle,
         login_throttle,
         login_ip_throttle,
@@ -943,7 +871,6 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         )
         .merge(auth_routes::routes(&prefix, &state))
         .merge(pages::routes(&prefix, &state))
-        .merge(metrics::routes(&prefix, &state))
         .merge(export::routes(&prefix, &state))
         .merge(fk::routes(&prefix, &state))
         .merge(formset::routes(&prefix, &state))
@@ -951,6 +878,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(history::routes(&prefix, &state))
         .merge(import::routes(&prefix, &state))
         .merge(uploads::routes(&prefix, &state))
+        .merge(surfaces::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

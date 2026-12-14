@@ -1351,6 +1351,79 @@ fn main() {
     barra lateral). `AdminRouterOptions::surface_policy` decide por
     principal.
 
+## Console SQL: `sql_shell`
+
+A feature `admin-sql` (o extra `[admin-sql]` do Python) traz o console
+SQL: `AdminRouterOptions::sql_shell` com um `SqlShellService` monta
+`GET`/`POST {prefix}/sql` e o link "Console SQL" na barra lateral. Cada
+comando passa pelo analisador (o `sqlparser`, onde o Python usa o
+`sqlglot`) e pela `SqlShellPolicy` antes de chegar ao banco:
+
+- **só leitura por padrão**: `capabilities` é `{Read}`, e com uma política
+  só de leitura a transação é **desfeita** no fim, então um `SELECT` que
+  escreve por efeito colateral não deixa nada;
+- um comando por envio (`max_statements = 1`), e o comando é classificado
+  pelo que ele faz por dentro: uma CTE que apaga é `Delete`, não `Read`;
+- `allowed_tables` e `denied_tables` (negar ganha), `max_rows` (1000) corta
+  o resultado, `require_where` recusa `UPDATE`/`DELETE` sem `WHERE`, e
+  `statement_timeout_ms` vira `SET LOCAL statement_timeout` no
+  PostgreSQL (o SQLite não tem equivalente);
+- o POST exige o token CSRF da sessão, e toda tentativa, aceita ou
+  recusada, vai para o `auditor`.
+
+Quem abre o console é o `surface_policy`, uma função
+`(principal, AdminSurface) -> bool`. Sem ela, o console abre para todos
+quando não há `access_policy` e para **ninguém** quando há: quem só vê
+alguns models leria qualquer tabela pelo console. Negado, a página e o
+POST respondem `403` e o link some.
+
+```rust
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+use sea_orm::DatabaseConnection;
+use tempest_rust_sdk::admin::{
+    AdminAuthBackend, AdminRouterOptions, AdminSurface, SqlDialect, SqlShellPolicy,
+    SqlShellService, SqlShellServiceOptions, analyze_sql, check_policy,
+};
+
+fn mount<B: AdminAuthBackend>(options: &mut AdminRouterOptions<B>, console_db: DatabaseConnection) {
+    let policy = SqlShellPolicy {
+        max_rows: 500,
+        denied_tables: BTreeSet::from(["users".to_owned()]),
+        ..SqlShellPolicy::default()
+    };
+    let shell = SqlShellService::new(
+        console_db,
+        SqlShellServiceOptions {
+            policy,
+            dialect: Some(SqlDialect::Postgres),
+            ..SqlShellServiceOptions::default()
+        },
+    )
+    .expect("policy");
+    options.sql_shell = Some(shell);
+    options.surface_policy = Some(Arc::new(|_principal: &B::Principal, surface: AdminSurface| {
+        surface == AdminSurface::Sql
+    }));
+}
+
+fn main() {
+    let statements = analyze_sql("DELETE FROM orders", Some(SqlDialect::Postgres)).unwrap();
+    assert_eq!(
+        check_policy(&statements, &SqlShellPolicy::default()).as_deref(),
+        Some("delete is not permitted; this console may: read"),
+    );
+}
+```
+
+!!! warning "O filtro não é a fronteira"
+    O analisador é defesa em profundidade: pega o `DROP` digitado por
+    engano e o `UPDATE` sem `WHERE`, mas SQL tem dialetos e funções demais
+    para uma lista de permissões ser completa. A fronteira que segura é o
+    **usuário do banco**: aponte o console para uma conexão cujo papel só
+    tem `SELECT` nas tabelas que ele pode ler.
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -1464,5 +1537,4 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51):
-mapas de localização, SQL shell e as páginas de storage,
-tasks e logs.
+mapas de localização e as páginas de storage, tasks e logs.

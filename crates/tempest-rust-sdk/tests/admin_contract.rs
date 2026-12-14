@@ -65,16 +65,17 @@
 //! (`scripts/python_admin_import_fixtures.py`) the CSV import, and
 //! `tests/fixtures/admin_upload.json`
 //! (`scripts/python_admin_upload_fixtures.py`) the upload fields,
-//! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics, and
+//! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics,
 //! `tests/fixtures/admin_import_xlsx.json`
 //! (`scripts/python_admin_import_xlsx_fixtures.py`) the `.xlsx` import,
-//! whose uploads are recorded as `body_base64`.
+//! whose uploads are recorded as `body_base64`, and
+//! `tests/fixtures/admin_sql_shell.json`
+//! (`scripts/python_admin_sql_shell_fixtures.py`) the SQL console.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
 mod xlsx_dump;
 
-use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -85,7 +86,6 @@ use axum::response::Response;
 use chrono::{DateTime, Utc};
 use sea_orm::DatabaseConnection;
 use serde_json::{Map, Value, json};
-use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
     ADMIN_EXPORT_MAX_ROWS, ADMIN_IMPERSONATION_TTL, AdminAction, AdminAuditLog, AdminInline,
     AdminModel, AdminModelOptions, AdminRelatedCount, AdminRouterOptions, AdminSite,
@@ -97,11 +97,15 @@ use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tower::ServiceExt;
 use uuid::Uuid;
 
+use admin_support::masks::{
+    canonical_cookie, empty_text_as_blank, sha256_hex, without_credential, without_payload,
+    without_sql_error,
+};
 use admin_support::{
     User, action_policy, audit_writes_handlers, create_tables, extra_models, fk_work_items,
     impersonate_handlers, inline_tasks, parse_now, scenario_models, scenario_policy,
     scenario_scope, scenario_site_options, scenario_surface_policy, seed, site_options,
-    stored_rows, strings, text, throttle,
+    sql_shell_options, stored_rows, strings, text, throttle,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
@@ -133,6 +137,7 @@ const IMPORT_FIXTURES: &str = include_str!("fixtures/admin_import.json");
 const UPLOAD_FIXTURES: &str = include_str!("fixtures/admin_upload.json");
 const METRICS_FIXTURES: &str = include_str!("fixtures/admin_metrics.json");
 const IMPORT_XLSX_FIXTURES: &str = include_str!("fixtures/admin_import_xlsx.json");
+const SQL_SHELL_FIXTURES: &str = include_str!("fixtures/admin_sql_shell.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -156,20 +161,6 @@ const PRICE_STEPS: [(&str, &[(&str, &str)]); 2] = [
     ),
 ];
 
-/// An empty text cell, which `openpyxl` writes as an `inlineStr` with no
-/// value and `rust_xlsxwriter` as a blank: both read back as `None`, so
-/// the recorded type is read as the blank's `n` (D81).
-fn empty_text_as_blank(mut workbook: Value) -> Value {
-    for sheet in workbook.as_array_mut().expect("sheets") {
-        for cell in sheet["cells"].as_array_mut().expect("cells") {
-            if cell["value"].is_null() && cell["type"] == "inlineStr" {
-                cell["type"] = Value::from("n");
-            }
-        }
-    }
-    workbook
-}
-
 /// An identity that is not a UUID, looked up in a UUID column.
 const NOT_UUID_STEP: &str = "detail_not_uuid";
 
@@ -179,29 +170,6 @@ fn fixtures() -> Value {
 
 fn export_fixtures() -> Value {
     serde_json::from_str(EXPORT_FIXTURES).expect("fixture is valid JSON")
-}
-
-fn canonical_cookie(header: &str) -> String {
-    header
-        .split("; ")
-        .map(|part| {
-            if part.to_ascii_lowercase().starts_with("expires=") {
-                "expires=<now>"
-            } else {
-                part
-            }
-        })
-        .collect::<Vec<&str>>()
-        .join("; ")
-}
-
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .fold(String::new(), |mut hex, byte| {
-            let _ = write!(hex, "{byte:02x}");
-            hex
-        })
 }
 
 /// One rebuilt scenario: the app, its database and its clock.
@@ -247,6 +215,7 @@ async fn build(scenario: &Value) -> Scenario {
     if scenario["name"] == "audit_writes" {
         options.impersonate = audit_writes_handlers();
     }
+    sql_shell_options(scenario, &mut options).await;
     if let Some(cap) = scenario["export_max_rows"].as_u64() {
         options.export_max_rows = cap;
     }
@@ -410,13 +379,16 @@ async fn replay(scenario: &Value) {
             assert_eq!(&ours, workbook, "{label}: xlsx");
             continue;
         }
-        if step["payload_varies"].as_bool().unwrap_or(false) {
+        let mask: Option<fn(&str) -> String> = if step["payload_varies"].as_bool() == Some(true) {
+            Some(without_payload)
+        } else if step["error_varies"].as_bool() == Some(true) {
+            Some(without_sql_error)
+        } else {
+            None
+        };
+        if let Some(mask) = mask {
             let expected: &str = step["body"].as_str().expect("body");
-            assert_eq!(
-                admin_support::without_payload(&text),
-                admin_support::without_payload(expected),
-                "{label}: body without payload"
-            );
+            assert_eq!(mask(&text), mask(expected), "{label}: masked body");
             continue;
         }
         if let Some(expected) = step["body"].as_str() {
@@ -565,18 +537,6 @@ async fn bulk_edit_scenario_matches_python() {
     run(&fixture["scenarios"][0]).await;
 }
 
-/// A session cookie without its `cfp` (a digest of the stored bcrypt
-/// hash, whose salt is random) and the signature over it; every other
-/// field and attribute stays.
-fn without_credential(cookie: &str) -> String {
-    match (cookie.find("cfp"), cookie.rfind("\"; ")) {
-        (Some(start), Some(end)) if start < end => {
-            format!("{}{}", &cookie[..start], &cookie[end..])
-        }
-        _ => cookie.to_owned(),
-    }
-}
-
 #[tokio::test]
 async fn passwords_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(PASSWORDS_FIXTURES).expect("fixture is valid JSON");
@@ -634,6 +594,14 @@ async fn metrics_scenarios_match_python() {
 async fn import_xlsx_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(IMPORT_XLSX_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn sql_shell_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(SQL_SHELL_FIXTURES).expect("fixture is valid JSON");
+    for scenario in fixture["scenarios"].as_array().expect("scenarios") {
+        run(scenario).await;
+    }
 }
 
 #[test]

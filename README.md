@@ -179,7 +179,8 @@ per model the list with search, filters, sorting, pagination, bulk
 actions and CSV/JSON export, detail, create, edit and delete, narrowed by a
 per-principal row scope, with foreign-key selects, HTMX autocomplete and
 target-scope validation, rendering Python's Jinja templates
-byte for byte and sharing its signed session cookie),
+byte for byte and sharing its signed session cookie; the policy-guarded
+SQL console behind `admin-sql`),
 the `tempest` CLI behind the `cli` feature (`new`/`generate` scaffold a
 layered axum service that compiles and passes its own smoke test;
 `secrets`, `check-config`, `doctor` and `user` answer as Python's, with a
