@@ -7,8 +7,11 @@ use std::sync::Arc;
 
 use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 
+use indexmap::IndexMap;
+
 use super::actions::AdminAction;
-use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
+use super::entity::{AdminColumn, AdminEntity, AdminRow, EntityAdapter};
+use super::forms::FormValues;
 use super::inline::AdminInline;
 use super::m2m::AdminManyToMany;
 use super::zone::DisplayZone;
@@ -38,6 +41,66 @@ impl fmt::Display for AdminConfigError {
 }
 
 impl std::error::Error for AdminConfigError {}
+
+/// A rule over one row's edit submission: Python's `EditValidator`.
+///
+/// Called with the stored row and the posted form; a non-empty
+/// `{field: message}` refuses the save with those errors. For a rule that
+/// depends on the row's state, such as a value that cannot change once
+/// the row is final.
+#[derive(Clone)]
+pub struct AdminEditValidator(Arc<EditRule>);
+
+/// The closure behind an [`AdminEditValidator`].
+type EditRule = dyn Fn(&AdminRow, &FormValues) -> IndexMap<String, String> + Send + Sync;
+
+/// The closure behind an [`AdminReadonlyFieldsFor`].
+type RowLock = dyn Fn(&AdminRow) -> Vec<String> + Send + Sync;
+
+impl AdminEditValidator {
+    /// Wrap `rule`.
+    pub fn new(
+        rule: impl Fn(&AdminRow, &FormValues) -> IndexMap<String, String> + Send + Sync + 'static,
+    ) -> Self {
+        Self(Arc::new(rule))
+    }
+
+    /// The errors `rule` finds in `form` for `row`.
+    #[must_use]
+    pub fn check(&self, row: &AdminRow, form: &FormValues) -> IndexMap<String, String> {
+        (self.0)(row, form)
+    }
+}
+
+impl fmt::Debug for AdminEditValidator {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("AdminEditValidator(..)")
+    }
+}
+
+/// The columns locked on one row's edit form, on top of
+/// `readonly_fields`: Python's `ReadonlyFieldsFor`.
+#[derive(Clone)]
+pub struct AdminReadonlyFieldsFor(Arc<RowLock>);
+
+impl AdminReadonlyFieldsFor {
+    /// Wrap `lock`.
+    pub fn new(lock: impl Fn(&AdminRow) -> Vec<String> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(lock))
+    }
+
+    /// The columns `lock` locks for `row`.
+    #[must_use]
+    pub fn locked(&self, row: &AdminRow) -> Vec<String> {
+        (self.0)(row)
+    }
+}
+
+impl fmt::Debug for AdminReadonlyFieldsFor {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("AdminReadonlyFieldsFor(..)")
+    }
+}
 
 /// The options of [`AdminModel::new`]: Python's keyword arguments.
 #[derive(Debug, Clone)]
@@ -94,6 +157,14 @@ pub struct AdminModelOptions {
     /// field error, and a column also in `list_filter` gets the same
     /// select as its filter.
     pub choices: Vec<(String, Vec<(String, String)>)>,
+    /// Checked on an edit submission with the stored row and the posted
+    /// form; its errors refuse the save.
+    pub validate_edit: Option<AdminEditValidator>,
+    /// Called with the stored row when its edit form is drawn and when it
+    /// is submitted; the columns it returns are locked for that row like
+    /// `readonly_fields`: left out of the form, a posted value ignored.
+    /// It covers the row's own edit form, not an inline formset.
+    pub readonly_fields_for: Option<AdminReadonlyFieldsFor>,
 }
 
 impl Default for AdminModelOptions {
@@ -120,6 +191,8 @@ impl Default for AdminModelOptions {
             display_timezone: None,
             actions: Vec::new(),
             choices: Vec::new(),
+            validate_edit: None,
+            readonly_fields_for: None,
         }
     }
 }
@@ -492,6 +565,33 @@ impl AdminModel {
     /// form (`creating`) also fills the secrets the row cannot go without.
     #[must_use]
     pub fn editable_field_names(&self, creating: bool) -> Vec<String> {
+        self.editable_names(creating, &self.options.readonly_fields)
+    }
+
+    /// The columns locked on `row`'s edit form: Python's
+    /// `readonly_field_names_for`, `readonly_fields` plus what
+    /// `readonly_fields_for` returns for it.
+    #[must_use]
+    pub fn readonly_field_names_for(&self, row: &AdminRow) -> Vec<String> {
+        let mut names: Vec<String> = self.options.readonly_fields.clone();
+        if let Some(lock) = &self.options.readonly_fields_for {
+            for name in lock.locked(row) {
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+        }
+        names
+    }
+
+    /// The columns `row`'s edit form edits: Python's
+    /// `editable_field_names(instance=row)`.
+    #[must_use]
+    pub fn editable_field_names_for(&self, row: &AdminRow) -> Vec<String> {
+        self.editable_names(false, &self.readonly_field_names_for(row))
+    }
+
+    fn editable_names(&self, creating: bool, locked: &[String]) -> Vec<String> {
         let mut secrets: BTreeSet<String> = self
             .entity
             .secret_columns()
@@ -503,7 +603,7 @@ impl AdminModel {
                 secrets.remove(&insertable);
             }
         }
-        let mut skip: BTreeSet<String> = self.options.readonly_fields.iter().cloned().collect();
+        let mut skip: BTreeSet<String> = locked.iter().cloned().collect();
         skip.extend(
             ["id", "created_at", "updated_at", "hashed_password"]
                 .iter()

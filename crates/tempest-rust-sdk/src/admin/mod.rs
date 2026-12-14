@@ -41,7 +41,10 @@ pub use actions::{
     AdminActionPolicy, AdminActionResult, AdminSecret,
 };
 pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
-pub use config::{AdminConfigError, AdminCountStrategy, AdminModel, AdminModelOptions};
+pub use config::{
+    AdminConfigError, AdminCountStrategy, AdminEditValidator, AdminModel, AdminModelOptions,
+    AdminReadonlyFieldsFor,
+};
 pub use display::{
     ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
     short_identity,

@@ -1,9 +1,13 @@
-//! The `choices` scenario: the tickets admin with its two fixed-value
-//! columns, as `scripts/python_admin_choices_fixtures.py` declares them.
+//! The form-rule scenarios: the tickets admin with its two fixed-value
+//! columns (`scripts/python_admin_choices_fixtures.py`) and the items admin
+//! with its row locks (`scripts/python_admin_locks_fixtures.py`).
 
-use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+use indexmap::IndexMap;
+use tempest_rust_sdk::admin::{
+    AdminEditValidator, AdminModel, AdminModelOptions, AdminReadonlyFieldsFor, AdminValue,
+};
 
-use super::models::{ch_tickets, users};
+use super::models::{ch_tickets, lk_items, users};
 use super::strings;
 
 fn pairs(values: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -36,5 +40,41 @@ pub fn choices_models() -> Vec<AdminModel> {
             ..AdminModelOptions::default()
         })
         .expect("ch_tickets"),
+    ]
+}
+
+fn closed(row: &tempest_rust_sdk::admin::AdminRow) -> bool {
+    row.get("status") == Some(&AdminValue::Text("closed".to_owned()))
+}
+
+pub fn locks_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<users::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<lk_items::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["title", "status", "reason"])),
+            readonly_fields_for: Some(AdminReadonlyFieldsFor::new(|row| {
+                if closed(row) {
+                    strings(&["reason"])
+                } else {
+                    Vec::new()
+                }
+            })),
+            validate_edit: Some(AdminEditValidator::new(|row, form| {
+                let mut errors: IndexMap<String, String> = IndexMap::new();
+                if closed(row) && form.get("note").is_some_and(|note| !note.trim().is_empty()) {
+                    errors.insert(
+                        "note".to_owned(),
+                        "Um item fechado não recebe nota.".to_owned(),
+                    );
+                }
+                errors
+            })),
+            ..AdminModelOptions::default()
+        })
+        .expect("lk_items"),
     ]
 }

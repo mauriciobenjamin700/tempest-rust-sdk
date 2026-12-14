@@ -230,6 +230,9 @@ Writes these files:
   payout admin actions (``scripts/python_admin_payout_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_choices.json``: the admin
   ``choices`` option (``scripts/python_admin_choices_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_locks.json``: the admin
+  ``readonly_fields_for`` and ``validate_edit``
+  (``scripts/python_admin_locks_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -371,6 +374,7 @@ from python_explain_fixtures import record_explain
 from python_admin_actions_fixtures import record_admin_actions
 from python_admin_artifact_fixtures import record_admin_artifact
 from python_admin_choices_fixtures import record_admin_choices
+from python_admin_locks_fixtures import record_admin_locks
 from python_admin_payout_fixtures import record_admin_payout
 from python_admin_dates_fixtures import record_admin_dates
 from python_admin_fk_fixtures import record_admin_fk
@@ -765,6 +769,7 @@ def main() -> None:
         ("admin_artifact.json", record_admin_artifact),
         ("admin_payout.json", record_admin_payout),
         ("admin_choices.json", record_admin_choices),
+        ("admin_locks.json", record_admin_locks),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
