@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
-use sea_orm::sea_query::{Alias, Order, Query};
+use sea_orm::sea_query::{Alias, Order, Query, TableCreateStatement};
 use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbBackend, Schema};
 use serde_json::{Map, Value};
 use tempest_rust_sdk::admin::{
@@ -120,7 +120,7 @@ pub fn site_options(site: &Value) -> AdminSiteOptions {
 
 pub async fn create_tables(db: &DatabaseConnection) {
     let schema: Schema = Schema::new(DbBackend::Sqlite);
-    for statement in [
+    let statements: Vec<TableCreateStatement> = vec![
         schema.create_table_from_entity(User::default()),
         schema.create_table_from_entity(products::Entity),
         schema.create_table_from_entity(categories::Entity),
@@ -151,8 +151,12 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(tz_slots::Entity),
         schema.create_table_from_entity(act_orders::Entity),
         schema.create_table_from_entity(aa_versions::Entity),
-    ] {
-        db.execute(&statement).await.expect("creates");
+        schema.create_table_from_entity(ap_users::Entity),
+        schema.create_table_from_entity(ap_entries::Entity),
+        schema.create_table_from_entity(ap_payouts::Entity),
+    ];
+    for statement in &statements {
+        db.execute(statement).await.expect("creates");
     }
     for (table, source, target) in JUNCTIONS {
         db.execute_unprepared(&format!(
@@ -471,6 +475,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("timezone") => timezone_models(),
         Some("actions") => actions::action_models(),
         Some("artifact") => actions::artifact_models(),
+        Some("payout") => actions::payout_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -488,6 +493,9 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
             AdminModel::new::<m2m_labels::Entity>(AdminModelOptions::default())
                 .expect("m2m_labels"),
         ];
+    }
+    if scenario["name"] == "payout" {
+        return actions::payout_extra_models();
     }
     if scenario["name"] == "inline" {
         return vec![
@@ -523,7 +531,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates" | "timezone" | "actions" | "artifact") => Arc::new(
+        Some("dates" | "timezone" | "actions" | "artifact" | "payout") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
             },

@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin::make_mark_paid_action` e `admin::make_reject_action` (D82): as
+  ações "Marcar como pago" e "Recusar e devolver" do payout manual, uma
+  linha por savepoint. Constantes `MARK_PAID_ACTION`, `REJECT_ACTION`,
+  `STATUS_LABELS` e `RECEIPT_CONTENT_TYPES`. Contrato em
+  `tests/admin_contract.rs` (`admin_payout.json`).
+
 - Admin: export `.xlsx` da lista (D81), com a feature `spreadsheet`: botão
   "Export XLSX", uma aba com o slug, cabeçalho do `SheetWriter` congelado e
   as células do CSV sem a guarda de fórmula. Sem a feature continua o

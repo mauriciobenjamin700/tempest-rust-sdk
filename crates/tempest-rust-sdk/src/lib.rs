@@ -609,11 +609,11 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/artifacts.en.md")]
     struct ArtifactsEnUs;
 
-    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[cfg(all(feature = "sqlite", feature = "admin"))]
     #[doc = include_str!("../../../docs/wallet.md")]
     struct WalletPtBr;
 
-    #[cfg(all(feature = "sqlite", feature = "api"))]
+    #[cfg(all(feature = "sqlite", feature = "admin"))]
     #[doc = include_str!("../../../docs/wallet.en.md")]
     struct WalletEnUs;
 

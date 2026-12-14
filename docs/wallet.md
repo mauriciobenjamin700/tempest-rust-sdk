@@ -266,6 +266,83 @@ do corpo: o usuário vem de `current_user_id` e a chave vem de
 deixaria alguém sacar da carteira de outro, ou para uma chave que o dono
 nunca cadastrou.
 
+## No painel admin
+
+Com a feature `admin`, `make_mark_paid_action::<Payout>(hooks)` e
+`make_reject_action::<Payout, User, Entry>(ledger, hooks)` são as ações
+"Marcar como pago" e "Recusar e devolver" (perigosa) da lista de saques.
+Cada linha selecionada passa pelo `ManualPayoutService` num savepoint
+próprio: uma linha recusada ou com erro não desfaz as outras.
+
+- "Marcar como pago" exige comprovante (`require_receipt`); quem marcou vai
+  para `completed_by` (o id do principal do painel).
+- "Recusar e devolver" usa o motivo que o operador escreveu em
+  `rejection_reason`; linha sem motivo fica de fora.
+- O flash diz quantas linhas mudaram e, em `error`, as que ficaram de fora
+  por grupo: sem comprovante (ou sem motivo), já finalizados, falharam.
+
+```rust
+mod user {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "User", wallet_balance)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "users")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod entry {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "WalletEntry", wallet_entry)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "wallet_entries")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod payout {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ManualPayout", manual_payout)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "manual_payouts")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{
+    AdminModel, AdminModelOptions, MARK_PAID_ACTION, REJECT_ACTION, make_mark_paid_action,
+    make_reject_action,
+};
+use tempest_rust_sdk::wallet::{ManualPayoutHooks, WalletLedgerOptions};
+
+fn main() {
+    let payouts = AdminModel::new::<payout::Entity>(AdminModelOptions {
+        list_filter: vec!["status".to_owned()],
+        search_fields: vec!["correlation_id".to_owned()],
+        actions: vec![
+            make_mark_paid_action::<payout::Entity>(ManualPayoutHooks::default()),
+            make_reject_action::<payout::Entity, user::Entity, entry::Entity>(
+                WalletLedgerOptions::default(),
+                ManualPayoutHooks::default(),
+            ),
+        ],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(payouts.get_action(MARK_PAID_ACTION).is_some());
+    assert!(payouts.get_action(REJECT_ACTION).is_some());
+}
+```
+
 ## O que ficou diferente
 
 - Os métodos do `WalletService` que só repassam ao ledger (`credit`,
@@ -275,8 +352,10 @@ nunca cadastrou.
 - `ManualPayoutService::reject` recebe os tipos da carteira
   (`reject::<User, Entry>`) e monta o ledger sobre a própria transação: o
   estorno e a mudança de status não têm como comitar separados.
-- As ações do painel (`manual_payout_admin`) chegam com as ações
-  customizadas do admin.
+- As ações do painel chegaram (D82); o preset `manual_payout_admin`
+  espera o upload de arquivo, `validate_edit`, `readonly_fields_for` e a
+  auditoria do admin. `make_reject_action` recebe os tipos da carteira e
+  as opções do ledger no lugar do `ledger_factory`.
 
 ## Recapitulando
 
