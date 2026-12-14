@@ -1029,9 +1029,52 @@ fn main() {
 }
 ```
 
+### Ação com formulário de entrada
+
+`AdminAction::with_schema` é o `admin_action(schema=...)`: escolher a
+ação na lista abre um formulário gerado de um struct com
+`#[derive(Schema)]`, com os ids selecionados junto, e o handler recebe o
+struct validado.
+
+- Cada campo vira um controle pelo tipo: `bool` é checkbox, inteiro e
+  float são número, `SecretStr` é senha (nunca ecoada), datas são
+  seletor, o resto é texto. `#[schema(title = "...")]` é o rótulo;
+  campo sem default é obrigatório; o default pré-preenche.
+- Submissão inválida volta com `400` e a mensagem do Pydantic embaixo de
+  cada campo; `Err` do handler faz rollback e volta com a mensagem no
+  topo.
+- O formulário leva nonce de uso único: sem ele é `400`; reenviado, volta
+  com "já enviado".
+- Enum de string: implemente `FromInput::input_kind` devolvendo
+  `InputKind::Choice` para virar select.
+
+```rust
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::admin::{AdminAction, AdminActionResult};
+
+#[derive(Schema)]
+struct Refund {
+    #[schema(title = "Why", min_length = 3)]
+    reason: String,
+    #[schema(default = 1, ge = 1)]
+    amount: i64,
+}
+
+fn main() {
+    let refund = AdminAction::with_schema("refund", "Refund", |input: Refund, ctx| async move {
+        Ok(Some(AdminActionResult::new(format!(
+            "Refunded {} order(s) by {}: {}.",
+            ctx.ids.len(),
+            input.amount,
+            input.reason
+        ))))
+    });
+    assert!(refund.input_fields().is_some());
+}
+```
+
 !!! note "Diferente do Python"
-    O handler recebe a transação, não um repository; e a ação com
-    formulário de entrada (`schema=`) ainda não foi portada (D79).
+    O handler recebe a transação, não um repository (D79).
 
 ## Fuso de exibição
 
@@ -1140,7 +1183,6 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): upload,
-ações com formulário de
-entrada (`schema=`), importação CSV/XLSX,
+importação CSV/XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.

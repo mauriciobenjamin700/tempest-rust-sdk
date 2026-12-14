@@ -34,6 +34,7 @@ mod m2m;
 mod manual_payout;
 mod related;
 mod router;
+mod schema_form;
 mod session;
 mod site;
 mod templates;
@@ -89,6 +90,7 @@ pub use router::{
     AdminRouterError, AdminRouterOptions, AdminThrottle, FK_OPTION_CAP, STYLESHEET_VERSION_LENGTH,
     make_admin_router,
 };
+pub use schema_form::{parse_schema_submission, schema_form_fields};
 pub use session::{
     ADMIN_CREDENTIAL_DIGEST_SALT, ADMIN_LOGIN_CSRF_COOKIE, ADMIN_LOGIN_CSRF_MAX_AGE_SECONDS,
     ADMIN_LOGIN_CSRF_SALT, ADMIN_SESSION_MAX_AGE_SECONDS, ADMIN_SESSION_REVOKED_PREFIX,

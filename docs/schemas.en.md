@@ -312,6 +312,7 @@ The constraints are those of Pydantic's `Field`:
 | `min_length`, `max_length` | `String` | `string_too_short`, `string_too_long` |
 | `min_length`, `max_length` | `Vec` | `too_short`, `too_long` |
 | `default`, `default = expr` | any | the field is no longer required |
+| `title = "..."` | any | none: the label of the generated form (`SchemaFields`) |
 
 An `Option` field is optional and is `None` when absent. The supported types
 are `String`, integers, `f32`/`f64`, `bool`, `Uuid`, `DateTime<Utc>`, `Vec`,

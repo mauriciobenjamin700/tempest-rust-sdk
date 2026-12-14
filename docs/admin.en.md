@@ -1038,9 +1038,53 @@ fn main() {
 }
 ```
 
+### Action with an input form
+
+`AdminAction::with_schema` is `admin_action(schema=...)`: picking the
+action on the list opens a form generated from a struct with
+`#[derive(Schema)]`, carrying the selected ids, and the handler gets the
+validated struct.
+
+- Each field becomes a control by its type: `bool` is a checkbox,
+  integers and floats are number boxes, `SecretStr` is a password (never
+  echoed), dates are pickers, the rest is text. `#[schema(title = "...")]`
+  is the label; a field without a default is required; the default
+  pre-fills.
+- An invalid submission comes back with `400` and Pydantic's message
+  under each field; an `Err` from the handler rolls back and comes back
+  with the message on top.
+- The form carries a single-use nonce: without it the answer is `400`;
+  resubmitted, it comes back as "already submitted".
+- String enum: implement `FromInput::input_kind` returning
+  `InputKind::Choice` to get a select.
+
+```rust
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::admin::{AdminAction, AdminActionResult};
+
+#[derive(Schema)]
+struct Refund {
+    #[schema(title = "Why", min_length = 3)]
+    reason: String,
+    #[schema(default = 1, ge = 1)]
+    amount: i64,
+}
+
+fn main() {
+    let refund = AdminAction::with_schema("refund", "Refund", |input: Refund, ctx| async move {
+        Ok(Some(AdminActionResult::new(format!(
+            "Refunded {} order(s) by {}: {}.",
+            ctx.ids.len(),
+            input.amount,
+            input.reason
+        ))))
+    });
+    assert!(refund.input_fields().is_some());
+}
+```
+
 !!! note "Different from Python"
-    The handler gets the transaction, not a repository; and an action with
-    an input form (`schema=`) is not ported yet (D79).
+    The handler gets the transaction, not a repository (D79).
 
 ## Display timezone
 
@@ -1149,6 +1193,6 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): uploads, actions with an input form (`schema=`), CSV/XLSX import,
+Left for the next slice (full map in D51): uploads, CSV/XLSX import,
 metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

@@ -15,6 +15,7 @@ use tempest_rust_sdk::admin::{
 use tempest_rust_sdk::db::Filters;
 use uuid::Uuid;
 
+mod action_schema;
 mod actions;
 mod actors;
 mod audit;
@@ -27,6 +28,7 @@ mod models;
 mod passwords;
 mod related;
 
+pub use action_schema::{RefundSchema, si_orders};
 pub use actions::action_policy;
 
 pub use actors::{ac_lines, ac_notes};
@@ -192,6 +194,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(au_audit::Entity),
         schema.create_table_from_entity(aw_items::Entity),
         schema.create_table_from_entity(aw_audit::Entity),
+        schema.create_table_from_entity(si_orders::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -525,6 +528,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("actors") => actors::actors_models(),
         Some("audit") => audit::audit_models(),
         Some("audit_writes") => audit_writes::audit_writes_models(),
+        Some("action_schema") => action_schema::action_schema_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -557,7 +561,7 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         extra.push(AdminModel::new::<users::Entity>(AdminModelOptions::default()).expect("users"));
         return extra;
     }
-    if scenario["name"] == "impersonate" {
+    if scenario["name"] == "impersonate" || scenario["name"] == "action_schema" {
         return vec![
             AdminModel::new::<users::Entity>(AdminModelOptions::default()).expect("users"),
         ];
@@ -599,7 +603,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
             | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
-            | "audit_writes",
+            | "audit_writes" | "action_schema",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
