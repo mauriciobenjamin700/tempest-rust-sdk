@@ -1237,6 +1237,93 @@ fn main() -> std::io::Result<()> {
 - Another backend implements the `UploadStorage` trait (`write_stream`,
   `delete`, `exists`, `presigned_url`).
 
+## Metrics: cards and areas
+
+`AdminSiteOptions::dashboard_cards` puts business cards at the top of the
+dashboard: a `MetricCard` computes a `CardData` from the database, which is
+a value (`MetricValue`), a comparison with the previous period
+(`MetricTrend`, with arrow and percentage), a split into segments
+(`MetricPartition`) or a series over time (`MetricSeries`, line or bars in
+an inline SVG, no JavaScript). A card that fails is left off the
+dashboard, with the error in the log.
+
+`AdminSiteOptions::metrics_areas` generates indicator pages at
+`/metrics/{slug}`, listed under "Metrics" in the sidebar. A `MetricsArea`
+declares its fields (`MetricField`, one card per field, with title and
+description) and the provider that returns a `MetricsRecord` with one
+value per field. A plain number becomes a value card with the unit from
+`units`; `thresholds` paints the card green, yellow or red. With
+`date_range`, the page draws the from/to form in the site's
+`display_timezone`, validates `?start=&end=` (an invalid date, an end
+before the start or a period above `max_days` answer `400` with the error
+on the page) and hands the `DateRange` to the provider. A provider that
+fails (or leaves a field out) shows the error banner instead of the cards.
+
+```rust
+use tempest_rust_sdk::admin::{
+    AdminSite, AdminSiteOptions, AdminValue, DateRangeFilter, MetricCard, MetricField,
+    MetricSeries, MetricSeriesKind, MetricTrend, MetricValue, MetricsArea, MetricsAreaOptions,
+    MetricsRecord, SeriesLabel, Threshold,
+};
+
+fn main() {
+    let orders = MetricCard::new("Orders today", |_db| async {
+        Ok(MetricValue::new(AdminValue::Int(42)).with_unit("orders").into())
+    });
+    let revenue = MetricCard::new("Revenue", |_db| async {
+        Ok(MetricTrend::new(1250.0, 1000.0).with_unit("BRL").into())
+    });
+    let rides = MetricsArea::new(
+        "Rides",
+        vec![
+            MetricField::new("created").with_title("Rides created"),
+            MetricField::new("per_day").with_title("Per day"),
+        ],
+        |_db, period| async move {
+            let days: i64 = period.map_or(0, |period| period.days());
+            let points: Vec<(SeriesLabel, f64)> = vec![(SeriesLabel::from("total"), 3.0)];
+            Ok(MetricsRecord::from([
+                ("created".to_owned(), days.into()),
+                (
+                    "per_day".to_owned(),
+                    MetricSeries::new(points, MetricSeriesKind::Bar)
+                        .expect("finite")
+                        .with_total()
+                        .into(),
+                ),
+            ]))
+        },
+        MetricsAreaOptions {
+            thresholds: [(
+                "created".to_owned(),
+                Threshold::new(100.0, 40.0, false).expect("ordered"),
+            )]
+            .into_iter()
+            .collect(),
+            date_range: Some(DateRangeFilter::new(7, 90).expect("lengths")),
+            ..MetricsAreaOptions::default()
+        },
+    )
+    .expect("valid area");
+    let site = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            dashboard_cards: vec![orders, revenue],
+            metrics_areas: vec![rides],
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect("distinct slugs");
+    assert_eq!(site.metrics_areas()[0].slug, "rides");
+}
+```
+
+!!! note "Who opens the areas"
+    The areas are the `AdminSurface::Metrics` surface. Without an
+    `access_policy`, everyone opens them; with an `access_policy` and no
+    `surface_policy`, nobody does (the page answers `403` and leaves the
+    sidebar). `AdminRouterOptions::surface_policy` decides per principal.
+
 ## Display timezone
 
 `display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the
@@ -1326,7 +1413,11 @@ for byte.
   target returning `None` is treated as having no `row_scope` (the database
   constraint handles missing rows); return `Some(Condition::all())` to keep
   the target marked as scoped for a superuser (D72).
-- The dashboard has no metrics, cards or recent activity.
+- The dashboard has no system panel (CPU, memory, disk) and no recent
+  activity.
+- `MetricsArea` takes the field list and a provider returning a
+  `MetricsRecord`; in Python they are a Pydantic schema, a service class
+  and the method name (D99).
 - A `Numeric` column reads as `f64`, not `Decimal`: the CSV/JSON export writes `12.5`
   where Python writes `12.50` (and `"12.50"` in the JSON), and a negative
   value stays a number, without the `'` Python puts in front (D11).
@@ -1347,5 +1438,5 @@ for byte.
 ## Not ported yet
 
 Left for the next slice (full map in D51): XLSX import,
-metrics and maps, the SQL
+location maps, the SQL
 shell and the storage, tasks and logs pages.

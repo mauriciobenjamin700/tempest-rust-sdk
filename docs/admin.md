@@ -1227,6 +1227,94 @@ fn main() -> std::io::Result<()> {
 - Outro backend implementa o trait `UploadStorage` (`write_stream`,
   `delete`, `exists`, `presigned_url`).
 
+## Métricas: cartões e áreas
+
+`AdminSiteOptions::dashboard_cards` põe cartões de negócio no topo do
+dashboard: um `MetricCard` calcula um `CardData` a partir do banco, que é
+um valor (`MetricValue`), uma comparação com o período anterior
+(`MetricTrend`, com seta e percentual), uma divisão em fatias
+(`MetricPartition`) ou uma série no tempo (`MetricSeries`, linha ou barras
+num SVG inline, sem JavaScript). Cartão que falha some do dashboard, com o
+erro no log.
+
+`AdminSiteOptions::metrics_areas` gera páginas de indicadores em
+`/metrics/{slug}`, listadas em "Métricas" na barra lateral. Uma
+`MetricsArea` declara os campos (`MetricField`, um cartão por campo, com
+título e descrição) e o provedor que devolve um `MetricsRecord` com um
+valor por campo. Número solto vira cartão de valor com a unidade de
+`units`; `thresholds` pinta o cartão de verde, amarelo ou vermelho. Com
+`date_range`, a página desenha o formulário de/até no `display_timezone`
+do site, valida `?start=&end=` (data inválida, fim antes do início ou
+período acima de `max_days` respondem `400` com o erro na página) e passa
+o `DateRange` ao provedor. Provedor que falha (ou que esquece um campo)
+mostra o aviso de erro no lugar dos cartões.
+
+```rust
+use tempest_rust_sdk::admin::{
+    AdminSite, AdminSiteOptions, AdminValue, DateRangeFilter, MetricCard, MetricField,
+    MetricSeries, MetricSeriesKind, MetricTrend, MetricValue, MetricsArea, MetricsAreaOptions,
+    MetricsRecord, SeriesLabel, Threshold,
+};
+
+fn main() {
+    let orders = MetricCard::new("Orders today", |_db| async {
+        Ok(MetricValue::new(AdminValue::Int(42)).with_unit("orders").into())
+    });
+    let revenue = MetricCard::new("Revenue", |_db| async {
+        Ok(MetricTrend::new(1250.0, 1000.0).with_unit("BRL").into())
+    });
+    let rides = MetricsArea::new(
+        "Rides",
+        vec![
+            MetricField::new("created").with_title("Rides created"),
+            MetricField::new("per_day").with_title("Per day"),
+        ],
+        |_db, period| async move {
+            let days: i64 = period.map_or(0, |period| period.days());
+            let points: Vec<(SeriesLabel, f64)> = vec![(SeriesLabel::from("total"), 3.0)];
+            Ok(MetricsRecord::from([
+                ("created".to_owned(), days.into()),
+                (
+                    "per_day".to_owned(),
+                    MetricSeries::new(points, MetricSeriesKind::Bar)
+                        .expect("finite")
+                        .with_total()
+                        .into(),
+                ),
+            ]))
+        },
+        MetricsAreaOptions {
+            thresholds: [(
+                "created".to_owned(),
+                Threshold::new(100.0, 40.0, false).expect("ordered"),
+            )]
+            .into_iter()
+            .collect(),
+            date_range: Some(DateRangeFilter::new(7, 90).expect("lengths")),
+            ..MetricsAreaOptions::default()
+        },
+    )
+    .expect("valid area");
+    let site = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            dashboard_cards: vec![orders, revenue],
+            metrics_areas: vec![rides],
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect("distinct slugs");
+    assert_eq!(site.metrics_areas()[0].slug, "rides");
+}
+```
+
+!!! note "Quem abre as áreas"
+    As áreas são a superfície `AdminSurface::Metrics`. Sem
+    `access_policy`, todos abrem; com `access_policy` e sem
+    `surface_policy`, ninguém abre (a página responde `403` e some da
+    barra lateral). `AdminRouterOptions::surface_policy` decide por
+    principal.
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -1315,7 +1403,11 @@ Python byte a byte.
   sem `row_scope` (fica a cargo da restrição do banco); devolva
   `Some(Condition::all())` quando quiser o model marcado como escopado para
   um superusuário (D72).
-- O dashboard não tem métricas, cartões nem atividade recente.
+- O dashboard não tem o painel de sistema (CPU, memória, disco) nem a
+  atividade recente.
+- `MetricsArea` recebe a lista de campos e um provedor que devolve um
+  `MetricsRecord`; no Python são um schema Pydantic, uma classe de serviço
+  e o nome do método (D99).
 - Coluna `Numeric` é lida como `f64`, não como `Decimal`: a exportação
   CSV/JSON escreve `12.5` onde o Python escreve `12.50` (e `"12.50"` no JSON), e um
   valor negativo sai como número, sem o `'` que o Python põe na frente
@@ -1337,5 +1429,5 @@ Python byte a byte.
 
 Fica para a próxima fatia (mapa completo na D51):
 importação XLSX,
-métricas e mapas, SQL shell e as páginas de storage,
+mapas de localização, SQL shell e as páginas de storage,
 tasks e logs.

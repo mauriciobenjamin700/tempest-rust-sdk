@@ -15,6 +15,7 @@ mod impersonation;
 mod import;
 mod inlines;
 mod m2m;
+mod metrics;
 mod multipart;
 mod pages;
 mod records;
@@ -48,7 +49,9 @@ use super::session::{
     ADMIN_SESSION_MAX_AGE_SECONDS, AdminClock, AdminLoginCsrf, AdminRevocations, AdminSession,
     AdminTokenFactory, SignedCookieSessionStore, admin_credential_digest, token_urlsafe,
 };
-use super::site::{AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite};
+use super::site::{
+    AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSurface, AdminSurfacePolicy,
+};
 use super::templates::{TemplateObject, URL_BASE_KEY, environment};
 use crate::core::UuidFactory;
 use crate::encoding::sha256_hex;
@@ -116,6 +119,9 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub row_scope: Option<AdminRowScope<B::Principal>>,
     /// Who may run each custom action; `None` asks `Edit` on the model.
     pub action_policy: Option<AdminActionPolicy<B::Principal>>,
+    /// Who may open each non-model panel; `None` opens them all without
+    /// an `access_policy` and none with one.
+    pub surface_policy: Option<AdminSurfacePolicy<B::Principal>>,
     /// The "log in as" handler of each admin slug: Python's
     /// `AdminModel(impersonate=...)`. Needs the `Impersonate` permission,
     /// which no admin has without an `access_policy`.
@@ -165,6 +171,7 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             access_policy: None,
             row_scope: None,
             action_policy: None,
+            surface_policy: None,
             impersonate: AdminImpersonateHandlers::new(),
             mfa_throttle: None,
             login_throttle: AdminThrottle::Default,
@@ -201,6 +208,7 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) access_policy: Option<AdminAccessPolicy<B::Principal>>,
     pub(crate) row_scope: Option<AdminRowScope<B::Principal>>,
     pub(crate) action_policy: Option<AdminActionPolicy<B::Principal>>,
+    pub(crate) surface_policy: Option<AdminSurfacePolicy<B::Principal>>,
     pub(crate) impersonate: AdminImpersonateHandlers<B::Principal>,
     pub(crate) store: SignedCookieSessionStore,
     pub(crate) login_csrf: AdminLoginCsrf,
@@ -404,6 +412,7 @@ impl Incoming {
 pub(crate) struct Nav {
     pub(crate) models: Vec<Value>,
     pub(crate) searchable: bool,
+    pub(crate) surfaces: Vec<AdminSurface>,
 }
 
 /// A `303` to `location` with an empty body, as `RedirectResponse`.
@@ -473,6 +482,7 @@ fn site_object(site: &AdminSite) -> Value {
             ("brand_text", Value::from(site.brand_text().to_owned())),
             ("index_subtitle", Value::from(site.index_subtitle.clone())),
             ("site_url", optional(site.site_url.as_ref())),
+            ("display_timezone", optional(site.display_timezone.as_ref())),
             ("theme", theme_object),
         ]),
         methods: BTreeMap::new(),
@@ -643,7 +653,13 @@ impl<B: AdminAuthBackend> AdminState<B> {
                 ]))));
             }
         }
-        Ok((principal, Nav { models, searchable }))
+        let surfaces: Vec<AdminSurface> = self.allowed_surfaces(&principal);
+        let nav: Nav = Nav {
+            models,
+            searchable,
+            surfaces,
+        };
+        Ok((principal, nav))
     }
 
     /// The context every page of a signed-in principal starts from.
@@ -701,7 +717,7 @@ impl<B: AdminAuthBackend> AdminState<B> {
             ("nav_logs_url", none()),
             ("nav_sql_url", none()),
             ("nav_tasks_url", none()),
-            ("nav_metrics_areas", Value::from(Vec::<Value>::new())),
+            ("nav_metrics_areas", self.nav_metrics_areas(nav)),
             ("nav_storage_url", none()),
             (
                 "request",
@@ -895,6 +911,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         access_policy: options.access_policy,
         row_scope: options.row_scope,
         action_policy: options.action_policy,
+        surface_policy: options.surface_policy,
         impersonate: options.impersonate,
         mfa_throttle,
         login_throttle,
@@ -926,6 +943,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         )
         .merge(auth_routes::routes(&prefix, &state))
         .merge(pages::routes(&prefix, &state))
+        .merge(metrics::routes(&prefix, &state))
         .merge(export::routes(&prefix, &state))
         .merge(fk::routes(&prefix, &state))
         .merge(formset::routes(&prefix, &state))
