@@ -17,6 +17,7 @@ use super::lens::AdminLens;
 use super::m2m::AdminManyToMany;
 use super::related::AdminRelatedCount;
 use super::zone::DisplayZone;
+use crate::auth::PasswordPolicy;
 use crate::db::FILTER_OPERATORS;
 use crate::db::TempestModel;
 
@@ -183,6 +184,12 @@ pub struct AdminModelOptions {
     /// ("Edit field"), validated like the edit form and written with one
     /// `UPDATE` rolled back when a row leaves the scope. Needs `can_edit`.
     pub bulk_edit_fields: Vec<String>,
+    /// Columns that take a plaintext password in the form and store its
+    /// bcrypt hash; hidden from every read surface.
+    pub password_fields: Vec<String>,
+    /// Policy the plaintext must pass; `None` is
+    /// [`PasswordPolicy::default`].
+    pub password_policy: Option<PasswordPolicy>,
 }
 
 impl Default for AdminModelOptions {
@@ -215,6 +222,8 @@ impl Default for AdminModelOptions {
             related_counts: Vec::new(),
             lenses: Vec::new(),
             bulk_edit_fields: Vec::new(),
+            password_fields: Vec::new(),
+            password_policy: None,
         }
     }
 }
@@ -312,9 +321,9 @@ fn pluralize_name(name: &str) -> String {
     format!("{name}s")
 }
 
-/// Refuse the form options that contradict the model: `can_duplicate`
-/// without `can_create`, and `choices` on an unknown column or without
-/// values.
+/// Refuse the form options that contradict the model: `password_fields`
+/// on an unknown column, `can_duplicate` without `can_create`, and
+/// `choices` on an unknown column or without values.
 ///
 /// # Errors
 ///
@@ -324,6 +333,19 @@ fn check_form_options(
     known: &BTreeSet<&str>,
     name: &str,
 ) -> Result<(), AdminConfigError> {
+    let mut unknown: Vec<&str> = options
+        .password_fields
+        .iter()
+        .map(String::as_str)
+        .filter(|field| !known.contains(field))
+        .collect();
+    unknown.sort_unstable();
+    if !unknown.is_empty() {
+        return Err(AdminConfigError(format!(
+            "AdminModel `password_fields` names columns {name} does not have: {}",
+            unknown.join(", ")
+        )));
+    }
     if options.can_duplicate && !options.can_create {
         return Err(AdminConfigError(format!(
             "AdminModel for {name}: `can_duplicate` opens the column create form, so it needs can_create=True and no create_handler."
@@ -590,7 +612,9 @@ impl AdminModel {
             .options
             .bulk_edit_fields
             .iter()
-            .filter(|field| !editable.contains(field))
+            .filter(|field| {
+                !editable.contains(field) || self.options.password_fields.contains(field)
+            })
             .map(String::as_str)
             .collect();
         refused.sort_unstable();
@@ -601,6 +625,12 @@ impl AdminModel {
             "AdminModel `bulk_edit_fields` names {}, which {name}'s edit form does not take as a plain column (not editable, an upload or a password field)",
             refused.join(", ")
         )))
+    }
+
+    /// The policy a `password_fields` plaintext must pass.
+    #[must_use]
+    pub fn password_policy(&self) -> PasswordPolicy {
+        self.options.password_policy.unwrap_or_default()
     }
 
     /// The lens whose [`slug`](AdminLens::slug) is `slug`: Python's
@@ -680,6 +710,7 @@ impl AdminModel {
                 .iter()
                 .map(|name| (*name).to_owned()),
         );
+        hidden.extend(self.options.password_fields.iter().cloned());
         hidden.extend(self.options.exclude_fields.iter().cloned());
         hidden
     }
@@ -767,6 +798,9 @@ impl AdminModel {
                 .map(|name| (*name).to_owned()),
         );
         skip.extend(secrets);
+        for password in &self.options.password_fields {
+            skip.remove(password);
+        }
         skip.extend(self.options.exclude_fields.iter().cloned());
         self.column_names()
             .into_iter()

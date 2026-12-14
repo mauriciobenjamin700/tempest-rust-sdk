@@ -20,6 +20,7 @@ mod bulk_edit;
 mod choices;
 mod lenses;
 mod models;
+mod passwords;
 mod related;
 
 pub use actions::action_policy;
@@ -27,6 +28,7 @@ pub use actions::action_policy;
 pub use bulk_edit::{be_items, be_owners, be_tags};
 pub use lenses::ln_tickets;
 pub use models::*;
+pub use passwords::pw_devices;
 pub use related::{rc_notes, rc_owners, rc_tasks};
 
 /// The junction tables of the many-to-many scenario: `(table, source
@@ -172,6 +174,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(be_owners::Entity),
         schema.create_table_from_entity(be_items::Entity),
         schema.create_table_from_entity(be_tags::Entity),
+        schema.create_table_from_entity(pw_devices::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -500,6 +503,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("related") => related::related_models(),
         Some("lenses") => lenses::lenses_models(),
         Some("bulk_edit") => bulk_edit::bulk_edit_models(),
+        Some("passwords") => passwords::passwords_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
