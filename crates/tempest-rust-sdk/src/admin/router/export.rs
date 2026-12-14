@@ -336,7 +336,8 @@ async fn export_view<B: AdminAuthBackend>(
     let q: &str = incoming.query_param("q").unwrap_or_default();
     let sort: &str = incoming.query_param("sort").unwrap_or_default();
     let direction: &str = incoming.query_param("dir").unwrap_or("asc");
-    let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction);
+    let parent_fields: Vec<String> = super::related::parent_filter_fields(&state, admin);
+    let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction, &parent_fields);
     let search: Option<Condition> =
         all_of(list_search(admin, q)?, state.scope_for(&principal, admin));
     let rows: Vec<AdminRow> = admin

@@ -11,6 +11,7 @@ mod inlines;
 mod m2m;
 mod pages;
 mod records;
+mod related;
 
 use std::collections::BTreeMap;
 use std::fmt;

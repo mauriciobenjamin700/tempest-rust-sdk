@@ -491,6 +491,79 @@ principal alcança. O envio é uma criação comum, com todas as checagens.
 Linha fora do escopo ou inexistente é `404`, como o model sem a opção.
 `can_duplicate` sem `can_create` é `AdminConfigError`.
 
+## Contagem de filhos na listagem: `related_counts`
+
+`AdminRelatedCount::new::<Filho>("fk")` no admin do **pai** acrescenta uma
+coluna à listagem com quantas linhas do filho apontam para cada linha.
+As contagens de uma página saem de **uma** consulta
+`SELECT fk, COUNT(*) ... WHERE fk IN (...) GROUP BY fk` por coluna, com o
+`row_scope` do filho: o número cobre só os filhos que o principal alcança.
+
+- Filho com admin registrado: a contagem vira link para a lista dele
+  filtrada pelo pai (`?filter_<fk>=<id>`), que a lista do filho aceita
+  mesmo fora do `list_filter`, com um chip "Filtrado por" e o link de
+  limpar. O export respeita o mesmo filtro.
+- Filho sem admin: a contagem aparece sem link, julgada por um admin
+  descartável, como no `AdminInline`.
+- Principal sem `View` no filho: a coluna some.
+- Cabeçalho: `with_label`, senão o plural do model filho.
+
+```rust
+mod owner {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "Owner")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "owners")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod task {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "Task")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tasks")]
+    pub struct Model {
+        pub title: String,
+        pub owner_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::owner::Entity",
+            from = "Column::OwnerId",
+            to = "super::owner::Column::Id"
+        )]
+        Owner,
+    }
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions, AdminRelatedCount};
+
+fn main() {
+    let owners = AdminModel::new::<owner::Entity>(AdminModelOptions {
+        related_counts: vec![
+            AdminRelatedCount::new::<task::Entity>("owner_id")
+                .expect("owner_id references owners")
+                .with_label("Tarefas"),
+        ],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert_eq!(owners.options.related_counts[0].key(), "tasks.owner_id");
+}
+```
+
+Uma coluna sem chave estrangeira, ou que aponta para outra tabela, ou a
+mesma coluna duas vezes, é `AdminConfigError`.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do

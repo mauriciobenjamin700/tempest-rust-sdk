@@ -18,10 +18,12 @@ use uuid::Uuid;
 mod actions;
 mod choices;
 mod models;
+mod related;
 
 pub use actions::action_policy;
 
 pub use models::*;
+pub use related::{rc_notes, rc_owners, rc_tasks};
 
 /// The junction tables of the many-to-many scenario: `(table, source
 /// column, target column)`.
@@ -159,6 +161,9 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(lk_items::Entity),
         schema.create_table_from_entity(dp_items::Entity),
         schema.create_table_from_entity(dp_plain::Entity),
+        schema.create_table_from_entity(rc_owners::Entity),
+        schema.create_table_from_entity(rc_tasks::Entity),
+        schema.create_table_from_entity(rc_notes::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -484,6 +489,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("choices") => choices::choices_models(),
         Some("locks") => choices::locks_models(),
         Some("duplicate") => choices::duplicate_models(),
+        Some("related") => related::related_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -504,6 +510,9 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
     }
     if scenario["name"] == "payout" {
         return actions::payout_extra_models();
+    }
+    if scenario["name"] == "related" {
+        return related::related_extra_models();
     }
     if scenario["name"] == "inline" {
         return vec![
@@ -541,7 +550,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         ),
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
-            | "duplicate",
+            | "duplicate" | "related",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"

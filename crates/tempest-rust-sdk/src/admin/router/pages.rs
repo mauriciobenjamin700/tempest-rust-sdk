@@ -16,7 +16,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param,
 };
-use super::{dates, fk};
+use super::{dates, fk, related};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::{AdminCountStrategy, AdminModel, python_title};
 use crate::admin::entity::{AdminRow, ColumnKind, PageQuery};
@@ -136,6 +136,7 @@ pub(super) fn resolve_list_query(
     incoming: &Incoming,
     sort: &str,
     direction: &str,
+    extra_fk_filters: &[String],
 ) -> ListQuery {
     let mut filters: Filters = Map::new();
     let mut active_filters: Vec<(String, String)> = Vec::new();
@@ -156,15 +157,18 @@ pub(super) fn resolve_list_query(
             active_filters.push((key, value.to_owned()));
             let coerced: Json = match admin.column(field) {
                 Some(column) if column.foreign_key.is_some() => {
-                    if column.kind == ColumnKind::Int {
-                        query_int(value).map_or_else(|| Json::from(value), Json::from)
-                    } else {
-                        Json::from(value)
-                    }
+                    fk_filter_value(admin, field, value)
                 }
                 _ => coerce_filter_value(value),
             };
             filters.insert(field.clone(), coerced);
+        }
+    }
+    for field in extra_fk_filters {
+        let key: String = format!("filter_{field}");
+        if let Some(value) = incoming.query_param(&key).filter(|value| !value.is_empty()) {
+            active_filters.push((key, value.to_owned()));
+            filters.insert(field.clone(), fk_filter_value(admin, field, value));
         }
     }
     if !sort.is_empty() && admin.sortable_columns().iter().any(|column| column == sort) {
@@ -185,6 +189,17 @@ pub(super) fn resolve_list_query(
             .map(|key| (key.to_owned(), admin.order_ascending())),
         active_sort: String::new(),
         active_ascending: true,
+    }
+}
+
+/// A foreign-key filter value: Python's `_fk_filter_value`, an integer for
+/// an integer key that parses, the raw text otherwise.
+fn fk_filter_value(admin: &AdminModel, field: &str, value: &str) -> Json {
+    match admin.column(field) {
+        Some(column) if column.kind == ColumnKind::Int => {
+            query_int(value).map_or_else(|| Json::from(value), Json::from)
+        }
+        _ => Json::from(value),
     }
 }
 
@@ -407,7 +422,7 @@ fn sort_state(admin: &AdminModel, query: &ListQuery, base: &[(String, String)]) 
     Value::from(Serde(state))
 }
 
-fn row_object(admin: &AdminModel, columns: &[String], row: &AdminRow) -> Value {
+fn row_object(admin: &AdminModel, columns: &[String], row: &AdminRow, related: Vec<Json>) -> Value {
     let text = |name: &str| {
         row.get(name)
             .map_or_else(|| "None".to_owned(), AdminValue::python_str)
@@ -428,7 +443,7 @@ fn row_object(admin: &AdminModel, columns: &[String], row: &AdminRow) -> Value {
         ("identity", Value::from(text(&admin.options.identity_field))),
         ("pk", Value::from(text("id"))),
         ("values", Value::from(values)),
-        ("related", Value::from(Vec::<Value>::new())),
+        ("related", Value::from(Serde(related))),
     ]))
 }
 
@@ -462,18 +477,34 @@ async fn list_view<B: AdminAuthBackend>(
     let q: String = incoming.query_param("q").unwrap_or_default().to_owned();
     let sort: &str = incoming.query_param("sort").unwrap_or_default();
     let direction: &str = incoming.query_param("dir").unwrap_or("asc");
-    let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction);
+    let parent_fields: Vec<String> = related::parent_filter_fields(&state, admin);
+    let query: ListQuery = resolve_list_query(admin, &incoming, sort, direction, &parent_fields);
     let page: u64 = u64::try_from(page.max(1)).unwrap_or(1);
     let size: u64 = u64::try_from(admin.options.page_size.max(1)).unwrap_or(1);
     let search: Option<Condition> =
         all_of(list_search(admin, &q)?, state.scope_for(&principal, admin));
     let fetched: ListPage = fetch_page(&state, admin, &query, search, page, size).await?;
     let columns: Vec<String> = admin.resolved_list_display();
+    let related_columns: Vec<related::RelatedColumn> =
+        related::related_columns(&state, admin, &principal, &fetched.rows).await?;
     let rows: Vec<Value> = fetched
         .rows
         .iter()
-        .map(|row| row_object(admin, &columns, row))
+        .enumerate()
+        .map(|(index, row)| {
+            let cells: Vec<Json> = related_columns
+                .iter()
+                .map(|column| column.cells[index].clone())
+                .collect();
+            row_object(admin, &columns, row, cells)
+        })
         .collect();
+    let related_heads: Vec<Json> = related_columns
+        .iter()
+        .map(|column| json!({"label": column.label, "cells": column.cells}))
+        .collect();
+    let parent_filters: Vec<Json> =
+        related::parent_filter_chips(&state, admin, &principal, &incoming, &parent_fields).await?;
     let mut query_params: Vec<(String, String)> = Vec::new();
     if !q.is_empty() {
         query_params.push(("q".to_owned(), q.clone()));
@@ -529,8 +560,8 @@ async fn list_view<B: AdminAuthBackend>(
             Value::from(format!("{}/m/{slug}/bulk", state.prefix)),
         ),
         ("filters", Value::from(Serde(filters))),
-        ("related_columns", Value::from(Vec::<Value>::new())),
-        ("parent_filters", Value::from(Vec::<Value>::new())),
+        ("related_columns", Value::from(Serde(related_heads))),
+        ("parent_filters", Value::from(Serde(parent_filters))),
         ("xlsx_available", Value::from(cfg!(feature = "spreadsheet"))),
     ]);
     state.render(&incoming, "list.html", context, StatusCode::OK, Some(&nav))

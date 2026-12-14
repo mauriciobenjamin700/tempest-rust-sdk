@@ -28,6 +28,7 @@ mod inline;
 mod junction;
 mod m2m;
 mod manual_payout;
+mod related;
 mod router;
 mod session;
 mod site;
@@ -65,6 +66,7 @@ pub use manual_payout::{
     MARK_PAID_ACTION, RECEIPT_CONTENT_TYPES, REJECT_ACTION, STATUS_LABELS, make_mark_paid_action,
     make_reject_action,
 };
+pub use related::AdminRelatedCount;
 pub use router::{
     ADMIN_AUTOCOMPLETE_LIMIT, ADMIN_EXPORT_MAX_ROWS, ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS,
     ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS, ADMIN_LOGIN_THROTTLE_WINDOW_SECONDS,

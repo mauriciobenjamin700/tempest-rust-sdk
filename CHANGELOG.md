@@ -8,10 +8,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Alterado
 
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
+- `AdminEntity` ganha o método obrigatório `count_by`.
 - `admin::build_form_fields` e `admin::parse_submission` ganham `only`,
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- `AdminRelatedCount` e `AdminModelOptions::related_counts` (D86): coluna
+  da listagem com a contagem de filhos (um `GROUP BY` por página, no
+  `row_scope` do filho), link para a lista do filho filtrada pelo pai e o
+  chip "Filtrado por"; `AdminEntity::count_by`. Contrato em
+  `tests/admin_contract.rs` (`admin_related.json`).
 
 - `AdminModelOptions::can_duplicate`, `admin::duplicate_values` e a rota
   `GET …/{identity}/duplicate` (D85): o botão "Duplicar" do detalhe abre o
