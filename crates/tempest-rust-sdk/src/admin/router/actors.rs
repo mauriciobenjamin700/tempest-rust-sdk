@@ -4,6 +4,8 @@
 
 use uuid::Uuid;
 
+use std::collections::BTreeMap;
+
 use minijinja::Value;
 
 use super::{AdminError, AdminState, none};
@@ -11,6 +13,7 @@ use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, identity_value};
 use crate::admin::site::AdminPermission;
+use crate::admin::templates::zoned_cell_value;
 use crate::admin::value::AdminValue;
 
 /// Python's `_stamp_audit`: the acting principal in `created_by` (on
@@ -35,18 +38,36 @@ pub(super) fn stamps<B: AdminAuthBackend>(
     values
 }
 
-/// The detail page's `created_by` and `updated_by`: [`label`] of each,
-/// `none` when absent.
-pub(super) async fn labels<B: AdminAuthBackend>(
+/// The detail page's `audit` panel: the timestamps in the admin's zone
+/// and [`label`] of `created_by` and `updated_by`.
+pub(super) async fn audit_panel<B: AdminAuthBackend>(
     state: &AdminState<B>,
     principal: &B::Principal,
+    admin: &AdminModel,
     row: &AdminRow,
-) -> Result<(Value, Value), AdminError> {
+) -> Result<Value, AdminError> {
     let named = |found: Option<String>| found.map_or_else(none, Value::from);
-    Ok((
-        named(label(state, principal, row.get("created_by")).await?),
-        named(label(state, principal, row.get("updated_by")).await?),
-    ))
+    let stamp = |name: &str| {
+        zoned_cell_value(
+            row.get(name).unwrap_or(&AdminValue::None),
+            admin.display_zone(),
+        )
+    };
+    let has_actors: bool =
+        admin.column("created_by").is_some() || admin.column("updated_by").is_some();
+    Ok(Value::from(BTreeMap::from([
+        ("created_at", stamp("created_at")),
+        ("updated_at", stamp("updated_at")),
+        (
+            "created_by",
+            named(label(state, principal, row.get("created_by")).await?),
+        ),
+        (
+            "updated_by",
+            named(label(state, principal, row.get("updated_by")).await?),
+        ),
+        ("has_actors", Value::from(has_actors)),
+    ])))
 }
 
 /// Python's `actor_label`: the name of the author of a change, within the
@@ -59,7 +80,7 @@ pub(super) async fn labels<B: AdminAuthBackend>(
 /// [`display_name`](AdminAuthBackend::display_name). Python asks whether
 /// that admin declares a `row_scope`; here the scope is one function for
 /// every model, so the check is whether it restricts that admin.
-async fn label<B: AdminAuthBackend>(
+pub(super) async fn label<B: AdminAuthBackend>(
     state: &AdminState<B>,
     principal: &B::Principal,
     stored: Option<&AdminValue>,

@@ -10,6 +10,7 @@ use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 use indexmap::IndexMap;
 
 use super::actions::AdminAction;
+use super::audit::AdminAuditLog;
 use super::entity::{AdminColumn, AdminEntity, AdminRow, EntityAdapter};
 use super::forms::FormValues;
 use super::inline::AdminInline;
@@ -190,6 +191,10 @@ pub struct AdminModelOptions {
     /// Policy the plaintext must pass; `None` is
     /// [`PasswordPolicy::default`].
     pub password_policy: Option<PasswordPolicy>,
+    /// The audit table the detail page reads the row's change timeline
+    /// from, and the restore form its previous values; the service writes
+    /// it through its own audited repository. Python's `audit_model`.
+    pub audit_model: Option<AdminAuditLog>,
 }
 
 impl Default for AdminModelOptions {
@@ -224,6 +229,7 @@ impl Default for AdminModelOptions {
             bulk_edit_fields: Vec::new(),
             password_fields: Vec::new(),
             password_policy: None,
+            audit_model: None,
         }
     }
 }
@@ -319,6 +325,32 @@ fn pluralize_name(name: &str) -> String {
         return format!("{name}es");
     }
     format!("{name}s")
+}
+
+/// Python's `_check_exclude_fields` for an audited model: a hidden column
+/// the audit would still store by value is refused.
+///
+/// # Errors
+///
+/// [`AdminConfigError`] naming the unredacted columns.
+fn check_audit_redaction(
+    options: &AdminModelOptions,
+    excluded: &BTreeSet<&str>,
+    redacted: &BTreeSet<&'static str>,
+    name: &str,
+) -> Result<(), AdminConfigError> {
+    let Some(audit) = &options.audit_model else {
+        return Ok(());
+    };
+    let unredacted: Vec<&str> = excluded.difference(redacted).copied().collect();
+    if unredacted.is_empty() {
+        return Ok(());
+    }
+    Err(AdminConfigError(format!(
+        "AdminModel `exclude_fields` hides {} on a model audited into {}, which would still store the value. List the columns in {name}.__audit_redact__ so the audit records the change without it.",
+        unredacted.join(", "),
+        audit.model_name()
+    )))
 }
 
 /// Refuse the form options that contradict the model: `password_fields`
@@ -520,6 +552,7 @@ impl AdminModel {
                 autocomplete_clash.join(", ")
             )));
         }
+        check_audit_redaction(&options, &excluded, &entity.audit_redacted(), name)?;
         let (order_key, order_ascending) = match options.ordering.as_deref() {
             None => (None, true),
             Some(descending) if descending.starts_with('-') => {
