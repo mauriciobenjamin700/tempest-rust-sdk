@@ -54,7 +54,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "wallet": ("0.8", "db / api", "—", "feito (D54, D55): aritmética, `#[model(wallet_entry)]`/`wallet_balance`, `WalletLedger`, `WalletService::withdraw`, `claim_once`, `make_wallet_router` e o payout manual; as ações do painel vêm com o admin"),
     "share": ("0.8", "share", "—", "adiantado (D50): schemas, página Open Graph e router com `og.png`, `ETag` e `304` sobre o trait `ShareCardRenderer`; o desenho do Pillow (card, frame, QR) fica fora"),
     "text": ("0.8", "(base)", "unicode-normalization", "adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex`"),
-    "artifacts": ("0.8", "db / minio", "sha2", "feito (D53): `#[model(artifact_version)]`, `ArtifactRegistry`, manifesto e digests; `make_activate_artifact_action` chega com as ações customizadas do admin"),
+    "artifacts": ("0.8", "db / minio", "sha2", "feito (D53): `#[model(artifact_version)]`, `ArtifactRegistry`, manifesto e digests; `make_activate_artifact_action` com a feature `admin` (D80)"),
     "spreadsheet": ("0.8", "spreadsheet (+ http)", "rust_xlsxwriter, zip, quick-xml", "feito (D56, D57, D58): `formats`, `styles`, `SheetWriter`, `reader` e o Google Sheets (`SheetExportClient`, `reqwest::Client` com `http`)"),
     "pdf": ("removido", "—", "—", "sem crate madura de HTML → PDF (D9)"),
     "asyncapi": ("removido", "—", "—", "codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49)"),

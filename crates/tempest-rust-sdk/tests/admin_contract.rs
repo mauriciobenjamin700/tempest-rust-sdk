@@ -31,6 +31,9 @@
 //! (`scripts/python_admin_timezone_fixtures.py`) drives `display_timezone`.
 //! `tests/fixtures/admin_actions.json` (`scripts/python_admin_actions_fixtures.py`)
 //! drives the custom actions, their policy, nonce and secrets page.
+//! `tests/fixtures/admin_artifact.json`
+//! (`scripts/python_admin_artifact_fixtures.py`) drives
+//! `make_activate_artifact_action`.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -75,6 +78,7 @@ const M2M_FIXTURES: &str = include_str!("fixtures/admin_m2m.json");
 const DATES_FIXTURES: &str = include_str!("fixtures/admin_dates.json");
 const TIMEZONE_FIXTURES: &str = include_str!("fixtures/admin_timezone.json");
 const ACTIONS_FIXTURES: &str = include_str!("fixtures/admin_actions.json");
+const ARTIFACT_FIXTURES: &str = include_str!("fixtures/admin_artifact.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -420,6 +424,12 @@ async fn timezone_scenario_matches_python() {
 #[tokio::test]
 async fn actions_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(ACTIONS_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn artifact_action_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(ARTIFACT_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 
