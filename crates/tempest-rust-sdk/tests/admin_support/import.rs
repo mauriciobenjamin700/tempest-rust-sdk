@@ -81,16 +81,3 @@ pub fn recorded_body(recorded: &serde_json::Value) -> Option<Vec<u8>> {
         |encoded| Some(decode_base64(encoded)),
     )
 }
-
-/// `body` with the value of its `payload` hidden input blanked: the
-/// import preview's signed, zlib-compressed CSV.
-pub fn without_payload(body: &str) -> String {
-    const MARKER: &str = "name=\"payload\" value=\"";
-    let Some(start) = body.find(MARKER).map(|index| index + MARKER.len()) else {
-        return body.to_owned();
-    };
-    let end: usize = body[start..]
-        .find('"')
-        .map_or(body.len(), |index| start + index);
-    format!("{}{}", &body[..start], &body[end..])
-}

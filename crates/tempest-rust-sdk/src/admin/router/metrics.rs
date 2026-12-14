@@ -11,6 +11,7 @@ use chrono::NaiveDate;
 use minijinja::Value;
 use minijinja::value::Serde;
 
+use super::surfaces::require_surface;
 use super::{AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, endpoint, param};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::dashboard::{CardData, card_entry};
@@ -18,29 +19,6 @@ use crate::admin::metrics::{MetricsArea, MetricsPage, build_metrics_page};
 use crate::admin::site::AdminSurface;
 
 impl<B: AdminAuthBackend> AdminState<B> {
-    /// The non-model panels `principal` may open among those this router
-    /// serves: Python's `_mounted_surfaces` filtered by `allows_surface`.
-    pub(super) fn allowed_surfaces(&self, principal: &B::Principal) -> Vec<AdminSurface> {
-        let mounted: Vec<AdminSurface> = if self.site.metrics_areas().is_empty() {
-            Vec::new()
-        } else {
-            vec![AdminSurface::Metrics]
-        };
-        mounted
-            .into_iter()
-            .filter(|surface| self.allows_surface(principal, *surface))
-            .collect()
-    }
-
-    /// Python's `allows_surface`: open without either policy, closed with
-    /// only `access_policy`, else what `surface_policy` answers.
-    fn allows_surface(&self, principal: &B::Principal, surface: AdminSurface) -> bool {
-        match &self.surface_policy {
-            None => self.access_policy.is_none(),
-            Some(policy) => policy(principal, surface),
-        }
-    }
-
     /// The sidebar's metrics entries: every area when the principal may
     /// open `METRICS`, none otherwise.
     pub(super) fn nav_metrics_areas(&self, nav: Option<&Nav>) -> Value {
@@ -100,9 +78,7 @@ async fn metrics_area<B: AdminAuthBackend>(
         .find(|area| area.slug == slug)
         .ok_or_else(|| AdminError::http(StatusCode::NOT_FOUND, "metrics area not found"))?;
     let (principal, nav) = state.resolve_principal(&session).await?;
-    if !nav.surfaces.contains(&AdminSurface::Metrics) {
-        return Err(AdminError::http(StatusCode::FORBIDDEN, "forbidden"));
-    }
+    require_surface(&nav, AdminSurface::Metrics)?;
     let today: NaiveDate = state.site.day_of(state.now());
     let page: MetricsPage = build_metrics_page(
         area,

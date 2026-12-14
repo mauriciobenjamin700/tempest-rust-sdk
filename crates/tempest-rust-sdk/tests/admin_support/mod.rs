@@ -29,17 +29,20 @@ mod create_handler;
 mod impersonate;
 mod import;
 mod lenses;
+pub mod masks;
 mod metrics;
 mod models;
 mod passwords;
 mod related;
+mod sql_shell;
 mod upload;
 
 pub use action_schema::si_orders;
 pub use actions::action_policy;
 pub use create_handler::{ck_keys, ck_teams, create_handler_keys};
-pub use import::{im_items, recorded_body, without_payload};
+pub use import::{im_items, recorded_body};
 pub use metrics::{scenario_site_options, scenario_surface_policy};
+pub use sql_shell::sql_shell_options;
 pub use upload::up_docs;
 
 pub use actors::{ac_lines, ac_notes};
@@ -549,6 +552,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("import" | "import_xlsx") => import::import_models(),
         Some("upload") => upload::upload_models(),
         Some("metrics" | "metrics_policy" | "metrics_surface") => metrics::metrics_models(),
+        Some("sql_shell" | "sql_shell_default") => Vec::new(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -588,6 +592,8 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         "import",
         "upload",
         "import_xlsx",
+        "sql_shell",
+        "sql_shell_default",
     ]
     .contains(&scenario["name"].as_str().unwrap_or_default())
     {
@@ -633,7 +639,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
             | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
             | "audit_writes" | "action_schema" | "create_handler" | "import" | "import_xlsx"
-            | "upload" | "metrics_policy" | "metrics_surface",
+            | "upload" | "metrics_policy" | "metrics_surface" | "sql_shell" | "sql_shell_default",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
