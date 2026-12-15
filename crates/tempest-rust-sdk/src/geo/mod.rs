@@ -12,17 +12,23 @@
 //!   [`search_municipalities`], [`find_municipalities_in_text`],
 //!   [`resolve_br_municipality`]) and the state map
 //!   ([`render_br_map_svg`], [`br_map_legend`], [`uf_at`],
-//!   [`project_br`]).
+//!   [`project_br`]);
+//! - the decimal grid ([`round_to_grid`], [`cell_for`], [`generate_grid`],
+//!   [`neighbor_cells`], [`GridCellSchema`]) and the offline travel
+//!   estimate ([`estimate_travel`], [`estimate_route_through`]).
 //!
 //! Routing (OSRM), geocoding (Nominatim) and its cache, live position,
-//! fleet traffic, the grid, the database mixins and the trip vocabulary
-//! are not ported yet (D103).
+//! fleet traffic, the database mixins and the trip vocabulary are not
+//! ported yet (D103, D105).
 
 mod br;
 mod br_map;
+mod decimal;
 mod distance;
 mod enums;
+mod estimate;
 mod geometry;
+mod grid;
 mod location;
 mod municipalities;
 mod polyline;
@@ -36,11 +42,21 @@ pub use br_map::{
     BrMapLegendEntry, BrMapPoint, RenderBrMapSvgOptions, br_map_height, br_map_legend,
     br_state_outlines, project_br, render_br_map_svg, uf_at,
 };
+pub use decimal::{GridDecimal, ParseGridDecimalError};
 pub use distance::{EARTH_RADIUS_KM, haversine_km};
 pub use enums::{TravelModeEnum, TripRoleEnum};
+pub use estimate::{
+    DEFAULT_CAR_SPEED_KMH, DEFAULT_CIRCUITY_FACTOR, DEFAULT_MODE_DURATION_FACTORS, EstimateError,
+    EstimateRouteThroughOptions, EstimateTravelOptions, duration_factor, estimate_route_through,
+    estimate_travel,
+};
 pub use geometry::{
     GeometryError, bounding_box, destination_point, initial_bearing, nearest, path_length_km,
     point_in_polygon, polygon_area_km2, within_radius,
+};
+pub use grid::{
+    DEFAULT_GRID_DECIMAL_PLACES, GridCellSchema, GridError, GridValue, cell_for, generate_grid,
+    neighbor_cells, round_to_grid,
 };
 pub use location::{
     BR_CITY_MAX_LENGTH, BrCityCountSchema, BrLocationDistributionSchema, BrStateCountSchema,
@@ -56,4 +72,4 @@ pub use municipalities::{
 pub use polyline::{
     DEFAULT_POLYLINE_PRECISION, PolylineDecodeError, decode_polyline, encode_polyline,
 };
-pub use schemas::{BoundingBox, Coordinate};
+pub use schemas::{BoundingBox, Coordinate, DistanceMatrix, RouteThroughResult, TravelEstimate};

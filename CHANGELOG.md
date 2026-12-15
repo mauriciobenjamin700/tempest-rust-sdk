@@ -20,6 +20,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Grade decimal e estimativa de viagem offline em `geo` (D105):
+  `GridDecimal`, `GridCellSchema` (com a validação do Pydantic),
+  `DEFAULT_GRID_DECIMAL_PLACES`, `round_to_grid`, `cell_for`,
+  `generate_grid`, `neighbor_cells`; `TravelEstimate`, `RouteThroughResult`,
+  `DistanceMatrix`, `DEFAULT_CIRCUITY_FACTOR`, `DEFAULT_CAR_SPEED_KMH`,
+  `DEFAULT_MODE_DURATION_FACTORS`, `duration_factor`, `estimate_travel` e
+  `estimate_route_through`. Contrato `geo_grid.json`. `h3o` sai do
+  `PLANNED_CRATES`: a grade do Python é decimal, não H3.
 - Núcleo offline de `geo` (D103), atrás da feature `geo`: `Coordinate`,
   `BoundingBox`, `TravelModeEnum`, `TripRoleEnum`, `haversine_km`,
   `bounding_box`, `within_radius`, `nearest`, `initial_bearing`,

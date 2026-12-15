@@ -53,7 +53,8 @@
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
 //! feature, and link previews under `tempest_rust_sdk::share`, behind the
 //! `share` feature. The offline geo core (distance, polyline, the IBGE
-//! municipalities, the map of Brazil) lives under `tempest_rust_sdk::geo`,
+//! municipalities, the map of Brazil, the decimal grid, the travel
+//! estimate) lives under `tempest_rust_sdk::geo`,
 //! behind `geo`, and the Brazilian states under
 //! `tempest_rust_sdk::locations`, always compiled.
 

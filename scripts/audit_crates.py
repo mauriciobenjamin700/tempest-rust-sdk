@@ -23,7 +23,7 @@ PLANNED_CRATES: list[str] = [
     "lapin", "rdkafka", "async-nats", "apalis", "reqwest", "reqwest-middleware",
     "openidconnect", "p256", "ed25519-dalek", "rsa", "rmcp", "rust_xlsxwriter", "zip",
     "opentelemetry", "tracing-opentelemetry",
-    "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo", "h3o",
+    "aws-sdk-s3", "object_store", "aes-gcm", "sha2", "image", "geo",
     "kurrentdb", "uuid", "chrono", "syn", "quote", "proc-macro2", "indexmap",
     "speedate", "strum", "utoipa-gen", "fancy-regex", "regex", "hmac", "getrandom",
     "http-body", "sha1", "mail-parser", "opentelemetry_sdk", "opentelemetry-otlp",
