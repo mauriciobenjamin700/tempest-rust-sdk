@@ -189,7 +189,10 @@ Server-Sent Events (`ServerSentEvent`, `EventStream`, `SseBroker` over an
 in-memory or Redis pub/sub, the ticket-authenticated `make_sse_router`) behind the
 `sse` feature, WebSockets (`heartbeat`, `WebSocketHub`,
 `make_websocket_router`, `make_jwt_bearer_resolver`) behind the `websocket`
-feature,
+feature, the offline geo core (`haversine_km` and the spherical geometry,
+the polyline codec, the 5571 IBGE municipalities with typo-tolerant and
+free-text lookup, and `render_br_map_svg`, the map of Brazil by state,
+byte for byte equal to Python's) behind the `geo` feature,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

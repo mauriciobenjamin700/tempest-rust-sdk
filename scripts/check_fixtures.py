@@ -28,6 +28,8 @@ GENERATED: tuple[pathlib.Path, ...] = (
     CRATE / "src" / "exceptions" / "builtin_translations.json",
     CRATE / "src" / "auth" / "webauthn" / "public_suffix_list.dat",
     CRATE / "src" / "text" / "unicode_tables.json",
+    CRATE / "src" / "geo" / "data",
+    CRATE / "src" / "locations" / "br_locations.json",
     CRATE / "src" / "email" / "templates",
     CRATE / "src" / "admin" / "assets",
 )

@@ -20,6 +20,20 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Núcleo offline de `geo` (D103), atrás da feature `geo`: `Coordinate`,
+  `BoundingBox`, `TravelModeEnum`, `TripRoleEnum`, `haversine_km`,
+  `bounding_box`, `within_radius`, `nearest`, `initial_bearing`,
+  `destination_point`, `point_in_polygon`, `polygon_area_km2`,
+  `path_length_km`, `encode_polyline` / `decode_polyline`, `uf_centroid`,
+  `extract_cep`, os 5571 municípios do IBGE (`br_municipalities`,
+  `municipality_by_ibge_code`, `municipality_by_name`,
+  `search_municipalities`, `find_municipalities_in_text`,
+  `resolve_br_municipality`), o mapa do Brasil (`render_br_map_svg`,
+  `br_map_legend`, `br_state_outlines`, `uf_at`, `project_br`) e os schemas
+  de contagem por estado e cidade. `tempest_rust_sdk::locations` (sempre
+  compilado) traz `UfEnum`, `RegionEnum`, `StateBr`, `list_states`,
+  `get_state`, `normalize_uf` e afins. Contrato `geo.json`, com o SVG do
+  mapa byte a byte.
 - Navegador de storage no admin (D102, com `admin` e `storage`):
   `AdminRouterOptions` ganha `storage` (`StorageBrowserService` sobre um
   `AdminStorageClient`, que `LocalObjectStorageClient` e `AsyncS3Client`

@@ -52,7 +52,10 @@
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
 //! feature, and link previews under `tempest_rust_sdk::share`, behind the
-//! `share` feature.
+//! `share` feature. The offline geo core (distance, polyline, the IBGE
+//! municipalities, the map of Brazil) lives under `tempest_rust_sdk::geo`,
+//! behind `geo`, and the Brazilian states under
+//! `tempest_rust_sdk::locations`, always compiled.
 
 extern crate self as tempest_rust_sdk;
 
@@ -91,11 +94,14 @@ mod encoding;
 pub mod eventsourcing;
 pub mod exceptions;
 pub mod flags;
+#[cfg(feature = "geo")]
+pub mod geo;
 #[cfg(feature = "http")]
 pub mod http_client;
 pub mod integrations;
 #[cfg(any(feature = "email", feature = "admin"))]
 mod jinja;
+pub mod locations;
 #[cfg(any(
     feature = "email",
     feature = "http",
@@ -581,6 +587,14 @@ mod docs_examples {
 
     #[doc = include_str!("../../../docs/text.en.md")]
     struct TextEnUs;
+
+    #[cfg(feature = "geo")]
+    #[doc = include_str!("../../../docs/geo.md")]
+    struct GeoPtBr;
+
+    #[cfg(feature = "geo")]
+    #[doc = include_str!("../../../docs/geo.en.md")]
+    struct GeoEnUs;
 
     #[cfg(all(feature = "sqlite", feature = "api"))]
     #[doc = include_str!("../../../docs/chat.md")]
