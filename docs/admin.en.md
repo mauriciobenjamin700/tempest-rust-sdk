@@ -1359,6 +1359,75 @@ fn main() {
     `surface_policy`, nobody does (the page answers `403` and leaves the
     sidebar). `AdminRouterOptions::surface_policy` decides per principal.
 
+## Location maps: `location_maps`
+
+With the `geo` feature, `AdminSiteOptions::location_maps` builds one page
+per `BrLocationMap` at `/maps/{slug}`, listed under "Maps" in the sidebar:
+Brazil with each state shaded by its row count and a bubble per city, the
+legend, the state and city tables, and how many rows have no location. The
+counts are `br_location_distribution` over a table with
+`#[model(..., br_location)]`, Python's `BRLocationMixin` (columns `city`,
+`state` and `city_ibge_code`, written by
+`BrLocationMixin::set_br_location`); the map is `render_br_map_svg`, with
+no network.
+
+`where_` is a closure that builds the condition on every request (Python's
+`where`), `city_limit` (50) caps the cities and `value_label` ("users") is
+the word after each number. The slug comes from the title, accents dropped
+(`"Usuários por estado"` becomes `usuarios-por-estado`), and two maps with
+the same slug are refused by `AdminSite::new`.
+
+```rust
+use std::sync::Arc;
+
+use sea_orm::{ColumnTrait, Condition};
+use tempest_rust_sdk::admin::{AdminSite, AdminSiteOptions, BrLocationMap, BrLocationMapOptions};
+
+mod customers {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "CustomerModel", br_location)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "customers")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+fn main() {
+    let active = BrLocationMap::new::<customers::Entity>(
+        "Active customers",
+        BrLocationMapOptions {
+            where_: Some(Arc::new(|| {
+                Condition::all().add(customers::Column::IsActive.eq(true))
+            })),
+            city_limit: 20,
+            value_label: "customers".to_owned(),
+        },
+    )
+    .expect("title with a letter");
+    let site = AdminSite::new(
+        "Shop",
+        AdminSiteOptions {
+            location_maps: vec![active],
+            ..AdminSiteOptions::default()
+        },
+    )
+    .expect("distinct slugs");
+    assert_eq!(site.location_maps()[0].slug, "active-customers");
+}
+```
+
+!!! note "Who sees the map"
+    The map shows the table's data, aggregated, so it asks `View` of the
+    `access_policy`: of the table's registered `AdminModel` or, when the
+    table is not registered, of a throwaway `AdminModel` over it. Denied,
+    the link leaves the sidebar and the page answers `403`. A count that
+    fails shows the warning in place of the map, with the error in the log.
+
 ## SQL console: `sql_shell`
 
 The `admin-sql` feature (Python's `[admin-sql]` extra) brings the SQL
@@ -1659,7 +1728,12 @@ for byte.
   are copied (SeaORM does not expose the composite key) (D85).
 - The `LocalUploadStorage` download sends no `etag` or `last-modified`,
   which Starlette's `FileResponse` sends (D98).
+- `BrLocationMap` takes the table by type (`new::<E>`), bound by
+  `BrLocationMixin`: Python's `TypeError` for a model without the columns
+  is a compile error. A state written by hand that is not a Brazilian
+  acronym answers `500`, as in Python (D104).
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): location maps.
+Nothing from the D51 map: the location maps closed the panel (D104). What
+still differs is in the section above.

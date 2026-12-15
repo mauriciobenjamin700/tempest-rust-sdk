@@ -20,6 +20,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Mapa de localização do admin (D104), com `admin` e `geo`:
+  `AdminSiteOptions::location_maps` com `BrLocationMap`
+  (`BrLocationMapOptions`, `BrLocationWhere`, `BrLocationCounter`,
+  `BrLocationMapError`,
+  `BR_LOCATION_MAP_CITY_LIMIT`), a página `/maps/{slug}` e a seção "Mapas"
+  da barra lateral; `AdminSiteError::LocationMapSlug`. Em `geo`:
+  `BrLocationSchema` e, com `db`, `BrLocationMixin`
+  (`#[model(..., br_location)]`), `br_location_distribution` e
+  `BrLocationDistributionOptions`.
 - Grade decimal e estimativa de viagem offline em `geo` (D105):
   `GridDecimal`, `GridCellSchema` (com a validação do Pydantic),
   `DEFAULT_GRID_DECIMAL_PLACES`, `round_to_grid`, `cell_for`,

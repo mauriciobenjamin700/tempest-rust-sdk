@@ -288,6 +288,8 @@ pub fn scenario_site_options(scenario: &Value) -> AdminSiteOptions {
         options.dashboard_cards = cards();
         options.metrics_areas = areas();
     }
+    #[cfg(feature = "geo")]
+    super::location_map::add_location_maps(scenario, &mut options);
     options
 }
 

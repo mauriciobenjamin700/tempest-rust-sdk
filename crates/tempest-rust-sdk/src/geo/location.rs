@@ -2,9 +2,8 @@
 //! per-city counts the location map draws: the database-free part of
 //! `tempest_fastapi_sdk.geo.location`.
 //!
-//! `BRLocationMixin`, `BRLocationSchema` and `br_location_distribution`
-//! (columns, an API-edge validator and three `GROUP BY` queries) come with
-//! the admin location map.
+//! `BRLocationSchema` lives in `location_schema`; `BRLocationMixin` and
+//! `br_location_distribution`, which need `db`, in `location_db`.
 
 use std::fmt;
 

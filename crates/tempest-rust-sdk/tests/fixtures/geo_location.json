@@ -1,0 +1,675 @@
+{
+  "columns": [
+    "label",
+    "city",
+    "state",
+    "city_ibge_code",
+    "id",
+    "is_active",
+    "created_at",
+    "updated_at"
+  ],
+  "schema": [
+    {
+      "input": {
+        "city": "sao paulo",
+        "state": "SP"
+      },
+      "ok": {
+        "city": "São Paulo",
+        "state": "SP",
+        "city_ibge_code": 3550308
+      }
+    },
+    {
+      "input": {
+        "city": "  Niterói  ",
+        "state": "RJ",
+        "city_ibge_code": 1
+      },
+      "ok": {
+        "city": "Niterói",
+        "state": "RJ",
+        "city_ibge_code": 3303302
+      }
+    },
+    {
+      "input": {
+        "city": "SAO LUIS",
+        "state": "MA",
+        "city_ibge_code": null
+      },
+      "ok": {
+        "city": "São Luís",
+        "state": "MA",
+        "city_ibge_code": 2111300
+      }
+    },
+    {
+      "input": {
+        "city": "Atlantis",
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, SP has no municipality named 'Atlantis'",
+          "input": {
+            "city": "Atlantis",
+            "state": "SP"
+          },
+          "ctx": {
+            "error": "SP has no municipality named 'Atlantis'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife",
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "value_error",
+          "loc": [],
+          "msg": "Value error, SP has no municipality named 'Recife'",
+          "input": {
+            "city": "Recife",
+            "state": "SP"
+          },
+          "ctx": {
+            "error": "SP has no municipality named 'Recife'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "",
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "city"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "   ",
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "city"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "   ",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "city"
+          ],
+          "msg": "String should have at most 64 characters",
+          "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "ctx": {
+            "max_length": 64
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife",
+        "state": "XX"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "state"
+          ],
+          "msg": "Input should be 'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE' or 'TO'",
+          "input": "XX",
+          "ctx": {
+            "expected": "'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE' or 'TO'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife",
+        "state": "pe"
+      },
+      "errors": [
+        {
+          "type": "enum",
+          "loc": [
+            "state"
+          ],
+          "msg": "Input should be 'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE' or 'TO'",
+          "input": "pe",
+          "ctx": {
+            "expected": "'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE' or 'TO'"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "city"
+          ],
+          "msg": "Field required",
+          "input": {
+            "state": "SP"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife"
+      },
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "state"
+          ],
+          "msg": "Field required",
+          "input": {
+            "city": "Recife"
+          }
+        }
+      ]
+    },
+    {
+      "input": {},
+      "errors": [
+        {
+          "type": "missing",
+          "loc": [
+            "city"
+          ],
+          "msg": "Field required",
+          "input": {}
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "state"
+          ],
+          "msg": "Field required",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": 5,
+        "state": "SP"
+      },
+      "errors": [
+        {
+          "type": "string_type",
+          "loc": [
+            "city"
+          ],
+          "msg": "Input should be a valid string",
+          "input": 5
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife",
+        "state": "PE",
+        "city_ibge_code": "abc"
+      },
+      "errors": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "city_ibge_code"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "abc"
+        }
+      ]
+    },
+    {
+      "input": {
+        "city": "Recife",
+        "state": "PE",
+        "city_ibge_code": "2611606"
+      },
+      "ok": {
+        "city": "Recife",
+        "state": "PE",
+        "city_ibge_code": 2611606
+      }
+    },
+    {
+      "input": "not an object",
+      "errors": [
+        {
+          "type": "model_attributes_type",
+          "loc": [],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": "not an object"
+        }
+      ]
+    }
+  ],
+  "mixin": [
+    {
+      "step": [
+        "set",
+        "sao paulo",
+        "sp",
+        null
+      ],
+      "ibge_code": 3550308,
+      "columns": {
+        "city": "São Paulo",
+        "state": "SP",
+        "city_ibge_code": 3550308
+      },
+      "municipality": 3550308
+    },
+    {
+      "step": [
+        "set",
+        "Atlantis",
+        "SP",
+        null
+      ],
+      "error": "SP has no municipality named 'Atlantis'",
+      "columns": {
+        "city": "São Paulo",
+        "state": "SP",
+        "city_ibge_code": 3550308
+      },
+      "municipality": 3550308
+    },
+    {
+      "step": [
+        "set",
+        "Sao Pualo",
+        "SP",
+        0.8
+      ],
+      "ibge_code": 3550308,
+      "columns": {
+        "city": "São Paulo",
+        "state": "SP",
+        "city_ibge_code": 3550308
+      },
+      "municipality": 3550308
+    },
+    {
+      "step": [
+        "set",
+        "Belem",
+        "PA",
+        1.5
+      ],
+      "ibge_code": 1501402,
+      "columns": {
+        "city": "Belém",
+        "state": "PA",
+        "city_ibge_code": 1501402
+      },
+      "municipality": 1501402
+    },
+    {
+      "step": [
+        "set",
+        "Recife",
+        "XX",
+        null
+      ],
+      "error": "XX has no municipality named 'Recife'",
+      "columns": {
+        "city": "Belém",
+        "state": "PA",
+        "city_ibge_code": 1501402
+      },
+      "municipality": 1501402
+    },
+    {
+      "step": [
+        "clear"
+      ],
+      "columns": {
+        "city": null,
+        "state": null,
+        "city_ibge_code": null
+      },
+      "municipality": null
+    },
+    {
+      "step": [
+        "set",
+        "Mogi Mirim",
+        "SP",
+        null
+      ],
+      "ibge_code": 3530805,
+      "columns": {
+        "city": "Mogi Mirim",
+        "state": "SP",
+        "city_ibge_code": 3530805
+      },
+      "municipality": 3530805
+    }
+  ],
+  "seed": [
+    {
+      "label": "a",
+      "city": "São Paulo",
+      "state": "SP",
+      "city_ibge_code": 3550308,
+      "is_active": true
+    },
+    {
+      "label": "b",
+      "city": "São Paulo",
+      "state": "SP",
+      "city_ibge_code": 3550308,
+      "is_active": false
+    },
+    {
+      "label": "c",
+      "city": "Campinas",
+      "state": "SP",
+      "city_ibge_code": 3509502,
+      "is_active": true
+    },
+    {
+      "label": "d",
+      "city": "Salvador",
+      "state": "BA",
+      "city_ibge_code": 2927408,
+      "is_active": true
+    },
+    {
+      "label": "e",
+      "city": "Feira de Santana",
+      "state": "BA",
+      "city_ibge_code": 2910800,
+      "is_active": true
+    },
+    {
+      "label": "f",
+      "city": null,
+      "state": "BA",
+      "city_ibge_code": null,
+      "is_active": true
+    },
+    {
+      "label": "g",
+      "city": "Nowhere",
+      "state": "AC",
+      "city_ibge_code": 1234567,
+      "is_active": false
+    },
+    {
+      "label": "h",
+      "city": null,
+      "state": null,
+      "city_ibge_code": null,
+      "is_active": true
+    },
+    {
+      "label": "i",
+      "city": null,
+      "state": null,
+      "city_ibge_code": null,
+      "is_active": false
+    },
+    {
+      "label": "j",
+      "city": "Aracaju",
+      "state": "SE",
+      "city_ibge_code": 2800308,
+      "is_active": true
+    }
+  ],
+  "distribution": [
+    {
+      "active_only": false,
+      "city_limit": null,
+      "expected": {
+        "total": 10,
+        "located": 8,
+        "unlocated": 2,
+        "states": [
+          {
+            "state": "BA",
+            "count": 3
+          },
+          {
+            "state": "SP",
+            "count": 3
+          },
+          {
+            "state": "AC",
+            "count": 1
+          },
+          {
+            "state": "SE",
+            "count": 1
+          }
+        ],
+        "cities": [
+          {
+            "city_ibge_code": 3550308,
+            "city": "São Paulo",
+            "state": "SP",
+            "latitude": -23.5329,
+            "longitude": -46.6395,
+            "count": 2
+          },
+          {
+            "city_ibge_code": 2800308,
+            "city": "Aracaju",
+            "state": "SE",
+            "latitude": -10.9091,
+            "longitude": -37.0677,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 3509502,
+            "city": "Campinas",
+            "state": "SP",
+            "latitude": -22.9053,
+            "longitude": -47.0659,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 2910800,
+            "city": "Feira de Santana",
+            "state": "BA",
+            "latitude": -12.2664,
+            "longitude": -38.9663,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 2927408,
+            "city": "Salvador",
+            "state": "BA",
+            "latitude": -12.9718,
+            "longitude": -38.5011,
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "active_only": true,
+      "city_limit": null,
+      "expected": {
+        "total": 7,
+        "located": 6,
+        "unlocated": 1,
+        "states": [
+          {
+            "state": "BA",
+            "count": 3
+          },
+          {
+            "state": "SP",
+            "count": 2
+          },
+          {
+            "state": "SE",
+            "count": 1
+          }
+        ],
+        "cities": [
+          {
+            "city_ibge_code": 2800308,
+            "city": "Aracaju",
+            "state": "SE",
+            "latitude": -10.9091,
+            "longitude": -37.0677,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 3509502,
+            "city": "Campinas",
+            "state": "SP",
+            "latitude": -22.9053,
+            "longitude": -47.0659,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 2910800,
+            "city": "Feira de Santana",
+            "state": "BA",
+            "latitude": -12.2664,
+            "longitude": -38.9663,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 2927408,
+            "city": "Salvador",
+            "state": "BA",
+            "latitude": -12.9718,
+            "longitude": -38.5011,
+            "count": 1
+          },
+          {
+            "city_ibge_code": 3550308,
+            "city": "São Paulo",
+            "state": "SP",
+            "latitude": -23.5329,
+            "longitude": -46.6395,
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "active_only": false,
+      "city_limit": 2,
+      "expected": {
+        "total": 10,
+        "located": 8,
+        "unlocated": 2,
+        "states": [
+          {
+            "state": "BA",
+            "count": 3
+          },
+          {
+            "state": "SP",
+            "count": 3
+          },
+          {
+            "state": "AC",
+            "count": 1
+          },
+          {
+            "state": "SE",
+            "count": 1
+          }
+        ],
+        "cities": [
+          {
+            "city_ibge_code": 3550308,
+            "city": "São Paulo",
+            "state": "SP",
+            "latitude": -23.5329,
+            "longitude": -46.6395,
+            "count": 2
+          },
+          {
+            "city_ibge_code": 2800308,
+            "city": "Aracaju",
+            "state": "SE",
+            "latitude": -10.9091,
+            "longitude": -37.0677,
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "active_only": true,
+      "city_limit": 0,
+      "expected": {
+        "total": 7,
+        "located": 6,
+        "unlocated": 1,
+        "states": [
+          {
+            "state": "BA",
+            "count": 3
+          },
+          {
+            "state": "SP",
+            "count": 2
+          },
+          {
+            "state": "SE",
+            "count": 1
+          }
+        ],
+        "cities": []
+      }
+    }
+  ]
+}
