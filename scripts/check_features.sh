@@ -50,6 +50,8 @@ COMBINATIONS=(
     admin,storage
     admin-sql,sqlite
     admin-sql,postgres
+    geo,db
+    admin,geo
 )
 
 log="$(mktemp)"

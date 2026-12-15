@@ -74,7 +74,9 @@
 //! `tests/fixtures/admin_tasks_logs.json`
 //! (`scripts/python_admin_tasks_logs_fixtures.py`) the task panel and the
 //! logs page, and `tests/fixtures/admin_storage.json`
-//! (`scripts/python_admin_storage_fixtures.py`) the storage browser.
+//! (`scripts/python_admin_storage_fixtures.py`) the storage browser, and
+//! `tests/fixtures/admin_location_map.json`
+//! (`scripts/python_admin_location_map_fixtures.py`) the location maps.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -144,6 +146,8 @@ const IMPORT_XLSX_FIXTURES: &str = include_str!("fixtures/admin_import_xlsx.json
 const SQL_SHELL_FIXTURES: &str = include_str!("fixtures/admin_sql_shell.json");
 const TASKS_LOGS_FIXTURES: &str = include_str!("fixtures/admin_tasks_logs.json");
 const STORAGE_FIXTURES: &str = include_str!("fixtures/admin_storage.json");
+#[cfg(feature = "geo")]
+const LOCATION_MAP_FIXTURES: &str = include_str!("fixtures/admin_location_map.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -612,6 +616,16 @@ async fn upload_scenario_matches_python() {
 #[tokio::test]
 async fn metrics_scenarios_match_python() {
     let fixture: Value = serde_json::from_str(METRICS_FIXTURES).expect("fixture is valid JSON");
+    for scenario in fixture["scenarios"].as_array().expect("scenarios") {
+        run(scenario).await;
+    }
+}
+
+#[cfg(feature = "geo")]
+#[tokio::test]
+async fn location_map_scenarios_match_python() {
+    let fixture: Value =
+        serde_json::from_str(LOCATION_MAP_FIXTURES).expect("fixture is valid JSON");
     for scenario in fixture["scenarios"].as_array().expect("scenarios") {
         run(scenario).await;
     }

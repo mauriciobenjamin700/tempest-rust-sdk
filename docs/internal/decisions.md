@@ -4481,6 +4481,89 @@ repositórios por raio; posição ao vivo, tráfego, *map matching*,
 `match_quality`, `road_inference`, `osm`, `places` e o vocabulário de
 viagem (`trip_intent`, `trip_vocabulary`).
 
+## D104 — Admin: mapa de localização (2026-12-14)
+
+**Contexto.** O mapa de localização do Python (v1.0.0:
+`admin/location_map.py`, `templates/location_map.html`, a rota
+`/maps/{slug}` de `_routes_pages.py`, `map_admin` e `visible_maps` de
+`_router_context.py`, `location_maps` de `site.py`) foi o que a D99 deixou
+de fora: depende do mapa do Brasil (entregue na D103) e da parte com banco
+de `geo/location.py`, que a D103 adiou: `BRLocationMixin`,
+`BRLocationSchema` e `br_location_distribution`.
+
+**Decisão.**
+
+- **O mixin vira `#[model(..., br_location)]`.** Como `mfa` e
+  `wallet_balance`, é uma flag que se soma a `user` ou a uma tabela comum:
+  põe `city` (`String(64)`), `state` (`String(2)`, indexada) e
+  `city_ibge_code` (`Integer`, indexada), todas anuláveis, e implementa o
+  trait `geo::BrLocationMixin` com os três `*_column()`. A ordem das
+  colunas é a do mapper do Python para `class X(BRLocationMixin,
+  BaseModel)`: as próprias, as do mixin, depois as da base (o contrato
+  confere o `COLUMN_ORDER`). `set_br_location`, `clear_br_location` e
+  `br_municipality` são métodos padrão do trait: os dois primeiros
+  escrevem no `ActiveModel` (o que se salva), o último lê o `Model`. O
+  `TypeError` do Python para model sem as colunas é a restrição do trait.
+- **`br_location_distribution::<E, C>(db, options)`**, feature `geo` +
+  `db`, com `BrLocationDistributionOptions { where_, city_limit }`. As três
+  consultas do Python (`COUNT(*)`, `GROUP BY state`, `GROUP BY
+  city_ibge_code`), sobre qualquer `ConnectionTrait`; `where` é uma
+  `Condition`. Código que os municípios não conhecem sai de `cities`, como
+  no Python.
+- **`BrLocationSchema` com `FromInput`/`Schema` à mão.** O `Validate` do
+  crate só lê `&self`, e o `model_validator(mode="after")` do Python
+  troca `city` pela grafia oficial e preenche o código. Um struct privado
+  com `derive(Schema)` lê os campos; a cidade é medida depois do `strip`
+  (o `str_strip_whitespace` do `BaseSchema`), com o texto enviado no
+  `input` do erro, como o Pydantic; cidade desconhecida é um
+  `value_error` na raiz, com o objeto inteiro no `input`.
+- **`BrLocationMap::new::<E>(title, BrLocationMapOptions)`**, módulo
+  `admin::location_map` atrás de `cfg(feature = "geo")` (com `admin` já
+  ligado): `where_` é uma closure `Fn() -> Condition`, chamada a cada
+  request como o `where` do Python; `city_limit` (50) e `value_label`
+  (`"users"`). O slug sai do título por NFKD sem não-ASCII, como
+  `_location_slug`; título sem letra ou dígito e `city_limit` 0 são o
+  `ValueError` do Python (`BrLocationMapError`, mesma mensagem). O mapa
+  guarda o `AdminModel` descartável da tabela; `map_admin` usa o
+  registrado quando existe (`site.get` pelo slug, que é o nome da tabela).
+- **`AdminSiteOptions::location_maps`** (atrás de `geo`) e
+  `AdminSiteError::LocationMapSlug` para dois mapas com o mesmo slug, com
+  a mensagem do Python. A conferência de slug repetido virou
+  `repeated_slugs`, usada pelas áreas de métricas e pelos mapas.
+- **Barra lateral pelo `Nav`.** O Python calcula `visible_maps` em
+  `_resolve_principal`; aqui o `Nav` ganhou `maps`, preenchido no mesmo
+  lugar, e o `nav_location_maps` do `_render` lê dele. Sem `geo`, a lista
+  é vazia.
+- **Erros.** Contagem que falha (um `DbErr`) mostra `map.failed` e vai ao
+  log, como o `except Exception` do Python. Estado gravado à mão que não é
+  sigla do Brasil faz o `render_br_map_svg` falhar fora do `try`: `500`
+  nos dois.
+
+**Consequências.** Feature `geo` passa a ter código com `db` e com
+`admin`: `geo,db` e `admin,geo` entram em `COMBINATIONS`. Dois
+contratos:
+
+- `admin_location_map.json` (`scripts/python_admin_location_map_fixtures.py`):
+  `location_map` (`en`, sem política: acesso anônimo, dashboard com a
+  seção "Maps", mapa com `city_limit`, a mesma página com filtros na query
+  que o Python ignora, mapa com `where` e título acentuado, mapa vazio,
+  mapa cuja contagem falha, mapa de tabela não registrada, slug
+  desconhecido e o detalhe de uma linha com as colunas do mixin) e
+  `location_map_denied` (`pt-BR`, `access_policy` que esconde a tabela:
+  os mapas dela somem da barra lateral e respondem `403`, o da tabela não
+  registrada fica). As linhas têm várias cidades no mesmo estado, estado
+  sem código e código desconhecido.
+- `geo_location.json` (`scripts/python_geo_location_fixtures.py`): a
+  ordem das colunas, 17 entradas do `BRLocationSchema` (válidas, cidade
+  desconhecida, vazia, só espaços, longa, UF inválida ou minúscula,
+  campos faltando, tipos errados, não-objeto), sete passos do mixin numa
+  linha (incluindo erro de digitação aceito por `typo_cutoff` e cutoff
+  fora de `(0, 1]`) e quatro chamadas de `br_location_distribution`.
+
+Com isto não sobra nada do mapa da D51 no admin. No `geo` seguem de fora
+a grade, `estimate`, OSRM, Nominatim, `GeoPointMixin`, posição ao vivo,
+tráfego e o vocabulário de viagem (D103).
+
 ## D105 — `geo`: grade decimal e estimativa de viagem offline (2026-12-14)
 
 **Contexto.** A D103 deixou para a fatia seguinte `grid` e `estimate`, com

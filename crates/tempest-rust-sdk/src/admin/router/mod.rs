@@ -15,6 +15,8 @@ mod history;
 mod impersonation;
 mod import;
 mod inlines;
+#[cfg(feature = "geo")]
+mod location_map;
 mod logs;
 mod m2m;
 mod metrics;
@@ -365,6 +367,7 @@ pub(crate) struct Nav {
     pub(crate) models: Vec<Value>,
     pub(crate) searchable: bool,
     pub(crate) surfaces: Vec<AdminSurface>,
+    pub(crate) maps: Vec<Value>,
 }
 
 /// A `303` to `location` with an empty body, as `RedirectResponse`.
@@ -606,10 +609,15 @@ impl<B: AdminAuthBackend> AdminState<B> {
             }
         }
         let surfaces: Vec<AdminSurface> = self.allowed_surfaces(&principal);
+        #[cfg(feature = "geo")]
+        let maps: Vec<Value> = self.visible_maps(&principal);
+        #[cfg(not(feature = "geo"))]
+        let maps: Vec<Value> = Vec::new();
         let nav: Nav = Nav {
             models,
             searchable,
             surfaces,
+            maps,
         };
         Ok((principal, nav))
     }
@@ -656,7 +664,10 @@ impl<B: AdminAuthBackend> AdminState<B> {
                 "nav_models",
                 Value::from(nav.map(|nav| nav.models.clone()).unwrap_or_default()),
             ),
-            ("nav_location_maps", Value::from(Vec::<Value>::new())),
+            (
+                "nav_location_maps",
+                Value::from(nav.map(|nav| nav.maps.clone()).unwrap_or_default()),
+            ),
             ("nav_index_url", Value::from(format!("{prefix}/"))),
             (
                 "nav_search_url",

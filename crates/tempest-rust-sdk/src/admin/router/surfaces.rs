@@ -91,5 +91,7 @@ pub(super) fn routes<B: AdminAuthBackend>(prefix: &str, state: &Arc<AdminState<B
     };
     #[cfg(feature = "storage")]
     let router: Router = router.merge(super::storage::routes(prefix, state));
+    #[cfg(feature = "geo")]
+    let router: Router = router.merge(super::location_map::routes(prefix, state));
     router
 }

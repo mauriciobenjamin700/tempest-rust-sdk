@@ -17,7 +17,7 @@
 //! import and date filters are not ported yet
 //! (metrics are, D99, the SQL console is, behind `admin-sql`, D100, so
 //! are the tasks and logs pages, D101, and the storage browser, behind
-//! `storage`, D102): see D51 in
+//! `storage`, D102, and the location map, behind `geo`, D104): see D51 in
 //! `docs/internal/decisions.md` for the full map.
 
 mod actions;
@@ -35,6 +35,8 @@ mod impersonation;
 mod inline;
 mod junction;
 mod lens;
+#[cfg(feature = "geo")]
+mod location_map;
 mod m2m;
 mod manual_payout;
 mod metrics;
@@ -96,6 +98,11 @@ pub use impersonation::{
 };
 pub use inline::{ADMIN_INLINE_ROW_LIMIT, AdminInline};
 pub use lens::AdminLens;
+#[cfg(feature = "geo")]
+pub use location_map::{
+    BR_LOCATION_MAP_CITY_LIMIT, BrLocationCounter, BrLocationMap, BrLocationMapError,
+    BrLocationMapOptions, BrLocationWhere,
+};
 pub use m2m::{AdminLinks, AdminManyToMany};
 pub use manual_payout::{
     MARK_PAID_ACTION, RECEIPT_CONTENT_TYPES, REJECT_ACTION, STATUS_LABELS, make_mark_paid_action,

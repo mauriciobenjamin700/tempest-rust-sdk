@@ -118,6 +118,10 @@ pub struct AdminSiteOptions {
     pub dashboard_cards: Vec<MetricCard>,
     /// Indicator pages listed under "Metrics" in the sidebar.
     pub metrics_areas: Vec<MetricsArea>,
+    /// Map pages of where a table's rows are in Brazil, listed under
+    /// "Maps" in the sidebar.
+    #[cfg(feature = "geo")]
+    pub location_maps: Vec<super::location_map::BrLocationMap>,
 }
 
 impl Default for AdminSiteOptions {
@@ -131,8 +135,25 @@ impl Default for AdminSiteOptions {
             display_timezone: None,
             dashboard_cards: Vec::new(),
             metrics_areas: Vec::new(),
+            #[cfg(feature = "geo")]
+            location_maps: Vec::new(),
         }
     }
+}
+
+/// The slugs that appear more than once, each `repr`ed, sorted and listed
+/// once: the `sorted({...})` of Python's duplicate checks.
+fn repeated_slugs<'a>(slugs: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let slugs: Vec<&str> = slugs.collect();
+    let mut repeated: Vec<String> = slugs
+        .iter()
+        .enumerate()
+        .filter(|(index, slug)| slugs[..*index].contains(slug))
+        .map(|(_, slug)| crate::python::repr_str(slug))
+        .collect();
+    repeated.sort();
+    repeated.dedup();
+    repeated
 }
 
 /// A site refused at construction or registration.
@@ -148,14 +169,17 @@ pub enum AdminSiteError {
     Timezone(String),
     /// Two metrics areas share a URL slug.
     MetricsSlug(String),
+    /// Two location maps share a URL slug.
+    LocationMapSlug(String),
 }
 
 impl fmt::Display for AdminSiteError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Locale(message) | Self::Timezone(message) | Self::MetricsSlug(message) => {
-                formatter.write_str(message)
-            }
+            Self::Locale(message)
+            | Self::Timezone(message)
+            | Self::MetricsSlug(message)
+            | Self::LocationMapSlug(message) => formatter.write_str(message),
             Self::Theme(error) => error.fmt(formatter),
             Self::Config(error) => error.fmt(formatter),
         }
@@ -193,6 +217,8 @@ pub struct AdminSite {
     display_zone: Option<DisplayZone>,
     dashboard_cards: Vec<MetricCard>,
     metrics_areas: Vec<MetricsArea>,
+    #[cfg(feature = "geo")]
+    location_maps: Vec<super::location_map::BrLocationMap>,
     registry: IndexMap<String, AdminModel>,
 }
 
@@ -205,7 +231,8 @@ impl AdminSite {
     /// [`AdminSiteError::Theme`] for a theme value that would break the
     /// page; [`AdminSiteError::Timezone`] for a `display_timezone` the
     /// host's tz database does not know; [`AdminSiteError::MetricsSlug`]
-    /// when two `metrics_areas` share a URL slug.
+    /// when two `metrics_areas` share a URL slug;
+    /// [`AdminSiteError::LocationMapSlug`] when two `location_maps` do.
     pub fn new(
         title: impl Into<String>,
         options: AdminSiteOptions,
@@ -231,24 +258,28 @@ impl AdminSite {
                 ))
             })?),
         };
-        let mut duplicated: Vec<String> = options
-            .metrics_areas
-            .iter()
-            .enumerate()
-            .filter(|(index, area)| {
-                options.metrics_areas[..*index]
-                    .iter()
-                    .any(|earlier| earlier.slug == area.slug)
-            })
-            .map(|(_, area)| crate::python::repr_str(&area.slug))
-            .collect();
-        duplicated.sort();
-        duplicated.dedup();
+        let duplicated: Vec<String> =
+            repeated_slugs(options.metrics_areas.iter().map(|area| area.slug.as_str()));
         if !duplicated.is_empty() {
             return Err(AdminSiteError::MetricsSlug(format!(
                 "AdminSite metrics_areas share the URL slug [{}]; give them distinct titles",
                 duplicated.join(", ")
             )));
+        }
+        #[cfg(feature = "geo")]
+        {
+            let repeated: Vec<String> = repeated_slugs(
+                options
+                    .location_maps
+                    .iter()
+                    .map(|entry| entry.slug.as_str()),
+            );
+            if !repeated.is_empty() {
+                return Err(AdminSiteError::LocationMapSlug(format!(
+                    "AdminSite location_maps share the URL slug [{}]; give them distinct titles",
+                    repeated.join(", ")
+                )));
+            }
         }
         Ok(Self {
             title: title.into(),
@@ -263,6 +294,8 @@ impl AdminSite {
             display_zone,
             dashboard_cards: options.dashboard_cards,
             metrics_areas: options.metrics_areas,
+            #[cfg(feature = "geo")]
+            location_maps: options.location_maps,
             registry: IndexMap::new(),
         })
     }
@@ -277,6 +310,13 @@ impl AdminSite {
     #[must_use]
     pub fn metrics_areas(&self) -> &[MetricsArea] {
         &self.metrics_areas
+    }
+
+    /// The location maps, in sidebar order.
+    #[cfg(feature = "geo")]
+    #[must_use]
+    pub fn location_maps(&self) -> &[super::location_map::BrLocationMap] {
+        &self.location_maps
     }
 
     /// The day `instant` falls on in the site's `display_timezone`, UTC
