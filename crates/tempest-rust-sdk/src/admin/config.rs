@@ -53,7 +53,9 @@ impl std::error::Error for AdminConfigError {}
 /// Called with the stored row and the posted form; a non-empty
 /// `{field: message}` refuses the save with those errors. For a rule that
 /// depends on the row's state, such as a value that cannot change once
-/// the row is final.
+/// the row is final. On a multipart edit submission, any `upload_fields`
+/// entry maps to the uploaded file's non-empty filename (and is absent
+/// when no file was chosen), mirroring Starlette's `UploadFile.filename`.
 #[derive(Clone)]
 pub struct AdminEditValidator(Arc<EditRule>);
 

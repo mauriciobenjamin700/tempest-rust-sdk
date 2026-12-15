@@ -270,11 +270,15 @@ registered.
 
 ## In the admin panel
 
-With the `admin` feature, `make_mark_paid_action::<Payout>(hooks)` and
-`make_reject_action::<Payout, User, Entry>(ledger, hooks)` are the
-"Marcar como pago" and "Recusar e devolver" (dangerous) actions of the
-payout list. Each selected row goes through `ManualPayoutService` in its
-own savepoint: a refused or failed row never undoes the others.
+With the `admin` feature, `manual_payout_admin::<Payout>(storage, options)`
+registers the payout table ready to use: `status` select filter
+(`STATUS_LABELS`), search by `correlation_id`, read-only financial columns
+and `is_active`, PDF-only `receipt_key` uploads locked once the row leaves
+`pending`, `rejection_reason` locked on final rows, and the "Marcar como
+pago" (`make_mark_paid_action`) and "Recusar e devolver"
+(`make_reject_action`, when `ManualPayoutAdminOptions::ledger` is set)
+actions. Each selected row goes through `ManualPayoutService` in its own
+savepoint: a refused or failed row never undoes the others.
 
 - "Marcar como pago" needs a receipt (`require_receipt`); who marked it
   goes to `completed_by` (the panel principal's id).
@@ -284,6 +288,8 @@ own savepoint: a refused or failed row never undoes the others.
   by group: no receipt (or no reason), already final, failed.
 
 ```rust
+use std::sync::Arc;
+
 mod user {
     use sea_orm::entity::prelude::*;
 
@@ -321,27 +327,27 @@ mod payout {
 }
 
 use tempest_rust_sdk::admin::{
-    AdminModel, AdminModelOptions, MARK_PAID_ACTION, REJECT_ACTION, make_mark_paid_action,
-    make_reject_action,
+    LocalUploadStorage, MARK_PAID_ACTION, ManualPayoutAdminOptions, ManualPayoutLedger,
+    REJECT_ACTION, manual_payout_admin,
 };
-use tempest_rust_sdk::wallet::{ManualPayoutHooks, WalletLedgerOptions};
+use tempest_rust_sdk::wallet::WalletLedgerOptions;
 
-fn main() {
-    let payouts = AdminModel::new::<payout::Entity>(AdminModelOptions {
-        list_filter: vec!["status".to_owned()],
-        search_fields: vec!["correlation_id".to_owned()],
-        actions: vec![
-            make_mark_paid_action::<payout::Entity>(ManualPayoutHooks::default()),
-            make_reject_action::<payout::Entity, user::Entity, entry::Entity>(
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = std::env::temp_dir().join(format!("tempest-wallet-doc-{}", uuid::Uuid::new_v4()));
+    let storage = Arc::new(LocalUploadStorage::new(&dir)?);
+    let payouts = manual_payout_admin::<payout::Entity>(
+        storage,
+        ManualPayoutAdminOptions {
+            ledger: Some(ManualPayoutLedger::new::<user::Entity, entry::Entity>(
                 WalletLedgerOptions::default(),
-                ManualPayoutHooks::default(),
-            ),
-        ],
-        ..AdminModelOptions::default()
-    })
-    .expect("valid options");
+            )),
+            ..ManualPayoutAdminOptions::default()
+        },
+    )?;
     assert!(payouts.get_action(MARK_PAID_ACTION).is_some());
     assert!(payouts.get_action(REJECT_ACTION).is_some());
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
 }
 ```
 
@@ -355,10 +361,10 @@ fn main() {
 - `ManualPayoutService::reject` takes the wallet's types
   (`reject::<User, Entry>`) and builds the ledger on its own transaction:
   the refund and the status change cannot commit apart.
-- The panel actions are here (D82); the `manual_payout_admin` preset
-  waits for the admin's file upload, `validate_edit`,
-  `readonly_fields_for` and audit. `make_reject_action` takes the wallet's
-  types and the ledger options instead of `ledger_factory`.
+- In the admin panel, `make_reject_action` takes the wallet's types and
+  ledger options (D82), and `manual_payout_admin` takes the optional
+  ledger via `ManualPayoutLedger::new::<User, Entry>(...)` instead of
+  Python's `ledger_factory` (D106).
 
 ## Recap
 

@@ -105,8 +105,8 @@ pub use location_map::{
 };
 pub use m2m::{AdminLinks, AdminManyToMany};
 pub use manual_payout::{
-    MARK_PAID_ACTION, RECEIPT_CONTENT_TYPES, REJECT_ACTION, STATUS_LABELS, make_mark_paid_action,
-    make_reject_action,
+    MARK_PAID_ACTION, ManualPayoutAdminOptions, ManualPayoutLedger, RECEIPT_CONTENT_TYPES,
+    REJECT_ACTION, STATUS_LABELS, make_mark_paid_action, make_reject_action, manual_payout_admin,
 };
 pub use metrics::{
     DateRange, DateRangeError, DateRangeFilter, DateRangeProblem, MetricField, MetricFieldValue,

@@ -656,9 +656,9 @@ fn injected_fields(
 /// The column names in the order Python's mapper lists them
 /// (`inspect(model).mapper.column_attrs`) for the class the model ports:
 /// the model's own columns, then `BRLocationMixin`'s, then
-/// `BaseUserModel`'s, then `BaseModel`'s, then `MFAMixin`'s and the SDK
-/// table kind's, as `class X(BRLocationMixin, BaseUserModel, MFAMixin)`
-/// resolves them.
+/// `BaseUserModel`'s or the SDK table kind's, then `BaseModel`'s, then
+/// `MFAMixin`'s, as `class X(BRLocationMixin, BaseUserModel, MFAMixin)`
+/// and `class Y(BaseManualPayoutModel)` resolve them.
 fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
     const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
     const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
@@ -681,14 +681,16 @@ fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) ->
     if parsed.br_location {
         order.extend(injected_named(&|column| BR.contains(&column)));
     }
-    if parsed.user {
+    if parsed.user || parsed.table.is_some() {
         order.extend(injected_named(&|column| {
             !BASE.contains(&column) && !MFA.contains(&column) && !BR.contains(&column)
         }));
     }
     order.extend(injected_named(&|column| BASE.contains(&column)));
     order.extend(injected_named(&|column| {
-        !BASE.contains(&column) && !BR.contains(&column) && (!parsed.user || MFA.contains(&column))
+        !BASE.contains(&column)
+            && !BR.contains(&column)
+            && ((parsed.user && MFA.contains(&column)) || (!parsed.user && parsed.table.is_none()))
     }));
     order
         .iter()

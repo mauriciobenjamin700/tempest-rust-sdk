@@ -236,6 +236,9 @@ Writes these files:
   activate-artifact admin action (``scripts/python_admin_artifact_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_payout.json``: the manual
   payout admin actions (``scripts/python_admin_payout_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_manual_payout_preset.json``:
+  the ``manual_payout_admin`` preset
+  (``scripts/python_admin_manual_payout_preset_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_choices.json``: the admin
   ``choices`` option (``scripts/python_admin_choices_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_locks.json``: the admin
@@ -448,6 +451,7 @@ from python_admin_impersonate_fixtures import record_admin_impersonate
 from python_admin_passwords_fixtures import record_admin_passwords
 from python_admin_related_fixtures import record_admin_related
 from python_admin_locks_fixtures import record_admin_locks
+from python_admin_manual_payout_preset_fixtures import record_admin_manual_payout_preset
 from python_admin_payout_fixtures import record_admin_payout
 from python_admin_dates_fixtures import record_admin_dates
 from python_admin_fk_fixtures import record_admin_fk
@@ -843,6 +847,7 @@ def main() -> None:
         ("admin_actions.json", record_admin_actions),
         ("admin_artifact.json", record_admin_artifact),
         ("admin_payout.json", record_admin_payout),
+        ("admin_manual_payout_preset.json", record_admin_manual_payout_preset),
         ("admin_choices.json", record_admin_choices),
         ("admin_locks.json", record_admin_locks),
         ("admin_duplicate.json", record_admin_duplicate),
