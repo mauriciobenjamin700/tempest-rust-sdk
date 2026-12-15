@@ -126,6 +126,8 @@ const TIMEZONE_FIXTURES: &str = include_str!("fixtures/admin_timezone.json");
 const ACTIONS_FIXTURES: &str = include_str!("fixtures/admin_actions.json");
 const ARTIFACT_FIXTURES: &str = include_str!("fixtures/admin_artifact.json");
 const PAYOUT_FIXTURES: &str = include_str!("fixtures/admin_payout.json");
+const MANUAL_PAYOUT_PRESET_FIXTURES: &str =
+    include_str!("fixtures/admin_manual_payout_preset.json");
 const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
 const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
 const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
@@ -512,6 +514,13 @@ async fn artifact_action_scenario_matches_python() {
 #[tokio::test]
 async fn payout_actions_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(PAYOUT_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn manual_payout_preset_scenario_matches_python() {
+    let fixture: Value =
+        serde_json::from_str(MANUAL_PAYOUT_PRESET_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 

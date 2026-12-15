@@ -4642,3 +4642,65 @@ para as próximas fatias: OSRM, Nominatim e o cache (`geo` + `http`), os
 mixins de banco, posição ao vivo, tráfego com `match_quality`, e
 `trip_vocabulary` com `parse_trip_intent` (depois de portar o
 `SequenceMatcher`).
+
+## D106 — Admin: preset `manual_payout_admin` (2026-12-15)
+
+**Contexto.** A D82 portou as duas ações (`make_mark_paid_action`,
+`make_reject_action`) e as constantes de `admin/manual_payout.py` (v1.0.0),
+mas deixou o preset `manual_payout_admin` esperando `choices` (D83),
+`readonly_fields_for`/`validate_edit` (D84), `audit_model` (D92) e
+`upload_fields` (D98). Com todas essas peças prontas, fecha-se o módulo.
+
+**Decisão.**
+
+- **Assinatura tipada com `ManualPayoutLedger<E>`.**
+  `manual_payout_admin::<E>(upload_storage, options)` recebe o
+  `upload_storage: Arc<dyn UploadStorage>` posicional obrigatório e
+  `ManualPayoutAdminOptions<E>` (`Default`, `Clone`, `Debug`) com os
+  *kwargs* opcionais do Python (`ledger`, `hooks`, `audit_model`,
+  `display_timezone`, `verbose_name` = `"Saque manual"`,
+  `verbose_name_plural` = `"Saques manuais"`, `actions`), devolvendo
+  `Result<AdminModel, AdminConfigError>`. O `ledger_factory(session)` do
+  Python vira `ManualPayoutLedger::new::<U, W>(WalletLedgerOptions)`,
+  apagando os tipos de saldo e extrato atrás do `E` da tabela: quem não
+  usa a ação "Recusar e devolver" passa `ledger: None` sem precisar
+  nomear `<U, W>`.
+- **`validate_edit` enxerga uploads.** Em `edit_submit`, o `FormValues`
+  passado ao `AdminEditValidator` remove qualquer campo de texto que
+  colida com `upload_fields` e preenche cada parte de arquivo enviada com
+  seu `filename` não vazio (última parte vence; nome vazio remove),
+  espelhando `getattr(form.get("receipt_key"), "filename", None)` do
+  Starlette sem quebrar a assinatura pública `Fn(&AdminRow, &FormValues)`
+  da D84. Assim `_receipt_locked` recusa troca de comprovante em saque
+  finalizado com `400` antes do `save_uploads`, nada vai ao disco e um
+  campo de texto forjado com nome `receipt_key` é ignorado.
+- **Relógio nas transições do `ManualPayoutService`.**
+  `ManualPayoutServiceOptions` ganha `clock: Option<UtcClock>` (default
+  `None` → `Utc::now()`), e as ações `make_mark_paid_action` e
+  `make_reject_action` passam `ctx.now`. As datas `completed_at`,
+  `rejected_at` e `updated_at` passam a seguir o relógio do painel, como
+  o `utcnow()` do Python.
+- **Ordem das colunas dos tipos de tabela no `#[model]`.** Em
+  `python_column_order`, as colunas de um `TableKind` (como
+  `BaseManualPayoutModel`, que herda de `BaseModel`) vêm antes das
+  colunas base (`id`, `is_active`, `created_at`, `updated_at`), igual ao
+  mapper do SQLAlchemy no detalhe do painel.
+- **Sem feature extra.** Como `UploadStorage` e `LocalUploadStorage` já
+  moram na feature `admin` (D98), o preset não adiciona nova combinação
+  em `scripts/check_features.sh`.
+
+**Consequências.** Contrato `admin_manual_payout_preset.json`
+(`scripts/python_admin_manual_payout_preset_fixtures.py`, 40 passos e 5
+tabelas): lista com rótulos PT-BR e `<select name="filter_status">`,
+busca por `correlation_id`, filtro por `status`, `can_create`/`can_delete`
+e `deactivate` forjado recusados, formulário pendente (`accept`,
+`enctype`, `rejection_reason`, colunas financeiras e `is_active` fora),
+recusa de PDF falso/PNG/`text/plain`, upload válido, detalhe com link de
+download, `audit_model` e `display_timezone` (`America/Sao_Paulo`),
+download `303`, "Marcar como pago" (sem comprovante, com comprovante,
+repetido, em linha recusada), bloqueio de comprovante e de
+`rejection_reason` em linhas finalizadas (`completed` e `rejected`),
+"Recusar e devolver" (com motivo, sem motivo, repetido, em linha paga,
+e rollback isolado quando `on_rejected` falha). Testes unitários cobrem
+o preset sem ledger, ações extras e colisão de nome, e o download local
+`200` com `x-content-type-options: nosniff` e recusa de bytes PNG reais.

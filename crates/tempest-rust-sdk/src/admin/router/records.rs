@@ -671,7 +671,18 @@ async fn edit_submit<B: AdminAuthBackend>(
     let (mut data, mut errors) =
         parse_submission(admin, &form, false, Some(&editable), state.locale());
     if let Some(validator) = &admin.options.validate_edit {
-        errors.extend(validator.check(&row, &form));
+        let mut validator_form: FormValues = form.clone();
+        for name in &admin.options.upload_fields {
+            validator_form.shift_remove(name);
+        }
+        for file in &incoming.files {
+            if file.filename.is_empty() {
+                validator_form.shift_remove(&file.name);
+            } else {
+                validator_form.insert(file.name.clone(), file.filename.clone());
+            }
+        }
+        errors.extend(validator.check(&row, &validator_form));
     }
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
     let uploaded: Vec<String> =

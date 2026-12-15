@@ -14,7 +14,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use chrono::{TimeDelta, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection,
@@ -27,7 +27,7 @@ use super::manual_payout_models::{BaseManualPayoutModel, ManualPayoutStatusEnum}
 use super::models::BaseWalletEntryModel;
 use super::schemas::WalletEntryKindEnum;
 use super::service::PAYOUT_REFERENCE_TYPE;
-use crate::core::BoxFuture;
+use crate::core::{BoxFuture, UtcClock};
 use crate::db::repository::column_named;
 use crate::db::{BaseRepository, TempestModel};
 use crate::exceptions::{
@@ -150,6 +150,9 @@ pub struct ManualPayoutServiceOptions<M> {
     pub refund_description: String,
     /// The wallet the refund of [`ManualPayoutService::reject`] goes to.
     pub ledger: WalletLedgerOptions,
+    /// Clock used to stamp `completed_at`, `rejected_at` and `updated_at`;
+    /// `None` uses [`Utc::now`].
+    pub clock: Option<UtcClock>,
 }
 
 impl<M> Default for ManualPayoutServiceOptions<M> {
@@ -158,6 +161,7 @@ impl<M> Default for ManualPayoutServiceOptions<M> {
             hooks: ManualPayoutHooks::default(),
             refund_description: DEFAULT_REFUND_DESCRIPTION.to_owned(),
             ledger: WalletLedgerOptions::default(),
+            clock: None,
         }
     }
 }
@@ -195,6 +199,7 @@ where
     pub hooks: ManualPayoutHooks<E::Model>,
     refund_description: String,
     ledger: WalletLedgerOptions,
+    clock: Option<UtcClock>,
 }
 
 impl<E: BaseManualPayoutModel, C> fmt::Debug for ManualPayoutService<'_, E, C> {
@@ -226,7 +231,13 @@ where
             hooks: options.hooks,
             refund_description: options.refund_description,
             ledger: options.ledger,
+            clock: options.clock,
         }
+    }
+
+    /// The current UTC instant from `clock`, or [`Utc::now`].
+    fn now(&self) -> DateTime<Utc> {
+        self.clock.as_ref().map_or_else(Utc::now, |clock| clock())
     }
 
     /// Move a `pending` payout to `completed` and run `on_paid`.
@@ -243,18 +254,19 @@ where
         row_id: Uuid,
         options: MarkPaidOptions,
     ) -> Result<E::Model, WalletError> {
+        let now: DateTime<Utc> = self.now();
         let mut update = E::update_many()
             .col_expr(
                 E::status_column(),
                 Expr::val(ManualPayoutStatusEnum::Completed.value()),
             )
-            .col_expr(named::<E>("completed_at")?, Expr::val(Utc::now()))
+            .col_expr(named::<E>("completed_at")?, Expr::val(now))
             .col_expr(named::<E>("completed_by")?, Expr::val(options.actor))
             .col_expr(
                 named::<E>("end_to_end_id")?,
                 Expr::val(options.end_to_end_id),
             )
-            .col_expr(named::<E>("updated_at")?, Expr::val(Utc::now()))
+            .col_expr(named::<E>("updated_at")?, Expr::val(now))
             .filter(<E as TempestModel>::id_column().eq(row_id))
             .filter(E::status_column().eq(ManualPayoutStatusEnum::Pending.value()));
         if options.require_receipt {
@@ -310,15 +322,16 @@ where
                 "the reason exceeds {MAX_REJECTION_REASON_LENGTH} characters"
             )));
         }
+        let now: DateTime<Utc> = self.now();
         let values: [(E::Column, Expr); 5] = [
             (
                 E::status_column(),
                 Expr::val(ManualPayoutStatusEnum::Rejected.value()),
             ),
             (named::<E>("rejection_reason")?, Expr::val(text)),
-            (named::<E>("rejected_at")?, Expr::val(Utc::now())),
+            (named::<E>("rejected_at")?, Expr::val(now)),
             (named::<E>("rejected_by")?, Expr::val(actor)),
-            (named::<E>("updated_at")?, Expr::val(Utc::now())),
+            (named::<E>("updated_at")?, Expr::val(now)),
         ];
         let update = values
             .into_iter()

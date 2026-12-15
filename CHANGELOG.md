@@ -7,6 +7,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- `ManualPayoutServiceOptions` ganha `clock: Option<UtcClock>`, usado pelas
+  ações do admin para carimbar `completed_at`, `rejected_at` e `updated_at`
+  com o relógio do painel; `edit_submit` passa o nome dos arquivos enviados
+  em `upload_fields` no `FormValues` de `validate_edit`; `#[model]` ordena
+  as colunas dos tipos de tabela antes das colunas de `BaseModel`, como o
+  mapper do SQLAlchemy (D106).
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
 - `AdminActionContext` ganha `uuid_factory`; `AdminEntity` ganha o
   método obrigatório `count_in`; `AdminModel::creates()` também conta o
@@ -20,6 +26,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Preset `manual_payout_admin` no admin (D106): `manual_payout_admin`,
+  `ManualPayoutAdminOptions` e `ManualPayoutLedger` em `admin`, com upload
+  somente PDF em `receipt_key`, trava de comprovante (`validate_edit`) e de
+  `rejection_reason` (`readonly_fields_for`) em linhas finalizadas, filtro
+  por status, busca por `correlation_id`, auditoria, fuso horário e ações
+  "Marcar como pago" e "Recusar e devolver". Contrato
+  `admin_manual_payout_preset.json`.
 - Mapa de localização do admin (D104), com `admin` e `geo`:
   `AdminSiteOptions::location_maps` com `BrLocationMap`
   (`BrLocationMapOptions`, `BrLocationWhere`, `BrLocationCounter`,
