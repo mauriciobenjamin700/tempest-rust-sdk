@@ -4385,3 +4385,98 @@ recusa. `storage_read_only`: sem formulários e `403` em toda escrita.
 logs, toda rota de storage em `403`. O cabeçalho `Range` não entra no
 contrato (o harness não manda cabeçalhos); a rota delega ao
 `object_download_response`, que tem contrato próprio.
+
+## D103 — `geo`: núcleo offline (2026-12-14)
+
+**Contexto.** O `geo` do Python (v1.0.0) tem 19,5 mil linhas e 175
+símbolos: matemática esférica, *polyline*, municípios do IBGE, o mapa do
+Brasil em SVG, mas também OSRM, Nominatim e o cache dele, posição ao vivo
+em Redis, tráfego de frota (grafo de vias, *map matching*), grade decimal,
+mixins de banco (`GeoPointMixin`, `BRLocationMixin`) e o vocabulário de
+viagem. O mapa de localização do admin (`admin/location_map.py`) só usa
+`render_br_map_svg`, `br_map_legend`, `BRMapPoint`, os municípios e os
+schemas de contagem de `location.py`. A tabela de paridade previa as crates
+`geo` e `h3o`.
+
+**Decisão.**
+
+- **Primeira fatia sem rede, sem banco e sem rota.** Entram `schemas`
+  (`Coordinate`, `BoundingBox`), `enums`, `distance`, `geometry`,
+  `polyline`, a parte offline de `br` (`UF_CENTROIDS`, `uf_centroid`,
+  `CEP_PATTERN`, `extract_cep`), `municipalities` inteiro, `br_map` inteiro
+  e a parte sem banco de `location` (`BR_CITY_MAX_LENGTH`,
+  `UnknownMunicipalityError`, `resolve_br_municipality` e os três schemas
+  de contagem com `state_counts`). Feature `geo = []`, o nome do extra; não
+  há crate opcional atrás dela porque nada desta fatia precisa de uma: a
+  feature só tira os ~430 KB de dados dos builds que não usam.
+- **Sem crate nova.** Haversine, geometria, *polyline* e SVG são pequenos e
+  foram escritos à mão. `geo` e `h3o` continuam em `PLANNED_CRATES`, mas
+  nenhuma entrou no `Cargo.toml`; a grade do Python é decimal, não H3, e
+  decide-se na fatia dela. O CEP usa o `fancy-regex` da base.
+- **`utils.locations` em `tempest_rust_sdk::locations`, sempre
+  compilado**, como `pix`: `UfEnum`, `RegionEnum`, `StateBr`,
+  `InvalidUfError` (código `INVALID_UF`, mensagem do Python),
+  `is_valid_uf`, `normalize_uf`, `list_states`, `get_state`,
+  `cities_by_uf`, `states_by_region`. Ficam para quando alguém usar: as
+  *choices*, `is_valid_city`/`normalize_city` e os campos Pydantic.
+- **Dados gerados do Python, por script determinístico.**
+  `scripts/python_geo_fixtures.py` grava, a partir da tag fixada,
+  `src/geo/data/br_municipalities.json` (as linhas do
+  `BR_MUNICIPALITIES_CSV` como o `csv.reader` lê, mais
+  `CENTROID_FALLBACK_IBGE_CODES` e `KELVINS_COMMIT`),
+  `src/geo/data/br_state_outlines.txt` (o `BR_STATE_OUTLINES`, byte a byte)
+  e `src/locations/br_locations.json` (cópia do arquivo do Python). Os três
+  entram no `GENERATED` do `check_fixtures.py`, então o `fixtures-check`
+  reprova regeneração que muda dado. O Rust lê por `include_str!` e
+  `LazyLock`; nenhum `.rs` passa de 1000 linhas.
+- **Bit a bit.** `to_radians`/`to_degrees` multiplicam pela mesma constante
+  do CPython; o `%` de float segue o sinal do divisor; `path_length_km`
+  soma com a compensação de Neumaier do `sum()` do Python 3.12+; o
+  arredondamento do *polyline* é `round_ties_even`; `{:.1}` do Rust
+  arredonda como o `{:.1f}` do Python. A legenda compara
+  `value ** levels <= peak ** level` com inteiro de precisão arbitrária
+  (limbs de 32 bits), como o Python, sem estouro de `i64`.
+- **Tipos fechados (D3).** `uf_centroid` recebe `UfEnum` (o `str` passa
+  antes por `normalize_uf`); `search_municipalities` recebe
+  `Option<UfEnum>` em `SearchMunicipalitiesOptions`. Onde o Python devolve
+  `None` para sigla inválida (`municipality_by_name`,
+  `resolve_br_municipality`), o Rust recebe `&str`, e `UfEnum` implementa
+  `AsRef<str>`. `render_br_map_svg` e `br_map_legend` recebem qualquer
+  `IntoIterator<Item = (K, i64)>`; os *kwargs* vão em
+  `RenderBrMapSvgOptions`. `Literal["seat", "centroid"]` vira
+  `MunicipalityPoint`. `BRMapPoint`, `BRMapLegendEntry` e os schemas `BR*`
+  seguem a regra de casing (`BrMapPoint`, `BrStateCountSchema`).
+- **Erros do Python como tipos.** O `ValueError` do Python vira
+  `GeometryError` / `BrMapError` com a mesma mensagem; o `cutoff` fora de
+  `(0, 1]` é o `CutoffError` do `text`, que só aparece quando a busca com
+  erro de digitação roda, como no Python. `resolve_br_municipality`
+  devolve `ResolveMunicipalityError` (`Unknown` ou `Cutoff`), porque o
+  Python levanta os dois como `ValueError`. `decode_polyline` devolve
+  `PolylineDecodeError` onde o Python levanta `IndexError` (texto cortado)
+  ou `ValidationError` (ponto fora do intervalo); com um número maior que
+  64 bits o Rust para antes, com o mesmo resultado (erro).
+- **Um *kwarg* numérico vira posicional.** `precision` do *polyline* e o
+  `k` de `nearest` ficam posicionais, com `DEFAULT_POLYLINE_PRECISION`
+  para o `5`; o `key` de `within_radius`/`nearest` é uma closure
+  obrigatória (`|ponto| *ponto` para uma lista de coordenadas).
+- **`Coordinate` valida na borda.** Com `derive(Schema)`, a entrada é
+  recusada fora de `[-90, 90]` / `[-180, 180]`, como os campos do Pydantic;
+  `Coordinate::new` em código não valida, como `model_construct`.
+
+**Consequências.** Contrato `geo.json`: distâncias, rumos, pontos
+projetados, caixas, filtros por raio, *nearest*, polígonos, caminhos e o
+*polyline* comparados pelos bits do `f64`; centroides, CEP (com dígitos
+arábico-índicos) e `normalize_uf`; um SHA-256 sobre todas as linhas dos
+municípios e dos contornos (floats pelos bits) e dos estados;
+`municipality_by_name`, `search_municipalities`,
+`find_municipalities_in_text` e `resolve_br_municipality` em 53 casos,
+incluindo os erros de cutoff; `br_map_height`, `project_br`, `uf_at`, a
+legenda (até `10**12` e 13 tons) e oito mapas, um SVG inteiro byte a byte e
+os outros por SHA-256. Ficam para as próximas fatias, nesta ordem
+sugerida: `BRLocationMixin`, `BRLocationSchema` e
+`br_location_distribution` (com o mapa de localização do admin); `grid` e
+`estimate`; OSRM, Nominatim, o cache, `cep_to_coordinate` e
+`resolve_br_coordinate` (feature `geo` + `http`); `GeoPointMixin` e os
+repositórios por raio; posição ao vivo, tráfego, *map matching*,
+`match_quality`, `road_inference`, `osm`, `places` e o vocabulário de
+viagem (`trip_intent`, `trip_vocabulary`).

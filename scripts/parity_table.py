@@ -64,7 +64,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "faces": ("removido", "—", "—", "`ort` sem versão estável (D9)"),
     "genai": ("0.10", "genai-hosted / genai-ollama", "reqwest", "só provedores hospedados e Ollama; inferência local removida (D9)"),
     "agents": ("0.10", "genai", "—", "depende de genai"),
-    "geo": ("0.10", "geo", "geo, h3o", "—"),
+    "geo": ("0.10", "geo", "geo, h3o", "núcleo offline adiantado (D103), sem crate nova: haversine, geometria, polyline, municípios do IBGE, `uf_centroid`/`extract_cep` e o mapa do Brasil em SVG; faltam roteamento, geocodificação, posição ao vivo, tráfego, grade, mixins de banco e vocabulário de viagem"),
     "ui": ("removido", "—", "—", "componentes Python → HTML, sem par em Rust (D9)"),
     "ssr": ("removido", "—", "—", "idem `ui` (D9)"),
     "openapi": ("removido", "—", "—", "codegen de cliente Python, sem par no escopo Rust (D9)"),

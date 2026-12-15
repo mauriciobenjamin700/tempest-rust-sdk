@@ -95,6 +95,7 @@ admin-sql = ["admin", "dep:sqlparser"]
 cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "dep:rpassword", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
 sse = ["api", "tokio/macros", "dep:futures-util"]
 websocket = ["api", "axum/ws", "tokio/macros"]
+geo = []
 
 [[bin]]
 name = "tempest"
