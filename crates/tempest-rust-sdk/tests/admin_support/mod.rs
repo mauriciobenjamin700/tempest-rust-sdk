@@ -35,6 +35,8 @@ mod models;
 mod passwords;
 mod related;
 mod sql_shell;
+#[cfg(feature = "storage")]
+mod storage;
 #[cfg(feature = "tasks")]
 mod tasks_logs;
 mod upload;
@@ -45,6 +47,8 @@ pub use create_handler::{ck_keys, ck_teams, create_handler_keys};
 pub use import::{im_items, recorded_body};
 pub use metrics::{scenario_site_options, scenario_surface_policy};
 pub use sql_shell::sql_shell_options;
+#[cfg(feature = "storage")]
+pub use storage::storage_options;
 #[cfg(feature = "tasks")]
 pub use tasks_logs::tasks_logs_options;
 pub use upload::up_docs;
@@ -556,7 +560,10 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("import" | "import_xlsx") => import::import_models(),
         Some("upload") => upload::upload_models(),
         Some("metrics" | "metrics_policy" | "metrics_surface") => metrics::metrics_models(),
-        Some("sql_shell" | "sql_shell_default" | "tasks_logs" | "tasks_logs_denied") => Vec::new(),
+        Some(
+            "sql_shell" | "sql_shell_default" | "tasks_logs" | "tasks_logs_denied" | "storage"
+            | "storage_read_only" | "storage_denied",
+        ) => Vec::new(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -600,6 +607,9 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         "sql_shell_default",
         "tasks_logs",
         "tasks_logs_denied",
+        "storage",
+        "storage_read_only",
+        "storage_denied",
     ]
     .contains(&scenario["name"].as_str().unwrap_or_default())
     {
@@ -651,7 +661,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 admin.get_slug() != "admin_users"
             },
         ),
-        Some("tasks_logs_denied") => {
+        Some("tasks_logs_denied" | "storage_denied") => {
             Arc::new(|_principal: &users::Model, _admin: &AdminModel, _: AdminPermission| true)
         }
         Some("formset") => Arc::new(

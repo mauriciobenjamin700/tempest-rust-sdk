@@ -24,6 +24,8 @@ mod records;
 mod related;
 #[cfg(feature = "admin-sql")]
 mod sql_shell;
+#[cfg(feature = "storage")]
+mod storage;
 mod surfaces;
 mod tasks;
 mod uploads;
@@ -163,6 +165,9 @@ pub struct AdminRouterOptions<B: AdminAuthBackend> {
     pub log_dir: PathBuf,
     /// Mounts the task panel at `/tasks`: Python's `tasks`.
     pub tasks: Option<TaskPanelService>,
+    /// Mounts the storage browser at `/storage`: Python's `storage`.
+    #[cfg(feature = "storage")]
+    pub storage: Option<crate::admin::StorageBrowserService>,
 }
 
 impl<B: AdminAuthBackend> fmt::Debug for AdminRouterOptions<B> {
@@ -205,6 +210,8 @@ impl<B: AdminAuthBackend> AdminRouterOptions<B> {
             show_logs: false,
             log_dir: PathBuf::from("logs"),
             tasks: None,
+            #[cfg(feature = "storage")]
+            storage: None,
         }
     }
 }
@@ -252,6 +259,8 @@ pub(crate) struct AdminState<B: AdminAuthBackend> {
     pub(crate) show_logs: bool,
     pub(crate) log_dir: PathBuf,
     pub(crate) tasks: Option<TaskPanelService>,
+    #[cfg(feature = "storage")]
+    pub(crate) storage: Option<crate::admin::StorageBrowserService>,
 }
 
 /// What a route reads off the request.
@@ -661,7 +670,10 @@ impl<B: AdminAuthBackend> AdminState<B> {
             ("nav_sql_url", self.surface_url(nav, AdminSurface::Sql)),
             ("nav_tasks_url", self.surface_url(nav, AdminSurface::Tasks)),
             ("nav_metrics_areas", self.nav_metrics_areas(nav)),
-            ("nav_storage_url", none()),
+            (
+                "nav_storage_url",
+                self.surface_url(nav, AdminSurface::Storage),
+            ),
             (
                 "request",
                 Value::from(Serde(
@@ -870,6 +882,8 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         show_logs: options.show_logs,
         log_dir: options.log_dir,
         tasks: options.tasks,
+        #[cfg(feature = "storage")]
+        storage: options.storage,
     });
     Ok(static_routes(&prefix)
         .merge(auth_routes::routes(&prefix, &state))

@@ -20,6 +20,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Navegador de storage no admin (D102, com `admin` e `storage`):
+  `AdminRouterOptions` ganha `storage` (`StorageBrowserService` sobre um
+  `AdminStorageClient`, que `LocalObjectStorageClient` e `AsyncS3Client`
+  implementam) e a superfície `AdminSurface::Storage` entra no
+  `surface_policy`; rotas `/storage` (pasta paginada), `/storage/object`
+  (metadados, prévia e editor de texto), `/storage/raw` (`inline` só para
+  tipo seguro, `Range` honrado) e `POST` de upload, substituição, edição,
+  renomeação e exclusão. Os templates ganham os filtros `filesizeformat` e
+  `urlencode` do Jinja2.
 - Páginas de tarefas e logs no admin (D101): `AdminRouterOptions` ganha
   `tasks` (`TaskPanelService` sobre um `AdminJobStore` e, com a feature
   `tasks`, a agenda do `TaskQueue`), `show_logs` e `log_dir`, e as

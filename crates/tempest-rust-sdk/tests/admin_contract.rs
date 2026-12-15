@@ -73,7 +73,8 @@
 //! (`scripts/python_admin_sql_shell_fixtures.py`) the SQL console, and
 //! `tests/fixtures/admin_tasks_logs.json`
 //! (`scripts/python_admin_tasks_logs_fixtures.py`) the task panel and the
-//! logs page.
+//! logs page, and `tests/fixtures/admin_storage.json`
+//! (`scripts/python_admin_storage_fixtures.py`) the storage browser.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -142,6 +143,7 @@ const METRICS_FIXTURES: &str = include_str!("fixtures/admin_metrics.json");
 const IMPORT_XLSX_FIXTURES: &str = include_str!("fixtures/admin_import_xlsx.json");
 const SQL_SHELL_FIXTURES: &str = include_str!("fixtures/admin_sql_shell.json");
 const TASKS_LOGS_FIXTURES: &str = include_str!("fixtures/admin_tasks_logs.json");
+const STORAGE_FIXTURES: &str = include_str!("fixtures/admin_storage.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -232,6 +234,8 @@ async fn build(scenario: &Value) -> Scenario {
     options.mfa_throttle = Some(throttle(&clock, 2, 600));
     #[cfg(feature = "tasks")]
     admin_support::tasks_logs_options(scenario, &mut options, &clock);
+    #[cfg(feature = "storage")]
+    admin_support::storage_options(scenario, &mut options).await;
     let now: Arc<Mutex<DateTime<Utc>>> = Arc::clone(&clock);
     options.clock = Arc::new(move || *now.lock().unwrap_or_else(PoisonError::into_inner));
     options.token_factory = Arc::new(move |nbytes: usize| {
@@ -582,6 +586,15 @@ async fn tasks_logs_scenarios_match_python() {
     let fixture: Value = serde_json::from_str(TASKS_LOGS_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
     run(&fixture["scenarios"][1]).await;
+}
+
+#[cfg(feature = "storage")]
+#[tokio::test]
+async fn storage_scenarios_match_python() {
+    let fixture: Value = serde_json::from_str(STORAGE_FIXTURES).expect("fixture is valid JSON");
+    for scenario in fixture["scenarios"].as_array().expect("scenarios") {
+        run(scenario).await;
+    }
 }
 
 #[tokio::test]

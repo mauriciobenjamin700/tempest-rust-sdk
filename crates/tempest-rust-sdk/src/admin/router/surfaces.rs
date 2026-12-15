@@ -20,10 +20,15 @@ impl<B: AdminAuthBackend> AdminState<B> {
         let sql: bool = self.sql_shell.is_some();
         #[cfg(not(feature = "admin-sql"))]
         let sql: bool = false;
+        #[cfg(feature = "storage")]
+        let storage: bool = self.storage.is_some();
+        #[cfg(not(feature = "storage"))]
+        let storage: bool = false;
         [
             (AdminSurface::Logs, self.show_logs),
             (AdminSurface::Sql, sql),
             (AdminSurface::Tasks, self.tasks.is_some()),
+            (AdminSurface::Storage, storage),
             (AdminSurface::Metrics, !self.site.metrics_areas().is_empty()),
         ]
         .into_iter()
@@ -84,5 +89,7 @@ pub(super) fn routes<B: AdminAuthBackend>(prefix: &str, state: &Arc<AdminState<B
     } else {
         router
     };
+    #[cfg(feature = "storage")]
+    let router: Router = router.merge(super::storage::routes(prefix, state));
     router
 }

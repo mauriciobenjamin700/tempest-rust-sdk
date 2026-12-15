@@ -14,9 +14,10 @@
 //! editable formset (D75), many-to-many multi-selects (D76) and upload
 //! fields (D98). The audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
-//! import, date filters and the storage page are not ported yet
-//! (metrics are, D99, the SQL console is, behind `admin-sql`, D100, and
-//! so are the tasks and logs pages, D101): see D51 in
+//! import and date filters are not ported yet
+//! (metrics are, D99, the SQL console is, behind `admin-sql`, D100, so
+//! are the tasks and logs pages, D101, and the storage browser, behind
+//! `storage`, D102): see D51 in
 //! `docs/internal/decisions.md` for the full map.
 
 mod actions;
@@ -45,6 +46,8 @@ mod session;
 mod site;
 #[cfg(feature = "admin-sql")]
 mod sql_shell;
+#[cfg(feature = "storage")]
+mod storage;
 mod tasks;
 mod templates;
 mod theme;
@@ -132,6 +135,14 @@ pub use sql_shell::{
     ACTION_PRAGMAS, INTROSPECTION_PRAGMAS, SqlAudit, SqlAuditor, SqlCapability, SqlCell,
     SqlDialect, SqlMonotonic, SqlResult, SqlShellError, SqlShellPolicy, SqlShellService,
     SqlShellServiceOptions, SqlStatement, analyze_sql, check_policy,
+};
+#[cfg(feature = "storage")]
+pub use storage::{
+    AdminStorageClient, DEFAULT_STORAGE_MAX_TEXT_BYTES, DEFAULT_STORAGE_MAX_UPLOAD_BYTES,
+    DEFAULT_STORAGE_PAGE_SIZE, STORAGE_KEY_MAX_BYTES, STORAGE_STAT_CONCURRENCY,
+    StorageBrowserError, StorageBrowserOptions, StorageBrowserService, StorageCrumb, StorageEntry,
+    StorageListing, StorageObjectView, StoragePreviewEnum, TEXT_MEDIA_TYPES, check_storage_key,
+    guess_storage_content_type, normalize_storage_prefix, storage_preview_for,
 };
 pub use tasks::{
     AdminJob, AdminJobStore, CANCELLABLE_JOB_STATUSES, JobStatusEnum, ScheduledTask,

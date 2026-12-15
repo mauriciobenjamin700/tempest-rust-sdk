@@ -4315,3 +4315,73 @@ origens `error` e `500`, filtro, filtro vazio, `source`/`page` inválidos,
 export markdown e JSON e `format` inválido) e `tasks_logs_denied`
 (`access_policy` com `surface_policy` que só abre os logs: tarefas em
 `403`, logs no estado vazio de diretório inexistente).
+
+## D102 — Admin: navegador de storage (2026-12-14)
+
+**Contexto.** O Python monta um navegador de bucket (v1.0.0) quando
+`make_admin_router(storage=StorageBrowserService(...))`: `install_storage_routes`
+(`_routes_storage.py`) serve `/storage`, `/storage/object`, `/storage/raw`
+e os `POST` de upload, substituição, edição de texto, renomeação e
+exclusão, com o serviço em `admin/storage.py` e os tipos e helpers puros
+em `admin/_storage_types.py`. O serviço fala com qualquer loja que tenha
+os cinco métodos do protocolo `AdminStorageClient` (`AsyncS3Client` e
+`LocalObjectStorageClient`), e o acesso passa pela superfície
+`AdminSurfaceEnum.STORAGE`, entre `TASKS` e `METRICS` no
+`_mounted_surfaces`.
+
+**Decisão.**
+
+- **Atrás de `admin` + `storage`.** O navegador depende do módulo
+  `storage` do crate (o `ObjectStat`, o `DownloadableStore` e o
+  `object_download_response` que a rota raw usa), então `admin::storage`,
+  `router/storage.rs` e os campos `storage` do `AdminRouterOptions` e do
+  estado só existem com `cfg(feature = "storage")` dentro do admin. A
+  combinação `admin,storage` entrou em `COMBINATIONS`; o `impl` para
+  `AsyncS3Client` fica sob `s3`, coberto por `admin,s3`. O
+  `UploadStorage` da D98 não serve: não lista nem descreve objetos.
+- **`AdminStorageClient: DownloadableStore`.** O trait acrescenta
+  `list_objects`, `put_object` e `remove_object` ao par que o download já
+  usa, e as duas lojas do crate o implementam. `put_object` recebe
+  `Vec<u8>`: o painel lê o multipart inteiro (D98), então não há o
+  `SpooledTemporaryFile` do Python, e `STORAGE_SPOOL_BYTES` e
+  `_STORAGE_READ_CHUNK` não foram portados. O limite de upload é checado
+  depois da leitura, na mesma ordem de mensagens do Python. A renomeação
+  lê o objeto todo na memória (o Python derrama em disco acima de 8 MiB).
+- **Erro fechado.** `StorageBrowserError` tem `Refused` (o
+  `StorageBrowserError` do Python), `ObjectMissing` (o
+  `StorageObjectMissingError`) e `Store` (a exceção que o Python deixa
+  subir, que a rota responde com `500`). As mensagens usam o `repr` do
+  Python (`repr_str`). O `ValueError` do construtor para limite zero vira
+  `Refused`, e os argumentos nomeados viram `StorageBrowserOptions`.
+- **Stat em lotes.** `browse` descreve os arquivos da página em lotes de
+  `STORAGE_STAT_CONCURRENCY` com `tokio::spawn`, mantendo a ordem, no
+  lugar do semáforo do `_gather_bounded`. `describe` lê `stat.size` bytes
+  em vez de `max_text_bytes`, o que dá o mesmo resultado porque só lê
+  quando `size <= max_text_bytes`.
+- **Filtros do Jinja2.** Os templates usam `filesizeformat(true)`, que o
+  minijinja não tem, e `urlencode` com dicionário, que o minijinja escreve
+  diferente (mantém `/` e escreve espaço como `%20`). Os dois entram em
+  `templates.rs` com a semântica do Jinja2; nenhum template anterior usava
+  `urlencode`. O `strftime` de `last_modified` vem de um objeto de
+  template próprio.
+- **Superfície.** `AdminSurface::Storage` deixa de ser só declarado: entra
+  no `mounted_surfaces` na ordem do Python e o `nav_storage_url` sai do
+  `surface_url`.
+
+**Consequências.** Contrato `admin_storage.json`, três cenários, todos
+sobre um `LocalObjectStorageClient` num diretório novo e com o
+`last_modified` do stat fixado por um invólucro nos dois lados (a loja
+local lê o mtime do arquivo). `storage` (limites pequenos): listagem com
+três páginas, página além do fim e zero, `page` inválido em `422`, pastas,
+pasta desconhecida, prefixo inválido em `400`, flash de sucesso e de
+erro; página do objeto em cada prévia (texto, imagem, HTML como fonte,
+binário, UTF-8 inválido, texto grande demais, tipo adivinhado pela
+extensão, metadados), objeto ausente (`404`), chave inválida e vazia
+(`400`); rota raw `inline`, anexo, HTML forçado a anexo, imagem por
+SHA-256, ausente, chave inválida e `download` inválido; upload, substituição,
+edição, renomeação e exclusão com CSRF ausente e errado, sucesso e cada
+recusa. `storage_read_only`: sem formulários e `403` em toda escrita.
+`storage_denied`: `access_policy` com `surface_policy` que só abre os
+logs, toda rota de storage em `403`. O cabeçalho `Range` não entra no
+contrato (o harness não manda cabeçalhos); a rota delega ao
+`object_download_response`, que tem contrato próprio.
