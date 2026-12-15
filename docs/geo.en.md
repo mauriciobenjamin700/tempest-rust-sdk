@@ -173,13 +173,102 @@ The contract compares the SVG with Python's byte for byte. The outlines are
 the IBGE's lowest-quality mesh: right for a distribution map, not for
 telling which side of a border a point is on.
 
+## Decimal grid
+
+`generate_grid` covers a box with fixed-step cells (`10^-decimal_places`
+degrees; the default, `DEFAULT_GRID_DECIMAL_PLACES = 2`, is about 1.11 km
+per step of latitude). Each `GridCellSchema` holds two `GridDecimal`s, exact
+decimals like Python's `Decimal`: stepping across the box never drifts, and
+a cell is a `HashMap`/`HashSet` key for deduplication or per-area caching.
+
+```rust
+use std::collections::HashSet;
+
+use tempest_rust_sdk::geo::{
+    BoundingBox, Coordinate, GridCellSchema, cell_for, generate_grid, neighbor_cells, round_to_grid,
+};
+
+let bbox = BoundingBox {
+    min_latitude: -23.56,
+    max_latitude: -23.54,
+    min_longitude: -46.64,
+    max_longitude: -46.62,
+};
+let cells: Vec<GridCellSchema> = generate_grid(&bbox, 2).unwrap();
+assert_eq!(cells.len(), 9);
+
+let paulista = cell_for(&Coordinate::new(-23.5505, -46.6333), 2).unwrap();
+assert_eq!(paulista.latitude.to_string(), "-23.55");
+assert_eq!(serde_json::to_string(&paulista).unwrap(), r#"{"latitude":"-23.55","longitude":"-46.63"}"#);
+
+let seen: HashSet<GridCellSchema> = cells.into_iter().collect();
+assert!(seen.contains(&paulista));
+assert_eq!(neighbor_cells(&paulista, 2).unwrap().len(), 9);
+
+assert_eq!(round_to_grid(2.675, 2).unwrap().to_string(), "2.68");
+assert_eq!(round_to_grid(-0.004, 2).unwrap().to_string(), "0.00");
+```
+
+Rounding is half up on the float's text (`2.675` becomes `2.68`, not
+`2.67`), and `-0.00` becomes `0.00`. As in Python, a cell serializes both
+numbers as text (`"-23.55"`), and `GridCellSchema` takes an integer, a float
+or text as input, with Pydantic's errors. Near the poles and the
+antimeridian, `neighbor_cells` leaves out a neighbor outside `[-90, 90]` /
+`[-180, 180]` instead of wrapping.
+
+!!! note "28 digits"
+    Python's `Decimal` works with 28 digits. A resolution that needs more
+    (`-23.5505` at 27 places) is `GridError::InvalidOperation`, where Python
+    raises `decimal.InvalidOperation`.
+
+## Offline travel estimate
+
+With no routing server, `estimate_travel` estimates a trip from the
+straight-line distance times the circuity factor (`1.3`), at 50 km/h,
+scaled by the mode's factor (`DEFAULT_MODE_DURATION_FACTORS`: bus `1.6`,
+bicycle `3.3`, pedestrian `10.0`). `estimate_route_through` does the same
+leg by leg.
+
+```rust
+use tempest_rust_sdk::geo::{
+    Coordinate, EstimateRouteThroughOptions, EstimateTravelOptions, TravelModeEnum,
+    estimate_route_through, estimate_travel,
+};
+
+let sao_paulo = Coordinate::new(-23.5505, -46.6333);
+let campinas = Coordinate::new(-22.9056, -47.0608);
+let rio = Coordinate::new(-22.9068, -43.1729);
+
+let car = estimate_travel(&sao_paulo, &rio, TravelModeEnum::Car, &EstimateTravelOptions::default()).unwrap();
+assert_eq!(car.source, "heuristic");
+assert_eq!(car.distance_km.round(), 469.0);
+
+let factors = [(TravelModeEnum::Bus, 1.2)];
+let options = EstimateRouteThroughOptions {
+    with_geometry: true,
+    mode_duration_factors: Some(&factors),
+    ..EstimateRouteThroughOptions::default()
+};
+let route = estimate_route_through(&[campinas, sao_paulo, rio], TravelModeEnum::Bus, &options).unwrap();
+assert_eq!(route.legs.len(), 2);
+assert_eq!(route.geometry.len(), 3);
+
+let error = estimate_route_through(&[rio], TravelModeEnum::Car, &EstimateRouteThroughOptions::default());
+assert_eq!(error.unwrap_err().to_string(), "a route needs at least two points");
+```
+
+`TravelEstimate`, `RouteThroughResult` and `DistanceMatrix` are the schemas
+routing will also answer with; the contract compares the numbers by the
+bits of the `f64`.
+
 ## Not ported yet
 
 Routing (OSRM), geocoding (Nominatim) and its cache, `cep_to_coordinate`
-and `resolve_br_coordinate`, live position, fleet traffic, the decimal grid,
-the database mixins (`GeoPointMixin`, `BRLocationMixin`,
-`br_location_distribution`), `BRLocationSchema` and the trip vocabulary
-(`parse_trip_intent`). They come in the next slices (D103).
+and `resolve_br_coordinate`, live position, fleet traffic, the database
+mixins (`GeoPointMixin`, `BRLocationMixin`, `br_location_distribution`),
+`BRLocationSchema`, `match_quality` and the trip vocabulary
+(`trip_vocabulary`, `parse_trip_intent`). They come in the next slices
+(D103, D105).
 
 ## Recap
 
@@ -188,3 +277,5 @@ the database mixins (`GeoPointMixin`, `BRLocationMixin`,
 - The IBGE municipalities ship in the crate, with typo-tolerant and
   free-text lookup.
 - `render_br_map_svg` draws Brazil by state, with no network.
+- `generate_grid` and `GridCellSchema` give the same decimal cells as
+  Python; `estimate_travel` estimates a trip with no routing server.

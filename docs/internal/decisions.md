@@ -4480,3 +4480,82 @@ sugerida: `BRLocationMixin`, `BRLocationSchema` e
 repositórios por raio; posição ao vivo, tráfego, *map matching*,
 `match_quality`, `road_inference`, `osm`, `places` e o vocabulário de
 viagem (`trip_intent`, `trip_vocabulary`).
+
+## D105 — `geo`: grade decimal e estimativa de viagem offline (2026-12-14)
+
+**Contexto.** A D103 deixou para a fatia seguinte `grid` e `estimate`, com
+os schemas que eles usam (`GridCellSchema`, `TravelEstimate`,
+`RouteThroughResult`). A grade do Python é de `decimal.Decimal`, com
+`quantize(ROUND_HALF_UP)` sobre `Decimal(str(float))`, no contexto padrão de
+28 dígitos; nenhum módulo do `geo` usa H3. O crate não depende de
+`rust_decimal` (ele só aparece no `Cargo.lock` como opção do `sea-orm`, que
+não a liga; D11).
+Também eram candidatos `match_quality`, `trip_vocabulary` e `trip_intent`.
+
+**Decisão.**
+
+- **Entram** `grid` inteiro (`DEFAULT_GRID_DECIMAL_PLACES`, `round_to_grid`,
+  `cell_for`, `generate_grid`, `neighbor_cells`), `GridCellSchema` com
+  `to_coordinate`, `estimate` inteiro (`DEFAULT_CIRCUITY_FACTOR`,
+  `DEFAULT_CAR_SPEED_KMH`, `DEFAULT_MODE_DURATION_FACTORS`,
+  `duration_factor`, `estimate_travel`, `estimate_route_through`) e os
+  schemas `TravelEstimate`, `RouteThroughResult` e `DistanceMatrix`, que é
+  só dado (ninguém o preenche offline; o OSRM o devolve).
+- **Ficam de fora.** `match_quality` importa `map_matching` e `road_graph`,
+  que vêm com o tráfego. `trip_intent` (980 linhas) precisa do
+  `difflib.SequenceMatcher`, que o crate não tem, e `trip_vocabulary` são
+  só as constantes dele: os dois entram juntos, numa fatia própria.
+- **Sem crate nova, e `h3o` sai do plano.** O Python não tem H3, então
+  `h3o` deixa o `PLANNED_CRATES` e a coluna de crates da linha `geo`. Para o
+  `Decimal`, `rust_decimal` entraria como dependência opcional só para
+  quantizar e somar um passo; escrevemos à mão `GridDecimal`: sinal,
+  coeficiente `u128` (até 38 dígitos) e expoente `i32`, com igualdade,
+  ordem e `Hash` por valor (`1.0 == 1.00`, mesmo *hash*, como o Python) e o
+  `str()` do Python como texto e serialização (`"-23.55"`, `"0E-8"`,
+  `"-1E+1"`). A grade anda por inteiros no expoente `-decimal_places`, o
+  que é exato e igual à soma do `Decimal` enquanto o valor cabe em 28
+  dígitos (sempre, depois do `quantize`).
+- **Tipos fechados (D3).** `decimal_places` é `u32`: o `ValueError` de
+  `decimal_places < 0` deixa de existir. `float | Decimal` vira o trait
+  `GridValue` (`f64` e `GridDecimal`). Os erros são `GridError`
+  (`NotFinite`, `InvertedBox`, com as mensagens do Python, e
+  `InvalidOperation`, o `decimal.InvalidOperation` de um resultado com mais
+  de 28 dígitos ou expoente abaixo do `Etiny`) e `EstimateError`
+  (`CarSpeed`, `CircuityFactor`, `TooFewPoints`). Os *kwargs* vão em
+  `EstimateTravelOptions` e `EstimateRouteThroughOptions`, com `Default`;
+  o `mode` fica posicional. O `dict[TravelModeEnum, float]` dos fatores
+  vira `&[(TravelModeEnum, f64)]`; o modo ausente vale `1.0`, como o
+  `.get(mode, 1.0)`.
+- **`GridCellSchema` valida como o Pydantic, à mão.** O `derive(Schema)`
+  compara limites com `as`, que não serve para um decimal, então
+  `Schema`/`SchemaFields`/`FromInput` são escritos à mão: `decimal_type`,
+  `decimal_parsing`, `finite_number`, `greater_than_equal` e
+  `less_than_equal` com `ctx` em texto (`{"ge": "-180"}`), campo a campo.
+  Os schemas de viagem usam o `derive`.
+- **Somas como o Python.** `estimate_route_through` soma as pernas com o
+  `python_sum` (Neumaier) da D103.
+
+**Divergências.** Texto de `Decimal` com `_` ou com dígitos não ASCII, e
+coeficiente acima de 38 dígitos, é `decimal_parsing` no Rust e aceito pelo
+Python. Um inteiro JSON acima de `u64` chega como `f64` ao `serde_json` e
+vira o `repr` do float, não o inteiro exato. A soma do `Decimal` arredonda
+para 28 dígitos e a do Rust é exata: só diverge numa célula construída à
+mão com mais de 28 dígitos em `neighbor_cells`. Os schemas de saída não
+são revalidados: um fator de modo negativo, ou `NaN` na circuidade, dá
+`TravelEstimate` com número negativo ou `NaN` onde o Python levanta
+`ValidationError` (`ge=0`).
+
+**Consequências.** Contrato `geo_grid.json`
+(`scripts/python_geo_grid_fixtures.py`, registrado no
+`python_fixtures.py`): `round_to_grid` em 20 floats × 11 resoluções (até 30
+casas, com os `InvalidOperation`), especiais e entradas `Decimal`;
+`cell_for`; `generate_grid` em nove caixas (a do mundo inteiro por
+SHA-256, as invertidas e a de 28 casas); `neighbor_cells` nos polos, no
+antimeridiano e nos cantos; `to_coordinate` pelos bits; igualdade e *hash*
+de células; 16 entradas do `GridCellSchema` com a lista de erros inteira;
+`duration_factor`, `estimate_travel` (196 casos), as opções e os erros, e
+`estimate_route_through` com e sem geometria, floats pelos bits. Ficam
+para as próximas fatias: OSRM, Nominatim e o cache (`geo` + `http`), os
+mixins de banco, posição ao vivo, tráfego com `match_quality`, e
+`trip_vocabulary` com `parse_trip_intent` (depois de portar o
+`SequenceMatcher`).

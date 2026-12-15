@@ -159,6 +159,9 @@ Writes these files:
   ``crates/tempest-rust-sdk/src/locations/br_locations.json``: the offline
   geo math, the municipality lookups, the state map SVG, and the Brazilian
   datasets the Rust port embeds (``scripts/python_geo_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/geo_grid.json``: the decimal
+  grid, ``GridCellSchema`` validation and the offline travel estimate
+  (``scripts/python_geo_grid_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/reviews.json``: every request to
   ``make_reviews_router`` on SQLite and the ``ReviewService`` calls the
   router does not reach (``scripts/python_reviews_fixtures.py``).
@@ -409,6 +412,7 @@ from python_tasks_fixtures import record_tasks
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_geo_fixtures import record_geo, write_geo_data
+from python_geo_grid_fixtures import record_geo_grid
 from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
 from python_backup_fixtures import record_backup
@@ -801,6 +805,7 @@ def main() -> None:
         ("text.json", record_text),
         ("reviews.json", record_reviews),
         ("geo.json", record_geo),
+        ("geo_grid.json", record_geo_grid),
         ("app_errors.json", record_app_errors),
         ("artifacts.json", record_artifacts),
         ("wallet.json", record_wallet),
