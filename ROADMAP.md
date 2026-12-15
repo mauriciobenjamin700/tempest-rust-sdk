@@ -160,9 +160,10 @@ pela edição em massa e pelo impersonation (D93) e as ações com formulário
 de entrada `schema=` (D94) e o `create_handler` (D95) e a importação CSV
 (D96), a importação XLSX (D97), os campos de upload (D98), as métricas
 (cartões do dashboard e áreas de indicadores, D99), o console SQL (D100,
-feature `admin-sql`) e as páginas de tarefas e logs (D101) em 14/12/2026.
+feature `admin-sql`), as páginas de tarefas e logs (D101) e o navegador
+de storage (D102, feature `storage`) em 14/12/2026.
 Falta:
-mapas de localização e a página de storage.
+mapas de localização.
 
 ## 0.7.0 — Identidade e notificação
 

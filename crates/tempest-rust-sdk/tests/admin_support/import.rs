@@ -47,7 +47,7 @@ pub fn import_scope() -> AdminRowScope<users::Model> {
 
 /// Standard base64 with `=` padding: the `body_base64` of a step whose
 /// upload is binary (an `.xlsx`).
-fn decode_base64(encoded: &str) -> Vec<u8> {
+pub(super) fn decode_base64(encoded: &str) -> Vec<u8> {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out: Vec<u8> = Vec::with_capacity(encoded.len() / 4 * 3);
     let mut buffer: u32 = 0;

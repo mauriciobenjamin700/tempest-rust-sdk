@@ -16,7 +16,7 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 18] = [
+const TEMPLATES: [(&str, &str); 20] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
@@ -53,6 +53,14 @@ const TEMPLATES: [(&str, &str); 18] = [
     (
         "sql_shell.html",
         include_str!("assets/templates/sql_shell.html"),
+    ),
+    (
+        "storage.html",
+        include_str!("assets/templates/storage.html"),
+    ),
+    (
+        "storage_object.html",
+        include_str!("assets/templates/storage_object.html"),
     ),
     (
         "task_detail.html",
@@ -360,6 +368,67 @@ fn tojson_filter(value: &Value) -> Result<Value, Error> {
     Ok(Value::from_safe_string(safe))
 }
 
+/// Jinja2's `filesizeformat(value, binary)`: `"1 Byte"`, `"N Bytes"`
+/// below one unit, else one decimal and a decimal (`kB`) or binary (`KiB`)
+/// prefix.
+fn filesizeformat_filter(value: f64, binary: Option<bool>) -> String {
+    let binary: bool = binary.unwrap_or(false);
+    let base: f64 = if binary { 1024.0 } else { 1000.0 };
+    let prefixes: [&str; 8] = if binary {
+        ["KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"]
+    } else {
+        ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
+    };
+    if (value - 1.0).abs() < f64::EPSILON {
+        return "1 Byte".to_owned();
+    }
+    if value < base {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "Python's int() of a byte count below the base"
+        )]
+        let whole: i64 = value.trunc() as i64;
+        return format!("{whole} Bytes");
+    }
+    let mut unit: f64 = base;
+    for (exponent, prefix) in (2..).zip(prefixes) {
+        unit = base.powi(exponent);
+        if value < unit {
+            return format!("{:.1} {prefix}", base * value / unit);
+        }
+    }
+    format!("{:.1} {}", base * value / unit, prefixes[7])
+}
+
+/// Jinja2's `url_quote`: `quote` keeping `/` for a plain value, and for a
+/// query part (`for_qs`) keeping nothing and writing a space as `+`.
+fn url_quote(value: &str, for_qs: bool) -> String {
+    if for_qs {
+        crate::python::quote(value, b"").replace("%20", "+")
+    } else {
+        crate::python::quote(value, b"/")
+    }
+}
+
+/// Jinja2's `urlencode`, which `minijinja`'s differs from: a mapping
+/// becomes `k=v` pairs with `/` escaped and a space as `+`; any other
+/// value is quoted keeping `/`.
+fn urlencode_filter(value: &Value) -> Result<String, Error> {
+    if value.kind() != ValueKind::Map {
+        return Ok(url_quote(&value.to_string(), false));
+    }
+    let mut pairs: Vec<String> = Vec::new();
+    for key in value.try_iter()? {
+        let item: Value = value.get_item(&key)?;
+        pairs.push(format!(
+            "{}={}",
+            url_quote(&key.to_string(), true),
+            url_quote(&item.to_string(), true)
+        ));
+    }
+    Ok(pairs.join("&"))
+}
+
 /// The method calls Jinja2 resolves on Python objects that `minijinja`
 /// values lack: `str.startswith`, `dict.get` and `dict.items`.
 fn python_methods(
@@ -461,6 +530,8 @@ pub(crate) fn environment(locale: &str) -> Environment<'static> {
     });
     environment.add_filter("string", |value: Value| value.to_string());
     environment.add_filter("tojson", |value: Value| tojson_filter(&value));
+    environment.add_filter("filesizeformat", filesizeformat_filter);
+    environment.add_filter("urlencode", |value: Value| urlencode_filter(&value));
     let text_locale: String = locale.to_owned();
     environment.add_function(
         "t",

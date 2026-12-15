@@ -83,7 +83,9 @@ struct ExportQuery {
 }
 
 /// The query as `T`, else FastAPI's `422`.
-fn query<T: crate::schemas::input::Schema>(incoming: &Incoming) -> Result<T, AdminError> {
+pub(super) fn query<T: crate::schemas::input::Schema>(
+    incoming: &Incoming,
+) -> Result<T, AdminError> {
     let raw: String = urlencode(&incoming.query);
     parse_query::<T>(Some(raw.as_str())).map_err(|error| match error {
         ValidateError::Fields(items) => AdminError::Validation(

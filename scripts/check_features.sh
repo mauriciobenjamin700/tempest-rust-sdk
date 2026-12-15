@@ -47,6 +47,7 @@ COMBINATIONS=(
     websocket,auth
     websocket,settings
     admin,s3
+    admin,storage
     admin-sql,sqlite
     admin-sql,postgres
 )
