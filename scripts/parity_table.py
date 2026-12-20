@@ -64,7 +64,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "faces": ("removido", "—", "—", "`ort` sem versão estável (D9)"),
     "genai": ("0.10", "genai-hosted / genai-ollama", "reqwest", "só provedores hospedados e Ollama; inferência local removida (D9)"),
     "agents": ("0.10", "genai", "—", "depende de genai"),
-    "geo": ("0.10", "geo", "geo", "parte offline adiantada (D103, D105), sem crate nova: haversine, geometria, polyline, municípios do IBGE, `uf_centroid`/`extract_cep`, o mapa do Brasil em SVG, a grade decimal (`GridCellSchema`) e a estimativa de viagem offline; `BRLocationMixin`, `BRLocationSchema` e `br_location_distribution` com o mapa do admin (D104); faltam roteamento, geocodificação, posição ao vivo, tráfego, `match_quality`, `GeoPointMixin` e vocabulário de viagem"),
+    "geo": ("0.10", "geo", "geo", "parte offline adiantada (D103, D105), sem crate nova: haversine, geometria, polyline, municípios do IBGE, `uf_centroid`/`extract_cep`, o mapa do Brasil em SVG, a grade decimal (`GridCellSchema`) e a estimativa de viagem offline; `BRLocationMixin`, `BRLocationSchema` e `br_location_distribution` com o mapa do admin (D104); `GeoPointMixin` e a busca por raio (`GeoRepositoryMixin`, `PostGISRepositoryMixin`, `haversine_distance_sql`, D107); faltam roteamento, geocodificação, posição ao vivo, tráfego, `match_quality` e vocabulário de viagem"),
     "ui": ("removido", "—", "—", "componentes Python → HTML, sem par em Rust (D9)"),
     "ssr": ("removido", "—", "—", "idem `ui` (D9)"),
     "openapi": ("removido", "—", "—", "codegen de cliente Python, sem par no escopo Rust (D9)"),

@@ -21,6 +21,7 @@ struct ModelArgs {
     mfa: bool,
     wallet_balance: bool,
     br_location: bool,
+    geo_point: bool,
     secret_columns: Vec<LitStr>,
     audit_redact: Vec<LitStr>,
     table: Option<TableKind>,
@@ -110,6 +111,8 @@ impl ModelArgs {
             self.wallet_balance = true;
         } else if meta.path.is_ident("br_location") {
             self.br_location = true;
+        } else if meta.path.is_ident("geo_point") {
+            self.geo_point = true;
         } else if meta.path.is_ident("secret_columns") {
             self.secret_columns.extend(string_list(meta)?);
         } else if meta.path.is_ident("audit_redact") {
@@ -126,7 +129,7 @@ impl ModelArgs {
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, geo_point, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
             ));
         }
         Ok(())
@@ -201,6 +204,38 @@ fn br_location_impl() -> TokenStream2 {
 
             fn city_ibge_code_column() -> Column {
                 Column::CityIbgeCode
+            }
+        }
+    }
+}
+
+/// The columns `#[model(geo_point)]` adds: Python's `GeoPointMixin`.
+fn geo_point_fields() -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(quote! { #[doc = "Latitude in decimal degrees (WGS84)."] pub latitude: f64 })?,
+        field(quote! { #[doc = "Longitude in decimal degrees (WGS84)."] pub longitude: f64 })?,
+    ])
+}
+
+/// `impl GeoPointMixin for Entity` and `Model::coordinate`, for
+/// `#[model(geo_point)]`.
+fn geo_point_impl() -> TokenStream2 {
+    quote! {
+        impl ::tempest_rust_sdk::geo::GeoPointMixin for Entity {
+            fn latitude_column() -> Column {
+                Column::Latitude
+            }
+
+            fn longitude_column() -> Column {
+                Column::Longitude
+            }
+        }
+
+        impl Model {
+            /// Return this row's point as a [`Coordinate`](::tempest_rust_sdk::geo::Coordinate).
+            #[must_use]
+            pub const fn coordinate(&self) -> ::tempest_rust_sdk::geo::Coordinate {
+                ::tempest_rust_sdk::geo::Coordinate::new(self.latitude, self.longitude)
             }
         }
     }
@@ -621,6 +656,9 @@ fn injected_fields(
     if parsed.br_location {
         injected.extend(br_location_fields()?);
     }
+    if parsed.geo_point {
+        injected.extend(geo_point_fields()?);
+    }
     if parsed.wallet_balance {
         injected.push(field(
             quote! { #[doc = "Wallet balance in integer cents."] #[sea_orm(default_value = 0)] pub wallet_cents: i64 },
@@ -656,13 +694,15 @@ fn injected_fields(
 /// The column names in the order Python's mapper lists them
 /// (`inspect(model).mapper.column_attrs`) for the class the model ports:
 /// the model's own columns, then `BRLocationMixin`'s, then
-/// `BaseUserModel`'s or the SDK table kind's, then `BaseModel`'s, then
-/// `MFAMixin`'s, as `class X(BRLocationMixin, BaseUserModel, MFAMixin)`
-/// and `class Y(BaseManualPayoutModel)` resolve them.
+/// `GeoPointMixin`'s, then `BaseUserModel`'s or the SDK table kind's, then
+/// `BaseModel`'s, then `MFAMixin`'s, as
+/// `class X(BRLocationMixin, GeoPointMixin, BaseUserModel, MFAMixin)` and
+/// `class Y(BaseManualPayoutModel)` resolve them.
 fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
     const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
     const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
     const BR: [&str; 3] = ["city", "state", "city_ibge_code"];
+    const GEO_POINT: [&str; 2] = ["latitude", "longitude"];
     let name = |field: &Field| {
         field
             .ident
@@ -681,15 +721,22 @@ fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) ->
     if parsed.br_location {
         order.extend(injected_named(&|column| BR.contains(&column)));
     }
+    if parsed.geo_point {
+        order.extend(injected_named(&|column| GEO_POINT.contains(&column)));
+    }
     if parsed.user || parsed.table.is_some() {
         order.extend(injected_named(&|column| {
-            !BASE.contains(&column) && !MFA.contains(&column) && !BR.contains(&column)
+            !BASE.contains(&column)
+                && !MFA.contains(&column)
+                && !BR.contains(&column)
+                && !GEO_POINT.contains(&column)
         }));
     }
     order.extend(injected_named(&|column| BASE.contains(&column)));
     order.extend(injected_named(&|column| {
         !BASE.contains(&column)
             && !BR.contains(&column)
+            && !GEO_POINT.contains(&column)
             && ((parsed.user && MFA.contains(&column)) || (!parsed.user && parsed.table.is_none()))
     }));
     order
@@ -742,6 +789,32 @@ fn check_no_redeclared<'a>(
     Ok(())
 }
 
+/// The trait impls of the flags that port a Python base class or mixin:
+/// `user`, the SDK table kind, `br_location` and `geo_point`.
+fn mixin_impls(parsed: &ModelArgs) -> TokenStream2 {
+    let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
+    let table_impl: TokenStream2 = table_impl(parsed.table);
+    let br_location_impl: TokenStream2 = if parsed.br_location {
+        br_location_impl()
+    } else {
+        quote!()
+    };
+    let geo_point_impl: TokenStream2 = if parsed.geo_point {
+        geo_point_impl()
+    } else {
+        quote!()
+    };
+    quote! {
+        #user_impl
+
+        #table_impl
+
+        #br_location_impl
+
+        #geo_point_impl
+    }
+}
+
 /// Expand `#[model(...)]` on a `SeaORM` `Model` struct.
 pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream2> {
     let mut parsed: ModelArgs = ModelArgs::default();
@@ -780,13 +853,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     } else {
         quote!(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
     };
-    let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
-    let table_impl: TokenStream2 = table_impl(parsed.table);
-    let br_location_impl: TokenStream2 = if parsed.br_location {
-        br_location_impl()
-    } else {
-        quote!()
-    };
+    let mixin_impls: TokenStream2 = mixin_impls(&parsed);
     let behavior = if parsed.custom_behavior {
         quote!()
     } else {
@@ -844,10 +911,6 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
 
         #behavior
 
-        #user_impl
-
-        #table_impl
-
-        #br_location_impl
+        #mixin_impls
     })
 }

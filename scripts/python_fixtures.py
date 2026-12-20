@@ -282,6 +282,11 @@ Writes these files:
   ``BRLocationMixin`` columns and writes, ``BRLocationSchema`` and
   ``br_location_distribution`` on SQLite
   (``scripts/python_geo_location_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/geo_db.json``: ``GeoPointMixin``
+  columns and composite index, ``haversine_distance_sql``,
+  ``GeoRepositoryMixin`` (``nearby`` and ``paginate_nearby``) and
+  ``PostGISRepositoryMixin`` column validation on SQLite
+  (``scripts/python_geo_db_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_action_schema.json``: a
   custom action declared with ``schema=``
   (``scripts/python_admin_action_schema_fixtures.py``).
@@ -440,6 +445,7 @@ from python_admin_import_xlsx_fixtures import record_admin_import_xlsx
 from python_admin_sql_shell_fixtures import record_admin_sql_shell
 from python_admin_storage_fixtures import record_admin_storage
 from python_admin_location_map_fixtures import record_admin_location_map
+from python_geo_db_fixtures import record_geo_db
 from python_geo_location_fixtures import record_geo_location
 from python_admin_tasks_logs_fixtures import record_admin_tasks_logs
 from python_admin_audit_writes_fixtures import record_admin_audit_writes
@@ -870,6 +876,7 @@ def main() -> None:
         ("admin_storage.json", record_admin_storage),
         ("admin_location_map.json", record_admin_location_map),
         ("geo_location.json", record_geo_location),
+        ("geo_db.json", record_geo_db),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

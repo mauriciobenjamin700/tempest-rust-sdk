@@ -26,6 +26,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Busca por raio no banco em `geo` (D107, `geo` + `db`): `#[model(...,
+  geo_point)]` com as colunas `latitude`/`longitude`, o trait
+  `GeoPointMixin` e `Model::coordinate`; `geo_point_index`,
+  `haversine_distance_sql`, `GeoRepositoryMixin` (`nearby`,
+  `paginate_nearby` com `NearbyMatch`), `PostGisRepositoryMixin`,
+  `NearbyOptions`, `PaginateNearbyOptions`, `PostGisNearbyOptions` e
+  `GeoDbError`. No SQLite, `paginate_nearby` pede o SQLite compilado com
+  `SQLITE_ENABLE_MATH_FUNCTIONS` (`LIBSQLITE3_FLAGS`).
 - Preset `manual_payout_admin` no admin (D106): `manual_payout_admin`,
   `ManualPayoutAdminOptions` e `ManualPayoutLedger` em `admin`, com upload
   somente PDF em `receipt_key`, trava de comprovante (`validate_edit`) e de

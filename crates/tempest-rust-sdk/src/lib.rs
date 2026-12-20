@@ -589,11 +589,11 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/text.en.md")]
     struct TextEnUs;
 
-    #[cfg(feature = "geo")]
+    #[cfg(all(feature = "geo", feature = "sqlite"))]
     #[doc = include_str!("../../../docs/geo.md")]
     struct GeoPtBr;
 
-    #[cfg(feature = "geo")]
+    #[cfg(all(feature = "geo", feature = "sqlite"))]
     #[doc = include_str!("../../../docs/geo.en.md")]
     struct GeoEnUs;
 
