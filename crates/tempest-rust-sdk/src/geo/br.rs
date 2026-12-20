@@ -1,17 +1,17 @@
-//! Brazil-specific helpers: the offline part of
-//! `tempest_fastapi_sdk.geo.br`.
+//! Brazil-specific helpers: the port of `tempest_fastapi_sdk.geo.br`.
 //!
 //! [`uf_centroid`] is an approximate centre for each of the 27 federative
-//! units, and [`extract_cep`] finds a CEP inside free text. The geocoding
-//! helpers (`cep_to_coordinate`, `resolve_br_coordinate`) need a
-//! `GeocodingBackend` and come with it.
+//! units, [`extract_cep`] finds a CEP inside free text, [`cep_to_coordinate`]
+//! resolves a CEP through any [`GeocodingBackend`], and
+//! [`resolve_br_coordinate`] cascades CEP → full address → state centroid.
 
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::schemas::Coordinate;
-use crate::locations::UfEnum;
+use super::geocoding::{GeocodingBackend, GeocodingError};
+use super::schemas::{Coordinate, GeocodeResult};
+use crate::locations::{UfEnum, normalize_uf};
 
 /// A CEP written anywhere in free text, with or without the dash.
 ///
@@ -95,4 +95,122 @@ pub fn extract_cep(texts: &[Option<&str>]) -> Option<String> {
             captures.get(2)?.as_str()
         ))
     })
+}
+
+/// Keyword arguments of [`cep_to_coordinate`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CepToCoordinateOptions {
+    /// Country appended to the CEP query to disambiguate. Default `"Brasil"`.
+    pub country: String,
+}
+
+impl Default for CepToCoordinateOptions {
+    fn default() -> Self {
+        Self {
+            country: "Brasil".to_owned(),
+        }
+    }
+}
+
+/// Resolve a Brazilian CEP (postal code) to a coordinate via `geocoder`:
+/// `cep_to_coordinate`.
+///
+/// Geocodes `"{cep}, {country}"` and returns its coordinate, or `None` when
+/// nothing matches.
+///
+/// # Errors
+///
+/// Propagates [`GeocodingError`] from `geocoder`.
+pub async fn cep_to_coordinate(
+    cep: &str,
+    geocoder: &dyn GeocodingBackend,
+    options: &CepToCoordinateOptions,
+) -> Result<Option<Coordinate>, GeocodingError> {
+    let query: String = format!("{cep}, {}", options.country);
+    let result: Option<GeocodeResult> = geocoder.geocode(&query).await?;
+    Ok(result.map(|found| found.coordinate))
+}
+
+/// Optional arguments of [`resolve_br_coordinate`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolveBrCoordinateOptions<'a> {
+    /// Street address, free text.
+    pub address: Option<&'a str>,
+    /// City name.
+    pub city: Option<&'a str>,
+    /// Extra address text, scanned for a CEP after `address` but not sent in
+    /// the address query.
+    pub complement: Option<&'a str>,
+    /// Country appended to both geocoding queries. Default `"Brasil"`.
+    pub country: &'a str,
+}
+
+impl Default for ResolveBrCoordinateOptions<'_> {
+    fn default() -> Self {
+        Self {
+            address: None,
+            city: None,
+            complement: None,
+            country: "Brasil",
+        }
+    }
+}
+
+/// Resolve the best known point for a Brazilian address:
+/// `resolve_br_coordinate`.
+///
+/// Tries three sources, most precise first, returning the first that answers:
+///
+/// 1. the CEP found in `address` or `complement` ([`extract_cep`]), through
+///    [`cep_to_coordinate`];
+/// 2. the full address — `"address, city, UF, country"` with empty parts
+///    omitted — geocoded as one query (skipped when both `address` and `city`
+///    are absent or empty);
+/// 3. the offline state centroid ([`uf_centroid`]), when `uf` is a valid
+///    federative unit.
+///
+/// Geocoder failures are logged at `WARN` and fall through to the next step;
+/// passing `geocoder = None` skips straight to the state centroid.
+pub async fn resolve_br_coordinate(
+    geocoder: Option<&dyn GeocodingBackend>,
+    uf: &str,
+    options: &ResolveBrCoordinateOptions<'_>,
+) -> Option<Coordinate> {
+    let state: Option<UfEnum> = normalize_uf(uf).ok();
+    let sigla: Option<&str> = state.as_ref().map(AsRef::as_ref);
+    if let Some(geocoder) = geocoder {
+        if let Some(cep) = extract_cep(&[options.address, options.complement]) {
+            let cep_options: CepToCoordinateOptions = CepToCoordinateOptions {
+                country: options.country.to_owned(),
+            };
+            match cep_to_coordinate(&cep, geocoder, &cep_options).await {
+                Ok(Some(point)) => return Some(point),
+                Ok(None) => {}
+                Err(error) => {
+                    tracing::warn!(error = %error, "CEP geocoding failed, trying the full address");
+                }
+            }
+        }
+        let has_address: bool = options.address.is_some_and(|text| !text.is_empty());
+        let has_city: bool = options.city.is_some_and(|text| !text.is_empty());
+        if has_address || has_city {
+            let parts: Vec<&str> = [options.address, options.city, sigla, Some(options.country)]
+                .into_iter()
+                .flatten()
+                .filter(|part| !part.is_empty())
+                .collect();
+            let query: String = parts.join(", ");
+            match geocoder.geocode(&query).await {
+                Ok(Some(found)) => return Some(found.coordinate),
+                Ok(None) => {}
+                Err(error) => {
+                    tracing::warn!(
+                        error = %error,
+                        "Address geocoding failed, falling back to the UF centroid"
+                    );
+                }
+            }
+        }
+    }
+    state.map(uf_centroid)
 }

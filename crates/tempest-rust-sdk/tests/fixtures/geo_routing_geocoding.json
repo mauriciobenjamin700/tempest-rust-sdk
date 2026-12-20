@@ -1,0 +1,2503 @@
+{
+  "defaults": {
+    "osrm_base_url": "https://router.project-osrm.org",
+    "mode_profiles": {
+      "car": "driving",
+      "motorcycle": "driving",
+      "bus": "driving",
+      "bicycle": "driving",
+      "pedestrian": "driving"
+    },
+    "osrm_max_points": 500,
+    "nominatim_base_url": "https://nominatim.openstreetmap.org",
+    "geocode_cache_precision": 3,
+    "geocode_cache_ttl_seconds": 2592000,
+    "geocode_cache_key_prefix": "geocoding"
+  },
+  "osrm": {
+    "config_errors": [
+      {
+        "max_points": 0,
+        "error": "max_points must be at least 2"
+      },
+      {
+        "max_points": 1,
+        "error": "max_points must be at least 2"
+      }
+    ],
+    "trimmed_base_url": "https://osrm.example.test",
+    "cases": [
+      {
+        "name": "route_car_basic",
+        "call": "route",
+        "origin": [
+          -23.0,
+          -46.0
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "mode": "car",
+        "with_geometry": false,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 430500.0, \"duration\": 18000.0}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.0,-23.0;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "mode": "car",
+          "distance_km": 430.5,
+          "duration_minutes": 300.0,
+          "source": "osrm",
+          "geometry": []
+        }
+      },
+      {
+        "name": "route_bus_default_factor",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "mode": "bus",
+        "with_geometry": false,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 12400, \"duration\": 900}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "mode": "bus",
+          "distance_km": 12.4,
+          "duration_minutes": 24.0,
+          "source": "osrm",
+          "geometry": []
+        }
+      },
+      {
+        "name": "route_custom_profile_and_factor",
+        "call": "route",
+        "options": {
+          "mode_profiles": {
+            "bicycle": "bike"
+          },
+          "mode_duration_factors": {
+            "bicycle": 2.5
+          }
+        },
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9056,
+          -47.0608
+        ],
+        "mode": "bicycle",
+        "with_geometry": true,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 95000, \"duration\": 3600, \"geometry\": \"_p~iF~ps|U_ulLnnqC\"}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/bike/-46.6333,-23.5505;-47.0608,-22.9056?overview=full&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "mode": "bicycle",
+          "distance_km": 95.0,
+          "duration_minutes": 150.0,
+          "source": "osrm",
+          "geometry": [
+            {
+              "latitude": 38.5,
+              "longitude": -120.2
+            },
+            {
+              "latitude": 40.7,
+              "longitude": -120.95
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_with_geometry_missing_in_payload",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "mode": "car",
+        "with_geometry": true,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 5000, \"duration\": 600}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=full&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "mode": "car",
+          "distance_km": 5.0,
+          "duration_minutes": 10.0,
+          "source": "osrm",
+          "geometry": []
+        }
+      },
+      {
+        "name": "route_invalid_polyline",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "mode": "car",
+        "with_geometry": true,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 5000, \"duration\": 600, \"geometry\": \"_p~iF\"}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=full&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM answered an unexpected route: IndexError('string index out of range')"
+      },
+      {
+        "name": "route_no_route_code",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"NoRoute\", \"routes\": []}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM returned no route (code='NoRoute')"
+      },
+      {
+        "name": "route_empty_routes",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": []}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM returned no route (code='Ok')"
+      },
+      {
+        "name": "route_http_500",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "replies": [
+          {
+            "status": 500,
+            "body": "server error"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM request failed: Server error '500 Internal Server Error' for url 'http://osrm.local/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500"
+      },
+      {
+        "name": "route_invalid_json",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "not json"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM request failed: Expecting value: line 1 column 1 (char 0)"
+      },
+      {
+        "name": "route_missing_duration",
+        "call": "route",
+        "origin": [
+          -23.5505,
+          -46.6333
+        ],
+        "destination": [
+          -22.9068,
+          -43.1729
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 100}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM answered an unexpected route: KeyError('duration')"
+      },
+      {
+        "name": "route_through_three_points",
+        "call": "route_through",
+        "points": [
+          [
+            -22.9056,
+            -47.0608
+          ],
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9068,
+            -43.1729
+          ]
+        ],
+        "mode": "motorcycle",
+        "with_geometry": true,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 525500.0, \"duration\": 21600.0, \"geometry\": \"_p~iF~ps|U_ulLnnqC\", \"legs\": [{\"distance\": 95000.0, \"duration\": 3600.0}, {\"distance\": 430500.0, \"duration\": 18000.0}]}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-47.0608,-22.9056;-46.6333,-23.5505;-43.1729,-22.9068?overview=full&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "mode": "motorcycle",
+          "distance_km": 525.5,
+          "duration_minutes": 342.0,
+          "source": "osrm",
+          "geometry": [
+            {
+              "latitude": 38.5,
+              "longitude": -120.2
+            },
+            {
+              "latitude": 40.7,
+              "longitude": -120.95
+            }
+          ],
+          "legs": [
+            {
+              "mode": "motorcycle",
+              "distance_km": 95.0,
+              "duration_minutes": 57.0,
+              "source": "osrm",
+              "geometry": []
+            },
+            {
+              "mode": "motorcycle",
+              "distance_km": 430.5,
+              "duration_minutes": 285.0,
+              "source": "osrm",
+              "geometry": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_through_too_few_points",
+        "call": "route_through",
+        "points": [
+          [
+            -23.5505,
+            -46.6333
+          ]
+        ],
+        "requests": [],
+        "error_kind": "ValueError",
+        "error": "a route needs at least two points"
+      },
+      {
+        "name": "route_through_too_many_points",
+        "call": "route_through",
+        "options": {
+          "max_points": 3
+        },
+        "points": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9056,
+            -47.0608
+          ],
+          [
+            -22.9068,
+            -43.1729
+          ],
+          [
+            -23.0,
+            -46.0
+          ]
+        ],
+        "requests": [],
+        "error_kind": "ValueError",
+        "error": "route_through got 4 points; this backend accepts at most 3 (max_points)"
+      },
+      {
+        "name": "route_through_wrong_leg_count",
+        "call": "route_through",
+        "points": [
+          [
+            -22.9056,
+            -47.0608
+          ],
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9068,
+            -43.1729
+          ]
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 1000, \"duration\": 60, \"legs\": [{\"distance\": 1000, \"duration\": 60}]}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-47.0608,-22.9056;-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM returned 1 legs for 3 points"
+      },
+      {
+        "name": "route_through_missing_leg_distance",
+        "call": "route_through",
+        "points": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9068,
+            -43.1729
+          ]
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"routes\": [{\"distance\": 1000, \"duration\": 60, \"legs\": [{\"duration\": 60}]}]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/route/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068?overview=false&geometries=polyline",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM answered an unexpected route: KeyError('distance')"
+      },
+      {
+        "name": "matrix_rectangular",
+        "call": "matrix",
+        "sources": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9056,
+            -47.0608
+          ]
+        ],
+        "destinations": [
+          [
+            -22.9068,
+            -43.1729
+          ],
+          [
+            -23.0,
+            -46.0
+          ],
+          [
+            -23.5505,
+            -46.6333
+          ]
+        ],
+        "mode": "bus",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"distances\": [[430000, 1000, 0], [500000, 95000, 94000]], \"durations\": [[18000, 120, 0], [21000, 3600, 3500]]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/table/v1/driving/-46.6333,-23.5505;-47.0608,-22.9056;-43.1729,-22.9068;-46.0,-23.0;-46.6333,-23.5505?annotations=distance%2Cduration&sources=0%3B1&destinations=2%3B3%3B4",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "sources": [
+            {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            {
+              "latitude": -22.9056,
+              "longitude": -47.0608
+            }
+          ],
+          "destinations": [
+            {
+              "latitude": -22.9068,
+              "longitude": -43.1729
+            },
+            {
+              "latitude": -23.0,
+              "longitude": -46.0
+            },
+            {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            }
+          ],
+          "distances_km": [
+            [
+              430.0,
+              1.0,
+              0.0
+            ],
+            [
+              500.0,
+              95.0,
+              94.0
+            ]
+          ],
+          "durations_minutes": [
+            [
+              480.0,
+              3.2,
+              0.0
+            ],
+            [
+              560.0,
+              96.0,
+              93.33333333333334
+            ]
+          ],
+          "mode": "bus",
+          "source_label": "osrm"
+        }
+      },
+      {
+        "name": "matrix_square_default_destinations",
+        "call": "matrix",
+        "sources": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -22.9068,
+            -43.1729
+          ]
+        ],
+        "destinations": null,
+        "mode": "car",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"Ok\", \"distances\": [[0, 430000], [431000, 0]], \"durations\": [[0, 18000], [18100, 0]]}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/table/v1/driving/-46.6333,-23.5505;-43.1729,-22.9068;-46.6333,-23.5505;-43.1729,-22.9068?annotations=distance%2Cduration&sources=0%3B1&destinations=2%3B3",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "ok": {
+          "sources": [
+            {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            {
+              "latitude": -22.9068,
+              "longitude": -43.1729
+            }
+          ],
+          "destinations": [
+            {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            {
+              "latitude": -22.9068,
+              "longitude": -43.1729
+            }
+          ],
+          "distances_km": [
+            [
+              0.0,
+              430.0
+            ],
+            [
+              431.0,
+              0.0
+            ]
+          ],
+          "durations_minutes": [
+            [
+              0.0,
+              300.0
+            ],
+            [
+              301.6666666666667,
+              0.0
+            ]
+          ],
+          "mode": "car",
+          "source_label": "osrm"
+        }
+      },
+      {
+        "name": "matrix_empty_sources",
+        "call": "matrix",
+        "sources": [],
+        "destinations": null,
+        "requests": [],
+        "error_kind": "ValueError",
+        "error": "sources must not be empty"
+      },
+      {
+        "name": "matrix_non_ok",
+        "call": "matrix",
+        "sources": [
+          [
+            -23.5505,
+            -46.6333
+          ]
+        ],
+        "destinations": null,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"code\": \"InvalidTable\"}"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/table/v1/driving/-46.6333,-23.5505;-46.6333,-23.5505?annotations=distance%2Cduration&sources=0&destinations=1",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM returned no table (code='InvalidTable')"
+      },
+      {
+        "name": "matrix_http_502",
+        "call": "matrix",
+        "sources": [
+          [
+            -23.5505,
+            -46.6333
+          ]
+        ],
+        "destinations": null,
+        "replies": [
+          {
+            "status": 502,
+            "body": "bad gateway"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/table/v1/driving/-46.6333,-23.5505;-46.6333,-23.5505?annotations=distance%2Cduration&sources=0&destinations=1",
+            "headers": {
+              "user-agent": "python-httpx/0.28.1"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "OSRM table request failed: Server error '502 Bad Gateway' for url 'http://osrm.local/table/v1/driving/-46.6333,-23.5505;-46.6333,-23.5505?annotations=distance%2Cduration&sources=0&destinations=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502"
+      }
+    ]
+  },
+  "nominatim": {
+    "cases": [
+      {
+        "name": "geocode_default_full",
+        "call": "geocode",
+        "query": "São Paulo, Brasil",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55052\", \"lon\": \"-46.633308\", \"display_name\": \"  S\\u00e3o Paulo, Regi\\u00e3o Sudeste, Brasil  \", \"type\": \"city\", \"addresstype\": \"municipality\", \"address\": {\"city\": \" S\\u00e3o Paulo \", \"town\": \"IgnoredTown\", \"state\": \"S\\u00e3o Paulo\", \"ISO3166-2-lvl4\": \"BR-SP\", \"country\": \"Brasil\", \"country_code\": \"br\", \"postcode\": \"01000-000\"}, \"boundingbox\": [\"-24.0082\", \"-23.3567\", \"-46.826\", \"-46.365\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=S%C3%A3o+Paulo%2C+Brasil&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "tempest-fastapi-sdk"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55052,
+            "longitude": -46.633308
+          },
+          "display_name": "São Paulo, Região Sudeste, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0082,
+            "max_latitude": -23.3567,
+            "min_longitude": -46.826,
+            "max_longitude": -46.365
+          }
+        }
+      },
+      {
+        "name": "geocode_custom_headers_and_filters",
+        "call": "geocode",
+        "options": {
+          "base_url": "http://nominatim.local///",
+          "user_agent": "my-app/2.0",
+          "language": "pt-BR",
+          "country_codes": [
+            "BR",
+            " AR "
+          ],
+          "feature_type": " settlement "
+        },
+        "query": "Teresina",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-5.0892\", \"lon\": \"-42.8019\", \"display_name\": \"S\\u00e3o Jos\\u00e9 da Tenda, PI\", \"type\": \"\", \"addresstype\": \"village\", \"address\": {\"town\": \"Teresina\", \"village\": \"S\\u00e3o Jos\\u00e9 da Tenda\", \"hamlet\": \"Centro\", \"state\": \"Piau\\u00ed\", \"ISO3166-2-lvl4\": \"BR-PI\", \"country\": \"Brasil\", \"country_code\": \"br\"}}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": "br,ar",
+          "feature_type": "settlement"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=Teresina&format=jsonv2&limit=1&addressdetails=1&countrycodes=br%2Car&featureType=settlement",
+            "headers": {
+              "user-agent": "my-app/2.0",
+              "accept-language": "pt-BR"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "display_name": "São José da Tenda, PI",
+          "place_type": "village",
+          "address": {
+            "city": "Teresina",
+            "state": "Piauí",
+            "state_code": "PI",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": null
+          },
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "geocode_per_call_override",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0",
+          "country_codes": [
+            "BR"
+          ],
+          "feature_type": "settlement"
+        },
+        "query": "Montevideo",
+        "country_codes": [
+          "UY, PY"
+        ],
+        "feature_type": "city",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-34.9011\", \"lon\": \"-56.1645\", \"display_name\": \"Montevideo\", \"address\": {\"municipality\": \"Montevideo\", \"ISO3166-2-lvl4\": \"UY-\", \"country_code\": \"uy\"}}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": "br",
+          "feature_type": "settlement"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=Montevideo&format=jsonv2&limit=1&addressdetails=1&countrycodes=uy%2Cpy&featureType=city",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -34.9011,
+            "longitude": -56.1645
+          },
+          "display_name": "Montevideo",
+          "place_type": null,
+          "address": {
+            "city": "Montevideo",
+            "state": null,
+            "state_code": null,
+            "country": null,
+            "country_code": "UY",
+            "postcode": null
+          },
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "geocode_disable_default_filters",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0",
+          "country_codes": [
+            "BR"
+          ],
+          "feature_type": "settlement"
+        },
+        "query": "Lisboa",
+        "country_codes": [],
+        "feature_type": "   ",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"38.7223\", \"lon\": \"-9.1393\", \"display_name\": \"Lisboa\", \"address\": {}}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": "br",
+          "feature_type": "settlement"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=Lisboa&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": 38.7223,
+            "longitude": -9.1393
+          },
+          "display_name": "Lisboa",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "geocode_empty_results",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "Atlantis Nowhere",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=Atlantis+Nowhere&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": null
+      },
+      {
+        "name": "geocode_http_429",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "rate limited",
+        "replies": [
+          {
+            "status": 429,
+            "body": "too many requests"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=rate+limited&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "Nominatim geocode failed: Client error '429 Too Many Requests' for url 'http://nominatim.local/search?q=rate+limited&format=jsonv2&limit=1&addressdetails=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"
+      },
+      {
+        "name": "geocode_invalid_json",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "bad json",
+        "replies": [
+          {
+            "status": 200,
+            "body": "<html>error</html>"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=bad+json&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "Nominatim geocode failed: Expecting value: line 1 column 1 (char 0)"
+      },
+      {
+        "name": "reverse_full",
+        "call": "reverse",
+        "options": {
+          "user_agent": "my-app/2.0",
+          "language": "pt-BR"
+        },
+        "coordinate": [
+          -23.0,
+          -46.0
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"lat\": \"-23.55052\", \"lon\": \"-46.633308\", \"display_name\": \"  S\\u00e3o Paulo, Regi\\u00e3o Sudeste, Brasil  \", \"type\": \"city\", \"addresstype\": \"municipality\", \"address\": {\"city\": \" S\\u00e3o Paulo \", \"town\": \"IgnoredTown\", \"state\": \"S\\u00e3o Paulo\", \"ISO3166-2-lvl4\": \"BR-SP\", \"country\": \"Brasil\", \"country_code\": \"br\", \"postcode\": \"01000-000\"}, \"boundingbox\": [\"-24.0082\", \"-23.3567\", \"-46.826\", \"-46.365\"]}"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/reverse?lat=-23.0&lon=-46.0&format=jsonv2&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0",
+              "accept-language": "pt-BR"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55052,
+            "longitude": -46.633308
+          },
+          "display_name": "São Paulo, Região Sudeste, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0082,
+            "max_latitude": -23.3567,
+            "min_longitude": -46.826,
+            "max_longitude": -46.365
+          }
+        }
+      },
+      {
+        "name": "reverse_unable_to_geocode",
+        "call": "reverse",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "coordinate": [
+          0.0,
+          0.0
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"error\": \"Unable to geocode\"}"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/reverse?lat=0.0&lon=0.0&format=jsonv2&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": null
+      },
+      {
+        "name": "reverse_http_503",
+        "call": "reverse",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "coordinate": [
+          -23.5505,
+          -46.6333
+        ],
+        "replies": [
+          {
+            "status": 503,
+            "body": "unavailable"
+          }
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/reverse?lat=-23.5505&lon=-46.6333&format=jsonv2&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "error_kind": "RuntimeError",
+        "error": "Nominatim reverse failed: Server error '503 Service Unavailable' for url 'http://nominatim.local/reverse?lat=-23.5505&lon=-46.6333&format=jsonv2&addressdetails=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503"
+      },
+      {
+        "name": "bbox_malformed_truncated",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "truncated",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"truncated\", \"boundingbox\": [\"-24.0\", \"-23.0\", \"-46.0\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=truncated&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "truncated",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_non_numeric",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "non_numeric",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"non_numeric\", \"boundingbox\": [\"abc\", \"-23.0\", \"-46.8\", \"-46.3\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=non_numeric&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "non_numeric",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_boolean",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "boolean",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"boolean\", \"boundingbox\": [true, 2, 3, 4]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=boolean&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "boolean",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_nan",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "nan",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"nan\", \"boundingbox\": [\"NaN\", \"1\", \"0\", \"1\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=nan&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "nan",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_inf",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "inf",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"inf\", \"boundingbox\": [\"-inf\", \"1\", \"0\", \"1\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=inf&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "inf",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_inverted_lat",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "inverted_lat",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"inverted_lat\", \"boundingbox\": [\"10\", \"-10\", \"0\", \"1\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=inverted_lat&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "inverted_lat",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_inverted_lon",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "inverted_lon",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"inverted_lon\", \"boundingbox\": [\"0\", \"1\", \"10\", \"-10\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=inverted_lon&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "inverted_lon",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      },
+      {
+        "name": "bbox_malformed_out_of_range",
+        "call": "geocode",
+        "options": {
+          "user_agent": "my-app/2.0"
+        },
+        "query": "out_of_range",
+        "replies": [
+          {
+            "status": 200,
+            "body": "[{\"lat\": \"-23.55\", \"lon\": \"-46.63\", \"display_name\": \"out_of_range\", \"boundingbox\": [\"-91\", \"10\", \"0\", \"1\"]}]"
+          }
+        ],
+        "backend_attrs": {
+          "base_url": "http://nominatim.local",
+          "country_codes": null,
+          "feature_type": null
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "target": "/search?q=out_of_range&format=jsonv2&limit=1&addressdetails=1",
+            "headers": {
+              "user-agent": "my-app/2.0"
+            }
+          }
+        ],
+        "ok": {
+          "coordinate": {
+            "latitude": -23.55,
+            "longitude": -46.63
+          },
+          "display_name": "out_of_range",
+          "place_type": null,
+          "address": null,
+          "bounding_box": null
+        }
+      }
+    ]
+  },
+  "cache": {
+    "search_keys": [
+      {
+        "prefix": "geocoding",
+        "query": "Av. Paulista, 1000",
+        "key": "geocoding:search:v1:855fa7d27d6d9d668495d9a457fe25ccc2ac0a0fd8a204574660ec0e9547ddbb"
+      },
+      {
+        "prefix": "geocoding",
+        "query": "  av. paulista, 1000  ",
+        "key": "geocoding:search:v1:855fa7d27d6d9d668495d9a457fe25ccc2ac0a0fd8a204574660ec0e9547ddbb"
+      },
+      {
+        "prefix": "geocoding",
+        "query": "  Straße  ",
+        "key": "geocoding:search:v1:16d96952087774fee069b7585d3991b24d90c181c09b2129b4908c35baa7f0c0"
+      },
+      {
+        "prefix": "geocoding",
+        "query": "  İstanbul  ",
+        "key": "geocoding:search:v1:4a4df120f7d1f3c286f58651abfcec2aade892ace635f96f02b946c96e6e1f86"
+      },
+      {
+        "prefix": "geocoding",
+        "query": "SÃO PAULO",
+        "key": "geocoding:search:v1:577abdbf90dadd651458eee7576c6e3684b5c27beabd465cc4bb3c42441b5b38"
+      },
+      {
+        "prefix": "geocoding",
+        "query": "\u001cSP\u001f",
+        "key": "geocoding:search:v1:be18b85f77fc024db379acf19e8a1ce62307ab7bb1bca395389ecfc2dafaf741"
+      },
+      {
+        "prefix": "custom",
+        "query": "Teresina, PI",
+        "key": "custom:search:v1:cd07490ce0e226117680eb43f100b02cae1a0bd50e8b1453b14ae419ae390c42"
+      }
+    ],
+    "reverse_keys": [
+      {
+        "precision": 0,
+        "input": [
+          -23.5505,
+          -46.6333
+        ],
+        "rounded": [
+          -24.0,
+          -47.0
+        ],
+        "key": "geocoding:reverse:v1:-24:-47"
+      },
+      {
+        "precision": 0,
+        "input": [
+          -23.5504,
+          -46.6334
+        ],
+        "rounded": [
+          -24.0,
+          -47.0
+        ],
+        "key": "geocoding:reverse:v1:-24:-47"
+      },
+      {
+        "precision": 0,
+        "input": [
+          -0.0001,
+          -0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0:0"
+      },
+      {
+        "precision": 0,
+        "input": [
+          0.0001,
+          0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0:0"
+      },
+      {
+        "precision": 0,
+        "input": [
+          2.675,
+          1.005
+        ],
+        "rounded": [
+          3.0,
+          1.0
+        ],
+        "key": "geocoding:reverse:v1:3:1"
+      },
+      {
+        "precision": 0,
+        "input": [
+          1.125,
+          1.375
+        ],
+        "rounded": [
+          1.0,
+          1.0
+        ],
+        "key": "geocoding:reverse:v1:1:1"
+      },
+      {
+        "precision": 0,
+        "input": [
+          -23.5,
+          0.0
+        ],
+        "rounded": [
+          -24.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:-24:0"
+      },
+      {
+        "precision": 2,
+        "input": [
+          -23.5505,
+          -46.6333
+        ],
+        "rounded": [
+          -23.55,
+          -46.63
+        ],
+        "key": "geocoding:reverse:v1:-23.55:-46.63"
+      },
+      {
+        "precision": 2,
+        "input": [
+          -23.5504,
+          -46.6334
+        ],
+        "rounded": [
+          -23.55,
+          -46.63
+        ],
+        "key": "geocoding:reverse:v1:-23.55:-46.63"
+      },
+      {
+        "precision": 2,
+        "input": [
+          -0.0001,
+          -0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0.00:0.00"
+      },
+      {
+        "precision": 2,
+        "input": [
+          0.0001,
+          0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0.00:0.00"
+      },
+      {
+        "precision": 2,
+        "input": [
+          2.675,
+          1.005
+        ],
+        "rounded": [
+          2.67,
+          1.0
+        ],
+        "key": "geocoding:reverse:v1:2.67:1.00"
+      },
+      {
+        "precision": 2,
+        "input": [
+          1.125,
+          1.375
+        ],
+        "rounded": [
+          1.12,
+          1.38
+        ],
+        "key": "geocoding:reverse:v1:1.12:1.38"
+      },
+      {
+        "precision": 2,
+        "input": [
+          -23.5,
+          0.0
+        ],
+        "rounded": [
+          -23.5,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:-23.50:0.00"
+      },
+      {
+        "precision": 3,
+        "input": [
+          -23.5505,
+          -46.6333
+        ],
+        "rounded": [
+          -23.55,
+          -46.633
+        ],
+        "key": "geocoding:reverse:v1:-23.550:-46.633"
+      },
+      {
+        "precision": 3,
+        "input": [
+          -23.5504,
+          -46.6334
+        ],
+        "rounded": [
+          -23.55,
+          -46.633
+        ],
+        "key": "geocoding:reverse:v1:-23.550:-46.633"
+      },
+      {
+        "precision": 3,
+        "input": [
+          -0.0001,
+          -0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0.000:0.000"
+      },
+      {
+        "precision": 3,
+        "input": [
+          0.0001,
+          0.0004
+        ],
+        "rounded": [
+          0.0,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:0.000:0.000"
+      },
+      {
+        "precision": 3,
+        "input": [
+          2.675,
+          1.005
+        ],
+        "rounded": [
+          2.675,
+          1.005
+        ],
+        "key": "geocoding:reverse:v1:2.675:1.005"
+      },
+      {
+        "precision": 3,
+        "input": [
+          1.125,
+          1.375
+        ],
+        "rounded": [
+          1.125,
+          1.375
+        ],
+        "key": "geocoding:reverse:v1:1.125:1.375"
+      },
+      {
+        "precision": 3,
+        "input": [
+          -23.5,
+          0.0
+        ],
+        "rounded": [
+          -23.5,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:-23.500:0.000"
+      },
+      {
+        "precision": 4,
+        "input": [
+          -23.5505,
+          -46.6333
+        ],
+        "rounded": [
+          -23.5505,
+          -46.6333
+        ],
+        "key": "geocoding:reverse:v1:-23.5505:-46.6333"
+      },
+      {
+        "precision": 4,
+        "input": [
+          -23.5504,
+          -46.6334
+        ],
+        "rounded": [
+          -23.5504,
+          -46.6334
+        ],
+        "key": "geocoding:reverse:v1:-23.5504:-46.6334"
+      },
+      {
+        "precision": 4,
+        "input": [
+          -0.0001,
+          -0.0004
+        ],
+        "rounded": [
+          -0.0001,
+          -0.0004
+        ],
+        "key": "geocoding:reverse:v1:-0.0001:-0.0004"
+      },
+      {
+        "precision": 4,
+        "input": [
+          0.0001,
+          0.0004
+        ],
+        "rounded": [
+          0.0001,
+          0.0004
+        ],
+        "key": "geocoding:reverse:v1:0.0001:0.0004"
+      },
+      {
+        "precision": 4,
+        "input": [
+          2.675,
+          1.005
+        ],
+        "rounded": [
+          2.675,
+          1.005
+        ],
+        "key": "geocoding:reverse:v1:2.6750:1.0050"
+      },
+      {
+        "precision": 4,
+        "input": [
+          1.125,
+          1.375
+        ],
+        "rounded": [
+          1.125,
+          1.375
+        ],
+        "key": "geocoding:reverse:v1:1.1250:1.3750"
+      },
+      {
+        "precision": 4,
+        "input": [
+          -23.5,
+          0.0
+        ],
+        "rounded": [
+          -23.5,
+          0.0
+        ],
+        "key": "geocoding:reverse:v1:-23.5000:0.0000"
+      }
+    ],
+    "memory_scenarios": [
+      {
+        "name": "ttl_and_hits",
+        "results": [
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          null,
+          null
+        ],
+        "backend_calls": [
+          {
+            "op": "geocode",
+            "query": "  São Paulo  "
+          },
+          {
+            "op": "geocode",
+            "query": "são paulo"
+          },
+          {
+            "op": "reverse",
+            "latitude": -23.551,
+            "longitude": -46.633
+          },
+          {
+            "op": "reverse",
+            "latitude": -23.55,
+            "longitude": -46.633
+          },
+          {
+            "op": "geocode",
+            "query": "nowhere"
+          },
+          {
+            "op": "geocode",
+            "query": "nowhere"
+          }
+        ]
+      },
+      {
+        "name": "cache_misses_true",
+        "results": [
+          null,
+          null
+        ],
+        "backend_calls": [
+          {
+            "op": "geocode",
+            "query": "missing"
+          }
+        ]
+      },
+      {
+        "name": "corrupt_payload_heals",
+        "results": [
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          },
+          {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "São Paulo, SP, Brasil",
+            "place_type": "city",
+            "address": {
+              "city": "São Paulo",
+              "state": "São Paulo",
+              "state_code": "SP",
+              "country": "Brasil",
+              "country_code": "BR",
+              "postcode": "01000-000"
+            },
+            "bounding_box": {
+              "min_latitude": -24.0,
+              "max_latitude": -23.3,
+              "min_longitude": -46.8,
+              "max_longitude": -46.3
+            }
+          }
+        ],
+        "backend_calls": [
+          {
+            "op": "geocode",
+            "query": "corrupt"
+          }
+        ]
+      }
+    ],
+    "redis_scenario": {
+      "results": [
+        {
+          "coordinate": {
+            "latitude": -23.5505,
+            "longitude": -46.6333
+          },
+          "display_name": "São Paulo, SP, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0,
+            "max_latitude": -23.3,
+            "min_longitude": -46.8,
+            "max_longitude": -46.3
+          }
+        },
+        {
+          "coordinate": {
+            "latitude": -23.5505,
+            "longitude": -46.6333
+          },
+          "display_name": "São Paulo, SP, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0,
+            "max_latitude": -23.3,
+            "min_longitude": -46.8,
+            "max_longitude": -46.3
+          }
+        },
+        {
+          "coordinate": {
+            "latitude": -23.5505,
+            "longitude": -46.6333
+          },
+          "display_name": "São Paulo, SP, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0,
+            "max_latitude": -23.3,
+            "min_longitude": -46.8,
+            "max_longitude": -46.3
+          }
+        },
+        {
+          "coordinate": {
+            "latitude": -23.5505,
+            "longitude": -46.6333
+          },
+          "display_name": "São Paulo, SP, Brasil",
+          "place_type": "city",
+          "address": {
+            "city": "São Paulo",
+            "state": "São Paulo",
+            "state_code": "SP",
+            "country": "Brasil",
+            "country_code": "BR",
+            "postcode": "01000-000"
+          },
+          "bounding_box": {
+            "min_latitude": -24.0,
+            "max_latitude": -23.3,
+            "min_longitude": -46.8,
+            "max_longitude": -46.3
+          }
+        },
+        null,
+        null
+      ],
+      "backend_calls": [
+        {
+          "op": "geocode",
+          "query": "  São Paulo  "
+        },
+        {
+          "op": "reverse",
+          "latitude": -23.551,
+          "longitude": -46.633
+        },
+        {
+          "op": "reverse",
+          "latitude": -23.55,
+          "longitude": -46.633
+        },
+        {
+          "op": "geocode",
+          "query": "empty-place"
+        }
+      ],
+      "redis": [
+        {
+          "key": "svc:geocoding:reverse:v1:-23.550:-46.633",
+          "type": "string",
+          "ttl": 3600,
+          "value": "{\"coordinate\":{\"latitude\":-23.5505,\"longitude\":-46.6333},\"display_name\":\"São Paulo, SP, Brasil\",\"place_type\":\"city\",\"address\":{\"city\":\"São Paulo\",\"state\":\"São Paulo\",\"state_code\":\"SP\",\"country\":\"Brasil\",\"country_code\":\"BR\",\"postcode\":\"01000-000\"},\"bounding_box\":{\"min_latitude\":-24.0,\"max_latitude\":-23.3,\"min_longitude\":-46.8,\"max_longitude\":-46.3}}"
+        },
+        {
+          "key": "svc:geocoding:reverse:v1:-23.551:-46.633",
+          "type": "string",
+          "ttl": 3600,
+          "value": "{\"coordinate\":{\"latitude\":-23.5505,\"longitude\":-46.6333},\"display_name\":\"São Paulo, SP, Brasil\",\"place_type\":\"city\",\"address\":{\"city\":\"São Paulo\",\"state\":\"São Paulo\",\"state_code\":\"SP\",\"country\":\"Brasil\",\"country_code\":\"BR\",\"postcode\":\"01000-000\"},\"bounding_box\":{\"min_latitude\":-24.0,\"max_latitude\":-23.3,\"min_longitude\":-46.8,\"max_longitude\":-46.3}}"
+        },
+        {
+          "key": "svc:geocoding:search:v1:577abdbf90dadd651458eee7576c6e3684b5c27beabd465cc4bb3c42441b5b38",
+          "type": "string",
+          "ttl": 3600,
+          "value": "{\"coordinate\":{\"latitude\":-23.5505,\"longitude\":-46.6333},\"display_name\":\"São Paulo, SP, Brasil\",\"place_type\":\"city\",\"address\":{\"city\":\"São Paulo\",\"state\":\"São Paulo\",\"state_code\":\"SP\",\"country\":\"Brasil\",\"country_code\":\"BR\",\"postcode\":\"01000-000\"},\"bounding_box\":{\"min_latitude\":-24.0,\"max_latitude\":-23.3,\"min_longitude\":-46.8,\"max_longitude\":-46.3}}"
+        },
+        {
+          "key": "svc:geocoding:search:v1:91dbd3285360312c8a1bac25c99f1d7a8f47ff132d061f680343db8e315cabf1",
+          "type": "string",
+          "ttl": 3600,
+          "value": ""
+        }
+      ]
+    },
+    "sample_result": {
+      "coordinate": {
+        "latitude": -23.5505,
+        "longitude": -46.6333
+      },
+      "display_name": "São Paulo, SP, Brasil",
+      "place_type": "city",
+      "address": {
+        "city": "São Paulo",
+        "state": "São Paulo",
+        "state_code": "SP",
+        "country": "Brasil",
+        "country_code": "BR",
+        "postcode": "01000-000"
+      },
+      "bounding_box": {
+        "min_latitude": -24.0,
+        "max_latitude": -23.3,
+        "min_longitude": -46.8,
+        "max_longitude": -46.3
+      }
+    }
+  },
+  "br": {
+    "cep_point": {
+      "latitude": -23.5614,
+      "longitude": -46.6559
+    },
+    "addr_point": {
+      "latitude": -23.5505,
+      "longitude": -46.6333
+    },
+    "cep_to_coordinate": [
+      {
+        "name": "found",
+        "cep": "01310-100",
+        "country": "Brasil",
+        "queries": [
+          "01310-100, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5614,
+          "longitude": -46.6559
+        }
+      },
+      {
+        "name": "not_found",
+        "cep": "99999-999",
+        "country": "Brasil",
+        "queries": [
+          "99999-999, Brasil"
+        ],
+        "ok": null
+      },
+      {
+        "name": "custom_country",
+        "cep": "01310100",
+        "country": "Brazil",
+        "queries": [
+          "01310100, Brazil"
+        ],
+        "ok": {
+          "latitude": -23.5614,
+          "longitude": -46.6559
+        }
+      },
+      {
+        "name": "backend_error",
+        "cep": "01310-100",
+        "country": "Brasil",
+        "queries": [
+          "01310-100, Brasil"
+        ],
+        "error": "geocoder down"
+      }
+    ],
+    "resolve_br_coordinate": [
+      {
+        "name": "cep_in_address",
+        "uf": "sp",
+        "address": "Av. Paulista, 1578 - 01310-200",
+        "city": "São Paulo",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "01310-200, Brasil": "cep"
+        },
+        "queries": [
+          "01310-200, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5614,
+          "longitude": -46.6559
+        }
+      },
+      {
+        "name": "cep_in_complement",
+        "uf": "SP",
+        "address": "Av. Paulista, 1578",
+        "city": "São Paulo",
+        "complement": "CEP 01310200 sala 4",
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "01310-200, Brasil": "cep"
+        },
+        "queries": [
+          "01310-200, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5614,
+          "longitude": -46.6559
+        }
+      },
+      {
+        "name": "cep_miss_falls_through_to_address",
+        "uf": "sp",
+        "address": "Av. Paulista, 1578 - 01310-200",
+        "city": "São Paulo",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "01310-200, Brasil": null,
+          "Av. Paulista, 1578 - 01310-200, São Paulo, SP, Brasil": "addr"
+        },
+        "queries": [
+          "01310-200, Brasil",
+          "Av. Paulista, 1578 - 01310-200, São Paulo, SP, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5505,
+          "longitude": -46.6333
+        }
+      },
+      {
+        "name": "cep_error_falls_through_to_address",
+        "uf": "SP",
+        "address": "Rua A, 01310-200",
+        "city": "São Paulo",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "01310-200, Brasil": "error",
+          "Rua A, 01310-200, São Paulo, SP, Brasil": "addr"
+        },
+        "queries": [
+          "01310-200, Brasil",
+          "Rua A, 01310-200, São Paulo, SP, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5505,
+          "longitude": -46.6333
+        }
+      },
+      {
+        "name": "address_error_falls_back_to_centroid",
+        "uf": "rj",
+        "address": "Rua B",
+        "city": "Rio de Janeiro",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "Rua B, Rio de Janeiro, RJ, Brasil": "error"
+        },
+        "queries": [
+          "Rua B, Rio de Janeiro, RJ, Brasil"
+        ],
+        "ok": {
+          "latitude": -22.25,
+          "longitude": -42.7
+        }
+      },
+      {
+        "name": "city_only_no_address",
+        "uf": "pi",
+        "address": "",
+        "city": "Teresina",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "Teresina, PI, Brasil": "addr"
+        },
+        "queries": [
+          "Teresina, PI, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5505,
+          "longitude": -46.6333
+        }
+      },
+      {
+        "name": "empty_address_and_city_skips_geocode",
+        "uf": "mg",
+        "address": "",
+        "city": "",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {},
+        "queries": [],
+        "ok": {
+          "latitude": -18.5,
+          "longitude": -44.5
+        }
+      },
+      {
+        "name": "no_geocoder_uses_centroid",
+        "uf": "ba",
+        "address": "Av. Sete, 01310-200",
+        "city": "Salvador",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": false,
+        "answers": {},
+        "queries": [],
+        "ok": {
+          "latitude": -12.5,
+          "longitude": -41.7
+        }
+      },
+      {
+        "name": "unknown_uf_no_geocoder",
+        "uf": "XX",
+        "address": "Rua C",
+        "city": "Atlantis",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": false,
+        "answers": {},
+        "queries": [],
+        "ok": null
+      },
+      {
+        "name": "unknown_uf_geocoder_finds_address",
+        "uf": "XX",
+        "address": "Rua C",
+        "city": "Atlantis",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {
+          "Rua C, Atlantis, Brasil": "addr"
+        },
+        "queries": [
+          "Rua C, Atlantis, Brasil"
+        ],
+        "ok": {
+          "latitude": -23.5505,
+          "longitude": -46.6333
+        }
+      },
+      {
+        "name": "unknown_uf_geocoder_misses",
+        "uf": "XX",
+        "address": "Rua C",
+        "city": "Atlantis",
+        "complement": null,
+        "country": "Brasil",
+        "use_geocoder": true,
+        "answers": {},
+        "queries": [
+          "Rua C, Atlantis, Brasil"
+        ],
+        "ok": null
+      }
+    ]
+  }
+}

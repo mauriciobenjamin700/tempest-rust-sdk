@@ -281,7 +281,11 @@ fn write_json(rendered: &mut String, value: &Value, style: JsonStyle) {
 
 /// Python's `float(text)`: surrounding whitespace, a sign, `inf`,
 /// `infinity` and `nan` in any case, and `_` between two digits.
-#[cfg(any(feature = "api", feature = "tasks"))]
+#[cfg(any(
+    feature = "api",
+    feature = "tasks",
+    all(feature = "geo", feature = "http")
+))]
 pub(crate) fn parse_float(text: &str) -> Option<f64> {
     let trimmed: &str = strip(text);
     let unsigned: String = trimmed

@@ -34,6 +34,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `NearbyOptions`, `PaginateNearbyOptions`, `PostGisNearbyOptions` e
   `GeoDbError`. No SQLite, `paginate_nearby` pede o SQLite compilado com
   `SQLITE_ENABLE_MATH_FUNCTIONS` (`LIBSQLITE3_FLAGS`).
+- Roteamento (OSRM), geocodificação (Nominatim), cache de geocodificação e
+  helpers BR em `geo` (D109): `GeocodeAddress`, `GeocodeResult`,
+  `RoutingBackend`, `RoutingError`, `RouteOptions`, `RouteThroughOptions`,
+  `DEFAULT_OSRM_BASE_URL`, `DEFAULT_MODE_PROFILES`, `DEFAULT_OSRM_MAX_POINTS`,
+  `GeocodingBackend`, `GeocodingError`, `DEFAULT_NOMINATIM_BASE_URL`,
+  `GeocodeCacheStore`, `GeocodeCacheError`, `InMemoryGeocodeCacheStore`,
+  `CachedGeocodingBackend`, `CachedGeocodingBackendOptions`,
+  `DEFAULT_GEOCODE_CACHE_PRECISION`, `DEFAULT_GEOCODE_CACHE_TTL_SECONDS`,
+  `DEFAULT_GEOCODE_CACHE_KEY_PREFIX`, `cep_to_coordinate` e
+  `resolve_br_coordinate` sob `geo`; `OsrmBackend` e `NominatimBackend` sob
+  `geo` + `http`; `RedisGeocodeCacheStore` sob `geo` + `cache`. Contrato
+  `geo_routing_geocoding.json`.
 - Preset `manual_payout_admin` no admin (D106): `manual_payout_admin`,
   `ManualPayoutAdminOptions` e `ManualPayoutLedger` em `admin`, com upload
   somente PDF em `receipt_key`, trava de comprovante (`validate_edit`) e de

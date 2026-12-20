@@ -51,6 +51,9 @@ COMBINATIONS=(
     admin-sql,sqlite
     admin-sql,postgres
     geo,db
+    geo,http
+    geo,cache
+    geo,http,cache
     admin,geo
     http,api
     http,api,db
