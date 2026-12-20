@@ -326,6 +326,11 @@ Writes these files:
   schemas, ``FCMTransport`` against an in-process Google (token endpoint
   and FCM v1) and ``make_push_router`` over ``DeviceService``
   (``scripts/python_push_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/revenuecat.json``: RevenueCat
+  enums, webhook authorization/HMAC verification, payload parsing and PII
+  redaction, ``normalize`` across all 21 event types, webhook dependency
+  and inbox router scenarios, and ``RevenueCatClient.get_subscriber``
+  (``scripts/python_revenuecat_fixtures.py``).
 """
 
 import json
@@ -425,6 +430,7 @@ from python_tasks_broker_fixtures import record_tasks_broker
 from python_tasks_fixtures import record_tasks
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
+from python_revenuecat_fixtures import record_revenuecat
 from python_geo_fixtures import record_geo, write_geo_data
 from python_geo_grid_fixtures import record_geo_grid
 from python_chat_fixtures import record_chat
@@ -887,6 +893,7 @@ def main() -> None:
         ("cli.json", record_cli),
         ("sse.json", record_sse),
         ("websockets.json", record_websockets),
+        ("revenuecat.json", record_revenuecat),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

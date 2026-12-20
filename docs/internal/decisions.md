@@ -4772,3 +4772,79 @@ vazia, `max_page_size` e erros de argumento), distâncias pelos bits; e as
 mensagens de coluna do `PostGISRepositoryMixin`. Fica para depois: dar à
 aplicação um jeito de ligar as funções matemáticas do SQLite sem mexer no
 `.cargo/config.toml` (por exemplo, o *scaffold* da CLI gerar o arquivo).
+
+## D108 — `integrations::subscriptions::revenuecat` (2026-12-15)
+
+**Contexto.** Primeira fatia completa de provedor da fase `0.9.0 — Integrações`.
+Base: `tempest_fastapi_sdk.integrations.subscriptions.revenuecat` da **v1.0.0**
+(`events.py`, `schemas.py`, `snapshot.py`, `webhooks.py`, `client.py`).
+`RevenueCatSettings` já existia em `settings` (D26), e o `WebhookInbox` já
+estava em `db` (D62).
+
+**Decisão.**
+
+- **Feature `http`, o extra do Python, sem crate nova.** O Python não tem
+  extra `revenuecat`: o módulo só precisa do `httpx`, que é o extra `http`
+  (CLAUDE.md, regra 5). Por isso o módulo vive atrás de `http`, não de uma
+  feature por provedor como o plano da fase previa. Tudo senta sobre
+  `HttpClient` (`reqwest`), `WebhookSignatureVerifier` (`hmac` + `sha2`),
+  `axum`, `sea-orm`, `serde` e `chrono`, já presentes no workspace. Os enums,
+  os schemas, `normalize`, as funções puras de autenticação/parse e o
+  `RevenueCatClient` compilam com `http` sozinha; a configuração do
+  extractor (`RevenueCatWebhookVerification`, `SecretSource`) e o `FromRequest`
+  de `RevenueCatWebhookDelivery` ficam atrás de `cfg(feature = "api")`; e
+  `make_revenuecat_webhook_router` (com `WebhookInbox` e `OnRecordedCallback`)
+  fica atrás de `cfg(all(feature = "api", feature = "db"))`. As combinações
+  `http,api`, `http,api,db` e `http,settings` entram em
+  `COMBINATIONS` de `scripts/check_features.sh`.
+- **Interoperabilidade com `RevenueCatSettings`.** `HttpClientOptions` ganha
+  `From<HttpClientKwargs>` atrás de `cfg(feature = "settings")`, então
+  `HttpClient::new(settings.revenuecat_kwargs().into())` reproduz o
+  `HTTPClient(**settings.revenuecat_kwargs())` do Python (e serve também para
+  OpenPix e Mercado Pago nas próximas fatias).
+- **Tradução D3/D15 da dependência de webhook.**
+  `make_revenuecat_webhook_dependency` vira `RevenueCatWebhookVerification`
+  colocada em `Extension` + `impl FromRequest for RevenueCatWebhookDelivery`
+  (sem função wrapper pass-through), como `WebhookVerification`/`VerifiedWebhook`
+  e `BearerTokenAuth`/`BearerToken` (D15). `SecretSource` vira o enum
+  `Static(String)` / `Dynamic(Arc<dyn Fn(&Parts) -> String + Send + Sync>)`.
+  Recusar ambos `secret` e `signing_secret` `None` devolve
+  `RevenueCatWebhookConfigError` com a mesma mensagem do Python; segredos que
+  resolvem para vazio ou só `"Bearer "` falham fechado com `401`.
+- **Modelos abertos e redação de PII.** Todas as sete structs preservam campos
+  desconhecidos via `#[serde(flatten)] pub extra: Map<String, Value>` e fazem
+  strip de whitespace do Python nos campos `str`. `subscriber_attributes` em
+  `RevenueCatEvent` e `RevenueCatSubscriber` leva `#[serde(skip_serializing)]`
+  (legível em Rust, nunca serializado). Em `make_revenuecat_webhook_router`, o
+  payload gravado no `WebhookInbox` filtra as chaves presentes no JSON cru
+  sobre o valor serializado (já sem `subscriber_attributes`, com strings
+  aparadas e coleções `null` convertidas em `[]`), igualando byte a byte o
+  `delivery.webhook.model_dump(mode="json", exclude_unset=True)` do Python.
+- **Divergências nominais e de tipo fechado.**
+  - `RevenueCatEvent::event_type` (`#[serde(rename = "type")]`): `type` é
+    palavra reservada em Rust.
+  - `RevenueCatSubscription::store_transaction_id` usa o enum fechado
+    `StoreTransactionId` (`String(String)` | `Int(i64)`) para o `str | int`
+    da documentação do RevenueCat.
+  - `tolerance_seconds` é `u64` (`0` desliga a janela de replay); o `now`
+    injetável entra em `VerifySignatureOptions` e o relógio do extractor/router
+    em `clock: Clock`.
+  - `RevenueCatWebhookRouterOptions` omite `tags`, `include_in_schema` e
+    `docs_locale` (metadados OpenAPI do FastAPI).
+  - `RevenueCatClient::get_subscriber` devolve `RevenueCatClientError`
+    (`InvalidAppUserId`, `Http`, `Status`, `Decode`), mantendo a mensagem exata
+    `invalid app_user_id: '...'` para `""`, `"."` e `".."`.
+
+**Consequências.** Contrato `revenuecat.json`
+(`scripts/python_revenuecat_fixtures.py` registrado em `python_fixtures.py`,
+testado em `tests/revenuecat_contract.rs`): constantes e 6 enums, 22 casos de
+`verify_authorization`, 16 de `parse_signature_header`, 5 de `sign_payload` e
+17 de `verify_signature`, 11 de `parse_webhook` (incluindo amostra documentada
+e redação de `subscriber_attributes`), 36 de `normalize` (todos os 21 tipos de
+evento, períodos `TRIAL`, todos os motivos de cancelamento/expiração, tipo
+desconhecido), 23 requisições ao extractor `RevenueCatWebhookDelivery`, 8 passos
+do `make_revenuecat_webhook_router` com `WebhookInbox` no SQLite (deduplicação,
+redação, `on_recorded` falhando, HMAC-only) e `RevenueCatClient::get_subscriber`
+contra `FakeHttp` (`200`, `201` com `%24`/`%3A`/`%2F`, `401` e ids inválidos).
+Página bilíngue em `docs/revenuecat.md` / `docs/revenuecat.en.md`, com exemplos
+rodando em `docs_examples`.

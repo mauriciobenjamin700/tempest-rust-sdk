@@ -58,7 +58,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "spreadsheet": ("0.8", "spreadsheet (+ http)", "rust_xlsxwriter, zip, quick-xml", "feito (D56, D57, D58): `formats`, `styles`, `SheetWriter`, `reader` e o Google Sheets (`SheetExportClient`, `reqwest::Client` com `http`)"),
     "pdf": ("removido", "—", "—", "sem crate madura de HTML → PDF (D9)"),
     "asyncapi": ("removido", "—", "—", "codegen de cliente WebSocket Python sobre o `openapi`, sem par no escopo Rust (D49)"),
-    "integrations": ("0.9", "uma feature por provedor", "reqwest", "messaging, payment, places, scraping, social, storage, subscriptions"),
+    "integrations": ("0.9", "feature do extra Python do provedor", "reqwest", "subscriptions/revenuecat entregue (D108, feature `http`); faltam messaging, payment (além do contrato de payout), places, scraping, social e storage"),
     "mcp": ("0.10", "fastmcp → mcp", "rmcp", "—"),
     "vision": ("removido", "—", "—", "`ort` sem versão estável (D9)"),
     "faces": ("removido", "—", "—", "`ort` sem versão estável (D9)"),

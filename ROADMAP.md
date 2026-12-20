@@ -215,6 +215,16 @@ Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment
 (OpenPix, Mercado Pago, RevenueCat), places, scraping, social, storage
 (Google Drive) e subscriptions.
 
+**Em 15/12/2026:** `integrations::subscriptions::revenuecat` (D108), atrás da
+feature `http` (o extra do Python): os cinco enums, os sete schemas com `extra` e
+exclusão de `subscriber_attributes`, `normalize` / `SubscriptionSnapshot`,
+autenticação `Authorization` e HMAC (`verify_authorization`, `verify_signature`,
+`sign_payload`, `parse_signature_header`, `parse_webhook`), extractor
+`RevenueCatWebhookDelivery` + `RevenueCatWebhookVerification` (`api`),
+`make_revenuecat_webhook_router` sobre `WebhookInbox` (`api` + `db`) e
+`RevenueCatClient` (`GET /v1/subscribers/{app_user_id}`). Contrato em
+`tests/revenuecat_contract.rs`.
+
 ## 0.10.0 — IA
 
 `mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.
