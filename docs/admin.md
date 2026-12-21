@@ -1489,6 +1489,57 @@ aparece para quem pode abrir a página.
     ponto de checagem. A página para onde o `303` leva pode ainda dizer
     `running` por um instante.
 
+## Storage: `storage`
+
+Com as features `admin` e `storage`, `storage` monta um navegador de um
+bucket: `/storage` lista uma "pasta" (pastas primeiro, paginado),
+`/storage/object` mostra um objeto (metadados, prévia e, para texto, um
+editor), `/storage/raw` entrega os bytes, e os `POST` de upload,
+substituição, edição, renomeação e exclusão ficam em `/storage/...`, todos
+com CSRF. Pastas não são objetos: são os prefixos `/` das chaves.
+
+O serviço fala com qualquer `AdminStorageClient`;
+`LocalObjectStorageClient` e, com `s3`, `AsyncS3Client` já implementam.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{StorageBrowserOptions, StorageBrowserService};
+use tempest_rust_sdk::storage::{LocalObjectStorageClient, LocalStorageOptions};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let store = LocalObjectStorageClient::new(
+        std::env::temp_dir().join("tempest-admin-storage-doc"),
+        "https://api.example.com",
+        "um-segredo-de-assinatura-de-32-bytes!",
+        LocalStorageOptions::default(),
+    )?;
+    let browser = StorageBrowserService::new(
+        Arc::new(store),
+        StorageBrowserOptions {
+            label: Some("arquivos".to_owned()),
+            page_size: 50,
+            ..StorageBrowserOptions::default()
+        },
+    )?;
+    assert!(!browser.read_only());
+    Ok(())
+}
+```
+
+Ligue `AdminRouterOptions::storage = Some(browser)`. O acesso segue as
+outras superfícies: aberto sem política, fechado (`403`) com só
+`access_policy` até uma `surface_policy` liberar `AdminSurface::Storage`.
+`read_only: true` mantém listagem, prévia e download e responde `403` a
+toda escrita. `max_upload_bytes` (25 MiB) limita upload e substituição;
+`max_text_bytes` (256 KiB) limita a prévia e o editor de texto.
+
+!!! warning "A prévia não renderiza HTML"
+    `/storage/raw` só serve `inline` os tipos de
+    `INLINE_SAFE_MEDIA_TYPES` (imagem, áudio, vídeo, PDF, texto puro),
+    sempre com `nosniff` e uma CSP de sandbox. HTML, SVG e JSON aparecem
+    como código-fonte escapado na página e baixam como anexo.
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -1602,4 +1653,4 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51):
-mapas de localização e a página de storage.
+mapas de localização.

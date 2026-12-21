@@ -1498,6 +1498,57 @@ whoever may open the page.
     checkpoint. The page the `303` lands on may still say `running` for a
     moment.
 
+## Storage: `storage`
+
+With the `admin` and `storage` features, `storage` mounts a browser over
+one bucket: `/storage` lists a "folder" (folders first, paginated),
+`/storage/object` shows one object (metadata, preview and, for text, an
+editor), `/storage/raw` serves the bytes, and the upload, replace, edit,
+rename and delete `POST`s live under `/storage/...`, all behind CSRF.
+Folders are not objects: they are the `/` prefixes of the keys.
+
+The service talks to any `AdminStorageClient`;
+`LocalObjectStorageClient` and, with `s3`, `AsyncS3Client` implement it.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{StorageBrowserOptions, StorageBrowserService};
+use tempest_rust_sdk::storage::{LocalObjectStorageClient, LocalStorageOptions};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let store = LocalObjectStorageClient::new(
+        std::env::temp_dir().join("tempest-admin-storage-doc-en"),
+        "https://api.example.com",
+        "a-signing-secret-of-at-least-32-bytes!",
+        LocalStorageOptions::default(),
+    )?;
+    let browser = StorageBrowserService::new(
+        Arc::new(store),
+        StorageBrowserOptions {
+            label: Some("files".to_owned()),
+            page_size: 50,
+            ..StorageBrowserOptions::default()
+        },
+    )?;
+    assert!(!browser.read_only());
+    Ok(())
+}
+```
+
+Set `AdminRouterOptions::storage = Some(browser)`. Access follows the
+other surfaces: open with no policy, closed (`403`) with only an
+`access_policy` until a `surface_policy` grants `AdminSurface::Storage`.
+`read_only: true` keeps listing, preview and download and answers `403` to
+every write. `max_upload_bytes` (25 MiB) caps upload and replace;
+`max_text_bytes` (256 KiB) caps the preview and the text editor.
+
+!!! warning "The preview never renders HTML"
+    `/storage/raw` serves `inline` only the `INLINE_SAFE_MEDIA_TYPES`
+    (images, audio, video, PDF, plain text), always with `nosniff` and a
+    sandboxing CSP. HTML, SVG and JSON show as escaped source in the page
+    and download as attachments.
+
 ## Display timezone
 
 `display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the
@@ -1611,5 +1662,4 @@ for byte.
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): location maps and the
-storage page.
+Left for the next slice (full map in D51): location maps.

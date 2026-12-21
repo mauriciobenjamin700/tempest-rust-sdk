@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ t("nav.storage") }} · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="tempest-admin-storage">
+  <header class="tempest-admin-list__header">
+    <div class="tempest-admin-page-title">
+      <h1>{{ t("nav.storage") }}</h1>
+      {% if listing %}
+      <span class="tempest-admin-count">{{ tn("storage.items", listing.total) }}</span>
+      {% endif %}
+    </div>
+    {% if browser.read_only %}
+    <span class="tempest-admin-storage__badge">{{ t("storage.read_only") }}</span>
+    {% endif %}
+  </header>
+
+  {% if flash %}
+  <div class="tempest-admin-flash tempest-admin-flash--{{ flash_cat }}" role="status">{{ flash }}</div>
+  {% endif %}
+
+  {% if listing is none %}
+  <div class="tempest-admin-flash tempest-admin-flash--error" role="alert">{{ error }}</div>
+  <p><a href="{{ storage_url }}">{{ t("storage.back_root") }}</a></p>
+  {% else %}
+
+  <nav class="tempest-admin-storage__crumbs" aria-label="{{ t('storage.folder') }}">
+    {% for crumb in listing.crumbs %}
+    {% if not loop.last %}
+    <a href="{{ storage_url }}?{{ {'prefix': crumb.prefix}|urlencode }}">{{ crumb.name }}</a>
+    <span class="tempest-admin-storage__sep" aria-hidden="true">/</span>
+    {% else %}
+    <span aria-current="page">{{ crumb.name }}</span>
+    {% endif %}
+    {% endfor %}
+  </nav>
+
+  {% if not browser.read_only %}
+  <form method="post" action="{{ storage_url }}/upload" enctype="multipart/form-data"
+        class="tempest-admin-storage__upload">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <input type="hidden" name="prefix" value="{{ listing.prefix }}">
+    <label class="tempest-admin-storage__field">
+      <span>{{ t("storage.file") }}</span>
+      <input type="file" name="file" required>
+    </label>
+    <label class="tempest-admin-storage__field">
+      <span>{{ t("storage.save_as") }} <small>({{ t("storage.save_as_optional") }} <code>a/b.txt</code> {{ t("storage.save_as_folders") }})</small></span>
+      <input type="text" name="name" placeholder="{{ t('storage.name_placeholder') }}" autocomplete="off">
+    </label>
+    <label class="tempest-admin-storage__check">
+      <input type="checkbox" name="overwrite" value="true">
+      <span>{{ t("storage.overwrite") }}</span>
+    </label>
+    <button type="submit" class="tempest-admin-btn">{{ t("storage.upload") }}</button>
+    <p class="tempest-admin-form__hint">
+      {{ t("storage.upload_limit", size=browser.max_upload_bytes|filesizeformat(true)) }}
+      <code>{{ listing.prefix or "/" }}</code>.
+    </p>
+  </form>
+  {% endif %}
+
+  {% if listing.entries %}
+  <div class="tempest-admin-table-wrap">
+    <table class="tempest-admin-list__table tempest-admin-storage__table">
+      <thead>
+        <tr>
+          <th>{{ t("storage.col.name") }}</th>
+          <th class="tempest-admin-storage__num">{{ t("storage.col.size") }}</th>
+          <th class="tempest-admin-storage__wide">{{ t("storage.col.type") }}</th>
+          <th class="tempest-admin-storage__wide">{{ t("storage.col.modified") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in listing.entries %}
+        <tr>
+          {% if entry.is_folder %}
+          <td>
+            <a class="tempest-admin-storage__name tempest-admin-storage__name--folder"
+               href="{{ storage_url }}?{{ {'prefix': entry.key}|urlencode }}">{{ entry.name }}/</a>
+          </td>
+          <td class="tempest-admin-storage__num">—</td>
+          <td class="tempest-admin-storage__wide">{{ t("storage.folder_kind") }}</td>
+          <td class="tempest-admin-storage__wide">—</td>
+          {% else %}
+          <td>
+            <a class="tempest-admin-storage__name"
+               href="{{ storage_url }}/object?{{ {'key': entry.key}|urlencode }}">{{ entry.name }}</a>
+          </td>
+          <td class="tempest-admin-storage__num">{% if entry.size is not none %}{{ entry.size|filesizeformat(true) }}{% else %}—{% endif %}</td>
+          <td class="tempest-admin-storage__wide"><code>{{ entry.content_type or "—" }}</code></td>
+          <td class="tempest-admin-storage__wide">{{ entry.last_modified.strftime("%Y-%m-%d %H:%M") if entry.last_modified else "—" }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="tempest-admin-empty">
+    {% if listing.prefix %}{{ t("storage.nothing_under") }} <code>{{ listing.prefix }}</code>.{% else %}{{ t("storage.empty") }}{% endif %}
+  </p>
+  {% endif %}
+
+  {% if listing.pages > 1 %}
+  <nav class="tempest-admin-list__pagination" aria-label="{{ t('common.pagination') }}">
+    {% if listing.page > 1 %}
+    <a href="{{ storage_url }}?{{ {'prefix': listing.prefix, 'page': listing.page - 1}|urlencode }}">← {{ t("common.prev") }}</a>
+    {% endif %}
+    <span>{{ t("common.page_of", page=listing.page, pages=listing.pages) }}</span>
+    {% if listing.page < listing.pages %}
+    <a href="{{ storage_url }}?{{ {'prefix': listing.prefix, 'page': listing.page + 1}|urlencode }}">{{ t("common.next") }} →</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
