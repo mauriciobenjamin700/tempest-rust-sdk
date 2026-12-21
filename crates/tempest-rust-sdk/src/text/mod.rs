@@ -21,11 +21,15 @@
 
 mod fuzzy;
 mod normalize;
+#[cfg(feature = "geo")]
+mod sequence;
 mod similarity;
 mod tables;
 
 pub use fuzzy::{CutoffError, FuzzyIndex, FuzzyMatch, SearchOptions, max_edits};
 pub use normalize::{Token, normalize_text, strip_accents, tokenize};
+#[cfg(feature = "geo")]
+pub(crate) use sequence::sequence_ratio;
 pub use similarity::{levenshtein, similarity, trigrams};
 
 /// The Unicode version of the embedded tables: the `unicodedata` of the
