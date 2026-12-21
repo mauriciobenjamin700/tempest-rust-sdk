@@ -4944,3 +4944,50 @@ Redis descartável (dump completo de chaves, JSON e TTLs) e 15 casos de
 posição ao vivo, tráfego da frota e `match_quality`, e vocabulário de viagem
 (`trip_vocabulary`, `parse_trip_intent`); o `GeoPointMixin` e os
 repositórios por raio vieram na D107.
+
+## D110 — `geo`: pedido de viagem em português (`parse_trip_intent`) (2026-12-21)
+
+**Contexto.** `trip_vocabulary` e `trip_intent` ficaram de fora da D105 porque
+dependem do `difflib.SequenceMatcher`, que o crate não tinha. São offline e
+independentes do que falta no `geo` (posição ao vivo e tráfego).
+
+**Decisão.**
+
+- **`SequenceMatcher.ratio` portado, sem crate nova.** `text::sequence_ratio`
+  (`pub(crate)`) segue o algoritmo do `difflib`, com o desempate do maior
+  bloco e o `autojunk` a partir de 200 caracteres. As crates de *diff* usam
+  outro algoritmo (Myers, Patience) e dariam outra razão.
+- **`TripCityIndex` no lugar do argumento de três formas.** O Python recebe
+  `Iterable[Municipality] | TripCityIndex | None`. No Rust o índice é sempre
+  explícito: `TripCityIndex::country()` (o `None`, montado uma vez por
+  processo) ou `build_trip_city_index(cidades)`. Montar um índice por frase
+  era o erro fácil de cometer, e a assinatura agora o mostra.
+- **Candidatos em `Arc<Municipality>`.** O índice aceita município que não é
+  do IBGE (um distrito que o serviço atende), então não exige `&'static`.
+- **Tipos fechados.** `WEEKDAYS` e `next_weekday` usam `chrono::Weekday`;
+  `period` é `&'static str`, sempre uma chave de `PERIODS`; `unrecognized` é
+  `BTreeMap<TripRoleEnum, String>`. Os conjuntos do vocabulário são *slices*.
+- **`trip_vocabulary` é módulo público.** Nomes como `MONTHS` e `DAY_WORD` só
+  fazem sentido com o módulo na frente, como no Python, que também não os
+  re-exporta em `geo`.
+
+**Divergências conscientes.**
+
+- **Sem `fuzzy_cache` no índice.** No Python o cache de semelhança cresce sem
+  limite, com chave vinda do texto do usuário, num índice que vive o processo
+  inteiro. No Rust ele vive só durante a frase. O resultado é o mesmo.
+- **Dia gigante não derruba.** `"dia 99999999999999999999"` levanta
+  `OverflowError` no Python; no Rust vira `unresolved_date`.
+- **Só dígito ASCII em data.** O `\d` do Python aceita dígito de outros
+  alfabetos; `NUMERIC_DATE` e `"dia N"` leem `0-9` (o `normalize_text` já
+  converte os de largura cheia em `"dia N"`).
+
+**Consequências.** Contrato `geo_trip_intent.json`
+(`scripts/python_geo_trip_intent_fixtures.py`): o vocabulário, os nomes
+falados e a chave fonética dos 5571 municípios, `next_weekday` e
+`day_of_month` numa grade de datas, e o `TripIntent` inteiro de cada frase:
+as escritas à mão nos índices do país e restrito, uma amostra no vazio, e 400
+montadas do vocabulário com semente fixa e erros de digitação. Faltam no `geo`:
+posição ao vivo (`live`, `live_router`), tráfego (`osm`, `road_graph`,
+`map_matching`, `traffic`, `traffic_router`, `match_quality`,
+`road_inference`) e `places`.

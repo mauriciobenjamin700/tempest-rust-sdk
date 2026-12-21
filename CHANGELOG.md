@@ -26,6 +26,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Pedido de viagem em português em `geo` (D110): `parse_trip_intent`
+  (`TripIntent`, `CityMention`) lê origem, destino, data, período e "sair
+  agora" de uma frase; `TripCityIndex` (`country()` ou
+  `build_trip_city_index`), `spoken_names`, `vocalized_key`, `next_weekday`,
+  `day_of_month` e o módulo `trip_vocabulary`. Contrato em
+  `tests/geo_trip_intent_contract.rs`.
 - Busca por raio no banco em `geo` (D107, `geo` + `db`): `#[model(...,
   geo_point)]` com as colunas `latitude`/`longitude`, o trait
   `GeoPointMixin` e `Model::coordinate`; `geo_point_index`,

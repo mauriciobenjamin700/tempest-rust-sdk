@@ -458,11 +458,65 @@ assert_eq!(centroid, Some(Coordinate::new(-22.2, -48.7)));
 `complement`) → full address (`"address, city, UF, country"`) → state
 centroid, logging geocoder failures at `WARN`.
 
+## A trip request in Portuguese: `parse_trip_intent`
+
+`parse_trip_intent` reads what a passenger typed or said in Brazilian
+Portuguese and returns origin, destination, date and part of the day, with no
+model and no network.
+
+```rust
+use chrono::NaiveDate;
+use tempest_rust_sdk::geo::{
+    TripCityIndex, TripRoleEnum, build_trip_city_index, municipality_by_name, parse_trip_intent,
+};
+
+let today = NaiveDate::from_ymd_opt(2026, 10, 14).unwrap();
+let country = TripCityIndex::country();
+
+let intent = parse_trip_intent("quero ir de teresinha pra Sobrau sexta de manhã", today, country);
+assert_eq!(intent.origin.unwrap().name(), Some("Teresina"));
+assert_eq!(intent.destination.unwrap().name(), Some("Sobral"));
+assert_eq!(intent.departure_date.unwrap().to_string(), "2026-10-16");
+assert_eq!(intent.period, Some("manha"));
+
+let now = parse_trip_intent("picos teresina agora mesmo", today, country);
+assert!(now.departure_now);
+assert_eq!(now.departure_date, Some(today));
+
+let served = [("Teresina", "PI"), ("Picos", "PI"), ("Sobral", "CE")]
+    .into_iter()
+    .filter_map(|(name, uf)| municipality_by_name(name, uf, None).ok().flatten());
+let index = build_trip_city_index(served);
+let outside = parse_trip_intent("de Teresina pra Natal amanhã", today, &index);
+assert_eq!(outside.destination, None);
+assert_eq!(outside.unrecognized[&TripRoleEnum::Destination], "natal");
+```
+
+- **Transcription errors.** `"teresinha"` matches by similarity, `"Sobrau"`
+  by a phonetic key (`vocalized_key`: the syllable-final "l" spoken as "u")
+  and `"pedro segundo"` by the Roman numeral said as a word.
+- **Homonyms.** `"Batalha"` is in PI and AL: both come back in
+  `CityMention::candidates`, `resolved()` is `None` and the app decides.
+  `"Batalha no Piauí"` settles it.
+- **A date that does not exist** (`"30/02"`) comes back in
+  `unresolved_date`, to ask about instead of searching with no date.
+- **Leaving now.** `"agora"`, `"já"`, `"o quanto antes"` set
+  `departure_now` and today's date; a date said in the phrase wins.
+
+!!! tip "Only the cities you serve"
+    Build the index with `build_trip_city_index` once and reuse it. A real
+    city outside it comes back in `unrecognized`. `TripCityIndex::country()`
+    is the whole country, built on first use; there, a loose lowercase word
+    is a city only when the phrase is nothing but cities (`"estou feliz"` is
+    not Feliz, RS).
+
+The words the parser knows are constants in
+`tempest_rust_sdk::geo::trip_vocabulary`.
+
 ## Not ported yet
 
-Live position, fleet traffic, `match_quality` and the trip vocabulary
-(`trip_vocabulary`, `parse_trip_intent`). They come in the next slices
-(D103, D104, D105, D107, D109).
+Live position, fleet traffic (with `match_quality`) and `places`. They come
+in the next slices (D110).
 
 ## Recap
 
@@ -476,6 +530,8 @@ Live position, fleet traffic, `match_quality` and the trip vocabulary
 - `OsrmBackend`, `NominatimBackend`, `CachedGeocodingBackend` (in-memory or
   Redis), `cep_to_coordinate` and `resolve_br_coordinate` cover routing and
   geocoding without a paid API.
+- `parse_trip_intent` reads origin, destination, date and part of the day
+  from a phrase.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
 - `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`

@@ -27,10 +27,12 @@
 //!   (`#[model(..., geo_point)]`), [`geo_point_index`],
 //!   [`haversine_distance_sql`], [`GeoRepositoryMixin`] (`nearby`,
 //!   `paginate_nearby`, [`NearbyMatch`]) and [`PostGisRepositoryMixin`]
-//!   (D107).
+//!   (D107);
+//! - what a passenger typed or said: [`parse_trip_intent`] reads origin,
+//!   destination, date and part of the day ([`TripIntent`]) over a
+//!   [`TripCityIndex`], with the words in [`trip_vocabulary`] (D110).
 //!
-//! Live position, fleet traffic and the trip vocabulary are not ported
-//! yet (D103, D105, D107, D109).
+//! Live position and fleet traffic are not ported yet (D103, D109).
 
 mod br;
 mod br_map;
@@ -54,6 +56,10 @@ mod routing;
 mod schemas;
 mod support;
 mod text_search;
+mod trip_dates;
+mod trip_index;
+mod trip_intent;
+pub mod trip_vocabulary;
 
 pub use br::{
     CEP_PATTERN, CepToCoordinateOptions, ResolveBrCoordinateOptions, UF_CENTROIDS,
@@ -125,3 +131,6 @@ pub use schemas::{
     BoundingBox, Coordinate, DistanceMatrix, GeocodeAddress, GeocodeResult, RouteThroughResult,
     TravelEstimate,
 };
+pub use trip_dates::{day_of_month, next_weekday};
+pub use trip_index::{TripCityIndex, build_trip_city_index, spoken_names, vocalized_key};
+pub use trip_intent::{CityMention, TripIntent, parse_trip_intent};

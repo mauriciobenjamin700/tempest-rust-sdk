@@ -245,6 +245,8 @@ em 20/12/2026 (D107). **Em 20/12/2026 (D109):** roteamento (OSRM:
 `GeocodingBackend`, `NominatimBackend`, `GeocodeAddress`, `GeocodeResult`),
 cache de geocodificação (`CachedGeocodingBackend`, `GeocodeCacheStore`,
 `InMemoryGeocodeCacheStore`, `RedisGeocodeCacheStore`) e os helpers BR
-(`cep_to_coordinate`, `resolve_br_coordinate`). Falta: posição ao vivo,
-tráfego e `match_quality` e o vocabulário de viagem (`trip_vocabulary`,
-`parse_trip_intent`).
+(`cep_to_coordinate`, `resolve_br_coordinate`). **Em 21/12/2026
+(D110):** o pedido de viagem em português (`parse_trip_intent`,
+`TripCityIndex`, `build_trip_city_index`, `trip_vocabulary`). Falta: posição
+ao vivo, tráfego da frota (`osm`, `road_graph`, `map_matching`, `traffic`,
+`match_quality`, `road_inference`) e `places`.
