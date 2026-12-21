@@ -1,0 +1,2972 @@
+{
+  "defaults": {
+    "max_clock_skew_seconds": 30.0,
+    "key_prefix": "geo:live",
+    "ttl_seconds": 300,
+    "interval_seconds": 5.0,
+    "min_distance_m": 10.0,
+    "event": "live_position",
+    "cleared_event": "live_position_cleared",
+    "inactive_error": "Channel is not accepting positions"
+  },
+  "store": [
+    {
+      "name": "full position and utc conversion",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": "-5.0892",
+            "lng": -42,
+            "accuracy_m": 8,
+            "speed_kmh": 42.5,
+            "heading": 359.9,
+            "recorded_at": "2025-12-31T20:00:00.120000-03:00",
+            "ignored": 1
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.0, \"accuracy_m\": 8.0, \"speed_kmh\": 42.5, \"heading\": 359.9, \"recorded_at\": \"2025-12-31T20:00:00.120000-03:00\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": -5.0892,
+            "lng": -42.0,
+            "accuracy_m": 8.0,
+            "speed_kmh": 42.5,
+            "heading": 359.9,
+            "recorded_at": "2025-12-31T20:00:00.120000-03:00"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.0, \"accuracy_m\": 8.0, \"speed_kmh\": 42.5, \"heading\": 359.9, \"recorded_at\": \"2025-12-31T20:00:00.120000-03:00\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "unix timestamp",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": 0,
+            "lng": 0,
+            "recorded_at": 1767000000.5
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": 0.0, \"lng\": 0.0, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-29T09:20:00.500000Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": 0.0,
+            "lng": 0.0,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-12-29T09:20:00.500000Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": 0.0, \"lng\": 0.0, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-29T09:20:00.500000Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "throttle, replay, distance and ttl renewal",
+      "options": {
+        "ttl_seconds": 120
+      },
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225604.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.79,
+            "recorded_at": "2025-12-31T23:00:04Z"
+          }
+        },
+        {
+          "op": "expire",
+          "key": "geo:live:trip-1",
+          "seconds": 3
+        },
+        {
+          "op": "publish",
+          "clock": 1767225630.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.79,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225630.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.80189,
+            "recorded_at": "2025-12-31T23:00:30Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225631.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8017,
+            "recorded_at": "2025-12-31T23:00:31Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225636.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.79,
+            "recorded_at": "2025-12-31T23:00:36Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225605.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.7,
+            "recorded_at": "2025-12-31T23:00:59Z"
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 3,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 3,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8017, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:31Z\"}, \"received_at\": 1767225631.0}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.79, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:36Z\"}, \"received_at\": 1767225636.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.79, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:36Z\"}, \"received_at\": 1767225636.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": -5.0892,
+            "lng": -42.79,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-12-31T23:00:36Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 120,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.79, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:36Z\"}, \"received_at\": 1767225636.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "disabled checks",
+      "options": {
+        "min_interval_seconds": 0.0,
+        "min_distance_m": 0.0
+      },
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:01Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225599.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:02Z"
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-12-31T23:00:01Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "own prefix and independent channels",
+      "options": {
+        "key_prefix": "rides"
+      },
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "ação 2",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "ação 2"
+        },
+        {
+          "op": "latest",
+          "channel": "never"
+        },
+        {
+          "op": "clear",
+          "channel": "trip-1"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "rides:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "rides:ação 2",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            },
+            {
+              "key": "rides:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          },
+          "redis": [
+            {
+              "key": "rides:ação 2",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            },
+            {
+              "key": "rides:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "rides:ação 2",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            },
+            {
+              "key": "rides:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "rides:ação 2",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "rides:ação 2",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 0",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "not json"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "not json"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "not json"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 1",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "[]"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "[]"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "[]"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 2",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "1"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 3",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "null"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "null"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "null"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 4",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 5",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": null, \"received_at\": 1}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": null, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": null, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 6",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2}, \"received_at\": 1}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2}, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2}, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 7",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00\"}, \"received_at\": 1}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00\"}, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00\"}, \"received_at\": 1}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 8",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 9",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": null}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": null}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": null}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 10",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \"x\"}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \"x\"}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \"x\"}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 11",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": [1]}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": [1]}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": [1]}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 12",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": 1767225599.0}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": 1767225599.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": 1.0,
+            "lng": 2.0,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-01-01T00:00:00Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": 1767225599.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": 1767225599.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 13",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \" 1767225599.0 \"}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \" 1767225599.0 \"}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": 1.0,
+            "lng": 2.0,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-01-01T00:00:00Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \" 1767225599.0 \"}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": \" 1767225599.0 \"}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "stored value 14",
+      "ops": [
+        {
+          "op": "raw_set",
+          "key": "geo:live:trip-1",
+          "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": true}"
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": null,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": true}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": 1.0,
+            "lng": 2.0,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-01-01T00:00:00Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": -1,
+              "value": "{\"position\": {\"lat\": 1, \"lng\": 2, \"recorded_at\": \"2025-01-01T00:00:00Z\"}, \"received_at\": true}"
+            }
+          ]
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "audience",
+      "audience": [
+        "bob",
+        "alice",
+        "bob"
+      ],
+      "options": {
+        "event_name": "moved",
+        "cleared_event_name": "gone"
+      },
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "publish",
+          "clock": 1767225601.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.0,
+            "recorded_at": "2025-12-31T23:00:01Z"
+          }
+        },
+        {
+          "op": "clear",
+          "channel": "trip-1"
+        },
+        {
+          "op": "publish",
+          "clock": 1767225601.0,
+          "channel": " trip ção ",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:01Z"
+          }
+        },
+        {
+          "op": "clear",
+          "channel": " trip ção "
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": false,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": []
+        },
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live: trip ção ",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"received_at\": 1767225601.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": []
+        }
+      ],
+      "frames": [
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"moved\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"moved\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\"}, \"event\": \"gone\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\"}, \"event\": \"gone\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip \\u00e7\\u00e3o\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"eta\": null}, \"event\": \"moved\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip \\u00e7\\u00e3o\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:01Z\"}, \"eta\": null}, \"event\": \"moved\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \" trip \\u00e7\\u00e3o \"}, \"event\": \"gone\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \" trip \\u00e7\\u00e3o \"}, \"event\": \"gone\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": []
+    },
+    {
+      "name": "empty audience",
+      "audience": [],
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        },
+        {
+          "op": "latest",
+          "channel": "trip-1"
+        },
+        {
+          "op": "clear",
+          "channel": "trip-1"
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "accuracy_m": null,
+            "speed_kmh": null,
+            "heading": null,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          },
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        },
+        {
+          "answer": null,
+          "redis": []
+        }
+      ],
+      "frames": [],
+      "matrix": []
+    },
+    {
+      "name": "eta without routing",
+      "audience": [
+        "alice",
+        "bob",
+        "carol"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "mallory": [
+          -4.8278,
+          -42.1686
+        ]
+      },
+      "options": {
+        "mode": "bicycle"
+      },
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 196.68194853443896, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 98.7208816981352, \"duration_minutes\": 390.93469152461535, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": []
+    },
+    {
+      "name": "no targets",
+      "audience": [
+        "alice"
+      ],
+      "targets": {},
+      "routing": "ok",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": []
+    },
+    {
+      "name": "targets of nobody in the audience",
+      "audience": [
+        "alice"
+      ],
+      "targets": {
+        "mallory": [
+          -4.8278,
+          -42.1686
+        ]
+      },
+      "routing": "ok",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": []
+    },
+    {
+      "name": "eta with a routing that answers ok",
+      "audience": [
+        "alice",
+        "bob",
+        "carol",
+        "dave"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "dave": [
+          -5.0381,
+          -42.4608
+        ],
+        "mallory": [
+          0.0,
+          0.0
+        ]
+      },
+      "routing": "ok",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 2.0, \"duration_minutes\": 1.5, \"source\": \"fake\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 4.0, \"duration_minutes\": 3.0, \"source\": \"fake\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:dave",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 2.0, \"duration_minutes\": 1.5, \"source\": \"fake\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": [
+        [
+          [
+            [
+              -5.0892,
+              -42.8019
+            ]
+          ],
+          [
+            [
+              -5.0381,
+              -42.4608
+            ],
+            [
+              -4.8278,
+              -42.1686
+            ]
+          ],
+          "car"
+        ]
+      ]
+    },
+    {
+      "name": "eta with a routing that answers error",
+      "audience": [
+        "alice",
+        "bob",
+        "carol",
+        "dave"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "dave": [
+          -5.0381,
+          -42.4608
+        ],
+        "mallory": [
+          0.0,
+          0.0
+        ]
+      },
+      "routing": "error",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 98.7208816981352, \"duration_minutes\": 118.46505803776223, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:dave",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": [
+        [
+          [
+            [
+              -5.0892,
+              -42.8019
+            ]
+          ],
+          [
+            [
+              -5.0381,
+              -42.4608
+            ],
+            [
+              -4.8278,
+              -42.1686
+            ]
+          ],
+          "car"
+        ]
+      ]
+    },
+    {
+      "name": "eta with a routing that answers short",
+      "audience": [
+        "alice",
+        "bob",
+        "carol",
+        "dave"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "dave": [
+          -5.0381,
+          -42.4608
+        ],
+        "mallory": [
+          0.0,
+          0.0
+        ]
+      },
+      "routing": "short",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 98.7208816981352, \"duration_minutes\": 118.46505803776223, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:dave",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": [
+        [
+          [
+            [
+              -5.0892,
+              -42.8019
+            ]
+          ],
+          [
+            [
+              -5.0381,
+              -42.4608
+            ],
+            [
+              -4.8278,
+              -42.1686
+            ]
+          ],
+          "car"
+        ]
+      ]
+    },
+    {
+      "name": "eta with a routing that answers empty",
+      "audience": [
+        "alice",
+        "bob",
+        "carol",
+        "dave"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "dave": [
+          -5.0381,
+          -42.4608
+        ],
+        "mallory": [
+          0.0,
+          0.0
+        ]
+      },
+      "routing": "empty",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 98.7208816981352, \"duration_minutes\": 118.46505803776223, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:dave",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": [
+        [
+          [
+            [
+              -5.0892,
+              -42.8019
+            ]
+          ],
+          [
+            [
+              -5.0381,
+              -42.4608
+            ],
+            [
+              -4.8278,
+              -42.1686
+            ]
+          ],
+          "car"
+        ]
+      ]
+    },
+    {
+      "name": "eta with a routing that answers negative",
+      "audience": [
+        "alice",
+        "bob",
+        "carol",
+        "dave"
+      ],
+      "targets": {
+        "alice": [
+          -5.0381,
+          -42.4608
+        ],
+        "bob": [
+          -4.8278,
+          -42.1686
+        ],
+        "dave": [
+          -5.0381,
+          -42.4608
+        ],
+        "mallory": [
+          0.0,
+          0.0
+        ]
+      },
+      "routing": "negative",
+      "ops": [
+        {
+          "op": "publish",
+          "clock": 1767225600.0,
+          "channel": "trip-1",
+          "position": {
+            "lat": -5.0892,
+            "lng": -42.8019,
+            "recorded_at": "2025-12-31T23:00:00Z"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "answer": true,
+          "redis": [
+            {
+              "key": "geo:live:trip-1",
+              "type": "string",
+              "ttl": 300,
+              "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+            }
+          ]
+        }
+      ],
+      "frames": [
+        [
+          "live-test:alice",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:bob",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -4.8278, \"longitude\": -42.1686}, \"distance_km\": 98.7208816981352, \"duration_minutes\": 118.46505803776223, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:carol",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": null}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ],
+        [
+          "live-test:dave",
+          "{\"data\": {\"channel_id\": \"trip-1\", \"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"eta\": {\"target\": {\"latitude\": -5.0381, \"longitude\": -42.4608}, \"distance_km\": 49.66715872081792, \"duration_minutes\": 59.60059046498151, \"source\": \"heuristic\"}}, \"event\": \"live_position\", \"id\": null, \"retry\": null, \"prefix\": \"live-test\"}"
+        ]
+      ],
+      "matrix": [
+        [
+          [
+            [
+              -5.0892,
+              -42.8019
+            ]
+          ],
+          [
+            [
+              -5.0381,
+              -42.4608
+            ],
+            [
+              -4.8278,
+              -42.1686
+            ]
+          ],
+          "car"
+        ]
+      ]
+    }
+  ],
+  "errors": {
+    "ttl_seconds": "ttl_seconds must be at least 1",
+    "min_interval_seconds": "min_interval_seconds and min_distance_m must be >= 0",
+    "min_distance_m": "min_interval_seconds and min_distance_m must be >= 0"
+  },
+  "router": [
+    {
+      "name": "accepted",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "throttled",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "repeat": true,
+      "status": 200,
+      "response": "{\"accepted\":false}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "encoded channel",
+      "path": "/live/trip%20%C3%A7/position",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip ç"
+        ],
+        [
+          "channel_active",
+          "trip ç"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip ç",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "inactive",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "active": "no",
+      "status": 409,
+      "response": "{\"detail\":\"Channel is not accepting positions\",\"code\":\"CONFLICT\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "forbidden",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "user": "passenger",
+      "status": 403,
+      "response": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "no user",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "user": null,
+      "status": 403,
+      "response": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "forbidden and inactive",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "user": "passenger",
+      "active": "no",
+      "status": 403,
+      "response": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "forbidden and invalid",
+      "body": "{}",
+      "user": "passenger",
+      "status": 403,
+      "response": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "forbidden and empty",
+      "body": "",
+      "user": "passenger",
+      "status": 403,
+      "response": "{\"detail\":\"Forbidden\",\"code\":\"FORBIDDEN\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "forbidden and not json",
+      "body": "{",
+      "user": "passenger",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}",
+      "calls": [],
+      "redis": []
+    },
+    {
+      "name": "inactive and invalid",
+      "body": "{}",
+      "active": "no",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"lat\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"lng\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "active raises",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "active": "raise",
+      "status": 404,
+      "response": "{\"detail\":\"no such channel\",\"code\":\"CHANNEL_NOT_FOUND\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "active raises and invalid",
+      "body": "{}",
+      "active": "raise",
+      "status": 404,
+      "response": "{\"detail\":\"no such channel\",\"code\":\"CHANNEL_NOT_FOUND\",\"details\":{}}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "empty body",
+      "body": "",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "list body",
+      "body": "[]",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "text body",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "content_type": "text/plain",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"lat\\\": -5.0892, \\\"lng\\\": -42.8019, \\\"recorded_at\\\": \\\"2025-12-31T23:00:00Z\\\"}\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "get",
+      "method": "GET",
+      "body": "",
+      "status": 405,
+      "response": "{\"detail\":\"Method Not Allowed\"}",
+      "calls": [],
+      "redis": []
+    },
+    {
+      "name": "invalid 0",
+      "body": "{\"lat\": 91, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"lat\"],\"msg\":\"Input should be less than or equal to 90\",\"input\":91,\"ctx\":{\"le\":90.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 1",
+      "body": "{\"lat\": -90.5, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"lat\"],\"msg\":\"Input should be greater than or equal to -90\",\"input\":-90.5,\"ctx\":{\"ge\":-90.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 2",
+      "body": "{\"lat\": -5.0892, \"lng\": -181.0, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"lng\"],\"msg\":\"Input should be greater than or equal to -180\",\"input\":-181.0,\"ctx\":{\"ge\":-180.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 3",
+      "body": "{\"lat\": -5.0892, \"lng\": \"x\", \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"body\",\"lng\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 4",
+      "body": "{\"lat\": null, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"float_type\",\"loc\":[\"body\",\"lat\"],\"msg\":\"Input should be a valid number\",\"input\":null}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 5",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"heading\": 360}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"less_than\",\"loc\":[\"body\",\"heading\"],\"msg\":\"Input should be less than 360\",\"input\":360,\"ctx\":{\"lt\":360.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 6",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"heading\": -0.5}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"heading\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 7",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"heading\": 359.99}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": 359.99, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "invalid 8",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"heading\": \"a\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"body\",\"heading\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"a\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 9",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"speed_kmh\": -1}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"speed_kmh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 10",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"accuracy_m\": -0.1}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"accuracy_m\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.1,\"ctx\":{\"ge\":0.0}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 11",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00Z\", \"accuracy_m\": null}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-31T23:00:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "invalid 12",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31T23:00:00\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"timezone_aware\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2025-12-31T23:00:00\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 13",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2025-12-31\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"timezone_aware\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2025-12-31\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 14",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"2999-01-01T00:00:00Z\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Value error, recorded_at is in the future\",\"input\":\"2999-01-01T00:00:00Z\",\"ctx\":{\"error\":{}}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 15",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"soon\"}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"soon\",\"ctx\":{\"error\":\"input is too short\"}}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 16",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": null}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"datetime_type\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":null}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 17",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": true}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"datetime_type\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":true}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    },
+    {
+      "name": "invalid 18",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": 1767000000}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-29T09:20:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "invalid 19",
+      "body": "{\"lat\": -5.0892, \"lng\": -42.8019, \"recorded_at\": \"1767000000\"}",
+      "status": 200,
+      "response": "{\"accepted\":true}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": [
+        {
+          "key": "geo:live:trip-1",
+          "type": "string",
+          "ttl": 300,
+          "value": "{\"position\": {\"lat\": -5.0892, \"lng\": -42.8019, \"accuracy_m\": null, \"speed_kmh\": null, \"heading\": null, \"recorded_at\": \"2025-12-29T09:20:00Z\"}, \"received_at\": 1767225600.0}"
+        }
+      ]
+    },
+    {
+      "name": "invalid 20",
+      "body": "{\"lat\": 91, \"lng\": 181, \"recorded_at\": \"2025-12-31T23:00:00\", \"speed_kmh\": -1}",
+      "status": 422,
+      "response": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"lat\"],\"msg\":\"Input should be less than or equal to 90\",\"input\":91,\"ctx\":{\"le\":90.0}},{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"lng\"],\"msg\":\"Input should be less than or equal to 180\",\"input\":181,\"ctx\":{\"le\":180.0}},{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"speed_kmh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}},{\"type\":\"timezone_aware\",\"loc\":[\"body\",\"recorded_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2025-12-31T23:00:00\"}]}",
+      "calls": [
+        [
+          "authorize",
+          "trip-1"
+        ],
+        [
+          "channel_active",
+          "trip-1"
+        ]
+      ],
+      "redis": []
+    }
+  ]
+}

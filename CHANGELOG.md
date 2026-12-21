@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Posição ao vivo em `geo` (D111, `geo` + `cache` + `sse`):
+  `LivePositionStore` (`publish`, `latest`, `clear`) guarda a última posição
+  por canal no Redis, com throttle, distância mínima e TTL, e a entrega por
+  `SseBroker` ao público que o serviço nomeia (`LivePositionDelivery`), com a
+  ETA de cada um (`LivePositionEta`); `make_live_position_router` monta
+  `POST <prefix>/{channel_id}/position`. Os schemas `LivePositionSchema`,
+  `LivePositionEventSchema`, `LiveEtaSchema` e as constantes
+  `DEFAULT_LIVE_POSITION_*` só pedem `geo`. Contrato em
+  `tests/geo_live_contract.rs`.
 - Pedido de viagem em português em `geo` (D110): `parse_trip_intent`
   (`TripIntent`, `CityMention`) lê origem, destino, data, período e "sair
   agora" de uma frase; `TripCityIndex` (`country()` ou

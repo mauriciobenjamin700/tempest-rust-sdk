@@ -54,9 +54,10 @@
 //! feature, and link previews under `tempest_rust_sdk::share`, behind the
 //! `share` feature. Geolocation (distance, polyline, the IBGE municipalities,
 //! the map of Brazil, the decimal grid, travel estimates, the radius search,
-//! OSRM routing, Nominatim geocoding, geocode cache and trip requests in
-//! Portuguese) lives under `tempest_rust_sdk::geo`, behind `geo` (with `db` for the radius search,
-//! `http` for OSRM/Nominatim and `cache` for Redis), and the Brazilian states
+//! OSRM routing, Nominatim geocoding, geocode cache, trip requests in
+//! Portuguese and live position) lives under `tempest_rust_sdk::geo`, behind
+//! `geo` (with `db` for the radius search, `http` for OSRM/Nominatim, `cache`
+//! for Redis and `cache` + `sse` for live position), and the Brazilian states
 //! under `tempest_rust_sdk::locations`, always compiled. `RevenueCat` in-app
 //! subscriptions live under
 //! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
@@ -598,7 +599,8 @@ mod docs_examples {
         feature = "geo",
         feature = "sqlite",
         feature = "http",
-        feature = "cache"
+        feature = "cache",
+        feature = "sse"
     ))]
     #[doc = include_str!("../../../docs/geo.md")]
     struct GeoPtBr;
@@ -607,7 +609,8 @@ mod docs_examples {
         feature = "geo",
         feature = "sqlite",
         feature = "http",
-        feature = "cache"
+        feature = "cache",
+        feature = "sse"
     ))]
     #[doc = include_str!("../../../docs/geo.en.md")]
     struct GeoEnUs;

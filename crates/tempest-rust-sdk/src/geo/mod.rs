@@ -30,9 +30,12 @@
 //!   (D107);
 //! - what a passenger typed or said: [`parse_trip_intent`] reads origin,
 //!   destination, date and part of the day ([`TripIntent`]) over a
-//!   [`TripCityIndex`], with the words in [`trip_vocabulary`] (D110).
+//!   [`TripCityIndex`], with the words in [`trip_vocabulary`] (D110);
+//! - who is moving now: [`LivePositionSchema`] and, with `cache` and `sse`,
+//!   `LivePositionStore` (the latest position per channel, delivered to the
+//!   audience with each one's ETA) and `make_live_position_router` (D111).
 //!
-//! Live position and fleet traffic are not ported yet (D103, D109).
+//! Fleet traffic is not ported yet (D103, D109).
 
 mod br;
 mod br_map;
@@ -46,6 +49,11 @@ mod estimate;
 mod geocoding;
 mod geometry;
 mod grid;
+#[cfg(all(feature = "cache", feature = "sse"))]
+mod live;
+#[cfg(all(feature = "cache", feature = "sse"))]
+mod live_router;
+mod live_schemas;
 mod location;
 #[cfg(feature = "db")]
 mod location_db;
@@ -103,6 +111,22 @@ pub use geometry::{
 pub use grid::{
     DEFAULT_GRID_DECIMAL_PLACES, GridCellSchema, GridError, GridValue, cell_for, generate_grid,
     neighbor_cells, round_to_grid,
+};
+#[cfg(all(feature = "cache", feature = "sse"))]
+pub use live::{
+    AudienceResolver, EtaTargetsResolver, LivePositionDelivery, LivePositionEta, LivePositionStore,
+    LivePositionStoreError, LivePositionStoreOptions,
+};
+#[cfg(all(feature = "cache", feature = "sse"))]
+pub use live_router::{
+    LIVE_POSITION_INACTIVE_ERROR, LivePositionAuthorize, LivePositionChannelActive,
+    LivePositionPublishResponseSchema, LivePositionRouterOptions, make_live_position_router,
+};
+pub use live_schemas::{
+    DEFAULT_LIVE_POSITION_CLEARED_EVENT, DEFAULT_LIVE_POSITION_EVENT,
+    DEFAULT_LIVE_POSITION_INTERVAL_SECONDS, DEFAULT_LIVE_POSITION_KEY_PREFIX,
+    DEFAULT_LIVE_POSITION_MIN_DISTANCE_M, DEFAULT_LIVE_POSITION_TTL_SECONDS,
+    LIVE_POSITION_MAX_CLOCK_SKEW, LiveEtaSchema, LivePositionEventSchema, LivePositionSchema,
 };
 pub use location::{
     BR_CITY_MAX_LENGTH, BrCityCountSchema, BrLocationDistributionSchema, BrStateCountSchema,
