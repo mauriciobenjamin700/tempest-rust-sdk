@@ -1,15 +1,22 @@
-# Geolocation: distance, municipalities and the map of Brazil
+# Geolocation: distance, routing, geocoding and the map of Brazil
 
-`tempest_rust_sdk::geo` is the offline core of `tempest_fastapi_sdk.geo`
-1.0.0: spherical math, the polyline codec, the 5571 IBGE municipalities and
-the map of Brazil by state as SVG, plus the radius search in the database.
-Nothing here makes a request; what touches a database also needs the `db`
-feature. It sits behind the `geo` feature, the same name as the Python
-extra:
+`tempest_rust_sdk::geo` ports `tempest_fastapi_sdk.geo` 1.0.0 with no paid
+API: spherical math, the polyline codec, the 5571 IBGE municipalities, the map
+of Brazil by state as SVG, the decimal grid, offline travel estimates, the
+radius search in the database, OSRM routing, Nominatim geocoding, in-memory or
+Redis caching, and Brazilian CEP/address resolution. What touches a database
+also needs the `db` feature. It sits behind the `geo` feature, the same name as
+the Python extra:
 
 ```toml
 tempest-rust-sdk = { version = "0.1", features = ["geo"] }
 ```
+
+The HTTP clients (`OsrmBackend`, `NominatimBackend`) reuse `HttpClient` behind
+the `http` feature, and `RedisGeocodeCacheStore` reuses `RedisClient` behind
+the `cache` feature; the traits (`RoutingBackend`, `GeocodingBackend`,
+`GeocodeCacheStore`), `InMemoryGeocodeCacheStore`, `CachedGeocodingBackend`,
+`cep_to_coordinate` and `resolve_br_coordinate` compile with `geo` alone.
 
 The states (`UfEnum`, `RegionEnum`, `list_states`, `normalize_uf`) live in
 `tempest_rust_sdk::locations`, the port of `utils.locations`, and compile in
@@ -374,12 +381,88 @@ runs the radius and the order with `ST_DWithin` / `ST_Distance` over the
 same columns. Column names are checked against the model before they go
 into the SQL; the centre and the radius are bound parameters.
 
+## Routing (OSRM), geocoding (Nominatim) and cache
+
+With the `http` feature, `OsrmBackend` implements `RoutingBackend` (`route`,
+`route_through`, `matrix`) against any OSRM server using a caller-owned
+`HttpClient`, and `NominatimBackend` implements `GeocodingBackend` (`geocode`,
+`reverse`) against any Nominatim server (`format=jsonv2`, `addressdetails=1`,
+`User-Agent` and `Accept-Language` headers, `countrycodes` and `featureType`
+filters).
+
+`CachedGeocodingBackend` wraps any `GeocodingBackend` in front of a
+`GeocodeCacheStore` (`InMemoryGeocodeCacheStore` in-process or, with the
+`cache` feature, `RedisGeocodeCacheStore` over `AsyncRedisManager::client_proxy`):
+
+- `reverse` rounds the coordinate to `precision` decimal places (default `3`,
+  ~111 m, collapsing `-0.0` to `0.0`) **before** building the key and before
+  calling the wrapped backend — the exact GPS reading never leaves the process;
+- `geocode` keys by `<prefix>:search:v1:<sha256>` over the trimmed, casefolded
+  query so user search text never appears in cache keys;
+- store read/write failures and unparseable payloads log at `WARN` and degrade
+  to a cache miss; only the wrapped backend's own error reaches the caller.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::cache::AsyncRedisManager;
+use tempest_rust_sdk::geo::{
+    CachedGeocodingBackend, CachedGeocodingBackendOptions, Coordinate, InMemoryGeocodeCacheStore,
+    NominatimBackend, NominatimBackendOptions, OsrmBackend, OsrmBackendOptions,
+    RedisGeocodeCacheStore, RedisGeocodeCacheStoreOptions, ResolveBrCoordinateOptions,
+    resolve_br_coordinate,
+};
+use tempest_rust_sdk::http_client::{HttpClient, HttpClientOptions};
+
+# tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+let http = HttpClient::new(HttpClientOptions::default()).unwrap();
+
+let osrm = OsrmBackend::new(http.clone(), OsrmBackendOptions::default()).unwrap();
+assert_eq!(osrm.max_points(), 500);
+
+let nominatim = Arc::new(NominatimBackend::new(
+    http,
+    NominatimBackendOptions {
+        user_agent: "my-service/1.0".to_owned(),
+        language: Some("pt-BR".to_owned()),
+        country_codes: Some(vec!["BR".to_owned()]),
+        ..NominatimBackendOptions::default()
+    },
+));
+assert_eq!(nominatim.country_codes(), Some("br"));
+
+let memory = Arc::new(InMemoryGeocodeCacheStore::new());
+let cached = CachedGeocodingBackend::new(
+    nominatim,
+    memory,
+    CachedGeocodingBackendOptions::default(),
+);
+assert_eq!(cached.precision(), 3);
+
+let redis = AsyncRedisManager::new("redis://127.0.0.1:6379/0");
+let redis_store = RedisGeocodeCacheStore::new(
+    redis.client_proxy(),
+    RedisGeocodeCacheStoreOptions {
+        prefix: "app:".to_owned(),
+    },
+);
+assert_eq!(redis_store.prefix(), "app:");
+
+let centroid = resolve_br_coordinate(None, "sp", &ResolveBrCoordinateOptions::default()).await;
+assert_eq!(centroid, Some(Coordinate::new(-22.2, -48.7)));
+# });
+```
+
+`cep_to_coordinate` resolves a Brazilian postal code through any
+`GeocodingBackend`, and `resolve_br_coordinate` cascades CEP (in `address` or
+`complement`) → full address (`"address, city, UF, country"`) → state
+centroid, logging geocoder failures at `WARN`.
+
 ## Not ported yet
 
-Routing (OSRM), geocoding (Nominatim) and its cache, `cep_to_coordinate`
-and `resolve_br_coordinate`, live position, fleet traffic, `match_quality`
-and the trip vocabulary (`trip_vocabulary`, `parse_trip_intent`). They come
-in the next slices (D103, D104, D105, D107).
+Live position, fleet traffic, `match_quality` and the trip vocabulary
+(`trip_vocabulary`, `parse_trip_intent`). They come in the next slices
+(D103, D104, D105, D107, D109).
 
 ## Recap
 
@@ -390,6 +473,9 @@ in the next slices (D103, D104, D105, D107).
 - `render_br_map_svg` draws Brazil by state, with no network.
 - `generate_grid` and `GridCellSchema` give the same decimal cells as
   Python; `estimate_travel` estimates a trip with no routing server.
+- `OsrmBackend`, `NominatimBackend`, `CachedGeocodingBackend` (in-memory or
+  Redis), `cep_to_coordinate` and `resolve_br_coordinate` cover routing and
+  geocoding without a paid API.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
 - `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`

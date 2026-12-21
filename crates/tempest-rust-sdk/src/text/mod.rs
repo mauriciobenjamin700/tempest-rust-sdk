@@ -34,3 +34,13 @@ pub use similarity::{levenshtein, similarity, trigrams};
 pub fn unidata_version() -> &'static str {
     tables::unidata_version()
 }
+
+/// Python's `str.casefold` using the embedded Python Unicode tables.
+#[cfg(feature = "geo")]
+pub(crate) fn casefold(text: &str) -> String {
+    let mut folded: String = String::with_capacity(text.len());
+    for character in text.chars() {
+        tables::push_casefold(character, &mut folded);
+    }
+    folded
+}

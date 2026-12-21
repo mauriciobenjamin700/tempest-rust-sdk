@@ -1,14 +1,14 @@
-//! Geolocation without a paid API, the offline core: the port of the
-//! network-free part of `tempest_fastapi_sdk.geo`, behind the `geo`
-//! feature.
+//! Geolocation without a paid API: the port of `tempest_fastapi_sdk.geo`,
+//! behind the `geo` feature.
 //!
 //! - [`haversine_km`] and the spatial helpers ([`bounding_box`],
 //!   [`within_radius`], [`nearest`], [`initial_bearing`],
 //!   [`destination_point`], [`point_in_polygon`], [`polygon_area_km2`],
 //!   [`path_length_km`]);
 //! - the encoded polyline codec ([`encode_polyline`], [`decode_polyline`]);
-//! - Brazil: [`uf_centroid`], [`extract_cep`], every IBGE municipality
-//!   offline ([`municipality_by_ibge_code`], [`municipality_by_name`],
+//! - Brazil: [`uf_centroid`], [`extract_cep`], [`cep_to_coordinate`],
+//!   [`resolve_br_coordinate`], every IBGE municipality offline
+//!   ([`municipality_by_ibge_code`], [`municipality_by_name`],
 //!   [`search_municipalities`], [`find_municipalities_in_text`],
 //!   [`resolve_br_municipality`]) and the state map
 //!   ([`render_br_map_svg`], [`br_map_legend`], [`uf_at`],
@@ -16,6 +16,11 @@
 //! - the decimal grid ([`round_to_grid`], [`cell_for`], [`generate_grid`],
 //!   [`neighbor_cells`], [`GridCellSchema`]) and the offline travel
 //!   estimate ([`estimate_travel`], [`estimate_route_through`]);
+//! - routing ([`RoutingBackend`] and, with `http`, `OsrmBackend`),
+//!   geocoding ([`GeocodingBackend`] and, with `http`, `NominatimBackend`),
+//!   and geocoding cache ([`CachedGeocodingBackend`], [`GeocodeCacheStore`],
+//!   [`InMemoryGeocodeCacheStore`] and, with `cache`, `RedisGeocodeCacheStore`)
+//!   (D109);
 //! - where a row is: [`BrLocationSchema`] at the API edge and, with `db`,
 //!   [`BrLocationMixin`] (`#[model(..., br_location)]`),
 //!   [`br_location_distribution`] (D104), [`GeoPointMixin`]
@@ -24,18 +29,19 @@
 //!   `paginate_nearby`, [`NearbyMatch`]) and [`PostGisRepositoryMixin`]
 //!   (D107).
 //!
-//! Routing (OSRM), geocoding (Nominatim) and its cache, live position,
-//! fleet traffic and the trip vocabulary are not ported yet (D103, D105,
-//! D107).
+//! Live position, fleet traffic and the trip vocabulary are not ported
+//! yet (D103, D105, D107, D109).
 
 mod br;
 mod br_map;
+mod cache;
 #[cfg(feature = "db")]
 mod db;
 mod decimal;
 mod distance;
 mod enums;
 mod estimate;
+mod geocoding;
 mod geometry;
 mod grid;
 mod location;
@@ -44,16 +50,27 @@ mod location_db;
 mod location_schema;
 mod municipalities;
 mod polyline;
+mod routing;
 mod schemas;
 mod support;
 mod text_search;
 
-pub use br::{CEP_PATTERN, UF_CENTROIDS, extract_cep, uf_centroid};
+pub use br::{
+    CEP_PATTERN, CepToCoordinateOptions, ResolveBrCoordinateOptions, UF_CENTROIDS,
+    cep_to_coordinate, extract_cep, resolve_br_coordinate, uf_centroid,
+};
 pub use br_map::{
     BR_MAP_LEVELS, BR_MAP_MAX_RADIUS, BR_MAP_MIN_RADIUS, BR_MAP_PADDING, BR_MAP_WIDTH, BrMapError,
     BrMapLegendEntry, BrMapPoint, RenderBrMapSvgOptions, br_map_height, br_map_legend,
     br_state_outlines, project_br, render_br_map_svg, uf_at,
 };
+pub use cache::{
+    CachedGeocodingBackend, CachedGeocodingBackendOptions, DEFAULT_GEOCODE_CACHE_KEY_PREFIX,
+    DEFAULT_GEOCODE_CACHE_PRECISION, DEFAULT_GEOCODE_CACHE_TTL_SECONDS, GeocodeCacheError,
+    GeocodeCacheFuture, GeocodeCacheStore, InMemoryGeocodeCacheStore,
+};
+#[cfg(feature = "cache")]
+pub use cache::{RedisGeocodeCacheStore, RedisGeocodeCacheStoreOptions};
 #[cfg(feature = "db")]
 pub use db::{
     GeoDbError, GeoPointMixin, GeoRepositoryMixin, NearbyMatch, NearbyOptions,
@@ -68,6 +85,11 @@ pub use estimate::{
     EstimateRouteThroughOptions, EstimateTravelOptions, duration_factor, estimate_route_through,
     estimate_travel,
 };
+pub use geocoding::{
+    DEFAULT_NOMINATIM_BASE_URL, GeocodingBackend, GeocodingError, GeocodingFuture,
+};
+#[cfg(feature = "http")]
+pub use geocoding::{NominatimBackend, NominatimBackendOptions, NominatimGeocodeOptions};
 pub use geometry::{
     GeometryError, bounding_box, destination_point, initial_bearing, nearest, path_length_km,
     point_in_polygon, polygon_area_km2, within_radius,
@@ -93,4 +115,13 @@ pub use municipalities::{
 pub use polyline::{
     DEFAULT_POLYLINE_PRECISION, PolylineDecodeError, decode_polyline, encode_polyline,
 };
-pub use schemas::{BoundingBox, Coordinate, DistanceMatrix, RouteThroughResult, TravelEstimate};
+pub use routing::{
+    DEFAULT_MODE_PROFILES, DEFAULT_OSRM_BASE_URL, DEFAULT_OSRM_MAX_POINTS, RouteOptions,
+    RouteThroughOptions, RoutingBackend, RoutingError, RoutingFuture,
+};
+#[cfg(feature = "http")]
+pub use routing::{OsrmBackend, OsrmBackendOptions};
+pub use schemas::{
+    BoundingBox, Coordinate, DistanceMatrix, GeocodeAddress, GeocodeResult, RouteThroughResult,
+    TravelEstimate,
+};

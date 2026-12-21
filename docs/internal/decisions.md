@@ -4848,3 +4848,99 @@ redação, `on_recorded` falhando, HMAC-only) e `RevenueCatClient::get_subscribe
 contra `FakeHttp` (`200`, `201` com `%24`/`%3A`/`%2F`, `401` e ids inválidos).
 Página bilíngue em `docs/revenuecat.md` / `docs/revenuecat.en.md`, com exemplos
 rodando em `docs_examples`.
+
+## D109 — `geo`: roteamento (OSRM), geocodificação (Nominatim), cache e helpers BR (2026-12-20)
+
+**Contexto.** As fatias D103, D104 e D105 entregaram o núcleo offline, o mapa
+do Brasil, `BRLocationMixin`/`BrLocationSchema`, a grade decimal e a estimativa
+offline de `geo` (v1.0.0), deixando para a próxima fatia `geo/routing.py`
+(OSRM), `geo/geocoding.py` (Nominatim), `geo/cache.py` (cache de geocodificação
+em memória e no Redis) e o par `cep_to_coordinate`/`resolve_br_coordinate` de
+`geo/br.py`.
+
+**Decisão.**
+
+- **Traits, schemas, cache em memória e helpers BR só com `geo`; clientes HTTP
+  atrás de `http`; store Redis atrás de `cache`.**
+  - Sempre sob `geo`: `GeocodeAddress`, `GeocodeResult`, `RoutingBackend`,
+    `RoutingError`, `RoutingFuture`, `RouteOptions`, `RouteThroughOptions`,
+    `DEFAULT_OSRM_BASE_URL`, `DEFAULT_MODE_PROFILES`, `DEFAULT_OSRM_MAX_POINTS`,
+    `GeocodingBackend`, `GeocodingError`, `GeocodingFuture`,
+    `DEFAULT_NOMINATIM_BASE_URL`, `GeocodeCacheStore`, `GeocodeCacheError`,
+    `GeocodeCacheFuture`, `InMemoryGeocodeCacheStore`,
+    `CachedGeocodingBackend`, `CachedGeocodingBackendOptions`,
+    `DEFAULT_GEOCODE_CACHE_PRECISION`, `DEFAULT_GEOCODE_CACHE_TTL_SECONDS`,
+    `DEFAULT_GEOCODE_CACHE_KEY_PREFIX`, `CepToCoordinateOptions`,
+    `cep_to_coordinate`, `ResolveBrCoordinateOptions` e
+    `resolve_br_coordinate`.
+  - Sob `geo` + `http`: `OsrmBackend` (`OsrmBackendOptions`) e
+    `NominatimBackend` (`NominatimBackendOptions`, `NominatimGeocodeOptions`),
+    recebendo o `HttpClient` do próprio crate (D29), sem crate nova.
+  - Sob `geo` + `cache`: `RedisGeocodeCacheStore`
+    (`RedisGeocodeCacheStoreOptions`), sobre o `RedisClient` do
+    `AsyncRedisManager::client_proxy`, exatamente como os outros stores Redis.
+  - As três combinações `geo,http`, `geo,cache` e `geo,http,cache` entram em
+    `COMBINATIONS` de `scripts/check_features.sh`.
+- **Nomenclatura (D3).** `OSRMBackend` vira `OsrmBackend` pela regra de casing
+  de acrônimo; os demais nomes (`RoutingBackend`, `GeocodingBackend`,
+  `NominatimBackend`, `GeocodeAddress`, `GeocodeResult`, `GeocodeCacheStore`,
+  `InMemoryGeocodeCacheStore`, `RedisGeocodeCacheStore`,
+  `CachedGeocodingBackend`, `cep_to_coordinate`, `resolve_br_coordinate`)
+  mantêm o nome exato do Python.
+- **URLs e chaves byte a byte.**
+  - Coordenadas nas URLs do OSRM e nos parâmetros `lat`/`lon` do Nominatim são
+    formatadas com `python::repr_float` (`-23.0`, nunca `-23`), igualando
+    `f"{p.longitude},{p.latitude}"` e `httpx`.
+  - O arredondamento de `CachedGeocodingBackend::reverse` usa formatação
+    decimal exata half-to-even (`format!("{v:.p$}").parse::<f64>() + 0.0`),
+    colapsando `-0.0` em `0.0`, igualando `round(float, precision) + 0.0` do
+    CPython inclusive em fronteiras como `2.675`, `1.005`, `1.125` e `1.375`.
+  - A chave de busca normaliza com `python::strip` e `text::casefold` (tabelas
+    Unicode 15.1 do Python) antes do SHA-256, igualando Python mesmo para
+    `"Straße"`, `"İstanbul"` e separadores `\x1c`–`\x1f`.
+  - `InMemoryGeocodeCacheStore` aceita relógio monotônico injetável
+    (`with_clock`) para testes determinísticos sem `sleep`.
+- **Per-call override no Nominatim.** `NominatimBackend::geocode_with_options`
+  recebe `NominatimGeocodeOptions { country_codes, feature_type }`: `None`
+  mantém o default do backend; `Some(vec![])` ou `Some("")` desabilita o
+  filtro naquela chamada, espelhando `country_codes=""` / `feature_type=""` do
+  Python.
+- **Erros fechados.** `RoutingError::{InvalidInput, Backend}` separa o
+  `ValueError` local (checado antes de qualquer I/O) do `RuntimeError` de
+  transporte/resposta; `GeocodingError::Backend` representa falhas do
+  geocodificador; `GeocodeCacheError` é sempre capturado e logado em `WARN`
+  pelo `CachedGeocodingBackend`, degradando para *miss* enquanto erros do
+  backend envolvido propagam intactos.
+
+**Divergências conscientes.**
+
+- **`User-Agent` padrão do `NominatimBackend`.** No Python o default é
+  `"tempest-fastapi-sdk"`; no Rust é `"tempest-rust-sdk"`, seguindo a política
+  de uso do Nominatim de identificar o cliente real (como
+  `telemetry.sdk.language = "rust"` na D11). O contrato fixa o valor explícito
+  byte a byte e afirma os dois defaults.
+- **Textos de erro de transporte/parse.** As mensagens de `OSRM returned no
+  route`, `OSRM returned no table`, `OSRM returned N legs for M points` e todos
+  os `ValueError` são idênticas byte a byte; onde o Python embute a exceção do
+  `httpx`/`KeyError`, o Rust mantém o mesmo prefixo (`"OSRM request failed: "`,
+  `"OSRM table request failed: "`, `"OSRM answered an unexpected route: "`,
+  `"Nominatim geocode failed: "`, `"Nominatim reverse failed: "`) com a causa
+  do `HttpClient`/`serde_json`. `route_through` também captura polyline
+  truncada como `RoutingError::Backend` (no Python, `except` de `route_through`
+  omitira `IndexError`).
+- **`precision` e `ttl_seconds` sem sinal.** `precision: u32` e
+  `ttl_seconds: u64` impedem valores negativos na compilação.
+
+**Consequências.** Contrato `geo_routing_geocoding.json`
+(`scripts/python_geo_routing_geocoding_fixtures.py`, registrado em
+`scripts/python_fixtures.py`): defaults, 20 casos de OSRM (config, `route`,
+`route_through`, `matrix`, perfis/fatores customizados, geometria, limites e
+erros), 18 casos de Nominatim (headers, filtros, overrides, desabilitação de
+filtro, fallback de cidade/tipo, ISO 3166-2, 8 `boundingbox` malformadas,
+`reverse` e erros), chaves de busca/reverso, 3 cenários em memória (TTL em
+relógio falso, `cache_misses`, cura de payload corrompido), cenário real no
+Redis descartável (dump completo de chaves, JSON e TTLs) e 15 casos de
+`cep_to_coordinate` / `resolve_br_coordinate`. Ficam para as próximas fatias:
+posição ao vivo, tráfego da frota e `match_quality`, e vocabulário de viagem
+(`trip_vocabulary`, `parse_trip_intent`); o `GeoPointMixin` e os
+repositórios por raio vieram na D107.

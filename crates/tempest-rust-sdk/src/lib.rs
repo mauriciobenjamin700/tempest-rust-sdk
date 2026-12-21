@@ -52,11 +52,12 @@
 //! behind `db`, the per-subject object storage behind `storage`. Multiplayer
 //! game rooms live under `tempest_rust_sdk::rooms`, behind the `rooms`
 //! feature, and link previews under `tempest_rust_sdk::share`, behind the
-//! `share` feature. The offline geo core (distance, polyline, the IBGE
-//! municipalities, the map of Brazil, the decimal grid, the travel
-//! estimate) lives under `tempest_rust_sdk::geo`,
-//! behind `geo`, and the Brazilian states under
-//! `tempest_rust_sdk::locations`, always compiled. `RevenueCat` in-app
+//! `share` feature. Geolocation (distance, polyline, the IBGE municipalities,
+//! the map of Brazil, the decimal grid, travel estimates, the radius search,
+//! OSRM routing, Nominatim geocoding and geocode cache) lives under
+//! `tempest_rust_sdk::geo`, behind `geo` (with `db` for the radius search,
+//! `http` for OSRM/Nominatim and `cache` for Redis), and the Brazilian states
+//! under `tempest_rust_sdk::locations`, always compiled. `RevenueCat` in-app
 //! subscriptions live under
 //! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
 //! `http` (with the extractor behind `api` and the inbox router behind
@@ -593,11 +594,21 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/text.en.md")]
     struct TextEnUs;
 
-    #[cfg(all(feature = "geo", feature = "sqlite"))]
+    #[cfg(all(
+        feature = "geo",
+        feature = "sqlite",
+        feature = "http",
+        feature = "cache"
+    ))]
     #[doc = include_str!("../../../docs/geo.md")]
     struct GeoPtBr;
 
-    #[cfg(all(feature = "geo", feature = "sqlite"))]
+    #[cfg(all(
+        feature = "geo",
+        feature = "sqlite",
+        feature = "http",
+        feature = "cache"
+    ))]
     #[doc = include_str!("../../../docs/geo.en.md")]
     struct GeoEnUs;
 

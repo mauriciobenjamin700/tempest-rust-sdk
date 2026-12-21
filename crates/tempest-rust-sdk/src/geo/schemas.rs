@@ -152,3 +152,51 @@ impl Default for DistanceMatrix {
         }
     }
 }
+
+/// Structured address parts of a [`GeocodeResult`]: `GeocodeAddress`.
+///
+/// Every field is optional because a coordinate in open country may have a
+/// state and country without a postcode or city, and a backend that does not
+/// return structured details leaves [`GeocodeResult::address`] as `None`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, crate::Schema)]
+pub struct GeocodeAddress {
+    /// Municipality-level name, when the backend returned one.
+    #[schema(title = "City")]
+    pub city: Option<String>,
+    /// First-level subdivision name, when available.
+    #[schema(title = "State")]
+    pub state: Option<String>,
+    /// Short subdivision code (e.g. state abbreviation).
+    #[schema(title = "State code")]
+    pub state_code: Option<String>,
+    /// Country name, when available.
+    #[schema(title = "Country")]
+    pub country: Option<String>,
+    /// ISO 3166-1 alpha-2 country code, uppercase.
+    #[schema(title = "Country code")]
+    pub country_code: Option<String>,
+    /// Postal code of the place, when it has one.
+    #[schema(title = "Postcode")]
+    pub postcode: Option<String>,
+}
+
+/// A resolved place from a geocoding backend: `GeocodeResult`.
+#[derive(Debug, Clone, PartialEq, Serialize, crate::Schema)]
+pub struct GeocodeResult {
+    /// The resolved geographic point.
+    #[schema(title = "Coordinate")]
+    pub coordinate: Coordinate,
+    /// Human-readable label for the resolved place.
+    #[schema(title = "Display name")]
+    pub display_name: String,
+    /// Backend-specific place category (e.g. `"city"`, `"house"`), when
+    /// available.
+    #[schema(title = "Place type")]
+    pub place_type: Option<String>,
+    /// Structured address parts, when the backend returned them.
+    #[schema(title = "Address")]
+    pub address: Option<GeocodeAddress>,
+    /// Axis-aligned geographic extent of the place, when available.
+    #[schema(title = "Bounding box")]
+    pub bounding_box: Option<BoundingBox>,
+}
