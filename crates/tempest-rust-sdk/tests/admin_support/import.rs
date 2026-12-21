@@ -44,3 +44,53 @@ pub fn import_scope() -> AdminRowScope<users::Model> {
             .then(|| Condition::all().add(im_items::Column::Owner.eq(principal.email.clone())))
     })
 }
+
+/// Standard base64 with `=` padding: the `body_base64` of a step whose
+/// upload is binary (an `.xlsx`).
+fn decode_base64(encoded: &str) -> Vec<u8> {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out: Vec<u8> = Vec::with_capacity(encoded.len() / 4 * 3);
+    let mut buffer: u32 = 0;
+    let mut bits: u32 = 0;
+    for byte in encoded.bytes().filter(|byte| *byte != b'=') {
+        let value: u32 = u32::try_from(
+            ALPHABET
+                .iter()
+                .position(|letter| *letter == byte)
+                .expect("base64 letter"),
+        )
+        .expect("index");
+        buffer = (buffer << 6) | value;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(u8::try_from((buffer >> bits) & 0xFF).expect("byte"));
+        }
+    }
+    out
+}
+
+/// The body a step sent: `body_base64` decoded, else the text `body`.
+pub fn recorded_body(recorded: &serde_json::Value) -> Option<Vec<u8>> {
+    recorded["body_base64"].as_str().map_or_else(
+        || {
+            recorded["body"]
+                .as_str()
+                .map(|text| text.as_bytes().to_vec())
+        },
+        |encoded| Some(decode_base64(encoded)),
+    )
+}
+
+/// `body` with the value of its `payload` hidden input blanked: the
+/// import preview's signed, zlib-compressed CSV.
+pub fn without_payload(body: &str) -> String {
+    const MARKER: &str = "name=\"payload\" value=\"";
+    let Some(start) = body.find(MARKER).map(|index| index + MARKER.len()) else {
+        return body.to_owned();
+    };
+    let end: usize = body[start..]
+        .find('"')
+        .map_or(body.len(), |index| start + index);
+    format!("{}{}", &body[..start], &body[end..])
+}

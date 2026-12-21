@@ -38,7 +38,7 @@ mod upload;
 pub use action_schema::si_orders;
 pub use actions::action_policy;
 pub use create_handler::{ck_keys, ck_teams, create_handler_keys};
-pub use import::im_items;
+pub use import::{im_items, recorded_body, without_payload};
 pub use metrics::{scenario_site_options, scenario_surface_policy};
 pub use upload::up_docs;
 
@@ -546,7 +546,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("audit_writes") => audit_writes::audit_writes_models(),
         Some("action_schema") => action_schema::action_schema_models(),
         Some("create_handler") => create_handler::create_handler_models(),
-        Some("import") => import::import_models(),
+        Some("import" | "import_xlsx") => import::import_models(),
         Some("upload") => upload::upload_models(),
         Some("metrics" | "metrics_policy" | "metrics_surface") => metrics::metrics_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
@@ -587,6 +587,7 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         "create_handler",
         "import",
         "upload",
+        "import_xlsx",
     ]
     .contains(&scenario["name"].as_str().unwrap_or_default())
     {
@@ -631,8 +632,8 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
             | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
-            | "audit_writes" | "action_schema" | "create_handler" | "import" | "upload"
-            | "metrics_policy" | "metrics_surface",
+            | "audit_writes" | "action_schema" | "create_handler" | "import" | "import_xlsx"
+            | "upload" | "metrics_policy" | "metrics_surface",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
@@ -656,7 +657,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
 pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
     match scenario["name"].as_str() {
         Some("create_handler") => Some(create_handler::create_handler_scope()),
-        Some("import") => Some(import::import_scope()),
+        Some("import" | "import_xlsx") => Some(import::import_scope()),
         Some("actions") => Some(Arc::new(|principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "act_orders").then(|| {
                 Condition::all().add(act_orders::Column::Owner.eq(principal.email.clone()))

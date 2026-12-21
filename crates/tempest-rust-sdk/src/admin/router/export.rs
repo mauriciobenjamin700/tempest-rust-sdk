@@ -197,7 +197,8 @@ fn csv_field(text: &str, alone: bool) -> String {
     }
 }
 
-fn csv_row(out: &mut String, cells: &[String]) {
+/// One CSV row as Python's `csv.writer` writes it, `\r\n` included.
+pub(super) fn csv_row(out: &mut String, cells: &[String]) {
     let alone: bool = cells.len() == 1;
     let fields: Vec<String> = cells.iter().map(|cell| csv_field(cell, alone)).collect();
     out.push_str(&fields.join(","));

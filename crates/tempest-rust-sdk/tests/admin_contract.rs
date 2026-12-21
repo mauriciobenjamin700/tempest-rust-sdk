@@ -64,8 +64,11 @@
 //! and `tests/fixtures/admin_import.json`
 //! (`scripts/python_admin_import_fixtures.py`) the CSV import, and
 //! `tests/fixtures/admin_upload.json`
-//! (`scripts/python_admin_upload_fixtures.py`) the upload fields, and
-//! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics.
+//! (`scripts/python_admin_upload_fixtures.py`) the upload fields,
+//! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics, and
+//! `tests/fixtures/admin_import_xlsx.json`
+//! (`scripts/python_admin_import_xlsx_fixtures.py`) the `.xlsx` import,
+//! whose uploads are recorded as `body_base64`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -129,6 +132,7 @@ const CREATE_HANDLER_FIXTURES: &str = include_str!("fixtures/admin_create_handle
 const IMPORT_FIXTURES: &str = include_str!("fixtures/admin_import.json");
 const UPLOAD_FIXTURES: &str = include_str!("fixtures/admin_upload.json");
 const METRICS_FIXTURES: &str = include_str!("fixtures/admin_metrics.json");
+const IMPORT_XLSX_FIXTURES: &str = include_str!("fixtures/admin_import_xlsx.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -279,13 +283,13 @@ fn request(recorded: &Value) -> Request {
     if let Some(cookie) = recorded["cookie"].as_str() {
         builder = builder.header("cookie", cookie);
     }
-    let body: Body = match recorded["body"].as_str() {
+    let body: Body = match admin_support::recorded_body(recorded) {
         Some(content) => {
             let kind: &str = recorded["content_type"]
                 .as_str()
                 .unwrap_or("application/x-www-form-urlencoded");
             builder = builder.header("content-type", kind);
-            Body::from(content.to_owned())
+            Body::from(content)
         }
         None => Body::empty(),
     };
@@ -409,8 +413,8 @@ async fn replay(scenario: &Value) {
         if step["payload_varies"].as_bool().unwrap_or(false) {
             let expected: &str = step["body"].as_str().expect("body");
             assert_eq!(
-                without_payload(&text),
-                without_payload(expected),
+                admin_support::without_payload(&text),
+                admin_support::without_payload(expected),
                 "{label}: body without payload"
             );
             continue;
@@ -564,19 +568,6 @@ async fn bulk_edit_scenario_matches_python() {
 /// A session cookie without its `cfp` (a digest of the stored bcrypt
 /// hash, whose salt is random) and the signature over it; every other
 /// field and attribute stays.
-/// `body` with the value of its `payload` hidden input blanked: the
-/// import preview's signed, zlib-compressed CSV.
-fn without_payload(body: &str) -> String {
-    const MARKER: &str = "name=\"payload\" value=\"";
-    let Some(start) = body.find(MARKER).map(|index| index + MARKER.len()) else {
-        return body.to_owned();
-    };
-    let end: usize = body[start..]
-        .find('"')
-        .map_or(body.len(), |index| start + index);
-    format!("{}{}", &body[..start], &body[end..])
-}
-
 fn without_credential(cookie: &str) -> String {
     match (cookie.find("cfp"), cookie.rfind("\"; ")) {
         (Some(start), Some(end)) if start < end => {
@@ -637,6 +628,12 @@ async fn metrics_scenarios_match_python() {
     for scenario in fixture["scenarios"].as_array().expect("scenarios") {
         run(scenario).await;
     }
+}
+
+#[tokio::test]
+async fn import_xlsx_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(IMPORT_XLSX_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
 }
 
 #[test]
