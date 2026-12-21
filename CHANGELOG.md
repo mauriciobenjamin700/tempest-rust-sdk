@@ -20,6 +20,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Campos de upload no admin (D98): `AdminModelOptions::upload_fields`,
+  `upload_storage` e `upload_accept` desenham `<input type="file">`,
+  gravam o arquivo no trait `UploadStorage` (`LocalUploadStorage`; e
+  `S3UploadStorage` com a feature `s3`) com a chave
+  `{slug}/{campo}/{uuid}{ext}`, recusam tipo fora da lista (declarado e
+  pelos bytes) e servem o download em `/m/{slug}/{id}/upload/{campo}`.
+  `FormField` ganha `accept`; a feature `admin` liga `tokio/fs`.
 - Importação CSV no admin (D96): `AdminModelOptions::can_import` abre
   `/m/{slug}/import`, com prévia validada numa transação desfeita (linhas
   aceitas, erros por linha, conflito de unique e `row_scope`), token

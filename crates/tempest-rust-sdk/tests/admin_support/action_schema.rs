@@ -95,3 +95,21 @@ pub fn action_schema_models() -> Vec<AdminModel> {
         .expect("si_orders"),
     ]
 }
+
+#[test]
+fn schema_fields_describe_the_generated_form() {
+    use tempest_rust_sdk::schemas::{InputKind, SchemaFields};
+
+    let fields = RefundSchema::fields();
+    let names: Vec<&str> = fields.iter().map(|field| field.name).collect();
+    assert_eq!(names, ["reason", "amount", "notify", "memo", "pin"]);
+    assert_eq!(fields[0].title, Some("Why"));
+    assert!(fields[0].required);
+    assert_eq!(fields[1].kind, InputKind::Integer);
+    assert_eq!(fields[1].default.as_deref(), Some("1"));
+    assert_eq!(fields[2].kind, InputKind::Boolean);
+    assert_eq!(fields[2].default.as_deref(), Some("True"));
+    assert!(!fields[3].required);
+    assert_eq!(fields[3].default, None);
+    assert_eq!(fields[4].kind, InputKind::Secret);
+}

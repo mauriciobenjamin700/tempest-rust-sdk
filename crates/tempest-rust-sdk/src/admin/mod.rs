@@ -11,7 +11,8 @@
 //! This is the core slice of a 19 300-line Python module, extended with
 //! CSV/JSON export, `row_scope` (D71) and foreign-key widgets, autocomplete
 //! and target-scope checks (D72) and inlines, read-only (D74) and as an
-//! editable formset (D75), and many-to-many multi-selects (D76). uploads, the audit
+//! editable formset (D75), many-to-many multi-selects (D76) and upload
+//! fields (D98). The audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
 //! import, date filters, metrics, the SQL shell and the storage, tasks and
 //! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
@@ -40,6 +41,7 @@ mod session;
 mod site;
 mod templates;
 mod theme;
+mod upload;
 mod value;
 mod zone;
 
@@ -108,4 +110,7 @@ pub use site::{
 pub use theme::{
     AdminTheme, AdminThemeError, DARK_CHROME_BG, DARK_TEXT, DEFAULT_HEADER_BG, LIGHT_TEXT,
 };
+#[cfg(feature = "s3")]
+pub use upload::S3UploadStorage;
+pub use upload::{LocalUploadStorage, UploadResult, UploadStorage};
 pub use value::AdminValue;

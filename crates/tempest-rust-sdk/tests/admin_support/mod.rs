@@ -29,11 +29,13 @@ mod lenses;
 mod models;
 mod passwords;
 mod related;
+mod upload;
 
-pub use action_schema::{RefundSchema, si_orders};
+pub use action_schema::si_orders;
 pub use actions::action_policy;
 pub use create_handler::{ck_keys, ck_teams, create_handler_keys};
 pub use import::im_items;
+pub use upload::up_docs;
 
 pub use actors::{ac_lines, ac_notes};
 pub use audit::{au_audit, au_items, au_plain};
@@ -202,6 +204,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(ck_teams::Entity),
         schema.create_table_from_entity(ck_keys::Entity),
         schema.create_table_from_entity(im_items::Entity),
+        schema.create_table_from_entity(up_docs::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -538,6 +541,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("action_schema") => action_schema::action_schema_models(),
         Some("create_handler") => create_handler::create_handler_models(),
         Some("import") => import::import_models(),
+        Some("upload") => upload::upload_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -570,8 +574,14 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         extra.push(AdminModel::new::<users::Entity>(AdminModelOptions::default()).expect("users"));
         return extra;
     }
-    if ["impersonate", "action_schema", "create_handler", "import"]
-        .contains(&scenario["name"].as_str().unwrap_or_default())
+    if [
+        "impersonate",
+        "action_schema",
+        "create_handler",
+        "import",
+        "upload",
+    ]
+    .contains(&scenario["name"].as_str().unwrap_or_default())
     {
         return vec![
             AdminModel::new::<users::Entity>(AdminModelOptions::default()).expect("users"),
@@ -614,7 +624,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
             | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
-            | "audit_writes" | "action_schema" | "create_handler" | "import",
+            | "audit_writes" | "action_schema" | "create_handler" | "import" | "upload",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"

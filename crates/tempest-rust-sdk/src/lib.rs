@@ -96,7 +96,12 @@ pub mod http_client;
 pub mod integrations;
 #[cfg(any(feature = "email", feature = "admin"))]
 mod jinja;
-#[cfg(any(feature = "email", feature = "http", feature = "storage"))]
+#[cfg(any(
+    feature = "email",
+    feature = "http",
+    feature = "storage",
+    feature = "admin"
+))]
 mod mimetypes;
 #[cfg(feature = "openapi")]
 pub mod openapi;

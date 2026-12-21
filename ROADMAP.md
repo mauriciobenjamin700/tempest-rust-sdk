@@ -158,9 +158,9 @@ como" `impersonate` (D90), o carimbo `created_by`/`updated_by` (D91) e o
 histórico `audit_model` com restauração (D92) e a gravação de auditoria
 pela edição em massa e pelo impersonation (D93) e as ações com formulário
 de entrada `schema=` (D94) e o `create_handler` (D95) e a importação CSV
-(D96) em 14/12/2026.
+(D96) e os campos de upload (D98) em 14/12/2026.
 Falta:
-upload, importação XLSX, métricas, SQL shell e as páginas de storage,
+importação XLSX, métricas, SQL shell e as páginas de storage,
 tasks e logs.
 
 ## 0.7.0 — Identidade e notificação

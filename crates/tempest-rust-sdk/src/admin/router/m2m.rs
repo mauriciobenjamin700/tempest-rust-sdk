@@ -217,6 +217,7 @@ pub(super) async fn form_fields<B: AdminAuthBackend>(
             display_label: String::new(),
             selected,
             timezone: None,
+            accept: None,
         });
     }
     Ok(fields)
