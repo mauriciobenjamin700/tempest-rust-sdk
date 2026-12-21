@@ -11,12 +11,12 @@ use minijinja::value::Serde;
 use sea_orm::Condition;
 use serde_json::{Map, Value as Json, json};
 
-use super::fk;
 use super::{ADMIN_SEARCH_MAX_QUERY_LENGTH, ADMIN_SEARCH_MAX_TERMS};
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param,
 };
+use super::{dates, fk};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::{AdminCountStrategy, AdminModel, python_title};
 use crate::admin::entity::{AdminRow, ColumnKind, PageQuery};
@@ -140,6 +140,10 @@ pub(super) fn resolve_list_query(
     let mut filters: Filters = Map::new();
     let mut active_filters: Vec<(String, String)> = Vec::new();
     for field in &admin.options.list_filter {
+        if let Some(kind) = dates::date_kind(admin, field) {
+            dates::resolve_bounds(field, kind, incoming, &mut filters, &mut active_filters);
+            continue;
+        }
         let key: String = format!("filter_{field}");
         if let Some(value) = incoming.query_param(&key).filter(|value| !value.is_empty()) {
             active_filters.push((key, value.to_owned()));
@@ -206,6 +210,10 @@ async fn filter_specs<B: AdminAuthBackend>(
     let mut specs: Vec<Json> = Vec::with_capacity(admin.options.list_filter.len());
     for field in &admin.options.list_filter {
         let label: String = python_title(strip(&field.replace('_', " ")));
+        if dates::date_kind(admin, field).is_some() {
+            specs.push(dates::date_spec(state, incoming, field, &label));
+            continue;
+        }
         let active: &str = incoming
             .query_param(&format!("filter_{field}"))
             .unwrap_or_default();

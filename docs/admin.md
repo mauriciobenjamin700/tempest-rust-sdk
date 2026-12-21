@@ -68,6 +68,11 @@ assert_eq!(site.get("products").expect("slug").get_verbose_name_plural(), "Produ
   visíveis, como no Python.
 - `search_fields` e `list_filter` são conferidos na construção: coluna que
   não existe é `AdminConfigError`.
+- Coluna de data ou timestamp em `list_filter` vira um par "de/até"
+  (`filter_<campo>_from` e `filter_<campo>_to`, `YYYY-MM-DD`) com cinco
+  atalhos: hoje, 7 dias, 30 dias, este mês e mês passado. Num timestamp o
+  "até" vai até a meia-noite seguinte, exclusiva; data inválida é
+  ignorada. O dia é lido em UTC (D77).
 - `readonly_fields` some do formulário; `exclude_fields` some do painel.
 - `can_create`, `can_edit`, `can_delete` e `can_toggle_active` desligam a
   ação, a rota e o botão.
@@ -567,6 +572,6 @@ Python byte a byte.
 
 Fica para a próxima fatia (mapa completo na D51): upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
-edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
+edição em massa, importação CSV/XLSX e exportação XLSX,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.
