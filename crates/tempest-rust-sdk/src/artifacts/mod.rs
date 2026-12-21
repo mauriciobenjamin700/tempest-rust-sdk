@@ -12,16 +12,19 @@
 //! - [`file_digest`], always, and [`object_digest`], with `s3`: streamed
 //!   SHA-256 and size, memoized by the immutable identity.
 //!
-//! Python's `make_activate_artifact_action` arrives with the admin's custom
-//! actions; until then, an admin route calls
-//! [`ArtifactRegistry::activate`].
+//! - [`make_activate_artifact_action`], with `admin`: the custom action
+//!   that makes the selected version current from the panel's list.
 
+#[cfg(feature = "admin")]
+mod action;
 mod digest;
 #[cfg(feature = "db")]
 mod model;
 #[cfg(feature = "db")]
 mod registry;
 
+#[cfg(feature = "admin")]
+pub use action::make_activate_artifact_action;
 pub use digest::file_digest;
 #[cfg(feature = "s3")]
 pub use digest::object_digest;

@@ -113,10 +113,46 @@ processo pela identidade imutável (o caminho, ou `(bucket, chave)`). A
 leitura do disco roda no pool de bloqueio do tokio, como o
 `asyncio.to_thread` do Python.
 
+## No painel admin
+
+Com a feature `admin`, `make_activate_artifact_action::<E>()` devolve a
+ação customizada `activate_artifact` ("Activate version"): selecione uma
+versão na lista e ela vira a atual do seu `name`. Selecionar zero ou mais
+de uma volta com aviso e não grava nada.
+
+```rust
+mod version {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ModelVersion", artifact_version)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "model_versions")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+use tempest_rust_sdk::artifacts::make_activate_artifact_action;
+
+fn main() {
+    let mut activate = make_activate_artifact_action::<version::Entity>();
+    activate.label = "Ativar versão".to_owned();
+    let versions = AdminModel::new::<version::Entity>(AdminModelOptions {
+        actions: vec![activate],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(versions.get_action("activate_artifact").is_some());
+}
+```
+
 ## O que ficou diferente
 
-- `make_activate_artifact_action` chega com as ações customizadas do painel
-  admin. Até lá, uma rota de admin chama `ArtifactRegistry::activate`.
+- `make_activate_artifact_action` recebe nome, rótulo e `dangerous` pelos
+  campos da `AdminAction` devolvida, não por argumentos; carimba
+  `updated_at` com o relógio do painel (D80).
 - `activate` relê a linha depois do commit, em vez do `refresh` da sessão.
 
 ## Recapitulando

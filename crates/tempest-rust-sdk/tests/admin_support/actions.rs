@@ -1,6 +1,7 @@
-//! The custom-action scenario: the orders admin, its four actions and the
-//! router's action policy, as `scripts/python_admin_actions_fixtures.py`
-//! declares them.
+//! The custom-action scenarios: the orders admin, its four actions and the
+//! router's action policy (`scripts/python_admin_actions_fixtures.py`), and
+//! the artifact versions with the activate action
+//! (`scripts/python_admin_artifact_fixtures.py`).
 
 use std::sync::Arc;
 
@@ -11,10 +12,11 @@ use tempest_rust_sdk::admin::{
     AdminAction, AdminActionPolicy, AdminActionResult, AdminModel, AdminModelOptions, AdminSecret,
     AdminValue,
 };
+use tempest_rust_sdk::artifacts::make_activate_artifact_action;
 use tempest_rust_sdk::exceptions::AppError;
 use uuid::Uuid;
 
-use super::models::{act_orders, users};
+use super::models::{aa_versions, act_orders, users};
 use super::strings;
 
 fn shipped_at() -> DateTime<Utc> {
@@ -83,6 +85,22 @@ pub fn action_models() -> Vec<AdminModel> {
             ..AdminModelOptions::default()
         })
         .expect("act_orders"),
+    ]
+}
+
+pub fn artifact_models() -> Vec<AdminModel> {
+    vec![
+        AdminModel::new::<users::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<aa_versions::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name", "version", "is_current"])),
+            actions: vec![make_activate_artifact_action::<aa_versions::Entity>()],
+            ..AdminModelOptions::default()
+        })
+        .expect("aa_versions"),
     ]
 }
 

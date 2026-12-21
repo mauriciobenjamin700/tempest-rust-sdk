@@ -601,11 +601,11 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/app-errors.en.md")]
     struct AppErrorsEnUs;
 
-    #[cfg(feature = "sqlite")]
+    #[cfg(all(feature = "sqlite", feature = "admin"))]
     #[doc = include_str!("../../../docs/artifacts.md")]
     struct ArtifactsPtBr;
 
-    #[cfg(feature = "sqlite")]
+    #[cfg(all(feature = "sqlite", feature = "admin"))]
     #[doc = include_str!("../../../docs/artifacts.en.md")]
     struct ArtifactsEnUs;
 
