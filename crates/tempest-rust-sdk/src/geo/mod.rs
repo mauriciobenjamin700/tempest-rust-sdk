@@ -15,11 +15,15 @@
 //!   [`project_br`]);
 //! - the decimal grid ([`round_to_grid`], [`cell_for`], [`generate_grid`],
 //!   [`neighbor_cells`], [`GridCellSchema`]) and the offline travel
-//!   estimate ([`estimate_travel`], [`estimate_route_through`]).
+//!   estimate ([`estimate_travel`], [`estimate_route_through`]);
+//! - where a row is: [`BrLocationSchema`] at the API edge and, with `db`,
+//!   [`BrLocationMixin`] (`#[model(..., br_location)]`) and
+//!   [`br_location_distribution`], the per-state and per-city counts the
+//!   admin location map draws (D104).
 //!
 //! Routing (OSRM), geocoding (Nominatim) and its cache, live position,
-//! fleet traffic, the database mixins and the trip vocabulary are not
-//! ported yet (D103, D105).
+//! fleet traffic, `GeoPointMixin` and the trip vocabulary are not ported
+//! yet (D103, D105).
 
 mod br;
 mod br_map;
@@ -30,6 +34,9 @@ mod estimate;
 mod geometry;
 mod grid;
 mod location;
+#[cfg(feature = "db")]
+mod location_db;
+mod location_schema;
 mod municipalities;
 mod polyline;
 mod schemas;
@@ -62,6 +69,9 @@ pub use location::{
     BR_CITY_MAX_LENGTH, BrCityCountSchema, BrLocationDistributionSchema, BrStateCountSchema,
     ResolveMunicipalityError, UnknownMunicipalityError, resolve_br_municipality,
 };
+#[cfg(feature = "db")]
+pub use location_db::{BrLocationDistributionOptions, BrLocationMixin, br_location_distribution};
+pub use location_schema::BrLocationSchema;
 pub use municipalities::{
     BR_CITY_NICKNAMES, BRASILIA_IBGE_CODE, FUZZY_EDGE_STOPWORDS, FindMunicipalitiesInTextOptions,
     LOCATIVE_CUES, MAX_NAME_TOKENS, Municipality, MunicipalityMatch, MunicipalityPoint,

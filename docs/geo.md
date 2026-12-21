@@ -260,14 +260,37 @@ assert_eq!(erro.unwrap_err().to_string(), "a route needs at least two points");
 o roteamento também vai devolver; o contrato compara os números pelos bits
 do `f64`.
 
+## Onde a linha está: `BrLocationSchema` e `BrLocationMixin`
+
+`BrLocationSchema` confere cidade e estado na borda da API: cidade que o
+estado não tem é um `value_error` na raiz (`422` numa rota), e a válida
+volta com a grafia oficial e o código do IBGE.
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::geo::BrLocationSchema;
+
+let lugar = BrLocationSchema::model_validate(&json!({"city": "niteroi", "state": "RJ"})).unwrap();
+assert_eq!(lugar.city, "Niterói");
+assert_eq!(lugar.city_ibge_code, Some(3303302));
+assert!(BrLocationSchema::model_validate(&json!({"city": "Recife", "state": "SP"})).is_err());
+```
+
+Com a feature `db`, `#[model(..., br_location)]` põe na tabela as colunas
+`city`, `state` e `city_ibge_code` (o `BRLocationMixin` do Python) e
+implementa `BrLocationMixin`: `set_br_location` grava a cidade conferida,
+`clear_br_location` apaga, `br_municipality` lê o registro do município. A
+`br_location_distribution` conta as linhas por estado e por cidade em três
+`GROUP BY`; é o que o [mapa de localização do admin](admin.md) desenha.
+
 ## Ainda não portado
 
 Roteamento (OSRM), geocodificação (Nominatim) e o cache dela,
 `cep_to_coordinate` e `resolve_br_coordinate`, posição ao vivo, tráfego da
-frota, os mixins de banco (`GeoPointMixin`, `BRLocationMixin`,
-`br_location_distribution`), `BRLocationSchema`, `match_quality` e o
+frota, o `GeoPointMixin` e os repositórios por raio, `match_quality` e o
 vocabulário de viagem (`trip_vocabulary`, `parse_trip_intent`). Ficam para
-as próximas fatias (D103, D105).
+as próximas fatias (D103, D104, D105).
 
 ## Recapitulando
 
@@ -278,3 +301,5 @@ as próximas fatias (D103, D105).
 - `render_br_map_svg` desenha o Brasil por estado, sem rede.
 - `generate_grid` e `GridCellSchema` dão as mesmas células decimais do
   Python; `estimate_travel` estima a viagem sem servidor de rota.
+- `BrLocationSchema` e `#[model(br_location)]` guardam a cidade conferida, e
+  `br_location_distribution` conta por estado e cidade.

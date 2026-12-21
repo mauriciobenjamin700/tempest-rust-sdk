@@ -161,9 +161,9 @@ de entrada `schema=` (D94) e o `create_handler` (D95) e a importação CSV
 (D96), a importação XLSX (D97), os campos de upload (D98), as métricas
 (cartões do dashboard e áreas de indicadores, D99), o console SQL (D100,
 feature `admin-sql`), as páginas de tarefas e logs (D101) e o navegador
-de storage (D102, feature `storage`) em 14/12/2026.
-Falta:
-mapas de localização.
+de storage (D102, feature `storage`) e os mapas de localização (D104,
+feature `geo`) em 14/12/2026.
+Falta: nada do mapa da D51.
 
 ## 0.7.0 — Identidade e notificação
 
@@ -229,6 +229,7 @@ por estado (`render_br_map_svg`, `br_map_legend`, `uf_at`), mais os estados de
 (`GridCellSchema`, `generate_grid`, `neighbor_cells`) e a estimativa de
 viagem offline (`estimate_travel`, `estimate_route_through`) (D105). Falta:
 roteamento (OSRM), geocodificação (Nominatim) e o cache, posição ao vivo,
-tráfego e `match_quality`, os mixins de banco (`GeoPointMixin`,
-`BRLocationMixin`, `br_location_distribution`) e o vocabulário de viagem
-(`trip_vocabulary`, `parse_trip_intent`).
+tráfego e `match_quality`, o `GeoPointMixin` e o vocabulário de viagem
+(`trip_vocabulary`, `parse_trip_intent`); `BRLocationMixin`,
+`BRLocationSchema` e `br_location_distribution` vieram com o mapa de
+localização do admin (D104).

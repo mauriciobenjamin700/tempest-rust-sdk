@@ -261,14 +261,37 @@ assert_eq!(error.unwrap_err().to_string(), "a route needs at least two points");
 routing will also answer with; the contract compares the numbers by the
 bits of the `f64`.
 
+## Where a row is: `BrLocationSchema` and `BrLocationMixin`
+
+`BrLocationSchema` checks a city and state at the API edge: a city the
+state does not have is a `value_error` at the root (`422` on a route), and
+a valid one comes back with the official spelling and the IBGE code.
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::geo::BrLocationSchema;
+
+let place = BrLocationSchema::model_validate(&json!({"city": "niteroi", "state": "RJ"})).unwrap();
+assert_eq!(place.city, "Niterói");
+assert_eq!(place.city_ibge_code, Some(3303302));
+assert!(BrLocationSchema::model_validate(&json!({"city": "Recife", "state": "SP"})).is_err());
+```
+
+With the `db` feature, `#[model(..., br_location)]` adds the `city`,
+`state` and `city_ibge_code` columns (Python's `BRLocationMixin`) and
+implements `BrLocationMixin`: `set_br_location` writes the checked city,
+`clear_br_location` erases it, `br_municipality` reads the municipality
+record. `br_location_distribution` counts the rows per state and per city
+in three `GROUP BY`s; it is what the [admin location map](admin.md) draws.
+
 ## Not ported yet
 
 Routing (OSRM), geocoding (Nominatim) and its cache, `cep_to_coordinate`
-and `resolve_br_coordinate`, live position, fleet traffic, the database
-mixins (`GeoPointMixin`, `BRLocationMixin`, `br_location_distribution`),
-`BRLocationSchema`, `match_quality` and the trip vocabulary
+and `resolve_br_coordinate`, live position, fleet traffic, `GeoPointMixin`
+and the radius repositories, `match_quality` and the trip vocabulary
 (`trip_vocabulary`, `parse_trip_intent`). They come in the next slices
-(D103, D105).
+(D103, D104, D105).
 
 ## Recap
 
@@ -279,3 +302,5 @@ mixins (`GeoPointMixin`, `BRLocationMixin`, `br_location_distribution`),
 - `render_br_map_svg` draws Brazil by state, with no network.
 - `generate_grid` and `GridCellSchema` give the same decimal cells as
   Python; `estimate_travel` estimates a trip with no routing server.
+- `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
+  `br_location_distribution` counts per state and city.

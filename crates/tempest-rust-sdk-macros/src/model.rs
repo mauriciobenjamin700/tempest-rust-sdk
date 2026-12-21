@@ -20,6 +20,7 @@ struct ModelArgs {
     user: bool,
     mfa: bool,
     wallet_balance: bool,
+    br_location: bool,
     secret_columns: Vec<LitStr>,
     audit_redact: Vec<LitStr>,
     table: Option<TableKind>,
@@ -107,6 +108,8 @@ impl ModelArgs {
             self.mfa = true;
         } else if meta.path.is_ident("wallet_balance") {
             self.wallet_balance = true;
+        } else if meta.path.is_ident("br_location") {
+            self.br_location = true;
         } else if meta.path.is_ident("secret_columns") {
             self.secret_columns.extend(string_list(meta)?);
         } else if meta.path.is_ident("audit_redact") {
@@ -123,7 +126,7 @@ impl ModelArgs {
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
             ));
         }
         Ok(())
@@ -167,6 +170,40 @@ fn mfa_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
             quote! { #[doc = "TOTP step of the last accepted code; a code at or below it is refused."] pub totp_last_step: Option<i32> },
         )?,
     ])
+}
+
+/// The columns `#[model(br_location)]` adds: Python's `BRLocationMixin`.
+fn br_location_fields() -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(
+            quote! { #[doc = "Official IBGE name of the city."] #[sea_orm(column_type = "String(StringLen::N(64))", nullable)] pub city: Option<String> },
+        )?,
+        field(
+            quote! { #[doc = "Two-letter acronym of the Brazilian state."] #[sea_orm(column_type = "String(StringLen::N(2))", nullable, indexed)] pub state: Option<String> },
+        )?,
+        field(
+            quote! { #[doc = "Seven-digit IBGE code of the city."] #[sea_orm(nullable, indexed)] pub city_ibge_code: Option<i32> },
+        )?,
+    ])
+}
+
+/// `impl BrLocationMixin for Entity`, for `#[model(br_location)]`.
+fn br_location_impl() -> TokenStream2 {
+    quote! {
+        impl ::tempest_rust_sdk::geo::BrLocationMixin for Entity {
+            fn city_column() -> Column {
+                Column::City
+            }
+
+            fn state_column() -> Column {
+                Column::State
+            }
+
+            fn city_ibge_code_column() -> Column {
+                Column::CityIbgeCode
+            }
+        }
+    }
 }
 
 /// The columns of `BaseWebhookEventModel`.
@@ -581,6 +618,9 @@ fn injected_fields(
         }
         injected.extend(mfa_fields(&datetime)?);
     }
+    if parsed.br_location {
+        injected.extend(br_location_fields()?);
+    }
     if parsed.wallet_balance {
         injected.push(field(
             quote! { #[doc = "Wallet balance in integer cents."] #[sea_orm(default_value = 0)] pub wallet_cents: i64 },
@@ -615,12 +655,14 @@ fn injected_fields(
 
 /// The column names in the order Python's mapper lists them
 /// (`inspect(model).mapper.column_attrs`) for the class the model ports:
-/// the model's own columns, then `BaseUserModel`'s, then `BaseModel`'s,
-/// then `MFAMixin`'s and the SDK table kind's, as
-/// `class X(BaseUserModel, MFAMixin)` resolves them.
+/// the model's own columns, then `BRLocationMixin`'s, then
+/// `BaseUserModel`'s, then `BaseModel`'s, then `MFAMixin`'s and the SDK
+/// table kind's, as `class X(BRLocationMixin, BaseUserModel, MFAMixin)`
+/// resolves them.
 fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
     const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
     const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
+    const BR: [&str; 3] = ["city", "state", "city_ibge_code"];
     let name = |field: &Field| {
         field
             .ident
@@ -636,14 +678,17 @@ fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) ->
             .collect()
     };
     let mut order: Vec<String> = own.iter().map(name).collect();
+    if parsed.br_location {
+        order.extend(injected_named(&|column| BR.contains(&column)));
+    }
     if parsed.user {
         order.extend(injected_named(&|column| {
-            !BASE.contains(&column) && !MFA.contains(&column)
+            !BASE.contains(&column) && !MFA.contains(&column) && !BR.contains(&column)
         }));
     }
     order.extend(injected_named(&|column| BASE.contains(&column)));
     order.extend(injected_named(&|column| {
-        !BASE.contains(&column) && (!parsed.user || MFA.contains(&column))
+        !BASE.contains(&column) && !BR.contains(&column) && (!parsed.user || MFA.contains(&column))
     }));
     order
         .iter()
@@ -735,6 +780,11 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
     };
     let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
     let table_impl: TokenStream2 = table_impl(parsed.table);
+    let br_location_impl: TokenStream2 = if parsed.br_location {
+        br_location_impl()
+    } else {
+        quote!()
+    };
     let behavior = if parsed.custom_behavior {
         quote!()
     } else {
@@ -795,5 +845,7 @@ pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream
         #user_impl
 
         #table_impl
+
+        #br_location_impl
     })
 }

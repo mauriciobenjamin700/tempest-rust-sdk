@@ -29,6 +29,8 @@ mod create_handler;
 mod impersonate;
 mod import;
 mod lenses;
+#[cfg(feature = "geo")]
+mod location_map;
 pub mod masks;
 mod metrics;
 mod models;
@@ -162,7 +164,11 @@ pub fn site_options(site: &Value) -> AdminSiteOptions {
 
 pub async fn create_tables(db: &DatabaseConnection) {
     let schema: Schema = Schema::new(DbBackend::Sqlite);
-    let statements: Vec<TableCreateStatement> = vec![
+    #[cfg_attr(
+        not(feature = "geo"),
+        expect(unused_mut, reason = "only geo adds tables")
+    )]
+    let mut statements: Vec<TableCreateStatement> = vec![
         schema.create_table_from_entity(User::default()),
         schema.create_table_from_entity(products::Entity),
         schema.create_table_from_entity(categories::Entity),
@@ -223,6 +229,8 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(im_items::Entity),
         schema.create_table_from_entity(up_docs::Entity),
     ];
+    #[cfg(feature = "geo")]
+    statements.extend(location_map::location_tables(&schema));
     for statement in &statements {
         db.execute(statement).await.expect("creates");
     }
@@ -560,6 +568,8 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("import" | "import_xlsx") => import::import_models(),
         Some("upload") => upload::upload_models(),
         Some("metrics" | "metrics_policy" | "metrics_surface") => metrics::metrics_models(),
+        #[cfg(feature = "geo")]
+        Some("location_map" | "location_map_denied") => location_map::location_map_models(),
         Some(
             "sql_shell" | "sql_shell_default" | "tasks_logs" | "tasks_logs_denied" | "storage"
             | "storage_read_only" | "storage_denied",
@@ -590,6 +600,13 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
     }
     if scenario["name"] == "audit_writes" {
         return audit_writes::audit_writes_extra_models();
+    }
+    #[cfg(feature = "geo")]
+    if matches!(
+        scenario["name"].as_str(),
+        Some("location_map" | "location_map_denied")
+    ) {
+        return location_map::location_map_extra_models();
     }
     if scenario["name"] == "audit" {
         let mut extra: Vec<AdminModel> = audit::audit_extra_models();
@@ -659,6 +676,11 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
+            },
+        ),
+        Some("location_map_denied") => Arc::new(
+            |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+                admin.get_slug() != "lm_customers"
             },
         ),
         Some("tasks_logs_denied" | "storage_denied") => {

@@ -41,6 +41,12 @@ use syn::{
 /// (a secret column), `totp_enabled_at` and `totp_last_step`, the columns
 /// the bundled MFA flow reads by name.
 ///
+/// `br_location` is the port of `BRLocationMixin` (feature `geo`): it adds
+/// the nullable `city`, `state` (indexed) and `city_ibge_code` (indexed)
+/// columns right after the struct's own, and implements
+/// `tempest_rust_sdk::geo::BrLocationMixin`, which writes them checked
+/// against the IBGE municipalities and counts them per state and city.
+///
 /// `audit_redact = ["..."]` lists the columns an audit entry records as
 /// changed but never by value, as `__audit_redact__`; a name the model does
 /// not have is a compile error.
