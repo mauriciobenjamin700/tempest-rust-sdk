@@ -155,6 +155,14 @@ async fn decorate_autocomplete_fields<B: AdminAuthBackend>(
     Ok(())
 }
 
+/// Which form [`form_fields`] draws: the create form, or one row's edit
+/// form with the columns it edits.
+#[derive(Clone, Copy)]
+pub(super) enum FormKind<'a> {
+    Create,
+    Edit(&'a [String]),
+}
+
 /// Resolve FK options, build form fields, preserve out-of-scope selected
 /// values and decorate autocomplete widgets: Python's `_form_fields`.
 pub(super) async fn form_fields<B: AdminAuthBackend>(
@@ -164,12 +172,23 @@ pub(super) async fn form_fields<B: AdminAuthBackend>(
     instance: Option<&AdminRow>,
     submitted: Option<&FormValues>,
     errors: &IndexMap<String, String>,
-    creating: bool,
+    kind: FormKind<'_>,
 ) -> Result<Vec<FormField>, AdminError> {
+    let (creating, only): (bool, Option<&[String]>) = match kind {
+        FormKind::Create => (true, None),
+        FormKind::Edit(editable) => (false, Some(editable)),
+    };
     let fk_options: IndexMap<String, Vec<(String, String)>> =
         resolve_fk_options(state, admin, principal).await?;
-    let mut fields: Vec<FormField> =
-        build_form_fields(admin, instance, submitted, errors, &fk_options, creating);
+    let mut fields: Vec<FormField> = build_form_fields(
+        admin,
+        instance,
+        submitted,
+        errors,
+        &fk_options,
+        creating,
+        only,
+    );
     for form_field in &mut fields {
         if let Some(options) = fk_options.get(&form_field.name)
             && !form_field.value.is_empty()

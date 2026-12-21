@@ -156,6 +156,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(ap_entries::Entity),
         schema.create_table_from_entity(ap_payouts::Entity),
         schema.create_table_from_entity(ch_tickets::Entity),
+        schema.create_table_from_entity(lk_items::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -479,6 +480,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("artifact") => actions::artifact_models(),
         Some("payout") => actions::payout_models(),
         Some("choices") => choices::choices_models(),
+        Some("locks") => choices::locks_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -534,11 +536,13 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
                 !matches!(admin.get_slug().as_str(), "admin_users" | "m2m_vaults")
             },
         ),
-        Some("dates" | "timezone" | "actions" | "artifact" | "payout" | "choices") => Arc::new(
-            |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
-                admin.get_slug() != "admin_users"
-            },
-        ),
+        Some("dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks") => {
+            Arc::new(
+                |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+                    admin.get_slug() != "admin_users"
+                },
+            )
+        }
         Some("formset") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, action: AdminPermission| {
                 let slug: String = admin.get_slug();

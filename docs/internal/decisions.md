@@ -3601,3 +3601,27 @@ Base: `choices` do `AdminModel` (`_config_parts._normalize_choices`,
 **Consequências.** Contrato `admin_choices.json`: lista com o filtro
 (nenhum e um ativo), formulário de criação, envio fora das listas,
 dois válidos (um com espaços, um sem prioridade) e formulário de edição.
+
+## D84 — Admin: `readonly_fields_for` e `validate_edit` (2026-12-14)
+
+Base: `readonly_fields_for`, `validate_edit`, `readonly_field_names_for`
+e `editable_field_names(instance=)` do `AdminModel`, e o `edit_form` /
+`edit_submit` de `_routes_edit.py` da v1.0.0.
+
+- **Closures embrulhadas.** `AdminReadonlyFieldsFor` e
+  `AdminEditValidator` guardam um `Arc<dyn Fn>` com `Debug` próprio, para
+  o `AdminModelOptions` continuar `Debug + Clone`. A linha é o `AdminRow`
+  gravado; o formulário, o `FormValues` (só texto: upload ainda não existe).
+- **`only`, como no Python.** `build_form_fields` e `parse_submission`
+  ganham `only: Option<&[String]>`; a edição passa
+  `editable_field_names_for(&row)` no desenho, no envio e no redesenho, e
+  o muitos-para-muitos recebe `readonly_field_names_for(&row)` como
+  travado. Quebra a assinatura pública das duas funções (0.x).
+- **Ordem do envio.** Erros do parse, depois os do `validate_edit` (que
+  sobrescrevem o mesmo campo), depois o escopo das chaves estrangeiras.
+- Edição em massa e restauração por auditoria, que o Python também trava,
+  não existem ainda no Rust.
+
+**Consequências.** Contrato `admin_locks.json`: formulário de uma linha
+aberta e de uma fechada, salvar a fechada com `reason` (ignorado), recusar
+`note` nela e salvar a aberta.

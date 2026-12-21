@@ -12,6 +12,7 @@ use minijinja::Value;
 use minijinja::value::Serde;
 use sea_orm::Condition;
 
+use super::fk::FormKind;
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
@@ -151,10 +152,21 @@ async fn create_form<B: AdminAuthBackend>(
         None,
         submitted,
         &IndexMap::new(),
-        true,
+        FormKind::Create,
     )
     .await?;
-    fields.extend(m2m::form_fields(&state, admin, &principal, None, None, &IndexMap::new()).await?);
+    fields.extend(
+        m2m::form_fields(
+            &state,
+            admin,
+            &principal,
+            None,
+            None,
+            &IndexMap::new(),
+            &admin.options.readonly_fields,
+        )
+        .await?,
+    );
     let page = FormPage {
         admin,
         mode: "create",
@@ -181,9 +193,17 @@ async fn create_submit<B: AdminAuthBackend>(
     state.require_access(&principal, admin, AdminPermission::Create)?;
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
     let form: FormValues = incoming.form_values();
-    let (data, mut errors) = parse_submission(admin, &form, true, state.locale());
+    let (data, mut errors) = parse_submission(admin, &form, true, None, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
-    let (links, link_errors) = m2m::parse(&state, admin, &principal, &incoming, None).await?;
+    let (links, link_errors) = m2m::parse(
+        &state,
+        admin,
+        &principal,
+        &incoming,
+        None,
+        &admin.options.readonly_fields,
+    )
+    .await?;
     errors.extend(link_errors);
     let mut form_error: Option<String> = None;
     if errors.is_empty() {
@@ -208,10 +228,28 @@ async fn create_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
-    let mut fields: Vec<FormField> =
-        fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, true).await?;
-    fields
-        .extend(m2m::form_fields(&state, admin, &principal, None, Some(&incoming), &errors).await?);
+    let mut fields: Vec<FormField> = fk::form_fields(
+        &state,
+        admin,
+        &principal,
+        None,
+        Some(&form),
+        &errors,
+        FormKind::Create,
+    )
+    .await?;
+    fields.extend(
+        m2m::form_fields(
+            &state,
+            admin,
+            &principal,
+            None,
+            Some(&incoming),
+            &errors,
+            &admin.options.readonly_fields,
+        )
+        .await?,
+    );
     let page = FormPage {
         admin,
         mode: "create",
@@ -388,6 +426,8 @@ async fn edit_form<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Edit)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
+    let editable: Vec<String> = admin.editable_field_names_for(&row);
+    let locked: Vec<String> = admin.readonly_field_names_for(&row);
     let mut fields: Vec<FormField> = fk::form_fields(
         &state,
         admin,
@@ -395,12 +435,21 @@ async fn edit_form<B: AdminAuthBackend>(
         Some(&row),
         None,
         &IndexMap::new(),
-        false,
+        FormKind::Edit(&editable),
     )
     .await?;
     let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
     fields.extend(
-        m2m::form_fields(&state, admin, &principal, Some(&id), None, &IndexMap::new()).await?,
+        m2m::form_fields(
+            &state,
+            admin,
+            &principal,
+            Some(&id),
+            None,
+            &IndexMap::new(),
+            &locked,
+        )
+        .await?,
     );
     let page = FormPage {
         admin,
@@ -430,10 +479,16 @@ async fn edit_submit<B: AdminAuthBackend>(
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
     let form: FormValues = incoming.form_values();
-    let (data, mut errors) = parse_submission(admin, &form, false, state.locale());
+    let editable: Vec<String> = admin.editable_field_names_for(&row);
+    let locked: Vec<String> = admin.readonly_field_names_for(&row);
+    let (data, mut errors) = parse_submission(admin, &form, false, Some(&editable), state.locale());
+    if let Some(validator) = &admin.options.validate_edit {
+        errors.extend(validator.check(&row, &form));
+    }
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, Some(&row)).await?);
     let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
-    let (links, link_errors) = m2m::parse(&state, admin, &principal, &incoming, Some(&id)).await?;
+    let (links, link_errors) =
+        m2m::parse(&state, admin, &principal, &incoming, Some(&id), &locked).await?;
     errors.extend(link_errors);
     let mut version: Option<String> = form
         .get(VERSION_FIELD)
@@ -469,10 +524,28 @@ async fn edit_submit<B: AdminAuthBackend>(
             Err(error) => form_error = Some(error.message),
         }
     }
-    let mut fields: Vec<FormField> =
-        fk::form_fields(&state, admin, &principal, None, Some(&form), &errors, false).await?;
-    fields
-        .extend(m2m::form_fields(&state, admin, &principal, None, Some(&incoming), &errors).await?);
+    let mut fields: Vec<FormField> = fk::form_fields(
+        &state,
+        admin,
+        &principal,
+        None,
+        Some(&form),
+        &errors,
+        FormKind::Edit(&editable),
+    )
+    .await?;
+    fields.extend(
+        m2m::form_fields(
+            &state,
+            admin,
+            &principal,
+            None,
+            Some(&incoming),
+            &errors,
+            &locked,
+        )
+        .await?,
+    );
     let page = FormPage {
         admin,
         mode: "edit",
