@@ -2,8 +2,9 @@
 
 `tempest_rust_sdk::geo` is the offline core of `tempest_fastapi_sdk.geo`
 1.0.0: spherical math, the polyline codec, the 5571 IBGE municipalities and
-the map of Brazil by state as SVG. Nothing here makes a request or touches a
-database. It sits behind the `geo` feature, the same name as the Python
+the map of Brazil by state as SVG, plus the radius search in the database.
+Nothing here makes a request; what touches a database also needs the `db`
+feature. It sits behind the `geo` feature, the same name as the Python
 extra:
 
 ```toml
@@ -285,13 +286,100 @@ implements `BrLocationMixin`: `set_br_location` writes the checked city,
 record. `br_location_distribution` counts the rows per state and per city
 in three `GROUP BY`s; it is what the [admin location map](admin.md) draws.
 
+## Radius search: `GeoPointMixin` and `GeoRepositoryMixin`
+
+With the `db` feature, `#[model(..., geo_point)]` adds the `latitude` and
+`longitude` columns (`f64`, not null; Python's `GeoPointMixin`),
+implements `GeoPointMixin` and gives `Model::coordinate`. The composite
+`ix_<table>_lat_lon` index comes from `geo_point_index`.
+
+`GeoRepositoryMixin` is implemented on every `BaseRepository`:
+
+- `nearby` filters the radius' bounding box in SQL, then refines and sorts
+  by the exact distance in Rust;
+- `paginate_nearby` does it all in the database (distance, radius, order,
+  count and page) with `haversine_distance_sql`, and returns `NearbyMatch`
+  with the distance the database computed. Ties on distance break on `id`.
+
+```rust
+use sea_orm::entity::prelude::*;
+use sea_orm::{ActiveValue, DbBackend, Schema as TableSchema};
+use tempest_rust_sdk::db::{AsyncDatabaseManager, BaseRepository, DatabaseOptions};
+use tempest_rust_sdk::geo::{
+    Coordinate, GeoRepositoryMixin, NearbyOptions, PaginateNearbyOptions, geo_point_index,
+};
+
+mod stores {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "StoreModel", geo_point)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "stores")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+#[tokio::main]
+async fn main() {
+    let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
+    manager.connect().await.unwrap();
+    let db = manager.connection().unwrap();
+    db.execute(&TableSchema::new(DbBackend::Sqlite).create_table_from_entity(stores::Entity))
+        .await
+        .unwrap();
+    db.execute(&geo_point_index::<stores::Entity>()).await.unwrap();
+    for (name, lat, lon) in [("Sé", -23.5505, -46.6333), ("Paulista", -23.5614, -46.6559), ("Rio", -22.9068, -43.1729)] {
+        stores::ActiveModel {
+            name: ActiveValue::Set(name.to_owned()),
+            latitude: ActiveValue::Set(lat),
+            longitude: ActiveValue::Set(lon),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+    }
+
+    let repo = BaseRepository::<stores::Entity>::new(&db);
+    let se = Coordinate::new(-23.5505, -46.6333);
+    let near = repo.nearby(&se, 10.0, NearbyOptions::default()).await.unwrap();
+    assert_eq!(near.iter().map(|store| store.name.as_str()).collect::<Vec<_>>(), ["Sé", "Paulista"]);
+
+    let page = repo.paginate_nearby(&se, 10.0, PaginateNearbyOptions::default()).await.unwrap();
+    assert_eq!(page.total, 2);
+    assert!((page.items[1].distance_km - 2.603).abs() < 0.001);
+}
+```
+
+`haversine_distance_sql` uses only `sin`, `cos`, `asin` and `sqrt`, no
+PostGIS. PostgreSQL has all four; SQLite only with
+`SQLITE_ENABLE_MATH_FUNCTIONS`, and the SQLite `sqlx-sqlite` bundles comes
+without it. For `paginate_nearby` on SQLite, turn it on when SQLite is
+compiled, in the application's `.cargo/config.toml`:
+
+```toml
+[env]
+LIBSQLITE3_FLAGS = "-DSQLITE_ENABLE_MATH_FUNCTIONS"
+```
+
+Without it, the query fails with `no such function: sqrt`. `nearby` does
+not need it: it computes its distance in Rust.
+
+On PostgreSQL with the PostGIS extension, `PostGisRepositoryMixin::nearby`
+runs the radius and the order with `ST_DWithin` / `ST_Distance` over the
+same columns. Column names are checked against the model before they go
+into the SQL; the centre and the radius are bound parameters.
+
 ## Not ported yet
 
 Routing (OSRM), geocoding (Nominatim) and its cache, `cep_to_coordinate`
-and `resolve_br_coordinate`, live position, fleet traffic, `GeoPointMixin`
-and the radius repositories, `match_quality` and the trip vocabulary
-(`trip_vocabulary`, `parse_trip_intent`). They come in the next slices
-(D103, D104, D105).
+and `resolve_br_coordinate`, live position, fleet traffic, `match_quality`
+and the trip vocabulary (`trip_vocabulary`, `parse_trip_intent`). They come
+in the next slices (D103, D104, D105, D107).
 
 ## Recap
 
@@ -304,3 +392,5 @@ and the radius repositories, `match_quality` and the trip vocabulary
   Python; `estimate_travel` estimates a trip with no routing server.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
+- `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`
+  search by radius on any database; `PostGisRepositoryMixin` uses PostGIS.

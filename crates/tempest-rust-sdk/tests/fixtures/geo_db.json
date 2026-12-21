@@ -1,0 +1,923 @@
+{
+  "model": {
+    "store_columns": [
+      "name",
+      "kind",
+      "latitude",
+      "longitude",
+      "id",
+      "is_active",
+      "created_at",
+      "updated_at"
+    ],
+    "bare_columns": [
+      "latitude",
+      "longitude",
+      "id",
+      "is_active",
+      "created_at",
+      "updated_at"
+    ],
+    "store_indexes": [
+      {
+        "name": "ix_geo_stores_lat_lon",
+        "columns": [
+          "latitude",
+          "longitude"
+        ]
+      }
+    ],
+    "coordinate": {
+      "latitude": -23.5505,
+      "longitude": -46.6333
+    }
+  },
+  "stores_seed": [
+    {
+      "id": 1,
+      "name": "se",
+      "kind": "bar",
+      "latitude": -23.5505,
+      "longitude": -46.6333,
+      "is_active": true
+    },
+    {
+      "id": 2,
+      "name": "paulista",
+      "kind": "bar",
+      "latitude": -23.5614,
+      "longitude": -46.6559,
+      "is_active": true
+    },
+    {
+      "id": 3,
+      "name": "pinheiros",
+      "kind": "cafe",
+      "latitude": -23.567,
+      "longitude": -46.702,
+      "is_active": true
+    },
+    {
+      "id": 4,
+      "name": "corner",
+      "kind": "bar",
+      "latitude": -23.467805031940102,
+      "longitude": -46.54317633467781,
+      "is_active": true
+    },
+    {
+      "id": 5,
+      "name": "tie_a",
+      "kind": "bar",
+      "latitude": -23.555,
+      "longitude": -46.64,
+      "is_active": true
+    },
+    {
+      "id": 6,
+      "name": "tie_b",
+      "kind": "bar",
+      "latitude": -23.555,
+      "longitude": -46.64,
+      "is_active": true
+    },
+    {
+      "id": 7,
+      "name": "santos",
+      "kind": "cafe",
+      "latitude": -23.9608,
+      "longitude": -46.3336,
+      "is_active": false
+    },
+    {
+      "id": 8,
+      "name": "rio",
+      "kind": "bar",
+      "latitude": -22.9068,
+      "longitude": -43.1729,
+      "is_active": true
+    },
+    {
+      "id": 9,
+      "name": "fiji_east",
+      "kind": "island",
+      "latitude": 0.0,
+      "longitude": 179.95,
+      "is_active": true
+    },
+    {
+      "id": 10,
+      "name": "fiji_west",
+      "kind": "island",
+      "latitude": 0.0,
+      "longitude": -179.95,
+      "is_active": true
+    },
+    {
+      "id": 11,
+      "name": "north_pole_a",
+      "kind": "pole",
+      "latitude": 89.95,
+      "longitude": 0.0,
+      "is_active": true
+    },
+    {
+      "id": 12,
+      "name": "north_pole_b",
+      "kind": "pole",
+      "latitude": 89.95,
+      "longitude": 180.0,
+      "is_active": true
+    },
+    {
+      "id": 13,
+      "name": "north_pole_far",
+      "kind": "pole",
+      "latitude": 89.5,
+      "longitude": 180.0,
+      "is_active": true
+    },
+    {
+      "id": 14,
+      "name": "antipode",
+      "kind": "far",
+      "latitude": 23.5505,
+      "longitude": 133.3667,
+      "is_active": true
+    }
+  ],
+  "venues_seed": [
+    {
+      "id": 1,
+      "name": "se",
+      "kind": "bar",
+      "lat": -23.5505,
+      "lng": -46.6333
+    },
+    {
+      "id": 2,
+      "name": "paulista",
+      "kind": "bar",
+      "lat": -23.5614,
+      "lng": -46.6559
+    },
+    {
+      "id": 20,
+      "name": "tie_high_id",
+      "kind": "bar",
+      "lat": -23.555,
+      "lng": -46.64
+    },
+    {
+      "id": 10,
+      "name": "tie_low_id",
+      "kind": "bar",
+      "lat": -23.555,
+      "lng": -46.64
+    },
+    {
+      "id": 3,
+      "name": "pinheiros",
+      "kind": "cafe",
+      "lat": -23.567,
+      "lng": -46.702
+    },
+    {
+      "id": 4,
+      "name": "corner",
+      "kind": "bar",
+      "lat": -23.467805031940102,
+      "lng": -46.54317633467781
+    },
+    {
+      "id": 5,
+      "name": "santos",
+      "kind": "cafe",
+      "lat": -23.9608,
+      "lng": -46.3336
+    },
+    {
+      "id": 6,
+      "name": "rio",
+      "kind": "bar",
+      "lat": -22.9068,
+      "lng": -43.1729
+    },
+    {
+      "id": 7,
+      "name": "no_lat",
+      "kind": "bar",
+      "lat": null,
+      "lng": -46.6333
+    },
+    {
+      "id": 8,
+      "name": "no_lng",
+      "kind": "bar",
+      "lat": -23.5505,
+      "lng": null
+    },
+    {
+      "id": 9,
+      "name": "no_both",
+      "kind": "bar",
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 11,
+      "name": "antipode",
+      "kind": "far",
+      "lat": 23.5505,
+      "lng": 133.3667
+    }
+  ],
+  "haversine_sql": [
+    {
+      "label": "identical",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "point": [
+        -23.5505,
+        -46.6333
+      ],
+      "distance_km": 0.0
+    },
+    {
+      "label": "paulista",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "point": [
+        -23.5614,
+        -46.6559
+      ],
+      "distance_km": 2.6029949722024397
+    },
+    {
+      "label": "rio",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "point": [
+        -22.9068,
+        -43.1729
+      ],
+      "distance_km": 360.749323197399
+    },
+    {
+      "label": "antipode_clamped",
+      "center": [
+        38.11504808279405,
+        -14.123338502486462
+      ],
+      "point": [
+        -38.11504808279405,
+        165.87666149751354
+      ],
+      "distance_km": 20015.114442035923
+    },
+    {
+      "label": "exact_antipode",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "point": [
+        23.5505,
+        133.3667
+      ],
+      "distance_km": 20015.114442035923
+    },
+    {
+      "label": "antimeridian",
+      "center": [
+        0.0,
+        179.9
+      ],
+      "point": [
+        0.0,
+        -179.9
+      ],
+      "distance_km": 22.23901604670676
+    },
+    {
+      "label": "near_pole",
+      "center": [
+        89.9,
+        0.0
+      ],
+      "point": [
+        89.9,
+        180.0
+      ],
+      "distance_km": 22.23901604670598
+    },
+    {
+      "label": "south_pole",
+      "center": [
+        -90.0,
+        0.0
+      ],
+      "point": [
+        -89.5,
+        90.0
+      ],
+      "distance_km": 55.59754011676685
+    }
+  ],
+  "nearby": [
+    {
+      "label": "sp_10km",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "names": [
+        "se",
+        "tie_a",
+        "tie_b",
+        "paulista",
+        "pinheiros"
+      ]
+    },
+    {
+      "label": "sp_zero_radius",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 0.0,
+      "names": [
+        "se"
+      ]
+    },
+    {
+      "label": "sp_limit_2",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "limit": 2,
+      "names": [
+        "se",
+        "tie_a"
+      ]
+    },
+    {
+      "label": "sp_limit_0",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "limit": 0,
+      "names": []
+    },
+    {
+      "label": "sp_extra_filters_cafe",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "extra_filters": {
+        "kind": "cafe"
+      },
+      "names": [
+        "pinheiros",
+        "santos"
+      ]
+    },
+    {
+      "label": "sp_extra_filters_active_cafe",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "extra_filters": {
+        "kind": "cafe",
+        "is_active": true
+      },
+      "names": [
+        "pinheiros"
+      ]
+    },
+    {
+      "label": "empty",
+      "center": [
+        10.0,
+        10.0
+      ],
+      "radius_km": 1.0,
+      "names": []
+    },
+    {
+      "label": "antimeridian_clamped",
+      "center": [
+        0.0,
+        179.9
+      ],
+      "radius_km": 50.0,
+      "names": [
+        "fiji_east"
+      ]
+    },
+    {
+      "label": "near_north_pole",
+      "center": [
+        89.9,
+        0.0
+      ],
+      "radius_km": 20.0,
+      "names": [
+        "north_pole_a"
+      ]
+    },
+    {
+      "label": "whole_globe",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 20100.0,
+      "names": [
+        "se",
+        "tie_a",
+        "tie_b",
+        "paulista",
+        "pinheiros",
+        "corner",
+        "santos",
+        "rio",
+        "north_pole_a",
+        "fiji_west",
+        "antipode"
+      ]
+    },
+    {
+      "label": "negative_radius",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": -1.0,
+      "value_error": "radius_km must be non-negative"
+    },
+    {
+      "label": "unknown_lat_field",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "latitude_field": "nope",
+      "app_error": {
+        "status": 422,
+        "code": "UNKNOWN_FILTER_KEY",
+        "detail": "Unknown filter field",
+        "details": {
+          "filter": "nope__gte"
+        }
+      }
+    },
+    {
+      "label": "unknown_extra_filter",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "extra_filters": {
+        "nope": 1
+      },
+      "app_error": {
+        "status": 422,
+        "code": "UNKNOWN_FILTER_KEY",
+        "detail": "Unknown filter field",
+        "details": {
+          "filter": "nope"
+        }
+      }
+    }
+  ],
+  "paginate_nearby": [
+    {
+      "label": "page_1",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 1,
+      "page_size": 3,
+      "page_result": {
+        "items": [
+          {
+            "name": "se",
+            "distance_km": 0.0
+          },
+          {
+            "name": "tie_low_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "tie_high_id",
+            "distance_km": 0.8466335393149252
+          }
+        ],
+        "total": 7,
+        "page": 1,
+        "page_size": 3,
+        "pages": 3
+      }
+    },
+    {
+      "label": "page_2",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 2,
+      "page_size": 3,
+      "page_result": {
+        "items": [
+          {
+            "name": "paulista",
+            "distance_km": 2.6029949722024397
+          },
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          },
+          {
+            "name": "corner",
+            "distance_km": 12.999999999999282
+          }
+        ],
+        "total": 7,
+        "page": 2,
+        "page_size": 3,
+        "pages": 3
+      }
+    },
+    {
+      "label": "page_3",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 3,
+      "page_size": 3,
+      "page_result": {
+        "items": [
+          {
+            "name": "santos",
+            "distance_km": 54.88013494212069
+          }
+        ],
+        "total": 7,
+        "page": 3,
+        "page_size": 3,
+        "pages": 3
+      }
+    },
+    {
+      "label": "page_past_end",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 4,
+      "page_size": 3,
+      "page_result": {
+        "items": [],
+        "total": 7,
+        "page": 4,
+        "page_size": 3,
+        "pages": 3
+      }
+    },
+    {
+      "label": "corner_excluded",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "page": 1,
+      "page_size": 10,
+      "page_result": {
+        "items": [
+          {
+            "name": "se",
+            "distance_km": 0.0
+          },
+          {
+            "name": "tie_low_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "tie_high_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "paulista",
+            "distance_km": 2.6029949722024397
+          },
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          }
+        ],
+        "total": 5,
+        "page": 1,
+        "page_size": 10,
+        "pages": 1
+      }
+    },
+    {
+      "label": "whole_globe_excludes_nulls",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 20100.0,
+      "page": 1,
+      "page_size": 50,
+      "page_result": {
+        "items": [
+          {
+            "name": "se",
+            "distance_km": 0.0
+          },
+          {
+            "name": "tie_low_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "tie_high_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "paulista",
+            "distance_km": 2.6029949722024397
+          },
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          },
+          {
+            "name": "corner",
+            "distance_km": 12.999999999999282
+          },
+          {
+            "name": "santos",
+            "distance_km": 54.88013494212069
+          },
+          {
+            "name": "rio",
+            "distance_km": 360.749323197399
+          },
+          {
+            "name": "antipode",
+            "distance_km": 20015.114442035923
+          }
+        ],
+        "total": 9,
+        "page": 1,
+        "page_size": 50,
+        "pages": 1
+      }
+    },
+    {
+      "label": "extra_filters",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "extra_filters": {
+        "kind": "cafe"
+      },
+      "page_result": {
+        "items": [
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          },
+          {
+            "name": "santos",
+            "distance_km": 54.88013494212069
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "label": "where_or",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "where_or_names": [
+        "paulista",
+        "pinheiros"
+      ],
+      "page_result": {
+        "items": [
+          {
+            "name": "paulista",
+            "distance_km": 2.6029949722024397
+          },
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "label": "custom_query_exclude_se",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "exclude_name": "se",
+      "page_result": {
+        "items": [
+          {
+            "name": "tie_low_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "tie_high_id",
+            "distance_km": 0.8466335393149252
+          },
+          {
+            "name": "paulista",
+            "distance_km": 2.6029949722024397
+          },
+          {
+            "name": "pinheiros",
+            "distance_km": 7.238759197124298
+          },
+          {
+            "name": "corner",
+            "distance_km": 12.999999999999282
+          },
+          {
+            "name": "santos",
+            "distance_km": 54.88013494212069
+          }
+        ],
+        "total": 6,
+        "page": 1,
+        "page_size": 20,
+        "pages": 1
+      }
+    },
+    {
+      "label": "empty",
+      "center": [
+        10.0,
+        10.0
+      ],
+      "radius_km": 1.0,
+      "page_result": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "page_size": 20,
+        "pages": 0
+      }
+    },
+    {
+      "label": "capped_ok",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 1,
+      "page_size": 2,
+      "capped": true,
+      "page_result": {
+        "items": [
+          {
+            "name": "se",
+            "distance_km": 0.0
+          },
+          {
+            "name": "tie_low_id",
+            "distance_km": 0.8466335393149252
+          }
+        ],
+        "total": 7,
+        "page": 1,
+        "page_size": 2,
+        "pages": 4
+      }
+    },
+    {
+      "label": "capped_exceeded",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 100.0,
+      "page": 1,
+      "page_size": 3,
+      "capped": true,
+      "app_error": {
+        "status": 422,
+        "code": "PAGE_SIZE_TOO_LARGE",
+        "detail": "Page size is above the allowed maximum",
+        "details": {
+          "page_size": 3,
+          "max_page_size": 2
+        }
+      }
+    },
+    {
+      "label": "page_zero",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "page": 0,
+      "page_size": 10,
+      "value_error": "page and page_size must be at least 1"
+    },
+    {
+      "label": "page_size_zero",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "page": 1,
+      "page_size": 0,
+      "value_error": "page and page_size must be at least 1"
+    },
+    {
+      "label": "bad_lat_field",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "latitude_field": "nope",
+      "value_error": "'GeoVenue' has no column 'nope'"
+    },
+    {
+      "label": "bad_lng_field",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": 10.0,
+      "longitude_field": "name; DROP",
+      "value_error": "'GeoVenue' has no column 'name; DROP'"
+    },
+    {
+      "label": "negative_radius",
+      "center": [
+        -23.5505,
+        -46.6333
+      ],
+      "radius_km": -1.0,
+      "value_error": "radius_km must be non-negative"
+    }
+  ],
+  "postgis_errors": [
+    {
+      "latitude_field": "nope",
+      "value_error": "'GeoStore' has no column 'nope'"
+    },
+    {
+      "longitude_field": "name; DROP",
+      "value_error": "'GeoStore' has no column 'name; DROP'"
+    }
+  ]
+}

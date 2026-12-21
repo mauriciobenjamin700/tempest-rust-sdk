@@ -47,6 +47,12 @@ use syn::{
 /// `tempest_rust_sdk::geo::BrLocationMixin`, which writes them checked
 /// against the IBGE municipalities and counts them per state and city.
 ///
+/// `geo_point` is the port of `GeoPointMixin` (feature `geo`): it adds the
+/// non-nullable `latitude` and `longitude` (`f64`) columns right after the
+/// struct's own, implements `tempest_rust_sdk::geo::GeoPointMixin` on
+/// `Entity`, and adds `Model::coordinate`. Create the composite index with
+/// `tempest_rust_sdk::geo::geo_point_index`.
+///
 /// `audit_redact = ["..."]` lists the columns an audit entry records as
 /// changed but never by value, as `__audit_redact__`; a name the model does
 /// not have is a compile error.

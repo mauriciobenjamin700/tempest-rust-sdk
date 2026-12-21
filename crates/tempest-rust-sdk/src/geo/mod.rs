@@ -17,16 +17,21 @@
 //!   [`neighbor_cells`], [`GridCellSchema`]) and the offline travel
 //!   estimate ([`estimate_travel`], [`estimate_route_through`]);
 //! - where a row is: [`BrLocationSchema`] at the API edge and, with `db`,
-//!   [`BrLocationMixin`] (`#[model(..., br_location)]`) and
-//!   [`br_location_distribution`], the per-state and per-city counts the
-//!   admin location map draws (D104).
+//!   [`BrLocationMixin`] (`#[model(..., br_location)]`),
+//!   [`br_location_distribution`] (D104), [`GeoPointMixin`]
+//!   (`#[model(..., geo_point)]`), [`geo_point_index`],
+//!   [`haversine_distance_sql`], [`GeoRepositoryMixin`] (`nearby`,
+//!   `paginate_nearby`, [`NearbyMatch`]) and [`PostGisRepositoryMixin`]
+//!   (D107).
 //!
 //! Routing (OSRM), geocoding (Nominatim) and its cache, live position,
-//! fleet traffic, `GeoPointMixin` and the trip vocabulary are not ported
-//! yet (D103, D105).
+//! fleet traffic and the trip vocabulary are not ported yet (D103, D105,
+//! D107).
 
 mod br;
 mod br_map;
+#[cfg(feature = "db")]
+mod db;
 mod decimal;
 mod distance;
 mod enums;
@@ -48,6 +53,12 @@ pub use br_map::{
     BR_MAP_LEVELS, BR_MAP_MAX_RADIUS, BR_MAP_MIN_RADIUS, BR_MAP_PADDING, BR_MAP_WIDTH, BrMapError,
     BrMapLegendEntry, BrMapPoint, RenderBrMapSvgOptions, br_map_height, br_map_legend,
     br_state_outlines, project_br, render_br_map_svg, uf_at,
+};
+#[cfg(feature = "db")]
+pub use db::{
+    GeoDbError, GeoPointMixin, GeoRepositoryMixin, NearbyMatch, NearbyOptions,
+    PaginateNearbyOptions, PostGisNearbyOptions, PostGisRepositoryMixin, geo_point_index,
+    haversine_distance_sql,
 };
 pub use decimal::{GridDecimal, ParseGridDecimalError};
 pub use distance::{EARTH_RADIUS_KM, haversine_km};

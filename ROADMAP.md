@@ -228,7 +228,8 @@ por estado (`render_br_map_svg`, `br_map_legend`, `uf_at`), mais os estados de
 (`GridCellSchema`, `generate_grid`, `neighbor_cells`) e a estimativa de
 viagem offline (`estimate_travel`, `estimate_route_through`) (D105). Falta:
 roteamento (OSRM), geocodificação (Nominatim) e o cache, posição ao vivo,
-tráfego e `match_quality`, o `GeoPointMixin` e o vocabulário de viagem
-(`trip_vocabulary`, `parse_trip_intent`); `BRLocationMixin`,
-`BRLocationSchema` e `br_location_distribution` vieram com o mapa de
-localização do admin (D104).
+tráfego e `match_quality` e o vocabulário de viagem (`trip_vocabulary`,
+`parse_trip_intent`); `BRLocationMixin`, `BRLocationSchema` e
+`br_location_distribution` vieram com o mapa de localização do admin
+(D104), e o `GeoPointMixin` com a busca por raio (`GeoRepositoryMixin`,
+`PostGisRepositoryMixin`, `haversine_distance_sql`) em 20/12/2026 (D107).

@@ -4704,3 +4704,71 @@ repetido, em linha recusada), bloqueio de comprovante e de
 e rollback isolado quando `on_rejected` falha). Testes unitários cobrem
 o preset sem ledger, ações extras e colisão de nome, e o download local
 `200` com `x-content-type-options: nosniff` e recusa de bytes PNG reais.
+
+## D107 — `geo`: `GeoPointMixin` e busca por raio no banco (2026-12-20)
+
+**Contexto.** A D103, a D104 e a D105 deixaram de fora o `geo/db.py`: o
+`GeoPointMixin` (colunas `latitude`/`longitude` e o índice composto), o
+`haversine_distance_sql` e os repositórios por raio `GeoRepositoryMixin`
+(`nearby`, `paginate_nearby` com `NearbyMatch`) e `PostGISRepositoryMixin`.
+O Python usa só `sin`, `cos`, `asin` e `sqrt` no SQL e nenhuma dependência
+nova.
+
+**Decisão.**
+
+- **Entram** os quatro, atrás de `geo` + `db` (a combinação `geo,db` já
+  está no `check_features.sh`). Sem crate nova.
+- **O mixin de modelo é flag do `#[model]`**, como o `br_location` da
+  D104: `#[model(..., geo_point)]` põe `latitude` e `longitude` (`f64`,
+  não nulas) logo depois das colunas próprias, implementa o trait
+  `GeoPointMixin` em `Entity` e gera `Model::coordinate`. A ordem do
+  mapper segue o Python: próprias, `BRLocationMixin`, `GeoPointMixin`,
+  base de usuário ou tipo de tabela, `BaseModel`, `MFAMixin`. O
+  `__table_args__` vira a função `geo_point_index::<E>()`, que devolve o
+  `CREATE INDEX ix_<tabela>_lat_lon`. O `make_geo_point_model` (classe
+  criada em tempo de execução) não tem equivalente: o macro já é o atalho.
+- **Os mixins de repositório são traits implementados em todo
+  `BaseRepository`** (`GeoRepositoryMixin<E>`, `PostGisRepositoryMixin<E>`,
+  D3: o acrônimo vira `PostGis`). Os dois têm `nearby`: com os dois
+  importados, chame pelo trait. Os *kwargs* vão em `NearbyOptions`,
+  `PaginateNearbyOptions<E>` (com `query: Option<Select<E>>` e
+  `where_: Option<Where>`) e `PostGisNearbyOptions`, com `Default`.
+  `paginate_nearby` devolve `BasePaginationSchema<NearbyMatch<E::Model>>`
+  no lugar do `dict`.
+- **Erro fechado.** `GeoDbError::InvalidArgument` é o `ValueError` (mesma
+  mensagem: raio negativo, `page`/`page_size` abaixo de 1, coluna que o
+  modelo não tem); `GeoDbError::Repository` leva o `AppError` do
+  repositório (`PAGE_SIZE_TOO_LARGE`, filtro desconhecido, banco). Em
+  `AppError`, o `InvalidArgument` vira `500`, como um `ValueError` não
+  tratado no FastAPI.
+- **SQLite sem funções matemáticas.** O SQLite que o `sqlx-sqlite` embute
+  (`libsqlite3-sys` `bundled`) não é compilado com
+  `SQLITE_ENABLE_MATH_FUNCTIONS`, e `paginate_nearby` falha com
+  `no such function: sqrt`. Registrar as funções na conexão exige `unsafe`
+  (`sqlite3_create_function_v2`), que o crate proíbe, e o `sqlx` não
+  expõe API para isso. O repositório liga a opção em `.cargo/config.toml`
+  (`[env] LIBSQLITE3_FLAGS`), e a doc diz à aplicação para fazer o mesmo.
+  O `nearby` não depende disso: a distância dele é calculada em Rust.
+
+**Divergências.** No `nearby`, uma linha com coordenada `NULL` (só possível
+com colunas próprias anuláveis) é pulada; o Python levanta
+`ValidationError` ao montar o `Coordinate`. `limit` é `usize`: o `limit`
+negativo do Python (fatia `[:-n]`) não existe. O `PostGisRepositoryMixin`
+põe o nome das colunas entre aspas no SQL e aplica o escopo de *tenant* do
+repositório, que o Python não tem. Sem PostGIS no gate, o SQL do PostGIS é
+conferido só por teste unitário (texto gerado e recusa de coluna); o
+Python também não o testa (`pragma: no cover`).
+
+**Consequências.** Contrato `geo_db.json`
+(`scripts/python_geo_db_fixtures.py`, registrado no `python_fixtures.py`):
+ordem do mapper com e sem colunas próprias, nome e colunas do índice,
+`coordinate()`; `haversine_distance_sql` avaliado no SQLite em oito pares
+(idênticos, curtos, longos, antípodas com o *clamp*, antimeridiano e
+polos), igual pelos bits; `nearby` em 13 chamadas (cantos da caixa fora,
+raio zero, `limit`, filtros extras, empates, antimeridiano, polo, globo
+inteiro e erros); `paginate_nearby` em 17 (páginas, desempate por `id`,
+`NULL` fora, `extra_filters`, `where_` com `Q`, `query` própria, página
+vazia, `max_page_size` e erros de argumento), distâncias pelos bits; e as
+mensagens de coluna do `PostGISRepositoryMixin`. Fica para depois: dar à
+aplicação um jeito de ligar as funções matemáticas do SQLite sem mexer no
+`.cargo/config.toml` (por exemplo, o *scaffold* da CLI gerar o arquivo).
