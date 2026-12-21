@@ -52,6 +52,9 @@ COMBINATIONS=(
     admin-sql,postgres
     geo,db
     admin,geo
+    http,api
+    http,api,db
+    http,settings
 )
 
 log="$(mktemp)"

@@ -41,6 +41,24 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   por status, busca por `correlation_id`, auditoria, fuso horário e ações
   "Marcar como pago" e "Recusar e devolver". Contrato
   `admin_manual_payout_preset.json`.
+- `integrations::subscriptions::revenuecat` (D108), feature `http`
+  (o extra do Python): enums (`RevenueCatEventTypeEnum`,
+  `RevenueCatPeriodTypeEnum`, `RevenueCatEnvironmentEnum`, `RevenueCatStoreEnum`,
+  `RevenueCatReasonEnum`),
+  schemas (`RevenueCatWebhook`, `RevenueCatEvent`, `RevenueCatExperiment`,
+  `RevenueCatCustomerInfo`, `RevenueCatSubscriber`, `RevenueCatSubscription`,
+  `RevenueCatEntitlement`, `StoreTransactionId`) com `extra` preservado e
+  `subscriber_attributes` fora da serialização; `normalize`,
+  `SubscriptionSnapshot` e `SubscriptionStatusEnum`; autenticação e parse de
+  webhooks (`verify_authorization`, `parse_signature_header`, `sign_payload`,
+  `verify_signature`, `VerifySignatureOptions`, `parse_webhook`,
+  `RevenueCatWebhookDelivery`, `RevenueCatWebhookAck`), com o extractor
+  `RevenueCatWebhookDelivery` / `RevenueCatWebhookVerification` /
+  `SecretSource` sob `api` e `make_revenuecat_webhook_router` sobre
+  `WebhookInbox` sob `api` + `db`; `RevenueCatClient`, `revenuecat_http_client`
+  e `From<HttpClientKwargs> for HttpClientOptions` sob `settings`. Contrato em
+  `tests/revenuecat_contract.rs` (`revenuecat.json`) e página bilíngue
+  `docs/revenuecat.md`.
 - Mapa de localização do admin (D104), com `admin` e `geo`:
   `AdminSiteOptions::location_maps` com `BrLocationMap`
   (`BrLocationMapOptions`, `BrLocationWhere`, `BrLocationCounter`,

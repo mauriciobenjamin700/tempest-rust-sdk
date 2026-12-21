@@ -6,3 +6,5 @@
 //! always compiled.
 
 pub mod payment;
+#[cfg(feature = "http")]
+pub mod subscriptions;

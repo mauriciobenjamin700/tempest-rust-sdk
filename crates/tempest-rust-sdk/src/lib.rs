@@ -56,7 +56,11 @@
 //! municipalities, the map of Brazil, the decimal grid, the travel
 //! estimate) lives under `tempest_rust_sdk::geo`,
 //! behind `geo`, and the Brazilian states under
-//! `tempest_rust_sdk::locations`, always compiled.
+//! `tempest_rust_sdk::locations`, always compiled. `RevenueCat` in-app
+//! subscriptions live under
+//! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
+//! `http` (with the extractor behind `api` and the inbox router behind
+//! `api` + `db`).
 
 extern crate self as tempest_rust_sdk;
 
@@ -660,6 +664,24 @@ mod docs_examples {
     #[cfg(all(feature = "websocket", feature = "auth", feature = "settings"))]
     #[doc = include_str!("../../../docs/websockets.en.md")]
     struct WebSocketsEnUs;
+
+    #[cfg(all(
+        feature = "http",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings"
+    ))]
+    #[doc = include_str!("../../../docs/revenuecat.md")]
+    struct RevenueCatPtBr;
+
+    #[cfg(all(
+        feature = "http",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings"
+    ))]
+    #[doc = include_str!("../../../docs/revenuecat.en.md")]
+    struct RevenueCatEnUs;
 }
 
 #[cfg(test)]

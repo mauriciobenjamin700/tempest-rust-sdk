@@ -124,6 +124,17 @@ impl Default for HttpClientOptions {
     }
 }
 
+#[cfg(feature = "settings")]
+impl From<crate::settings::HttpClientKwargs> for HttpClientOptions {
+    fn from(kwargs: crate::settings::HttpClientKwargs) -> Self {
+        Self {
+            base_url: kwargs.base_url,
+            default_headers: kwargs.default_headers.into_iter().collect(),
+            ..Self::default()
+        }
+    }
+}
+
 impl fmt::Debug for HttpClientOptions {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter

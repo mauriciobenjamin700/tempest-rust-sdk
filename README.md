@@ -96,6 +96,9 @@ and the attempt throttle that share keys and values with the Python SDK,
 the retry policy (`RetryPolicy`, `async_retry`), the
 `HttpClient` (retries, per-host circuit breaker, request id propagation,
 streaming) and the `EgressGuard` against SSRF behind the `http` feature,
+`RevenueCat` in-app subscriptions (webhook authentication, `normalize` to a
+`SubscriptionSnapshot`, the `RevenueCatWebhookDelivery` extractor with `api`,
+the inbox router with `api` + `db`, and `RevenueCatClient`) also behind `http`,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

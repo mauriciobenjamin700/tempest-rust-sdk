@@ -1,0 +1,2647 @@
+{
+  "now": 1700000000.0,
+  "secret": "whk-secret-value",
+  "signing_secret": "hmac-signing-secret",
+  "enums": {
+    "constants": {
+      "provider": "revenuecat",
+      "authorization_header": "Authorization",
+      "signature_header": "X-RevenueCat-Webhook-Signature",
+      "default_tolerance_seconds": 300,
+      "api_base_url": "https://api.revenuecat.com/v1"
+    },
+    "event_types": [
+      "TEST",
+      "INITIAL_PURCHASE",
+      "RENEWAL",
+      "CANCELLATION",
+      "UNCANCELLATION",
+      "NON_RENEWING_PURCHASE",
+      "SUBSCRIPTION_PAUSED",
+      "EXPIRATION",
+      "BILLING_ISSUE",
+      "PRODUCT_CHANGE",
+      "SUBSCRIPTION_EXTENDED",
+      "REFUND_REVERSED",
+      "INVOICE_ISSUANCE",
+      "TRANSFER",
+      "TEMPORARY_ENTITLEMENT_GRANT",
+      "VIRTUAL_CURRENCY_TRANSACTION",
+      "EXPERIMENT_ENROLLMENT",
+      "PURCHASE_REDEEMED",
+      "SUBSCRIBER_ALIAS",
+      "PRICE_INCREASE_CONSENT_REQUIRED",
+      "PRICE_INCREASE_CONSENT_APPROVED"
+    ],
+    "period_types": [
+      "TRIAL",
+      "INTRO",
+      "NORMAL",
+      "PROMOTIONAL",
+      "PREPAID"
+    ],
+    "environments": [
+      "SANDBOX",
+      "PRODUCTION"
+    ],
+    "stores": [
+      "AMAZON",
+      "APP_STORE",
+      "MAC_APP_STORE",
+      "PADDLE",
+      "PLAY_STORE",
+      "PROMOTIONAL",
+      "RC_BILLING",
+      "ROKU",
+      "STRIPE",
+      "TEST_STORE"
+    ],
+    "reasons": [
+      "UNSUBSCRIBE",
+      "BILLING_ERROR",
+      "DEVELOPER_INITIATED",
+      "PRICE_INCREASE",
+      "CUSTOMER_SUPPORT",
+      "UNKNOWN",
+      "SUBSCRIPTION_PAUSED"
+    ],
+    "statuses": [
+      "trial",
+      "active",
+      "cancelled",
+      "billing_issue",
+      "pause_scheduled",
+      "paused",
+      "expired",
+      "refunded",
+      "temporary_grant",
+      "no_change",
+      "unknown"
+    ]
+  },
+  "verify_authorization": [
+    {
+      "header": "whk-secret-value",
+      "secret": "whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "Bearer whk-secret-value",
+      "secret": "whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "whk-secret-value",
+      "secret": "Bearer whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "Bearer whk-secret-value",
+      "secret": "Bearer whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "  bEaReR  whk-secret-value  ",
+      "secret": "whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "Bearer\twhk-secret-value",
+      "secret": "whk-secret-value",
+      "expected": true
+    },
+    {
+      "header": "Bearer",
+      "secret": "whk-secret-value",
+      "expected": false
+    },
+    {
+      "header": "Bearer ",
+      "secret": "whk-secret-value",
+      "expected": false
+    },
+    {
+      "header": "Bearerfoo",
+      "secret": "Bearerfoo",
+      "expected": true
+    },
+    {
+      "header": "Bearerfoo",
+      "secret": "foo",
+      "expected": false
+    },
+    {
+      "header": "Bearer two words",
+      "secret": "two words",
+      "expected": true
+    },
+    {
+      "header": "nope",
+      "secret": "whk-secret-value",
+      "expected": false
+    },
+    {
+      "header": "",
+      "secret": "whk-secret-value",
+      "expected": false
+    },
+    {
+      "header": "",
+      "secret": "",
+      "expected": false
+    },
+    {
+      "header": "   ",
+      "secret": "   ",
+      "expected": false
+    },
+    {
+      "header": "Bearer ",
+      "secret": "Bearer ",
+      "expected": false
+    },
+    {
+      "header": "Bearer",
+      "secret": "Bearer",
+      "expected": false
+    },
+    {
+      "header": "whk-secret-value",
+      "secret": "",
+      "expected": false
+    },
+    {
+      "header": "whk-secret-value",
+      "secret": "   ",
+      "expected": false
+    },
+    {
+      "header": "whk-secret-value",
+      "secret": "Bearer ",
+      "expected": false
+    },
+    {
+      "header": "segredo-ção",
+      "secret": "segredo-ção",
+      "expected": true
+    },
+    {
+      "header": "Bearer segredo-ção",
+      "secret": "segredo-ção",
+      "expected": true
+    }
+  ],
+  "parse_signature_header": [
+    {
+      "header": "t=1700000000,v1=abc123",
+      "timestamp": 1700000000,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "t=1700000000,v1=first,v1=second",
+      "timestamp": 1700000000,
+      "signatures": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "header": " t=1700000000 , v1=abc123 ",
+      "timestamp": 1700000000,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "v1=abc123,t=1700000000",
+      "timestamp": 1700000000,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "v0=old,t=100,v1=sig1,v2=other",
+      "timestamp": 100,
+      "signatures": [
+        "sig1"
+      ]
+    },
+    {
+      "header": "t=notanint,v1=abc123",
+      "timestamp": null,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "t=100,t=bad,v1=abc123",
+      "timestamp": null,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "t=bad,t=200,v1=abc123",
+      "timestamp": 200,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "t=1700000000,v1=",
+      "timestamp": 1700000000,
+      "signatures": []
+    },
+    {
+      "header": "t=1700000000",
+      "timestamp": 1700000000,
+      "signatures": []
+    },
+    {
+      "header": "v1=abc123",
+      "timestamp": null,
+      "signatures": [
+        "abc123"
+      ]
+    },
+    {
+      "header": "",
+      "timestamp": null,
+      "signatures": []
+    },
+    {
+      "header": "garbage,without,equals",
+      "timestamp": null,
+      "signatures": []
+    },
+    {
+      "header": "t=+1_700_000_000,v1=sig",
+      "timestamp": 1700000000,
+      "signatures": [
+        "sig"
+      ]
+    },
+    {
+      "header": "t=-5,v1=sig",
+      "timestamp": -5,
+      "signatures": [
+        "sig"
+      ]
+    },
+    {
+      "header": "t=1700000000,v1= spaced",
+      "timestamp": 1700000000,
+      "signatures": [
+        " spaced"
+      ]
+    }
+  ],
+  "signatures": {
+    "sign": [
+      {
+        "body": "{\"id\":\"evt-1\"}",
+        "secret": "hmac-signing-secret",
+        "timestamp": 1700000000,
+        "header": "t=1700000000,v1=a58b72b2d2b0a122e1b127db20cc54a90e29aed48000203eb67189ffc6a75727",
+        "error": null
+      },
+      {
+        "body": "",
+        "secret": "hmac-signing-secret",
+        "timestamp": 1700000000,
+        "header": "t=1700000000,v1=236d8947304d30ad480cecbe5a0c63fbb47386e4a3869f45b55803813a714d9c",
+        "error": null
+      },
+      {
+        "body": "Olá, café ☕",
+        "secret": "segredo-ção",
+        "timestamp": 1700000000,
+        "header": "t=1700000000,v1=92796194f0424aca197e6682464c263c8cda141a9d93282cf28b108b554cc5f4",
+        "error": null
+      },
+      {
+        "body": "{\"id\":\"evt-1\"}",
+        "secret": "",
+        "timestamp": 1700000000,
+        "header": null,
+        "error": "webhook signing secret must not be empty"
+      },
+      {
+        "body": "{\"id\":\"evt-1\"}",
+        "secret": "   ",
+        "timestamp": 1700000000,
+        "header": null,
+        "error": "webhook signing secret must not be empty"
+      }
+    ],
+    "verify": [
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000300.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1699999700.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000301.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1699999699.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1000,v1=a768bb690e1ba98a0d3ee67977d6d672537761265689f98c7156c91d4b9d450c",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 0,
+        "now": 1700000000.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1000,v1=a768bb690e1ba98a0d3ee67977d6d672537761265689f98c7156c91d4b9d450c",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1299.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1000,v1=a768bb690e1ba98a0d3ee67977d6d672537761265689f98c7156c91d4b9d450c",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1301.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=bdee8ba0bb62ec3ae57f1215274260e5cea1b97f78c01e6d1f82764a3739bd83",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}} ",
+        "header": "t=1700000000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=0000,v1=2e53402ee40ea4f0befe85ee778f7c93eb433f3705113847a4d48cd9c6d754ed",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": true
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=2E53402EE40EA4F0BEFE85EE778F7C93EB433F3705113847A4D48CD9C6D754ED",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=cf349eb8b0fd6de70cab57d70d3c669e3213baae6336c42a29d872b91a12aeec",
+        "secret": "",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000,v1=cf349eb8b0fd6de70cab57d70d3c669e3213baae6336c42a29d872b91a12aeec",
+        "secret": " ",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=bad,v1=abc",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "t=1700000000",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      },
+      {
+        "body": "{\"api_version\":\"1.0\",\"event\":{\"id\":\"evt-1\",\"type\":\"RENEWAL\"}}",
+        "header": "",
+        "secret": "hmac-signing-secret",
+        "tolerance_seconds": 300,
+        "now": 1700000000.0,
+        "expected": false
+      }
+    ]
+  },
+  "parse_webhook": [
+    {
+      "name": "minimal",
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+      "ok": true,
+      "dump": {
+        "api_version": "1.0",
+        "event": {
+          "id": "evt-1",
+          "type": "RENEWAL",
+          "event_timestamp_ms": null,
+          "app_id": null,
+          "app_user_id": null,
+          "original_app_user_id": null,
+          "aliases": [],
+          "product_id": null,
+          "new_product_id": null,
+          "entitlement_ids": [],
+          "period_type": null,
+          "purchased_at_ms": null,
+          "expiration_at_ms": null,
+          "grace_period_expiration_at_ms": null,
+          "auto_resume_at_ms": null,
+          "environment": null,
+          "store": null,
+          "transaction_id": null,
+          "original_transaction_id": null,
+          "cancel_reason": null,
+          "expiration_reason": null,
+          "is_trial_conversion": null,
+          "experiments": []
+        }
+      },
+      "subscriber_attributes": {}
+    },
+    {
+      "name": "no_api_version",
+      "body": "{\"event\": {\"id\": \"evt-2\", \"type\": \"TEST\"}}",
+      "ok": true,
+      "dump": {
+        "api_version": "",
+        "event": {
+          "id": "evt-2",
+          "type": "TEST",
+          "event_timestamp_ms": null,
+          "app_id": null,
+          "app_user_id": null,
+          "original_app_user_id": null,
+          "aliases": [],
+          "product_id": null,
+          "new_product_id": null,
+          "entitlement_ids": [],
+          "period_type": null,
+          "purchased_at_ms": null,
+          "expiration_at_ms": null,
+          "grace_period_expiration_at_ms": null,
+          "auto_resume_at_ms": null,
+          "environment": null,
+          "store": null,
+          "transaction_id": null,
+          "original_transaction_id": null,
+          "cancel_reason": null,
+          "expiration_reason": null,
+          "is_trial_conversion": null,
+          "experiments": []
+        }
+      },
+      "subscriber_attributes": {}
+    },
+    {
+      "name": "trimmed_and_nulls",
+      "body": "{\"api_version\": \"  1.0  \", \"event\": {\"id\": \"  evt-3  \", \"type\": \"  INITIAL_PURCHASE  \", \"app_user_id\": \"  user-1  \", \"aliases\": null, \"entitlement_ids\": null, \"experiments\": null, \"subscriber_attributes\": null, \"future_extra\": 42}, \"top_extra\": \"kept\"}",
+      "ok": true,
+      "dump": {
+        "api_version": "1.0",
+        "event": {
+          "id": "evt-3",
+          "type": "INITIAL_PURCHASE",
+          "event_timestamp_ms": null,
+          "app_id": null,
+          "app_user_id": "user-1",
+          "original_app_user_id": null,
+          "aliases": [],
+          "product_id": null,
+          "new_product_id": null,
+          "entitlement_ids": [],
+          "period_type": null,
+          "purchased_at_ms": null,
+          "expiration_at_ms": null,
+          "grace_period_expiration_at_ms": null,
+          "auto_resume_at_ms": null,
+          "environment": null,
+          "store": null,
+          "transaction_id": null,
+          "original_transaction_id": null,
+          "cancel_reason": null,
+          "expiration_reason": null,
+          "is_trial_conversion": null,
+          "experiments": [],
+          "future_extra": 42
+        },
+        "top_extra": "kept"
+      },
+      "subscriber_attributes": {}
+    },
+    {
+      "name": "documented_initial_purchase",
+      "body": "{\"event\": {\"event_timestamp_ms\": 1658726378679, \"product_id\": \"com.subscription.weekly\", \"period_type\": \"NORMAL\", \"purchased_at_ms\": 1658726374000, \"expiration_at_ms\": 1659331174000, \"environment\": \"PRODUCTION\", \"entitlement_id\": null, \"entitlement_ids\": [\"pro\"], \"presented_offering_id\": null, \"transaction_id\": \"123456789012345\", \"original_transaction_id\": \"123456789012345\", \"is_family_share\": false, \"country_code\": \"US\", \"app_user_id\": \"1234567890\", \"aliases\": [\"$RCAnonymousID:8069238d6049ce87cc529853916d624c\"], \"original_app_user_id\": \"$RCAnonymousID:87c6049c58069238dce29853916d624c\", \"currency\": \"USD\", \"price\": 4.99, \"price_in_purchased_currency\": 4.99, \"subscriber_attributes\": {\"$email\": {\"updated_at_ms\": 1662955084635, \"value\": \"firstlast@gmail.com\"}}, \"store\": \"APP_STORE\", \"takehome_percentage\": 0.7, \"tax_percentage\": 0.0, \"commission_percentage\": 0.3, \"offer_code\": null, \"type\": \"INITIAL_PURCHASE\", \"id\": \"12345678-1234-1234-1234-123456789012\", \"app_id\": \"1234567890\", \"experiments\": [{\"experiment_id\": \"prexp123\", \"experiment_variant\": \"b\", \"enrolled_at_ms\": 1658726378679}]}, \"api_version\": \"1.0\"}",
+      "ok": true,
+      "dump": {
+        "api_version": "1.0",
+        "event": {
+          "id": "12345678-1234-1234-1234-123456789012",
+          "type": "INITIAL_PURCHASE",
+          "event_timestamp_ms": 1658726378679,
+          "app_id": "1234567890",
+          "app_user_id": "1234567890",
+          "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
+          "aliases": [
+            "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
+          ],
+          "product_id": "com.subscription.weekly",
+          "new_product_id": null,
+          "entitlement_ids": [
+            "pro"
+          ],
+          "period_type": "NORMAL",
+          "purchased_at_ms": 1658726374000,
+          "expiration_at_ms": 1659331174000,
+          "grace_period_expiration_at_ms": null,
+          "auto_resume_at_ms": null,
+          "environment": "PRODUCTION",
+          "store": "APP_STORE",
+          "transaction_id": "123456789012345",
+          "original_transaction_id": "123456789012345",
+          "cancel_reason": null,
+          "expiration_reason": null,
+          "is_trial_conversion": null,
+          "experiments": [
+            {
+              "experiment_id": "prexp123",
+              "experiment_variant": "b",
+              "enrolled_at_ms": 1658726378679
+            }
+          ],
+          "entitlement_id": null,
+          "presented_offering_id": null,
+          "is_family_share": false,
+          "country_code": "US",
+          "currency": "USD",
+          "price": 4.99,
+          "price_in_purchased_currency": 4.99,
+          "takehome_percentage": 0.7,
+          "tax_percentage": 0.0,
+          "commission_percentage": 0.3,
+          "offer_code": null
+        }
+      },
+      "subscriber_attributes": {
+        "$email": {
+          "updated_at_ms": 1662955084635,
+          "value": "firstlast@gmail.com"
+        }
+      }
+    },
+    {
+      "name": "not_json",
+      "body": "not json",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "missing_event",
+      "body": "{\"api_version\": \"1.0\"}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "missing_id",
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"type\": \"RENEWAL\"}}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "empty_id",
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"   \", \"type\": \"RENEWAL\"}}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "missing_type",
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\"}}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "empty_type",
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"  \"}}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    },
+    {
+      "name": "null_api_version",
+      "body": "{\"api_version\": null, \"event\": {\"id\": \"evt-1\", \"type\": \"TEST\"}}",
+      "ok": false,
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "detail": "RevenueCat webhook body is not a valid event"
+    }
+  ],
+  "normalize": [
+    {
+      "event": {
+        "id": "evt-TEST",
+        "type": "TEST",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-TEST",
+        "event_type": "TEST",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-INITIAL_PURCHASE",
+        "type": "INITIAL_PURCHASE",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-INITIAL_PURCHASE",
+        "event_type": "INITIAL_PURCHASE",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-RENEWAL",
+        "type": "RENEWAL",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-RENEWAL",
+        "event_type": "RENEWAL",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-CANCELLATION",
+        "type": "CANCELLATION",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "cancelled",
+        "event_id": "evt-CANCELLATION",
+        "event_type": "CANCELLATION",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-UNCANCELLATION",
+        "type": "UNCANCELLATION",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-UNCANCELLATION",
+        "event_type": "UNCANCELLATION",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-NON_RENEWING_PURCHASE",
+        "type": "NON_RENEWING_PURCHASE",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-NON_RENEWING_PURCHASE",
+        "event_type": "NON_RENEWING_PURCHASE",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-SUBSCRIPTION_PAUSED",
+        "type": "SUBSCRIPTION_PAUSED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "pause_scheduled",
+        "event_id": "evt-SUBSCRIPTION_PAUSED",
+        "event_type": "SUBSCRIPTION_PAUSED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-EXPIRATION",
+        "type": "EXPIRATION",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "expired",
+        "event_id": "evt-EXPIRATION",
+        "event_type": "EXPIRATION",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-BILLING_ISSUE",
+        "type": "BILLING_ISSUE",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "billing_issue",
+        "event_id": "evt-BILLING_ISSUE",
+        "event_type": "BILLING_ISSUE",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-PRODUCT_CHANGE",
+        "type": "PRODUCT_CHANGE",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-PRODUCT_CHANGE",
+        "event_type": "PRODUCT_CHANGE",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-SUBSCRIPTION_EXTENDED",
+        "type": "SUBSCRIPTION_EXTENDED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-SUBSCRIPTION_EXTENDED",
+        "event_type": "SUBSCRIPTION_EXTENDED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-REFUND_REVERSED",
+        "type": "REFUND_REVERSED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-REFUND_REVERSED",
+        "event_type": "REFUND_REVERSED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-INVOICE_ISSUANCE",
+        "type": "INVOICE_ISSUANCE",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-INVOICE_ISSUANCE",
+        "event_type": "INVOICE_ISSUANCE",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-TRANSFER",
+        "type": "TRANSFER",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-TRANSFER",
+        "event_type": "TRANSFER",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-TEMPORARY_ENTITLEMENT_GRANT",
+        "type": "TEMPORARY_ENTITLEMENT_GRANT",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "temporary_grant",
+        "event_id": "evt-TEMPORARY_ENTITLEMENT_GRANT",
+        "event_type": "TEMPORARY_ENTITLEMENT_GRANT",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-VIRTUAL_CURRENCY_TRANSACTION",
+        "type": "VIRTUAL_CURRENCY_TRANSACTION",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-VIRTUAL_CURRENCY_TRANSACTION",
+        "event_type": "VIRTUAL_CURRENCY_TRANSACTION",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-EXPERIMENT_ENROLLMENT",
+        "type": "EXPERIMENT_ENROLLMENT",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-EXPERIMENT_ENROLLMENT",
+        "event_type": "EXPERIMENT_ENROLLMENT",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-PURCHASE_REDEEMED",
+        "type": "PURCHASE_REDEEMED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-PURCHASE_REDEEMED",
+        "event_type": "PURCHASE_REDEEMED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-SUBSCRIBER_ALIAS",
+        "type": "SUBSCRIBER_ALIAS",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-SUBSCRIBER_ALIAS",
+        "event_type": "SUBSCRIBER_ALIAS",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-PRICE_INCREASE_CONSENT_REQUIRED",
+        "type": "PRICE_INCREASE_CONSENT_REQUIRED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-PRICE_INCREASE_CONSENT_REQUIRED",
+        "event_type": "PRICE_INCREASE_CONSENT_REQUIRED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-PRICE_INCREASE_CONSENT_APPROVED",
+        "type": "PRICE_INCREASE_CONSENT_APPROVED",
+        "period_type": "NORMAL",
+        "app_user_id": "user-1"
+      },
+      "expected": {
+        "status": "no_change",
+        "event_id": "evt-PRICE_INCREASE_CONSENT_APPROVED",
+        "event_type": "PRICE_INCREASE_CONSENT_APPROVED",
+        "app_user_id": "user-1",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "NORMAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-trial",
+        "type": "INITIAL_PURCHASE",
+        "period_type": "TRIAL"
+      },
+      "expected": {
+        "status": "trial",
+        "event_id": "evt-trial",
+        "event_type": "INITIAL_PURCHASE",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "TRIAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-trial-renew",
+        "type": "RENEWAL",
+        "period_type": "TRIAL"
+      },
+      "expected": {
+        "status": "trial",
+        "event_id": "evt-trial-renew",
+        "event_type": "RENEWAL",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": "TRIAL",
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-cs",
+        "type": "CANCELLATION",
+        "cancel_reason": "CUSTOMER_SUPPORT"
+      },
+      "expected": {
+        "status": "refunded",
+        "event_id": "evt-cancel-cs",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "CUSTOMER_SUPPORT",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-be",
+        "type": "CANCELLATION",
+        "cancel_reason": "BILLING_ERROR"
+      },
+      "expected": {
+        "status": "billing_issue",
+        "event_id": "evt-cancel-be",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "BILLING_ERROR",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-unsub",
+        "type": "CANCELLATION",
+        "cancel_reason": "UNSUBSCRIBE"
+      },
+      "expected": {
+        "status": "cancelled",
+        "event_id": "evt-cancel-unsub",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "UNSUBSCRIBE",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-dev",
+        "type": "CANCELLATION",
+        "cancel_reason": "DEVELOPER_INITIATED"
+      },
+      "expected": {
+        "status": "cancelled",
+        "event_id": "evt-cancel-dev",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "DEVELOPER_INITIATED",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-pi",
+        "type": "CANCELLATION",
+        "cancel_reason": "PRICE_INCREASE"
+      },
+      "expected": {
+        "status": "cancelled",
+        "event_id": "evt-cancel-pi",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "PRICE_INCREASE",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-cancel-none",
+        "type": "CANCELLATION"
+      },
+      "expected": {
+        "status": "cancelled",
+        "event_id": "evt-cancel-none",
+        "event_type": "CANCELLATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-exp-paused",
+        "type": "EXPIRATION",
+        "expiration_reason": "SUBSCRIPTION_PAUSED"
+      },
+      "expected": {
+        "status": "paused",
+        "event_id": "evt-exp-paused",
+        "event_type": "EXPIRATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "SUBSCRIPTION_PAUSED",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-exp-unsub",
+        "type": "EXPIRATION",
+        "expiration_reason": "UNSUBSCRIBE"
+      },
+      "expected": {
+        "status": "expired",
+        "event_id": "evt-exp-unsub",
+        "event_type": "EXPIRATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "UNSUBSCRIBE",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-billing",
+        "type": "BILLING_ISSUE",
+        "grace_period_expiration_at_ms": 1700000000000
+      },
+      "expected": {
+        "status": "billing_issue",
+        "event_id": "evt-billing",
+        "event_type": "BILLING_ISSUE",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": "2023-11-14T22:13:20Z",
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-change",
+        "type": "PRODUCT_CHANGE",
+        "product_id": "monthly",
+        "new_product_id": "yearly"
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "evt-change",
+        "event_type": "PRODUCT_CHANGE",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": "monthly",
+        "new_product_id": "yearly",
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-unknown",
+        "type": "SOMETHING_NEW_IN_2027",
+        "app_user_id": "u-9"
+      },
+      "expected": {
+        "status": "unknown",
+        "event_id": "evt-unknown",
+        "event_type": "SOMETHING_NEW_IN_2027",
+        "app_user_id": "u-9",
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "id": "evt-empty-cancel",
+        "type": "EXPIRATION",
+        "cancel_reason": "",
+        "expiration_reason": "UNSUBSCRIBE"
+      },
+      "expected": {
+        "status": "expired",
+        "event_id": "evt-empty-cancel",
+        "event_type": "EXPIRATION",
+        "app_user_id": null,
+        "original_app_user_id": null,
+        "aliases": [],
+        "product_id": null,
+        "new_product_id": null,
+        "entitlement_ids": [],
+        "period_type": null,
+        "store": null,
+        "environment": null,
+        "purchased_at": null,
+        "period_end": null,
+        "grace_period_end": null,
+        "reason": "UNSUBSCRIBE",
+        "event_at": null
+      }
+    },
+    {
+      "event": {
+        "event_timestamp_ms": 1658726378679,
+        "product_id": "com.subscription.weekly",
+        "period_type": "NORMAL",
+        "purchased_at_ms": 1658726374000,
+        "expiration_at_ms": 1659331174000,
+        "environment": "PRODUCTION",
+        "entitlement_id": null,
+        "entitlement_ids": [
+          "pro"
+        ],
+        "presented_offering_id": null,
+        "transaction_id": "123456789012345",
+        "original_transaction_id": "123456789012345",
+        "is_family_share": false,
+        "country_code": "US",
+        "app_user_id": "1234567890",
+        "aliases": [
+          "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
+        ],
+        "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
+        "currency": "USD",
+        "price": 4.99,
+        "price_in_purchased_currency": 4.99,
+        "subscriber_attributes": {
+          "$email": {
+            "updated_at_ms": 1662955084635,
+            "value": "firstlast@gmail.com"
+          }
+        },
+        "store": "APP_STORE",
+        "takehome_percentage": 0.7,
+        "tax_percentage": 0.0,
+        "commission_percentage": 0.3,
+        "offer_code": null,
+        "type": "INITIAL_PURCHASE",
+        "id": "12345678-1234-1234-1234-123456789012",
+        "app_id": "1234567890",
+        "experiments": [
+          {
+            "experiment_id": "prexp123",
+            "experiment_variant": "b",
+            "enrolled_at_ms": 1658726378679
+          }
+        ]
+      },
+      "expected": {
+        "status": "active",
+        "event_id": "12345678-1234-1234-1234-123456789012",
+        "event_type": "INITIAL_PURCHASE",
+        "app_user_id": "1234567890",
+        "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
+        "aliases": [
+          "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
+        ],
+        "product_id": "com.subscription.weekly",
+        "new_product_id": null,
+        "entitlement_ids": [
+          "pro"
+        ],
+        "period_type": "NORMAL",
+        "store": "APP_STORE",
+        "environment": "PRODUCTION",
+        "purchased_at": "2022-07-25T05:19:34Z",
+        "period_end": "2022-08-01T05:19:34Z",
+        "grace_period_end": null,
+        "reason": null,
+        "event_at": "2022-07-25T05:19:38.679000Z"
+      }
+    }
+  ],
+  "dependency_requests": {
+    "constructor_error": "make_revenuecat_webhook_dependency needs secret, signing_secret or both; with neither, the endpoint would accept any request",
+    "requests": [
+      {
+        "path": "/auth-only",
+        "headers": [],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "wrong"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "Bearer whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"SOMETHING_NEW\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":false,\"len\":73}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"type\": \"RENEWAL\"}}",
+        "status": 422,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"RevenueCat webhook body is not a valid event\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "not json",
+        "status": 422,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"RevenueCat webhook body is not a valid event\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}"
+      },
+      {
+        "path": "/auth-only",
+        "headers": [],
+        "body": "not json",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/hmac-only",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/hmac-only",
+        "headers": [],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/hmac-only",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=7e719bb50303a188bf45c9b7f9706faa066649f6dea8e53f8eb187cab2b5526d"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/hmac-only",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1699999699,v1=2e0227d8acfc55d0c291c6ac330fd837c981d2d4351c1dfefc7a155050bbc5ae"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/hmac-empty-auth",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/hmac-empty-auth",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=7e719bb50303a188bf45c9b7f9706faa066649f6dea8e53f8eb187cab2b5526d"
+          ],
+          [
+            "Authorization",
+            "anything"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/auth-empty-hmac",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/auth-empty-hmac",
+        "headers": [
+          [
+            "Authorization",
+            "nope"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/both",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/both",
+        "headers": [
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/both",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ],
+          [
+            "Authorization",
+            "whk-secret-value"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/both-empty",
+        "headers": [
+          [
+            "Authorization",
+            ""
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/per-tenant",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ],
+          [
+            "X-Tenant",
+            "hmac"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 200,
+        "content_type": "application/json",
+        "response": "{\"id\":\"evt-1\",\"known\":true,\"len\":67}"
+      },
+      {
+        "path": "/per-tenant",
+        "headers": [
+          [
+            "X-RevenueCat-Webhook-Signature",
+            "t=1700000000,v1=f964bccaaf36b06d69bd56fda15d9f6a8c692071b82bbb7aaa4c557c15991854"
+          ],
+          [
+            "X-Tenant",
+            "both"
+          ]
+        ],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "path": "/custom-msg",
+        "headers": [],
+        "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+        "status": 401,
+        "content_type": "application/json",
+        "response": "{\"detail\":\"Credenciais inválidas\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      }
+    ]
+  },
+  "router_scenarios": [
+    {
+      "name": "first_delivery",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+      "status": 200,
+      "response": "{\"recorded\":true,\"event_id\":\"evt-1\"}",
+      "on_recorded_calls": 1,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate_delivery",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+      "status": 200,
+      "response": "{\"recorded\":false,\"event_id\":\"evt-1\"}",
+      "on_recorded_calls": 1,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unauthenticated",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "wrong"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-1\", \"type\": \"RENEWAL\"}}",
+      "status": 401,
+      "response": "{\"detail\":\"Invalid RevenueCat webhook credentials\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "on_recorded_calls": 1,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_body",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "not json",
+      "status": 422,
+      "response": "{\"detail\":\"RevenueCat webhook body is not a valid event\",\"code\":\"VALIDATION_ERROR\",\"details\":{}}",
+      "on_recorded_calls": 1,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "redacts_pii_and_keeps_extra",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-pii\", \"type\": \"RENEWAL\", \"app_user_id\": \"user-1\", \"entitlement_ids\": null, \"subscriber_attributes\": {\"$email\": {\"updated_at_ms\": 1, \"value\": \"person@example.com\"}}, \"some_future_field\": \"kept\"}}",
+      "status": 200,
+      "response": "{\"recorded\":true,\"event_id\":\"evt-pii\"}",
+      "on_recorded_calls": 2,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-pii",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-pii",
+              "type": "RENEWAL",
+              "app_user_id": "user-1",
+              "entitlement_ids": [],
+              "some_future_field": "kept"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hmac_only_router",
+      "path": "/webhooks/revenuecat-hmac",
+      "headers": [
+        [
+          "X-RevenueCat-Webhook-Signature",
+          "t=1700000000,v1=51b0e664ad98f4197f8577097c6fcc580d612cf2e19db513aecb10781a0065d8"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-hmac\", \"type\": \"RENEWAL\"}}",
+      "status": 200,
+      "response": "{\"recorded\":true,\"event_id\":\"evt-hmac\"}",
+      "on_recorded_calls": 2,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-pii",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-pii",
+              "type": "RENEWAL",
+              "app_user_id": "user-1",
+              "entitlement_ids": [],
+              "some_future_field": "kept"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-hmac",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-hmac",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "failing_on_recorded",
+      "path": "/webhooks/revenuecat-broken",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "{\"api_version\": \"1.0\", \"event\": {\"id\": \"evt-broken\", \"type\": \"RENEWAL\"}}",
+      "status": 200,
+      "response": "{\"recorded\":true,\"event_id\":\"evt-broken\"}",
+      "on_recorded_calls": 2,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-pii",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-pii",
+              "type": "RENEWAL",
+              "app_user_id": "user-1",
+              "entitlement_ids": [],
+              "some_future_field": "kept"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-hmac",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-hmac",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-broken",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-broken",
+              "type": "RENEWAL"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "documented_sample",
+      "path": "/webhooks/revenuecat",
+      "headers": [
+        [
+          "Authorization",
+          "whk-secret-value"
+        ]
+      ],
+      "body": "{\"event\": {\"event_timestamp_ms\": 1658726378679, \"product_id\": \"com.subscription.weekly\", \"period_type\": \"NORMAL\", \"purchased_at_ms\": 1658726374000, \"expiration_at_ms\": 1659331174000, \"environment\": \"PRODUCTION\", \"entitlement_id\": null, \"entitlement_ids\": [\"pro\"], \"presented_offering_id\": null, \"transaction_id\": \"123456789012345\", \"original_transaction_id\": \"123456789012345\", \"is_family_share\": false, \"country_code\": \"US\", \"app_user_id\": \"1234567890\", \"aliases\": [\"$RCAnonymousID:8069238d6049ce87cc529853916d624c\"], \"original_app_user_id\": \"$RCAnonymousID:87c6049c58069238dce29853916d624c\", \"currency\": \"USD\", \"price\": 4.99, \"price_in_purchased_currency\": 4.99, \"subscriber_attributes\": {\"$email\": {\"updated_at_ms\": 1662955084635, \"value\": \"firstlast@gmail.com\"}}, \"store\": \"APP_STORE\", \"takehome_percentage\": 0.7, \"tax_percentage\": 0.0, \"commission_percentage\": 0.3, \"offer_code\": null, \"type\": \"INITIAL_PURCHASE\", \"id\": \"12345678-1234-1234-1234-123456789012\", \"app_id\": \"1234567890\", \"experiments\": [{\"experiment_id\": \"prexp123\", \"experiment_variant\": \"b\", \"enrolled_at_ms\": 1658726378679}]}, \"api_version\": \"1.0\"}",
+      "status": 200,
+      "response": "{\"recorded\":true,\"event_id\":\"12345678-1234-1234-1234-123456789012\"}",
+      "on_recorded_calls": 3,
+      "rows": [
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-1",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-1",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-pii",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-pii",
+              "type": "RENEWAL",
+              "app_user_id": "user-1",
+              "entitlement_ids": [],
+              "some_future_field": "kept"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-hmac",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-hmac",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "evt-broken",
+          "event_type": "RENEWAL",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "evt-broken",
+              "type": "RENEWAL"
+            }
+          }
+        },
+        {
+          "provider": "revenuecat",
+          "external_id": "12345678-1234-1234-1234-123456789012",
+          "event_type": "INITIAL_PURCHASE",
+          "payload": {
+            "api_version": "1.0",
+            "event": {
+              "id": "12345678-1234-1234-1234-123456789012",
+              "type": "INITIAL_PURCHASE",
+              "event_timestamp_ms": 1658726378679,
+              "app_id": "1234567890",
+              "app_user_id": "1234567890",
+              "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
+              "aliases": [
+                "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
+              ],
+              "product_id": "com.subscription.weekly",
+              "entitlement_ids": [
+                "pro"
+              ],
+              "period_type": "NORMAL",
+              "purchased_at_ms": 1658726374000,
+              "expiration_at_ms": 1659331174000,
+              "environment": "PRODUCTION",
+              "store": "APP_STORE",
+              "transaction_id": "123456789012345",
+              "original_transaction_id": "123456789012345",
+              "experiments": [
+                {
+                  "experiment_id": "prexp123",
+                  "experiment_variant": "b",
+                  "enrolled_at_ms": 1658726378679
+                }
+              ],
+              "entitlement_id": null,
+              "presented_offering_id": null,
+              "is_family_share": false,
+              "country_code": "US",
+              "currency": "USD",
+              "price": 4.99,
+              "price_in_purchased_currency": 4.99,
+              "takehome_percentage": 0.7,
+              "tax_percentage": 0.0,
+              "commission_percentage": 0.3,
+              "offer_code": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "client_scenarios": {
+    "documented_response": {
+      "request_date": "2019-07-26T17:40:10Z",
+      "request_date_ms": 1564162810884,
+      "subscriber": {
+        "entitlements": {
+          "pro_cat": {
+            "expires_date": null,
+            "grace_period_expires_date": null,
+            "product_identifier": "onetime",
+            "purchase_date": "2019-04-05T21:52:45Z"
+          }
+        },
+        "first_seen": "2019-02-21T00:08:41Z",
+        "management_url": "https://apps.apple.com/account/subscriptions",
+        "non_subscriptions": {
+          "onetime": [
+            {
+              "id": "cadba0c81b",
+              "is_sandbox": true,
+              "purchase_date": "2019-04-05T21:52:45Z",
+              "store": "app_store"
+            }
+          ]
+        },
+        "original_app_user_id": "XXX-XXXXX-XXXXX-XX",
+        "original_application_version": "1.0",
+        "original_purchase_date": "2019-01-30T23:54:10Z",
+        "other_purchases": {},
+        "subscriptions": {
+          "onemonth": {
+            "auto_resume_date": null,
+            "billing_issues_detected_at": null,
+            "expires_date": "2019-06-17T22:47:55Z",
+            "grace_period_expires_date": null,
+            "is_sandbox": true,
+            "original_purchase_date": "2019-02-21T00:42:05Z",
+            "ownership_type": "PURCHASED",
+            "period_type": "normal",
+            "purchase_date": "2019-06-17T22:42:55Z",
+            "refunded_at": null,
+            "store": "app_store",
+            "store_transaction_id": 1000000652379790,
+            "unsubscribe_detected_at": "2019-06-17T22:48:38Z"
+          },
+          "yearly_android": {
+            "expires_date": "2020-06-17T22:47:55Z",
+            "is_sandbox": false,
+            "period_type": "trial",
+            "store": "play_store",
+            "store_transaction_id": "GPA.3311-2233-4455-66778"
+          }
+        },
+        "subscriber_attributes": {
+          "$email": {
+            "value": "person@example.com"
+          }
+        }
+      }
+    },
+    "info_200_dump": {
+      "request_date": "2019-07-26T17:40:10Z",
+      "request_date_ms": 1564162810884,
+      "subscriber": {
+        "original_app_user_id": "XXX-XXXXX-XXXXX-XX",
+        "first_seen": "2019-02-21T00:08:41Z",
+        "last_seen": null,
+        "management_url": "https://apps.apple.com/account/subscriptions",
+        "entitlements": {
+          "pro_cat": {
+            "expires_date": null,
+            "grace_period_expires_date": null,
+            "product_identifier": "onetime",
+            "purchase_date": "2019-04-05T21:52:45Z"
+          }
+        },
+        "subscriptions": {
+          "onemonth": {
+            "expires_date": "2019-06-17T22:47:55Z",
+            "purchase_date": "2019-06-17T22:42:55Z",
+            "original_purchase_date": "2019-02-21T00:42:05Z",
+            "period_type": "normal",
+            "store": "app_store",
+            "is_sandbox": true,
+            "unsubscribe_detected_at": "2019-06-17T22:48:38Z",
+            "billing_issues_detected_at": null,
+            "grace_period_expires_date": null,
+            "refunded_at": null,
+            "auto_resume_date": null,
+            "ownership_type": "PURCHASED",
+            "store_transaction_id": 1000000652379790
+          },
+          "yearly_android": {
+            "expires_date": "2020-06-17T22:47:55Z",
+            "purchase_date": null,
+            "original_purchase_date": null,
+            "period_type": "trial",
+            "store": "play_store",
+            "is_sandbox": false,
+            "unsubscribe_detected_at": null,
+            "billing_issues_detected_at": null,
+            "grace_period_expires_date": null,
+            "refunded_at": null,
+            "auto_resume_date": null,
+            "ownership_type": null,
+            "store_transaction_id": "GPA.3311-2233-4455-66778"
+          }
+        },
+        "non_subscriptions": {
+          "onetime": [
+            {
+              "id": "cadba0c81b",
+              "is_sandbox": true,
+              "purchase_date": "2019-04-05T21:52:45Z",
+              "store": "app_store"
+            }
+          ]
+        },
+        "original_application_version": "1.0",
+        "original_purchase_date": "2019-01-30T23:54:10Z",
+        "other_purchases": {}
+      }
+    },
+    "info_200_attributes": {
+      "$email": {
+        "value": "person@example.com"
+      }
+    },
+    "info_201_dump": {
+      "request_date": "2019-07-26T17:40:10Z",
+      "request_date_ms": 1564162810884,
+      "subscriber": {
+        "original_app_user_id": "XXX-XXXXX-XXXXX-XX",
+        "first_seen": "2019-02-21T00:08:41Z",
+        "last_seen": null,
+        "management_url": "https://apps.apple.com/account/subscriptions",
+        "entitlements": {
+          "pro_cat": {
+            "expires_date": null,
+            "grace_period_expires_date": null,
+            "product_identifier": "onetime",
+            "purchase_date": "2019-04-05T21:52:45Z"
+          }
+        },
+        "subscriptions": {
+          "onemonth": {
+            "expires_date": "2019-06-17T22:47:55Z",
+            "purchase_date": "2019-06-17T22:42:55Z",
+            "original_purchase_date": "2019-02-21T00:42:05Z",
+            "period_type": "normal",
+            "store": "app_store",
+            "is_sandbox": true,
+            "unsubscribe_detected_at": "2019-06-17T22:48:38Z",
+            "billing_issues_detected_at": null,
+            "grace_period_expires_date": null,
+            "refunded_at": null,
+            "auto_resume_date": null,
+            "ownership_type": "PURCHASED",
+            "store_transaction_id": 1000000652379790
+          },
+          "yearly_android": {
+            "expires_date": "2020-06-17T22:47:55Z",
+            "purchase_date": null,
+            "original_purchase_date": null,
+            "period_type": "trial",
+            "store": "play_store",
+            "is_sandbox": false,
+            "unsubscribe_detected_at": null,
+            "billing_issues_detected_at": null,
+            "grace_period_expires_date": null,
+            "refunded_at": null,
+            "auto_resume_date": null,
+            "ownership_type": null,
+            "store_transaction_id": "GPA.3311-2233-4455-66778"
+          }
+        },
+        "non_subscriptions": {
+          "onetime": [
+            {
+              "id": "cadba0c81b",
+              "is_sandbox": true,
+              "purchase_date": "2019-04-05T21:52:45Z",
+              "store": "app_store"
+            }
+          ]
+        },
+        "original_application_version": "1.0",
+        "original_purchase_date": "2019-01-30T23:54:10Z",
+        "other_purchases": {}
+      }
+    },
+    "status_401": 401,
+    "invalid_ids": [
+      {
+        "app_user_id": "",
+        "error": "invalid app_user_id: ''"
+      },
+      {
+        "app_user_id": ".",
+        "error": "invalid app_user_id: '.'"
+      },
+      {
+        "app_user_id": "..",
+        "error": "invalid app_user_id: '..'"
+      }
+    ],
+    "requests": {
+      "/v1/subscribers/%24RCAnonymousID%3A87c6049c%2Fx": [
+        {
+          "method": "GET",
+          "target": "/v1/subscribers/%24RCAnonymousID%3A87c6049c%2Fx",
+          "headers": [
+            [
+              "authorization",
+              "Bearer sk_test"
+            ]
+          ],
+          "body": ""
+        }
+      ],
+      "/v1/subscribers/user-1456": [
+        {
+          "method": "GET",
+          "target": "/v1/subscribers/user-1456",
+          "headers": [
+            [
+              "authorization",
+              "Bearer sk_test"
+            ]
+          ],
+          "body": ""
+        }
+      ],
+      "/v1/subscribers/user-unauth": [
+        {
+          "method": "GET",
+          "target": "/v1/subscribers/user-unauth",
+          "headers": [
+            [
+              "authorization",
+              "Bearer sk_test"
+            ]
+          ],
+          "body": ""
+        }
+      ]
+    }
+  }
+}
