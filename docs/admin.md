@@ -371,6 +371,55 @@ fn main() {
 }
 ```
 
+## Valores fixos: `choices`
+
+Uma coluna de texto que guarda um enum, ou um vocabulário que o painel
+deve restringir, entra em `AdminModelOptions::choices` com seus pares
+`(valor, rótulo)`, na ordem:
+
+- o formulário mostra um `<select>` com os pares (uma chave estrangeira
+  continua com as opções dela);
+- valor enviado fora da lista volta como erro de campo `form.error.choice`;
+  vazio segue a regra de sempre (obrigatório ou `None`);
+- se a coluna também está em `list_filter`, o filtro é o mesmo `<select>`.
+
+Coluna que o model não tem, ou lista vazia, é `AdminConfigError`.
+
+```rust
+mod ticket {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "TicketModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "tickets")]
+    pub struct Model {
+        pub title: String,
+        pub status: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{AdminModel, AdminModelOptions};
+
+fn main() {
+    let tickets = AdminModel::new::<ticket::Entity>(AdminModelOptions {
+        list_filter: vec!["status".to_owned()],
+        choices: vec![(
+            "status".to_owned(),
+            vec![
+                ("open".to_owned(), "Aberto".to_owned()),
+                ("closed".to_owned(), "Fechado".to_owned()),
+            ],
+        )],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert_eq!(tickets.choices_for("status").map(<[_]>::len), Some(2));
+}
+```
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
@@ -703,6 +752,9 @@ Python byte a byte.
   aceita e responde `500` a toda exportação (D11).
 - `AdminInline` com `fk_field` que não é coluna do filho é recusado na
   construção; o Python aceita e falha ao abrir o detalhe do pai (D11).
+- `choices` recebe só pares `(valor, rótulo)`; o Python aceita também uma
+  classe `Enum` (rótulo tirado do nome do membro) ou valores soltos, que
+  aqui se escrevem como pares (D83).
 
 ## Ainda não portado
 

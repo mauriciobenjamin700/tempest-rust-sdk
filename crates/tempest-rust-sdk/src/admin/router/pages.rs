@@ -225,7 +225,15 @@ async fn filter_specs<B: AdminAuthBackend>(
             .query_param(&format!("filter_{field}"))
             .unwrap_or_default();
         let column = admin.column(field);
-        if column.is_some_and(|column| column.foreign_key.is_some()) {
+        if let Some(choices) = admin.choices_for(field) {
+            let options: Vec<Json> = choices
+                .iter()
+                .map(|(value, text)| json!({"value": value, "label": text, "selected": active == value}))
+                .collect();
+            specs.push(
+                json!({"field": field, "label": label, "type": "select", "options": options}),
+            );
+        } else if column.is_some_and(|column| column.foreign_key.is_some()) {
             let pairs: Vec<(String, String)> =
                 fk::fk_filter_options(state, admin, field, principal).await?;
             let options: Vec<Json> = pairs

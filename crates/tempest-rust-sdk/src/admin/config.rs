@@ -88,6 +88,12 @@ pub struct AdminModelOptions {
     pub display_timezone: Option<String>,
     /// Custom bulk actions, offered after the built-in ones.
     pub actions: Vec<AdminAction>,
+    /// Columns rendered as a `<select>` of fixed `(value, label)` pairs,
+    /// in order, although the column is plain text: Python's `choices`.
+    /// The form shows the select, a submitted value outside the list is a
+    /// field error, and a column also in `list_filter` gets the same
+    /// select as its filter.
+    pub choices: Vec<(String, Vec<(String, String)>)>,
 }
 
 impl Default for AdminModelOptions {
@@ -113,6 +119,7 @@ impl Default for AdminModelOptions {
             m2m_fields: Vec::new(),
             display_timezone: None,
             actions: Vec::new(),
+            choices: Vec::new(),
         }
     }
 }
@@ -272,6 +279,19 @@ impl AdminModel {
                 unknown.join(", ")
             )));
         }
+        for (key, pairs) in &options.choices {
+            if !known.contains(key.as_str()) {
+                return Err(AdminConfigError(format!(
+                    "AdminModel `choices` names {}, which is not a column of {name}",
+                    crate::python::repr_str(key)
+                )));
+            }
+            if pairs.is_empty() {
+                return Err(AdminConfigError(
+                    "AdminModel `choices` entries need at least one value".to_owned(),
+                ));
+            }
+        }
         let excluded: BTreeSet<&str> = options.exclude_fields.iter().map(String::as_str).collect();
         let mut autocomplete_clash: Vec<&str> = options
             .autocomplete_fields
@@ -319,6 +339,16 @@ impl AdminModel {
             order_ascending,
             display_zone,
         })
+    }
+
+    /// The fixed `(value, label)` pairs of `name`, when `choices` lists it.
+    #[must_use]
+    pub fn choices_for(&self, name: &str) -> Option<&[(String, String)]> {
+        self.options
+            .choices
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, pairs)| pairs.as_slice())
     }
 
     /// The custom action `name`: Python's `get_action`.

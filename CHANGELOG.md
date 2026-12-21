@@ -7,6 +7,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `AdminModelOptions::choices` e `AdminModel::choices_for` (D83): coluna de
+  texto restrita a pares `(valor, rótulo)`, com `<select>` no formulário e
+  no filtro e erro `form.error.choice` fora da lista. Contrato em
+  `tests/admin_contract.rs` (`admin_choices.json`).
+
 - `admin::make_mark_paid_action` e `admin::make_reject_action` (D82): as
   ações "Marcar como pago" e "Recusar e devolver" do payout manual, uma
   linha por savepoint. Constantes `MARK_PAID_ACTION`, `REJECT_ACTION`,
