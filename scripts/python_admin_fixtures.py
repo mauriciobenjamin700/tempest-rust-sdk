@@ -553,7 +553,12 @@ async def _run_scenario(
                 sent_cookies = {**cookies, **request.get("cookies", {})}
                 headers: dict[str, str] = {}
                 content: str | None = None
-                if "form" in request:
+                content_type: str | None = None
+                if "files" in request:
+                    content = _multipart(request.get("form", []), request["files"])
+                    content_type = f"multipart/form-data; boundary={MULTIPART_BOUNDARY}"
+                    headers["content-type"] = content_type
+                elif "form" in request:
                     content = urllib.parse.urlencode([tuple(pair) for pair in request["form"]])
                     headers["content-type"] = "application/x-www-form-urlencoded"
                 if sent_cookies:
@@ -592,7 +597,12 @@ async def _run_scenario(
                     {
                         "name": step["name"],
                         "now": clock.now.isoformat(),
-                        "request": {**request, "cookie": headers.get("cookie"), "body": content},
+                        "request": {
+                            **request,
+                            "cookie": headers.get("cookie"),
+                            "body": content,
+                            **({"content_type": content_type} if content_type else {}),
+                        },
                         "status": response.status_code,
                         "headers": {name: response.headers.get(name) for name in HEADERS if name in response.headers},
                         "set_cookie": [_canonical_cookie(value) for value in set_cookie],
@@ -625,6 +635,43 @@ async def _run_scenario(
 def _get(name: str, path: str, **extra: Any) -> dict[str, Any]:
     """A GET step."""
     return {"name": name, "request": {"method": "GET", "path": path}, **extra}
+
+
+MULTIPART_BOUNDARY: str = "tempest-contract-boundary"
+"""The boundary of every multipart step, so both SDKs get the same bytes."""
+
+
+def _multipart(form: list[list[str]], files: list[list[str]]) -> str:
+    """A ``multipart/form-data`` body: the text fields, then each file.
+
+    Args:
+        form (list[list[str]]): ``[name, value]`` text fields.
+        files (list[list[str]]): ``[name, filename, content_type, text]``.
+
+    Returns:
+        str: The body, CRLF-delimited on :data:`MULTIPART_BOUNDARY`.
+    """
+    parts: list[str] = [
+        f'--{MULTIPART_BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'
+        for name, value in form
+    ]
+    parts.extend(
+        f'--{MULTIPART_BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"; '
+        f'filename="{filename}"\r\nContent-Type: {kind}\r\n\r\n{text}\r\n'
+        for name, filename, kind, text in files
+    )
+    return "".join(parts) + f"--{MULTIPART_BOUNDARY}--\r\n"
+
+
+def _upload(
+    name: str, path: str, form: list[list[str]], files: list[list[str]], **extra: Any
+) -> dict[str, Any]:
+    """A POST step with a multipart body carrying ``files``."""
+    return {
+        "name": name,
+        "request": {"method": "POST", "path": path, "form": form, "files": files},
+        **extra,
+    }
 
 
 def _post(name: str, path: str, form: list[list[str]], **extra: Any) -> dict[str, Any]:

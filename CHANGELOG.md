@@ -20,6 +20,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Importação CSV no admin (D96): `AdminModelOptions::can_import` abre
+  `/m/{slug}/import`, com prévia validada numa transação desfeita (linhas
+  aceitas, erros por linha, conflito de unique e `row_scope`), token
+  assinado de 1 h e confirmação que grava tudo ou nada. Corpo
+  `multipart/form-data` lido pelo painel; `AdminEntity::insert_in` grava
+  numa savepoint (`AdminInsert`). Nova dependência opcional `flate2` na
+  feature `admin`.
 - `create_handler` no admin (D95): `AdminCreateHandler::new::<S>()`
   (`with_label`) em `AdminModelOptions::create_handler` troca o
   formulário de colunas do "+ Novo" por um gerado do schema, com checagem

@@ -22,6 +22,7 @@ mod audit;
 mod auth;
 mod column;
 mod config;
+mod csv_import;
 mod display;
 mod entity;
 mod forms;
@@ -54,13 +55,16 @@ pub use config::{
     AdminConfigError, AdminCountStrategy, AdminEditValidator, AdminModel, AdminModelOptions,
     AdminReadonlyFieldsFor,
 };
+pub use csv_import::{
+    ADMIN_IMPORT_MAX_BYTES, ADMIN_IMPORT_PREVIEW_MAX_AGE_SECONDS, ADMIN_IMPORT_PREVIEW_ROWS,
+};
 pub use display::{
     ACRONYMS, CellView, UUID_PREFIX_LENGTH, cell_view, format_number, humanize_field,
     short_identity,
 };
 pub use entity::{
-    AdminBulkUpdate, AdminColumn, AdminEntity, AdminForeignKey, AdminRow, AdminUpdate, ColumnKind,
-    PageQuery,
+    AdminBulkUpdate, AdminColumn, AdminEntity, AdminForeignKey, AdminInsert, AdminRow, AdminUpdate,
+    ColumnKind, PageQuery,
 };
 pub use forms::{
     FormField, FormValues, build_form_fields, duplicate_values, fk_fields, fk_label,

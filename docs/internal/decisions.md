@@ -3953,3 +3953,49 @@ Base: `AdminCreateHandler` (`actions.py`), `handler_form` e
 "+ Novo", formulário, inválido, FK fora do escopo, nonce ausente,
 recusa, linha fora do escopo, segredos, nonce repetido, flash simples) e
 teste de configuração.
+
+## D96 — Admin: importação CSV (2026-12-14)
+
+**Contexto.** O Python importa CSV em dois passos (`import_form`,
+`import_submit`, `import_confirm` em `_routes_create.py` e
+`csv_import.py`, v1.0.0): o upload valida tudo numa transação desfeita e
+mostra a prévia; a confirmação refaz o passe e grava só se nenhuma linha
+falhar. O arquivo vai da prévia à confirmação num token
+`URLSafeTimedSerializer` (salt `tempest-admin-import`, 1 h).
+
+**Decisão.**
+
+- **Leitor CSV escrito à mão.** A máquina de estados do `_csv` do CPython
+  (dialeto `excel`) e a semântica do `DictReader` (linha em branco pulada,
+  célula faltando vira `None`, sobra descartada) cabem em ~150 linhas; a
+  crate `csv` traz outro comportamento nos cantos (aspas no meio do campo,
+  `\r` solto) e mais uma dependência.
+- **`flate2` entra na feature `admin`.** O token do itsdangerous comprime
+  o JSON com zlib quando fica menor, e o harness reenvia o token gravado
+  pelo Python: o Rust precisa inflar. `flate2` (backend `zlib-rs`) já
+  estava no lock via `zip` e passa na D9. A compressão do zlib-rs não sai
+  byte a byte igual à do zlib; o passo da prévia compara o corpo com o
+  `payload` mascarado (`payload_varies`), e a confirmação prova que o Rust
+  lê o token do Python.
+- **Multipart à mão.** `Incoming` passa a ler `multipart/form-data` como o
+  `MultiPartParser` do Starlette: parte com `filename` vira arquivo, o
+  resto campo de texto. Os dois harnesses ganharam passo com upload
+  (boundary fixo).
+- **Savepoint por linha.** `AdminEntity::insert_in` grava numa savepoint
+  da transação do passe e devolve `AdminInsert` (`Inserted`,
+  `OutOfScope`, `Refused` para violação de unique/FK, o `IntegrityError`
+  do Python → `import.error.conflict`).
+- **Sem `.xlsx` nesta fatia.** O gravador desliga `spreadsheet_available`;
+  o Rust responde `import.error.xlsx_extra` a um `.xlsx` (nome ou
+  assinatura ZIP). A leitura de planilha fica para a D97.
+- **`can_import`** em `AdminModelOptions` (default `false`), recusado junto
+  de `password_fields` com a mensagem do Python; as rotas exigem
+  `can_import && can_create`.
+- **`preserve_order` no minijinja.** O template itera `err.errors.items()`;
+  sem a feature, o mapa do minijinja ordena as chaves e a ordem dos erros
+  da linha muda. O callback de métodos ganhou `dict.items()`.
+
+**Consequências.** Contrato `admin_import.json` (link na lista, página,
+`.xlsx` sem extra, CSV ilegível, prévia com erro de parse, conflito,
+fora do escopo e linha curta, prévia limpa com BOM e aspas, token forjado,
+confirmação, nonce repetido) e testes unitários do leitor e do token.
