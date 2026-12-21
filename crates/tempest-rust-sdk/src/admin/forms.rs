@@ -326,6 +326,57 @@ fn coerce(kind: ColumnKind, raw: &str, zone: Option<&DisplayZone>) -> Option<Adm
     }
 }
 
+/// The create-form values that copy `row`: Python's `duplicate_values`.
+///
+/// Every column the create form takes, written the way the edit form
+/// shows it, except the ones a copy must not carry: the identity, the
+/// `unique` columns, the model's secret columns and the audit columns
+/// (`created_at`, `updated_at`, `created_by`, `updated_by`), which stay
+/// out. A checkbox is `"true"` or `""`.
+#[must_use]
+pub fn duplicate_values(admin: &AdminModel, row: &AdminRow) -> FormValues {
+    let mut skip: Vec<String> = admin
+        .entity()
+        .columns()
+        .iter()
+        .filter(|column| column.unique)
+        .map(|column| column.name.clone())
+        .collect();
+    skip.extend(
+        admin
+            .entity()
+            .secret_columns()
+            .iter()
+            .map(|name| (*name).to_owned()),
+    );
+    skip.push(admin.options.identity_field.clone());
+    skip.extend(
+        ["id", "created_at", "updated_at", "created_by", "updated_by"]
+            .iter()
+            .map(|name| (*name).to_owned()),
+    );
+    build_form_fields(
+        admin,
+        Some(row),
+        None,
+        &IndexMap::new(),
+        &IndexMap::new(),
+        true,
+        None,
+    )
+    .into_iter()
+    .filter(|field| !skip.contains(&field.name))
+    .map(|field| {
+        let value: String = if field.widget == "checkbox" {
+            if field.checked { "true" } else { "" }.to_owned()
+        } else {
+            field.value
+        };
+        (field.name, value)
+    })
+    .collect()
+}
+
 /// The column values and the per-field errors of a posted form: Python's
 /// `parse_submission`. `only` reads just the columns it names; a value
 /// posted for any other is ignored.

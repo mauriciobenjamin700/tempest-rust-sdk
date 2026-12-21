@@ -480,6 +480,17 @@ fn main() {
 }
 ```
 
+## Duplicar um registro
+
+Com `can_duplicate: true` (e `can_create`), o detalhe mostra o botão
+"Duplicar" para quem tem `Create`, que abre
+`GET /admin/m/<slug>/<id>/duplicate`: o formulário de criação preenchido
+com os valores da linha (`duplicate_values`), sem a identidade, as colunas
+`unique`, as secretas e as de auditoria, mais os muitos-para-muitos que o
+principal alcança. O envio é uma criação comum, com todas as checagens.
+Linha fora do escopo ou inexistente é `404`, como o model sem a opção.
+`can_duplicate` sem `can_create` é `AdminConfigError`.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do
@@ -815,6 +826,9 @@ Python byte a byte.
 - `choices` recebe só pares `(valor, rótulo)`; o Python aceita também uma
   classe `Enum` (rótulo tirado do nome do membro) ou valores soltos, que
   aqui se escrevem como pares (D83).
+- A cópia de `can_duplicate` deixa em branco as colunas `unique` da
+  própria coluna; as de um índice único composto, que o Python também
+  limpa, são copiadas (o SeaORM não expõe a chave composta) (D85).
 
 ## Ainda não portado
 
