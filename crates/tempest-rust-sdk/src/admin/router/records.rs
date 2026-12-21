@@ -66,7 +66,7 @@ fn parse_version(admin: &AdminModel, token: Option<&str>) -> Option<DateTime<Utc
 
 /// The row `identity` names inside the principal's scope, else
 /// `404 record not found`: Python's `_get_scoped`.
-async fn find_record<B: AdminAuthBackend>(
+pub(super) async fn find_record<B: AdminAuthBackend>(
     state: &AdminState<B>,
     admin: &AdminModel,
     principal: &B::Principal,
@@ -248,6 +248,52 @@ async fn detail_view<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::View)?;
     let row: AdminRow = find_record(&state, admin, &principal, identity).await?;
+    let page = DetailPage {
+        admin,
+        identity,
+        row: &row,
+        overrides: None,
+        inline_error: None,
+    };
+    render_detail(
+        &state,
+        &incoming,
+        &session,
+        &principal,
+        &nav,
+        page,
+        StatusCode::OK,
+    )
+    .await
+}
+
+/// What a detail page renders: the row, plus a rejected formset to re-draw.
+pub(super) struct DetailPage<'a> {
+    pub(super) admin: &'a AdminModel,
+    pub(super) identity: &'a str,
+    pub(super) row: &'a AdminRow,
+    pub(super) overrides: inlines::InlineOverride<'a>,
+    pub(super) inline_error: Option<String>,
+}
+
+/// Python's `_detail_response`.
+pub(super) async fn render_detail<B: AdminAuthBackend>(
+    state: &AdminState<B>,
+    incoming: &Incoming,
+    session: &AdminSession,
+    principal: &B::Principal,
+    nav: &Nav,
+    page: DetailPage<'_>,
+    status: StatusCode,
+) -> AdminResult {
+    let DetailPage {
+        admin,
+        identity,
+        row,
+        overrides,
+        inline_error,
+    } = page;
+    let slug: String = admin.get_slug();
     let hidden = admin.hidden_field_names();
     let mut fields: Vec<Value> = Vec::new();
     let mut json_columns: Vec<String> = Vec::new();
@@ -275,11 +321,12 @@ async fn detail_view<B: AdminAuthBackend>(
         ("has_actors", Value::from(has_actors)),
     ]));
     let can_edit: bool =
-        admin.options.can_edit && state.allows(&principal, admin, AdminPermission::Edit);
+        admin.options.can_edit && state.allows(principal, admin, AdminPermission::Edit);
     let can_delete: bool =
-        admin.options.can_delete && state.allows(&principal, admin, AdminPermission::Delete);
-    let inline_blocks: Vec<Value> = inlines::build_inlines(&state, admin, &principal, &row).await?;
-    let mut context: Context = state.user_context(&session, &principal);
+        admin.options.can_delete && state.allows(principal, admin, AdminPermission::Delete);
+    let inline_blocks: Vec<Value> =
+        inlines::build_inlines(state, admin, principal, row, identity, overrides).await?;
+    let mut context: Context = state.user_context(session, principal);
     context.extend([
         ("admin", admin_object(admin)),
         ("identity", Value::from(identity)),
@@ -296,7 +343,7 @@ async fn detail_view<B: AdminAuthBackend>(
         ("audit", audit),
         ("history", Value::from(Vec::<Value>::new())),
         ("inlines", Value::from(inline_blocks)),
-        ("inline_error", none()),
+        ("inline_error", Value::from(inline_error)),
         ("can_edit", Value::from(can_edit)),
         ("can_delete", Value::from(can_delete)),
         (
@@ -311,13 +358,7 @@ async fn detail_view<B: AdminAuthBackend>(
         ("duplicate_url", none()),
         ("impersonate_url", none()),
     ]);
-    state.render(
-        &incoming,
-        "detail.html",
-        context,
-        StatusCode::OK,
-        Some(&nav),
-    )
+    state.render(incoming, "detail.html", context, status, Some(nav))
 }
 
 async fn edit_form<B: AdminAuthBackend>(

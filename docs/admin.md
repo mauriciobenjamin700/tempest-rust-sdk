@@ -433,9 +433,26 @@ fn main() {
 }
 ```
 
-!!! note "Formulário em linha"
-    O formset editável do Python (`Inline(editable=True, can_delete=...)`)
-    ainda não foi portado: em Rust o inline é sempre só leitura.
+### Editar no próprio detalhe
+
+`with_editable(true)` troca a tabela por um formset: uma linha de inputs
+por filho, uma linha em branco para adicionar e, com `with_can_delete(true)`,
+uma caixa "Excluir" por linha. O botão posta em
+`POST /admin/m/<pai>/<identidade>/inlines/<filho>`.
+
+- Precisa do admin do filho registrado com `can_edit` e de `Edit` nele;
+  senão o bloco continua só leitura.
+- Os campos são os editáveis do filho, sem a chave do pai (vem da URL, nunca
+  do formulário) e sem os `autocomplete_fields`, que ficam no formulário
+  próprio do filho.
+- A linha em branco só aparece com `can_create` e `Create` no filho; linha
+  nova preenchida sem essa permissão responde `403`. A caixa de excluir
+  exige o `can_delete` do inline e do admin do filho, e `Delete`.
+- Linha de outro pai, ou fora do `row_scope` do filho, é ignorada; linha
+  nova toda em branco também.
+- Cada linha grava sozinha, como no Python: se alguma falha, as outras
+  ficam salvas e o detalhe volta com `400`, mostrando o que foi digitado
+  com o erro de cada campo.
 
 ## Tema e idioma
 
@@ -486,7 +503,7 @@ Python byte a byte.
 
 ## Ainda não portado
 
-Fica para a próxima fatia (mapa completo na D51): o formset editável dos inlines, muitos-para-muitos, upload,
+Fica para a próxima fatia (mapa completo na D51): muitos-para-muitos, upload,
 histórico de auditoria e restauração, impersonation, ações customizadas e
 edição em massa, importação CSV/XLSX e exportação XLSX, filtro por data,
 `display_timezone`, métricas e mapas, SQL shell e as páginas de storage,

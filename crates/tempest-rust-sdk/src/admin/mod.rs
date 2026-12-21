@@ -10,8 +10,8 @@
 //!
 //! This is the core slice of a 19 300-line Python module, extended with
 //! CSV/JSON export, `row_scope` (D71) and foreign-key widgets, autocomplete
-//! and target-scope checks (D72) and read-only inlines (D74). Editable
-//! inlines, many-to-many, uploads, the audit
+//! and target-scope checks (D72) and inlines, read-only (D74) and as an
+//! editable formset (D75). Many-to-many, uploads, the audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
 //! import, date filters, metrics, the SQL shell and the storage, tasks and
 //! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
