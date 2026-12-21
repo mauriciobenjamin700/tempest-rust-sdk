@@ -219,3 +219,13 @@ Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment
 ## 0.10.0 — IA
 
 `mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.
+
+**Adiantado em 14/12/2026:** o núcleo offline de `geo` (D103), feature
+`geo`: `haversine_km`, a geometria esférica, o codec de *polyline*, os 5571
+municípios do IBGE (código, nome, busca tolerante a erro e em texto livre,
+`resolve_br_municipality`), `uf_centroid`, `extract_cep` e o mapa do Brasil
+por estado (`render_br_map_svg`, `br_map_legend`, `uf_at`), mais os estados de
+`utils.locations` em `tempest_rust_sdk::locations`. Falta: roteamento (OSRM),
+geocodificação (Nominatim) e o cache, posição ao vivo, tráfego, a grade, os
+mixins de banco (`GeoPointMixin`, `BRLocationMixin`,
+`br_location_distribution`) e o vocabulário de viagem.

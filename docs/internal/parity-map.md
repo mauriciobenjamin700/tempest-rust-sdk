@@ -69,7 +69,7 @@ o núcleo, e o resto chega na fase citada na nota.
 | 0.8 | `text` | 466 | 10 | (base) | unicode-normalization | adiantado (D49): normalização com a tabela Unicode do Python, Levenshtein OSA e `FuzzyIndex` |
 | 0.9 | `integrations` | 57227 | 7 | uma feature por provedor | reqwest | messaging, payment, places, scraping, social, storage, subscriptions |
 | 0.10 | `genai` | 32289 | 168 | genai-hosted / genai-ollama | reqwest | só provedores hospedados e Ollama; inferência local removida (D9) |
-| 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | — |
+| 0.10 | `geo` | 19516 | 175 | geo | geo, h3o | núcleo offline adiantado (D103), sem crate nova: haversine, geometria, polyline, municípios do IBGE, `uf_centroid`/`extract_cep` e o mapa do Brasil em SVG; faltam roteamento, geocodificação, posição ao vivo, tráfego, grade, mixins de banco e vocabulário de viagem |
 | 0.10 | `agents` | 6891 | 81 | genai | — | depende de genai |
 | 0.10 | `mcp` | 1670 | 9 | fastmcp → mcp | rmcp | — |
 | removido | `modelops` | 11112 | 125 | — | — | tooling Python de export/quantização (D9) |
@@ -129,6 +129,13 @@ módulo for portado:
 | `GooglePlacesHTTPKwargs` | `GooglePlacesHttpKwargs` |
 | `GmapsScraperHTTPKwargs` | `GmapsScraperHttpKwargs` |
 | `TCPRoomPeer` | `TcpRoomPeer` |
+| `UFEnum` | `UfEnum` |
+| `StateBR` | `StateBr` |
+| `BRMapPoint` | `BrMapPoint` |
+| `BRMapLegendEntry` | `BrMapLegendEntry` |
+| `BRStateCountSchema` | `BrStateCountSchema` |
+| `BRCityCountSchema` | `BrCityCountSchema` |
+| `BRLocationDistributionSchema` | `BrLocationDistributionSchema` |
 
 ## Fábrica de dependência → extractor (D3, D15)
 
