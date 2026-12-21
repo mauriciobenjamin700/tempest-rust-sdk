@@ -4063,3 +4063,62 @@ páginas de storage do painel (`_routes_storage.py`) ficam para outra
 fatia, e o preset `manual_payout_admin` ainda não declara o
 `receipt_key` como upload (o Python declara, com
 `RECEIPT_CONTENT_TYPES`).
+
+## D99 — Admin: métricas (2026-12-14)
+
+**Contexto.** O Python tem dois jeitos de mostrar indicadores
+(`dashboard.py`, `series.py`, `metrics.py`, `metrics_page.py` e as rotas
+`/` e `/metrics/{slug}` de `_routes_pages.py`, v1.0.0): `MetricCard` no
+topo do dashboard, calculado de uma sessão, e `MetricsArea`, uma página
+por área com um cartão por campo de um schema Pydantic devolvido por um
+serviço. A área é a superfície `METRICS` do `surface_policy`. O mapa de
+localização (`location_map.py`, `BRLocationMap`) mora ao lado, mas depende
+de `geo.br_map` (geometria dos estados e `render_br_map_svg`) e de
+`BRLocationMixin`, que o crate não tem.
+
+**Decisão.**
+
+- **Tipos fechados.** `CardData` é um enum (`Value`, `Trend`,
+  `Partition`, `Series`); `MetricValue.value` é um `AdminValue` (número ou
+  texto pronto), `MetricTrend`, `MetricPartition` e `MetricSeries` levam
+  `f64`. O Python aceita `int` nesses campos e o imprime sem `.0`; aqui o
+  `number` dá o mesmo texto, mas o valor é sempre float.
+- **Área sem schema nem classe de serviço.** `MetricsArea::new(title,
+  fields, provider, options)`: `fields` é a lista de `MetricField` (nome,
+  título, descrição, o que o Python lê de `model_fields`) e `provider` é
+  uma função `(DatabaseConnection, Option<DateRange>) -> MetricsRecord`
+  (provider e método do Python numa só). Campo declarado que falta no
+  registro é o `TypeError` do Python (método que devolve outro schema):
+  a página mostra o aviso de falha. A mensagem de `thresholds`/`units`
+  desconhecidos não cita o nome do schema, que não existe aqui.
+- **Descritor em `serde_json`.** `card_entry` e `series_view` devolvem um
+  mapa JSON, que vai ao template pelo `Serde` do minijinja; o `f64` chega
+  como float e o template imprime `50.0` como o Jinja. `round(x, 3)` é
+  `format!("{x:.3}")` lido de volta, o mesmo arredondamento correto do
+  CPython.
+- **`AdminSurface` e `surface_policy`.** Portados com os cinco valores do
+  enum, mas só `Metrics` é montado (quando o site tem áreas). Sem
+  `surface_policy`, a superfície abre sem `access_policy` e fecha com
+  ela, como no Python; `Nav` guarda as superfícies permitidas, que a barra
+  lateral e o `403` da rota leem.
+- **`today_in` sai do relógio do router.** `AdminSite::day_of` converte o
+  `clock` no `display_timezone`. O gravador troca o `today_in` do Python
+  por um que lê o relógio fixo do harness.
+- **Sem painel de sistema.** O `_system_metrics` (psutil) segue fora; o
+  harness grava com `show_metrics=False`.
+- **`encoder` → `zlib` em `csv_import.rs`.** O clippy 1.96 passou a
+  reprovar `encoded`/`encoder` (`similar_names`); só o nome da variável
+  mudou.
+- **Mapa de localização fora.** Exige portar `geo.br_map` e o mixin de
+  localização antes; fica para outra fatia, e `nav_location_maps` segue
+  vazio.
+
+**Consequências.** Contrato `admin_metrics.json` com três cenários:
+`metrics` (dashboard com todos os tipos de cartão, um cartão que falha e
+partição vazia; área com limiares e unidades; período padrão no fuso
+`Pacific/Kiritimati`, 35 dias sem marcadores, um dia, só fim, só início,
+vazio, espaços e `YYYYMMDD`, e os três erros de período; área vazia, área
+que falha, área com campo faltando, slug desconhecido),
+`metrics_policy` (`access_policy` sem `surface_policy`: sem entrada na
+barra lateral e `403`) e `metrics_surface` (`pt-BR`, `surface_policy`
+abrindo `METRICS`, datas em `dd/mm`).

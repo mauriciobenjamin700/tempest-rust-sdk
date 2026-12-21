@@ -109,7 +109,10 @@ async fn dashboard<B: AdminAuthBackend>(
     let mut context: Context = state.user_context(&session, &principal);
     context.extend([
         ("models_view", Value::from(models_view)),
-        ("cards", Value::from(Vec::<Value>::new())),
+        (
+            "cards",
+            Value::from(super::metrics::dashboard_cards(&state).await),
+        ),
         ("activity", Value::from(Vec::<Value>::new())),
         ("activity_enabled", Value::from(false)),
         ("metrics", none()),

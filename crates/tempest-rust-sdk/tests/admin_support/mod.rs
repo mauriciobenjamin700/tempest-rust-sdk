@@ -1,7 +1,7 @@
 //! Models, sites, policies, row scopes and seeding helpers shared by
 //! `tests/admin_contract.rs`.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use sea_orm::sea_query::{Alias, Order, Query, TableCreateStatement};
@@ -13,6 +13,9 @@ use tempest_rust_sdk::admin::{
     AdminValue, ColumnKind, PageQuery,
 };
 use tempest_rust_sdk::db::Filters;
+use tempest_rust_sdk::throttle::{
+    AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend,
+};
 use uuid::Uuid;
 
 mod action_schema;
@@ -26,6 +29,7 @@ mod create_handler;
 mod impersonate;
 mod import;
 mod lenses;
+mod metrics;
 mod models;
 mod passwords;
 mod related;
@@ -35,6 +39,7 @@ pub use action_schema::si_orders;
 pub use actions::action_policy;
 pub use create_handler::{ck_keys, ck_teams, create_handler_keys};
 pub use import::im_items;
+pub use metrics::{scenario_site_options, scenario_surface_policy};
 pub use upload::up_docs;
 
 pub use actors::{ac_lines, ac_notes};
@@ -140,6 +145,7 @@ pub fn site_options(site: &Value) -> AdminSiteOptions {
         theme,
         locale: text(&site["locale"]).expect("locale"),
         display_timezone: text(&site["display_timezone"]),
+        ..AdminSiteOptions::default()
     }
 }
 
@@ -542,6 +548,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("create_handler") => create_handler::create_handler_models(),
         Some("import") => import::import_models(),
         Some("upload") => upload::upload_models(),
+        Some("metrics" | "metrics_policy" | "metrics_surface") => metrics::metrics_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -624,7 +631,8 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
             | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
-            | "audit_writes" | "action_schema" | "create_handler" | "import" | "upload",
+            | "audit_writes" | "action_schema" | "create_handler" | "import" | "upload"
+            | "metrics_policy" | "metrics_surface",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
@@ -824,4 +832,26 @@ pub async fn stored_rows(
         tables.insert(table.clone(), Value::from(rows));
     }
     Value::Object(tables)
+}
+
+/// An in-memory throttle on the scenario clock.
+pub fn throttle(
+    clock: &Arc<Mutex<DateTime<Utc>>>,
+    max_attempts: i64,
+    window_seconds: u64,
+) -> AttemptThrottle {
+    let clock: Arc<Mutex<DateTime<Utc>>> = Arc::clone(clock);
+    let backend = InMemoryThrottleBackend::with_clock(Arc::new(move || {
+        let now: DateTime<Utc> = *clock.lock().unwrap_or_else(PoisonError::into_inner);
+        #[expect(clippy::cast_precision_loss, reason = "test timestamps fit a float")]
+        let seconds: f64 = now.timestamp() as f64;
+        seconds
+    }));
+    AttemptThrottle::new(
+        Arc::new(backend),
+        max_attempts,
+        window_seconds,
+        AttemptThrottleOptions::default(),
+    )
+    .expect("throttle")
 }

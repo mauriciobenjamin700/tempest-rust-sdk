@@ -64,7 +64,8 @@
 //! and `tests/fixtures/admin_import.json`
 //! (`scripts/python_admin_import_fixtures.py`) the CSV import, and
 //! `tests/fixtures/admin_upload.json`
-//! (`scripts/python_admin_upload_fixtures.py`) the upload fields.
+//! (`scripts/python_admin_upload_fixtures.py`) the upload fields, and
+//! `admin_metrics.json` (`python_admin_metrics_fixtures.py`) the metrics.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -90,16 +91,14 @@ use tempest_rust_sdk::admin::{
 };
 use tempest_rust_sdk::auth::{JwtOptions, JwtUtils};
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
-use tempest_rust_sdk::throttle::{
-    AttemptThrottle, AttemptThrottleOptions, InMemoryThrottleBackend,
-};
 use tower::ServiceExt;
 use uuid::Uuid;
 
 use admin_support::{
     User, action_policy, audit_writes_handlers, create_tables, extra_models, fk_work_items,
     impersonate_handlers, inline_tasks, parse_now, scenario_models, scenario_policy,
-    scenario_scope, seed, site_options, stored_rows, strings, text,
+    scenario_scope, scenario_site_options, scenario_surface_policy, seed, site_options,
+    stored_rows, strings, text, throttle,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
@@ -129,6 +128,7 @@ const ACTION_SCHEMA_FIXTURES: &str = include_str!("fixtures/admin_action_schema.
 const CREATE_HANDLER_FIXTURES: &str = include_str!("fixtures/admin_create_handler.json");
 const IMPORT_FIXTURES: &str = include_str!("fixtures/admin_import.json");
 const UPLOAD_FIXTURES: &str = include_str!("fixtures/admin_upload.json");
+const METRICS_FIXTURES: &str = include_str!("fixtures/admin_metrics.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -209,34 +209,13 @@ struct Scenario {
     clock: Arc<Mutex<DateTime<Utc>>>,
 }
 
-fn throttle(
-    clock: &Arc<Mutex<DateTime<Utc>>>,
-    max_attempts: i64,
-    window_seconds: u64,
-) -> AttemptThrottle {
-    let clock: Arc<Mutex<DateTime<Utc>>> = Arc::clone(clock);
-    let backend = InMemoryThrottleBackend::with_clock(Arc::new(move || {
-        let now: DateTime<Utc> = *clock.lock().unwrap_or_else(PoisonError::into_inner);
-        #[expect(clippy::cast_precision_loss, reason = "test timestamps fit a float")]
-        let seconds: f64 = now.timestamp() as f64;
-        seconds
-    }));
-    AttemptThrottle::new(
-        Arc::new(backend),
-        max_attempts,
-        window_seconds,
-        AttemptThrottleOptions::default(),
-    )
-    .expect("throttle")
-}
-
 async fn build(scenario: &Value) -> Scenario {
     let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
     manager.connect().await.expect("connects");
     let db: DatabaseConnection = manager.connection().expect("connected");
     Box::pin(create_tables(&db)).await;
     let title: String = text(&scenario["site"]["title"]).expect("title");
-    let mut site: AdminSite = AdminSite::new(title, site_options(&scenario["site"])).expect("site");
+    let mut site: AdminSite = AdminSite::new(title, scenario_site_options(scenario)).expect("site");
     for admin in scenario_models(scenario) {
         site.register(admin).expect("registers");
     }
@@ -260,6 +239,7 @@ async fn build(scenario: &Value) -> Scenario {
     if scenario["name"] == "impersonate" {
         options.impersonate = impersonate_handlers();
     }
+    options.surface_policy = scenario_surface_policy(scenario);
     if scenario["name"] == "audit_writes" {
         options.impersonate = audit_writes_handlers();
     }
@@ -649,6 +629,14 @@ async fn import_scenario_matches_python() {
 async fn upload_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(UPLOAD_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn metrics_scenarios_match_python() {
+    let fixture: Value = serde_json::from_str(METRICS_FIXTURES).expect("fixture is valid JSON");
+    for scenario in fixture["scenarios"].as_array().expect("scenarios") {
+        run(scenario).await;
+    }
 }
 
 #[test]
