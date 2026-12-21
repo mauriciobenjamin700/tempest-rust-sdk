@@ -98,6 +98,10 @@ impl Serialize for EmailStr {
 }
 
 impl FromInput for EmailStr {
+    fn input_text(&self) -> Option<String> {
+        Some(self.to_string())
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         let text: String = String::from_input(input, loc, errors)?;
         match validate(&text) {

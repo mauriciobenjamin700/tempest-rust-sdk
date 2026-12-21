@@ -100,7 +100,7 @@ fn widget_for(column: &AdminColumn) -> (&'static str, Option<&'static str>) {
 }
 
 /// Python's `_truthy`: anything but `""`, `false`, `off`, `0`, `no`.
-fn truthy(raw: Option<&String>) -> bool {
+pub(crate) fn truthy(raw: Option<&String>) -> bool {
     raw.is_some_and(|raw| {
         !matches!(
             raw.to_lowercase().as_str(),

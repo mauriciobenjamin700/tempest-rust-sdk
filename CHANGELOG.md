@@ -8,12 +8,22 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Alterado
 
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
+- `#[derive(Schema)]` também implementa `SchemaFields`, e `FromInput`
+  ganha `input_kind` e `input_text` (com default).
 - `AdminEntity` ganha os métodos obrigatórios `count_by`, `update_many` e
   `audit_redacted`; `update_many` recebe `audit: Option<AdminAuditWrite>`.
 - `admin::build_form_fields` e `admin::parse_submission` ganham `only`,
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- Ação customizada com formulário de entrada (D94):
+  `AdminAction::with_schema` abre um formulário gerado do schema antes de
+  rodar, com erros do Pydantic por campo, nonce de uso único e o `Err` do
+  handler na tela. `schema_form_fields` e `parse_schema_submission` no
+  admin; `SchemaFields`, `SchemaField` e `InputKind` em `schemas`, com
+  `#[schema(title = "...")]`. Contrato em `tests/admin_contract.rs`
+  (`admin_action_schema.json`).
 
 - Gravação de auditoria pelo admin (D93): a edição em massa grava uma
   entrada `update` por linha na mesma transação, e o impersonation grava

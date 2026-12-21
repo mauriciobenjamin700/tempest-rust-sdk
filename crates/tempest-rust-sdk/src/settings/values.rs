@@ -147,6 +147,10 @@ impl From<String> for SecretStr {
 }
 
 impl FromInput for SecretStr {
+    fn input_kind() -> crate::schemas::input::InputKind {
+        crate::schemas::input::InputKind::Secret
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         String::from_input(input, loc, errors).map(Self)
     }

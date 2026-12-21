@@ -93,6 +93,14 @@ fn from_number(number: &serde_json::Number) -> Result<speedate::DateTime, ParseE
 }
 
 impl FromInput for DateTime<Utc> {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::DateTime
+    }
+
+    fn input_text(&self) -> Option<String> {
+        Some(crate::python::isoformat(self).replacen('T', " ", 1))
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         let parsed: Option<Self> = match input {
             Value::String(text) => {
@@ -140,6 +148,14 @@ const fn is_midnight(parsed: &speedate::DateTime) -> bool {
 }
 
 impl FromInput for NaiveDate {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::Date
+    }
+
+    fn input_text(&self) -> Option<String> {
+        Some(self.to_string())
+    }
+
     /// Pydantic's lax `date`: the date parser first; when it fails, a
     /// datetime exactly at midnight. A string the datetime parser refuses
     /// is `date_from_datetime_parsing` with that parser's reason; a

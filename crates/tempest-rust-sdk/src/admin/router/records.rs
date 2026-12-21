@@ -13,7 +13,6 @@ use minijinja::value::Serde;
 use sea_orm::Condition;
 
 use super::fk::FormKind;
-use super::m2m::parse_id;
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
@@ -737,13 +736,7 @@ async fn bulk_action<B: AdminAuthBackend>(
         let posted: Vec<String> = incoming.form_list("ids");
         let ids: Vec<AdminValue> =
             actions::reachable_ids(&state, admin, &posted, scope.clone()).await?;
-        let reached: Vec<String> = ids.iter().map(AdminValue::python_str).collect();
-        let raw_ids: Vec<String> = posted
-            .into_iter()
-            .filter(|raw| {
-                parse_id(admin, raw).is_some_and(|value| reached.contains(&value.python_str()))
-            })
-            .collect();
+        let raw_ids: Vec<String> = actions::reached_raw(admin, posted, &ids);
         let edit = bulk_edit::BulkEdit {
             incoming: &incoming,
             session: &session,
@@ -757,14 +750,15 @@ async fn bulk_action<B: AdminAuthBackend>(
         return bulk_edit::run(&state, edit).await;
     }
     if let Some(custom) = custom {
-        let ids: Vec<AdminValue> =
-            actions::reachable_ids(&state, admin, &incoming.form_list("ids"), scope).await?;
+        let posted: Vec<String> = incoming.form_list("ids");
+        let ids: Vec<AdminValue> = actions::reachable_ids(&state, admin, &posted, scope).await?;
         if ids.is_empty() {
             return Ok(redirect(&format!("{}/m/{slug}/", state.prefix)));
         }
         let run = actions::Run {
             admin,
             action: custom,
+            raw_ids: actions::reached_raw(admin, posted, &ids),
             ids,
         };
         return actions::run(&state, &incoming, &session, &principal, run).await;

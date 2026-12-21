@@ -82,6 +82,11 @@ pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
 /// optional and defaults to `None`. On the struct, `#[schema(validate)]`
 /// runs its `Validate` implementation once every field parsed, as a
 /// Pydantic `model_validator(mode="after")`.
+///
+/// It also implements `SchemaFields`: each field's name, `title = "..."`
+/// (Pydantic's `Field(title=...)`), whether it is required, the control its
+/// type asks for and its default, so an admin form can be drawn from the
+/// struct.
 #[proc_macro_derive(Schema, attributes(schema))]
 pub fn derive_schema(input: TokenStream) -> TokenStream {
     let input: DeriveInput = parse_macro_input!(input as DeriveInput);
