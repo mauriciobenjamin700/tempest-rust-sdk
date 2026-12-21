@@ -554,14 +554,17 @@ pub trait BaseAuditLogModel: TempestModel {
 }
 
 /// The `update` entry of a row whose snapshot is `after`.
-fn update_entry<A: BaseAuditLogModel, E: TempestModel>(
-    entity_id: &str,
-    after: &Map<String, Json>,
+/// The `changes` of an `update` entry of `E`: [`diff_snapshots`] of the
+/// two snapshots, with each side of a redacted column replaced by
+/// [`AUDIT_REDACTED`] (a `null` side stays `null`). What
+/// [`BaseAuditLogModel::for_update`] stores.
+#[must_use]
+pub fn audit_update_changes<E: TempestModel>(
     before: &Map<String, Json>,
-    options: AuditEntryOptions,
-) -> Result<A::ActiveModel, AuditEntryError> {
+    after: &Map<String, Json>,
+) -> Map<String, Json> {
     let redacted: BTreeSet<&'static str> = audit_redacted_columns::<E>();
-    let changes: Map<String, Json> = diff_snapshots(before, after)
+    diff_snapshots(before, after)
         .into_iter()
         .map(|(key, delta)| {
             if !redacted.contains(key.as_str()) {
@@ -582,12 +585,20 @@ fn update_entry<A: BaseAuditLogModel, E: TempestModel>(
                 .collect();
             (key, Json::Object(hidden))
         })
-        .collect();
+        .collect()
+}
+
+fn update_entry<A: BaseAuditLogModel, E: TempestModel>(
+    entity_id: &str,
+    after: &Map<String, Json>,
+    before: &Map<String, Json>,
+    options: AuditEntryOptions,
+) -> Result<A::ActiveModel, AuditEntryError> {
     A::new_entry(
         E::MODEL_NAME,
         entity_id,
         AuditActionEnum::Update,
-        Json::Object(changes),
+        Json::Object(audit_update_changes::<E>(before, after)),
         options,
     )
 }

@@ -3851,3 +3851,34 @@ criação, edição restaurável (com `choices` antigo), edição só de coluna
 redigida, evento de impersonation, evento próprio e coluna escondida;
 formulário de restauração; os 404 da restauração; detalhe de outra linha
 e de model sem `audit_model`.
+
+## D93 — Admin: gravação de auditoria (edição em massa e impersonation) (2026-12-14)
+
+Base: o ramo `audit_model` de `bulk_edit_submit` (`_routes_bulk.py`) e de
+`impersonate_submit` (`_routes_impersonation.py`), e
+`_impersonation_audit_entry` de `_router_records.py`, da v1.0.0.
+
+- **Edição em massa.** `update_many` ganha `audit: Option<AdminAuditWrite>`:
+  com ele, lê o snapshot das linhas antes do `UPDATE`, relê depois da
+  checagem de escopo e grava um `update` por linha **na mesma transação**,
+  com `audit_update_changes::<E>` (o diff redigido que o
+  `for_update` já guardava, agora público em `db`). Como o Python, o diff
+  inclui `updated_at` (e `updated_by`, D91).
+- **Impersonation.** A tentativa é gravada e commitada antes do handler;
+  falha de gravação é `500` e nenhuma credencial sai. Recusa do handler
+  (`Err`) ou URL vazia (`TypeError` no Python) gravam o evento de falha
+  com `reason`; erro ao gravar a falha só vai para o log, como o
+  `_record_failure`.
+- **Ids e horários.** A entrada recebe o `id` do `uuid_factory` e o
+  `created_at` do relógio do router, então a fixture com ids fixos do
+  Python bate.
+- **Sem colunas de origem.** Tabela com `audit_request` (`event`, `ip`,
+  `user_agent`) recebe no Python o evento e a origem da requisição nas
+  colunas próprias; aqui o evento vai sempre em `context["event"]` e a
+  origem não é gravada. Fica para quando o admin gravar com
+  `AuditRequestContext`.
+
+**Consequências.** Contrato `admin_audit_writes.json`: duas entradas
+`update` da edição em massa (com `[redacted]` fora do diff quando a
+coluna não muda), a tentativa de impersonation, a tentativa e a falha do
+handler, e o histórico dos detalhes.

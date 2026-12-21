@@ -54,7 +54,10 @@
 //! `tests/fixtures/admin_actors.json`
 //! (`scripts/python_admin_actors_fixtures.py`) the `created_by` /
 //! `updated_by` stamps, and `tests/fixtures/admin_audit.json`
-//! (`scripts/python_admin_audit_fixtures.py`) the `audit_model` timeline.
+//! (`scripts/python_admin_audit_fixtures.py`) the `audit_model` timeline,
+//! and `tests/fixtures/admin_audit_writes.json`
+//! (`scripts/python_admin_audit_writes_fixtures.py`) the entries the admin
+//! writes.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -87,9 +90,9 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use admin_support::{
-    User, action_policy, create_tables, extra_models, fk_work_items, impersonate_handlers,
-    inline_tasks, parse_now, scenario_models, scenario_policy, scenario_scope, seed, site_options,
-    stored_rows, strings, text,
+    User, action_policy, audit_writes_handlers, create_tables, extra_models, fk_work_items,
+    impersonate_handlers, inline_tasks, parse_now, scenario_models, scenario_policy,
+    scenario_scope, seed, site_options, stored_rows, strings, text,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
@@ -114,6 +117,7 @@ const PASSWORDS_FIXTURES: &str = include_str!("fixtures/admin_passwords.json");
 const IMPERSONATE_FIXTURES: &str = include_str!("fixtures/admin_impersonate.json");
 const ACTORS_FIXTURES: &str = include_str!("fixtures/admin_actors.json");
 const AUDIT_FIXTURES: &str = include_str!("fixtures/admin_audit.json");
+const AUDIT_WRITES_FIXTURES: &str = include_str!("fixtures/admin_audit_writes.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -244,6 +248,9 @@ async fn build(scenario: &Value) -> Scenario {
     }
     if scenario["name"] == "impersonate" {
         options.impersonate = impersonate_handlers();
+    }
+    if scenario["name"] == "audit_writes" {
+        options.impersonate = audit_writes_handlers();
     }
     if let Some(cap) = scenario["export_max_rows"].as_u64() {
         options.export_max_rows = cap;
@@ -572,6 +579,13 @@ async fn passwords_scenario_matches_python() {
 #[tokio::test]
 async fn audit_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(AUDIT_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn audit_writes_scenario_matches_python() {
+    let fixture: Value =
+        serde_json::from_str(AUDIT_WRITES_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
 }
 
