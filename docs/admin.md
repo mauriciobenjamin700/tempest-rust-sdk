@@ -1424,6 +1424,71 @@ fn main() {
     **usuário do banco**: aponte o console para uma conexão cujo papel só
     tem `SELECT` nas tabelas que ele pode ler.
 
+## Tarefas e logs: `tasks` e `show_logs`
+
+Duas páginas que não são de um model. `show_logs: true` monta `/logs`
+(lista paginada, filtro por origem e por mensagem, traceback recolhido) e
+`/logs/export` (markdown ou JSON, até 500 registros), lendo os arquivos
+JSON que `configure_logging` grava em `log_dir`. `tasks` monta `/tasks`
+(execuções persistidas e agenda declarada), `/tasks/{job_id}` e o
+cancelamento `POST /tasks/{job_id}/cancel`.
+
+O painel lê as execuções de um `AdminJobStore`, o trait com os três
+métodos do `JobStore` do Python (`list_recent`, `get`, `cancel`): o crate
+não porta o `JobStore`, então você o implementa sobre a sua tabela de
+jobs. Com a feature `tasks`, `TaskPanelService::from_queue` (ou
+`with_queue`) mostra também a agenda que o `TaskQueue` declara.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{
+    AdminJob, AdminJobStore, AdminSurface, AdminSurfacePolicy, TaskPanelService,
+};
+use tempest_rust_sdk::core::BoxFuture;
+use tempest_rust_sdk::exceptions::AppError;
+use uuid::Uuid;
+
+struct NoJobs;
+
+impl AdminJobStore for NoJobs {
+    fn list_recent<'a>(
+        &'a self,
+        _status: Option<&'a str>,
+        _limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminJob>, AppError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn get(&self, _job_id: Uuid) -> BoxFuture<'_, Result<Option<AdminJob>, AppError>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn cancel(&self, _job_id: Uuid) -> BoxFuture<'_, Result<Option<AdminJob>, AppError>> {
+        Box::pin(async { Ok(None) })
+    }
+}
+
+fn main() {
+    let panel = TaskPanelService::from_job_store(Arc::new(NoJobs)).with_recent_limit(10);
+    assert!(panel.shows_runs());
+    let logs_only: AdminSurfacePolicy<String> =
+        Arc::new(|_principal: &String, surface| surface == AdminSurface::Logs);
+    assert!(logs_only(&"ana".to_owned(), AdminSurface::Logs));
+}
+```
+
+No `AdminRouterOptions`, ligue `show_logs`, `log_dir`, `tasks` e, se
+quiser, `surface_policy`. Sem nenhuma política as duas páginas abrem para
+todo admin; com só `access_policy` elas ficam fechadas (`403`) até uma
+`surface_policy` abri-las, como no Python. O link da barra lateral só
+aparece para quem pode abrir a página.
+
+!!! note "Cancelar é cooperativo"
+    O cancelamento só troca o status da linha; o worker percebe no próximo
+    ponto de checagem. A página para onde o `303` leva pode ainda dizer
+    `running` por um instante.
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -1537,4 +1602,4 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51):
-mapas de localização e as páginas de storage, tasks e logs.
+mapas de localização e a página de storage.

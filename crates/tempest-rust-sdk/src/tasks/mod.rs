@@ -54,6 +54,7 @@ pub use observability::{
     DeadLetter, DeadLetterSink, RetryPolicy, UNKNOWN_TASK_ERROR, is_terminal_failure,
     unknown_task_error,
 };
+pub use observability::{TaskInfo, task_inventory};
 pub use progress::{DEFAULT_CEILING_MARGIN, Phase, PhasePlan, ProgressSink, ProgressTracker};
 pub use queue::{IdGenerator, Task, TaskCall, TaskHandle, TaskHandler, TaskOptions, TaskQueue};
 #[cfg(feature = "tasks-redis")]

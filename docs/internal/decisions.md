@@ -4255,3 +4255,63 @@ erro do banco, CSRF forjado e ausente, e um admin sem a superfície: sem
 link e `403` nas duas rotas) e `sql_shell_default` (`access_policy` sem
 `surface_policy`: `403` para todos). Mais o corpus do analisador e testes
 da política, do commit sob política de escrita e do auditor.
+## D101 — Admin: páginas de tarefas e logs (2026-12-14)
+
+**Contexto.** O Python monta duas páginas que não são de um model
+(v1.0.0): o painel de tarefas (`task_panel`, `task_detail`, `task_cancel`
+em `_routes_tools.py`, dados de `admin/tasks.py`) quando
+`make_admin_router(tasks=TaskPanelService(...))`, e os logs (`logs_view`,
+`logs_export` em `_routes_pages.py`) com `show_logs=True`. As duas passam
+por `surface_policy` (`AdminSurfaceEnum`), que também decide os links da
+barra lateral. O painel lê a agenda do registro do `TaskQueue`
+(`task_inventory`) e as execuções de um `JobStore`; o Rust não porta o
+`JobStore` (D44).
+
+**Decisão.**
+
+- **`AdminJobStore` no admin, sem exigir a feature `tasks`.** Um trait
+  com os três métodos que o painel chama (`list_recent`, `get` no lugar de
+  `JobNotFoundError` devolve `None`, `cancel`) e a linha `AdminJob`, com
+  `JobStatusEnum` e `CANCELLABLE_JOB_STATUSES` portados junto. Quando o
+  `JobStore` vier, ele implementa o trait. O `status` do filtro segue cru
+  para o store, como no Python: um valor desconhecido não casa nada.
+- **Agenda atrás de `tasks`.** `TaskPanelService::from_queue` /
+  `with_queue` existem só com a feature; sem ela `shows_schedule()` é
+  `false`. Não há código com `cfg(all(admin, tasks))`: o campo e os
+  métodos usam só `cfg(feature = "tasks")` dentro do admin, e
+  `cargo hack --each-feature` cobre os dois lados. `tasks` ganha
+  `task_inventory` e `TaskInfo` (Python `tasks.dead_letter`).
+- **Construtor no lugar do `ValueError`.** Sem fila nem store o Python
+  recusa o serviço; o Rust só constrói a partir de uma das metades
+  (`from_job_store`, `from_queue`).
+- **`cron_offset` só como `TimeDelta`.** O `ScheduleEntry` do Rust guarda o
+  offset normalizado; a chave IANA que o Python mostra crua não tem como
+  chegar ao painel. `TaskTrigger.extra` (nunca renderizado) não existe.
+- **`ctx.append` no `logs.html`.** Lista literal do minijinja é imutável;
+  o template na pasta segue cópia byte a byte, e só o literal
+  `{% set ctx = [] %}` é trocado ao carregar por `mutable_list()`, um
+  objeto cujo `append` cresce.
+- **Leitor de logs alinhado ao v1.0.0.** O `_read_newest` do Python pula a
+  linha que o `LogEntrySchema` recusa (sem `logger`, nível numérico) antes
+  de contar; o Rust só pulava JSON inválido e filtrava depois, na rota
+  JSON. A checagem foi para `read_newest`. Bytes não UTF-8 ainda pulam a
+  linha no Rust (o Python troca por U+FFFD).
+- **Superfícies unificadas.** As duas páginas reusam o `AdminSurface`,
+  o `AdminSurfacePolicy` e o `AdminRouterOptions::surface_policy` da D99
+  (o mesmo tipo do console SQL, D100; sem o sufixo `Enum`, como
+  `AdminPermission`): `Logs` entra no `_mounted_surfaces` com
+  `show_logs`, `Tasks` com `tasks`, e o `router/surfaces.rs` único
+  responde o `403` (`require_surface`), os links `nav_logs_url` e
+  `nav_tasks_url` (`surface_url`) e monta as rotas. O `AdminError` fica
+  no `router/errors.rs` da D100, e as duas rotas estáticas saíram do
+  `make_admin_router` para `static_routes` (`clippy::too_many_lines`).
+
+**Consequências.** Contrato `admin_tasks_logs.json`, dois cenários:
+`tasks_logs` (links do dashboard, lista com limite e filtro, status
+desconhecido, detalhe rodando, falho, concluído, sumido em `404` e id
+inválido em `422`, cancelamento sem CSRF, com CSRF errado, cancelado, já
+concluído e sumido, página de logs com duas páginas, página além do fim,
+origens `error` e `500`, filtro, filtro vazio, `source`/`page` inválidos,
+export markdown e JSON e `format` inválido) e `tasks_logs_denied`
+(`access_policy` com `surface_policy` que só abre os logs: tarefas em
+`403`, logs no estado vazio de diretório inexistente).

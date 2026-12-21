@@ -299,7 +299,9 @@ fn read_newest(path: &Path, limit: usize) -> io::Result<(Vec<Map<String, Value>>
         if line.is_empty() {
             return;
         }
-        if let Ok(Value::Object(record)) = serde_json::from_str::<Value>(line) {
+        if let Ok(Value::Object(record)) = serde_json::from_str::<Value>(line)
+            && crate::schemas::LogEntrySchema::from_record(&record).is_some()
+        {
             seen += 1;
             if limit == 0 {
                 return;
