@@ -31,6 +31,7 @@ mod import;
 mod lenses;
 #[cfg(feature = "geo")]
 mod location_map;
+mod manual_payout_preset;
 pub mod masks;
 mod metrics;
 mod models;
@@ -202,6 +203,10 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(ap_users::Entity),
         schema.create_table_from_entity(ap_entries::Entity),
         schema.create_table_from_entity(ap_payouts::Entity),
+        schema.create_table_from_entity(manual_payout_preset::mpp_users::Entity),
+        schema.create_table_from_entity(manual_payout_preset::mpp_entries::Entity),
+        schema.create_table_from_entity(manual_payout_preset::mpp_payouts::Entity),
+        schema.create_table_from_entity(manual_payout_preset::mpp_audit::Entity),
         schema.create_table_from_entity(ch_tickets::Entity),
         schema.create_table_from_entity(lk_items::Entity),
         schema.create_table_from_entity(dp_items::Entity),
@@ -552,6 +557,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("actions") => actions::action_models(),
         Some("artifact") => actions::artifact_models(),
         Some("payout") => actions::payout_models(),
+        Some("manual_payout_preset") => manual_payout_preset::manual_payout_preset_models(),
         Some("choices") => choices::choices_models(),
         Some("locks") => choices::locks_models(),
         Some("duplicate") => choices::duplicate_models(),
@@ -594,6 +600,9 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
     }
     if scenario["name"] == "payout" {
         return actions::payout_extra_models();
+    }
+    if scenario["name"] == "manual_payout_preset" {
+        return manual_payout_preset::manual_payout_preset_extra_models();
     }
     if scenario["name"] == "related" {
         return related::related_extra_models();
@@ -669,10 +678,30 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
             },
         ),
         Some(
-            "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
-            | "duplicate" | "related" | "lenses" | "bulk_edit" | "impersonate" | "audit"
-            | "audit_writes" | "action_schema" | "create_handler" | "import" | "import_xlsx"
-            | "upload" | "metrics_policy" | "metrics_surface" | "sql_shell" | "sql_shell_default",
+            "dates"
+            | "timezone"
+            | "actions"
+            | "artifact"
+            | "payout"
+            | "manual_payout_preset"
+            | "choices"
+            | "locks"
+            | "duplicate"
+            | "related"
+            | "lenses"
+            | "bulk_edit"
+            | "impersonate"
+            | "audit"
+            | "audit_writes"
+            | "action_schema"
+            | "create_handler"
+            | "import"
+            | "import_xlsx"
+            | "upload"
+            | "metrics_policy"
+            | "metrics_surface"
+            | "sql_shell"
+            | "sql_shell_default",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
@@ -847,6 +876,11 @@ pub async fn stored_rows(
             .and_then(Value::as_object)
             .map(|row| row.keys().cloned().collect())
             .unwrap_or_default();
+        let order_col: &str = if table == "mpp_entries" {
+            "balance_after_cents"
+        } else {
+            "id"
+        };
         let rows = admin
             .entity()
             .page(
@@ -854,7 +888,7 @@ pub async fn stored_rows(
                 PageQuery {
                     filters: Filters::new(),
                     condition: None,
-                    order: Some(("id".to_owned(), true)),
+                    order: Some((order_col.to_owned(), true)),
                     offset: 0,
                     limit: 1000,
                 },

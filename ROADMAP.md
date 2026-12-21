@@ -202,10 +202,9 @@ Pillow (cartão, moldura, QR) ficou de fora.
 **Em 09/12/2026:** `artifacts` (D53): tabela por `#[model(artifact_version)]`,
 `ArtifactRegistry`, manifesto e digests memorizados. A ação de admin
 `make_activate_artifact_action` chegou em 14/12/2026 (D80).
-`wallet` (D54, D55): aritmética em basis points, ledger, saque Pix,
-router e payout manual; as ações do painel (D82) chegaram em 14/12/2026,
-e o preset `manual_payout_admin` espera upload, `validate_edit`,
-`readonly_fields_for` e auditoria do admin. `spreadsheet` (D56–D58), completo: formatos,
+`wallet` (D54, D55), completo: aritmética em basis points, ledger, saque Pix,
+router e payout manual; as ações do painel (D82) e o preset
+`manual_payout_admin` (D106). `spreadsheet` (D56–D58), completo: formatos,
 tema, `SheetWriter`, a leitura (`read_xlsx` e família) e o Google Sheets.
 `chat` (D59, D60), completo: as cinco tabelas por `#[model]`, schemas,
 `ChatService` e `make_chat_router` com o stream SSE por membro.

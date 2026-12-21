@@ -1670,6 +1670,91 @@ fn main() {
 }
 ```
 
+## Manual payout preset (`manual_payout_admin`)
+
+For a manual payout table (`#[model(..., manual_payout)]`),
+`manual_payout_admin::<Payout>(storage, options)` returns a configured
+`AdminModel`:
+
+- list filtered by `status` (`Pendente` / `Pago` / `Cancelado` /
+  `Recusado`), searchable by `correlation_id`, ordered `-created_at`, with
+  no create, no delete and no activate/deactivate (`is_active` read-only);
+- every financial column read-only;
+- `receipt_key` as a PDF-only upload field (`application/pdf` + `%PDF-`
+  sniffing), downloadable from the detail page and locked once the row
+  leaves `pending` (`validate_edit`);
+- `rejection_reason` editable while `pending` and locked once final
+  (`readonly_fields_for`);
+- the "Marcar como pago" action (`MARK_PAID_ACTION`) and, when
+  `ManualPayoutAdminOptions::ledger` carries a
+  `ManualPayoutLedger::new::<User, Entry>(...)`, also "Recusar e devolver"
+  (`REJECT_ACTION`, marked dangerous).
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{
+    LocalUploadStorage, MARK_PAID_ACTION, ManualPayoutAdminOptions, ManualPayoutLedger,
+    REJECT_ACTION, manual_payout_admin,
+};
+use tempest_rust_sdk::wallet::WalletLedgerOptions;
+
+mod user {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "PayoutUser", wallet_balance)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "payout_users")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod entry {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "PayoutEntry", wallet_entry)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "payout_entries")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod payout {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ManualPayout", manual_payout)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "manual_payouts")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = std::env::temp_dir().join(format!("tempest-doc-payout-{}", uuid::Uuid::new_v4()));
+    let storage = Arc::new(LocalUploadStorage::new(&dir)?);
+    let admin = manual_payout_admin::<payout::Entity>(
+        storage,
+        ManualPayoutAdminOptions {
+            ledger: Some(ManualPayoutLedger::new::<user::Entity, entry::Entity>(
+                WalletLedgerOptions::default(),
+            )),
+            ..ManualPayoutAdminOptions::default()
+        },
+    )?;
+    assert!(admin.get_action(MARK_PAID_ACTION).is_some());
+    assert!(admin.get_action(REJECT_ACTION).is_some());
+    assert_eq!(admin.get_verbose_name_plural(), "Saques manuais");
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+```
+
 ## Theme and language
 
 `AdminSiteOptions::theme` is Python's `AdminTheme` (accent, header, radius,
@@ -1732,6 +1817,10 @@ for byte.
   `BrLocationMixin`: Python's `TypeError` for a model without the columns
   is a compile error. A state written by hand that is not a Brazilian
   acronym answers `500`, as in Python (D104).
+- `manual_payout_admin::<E>(upload_storage, options)` takes the optional
+  wallet ledger via `ManualPayoutLedger::new::<U, W>(WalletLedgerOptions)`
+  instead of Python's `ledger_factory(session)`, and `validate_edit` sees
+  uploaded filenames in `FormValues` for `upload_fields` (D106).
 
 ## Not ported yet
 
