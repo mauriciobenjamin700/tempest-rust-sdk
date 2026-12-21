@@ -17,11 +17,13 @@ use uuid::Uuid;
 
 mod actions;
 mod choices;
+mod lenses;
 mod models;
 mod related;
 
 pub use actions::action_policy;
 
+pub use lenses::ln_tickets;
 pub use models::*;
 pub use related::{rc_notes, rc_owners, rc_tasks};
 
@@ -164,6 +166,7 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(rc_owners::Entity),
         schema.create_table_from_entity(rc_tasks::Entity),
         schema.create_table_from_entity(rc_notes::Entity),
+        schema.create_table_from_entity(ln_tickets::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -490,6 +493,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("locks") => choices::locks_models(),
         Some("duplicate") => choices::duplicate_models(),
         Some("related") => related::related_models(),
+        Some("lenses") => lenses::lenses_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -550,7 +554,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         ),
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
-            | "duplicate" | "related",
+            | "duplicate" | "related" | "lenses",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
