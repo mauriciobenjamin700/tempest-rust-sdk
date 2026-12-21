@@ -12,11 +12,11 @@ use minijinja::Value;
 use minijinja::value::Serde;
 use sea_orm::Condition;
 
-use super::fk;
 use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
+use super::{fk, inlines};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
@@ -278,6 +278,7 @@ async fn detail_view<B: AdminAuthBackend>(
         admin.options.can_edit && state.allows(&principal, admin, AdminPermission::Edit);
     let can_delete: bool =
         admin.options.can_delete && state.allows(&principal, admin, AdminPermission::Delete);
+    let inline_blocks: Vec<Value> = inlines::build_inlines(&state, admin, &principal, &row).await?;
     let mut context: Context = state.user_context(&session, &principal);
     context.extend([
         ("admin", admin_object(admin)),
@@ -294,7 +295,7 @@ async fn detail_view<B: AdminAuthBackend>(
         ),
         ("audit", audit),
         ("history", Value::from(Vec::<Value>::new())),
-        ("inlines", Value::from(Vec::<Value>::new())),
+        ("inlines", Value::from(inline_blocks)),
         ("inline_error", none()),
         ("can_edit", Value::from(can_edit)),
         ("can_delete", Value::from(can_delete)),

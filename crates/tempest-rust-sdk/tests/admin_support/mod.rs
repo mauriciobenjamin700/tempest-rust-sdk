@@ -7,7 +7,7 @@ use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbBackend, Schema};
 use serde_json::{Map, Value};
 use tempest_rust_sdk::admin::{
-    AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminModel, AdminModelOptions,
+    AdminAccessPolicy, AdminColumn, AdminCountStrategy, AdminInline, AdminModel, AdminModelOptions,
     AdminPermission, AdminRowScope, AdminSite, AdminSiteOptions, AdminTheme, AdminValue,
     ColumnKind, PageQuery,
 };
@@ -292,6 +292,99 @@ pub mod fk_work_items {
     }
 }
 
+pub mod inline_authors {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "InlineAuthor")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "inline_authors")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+pub mod inline_tasks {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "InlineTask")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "inline_tasks")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub title: String,
+        pub owner_id: Uuid,
+        pub reviewer_id: Option<Uuid>,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::inline_authors::Entity",
+            from = "Column::OwnerId",
+            to = "super::inline_authors::Column::Id"
+        )]
+        Owner,
+        #[sea_orm(
+            belongs_to = "super::inline_authors::Entity",
+            from = "Column::ReviewerId",
+            to = "super::inline_authors::Column::Id"
+        )]
+        Reviewer,
+    }
+}
+
+pub mod inline_notes {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "InlineNote")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "inline_notes")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(200))")]
+        pub body: String,
+        #[sea_orm(column_type = "String(StringLen::N(120))")]
+        pub hashed_password: String,
+        pub owner_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::inline_authors::Entity",
+            from = "Column::OwnerId",
+            to = "super::inline_authors::Column::Id"
+        )]
+        Owner,
+    }
+}
+
+pub mod inline_vaults {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "InlineVault")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "inline_vaults")]
+    pub struct Model {
+        #[sea_orm(column_type = "String(StringLen::N(80))")]
+        pub secret: String,
+        pub owner_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {
+        #[sea_orm(
+            belongs_to = "super::inline_authors::Entity",
+            from = "Column::OwnerId",
+            to = "super::inline_authors::Column::Id"
+        )]
+        Owner,
+    }
+}
+
 pub type User = users::Entity;
 
 pub fn text(value: &Value) -> Option<String> {
@@ -349,6 +442,10 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(fk_vaults::Entity),
         schema.create_table_from_entity(fk_externals::Entity),
         schema.create_table_from_entity(fk_work_items::Entity),
+        schema.create_table_from_entity(inline_authors::Entity),
+        schema.create_table_from_entity(inline_tasks::Entity),
+        schema.create_table_from_entity(inline_notes::Entity),
+        schema.create_table_from_entity(inline_vaults::Entity),
     ] {
         db.execute(&statement).await.expect("creates");
     }
@@ -483,11 +580,47 @@ fn fk_models() -> Vec<AdminModel> {
     ]
 }
 
+fn inline_models() -> Vec<AdminModel> {
+    let inlines: Vec<AdminInline> = vec![
+        AdminInline::new::<inline_tasks::Entity>("owner_id").expect("owner_id"),
+        AdminInline::new::<inline_tasks::Entity>("reviewer_id")
+            .expect("reviewer_id")
+            .with_list_display(["title", "is_active"])
+            .with_label("Reviews"),
+        AdminInline::new::<inline_notes::Entity>("owner_id").expect("notes"),
+        AdminInline::new::<inline_vaults::Entity>("owner_id").expect("vaults"),
+    ];
+    vec![
+        AdminModel::new::<User>(AdminModelOptions {
+            list_display: Some(strings(&["email", "name"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("users"),
+        AdminModel::new::<inline_authors::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["name"])),
+            inlines,
+            ..AdminModelOptions::default()
+        })
+        .expect("inline_authors"),
+        AdminModel::new::<inline_tasks::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["title", "owner_id", "is_active"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("inline_tasks"),
+        AdminModel::new::<inline_vaults::Entity>(AdminModelOptions {
+            list_display: Some(strings(&["secret"])),
+            ..AdminModelOptions::default()
+        })
+        .expect("inline_vaults"),
+    ]
+}
+
 pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
     match scenario["name"].as_str() {
         Some("export") => export_models(),
         Some("scope") => scope_models(),
         Some("fk") => fk_models(),
+        Some("inline") => inline_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -498,6 +631,12 @@ pub fn extra_models(scenario: &Value) -> Vec<AdminModel> {
         return vec![
             AdminModel::new::<fk_externals::Entity>(AdminModelOptions::default())
                 .expect("fk_externals"),
+        ];
+    }
+    if scenario["name"] == "inline" {
+        return vec![
+            AdminModel::new::<inline_notes::Entity>(AdminModelOptions::default())
+                .expect("inline_notes"),
         ];
     }
     Vec::new()
@@ -516,6 +655,11 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         Some("fk") => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 !matches!(admin.get_slug().as_str(), "admin_users" | "fk_vaults")
+            },
+        ),
+        Some("inline") => Arc::new(
+            |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
+                !matches!(admin.get_slug().as_str(), "admin_users" | "inline_vaults")
             },
         ),
         _ => Arc::new(
@@ -549,6 +693,10 @@ pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
                 _ => None,
             },
         )),
+        Some("inline") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
+            (admin.get_slug() == "inline_tasks")
+                .then(|| Condition::all().add(inline_tasks::Column::Title.ne("Hidden")))
+        })),
         _ => None,
     }
 }

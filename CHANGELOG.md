@@ -7,6 +7,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, inlines só leitura (D74): `AdminInline` (`new::<E>(fk_field)`,
+  `from_entity`, `with_list_display`, `with_label`, `get_slug`,
+  `get_label`), `AdminModelOptions::inlines` e `ADMIN_INLINE_ROW_LIMIT` (50).
+  O detalhe do pai lista os filhos no `row_scope` do filho, com total,
+  truncamento, link para o admin do filho e "Adicionar" com a chave
+  pré-preenchida; filho sem admin registrado aparece sem link, e sem `View`
+  o bloco some. Contrato em `tests/admin_contract.rs` (`admin_inline.json`).
+  **Quebra:** `AdminEntity` ganha `equals_condition` e `AdminModelOptions`
+  ganha `inlines`.
+
 - `admin`, chave estrangeira (D72): `AdminForeignKey` em `AdminColumn` lido de
   `Relation` (`belongs_to` sem `skip_fk`), `fk_fields`, `fk_label`,
   `AdminModelOptions::autocomplete_fields`, `<select>` de FK nos formulários e

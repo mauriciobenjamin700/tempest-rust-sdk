@@ -168,6 +168,13 @@ pub trait AdminEntity: Send + Sync {
     /// builds over `fields` (whole stripped `term`, `OR`ed across known
     /// columns, `None` when blank or no column matches).
     fn autocomplete_condition(&self, term: &str, fields: &[String]) -> Option<Condition>;
+    /// The condition `column = value`, bound as the column's type.
+    ///
+    /// # Errors
+    ///
+    /// A `500` when the entity has no column `column` or it takes no
+    /// value of that shape.
+    fn equals_condition(&self, column: &str, value: &AdminValue) -> Result<Condition, AppError>;
     /// Up to `limit` rows matching `condition` in storage order (no
     /// `ORDER BY`), as Python's `BaseRepository.list` and autocomplete do.
     fn list<'a>(
@@ -598,6 +605,12 @@ where
             added = true;
         }
         added.then_some(any_column)
+    }
+
+    fn equals_condition(&self, column: &str, value: &AdminValue) -> Result<Condition, AppError> {
+        let (found, _) = self.column(column)?;
+        let bound: Value = self.sea_value(column, value)?;
+        Ok(Condition::all().add(found.eq(bound)))
     }
 
     fn list<'a>(

@@ -365,6 +365,80 @@ fn main() {
 }
 ```
 
+## Inlines: children on the detail page
+
+`AdminModelOptions::inlines` is Python's `Inline` (Django's
+`TabularInline`): the parent's detail page lists, as a table, the child rows
+whose `fk_field` holds the parent's `id`.
+
+- The rows honor the child's `row_scope`; the heading shows the total and
+  the table stops at the first `ADMIN_INLINE_ROW_LIMIT` (50), saying how many
+  there are.
+- The columns are the inline's `list_display`, else the child admin's (or
+  every column), always without the hidden ones (`hashed_password`, secrets,
+  `exclude_fields`).
+- Child registered on the `AdminSite`: each row gets a "View" link and the
+  block an "Add" link (`/m/<child>/new?<fk_field>=<parent id>`) when its
+  admin has `can_create` and the principal has `Create`.
+- Child with no registered admin: rows render without link or "Add",
+  judged through a throwaway `AdminModel` of the child.
+- A principal without `View` on the child does not see the block.
+- An `fk_field` that is not a child column is refused at construction, with
+  `AdminConfigError`.
+
+```rust
+mod author {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "AuthorModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "authors")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod book {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "BookModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "books")]
+    pub struct Model {
+        pub title: String,
+        pub author_id: Uuid,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{ADMIN_INLINE_ROW_LIMIT, AdminInline, AdminModel, AdminModelOptions};
+
+fn main() {
+    let books = AdminInline::new::<book::Entity>("author_id")
+        .expect("books has author_id")
+        .with_list_display(["title", "is_active"])
+        .with_label("Books");
+    assert_eq!(books.get_slug(), "books");
+    let authors = AdminModel::new::<author::Entity>(AdminModelOptions {
+        inlines: vec![books],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert_eq!(authors.options.inlines[0].get_label(), "Books");
+    assert_eq!(ADMIN_INLINE_ROW_LIMIT, 50);
+    assert!(AdminInline::new::<book::Entity>("writer_id").is_err());
+}
+```
+
+!!! note "Inline formset"
+    Python's editable formset (`Inline(editable=True, can_delete=...)`) is
+    not ported yet: in Rust an inline is always read-only.
+
 ## Theme and language
 
 `AdminSiteOptions::theme` is Python's `AdminTheme` (accent, header, radius,
@@ -408,10 +482,13 @@ for byte.
   value stays a number, without the `'` Python puts in front (D11).
 - A zero `export_max_rows` is refused when the router is built; Python
   takes it and answers `500` to every export (D11).
+- An `AdminInline` whose `fk_field` is not a child column is refused at
+  construction; Python takes it and fails when the parent's detail page
+  opens (D11).
 
 ## Not ported yet
 
-Left for the next slice (full map in D51): inlines, many-to-many, uploads, the audit history and
+Left for the next slice (full map in D51): the editable inline formset, many-to-many, uploads, the audit history and
 restore, impersonation, custom actions and bulk edit, CSV/XLSX import and
 XLSX export, date filters, `display_timezone`, metrics and maps, the SQL
 shell and the storage, tasks and logs pages.
