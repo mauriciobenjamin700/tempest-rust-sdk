@@ -589,6 +589,27 @@ assert_eq!(triage.slug(), "fila-de-suporte");
 - Chave de filtro com coluna ou operador desconhecido é
   `AdminConfigError` na construção.
 
+## Edição em massa: `bulk_edit_fields`
+
+Com `bulk_edit_fields: vec!["status".into(), "owner_id".into()]` (e
+`can_edit`), a ação em massa "Editar campo" da listagem grava um valor em
+todas as linhas marcadas, em três passos no mesmo `POST .../bulk`: qual
+coluna (pulado quando só há uma), o valor no widget da própria coluna
+(select de FK e autocomplete inclusos) e a gravação.
+
+- O valor passa pelas regras do formulário de edição (`choices`,
+  obrigatório), a FK pelo escopo do alvo, e uma coluna que
+  `readonly_fields_for` trava em qualquer linha marcada recusa a edição
+  inteira; `validate_edit` é perguntado linha a linha.
+- A gravação é um `UPDATE ... WHERE id IN (...)` só nas linhas do
+  escopo, numa transação desfeita quando o valor tira uma linha do escopo
+  ou o banco recusa (chave única, FK). `updated_at` anda, então um
+  formulário de edição aberto antes acusa o conflito.
+- O passo do valor leva um nonce de uso único: reenviar o mesmo
+  formulário não grava de novo.
+- Coluna fora do formulário de edição, ou `bulk_edit_fields` sem
+  `can_edit`, é `AdminConfigError`.
+
 ## Inlines: os filhos no detalhe
 
 `AdminModelOptions::inlines` é o `Inline` do Python (o `TabularInline` do

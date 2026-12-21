@@ -16,6 +16,7 @@ use tempest_rust_sdk::db::Filters;
 use uuid::Uuid;
 
 mod actions;
+mod bulk_edit;
 mod choices;
 mod lenses;
 mod models;
@@ -23,6 +24,7 @@ mod related;
 
 pub use actions::action_policy;
 
+pub use bulk_edit::{be_items, be_owners, be_tags};
 pub use lenses::ln_tickets;
 pub use models::*;
 pub use related::{rc_notes, rc_owners, rc_tasks};
@@ -167,6 +169,9 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(rc_tasks::Entity),
         schema.create_table_from_entity(rc_notes::Entity),
         schema.create_table_from_entity(ln_tickets::Entity),
+        schema.create_table_from_entity(be_owners::Entity),
+        schema.create_table_from_entity(be_items::Entity),
+        schema.create_table_from_entity(be_tags::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -494,6 +499,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("duplicate") => choices::duplicate_models(),
         Some("related") => related::related_models(),
         Some("lenses") => lenses::lenses_models(),
+        Some("bulk_edit") => bulk_edit::bulk_edit_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -554,7 +560,7 @@ pub fn scenario_policy(scenario: &Value) -> Option<AdminAccessPolicy<users::Mode
         ),
         Some(
             "dates" | "timezone" | "actions" | "artifact" | "payout" | "choices" | "locks"
-            | "duplicate" | "related" | "lenses",
+            | "duplicate" | "related" | "lenses" | "bulk_edit",
         ) => Arc::new(
             |_principal: &users::Model, admin: &AdminModel, _: AdminPermission| {
                 admin.get_slug() != "admin_users"
@@ -609,6 +615,9 @@ pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
         Some("m2m") => Some(Arc::new(|principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "m2m_tags")
                 .then(|| Condition::all().add(m2m_tags::Column::Owner.eq(principal.email.clone())))
+        })),
+        Some("bulk_edit") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
+            bulk_edit::bulk_edit_scope(admin)
         })),
         Some("formset") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
             (admin.get_slug() == "fs_tasks")

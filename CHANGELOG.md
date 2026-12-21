@@ -8,11 +8,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Alterado
 
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
-- `AdminEntity` ganha o método obrigatório `count_by`.
+- `AdminEntity` ganha os métodos obrigatórios `count_by` e `update_many`.
 - `admin::build_form_fields` e `admin::parse_submission` ganham `only`,
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- `AdminModelOptions::bulk_edit_fields` (D88): a ação em massa "Editar
+  campo" grava um valor nas linhas marcadas (escolha da coluna, valor no
+  widget dela, gravação num `UPDATE` só), com as regras do formulário de
+  edição, travas por linha, escopo e nonce de uso único;
+  `AdminEntity::update_many` e `AdminBulkUpdate`. Contrato em
+  `tests/admin_contract.rs` (`admin_bulk_edit.json`).
 
 - `AdminLens` e `AdminModelOptions::lenses` (D87): abas de filtro salvo
   acima da listagem (`?lens=<slug>`), com filtros somados aos do usuário e

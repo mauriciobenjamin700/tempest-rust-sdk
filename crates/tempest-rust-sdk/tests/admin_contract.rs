@@ -44,7 +44,9 @@
 //! and `tests/fixtures/admin_related.json`
 //! (`scripts/python_admin_related_fixtures.py`) `related_counts`, and
 //! `tests/fixtures/admin_lenses.json`
-//! (`scripts/python_admin_lenses_fixtures.py`) `lenses`.
+//! (`scripts/python_admin_lenses_fixtures.py`) `lenses`, and
+//! `tests/fixtures/admin_bulk_edit.json`
+//! (`scripts/python_admin_bulk_edit_fixtures.py`) `bulk_edit_fields`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -97,6 +99,7 @@ const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
 const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
 const RELATED_FIXTURES: &str = include_str!("fixtures/admin_related.json");
 const LENSES_FIXTURES: &str = include_str!("fixtures/admin_lenses.json");
+const BULK_EDIT_FIXTURES: &str = include_str!("fixtures/admin_bulk_edit.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -513,6 +516,36 @@ async fn related_scenario_matches_python() {
 async fn lenses_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(LENSES_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn bulk_edit_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(BULK_EDIT_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn bulk_edit_without_edit_or_on_a_locked_column_is_refused() {
+    let no_edit = AdminModel::new::<admin_support::be_tags::Entity>(AdminModelOptions {
+        can_edit: false,
+        bulk_edit_fields: vec!["color".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        no_edit.to_string(),
+        "AdminModel for BeTag: `bulk_edit_fields` needs can_edit=True"
+    );
+    let locked = AdminModel::new::<admin_support::be_tags::Entity>(AdminModelOptions {
+        readonly_fields: vec!["color".to_owned()],
+        bulk_edit_fields: vec!["label".to_owned(), "color".to_owned(), "nope".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        locked.to_string(),
+        "AdminModel `bulk_edit_fields` names color, nope, which BeTag's edit form does not take as a plain column (not editable, an upload or a password field)"
+    );
 }
 
 #[test]

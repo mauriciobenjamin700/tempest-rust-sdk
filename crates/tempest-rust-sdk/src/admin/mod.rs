@@ -52,7 +52,8 @@ pub use display::{
     short_identity,
 };
 pub use entity::{
-    AdminColumn, AdminEntity, AdminForeignKey, AdminRow, AdminUpdate, ColumnKind, PageQuery,
+    AdminBulkUpdate, AdminColumn, AdminEntity, AdminForeignKey, AdminRow, AdminUpdate, ColumnKind,
+    PageQuery,
 };
 pub use forms::{
     FormField, FormValues, build_form_fields, duplicate_values, fk_fields, fk_label,

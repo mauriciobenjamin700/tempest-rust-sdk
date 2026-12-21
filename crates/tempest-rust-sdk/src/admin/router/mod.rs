@@ -3,6 +3,7 @@
 
 mod actions;
 mod auth_routes;
+mod bulk_edit;
 mod dates;
 mod export;
 mod fk;
