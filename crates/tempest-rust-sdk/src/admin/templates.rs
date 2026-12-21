@@ -16,7 +16,7 @@ use super::zone::DisplayZone;
 use crate::jinja::{auto_escape, formatter};
 
 /// Every template the panel renders, by the name Python loads it under.
-const TEMPLATES: [(&str, &str); 14] = [
+const TEMPLATES: [(&str, &str); 15] = [
     (
         "_macros.html",
         include_str!("assets/templates/_macros.html"),
@@ -49,6 +49,10 @@ const TEMPLATES: [(&str, &str); 14] = [
     ),
     ("mfa.html", include_str!("assets/templates/mfa.html")),
     ("search.html", include_str!("assets/templates/search.html")),
+    (
+        "sql_shell.html",
+        include_str!("assets/templates/sql_shell.html"),
+    ),
 ];
 
 /// Context key holding the absolute URL of the admin prefix, which
@@ -267,6 +271,7 @@ fn printf_filter(template: &str, value: f64) -> String {
     match template {
         "%+.1f" => format!("{value:+.1}"),
         "%.0f" => format!("{value:.0}"),
+        "%.3f" => format!("{value:.3}"),
         other => other.to_owned(),
     }
 }

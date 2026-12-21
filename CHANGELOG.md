@@ -20,6 +20,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Console SQL no admin (D100), feature `admin-sql`:
+  `AdminRouterOptions::sql_shell` com um `SqlShellService` monta
+  `/sql`, com análise por `sqlparser` (`analyze_sql`, `check_policy`),
+  `SqlShellPolicy` só de leitura por padrão (transação desfeita, um
+  comando, limite de linhas, tabelas permitidas e negadas, `WHERE`
+  obrigatório, timeout no PostgreSQL) e auditor de toda tentativa.
+  A superfície `AdminSurface::Sql` entra no `surface_policy` da D99, que
+  decide quem abre o console. Nova dependência opcional `sqlparser`.
 - Campos de upload no admin (D98): `AdminModelOptions::upload_fields`,
   `upload_storage` e `upload_accept` desenham `<input type="file">`,
   gravam o arquivo no trait `UploadStorage` (`LocalUploadStorage`; e

@@ -47,6 +47,8 @@ COMBINATIONS=(
     websocket,auth
     websocket,settings
     admin,s3
+    admin-sql,sqlite
+    admin-sql,postgres
 )
 
 log="$(mktemp)"

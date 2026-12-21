@@ -14,9 +14,10 @@
 //! editable formset (D75), many-to-many multi-selects (D76) and upload
 //! fields (D98). The audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
-//! import, date filters, metrics (D99), the SQL shell and the storage, tasks and
-//! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
-//! for the full map.
+//! import, date filters and the storage, tasks and logs pages are not
+//! ported yet (metrics are, D99, and so is the SQL console, behind
+//! `admin-sql`: D100): see D51 in `docs/internal/decisions.md` for the
+//! full map.
 
 mod actions;
 mod audit;
@@ -42,6 +43,8 @@ mod schema_form;
 mod series;
 mod session;
 mod site;
+#[cfg(feature = "admin-sql")]
+mod sql_shell;
 mod templates;
 mod theme;
 mod upload;
@@ -122,6 +125,12 @@ pub use session::{
 pub use site::{
     AdminAccessPolicy, AdminPermission, AdminRowScope, AdminSite, AdminSiteError, AdminSiteOptions,
     AdminSurface, AdminSurfacePolicy,
+};
+#[cfg(feature = "admin-sql")]
+pub use sql_shell::{
+    ACTION_PRAGMAS, INTROSPECTION_PRAGMAS, SqlAudit, SqlAuditor, SqlCapability, SqlCell,
+    SqlDialect, SqlMonotonic, SqlResult, SqlShellError, SqlShellPolicy, SqlShellService,
+    SqlShellServiceOptions, SqlStatement, analyze_sql, check_policy,
 };
 pub use theme::{
     AdminTheme, AdminThemeError, DARK_CHROME_BG, DARK_TEXT, DEFAULT_HEADER_BG, LIGHT_TEXT,
