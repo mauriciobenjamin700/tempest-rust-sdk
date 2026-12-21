@@ -3817,3 +3817,37 @@ Base: `_stamp_audit` de `_router_records.py`, seus usos em
 (não admin, inativo, fora do escopo), sem autor, e os carimbos da
 criação, edição, edição em massa e formset (linha editada e linha nova)
 nas linhas gravadas.
+
+## D92 — Admin: histórico `audit_model` e restauração (2026-12-14)
+
+Base: o ramo `audit_model` de `_router_detail.py`, `_format_audit_changes`,
+`_audit_event_name`, `_audit_value_for_form` e `_restorable_values` de
+`_router_records.py`, a rota `restore_form` de `_routes_edit.py` e o
+cruzamento `exclude_fields` × `audit_redacted_columns` de
+`_config_checks.py`, da v1.0.0.
+
+- **Só leitura, como no Python.** O `build_repository` do admin Python é
+  um `BaseRepository` sem `audit_model`: criação, edição e exclusão pelo
+  painel não gravam entrada (o serviço audita pelo próprio repositório).
+  As duas gravações que o admin Python faz (edição em massa e
+  impersonation) ficam para a fatia seguinte.
+- **Handle sem tipo.** `AdminAuditLog::new::<A>()` guarda a tabela atrás
+  de um trait-objeto e lê cada linha por `snapshot_model::<A>`, então
+  `event` (das tabelas `audit_request`) vem junto quando existe.
+- **Valores na tela.** Antes/depois são o `str()` do Python sobre o JSON
+  guardado (`True`, `{'a': 1}`), pelo `python::str_value`.
+- **Restauração.** Mesmos 404 (`entry not found` para id que não é UUID,
+  entrada de outra linha ou outro model, entrada que não é `update` ou
+  sem coluna restaurável); o select ganha a opção do valor antigo que
+  saiu de `choices`. O valor guardado volta pelo tipo da coluna (data,
+  hora, UUID); texto que não converte fica texto.
+- `AdminEntity` ganha `audit_redacted` (método obrigatório novo), para o
+  cruzamento com `exclude_fields` sem o tipo da entidade. A mensagem cita
+  `__audit_redact__`, como no Python; no Rust é
+  `#[model(audit_redact = [...])]`.
+
+**Consequências.** Contrato `admin_audit.json`: linha do tempo com
+criação, edição restaurável (com `choices` antigo), edição só de coluna
+redigida, evento de impersonation, evento próprio e coluna escondida;
+formulário de restauração; os 404 da restauração; detalhe de outra linha
+e de model sem `audit_model`.

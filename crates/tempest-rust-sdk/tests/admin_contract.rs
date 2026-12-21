@@ -53,7 +53,8 @@
 //! (`scripts/python_admin_impersonate_fixtures.py`) `impersonate`, and
 //! `tests/fixtures/admin_actors.json`
 //! (`scripts/python_admin_actors_fixtures.py`) the `created_by` /
-//! `updated_by` stamps.
+//! `updated_by` stamps, and `tests/fixtures/admin_audit.json`
+//! (`scripts/python_admin_audit_fixtures.py`) the `audit_model` timeline.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -72,9 +73,10 @@ use sea_orm::DatabaseConnection;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
-    ADMIN_EXPORT_MAX_ROWS, ADMIN_IMPERSONATION_TTL, AdminAction, AdminInline, AdminModel,
-    AdminModelOptions, AdminRelatedCount, AdminRouterOptions, AdminSite, AdminSiteOptions,
-    AdminThrottle, UserModelAuthBackend, make_admin_router, make_jwt_impersonation_handler,
+    ADMIN_EXPORT_MAX_ROWS, ADMIN_IMPERSONATION_TTL, AdminAction, AdminAuditLog, AdminInline,
+    AdminModel, AdminModelOptions, AdminRelatedCount, AdminRouterOptions, AdminSite,
+    AdminSiteOptions, AdminThrottle, UserModelAuthBackend, make_admin_router,
+    make_jwt_impersonation_handler,
 };
 use tempest_rust_sdk::auth::{JwtOptions, JwtUtils};
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
@@ -111,6 +113,7 @@ const BULK_EDIT_FIXTURES: &str = include_str!("fixtures/admin_bulk_edit.json");
 const PASSWORDS_FIXTURES: &str = include_str!("fixtures/admin_passwords.json");
 const IMPERSONATE_FIXTURES: &str = include_str!("fixtures/admin_impersonate.json");
 const ACTORS_FIXTURES: &str = include_str!("fixtures/admin_actors.json");
+const AUDIT_FIXTURES: &str = include_str!("fixtures/admin_audit.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -564,6 +567,26 @@ fn without_credential(cookie: &str) -> String {
 async fn passwords_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(PASSWORDS_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn audit_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(AUDIT_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn audited_model_hiding_an_unredacted_column_is_refused() {
+    let error = AdminModel::new::<admin_support::au_items::Entity>(AdminModelOptions {
+        exclude_fields: vec!["title".to_owned(), "secret".to_owned()],
+        audit_model: Some(AdminAuditLog::new::<admin_support::au_audit::Entity>()),
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "AdminModel `exclude_fields` hides title on a model audited into AuAudit, which would still store the value. List the columns in AuItem.__audit_redact__ so the audit records the change without it."
+    );
 }
 
 #[tokio::test]

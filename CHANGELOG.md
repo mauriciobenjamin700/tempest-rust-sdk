@@ -8,11 +8,19 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Alterado
 
 - `AdminColumn` ganha `unique` (lido do `ColumnDef` do SeaORM).
-- `AdminEntity` ganha os métodos obrigatórios `count_by` e `update_many`.
+- `AdminEntity` ganha os métodos obrigatórios `count_by`, `update_many` e
+  `audit_redacted`.
 - `admin::build_form_fields` e `admin::parse_submission` ganham `only`,
   as colunas que o formulário lê (`None` para todas), como o Python.
 
 ### Adicionado
+
+- Histórico de auditoria no admin (D92): `AdminModelOptions::audit_model`
+  (`AdminAuditLog::new::<A>()`) mostra a linha do tempo da linha no
+  detalhe, com o botão "Restaurar" (`GET .../restore/{entry_id}`), e
+  recusa `exclude_fields` de coluna fora do `audit_redact`.
+  `ADMIN_IMPERSONATION_EVENT`/`ADMIN_IMPERSONATION_FAILED_EVENT`.
+  Contrato em `tests/admin_contract.rs` (`admin_audit.json`).
 
 - Carimbo de autor no admin (D91): criação, edição, edição em massa e
   formset gravam `created_by`/`updated_by` quando o model tem as colunas,

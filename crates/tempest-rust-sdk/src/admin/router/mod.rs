@@ -9,6 +9,7 @@ mod dates;
 mod export;
 mod fk;
 mod formset;
+mod history;
 mod impersonation;
 mod inlines;
 mod m2m;
@@ -415,7 +416,14 @@ pub(crate) fn admin_object(admin: &AdminModel) -> Value {
             ("can_import", Value::from(false)),
             ("can_create", Value::from(admin.options.can_create)),
             ("upload_fields", Value::from(Vec::<String>::new())),
-            ("audit_model", none()),
+            (
+                "audit_model",
+                admin
+                    .options
+                    .audit_model
+                    .as_ref()
+                    .map_or_else(none, |audit| Value::from(audit.model_name())),
+            ),
         ]),
         methods: BTreeMap::from([
             ("get_verbose_name", Value::from(admin.get_verbose_name())),
@@ -907,6 +915,7 @@ pub fn make_admin_router<B: AdminAuthBackend>(
         .merge(fk::routes(&prefix, &state))
         .merge(formset::routes(&prefix, &state))
         .merge(impersonation::routes(&prefix, &state))
+        .merge(history::routes(&prefix, &state))
         .merge(records::routes(&prefix, &state)))
 }
 

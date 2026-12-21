@@ -27,6 +27,13 @@ use crate::exceptions::AppError;
 /// 15 minutes.
 pub const ADMIN_IMPERSONATION_TTL: TimeDelta = TimeDelta::minutes(15);
 
+/// Event name of the audit entry an impersonation writes.
+pub const ADMIN_IMPERSONATION_EVENT: &str = "admin.impersonate";
+
+/// Event name of the entry written when the handler fails after the
+/// attempt.
+pub const ADMIN_IMPERSONATION_FAILED_EVENT: &str = "admin.impersonate.failed";
+
 /// Marker [`make_jwt_impersonation_handler`] replaces with the token.
 pub const IMPERSONATION_TOKEN_PLACEHOLDER: &str = "{token}";
 
