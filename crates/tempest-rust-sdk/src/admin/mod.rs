@@ -57,7 +57,7 @@ pub use entity::{
 };
 pub use forms::{
     FormField, FormValues, build_form_fields, duplicate_values, fk_fields, fk_label,
-    parse_submission,
+    parse_password_submission, parse_submission,
 };
 pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,

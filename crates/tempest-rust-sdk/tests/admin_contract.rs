@@ -46,7 +46,9 @@
 //! `tests/fixtures/admin_lenses.json`
 //! (`scripts/python_admin_lenses_fixtures.py`) `lenses`, and
 //! `tests/fixtures/admin_bulk_edit.json`
-//! (`scripts/python_admin_bulk_edit_fixtures.py`) `bulk_edit_fields`.
+//! (`scripts/python_admin_bulk_edit_fixtures.py`) `bulk_edit_fields`, and
+//! `tests/fixtures/admin_passwords.json`
+//! (`scripts/python_admin_passwords_fixtures.py`) `password_fields`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -100,6 +102,7 @@ const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
 const RELATED_FIXTURES: &str = include_str!("fixtures/admin_related.json");
 const LENSES_FIXTURES: &str = include_str!("fixtures/admin_lenses.json");
 const BULK_EDIT_FIXTURES: &str = include_str!("fixtures/admin_bulk_edit.json");
+const PASSWORDS_FIXTURES: &str = include_str!("fixtures/admin_passwords.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -363,7 +366,17 @@ async fn replay(scenario: &Value) {
             .iter()
             .map(|cookie| cookie.as_str().expect("cookie").to_owned())
             .collect();
-        assert_eq!(answer.set_cookie, cookies, "{label}: set-cookie");
+        if step["credential_varies"].as_bool().unwrap_or(false) {
+            let ours: Vec<String> = answer
+                .set_cookie
+                .iter()
+                .map(|c| without_credential(c))
+                .collect();
+            let theirs: Vec<String> = cookies.iter().map(|c| without_credential(c)).collect();
+            assert_eq!(ours, theirs, "{label}: set-cookie without cfp");
+        } else {
+            assert_eq!(answer.set_cookie, cookies, "{label}: set-cookie");
+        }
         if let Some(workbook) = step.get("xlsx") {
             let workbook: &Value = &empty_text_as_blank(workbook.clone());
             let ours: Value = xlsx_dump::without_default_font(xlsx_dump::dump(&answer.body), false);
@@ -522,6 +535,47 @@ async fn lenses_scenario_matches_python() {
 async fn bulk_edit_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(BULK_EDIT_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+/// A session cookie without its `cfp` (a digest of the stored bcrypt
+/// hash, whose salt is random) and the signature over it; every other
+/// field and attribute stays.
+fn without_credential(cookie: &str) -> String {
+    match (cookie.find("cfp"), cookie.rfind("\"; ")) {
+        (Some(start), Some(end)) if start < end => {
+            format!("{}{}", &cookie[..start], &cookie[end..])
+        }
+        _ => cookie.to_owned(),
+    }
+}
+
+#[tokio::test]
+async fn passwords_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(PASSWORDS_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn password_field_on_an_unknown_column_is_refused() {
+    let error = AdminModel::new::<admin_support::pw_devices::Entity>(AdminModelOptions {
+        password_fields: vec!["secret".to_owned(), "pin".to_owned(), "code".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "AdminModel `password_fields` names columns PwDevice does not have: code, secret"
+    );
+    let bulk = AdminModel::new::<admin_support::pw_devices::Entity>(AdminModelOptions {
+        password_fields: vec!["pin".to_owned()],
+        bulk_edit_fields: vec!["pin".to_owned()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert!(
+        bulk.to_string()
+            .starts_with("AdminModel `bulk_edit_fields` names pin,")
+    );
 }
 
 #[test]

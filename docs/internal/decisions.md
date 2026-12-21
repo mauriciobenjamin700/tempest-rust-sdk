@@ -3721,3 +3721,34 @@ Base: `bulk_edit_fields` e `_check_bulk_edit_fields` do `AdminModel`, e
 ausente, recusa do validador, trava, sem nonce, gravação, nonce
 repetido, valor fora do escopo, chave única recusada, widget de FK,
 admin de um campo só, seleção vazia e admin sem a opção.
+
+## D89 — Admin: `password_fields` (2026-12-14)
+
+Base: `password_fields`/`password_policy` do `AdminModel`,
+`parse_password_submission`, `apply_password_fields`, `_password_label`
+e o ramo de senha de `build_form_fields` em `forms.py`, e o uso em
+`_routes_create.py`/`_routes_edit.py`, da v1.0.0.
+
+- **Mesma superfície.** Widget `password`, rótulo sem `hashed_`,
+  obrigatório só sem `instance` e com coluna `NOT NULL` (inclusive no
+  redesenho da edição, que o Python também desenha sem `instance`),
+  coluna fora do `parse_submission` e lida à parte, escondida em
+  `hidden_field_names`, fora do `duplicate_values`, recusada em
+  `bulk_edit_fields`.
+- **Hash.** `PasswordUtils::default()` (bcrypt, custo 12) dentro de
+  `spawn_blocking`, como o `asyncio.to_thread` do Python. O Python
+  prefere o `set_password` do model para `hashed_password`; o
+  `BaseUserModel` dele faz o mesmo hash, e o Rust não tem esse gancho no
+  model, então todo campo usa o `PasswordUtils`.
+- **Fixture determinística.** O gravador fixa o sal do bcrypt; o Rust
+  usa sal aleatório. O `cfp` do cookie de sessão é um digest do hash
+  gravado, então só no passo de login do usuário criado o teste compara
+  o cookie sem `cfp` e sem a assinatura (`credential_varies`). O login
+  passar é a prova de que o hash do Rust confere com a senha digitada.
+- O Python também recusa `password_fields` com `can_import`, que ainda
+  não existe no Rust.
+
+**Consequências.** Contrato `admin_passwords.json`: lista sem a coluna,
+formulário de criação, senha em branco e curta recusadas, criação,
+detalhe, formulário de edição, edição em branco (mantém o hash),
+dispositivo sem pin (coluna anulável) e login com a senha criada.
