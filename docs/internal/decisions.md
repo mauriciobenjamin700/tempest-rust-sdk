@@ -3419,3 +3419,35 @@ Base: `_filter_kind` (`"date"`), `_coerce_date_bound`,
 ignorado, atalho ativo mantendo busca/ordem/filtro e descartando `page`,
 paginação e export CSV com o intervalo. O helper de linhas do teste passa a
 escrever microssegundos como o `isoformat` do Python.
+
+## D78 — `admin`: `display_timezone` (2026-12-13)
+
+Base: `AdminSite(display_timezone=)`, `AdminModel(display_timezone=)`,
+`to_display_timezone`, `from_display_timezone`, `_localized`,
+`offset_label`, `FormField.timezone` e os pontos que os chamam
+(`_RowView`, `_router_detail`, `build_form_fields`, `parse_submission`,
+`_coerce_date_bound`, `filter_specs`) da v1.0.0.
+
+- **`jiff`, não `chrono-tz`.** `chrono-tz` reprova no D9 (último release
+  em 2025-07, mais de 12 meses). `jiff` passa, lê a base tz do host como o
+  `zoneinfo` do Python (com a base embutida onde o host não tem) e entra
+  opcional na feature `admin`. Fica fora da API pública: o fuso aparece
+  como `String` nas opções e o `DisplayZone` é `pub(crate)`.
+- **`fold=0`.** `replace(tzinfo=zone)` do Python, numa hora que não existe,
+  usa o offset de antes da transição (anda para frente) e, numa hora
+  repetida, a primeira ocorrência. É o `compatible()` do `jiff`; teste
+  unitário fixa os dois casos em `America/New_York`.
+- **Célula com fuso.** O Python converte o `datetime` antes de desenhar e o
+  filtro `cell` lê o offset dele. Em Rust o `AdminValue::DateTime` é UTC;
+  o `CellValue` do template carrega o fuso junto e o filtro `cell` desenha
+  a hora local, o `title` ISO local e o sufixo (`UTC` com offset zero).
+  `AdminValue` não muda.
+- **Erros.** O Python levanta `ValueError`; aqui é `AdminConfigError`
+  (model) e `AdminSiteError::Timezone` (site), com o mesmo texto.
+
+**Consequências.** Contrato `admin_timezone.json`: fuso herdado do site e
+fuso próprio do model (Kiritimati, UTC+14, onde o "hoje" já é outro dia),
+lista, detalhe com microssegundos, formulário com dica, edição sem offset e
+com offset, re-render com erro, criação, filtro de data pelo dia local e o
+export em UTC. O modelo do gravador usa `UtcDateTime`, que devolve aware no
+SQLite como o `DateTimeUtc` do Rust.

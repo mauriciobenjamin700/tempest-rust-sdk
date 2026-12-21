@@ -7,6 +7,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, `display_timezone` (D78): no `AdminSiteOptions` (herdado no
+  `register`) e no `AdminModelOptions`. Lista, detalhe e carimbos mostram a
+  hora local com o offset; o formulário de edição preenche e lê o
+  `datetime-local` no fuso (dica `form.timezone_hint`), valor sem offset é
+  hora local; filtro de data e atalhos leem o dia no fuso. Export e inlines
+  seguem em UTC. Fuso desconhecido é `AdminConfigError` /
+  `AdminSiteError::Timezone`. Nova dependência opcional `jiff` na feature
+  `admin` (base tz do host, como o `zoneinfo`). **Quebra:** `FormField`
+  ganha `timezone`, `AdminSiteError` ganha `Timezone`, `AdminSite` ganha
+  `display_timezone`.
+
 - `admin`, filtro de data (D77): coluna `Date`/`DateTime` em `list_filter`
   vira o par "de/até" (`filter_<campo>_from`/`_to`) com os cinco atalhos do
   Python (hoje, 7 e 30 dias, este mês, mês passado) que mantêm o resto da

@@ -23,8 +23,9 @@ use crate::admin::entity::{AdminRow, AdminUpdate, ColumnKind, identity_value};
 use crate::admin::forms::{FormField, FormValues, parse_submission};
 use crate::admin::session::AdminSession;
 use crate::admin::site::AdminPermission;
-use crate::admin::templates::cell_value;
+use crate::admin::templates::zoned_cell_value;
 use crate::admin::value::AdminValue;
+use crate::admin::zone::DisplayZone;
 use crate::python::{dumps_indent, isoformat, sort_keys};
 use crate::schemas::link_headers::urlencode;
 
@@ -231,13 +232,14 @@ async fn create_submit<B: AdminAuthBackend>(
 }
 
 /// A detail field's value: JSON pretty-printed as Python's
-/// `json.dumps(indent=2, ensure_ascii=False, sort_keys=True)`.
-fn detail_value(kind: ColumnKind, value: &AdminValue) -> Value {
+/// `json.dumps(indent=2, ensure_ascii=False, sort_keys=True)`, a datetime
+/// in the admin's `display_timezone`.
+fn detail_value(kind: ColumnKind, value: &AdminValue, zone: Option<&DisplayZone>) -> Value {
     match value {
         AdminValue::Json(json) if kind == ColumnKind::Json => {
             Value::from(dumps_indent(&sort_keys(json), 2, false))
         }
-        other => cell_value(other),
+        other => zoned_cell_value(other, zone),
     }
 }
 
@@ -312,10 +314,15 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
         }
         fields.push(Value::from(vec![
             Value::from(column.name.clone()),
-            detail_value(column.kind, value),
+            detail_value(column.kind, value, admin.display_zone()),
         ]));
     }
-    let stamp = |name: &str| cell_value(row.get(name).unwrap_or(&AdminValue::None));
+    let stamp = |name: &str| {
+        zoned_cell_value(
+            row.get(name).unwrap_or(&AdminValue::None),
+            admin.display_zone(),
+        )
+    };
     let has_actors: bool =
         admin.column("created_by").is_some() || admin.column("updated_by").is_some();
     let audit: Value = Value::from(std::collections::BTreeMap::from([

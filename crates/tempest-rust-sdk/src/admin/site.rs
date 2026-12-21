@@ -8,6 +8,7 @@ use indexmap::IndexMap;
 use super::config::{AdminConfigError, AdminModel};
 use super::i18n::{ADMIN_LOCALES, DEFAULT_ADMIN_LOCALE, admin_text};
 use super::theme::{AdminTheme, AdminThemeError};
+use super::zone::DisplayZone;
 
 /// What a principal asks to do on a model: Python's
 /// `AdminPermissionEnum`.
@@ -70,6 +71,9 @@ pub struct AdminSiteOptions {
     pub theme: AdminTheme,
     /// Language of the panel's own text: `en` or `pt-BR`.
     pub locale: String,
+    /// IANA zone every registered model without a `display_timezone` of
+    /// its own reads and writes datetimes in.
+    pub display_timezone: Option<String>,
 }
 
 impl Default for AdminSiteOptions {
@@ -80,6 +84,7 @@ impl Default for AdminSiteOptions {
             site_url: None,
             theme: AdminTheme::default(),
             locale: DEFAULT_ADMIN_LOCALE.to_owned(),
+            display_timezone: None,
         }
     }
 }
@@ -93,12 +98,14 @@ pub enum AdminSiteError {
     Theme(AdminThemeError),
     /// Two models share a slug.
     Config(AdminConfigError),
+    /// The `display_timezone` is not a zone the host's tz database knows.
+    Timezone(String),
 }
 
 impl fmt::Display for AdminSiteError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Locale(message) => formatter.write_str(message),
+            Self::Locale(message) | Self::Timezone(message) => formatter.write_str(message),
             Self::Theme(error) => error.fmt(formatter),
             Self::Config(error) => error.fmt(formatter),
         }
@@ -131,6 +138,9 @@ pub struct AdminSite {
     pub theme: AdminTheme,
     /// Language of the panel's text.
     pub locale: String,
+    /// The zone models without their own inherit.
+    pub display_timezone: Option<String>,
+    display_zone: Option<DisplayZone>,
     registry: IndexMap<String, AdminModel>,
 }
 
@@ -141,7 +151,8 @@ impl AdminSite {
     ///
     /// [`AdminSiteError::Locale`] for a locale the catalog lacks;
     /// [`AdminSiteError::Theme`] for a theme value that would break the
-    /// page.
+    /// page; [`AdminSiteError::Timezone`] for a `display_timezone` the
+    /// host's tz database does not know.
     pub fn new(
         title: impl Into<String>,
         options: AdminSiteOptions,
@@ -158,6 +169,15 @@ impl AdminSite {
             )));
         }
         options.theme.validate().map_err(AdminSiteError::Theme)?;
+        let display_zone: Option<DisplayZone> = match options.display_timezone.as_deref() {
+            None => None,
+            Some(zone) => Some(DisplayZone::resolve(zone).ok_or_else(|| {
+                AdminSiteError::Timezone(format!(
+                    "AdminSite `display_timezone` {} is not a zone this host's tz database knows",
+                    crate::python::repr_str(zone)
+                ))
+            })?),
+        };
         Ok(Self {
             title: title.into(),
             brand: options.brand,
@@ -167,6 +187,8 @@ impl AdminSite {
             site_url: options.site_url,
             theme: options.theme,
             locale: options.locale,
+            display_timezone: options.display_timezone,
+            display_zone,
             registry: IndexMap::new(),
         })
     }
@@ -180,12 +202,16 @@ impl AdminSite {
             .unwrap_or(&self.title)
     }
 
-    /// Add a model: Python's `register`.
+    /// Add a model: Python's `register`. A model that declares no
+    /// `display_timezone` takes the site's.
     ///
     /// # Errors
     ///
     /// [`AdminSiteError::Config`] when its slug is taken.
-    pub fn register(&mut self, admin: AdminModel) -> Result<(), AdminSiteError> {
+    pub fn register(&mut self, mut admin: AdminModel) -> Result<(), AdminSiteError> {
+        if let Some(zone) = &self.display_zone {
+            admin.inherit_display_zone(zone);
+        }
         let slug: String = admin.get_slug();
         if let Some(existing) = self.registry.get(&slug) {
             return Err(AdminSiteError::Config(AdminConfigError(format!(

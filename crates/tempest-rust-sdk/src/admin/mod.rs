@@ -32,6 +32,7 @@ mod site;
 mod templates;
 mod theme;
 mod value;
+mod zone;
 
 pub use auth::{AdminAuthBackend, AdminAuthError, AuthenticateResult, UserModelAuthBackend};
 pub use config::{AdminConfigError, AdminCountStrategy, AdminModel, AdminModelOptions};

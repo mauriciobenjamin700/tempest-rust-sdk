@@ -220,6 +220,8 @@ Writes these files:
   many-to-many fields (``scripts/python_admin_m2m_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_dates.json``: the admin
   date-range list filters (``scripts/python_admin_dates_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_timezone.json``: the admin
+  ``display_timezone`` (``scripts/python_admin_timezone_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -364,6 +366,7 @@ from python_admin_formset_fixtures import record_admin_formset
 from python_admin_inline_fixtures import record_admin_inline
 from python_admin_m2m_fixtures import record_admin_m2m
 from python_admin_scope_fixtures import record_admin_scope
+from python_admin_timezone_fixtures import record_admin_timezone
 from python_firebase_revoked_fixtures import record_firebase_revoked
 from python_oidc_verifier_fixtures import record_oidc_verifier
 from python_quota_fixtures import record_quota
@@ -745,6 +748,7 @@ def main() -> None:
         ("admin_formset.json", record_admin_formset),
         ("admin_m2m.json", record_admin_m2m),
         ("admin_dates.json", record_admin_dates),
+        ("admin_timezone.json", record_admin_timezone),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
