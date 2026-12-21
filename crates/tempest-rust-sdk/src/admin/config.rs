@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 
+use super::actions::AdminAction;
 use super::entity::{AdminColumn, AdminEntity, EntityAdapter};
 use super::inline::AdminInline;
 use super::m2m::AdminManyToMany;
@@ -85,6 +86,8 @@ pub struct AdminModelOptions {
     /// IANA zone the panel reads and writes this model's datetimes in;
     /// the site's when `None`, UTC when neither sets one.
     pub display_timezone: Option<String>,
+    /// Custom bulk actions, offered after the built-in ones.
+    pub actions: Vec<AdminAction>,
 }
 
 impl Default for AdminModelOptions {
@@ -109,6 +112,7 @@ impl Default for AdminModelOptions {
             inlines: Vec::new(),
             m2m_fields: Vec::new(),
             display_timezone: None,
+            actions: Vec::new(),
         }
     }
 }
@@ -290,6 +294,15 @@ impl AdminModel {
             }
             Some(ascending) => (Some(ascending.to_owned()), true),
         };
+        let mut action_names: BTreeSet<&str> = BTreeSet::new();
+        for action in &options.actions {
+            if !action_names.insert(action.name.as_str()) {
+                return Err(AdminConfigError(format!(
+                    "Duplicate admin action name {} on {name}",
+                    crate::python::repr_str(&action.name)
+                )));
+            }
+        }
         let display_zone: Option<DisplayZone> = match options.display_timezone.as_deref() {
             None => None,
             Some(zone) => Some(DisplayZone::resolve(zone).ok_or_else(|| {
@@ -306,6 +319,15 @@ impl AdminModel {
             order_ascending,
             display_zone,
         })
+    }
+
+    /// The custom action `name`: Python's `get_action`.
+    #[must_use]
+    pub fn get_action(&self, name: &str) -> Option<&AdminAction> {
+        self.options
+            .actions
+            .iter()
+            .find(|action| action.name == name)
     }
 
     /// The zone datetimes are shown and read in, `None` for UTC.

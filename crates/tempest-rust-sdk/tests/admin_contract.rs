@@ -29,6 +29,8 @@
 //! drives the date-range list filters and their shortcuts.
 //! `tests/fixtures/admin_timezone.json`
 //! (`scripts/python_admin_timezone_fixtures.py`) drives `display_timezone`.
+//! `tests/fixtures/admin_actions.json` (`scripts/python_admin_actions_fixtures.py`)
+//! drives the custom actions, their policy, nonce and secrets page.
 #![cfg(all(feature = "admin", feature = "sqlite"))]
 
 mod admin_support;
@@ -46,8 +48,9 @@ use sea_orm::DatabaseConnection;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
-    ADMIN_EXPORT_MAX_ROWS, AdminInline, AdminModel, AdminModelOptions, AdminRouterOptions,
-    AdminSite, AdminSiteOptions, AdminThrottle, UserModelAuthBackend, make_admin_router,
+    ADMIN_EXPORT_MAX_ROWS, AdminAction, AdminInline, AdminModel, AdminModelOptions,
+    AdminRouterOptions, AdminSite, AdminSiteOptions, AdminThrottle, UserModelAuthBackend,
+    make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tempest_rust_sdk::throttle::{
@@ -57,8 +60,9 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use admin_support::{
-    User, create_tables, extra_models, fk_work_items, inline_tasks, parse_now, scenario_models,
-    scenario_policy, scenario_scope, seed, site_options, stored_rows, strings, text,
+    User, action_policy, create_tables, extra_models, fk_work_items, inline_tasks, parse_now,
+    scenario_models, scenario_policy, scenario_scope, seed, site_options, stored_rows, strings,
+    text,
 };
 
 const FIXTURES: &str = include_str!("fixtures/admin.json");
@@ -70,6 +74,7 @@ const FORMSET_FIXTURES: &str = include_str!("fixtures/admin_formset.json");
 const M2M_FIXTURES: &str = include_str!("fixtures/admin_m2m.json");
 const DATES_FIXTURES: &str = include_str!("fixtures/admin_dates.json");
 const TIMEZONE_FIXTURES: &str = include_str!("fixtures/admin_timezone.json");
+const ACTIONS_FIXTURES: &str = include_str!("fixtures/admin_actions.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -161,7 +166,7 @@ async fn build(scenario: &Value) -> Scenario {
     let manager = AsyncDatabaseManager::new("sqlite::memory:", DatabaseOptions::default());
     manager.connect().await.expect("connects");
     let db: DatabaseConnection = manager.connection().expect("connected");
-    create_tables(&db).await;
+    Box::pin(create_tables(&db)).await;
     let title: String = text(&scenario["site"]["title"]).expect("title");
     let mut site: AdminSite = AdminSite::new(title, site_options(&scenario["site"])).expect("site");
     for admin in scenario_models(scenario) {
@@ -181,6 +186,9 @@ async fn build(scenario: &Value) -> Scenario {
     options.cookie_secure = scenario["cookie_secure"].as_bool().expect("cookie_secure");
     options.access_policy = scenario_policy(scenario);
     options.row_scope = scenario_scope(scenario);
+    if scenario["name"] == "actions" {
+        options.action_policy = Some(action_policy());
+    }
     if let Some(cap) = scenario["export_max_rows"].as_u64() {
         options.export_max_rows = cap;
     }
@@ -276,7 +284,7 @@ async fn run(scenario: &Value) {
 
 async fn replay(scenario: &Value) {
     let name: &str = scenario["name"].as_str().expect("name");
-    let built: Scenario = build(scenario).await;
+    let built: Scenario = Box::pin(build(scenario)).await;
     for step in scenario["steps"].as_array().expect("steps") {
         let label: String = format!("{name}/{}", step["name"].as_str().expect("step"));
         *built.clock.lock().unwrap_or_else(PoisonError::into_inner) = parse_now(&step["now"]);
@@ -407,6 +415,26 @@ async fn dates_scenario_matches_python() {
 async fn timezone_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(TIMEZONE_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn actions_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(ACTIONS_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn a_duplicate_action_name_is_refused() {
+    let action = || AdminAction::new("ship", "Ship", |_ctx| async move { Ok(None) });
+    let error = AdminModel::new::<admin_support::act_orders::Entity>(AdminModelOptions {
+        actions: vec![action(), action()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("duplicate");
+    assert_eq!(
+        error.to_string(),
+        "Duplicate admin action name 'ship' on ActOrder"
+    );
 }
 
 #[test]

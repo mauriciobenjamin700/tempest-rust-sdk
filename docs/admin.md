@@ -521,6 +521,88 @@ fn main() {
 }
 ```
 
+## Ações customizadas
+
+`AdminModelOptions::actions` é o `actions=[...]` do Python: cada
+`AdminAction` vira uma entrada `custom:<nome>` no menu de ações em massa,
+depois das embutidas. O handler recebe um `AdminActionContext` com os ids
+selecionados (só os que o `row_scope` alcança, na ordem do POST), a
+transação (`ctx.txn`), o `principal_id` e `now`, o relógio do painel
+para carimbar `updated_at`.
+
+- `Ok(..)` faz commit; `Err(AppError)` faz rollback e responde o
+  `AppError`.
+- `AdminActionResult` sem segredos vira flash na lista; com `secrets`, a
+  própria resposta do POST mostra cada valor uma vez, com
+  `Cache-Control: no-store` e `Referrer-Policy: no-referrer`.
+- `.dangerous()` pede a confirmação forte.
+- O formulário da lista leva um nonce de uso único: reenviar o mesmo POST
+  volta com "já enviado" em vez de rodar de novo.
+- Sem `action_policy` no `AdminRouterOptions`, a ação pede `Edit` no model;
+  com ela, `View` e a aprovação da política (`AdminActionPolicy`).
+- Nome repetido no mesmo model é `AdminConfigError`.
+
+```rust
+mod order {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "OrderModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "orders")]
+    pub struct Model {
+        pub status: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use sea_orm::sea_query::Expr;
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use tempest_rust_sdk::admin::{
+    AdminAction, AdminActionResult, AdminModel, AdminModelOptions, AdminSecret, AdminValue,
+};
+use tempest_rust_sdk::exceptions::AppError;
+
+fn main() {
+    let ship = AdminAction::new("mark_shipped", "Mark shipped", |ctx| async move {
+        let ids: Vec<uuid::Uuid> = ctx
+            .ids
+            .iter()
+            .filter_map(|id| match id {
+                AdminValue::Uuid(id) => Some(*id),
+                _ => None,
+            })
+            .collect();
+        order::Entity::update_many()
+            .col_expr(order::Column::Status, Expr::value("shipped"))
+            .filter(order::Column::Id.is_in(ids))
+            .exec(ctx.txn.as_ref())
+            .await
+            .map_err(AppError::from)?;
+        Ok(Some(AdminActionResult::new(format!("Shipped {} order(s).", ctx.ids.len()))))
+    });
+    let issue = AdminAction::new("issue_key", "Issue key", |_ctx| async move {
+        let secret = AdminSecret {
+            label: "API key".to_owned(),
+            value: "sk-123".to_owned(),
+        };
+        Ok(Some(AdminActionResult::new("Key issued.").with_secrets(vec![secret])))
+    })
+    .dangerous();
+    let orders = AdminModel::new::<order::Entity>(AdminModelOptions {
+        actions: vec![ship, issue],
+        ..AdminModelOptions::default()
+    })
+    .expect("unique action names");
+    assert!(orders.get_action("issue_key").is_some());
+}
+```
+
+!!! note "Diferente do Python"
+    O handler recebe a transação, não um repository; e a ação com
+    formulário de entrada (`schema=`) ainda não foi portada (D79).
+
 ## Fuso de exibição
 
 `display_timezone` (no `AdminSiteOptions` ou no `AdminModelOptions`) é o
@@ -622,7 +704,7 @@ Python byte a byte.
 ## Ainda não portado
 
 Fica para a próxima fatia (mapa completo na D51): upload,
-histórico de auditoria e restauração, impersonation, ações customizadas e
-edição em massa, importação CSV/XLSX e exportação XLSX,
+histórico de auditoria e restauração, impersonation, ações com formulário de
+entrada (`schema=`) e edição em massa, importação CSV/XLSX e exportação XLSX,
 métricas e mapas, SQL shell e as páginas de storage,
 tasks e logs.
