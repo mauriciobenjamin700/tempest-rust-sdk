@@ -669,6 +669,56 @@ fn main() {
 - An unknown column is an `AdminConfigError`, and `bulk_edit_fields`
   refuses a password column.
 
+## Log in as: `impersonate`
+
+`AdminRouterOptions::impersonate` ties a handler to a slug: the row's
+detail page gains a "Log in as" button, which opens a confirmation and, on
+submit, redirects to the URL the handler returns.
+
+```rust
+use std::sync::Arc;
+
+use tempest_rust_sdk::admin::{
+    ADMIN_IMPERSONATION_TTL, AdminImpersonateHandlers, make_jwt_impersonation_handler,
+};
+use tempest_rust_sdk::auth::{JwtOptions, JwtUtils};
+
+let jwt = Arc::new(JwtUtils::new(
+    "the-secret-your-app-verifies-tokens-with",
+    JwtOptions::default(),
+));
+let mut impersonate: AdminImpersonateHandlers<String> = AdminImpersonateHandlers::new();
+impersonate.insert(
+    "customers".to_owned(),
+    make_jwt_impersonation_handler(
+        jwt,
+        "https://app.example.com/enter#token={token}",
+        ADMIN_IMPERSONATION_TTL,
+    )
+    .expect("valid template"),
+);
+assert!(impersonate.contains_key("customers"));
+```
+
+- It needs the `AdminPermission::Impersonate` permission, which no admin
+  has without an `access_policy`.
+- A row with a truthy `is_admin`, or whose `id` is an admin's
+  (`AdminAuthBackend::is_admin_identity`), is refused with `403`.
+- The form carries a single-use nonce: reloading the submit does not call
+  the handler again.
+- An `Err(AppError)` from the handler re-renders the confirmation with its
+  message (`400`). The URL is never logged: it usually carries a
+  credential.
+- `make_jwt_impersonation_handler` signs a 15-minute access token with
+  `sub` (the row's `id`), `email` and `act = {"sub": <operator>}`.
+
+!!! note "Different from Python"
+    The handler lives in `AdminRouterOptions`, per slug, not in
+    `AdminModel`: that is where the principal's type is known. Without
+    `impersonate_account` the account is always the row itself; without
+    `audit_model` nothing is written to an audit table (the log goes to
+    `tracing`).
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's

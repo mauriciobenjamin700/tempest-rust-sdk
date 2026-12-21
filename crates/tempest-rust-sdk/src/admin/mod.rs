@@ -24,6 +24,7 @@ mod display;
 mod entity;
 mod forms;
 mod i18n;
+mod impersonation;
 mod inline;
 mod junction;
 mod lens;
@@ -61,6 +62,10 @@ pub use forms::{
 };
 pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
+};
+pub use impersonation::{
+    ADMIN_IMPERSONATION_TTL, AdminImpersonateHandler, AdminImpersonateHandlers, AdminImpersonation,
+    AdminImpersonationError, IMPERSONATION_TOKEN_PLACEHOLDER, make_jwt_impersonation_handler,
 };
 pub use inline::{ADMIN_INLINE_ROW_LIMIT, AdminInline};
 pub use lens::AdminLens;

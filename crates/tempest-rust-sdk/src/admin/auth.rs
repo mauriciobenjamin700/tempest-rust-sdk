@@ -12,6 +12,8 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
+use super::entity::AdminRow;
+use super::value::AdminValue;
 use crate::auth::service::{
     AuthUserModel, user_email, user_id, user_is_active, user_is_admin, user_text_column,
 };
@@ -103,6 +105,31 @@ pub trait AdminAuthBackend: Send + Sync + 'static {
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         let _ = (db, principal, code, now);
         Box::pin(async { Ok(false) })
+    }
+
+    /// Whether `row` is an account that can itself use the admin, so the
+    /// impersonation flow refuses it. The default reads a truthy
+    /// `is_admin` column, which `BaseUserModel` carries; override it when
+    /// admin access is decided by something else (a role column, a group).
+    fn is_admin_account(&self, row: &AdminRow) -> bool {
+        row.get("is_admin").is_some_and(AdminValue::is_truthy)
+    }
+
+    /// Whether `account_id` names an account that can use the admin.
+    ///
+    /// The impersonation flow asks this about the row's `id` on top of
+    /// [`is_admin_account`](Self::is_admin_account), so a model whose rows
+    /// share their primary key with the user table cannot hand out an
+    /// admin's identity. The default answers whether
+    /// [`load_principal`](Self::load_principal) finds a principal; a
+    /// backend whose `load_principal` filters (inactive, MFA) should
+    /// override it, or such an admin passes.
+    fn is_admin_identity<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        account_id: &'a str,
+    ) -> BoxFuture<'a, Result<bool, AppError>> {
+        Box::pin(async move { Ok(self.load_principal(db, account_id).await?.is_some()) })
     }
 }
 
@@ -227,6 +254,18 @@ where
                 .one(db)
                 .await?
                 .unwrap_or(user)))
+        })
+    }
+
+    fn is_admin_identity<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        account_id: &'a str,
+    ) -> BoxFuture<'a, Result<bool, AppError>> {
+        Box::pin(async move {
+            Ok(Self::by_id(db, account_id)
+                .await?
+                .is_some_and(|user| self.is_authorized(&user)))
         })
     }
 

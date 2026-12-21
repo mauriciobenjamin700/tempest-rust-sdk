@@ -14,6 +14,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Impersonation no admin (D90): `AdminRouterOptions::impersonate` (handler
+  por slug), página de confirmação com nonce de uso único, recusa de conta
+  admin (`AdminAuthBackend::is_admin_account` e `is_admin_identity`) e
+  `make_jwt_impersonation_handler` (token de acesso curto com a claim
+  `act`). Contrato em `tests/admin_contract.rs` (`admin_impersonate.json`).
+
 - `AdminModelOptions::password_fields` e `password_policy` (D89): caixa
   de senha que grava o hash bcrypt (em branco na edição mantém o hash),
   com política e coluna escondida de toda leitura;
