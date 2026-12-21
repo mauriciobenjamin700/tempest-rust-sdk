@@ -14,6 +14,7 @@ use super::entity::{AdminColumn, AdminEntity, AdminRow, EntityAdapter};
 use super::forms::FormValues;
 use super::inline::AdminInline;
 use super::m2m::AdminManyToMany;
+use super::related::AdminRelatedCount;
 use super::zone::DisplayZone;
 use crate::db::TempestModel;
 
@@ -169,6 +170,9 @@ pub struct AdminModelOptions {
     /// form filled with the row's values, minus the identity, the unique,
     /// secret and audit columns. Needs `can_create`.
     pub can_duplicate: bool,
+    /// List columns counting the child rows that reference each row
+    /// ([`AdminRelatedCount`]), one `GROUP BY` query per page.
+    pub related_counts: Vec<AdminRelatedCount>,
 }
 
 impl Default for AdminModelOptions {
@@ -198,6 +202,7 @@ impl Default for AdminModelOptions {
             validate_edit: None,
             readonly_fields_for: None,
             can_duplicate: false,
+            related_counts: Vec::new(),
         }
     }
 }
@@ -328,6 +333,39 @@ fn check_form_options(
     Ok(())
 }
 
+/// Refuse a related count whose column does not point at this table, or
+/// two counts on the same column: Python's `_check_related_counts`.
+///
+/// # Errors
+///
+/// [`AdminConfigError`] with the Python message of the first problem.
+fn check_related_counts(
+    options: &AdminModelOptions,
+    table: &str,
+    name: &str,
+) -> Result<(), AdminConfigError> {
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    for related in &options.related_counts {
+        if related.target().table != table {
+            return Err(AdminConfigError(format!(
+                "RelatedCount {}.{} references {}, not {} of {name}",
+                related.model_name(),
+                related.fk_field(),
+                crate::python::repr_str(&related.target().table),
+                crate::python::repr_str(table)
+            )));
+        }
+        if !seen.insert(related.key()) {
+            return Err(AdminConfigError(format!(
+                "AdminModel `related_counts` names {}.{} twice",
+                related.model_name(),
+                related.fk_field()
+            )));
+        }
+    }
+    Ok(())
+}
+
 impl AdminModel {
     /// Register the `SeaORM` entity `E` with `options`.
     ///
@@ -391,6 +429,7 @@ impl AdminModel {
             )));
         }
         check_form_options(&options, &known, name)?;
+        check_related_counts(&options, &entity.table_name(), name)?;
         let excluded: BTreeSet<&str> = options.exclude_fields.iter().map(String::as_str).collect();
         let mut autocomplete_clash: Vec<&str> = options
             .autocomplete_fields

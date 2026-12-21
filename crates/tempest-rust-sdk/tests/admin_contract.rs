@@ -40,7 +40,9 @@
 //! `tests/fixtures/admin_locks.json`
 //! (`scripts/python_admin_locks_fixtures.py`) `readonly_fields_for` and
 //! `validate_edit`. `tests/fixtures/admin_duplicate.json`
-//! (`scripts/python_admin_duplicate_fixtures.py`) drives `can_duplicate`.
+//! (`scripts/python_admin_duplicate_fixtures.py`) drives `can_duplicate`,
+//! and `tests/fixtures/admin_related.json`
+//! (`scripts/python_admin_related_fixtures.py`) `related_counts`.
 #![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
@@ -60,8 +62,8 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::admin::{
     ADMIN_EXPORT_MAX_ROWS, AdminAction, AdminInline, AdminModel, AdminModelOptions,
-    AdminRouterOptions, AdminSite, AdminSiteOptions, AdminThrottle, UserModelAuthBackend,
-    make_admin_router,
+    AdminRelatedCount, AdminRouterOptions, AdminSite, AdminSiteOptions, AdminThrottle,
+    UserModelAuthBackend, make_admin_router,
 };
 use tempest_rust_sdk::db::{AsyncDatabaseManager, DatabaseOptions};
 use tempest_rust_sdk::throttle::{
@@ -91,6 +93,7 @@ const PAYOUT_FIXTURES: &str = include_str!("fixtures/admin_payout.json");
 const CHOICES_FIXTURES: &str = include_str!("fixtures/admin_choices.json");
 const LOCKS_FIXTURES: &str = include_str!("fixtures/admin_locks.json");
 const DUPLICATE_FIXTURES: &str = include_str!("fixtures/admin_duplicate.json");
+const RELATED_FIXTURES: &str = include_str!("fixtures/admin_related.json");
 
 /// The response headers the contract compares, besides `Set-Cookie`.
 const HEADERS: [&str; 7] = [
@@ -495,6 +498,44 @@ async fn locks_scenario_matches_python() {
 async fn duplicate_scenario_matches_python() {
     let fixture: Value = serde_json::from_str(DUPLICATE_FIXTURES).expect("fixture is valid JSON");
     run(&fixture["scenarios"][0]).await;
+}
+
+#[tokio::test]
+async fn related_scenario_matches_python() {
+    let fixture: Value = serde_json::from_str(RELATED_FIXTURES).expect("fixture is valid JSON");
+    run(&fixture["scenarios"][0]).await;
+}
+
+#[test]
+fn related_count_on_the_wrong_table_or_twice_is_refused() {
+    let tasks = || {
+        AdminRelatedCount::new::<admin_support::rc_tasks::Entity>("owner_id")
+            .expect("rc_tasks.owner_id")
+    };
+    let wrong = AdminModel::new::<admin_support::rc_tasks::Entity>(AdminModelOptions {
+        related_counts: vec![tasks()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        wrong.to_string(),
+        "RelatedCount RcTask.owner_id references 'rc_owners', not 'rc_tasks' of RcTask"
+    );
+    let twice = AdminModel::new::<admin_support::rc_owners::Entity>(AdminModelOptions {
+        related_counts: vec![tasks(), tasks()],
+        ..AdminModelOptions::default()
+    })
+    .expect_err("refused");
+    assert_eq!(
+        twice.to_string(),
+        "AdminModel `related_counts` names RcTask.owner_id twice"
+    );
+    let no_fk =
+        AdminRelatedCount::new::<admin_support::rc_tasks::Entity>("title").expect_err("refused");
+    assert_eq!(
+        no_fk.to_string(),
+        "RelatedCount column RcTask.title has no ForeignKey"
+    );
 }
 
 #[test]

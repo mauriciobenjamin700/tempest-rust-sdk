@@ -3647,3 +3647,29 @@ Base: `can_duplicate` do `AdminModel`, `forms.duplicate_values` /
 `AdminEntity` à mão quebra). Contrato `admin_duplicate.json`: detalhe com e
 sem botão, formulário de cópia, linha inexistente, model sem a opção e o
 envio da cópia.
+
+## D86 — Admin: `related_counts` (2026-12-14)
+
+Base: `RelatedCount` de `_config_parts.py`, `_check_related_counts`,
+`related_count_columns`, `parent_filter_fields` e `parent_filter_chips`
+de `_router_relations.py`, e o `extra_fk_filters` de
+`_resolve_filters_and_order`, da v1.0.0.
+
+- **Nome.** `RelatedCount` vira `AdminRelatedCount`, como `Inline` virou
+  `AdminInline`. Recebe o tipo do filho e o nome da coluna
+  (`new::<Filho>("fk")`) no lugar do atributo mapeado; o alvo vem do
+  `belongs_to` da coluna, e a falta dele é o mesmo `ValueError` do Python.
+- **Uma consulta por coluna.** `AdminEntity::count_by` faz o
+  `SELECT fk, COUNT(*) ... GROUP BY fk` com o `row_scope` do filho e
+  decodifica a chave pelo tipo da coluna (UUID, inteiro, texto). É método
+  obrigatório novo do trait (0.x).
+- **Filtro do pai.** A lista e o export do filho aceitam `filter_<fk>` das
+  contagens que apontam para ele, fora do `list_filter` e fora das colunas
+  escondidas; o chip mostra o rótulo do pai (`fk_label`) quando o
+  principal o vê e alcança, o id cru senão, e o link de limpar tira só
+  esse filtro e a página.
+
+**Consequências.** Contrato `admin_related.json`: lista de donos com as
+duas contagens (com e sem link, rótulo explícito e plural), link seguido
+com chip, chip com busca e ordenação preservadas, id inexistente e export
+filtrado.

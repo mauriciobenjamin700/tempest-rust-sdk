@@ -151,7 +151,8 @@ validação no escopo do alvo, D72) em 13/12/2026, e os inlines (só leitura,
 D74, e formset editável, D75) e o muitos-para-muitos (D76) o filtro de data (D77) e o
 `display_timezone` (D78) e as ações customizadas (D79) em
 13/12/2026, e o export XLSX (D81, com a feature `spreadsheet`), `choices`
-(D83), as travas por linha (D84) e duplicar registro (D85) em 14/12/2026.
+(D83), as travas por linha (D84), duplicar registro (D85) e a contagem de
+filhos `related_counts` (D86) em 14/12/2026.
 Falta:
 upload, auditoria, impersonation, ações com `schema=`, import, métricas, SQL shell e as páginas de storage,
 tasks e logs.
