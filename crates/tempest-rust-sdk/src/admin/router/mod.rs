@@ -5,6 +5,7 @@ mod actions;
 mod actors;
 mod auth_routes;
 mod bulk_edit;
+mod create_handler;
 mod dates;
 mod export;
 mod fk;

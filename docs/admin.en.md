@@ -1086,6 +1086,74 @@ fn main() {
 !!! note "Different from Python"
     The handler gets the transaction, not a repository (D79).
 
+## Create through a handler: `create_handler`
+
+A row born from a service rather than typed in (an API key generated and
+shown once) uses `AdminModelOptions::create_handler`: "+ New" opens a
+form generated from the schema, and a valid submission calls the handler
+with an `AdminActionContext` whose `ids` is empty. It answers as an action
+does: the flash on the list, or the secrets once.
+
+- It replaces the column form: `can_create` becomes `false`, and
+  `can_duplicate` with it is an `AdminConfigError`.
+- `with_label` changes the button text and the form heading.
+- A schema field named like a foreign-key column goes through the same
+  target `row_scope` check (`form.error.fk_missing`).
+- With a `row_scope`, a row of the model written outside it rolls
+  everything back and comes back with `error.out_of_scope`.
+- An `Err` from the handler comes back to the form with its message;
+  single-use nonce, as on an action.
+- `ctx.uuid_factory` mints the `id` the way the panel does.
+
+```rust
+mod api_key {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ApiKeyModel")]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "api_keys")]
+    pub struct Model {
+        pub name: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::admin::{
+    AdminActionResult, AdminCreateHandler, AdminModel, AdminModelOptions, AdminSecret,
+};
+
+#[derive(Schema)]
+struct NewKey {
+    #[schema(min_length = 2)]
+    name: String,
+}
+
+fn main() {
+    let handler = AdminCreateHandler::new(|input: NewKey, _ctx| async move {
+        let secret = AdminSecret {
+            label: input.name,
+            value: "sk-123".to_owned(),
+        };
+        Ok(Some(AdminActionResult::new("Key created.").with_secrets(vec![secret])))
+    })
+    .with_label("New key");
+    let keys = AdminModel::new::<api_key::Entity>(AdminModelOptions {
+        create_handler: Some(handler),
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(keys.creates());
+}
+```
+
+!!! note "Different from Python"
+    Python checks each row the session flushes (`before_flush`); here the
+    panel counts the model's rows outside the scope before and after the
+    handler, in the same transaction (D95).
+
 ## Display timezone
 
 `display_timezone` (on `AdminSiteOptions` or `AdminModelOptions`) is the

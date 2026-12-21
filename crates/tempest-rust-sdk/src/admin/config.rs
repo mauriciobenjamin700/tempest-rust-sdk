@@ -9,7 +9,7 @@ use sea_orm::{ActiveModelBehavior, ActiveModelTrait, IntoActiveModel};
 
 use indexmap::IndexMap;
 
-use super::actions::AdminAction;
+use super::actions::{AdminAction, AdminCreateHandler};
 use super::audit::AdminAuditLog;
 use super::entity::{AdminColumn, AdminEntity, AdminRow, EntityAdapter};
 use super::forms::FormValues;
@@ -132,7 +132,8 @@ pub struct AdminModelOptions {
     pub verbose_name: Option<String>,
     /// Plural label; derived from the singular when `None`.
     pub verbose_name_plural: Option<String>,
-    /// Whether the "+ New" form exists.
+    /// Whether the column "+ New" form exists. Forced `false` by
+    /// [`create_handler`](Self::create_handler), which replaces it.
     pub can_create: bool,
     /// Whether rows can be edited.
     pub can_edit: bool,
@@ -195,6 +196,9 @@ pub struct AdminModelOptions {
     /// from, and the restore form its previous values; the service writes
     /// it through its own audited repository. Python's `audit_model`.
     pub audit_model: Option<AdminAuditLog>,
+    /// A create flow driven by a schema and a handler instead of the
+    /// columns: "+ New" opens the schema's form. Python's `create_handler`.
+    pub create_handler: Option<AdminCreateHandler>,
 }
 
 impl Default for AdminModelOptions {
@@ -230,6 +234,7 @@ impl Default for AdminModelOptions {
             password_fields: Vec::new(),
             password_policy: None,
             audit_model: None,
+            create_handler: None,
         }
     }
 }
@@ -496,8 +501,11 @@ impl AdminModel {
     /// As [`new`](Self::new).
     pub fn from_entity(
         entity: Arc<dyn AdminEntity>,
-        options: AdminModelOptions,
+        mut options: AdminModelOptions,
     ) -> Result<Self, AdminConfigError> {
+        if options.create_handler.is_some() {
+            options.can_create = false;
+        }
         let known: BTreeSet<&str> = entity
             .columns()
             .iter()
@@ -851,10 +859,11 @@ impl AdminModel {
             .collect()
     }
 
-    /// Whether the "+ New" form exists: Python's `creates`.
+    /// Whether "+ New" exists, the column form or the `create_handler`:
+    /// Python's `creates`.
     #[must_use]
     pub const fn creates(&self) -> bool {
-        self.options.can_create
+        self.options.can_create || self.options.create_handler.is_some()
     }
 }
 

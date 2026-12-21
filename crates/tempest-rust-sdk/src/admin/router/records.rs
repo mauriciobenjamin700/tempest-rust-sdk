@@ -17,7 +17,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, actors, bulk_edit, fk, history, impersonation, inlines, m2m};
+use super::{actions, actors, bulk_edit, create_handler, fk, history, impersonation, inlines, m2m};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -175,6 +175,16 @@ async fn create_form<B: AdminAuthBackend>(
     let admin: &AdminModel = state.require_admin(slug, AdminModel::creates)?;
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Create)?;
+    if let Some(creating) =
+        create_handler::Creating::of(&incoming, &session, &principal, &nav, admin)
+    {
+        return create_handler::render_form(
+            &state,
+            &creating,
+            create_handler::HandlerForm::blank(),
+        )
+        .await;
+    }
     let editable: Vec<String> = admin.editable_field_names(true);
     let prefill: FormValues = incoming
         .query
@@ -232,6 +242,11 @@ async fn create_submit<B: AdminAuthBackend>(
     let (principal, nav) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::Create)?;
     AdminState::<B>::check_csrf(&session, &csrf_token)?;
+    if let Some(creating) =
+        create_handler::Creating::of(&incoming, &session, &principal, &nav, admin)
+    {
+        return create_handler::submit(&state, &creating).await;
+    }
     let form: FormValues = incoming.form_values();
     let (data, mut errors) = parse_submission(admin, &form, true, None, state.locale());
     errors.extend(fk::fk_scope_errors(&state, admin, &principal, &data, None).await?);
