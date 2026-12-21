@@ -153,8 +153,9 @@ D74, e formset editável, D75) e o muitos-para-muitos (D76) o filtro de data (D7
 13/12/2026, e o export XLSX (D81, com a feature `spreadsheet`), `choices`
 (D83), as travas por linha (D84), duplicar registro (D85) e a contagem de
 filhos `related_counts` (D86), as abas `lenses` (D87) e a edição em massa
-`bulk_edit_fields` (D88), as senhas `password_fields` (D89) e o "entrar
-como" `impersonate` (D90) em 14/12/2026.
+`bulk_edit_fields` (D88), as senhas `password_fields` (D89), o "entrar
+como" `impersonate` (D90) e o carimbo `created_by`/`updated_by` (D91) em
+14/12/2026.
 Falta:
 upload, auditoria, ações com `schema=`, import, métricas, SQL shell e as páginas de storage,
 tasks e logs.

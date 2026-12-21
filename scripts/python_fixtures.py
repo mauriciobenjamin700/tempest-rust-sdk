@@ -245,6 +245,8 @@ Writes these files:
   ``password_fields`` (``scripts/python_admin_passwords_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_impersonate.json``: the
   admin ``impersonate`` flow (``scripts/python_admin_impersonate_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_actors.json``: the admin
+  ``created_by`` / ``updated_by`` stamps (``scripts/python_admin_actors_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -385,6 +387,7 @@ from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
 from python_admin_actions_fixtures import record_admin_actions
 from python_admin_artifact_fixtures import record_admin_artifact
+from python_admin_actors_fixtures import record_admin_actors
 from python_admin_bulk_edit_fixtures import record_admin_bulk_edit
 from python_admin_choices_fixtures import record_admin_choices
 from python_admin_duplicate_fixtures import record_admin_duplicate
@@ -794,6 +797,7 @@ def main() -> None:
         ("admin_bulk_edit.json", record_admin_bulk_edit),
         ("admin_passwords.json", record_admin_passwords),
         ("admin_impersonate.json", record_admin_impersonate),
+        ("admin_actors.json", record_admin_actors),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),

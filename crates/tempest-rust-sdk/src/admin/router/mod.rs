@@ -2,6 +2,7 @@
 //! `tempest_fastapi_sdk.admin.router.make_admin_router`.
 
 mod actions;
+mod actors;
 mod auth_routes;
 mod bulk_edit;
 mod dates;

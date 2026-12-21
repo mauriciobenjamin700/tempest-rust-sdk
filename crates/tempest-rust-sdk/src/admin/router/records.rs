@@ -18,7 +18,7 @@ use super::{
     AdminError, AdminResult, AdminState, Context, Incoming, Nav, Params, admin_object, endpoint,
     none, param, redirect,
 };
-use super::{actions, bulk_edit, fk, impersonation, inlines, m2m};
+use super::{actions, actors, bulk_edit, fk, impersonation, inlines, m2m};
 use crate::admin::actions::AdminAction;
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
@@ -256,6 +256,7 @@ async fn create_submit<B: AdminAuthBackend>(
         }
         values.extend(data);
         values.extend(hash_passwords(passwords).await?);
+        values.extend(actors::stamps(&state, admin, &principal, true));
         let scope: Option<Condition> = state.scope_for(&principal, admin);
         match admin.entity().insert(&state.db, values, links, scope).await {
             Ok(None) => form_error = Some(state.text("error.out_of_scope")),
@@ -403,13 +404,14 @@ pub(super) async fn render_detail<B: AdminAuthBackend>(
             admin.display_zone(),
         )
     };
+    let (created_by, updated_by) = actors::labels(state, principal, row).await?;
     let has_actors: bool =
         admin.column("created_by").is_some() || admin.column("updated_by").is_some();
     let audit: Value = Value::from(std::collections::BTreeMap::from([
         ("created_at", stamp("created_at")),
         ("updated_at", stamp("updated_at")),
-        ("created_by", none()),
-        ("updated_by", none()),
+        ("created_by", created_by),
+        ("updated_by", updated_by),
         ("has_actors", Value::from(has_actors)),
     ]));
     let can_edit: bool =
@@ -625,6 +627,7 @@ async fn edit_submit<B: AdminAuthBackend>(
     let mut status: StatusCode = StatusCode::BAD_REQUEST;
     if errors.is_empty() {
         data.extend(hash_passwords(passwords).await?);
+        data.extend(actors::stamps(&state, admin, &principal, false));
         match admin
             .entity()
             .update(

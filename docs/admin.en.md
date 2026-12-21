@@ -719,6 +719,26 @@ assert!(impersonate.contains_key("customers"));
     `audit_model` nothing is written to an audit table (the log goes to
     `tracing`).
 
+## Who changed it: `created_by` and `updated_by`
+
+A model with the `created_by` and `updated_by` columns (Python's
+`AuditMixin`: two nullable `Uuid` columns) gets the operator stamped on
+every panel write: create sets both, edit, bulk edit and the inline
+formset set `updated_by` (a new formset row, both). A principal whose id
+is not a UUID stamps nothing.
+
+The detail page's "Audit" panel shows the author's name
+(`AdminAuthBackend::display_name`), or the id when:
+
+- the backend no longer loads that principal (inactive, no admin
+  access);
+- the principals' model is registered and the `row_scope` hides that
+  author from the operator (or the policy denies `View`), so the panel
+  does not leak another tenant's user.
+
+The principals' model comes from `AdminAuthBackend::principal_model_name`,
+which `UserModelAuthBackend` answers with the entity's `MODEL_NAME`.
+
 ## Inlines: children on the detail page
 
 `AdminModelOptions::inlines` is Python's `Inline` (Django's
@@ -1062,6 +1082,6 @@ for byte.
 ## Not ported yet
 
 Left for the next slice (full map in D51): uploads, the audit history and
-restore, impersonation, actions with an input form (`schema=`) and bulk edit, CSV/XLSX import,
+restore, actions with an input form (`schema=`), CSV/XLSX import,
 metrics and maps, the SQL
 shell and the storage, tasks and logs pages.

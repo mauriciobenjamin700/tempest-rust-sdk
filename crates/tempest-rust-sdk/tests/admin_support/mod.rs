@@ -16,6 +16,7 @@ use tempest_rust_sdk::db::Filters;
 use uuid::Uuid;
 
 mod actions;
+mod actors;
 mod bulk_edit;
 mod choices;
 mod impersonate;
@@ -26,6 +27,7 @@ mod related;
 
 pub use actions::action_policy;
 
+pub use actors::{ac_lines, ac_notes};
 pub use bulk_edit::{be_items, be_owners, be_tags};
 pub use impersonate::{im_customers, im_plain, impersonate_handlers};
 pub use lenses::ln_tickets;
@@ -179,6 +181,8 @@ pub async fn create_tables(db: &DatabaseConnection) {
         schema.create_table_from_entity(pw_devices::Entity),
         schema.create_table_from_entity(im_customers::Entity),
         schema.create_table_from_entity(im_plain::Entity),
+        schema.create_table_from_entity(ac_notes::Entity),
+        schema.create_table_from_entity(ac_lines::Entity),
     ];
     for statement in &statements {
         db.execute(statement).await.expect("creates");
@@ -509,6 +513,7 @@ pub fn scenario_models(scenario: &Value) -> Vec<AdminModel> {
         Some("bulk_edit") => bulk_edit::bulk_edit_models(),
         Some("passwords") => passwords::passwords_models(),
         Some("impersonate") => impersonate::impersonate_models(),
+        Some("actors") => actors::actors_models(),
         _ => default_models(&text(&scenario["locale"]).expect("locale")),
     }
 }
@@ -630,6 +635,7 @@ pub fn scenario_scope(scenario: &Value) -> Option<AdminRowScope<users::Model>> {
             (admin.get_slug() == "m2m_tags")
                 .then(|| Condition::all().add(m2m_tags::Column::Owner.eq(principal.email.clone())))
         })),
+        Some("actors") => Some(actors::actors_scope()),
         Some("bulk_edit") => Some(Arc::new(|_principal: &users::Model, admin: &AdminModel| {
             bulk_edit::bulk_edit_scope(admin)
         })),
