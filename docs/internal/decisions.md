@@ -3546,3 +3546,35 @@ Base: `tempest_fastapi_sdk.admin.spreadsheet_io.build_xlsx`,
 **Consequências.** Fixtures do admin regeneradas com o botão; passos
 `export_xlsx`, `export_xlsx_all`, `export_xlsx_empty` e
 `export_prices_xlsx` no `admin_export.json`.
+
+## D82 — Admin: ações do payout manual (2026-12-14)
+
+Base: `tempest_fastapi_sdk.admin.manual_payout` da v1.0.0
+(`make_mark_paid_action`, `make_reject_action`, `_summary`, as
+constantes).
+
+- **Entram as ações, o preset fica.** `manual_payout_admin` monta o
+  `AdminModel` com upload do comprovante (`upload_fields`,
+  `upload_accept`), `validate_edit`, `readonly_fields_for`, `choices`,
+  `can_create`/`can_delete`/`can_toggle_active` e auditoria, que o admin
+  Rust ainda não tem. As duas ações e as constantes funcionam hoje num
+  `AdminModel` montado à mão.
+- **Uma linha por savepoint.** O Python abre uma transação por linha na
+  sessão do painel; aqui o `ManualPayoutService` roda sobre a transação da
+  ação (`BaseRepository<_, DatabaseTransaction>`) e cada `begin` dele é um
+  savepoint: o que mudou fica, o que falhou volta, e o painel commita no
+  fim.
+- **Tipos no lugar da fábrica.** O `ledger_factory(session)` do Python
+  vira `make_reject_action::<E, U, W>(ledger, hooks)`: o serviço monta o
+  ledger sobre o savepoint da linha. O parâmetro `model` vira o tipo `E`.
+- **Ator.** `str(getattr(ctx.principal, "id", ctx.principal))` vira
+  `ctx.principal_id`.
+- **Erros por código.** O `except` por classe vira o `code` do
+  `AppError` (`WALLET_MANUAL_PAYOUT_*`); o resto (`Invalid`, hook, banco)
+  vai para "falharam" com `tracing::error!`, como o `logger.exception`.
+
+**Consequências.** Contrato `admin_payout.json`: marcar três (uma muda,
+sem comprovante, já finalizado), marcar de novo, recusar três (uma
+estornada com `WITHDRAW_REFUND`, sem motivo, já finalizado) e recusar de
+novo. As colunas de data que o serviço carimba com o próprio relógio
+ficam fora da comparação.

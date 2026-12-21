@@ -268,6 +268,83 @@ body: the user comes from `current_user_id` and the key from
 someone withdraw from another's wallet, or to a key the owner never
 registered.
 
+## In the admin panel
+
+With the `admin` feature, `make_mark_paid_action::<Payout>(hooks)` and
+`make_reject_action::<Payout, User, Entry>(ledger, hooks)` are the
+"Marcar como pago" and "Recusar e devolver" (dangerous) actions of the
+payout list. Each selected row goes through `ManualPayoutService` in its
+own savepoint: a refused or failed row never undoes the others.
+
+- "Marcar como pago" needs a receipt (`require_receipt`); who marked it
+  goes to `completed_by` (the panel principal's id).
+- "Recusar e devolver" uses the reason the operator wrote in
+  `rejection_reason`; a row without one is left alone.
+- The flash says how many rows moved and, as `error`, the ones left alone
+  by group: no receipt (or no reason), already final, failed.
+
+```rust
+mod user {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "User", wallet_balance)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "users")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod entry {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "WalletEntry", wallet_entry)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "wallet_entries")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+mod payout {
+    use sea_orm::entity::prelude::*;
+
+    #[tempest_rust_sdk::db::model(name = "ManualPayout", manual_payout)]
+    #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+    #[sea_orm(table_name = "manual_payouts")]
+    pub struct Model {}
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+}
+
+use tempest_rust_sdk::admin::{
+    AdminModel, AdminModelOptions, MARK_PAID_ACTION, REJECT_ACTION, make_mark_paid_action,
+    make_reject_action,
+};
+use tempest_rust_sdk::wallet::{ManualPayoutHooks, WalletLedgerOptions};
+
+fn main() {
+    let payouts = AdminModel::new::<payout::Entity>(AdminModelOptions {
+        list_filter: vec!["status".to_owned()],
+        search_fields: vec!["correlation_id".to_owned()],
+        actions: vec![
+            make_mark_paid_action::<payout::Entity>(ManualPayoutHooks::default()),
+            make_reject_action::<payout::Entity, user::Entity, entry::Entity>(
+                WalletLedgerOptions::default(),
+                ManualPayoutHooks::default(),
+            ),
+        ],
+        ..AdminModelOptions::default()
+    })
+    .expect("valid options");
+    assert!(payouts.get_action(MARK_PAID_ACTION).is_some());
+    assert!(payouts.get_action(REJECT_ACTION).is_some());
+}
+```
+
 ## What differs
 
 - The `WalletService` methods that only forward to the ledger (`credit`,
@@ -278,8 +355,10 @@ registered.
 - `ManualPayoutService::reject` takes the wallet's types
   (`reject::<User, Entry>`) and builds the ledger on its own transaction:
   the refund and the status change cannot commit apart.
-- The admin panel actions (`manual_payout_admin`) arrive with the admin's
-  custom actions.
+- The panel actions are here (D82); the `manual_payout_admin` preset
+  waits for the admin's file upload, `validate_edit`,
+  `readonly_fields_for` and audit. `make_reject_action` takes the wallet's
+  types and the ledger options instead of `ledger_factory`.
 
 ## Recap
 
