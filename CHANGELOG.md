@@ -7,6 +7,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `admin`, muitos-para-muitos (D76): `AdminManyToMany` (junção nomeada:
+  tabela e as duas colunas), `AdminModelOptions::m2m_fields`, `AdminLinks`,
+  multi-select nos formulários de criação e edição (opções no `row_scope`
+  do alvo, até `FK_OPTION_CAP`), gravação do conjunto inteiro na mesma
+  transação da linha mantendo os vínculos invisíveis, `form.error.fk_missing`
+  para id fora das opções e a lista de vínculos no detalhe. Contrato em
+  `tests/admin_contract.rs` (`admin_m2m.json`). **Quebra:**
+  `AdminEntity::insert` e `update` recebem `links`, `AdminEntity` ganha
+  `list_in_creation_order`, `FormField` ganha `selected` e serializa à mão
+  (`value` vira lista no `multiselect`) e `AdminModelOptions` ganha
+  `m2m_fields`.
+
 - `admin`, formset editável dos inlines (D75): `AdminInline::editable` e
   `can_delete` (`with_editable`, `with_can_delete`) e a rota
   `POST /m/{slug}/{identity}/inlines/{child_slug}`. Atualiza, adiciona e

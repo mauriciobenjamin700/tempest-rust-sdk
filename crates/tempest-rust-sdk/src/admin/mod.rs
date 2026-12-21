@@ -11,7 +11,7 @@
 //! This is the core slice of a 19 300-line Python module, extended with
 //! CSV/JSON export, `row_scope` (D71) and foreign-key widgets, autocomplete
 //! and target-scope checks (D72) and inlines, read-only (D74) and as an
-//! editable formset (D75). Many-to-many, uploads, the audit
+//! editable formset (D75), and many-to-many multi-selects (D76). uploads, the audit
 //! log, impersonation, custom and bulk-edit actions, XLSX export and CSV
 //! import, date filters, metrics, the SQL shell and the storage, tasks and
 //! logs pages are not ported yet: see D51 in `docs/internal/decisions.md`
@@ -24,6 +24,8 @@ mod entity;
 mod forms;
 mod i18n;
 mod inline;
+mod junction;
+mod m2m;
 mod router;
 mod session;
 mod site;
@@ -45,6 +47,7 @@ pub use i18n::{
     ADMIN_LOCALES, AdminLocale, DEFAULT_ADMIN_LOCALE, admin_messages, admin_plural, admin_text,
 };
 pub use inline::{ADMIN_INLINE_ROW_LIMIT, AdminInline};
+pub use m2m::{AdminLinks, AdminManyToMany};
 pub use router::{
     ADMIN_AUTOCOMPLETE_LIMIT, ADMIN_EXPORT_MAX_ROWS, ADMIN_LOGIN_IP_THROTTLE_MAX_ATTEMPTS,
     ADMIN_LOGIN_THROTTLE_MAX_ATTEMPTS, ADMIN_LOGIN_THROTTLE_WINDOW_SECONDS,

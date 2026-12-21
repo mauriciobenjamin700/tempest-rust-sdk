@@ -16,6 +16,8 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
+use super::junction::replace_links;
+use super::m2m::AdminLinks;
 use super::value::AdminValue;
 use crate::core::BoxFuture;
 use crate::db::{
@@ -204,24 +206,40 @@ pub trait AdminEntity: Send + Sync {
         value: AdminValue,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
-    /// Insert a row; `values` include `id` and both timestamps. `Ok(None)`
+    /// Insert a row; `values` include `id` and both timestamps, `links`
+    /// the many-to-many sets stored in the same transaction. `Ok(None)`
     /// when the row would fall outside `scope`: nothing is written.
     fn insert<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         values: Vec<(String, AdminValue)>,
+        links: Vec<AdminLinks>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>>;
-    /// Update the row `id`; a row that leaves `scope` is rolled back.
+    /// Update the row `id` and replace its `links`; a row that leaves
+    /// `scope` is rolled back, links included.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Python's edit: values, links, version, clock and scope"
+    )]
     fn update<'a>(
         &'a self,
         db: &'a DatabaseConnection,
         id: AdminValue,
         values: Vec<(String, AdminValue)>,
+        links: Vec<AdminLinks>,
         expected_updated_at: Option<DateTime<Utc>>,
         now: DateTime<Utc>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<AdminUpdate, AppError>>;
+    /// Up to `limit` rows matching `condition`, by `created_at` then `id`:
+    /// Python's `_m2m_order`.
+    fn list_in_creation_order<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        condition: Option<Condition>,
+        limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>>;
     /// Delete the rows `ids` inside `scope` and return how many went.
     fn delete<'a>(
         &'a self,
@@ -380,7 +398,7 @@ fn candidates(value: &AdminValue, kind: ColumnKind) -> Vec<Value> {
 }
 
 /// A `500` for a model the panel cannot drive: a bug, never user input.
-fn misuse(message: &str) -> AppError {
+pub(crate) fn misuse(message: &str) -> AppError {
     tracing::error!(%message, "admin model misuse");
     AppError::default()
 }
@@ -697,6 +715,7 @@ where
         &'a self,
         db: &'a DatabaseConnection,
         values: Vec<(String, AdminValue)>,
+        links: Vec<AdminLinks>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<Option<AdminRow>, AppError>> {
         Box::pin(async move {
@@ -704,22 +723,27 @@ where
             for (name, value) in &values {
                 self.assign(&mut active, name, value)?;
             }
-            let Some(scope) = scope else {
+            if scope.is_none() && links.is_empty() {
                 let stored: E::Model = BaseRepository::<E>::new(db).add(active).await?;
                 return Ok(Some(self.row(&stored)));
-            };
+            }
             let transaction: DatabaseTransaction = db.begin().await?;
             let stored: E::Model = BaseRepository::<E, DatabaseTransaction>::new(&transaction)
                 .add(active)
                 .await?;
-            let key: Condition =
-                Condition::all().add(E::id_column().eq(stored.get(E::id_column())));
-            if Self::reachable(&transaction, key, scope).await? == 0 {
-                transaction.rollback().await?;
-                return Ok(None);
+            let row: AdminRow = self.row(&stored);
+            let id: AdminValue = row.get("id").cloned().unwrap_or(AdminValue::None);
+            replace_links(&transaction, &id, &links).await?;
+            if let Some(scope) = scope {
+                let key: Condition =
+                    Condition::all().add(E::id_column().eq(stored.get(E::id_column())));
+                if Self::reachable(&transaction, key, scope).await? == 0 {
+                    transaction.rollback().await?;
+                    return Ok(None);
+                }
             }
             transaction.commit().await?;
-            Ok(Some(self.row(&stored)))
+            Ok(Some(row))
         })
     }
 
@@ -728,20 +752,21 @@ where
         db: &'a DatabaseConnection,
         id: AdminValue,
         values: Vec<(String, AdminValue)>,
+        links: Vec<AdminLinks>,
         expected_updated_at: Option<DateTime<Utc>>,
         now: DateTime<Utc>,
         scope: Option<Condition>,
     ) -> BoxFuture<'a, Result<AdminUpdate, AppError>> {
         Box::pin(async move {
             let key: Value = self.sea_value("id", &id)?;
-            let Some(scope) = scope else {
+            if scope.is_none() && links.is_empty() {
                 return Ok(self
                     .update_on(db, key, &values, expected_updated_at, now)
                     .await?
                     .map_or(AdminUpdate::Conflict, |stored| {
                         AdminUpdate::Saved(self.row(&stored))
                     }));
-            };
+            }
             let transaction: DatabaseTransaction = db.begin().await?;
             let Some(stored) = self
                 .update_on(&transaction, key.clone(), &values, expected_updated_at, now)
@@ -750,13 +775,37 @@ where
                 transaction.rollback().await?;
                 return Ok(AdminUpdate::Conflict);
             };
-            let named: Condition = Condition::all().add(E::id_column().eq(key));
-            if Self::reachable(&transaction, named, scope).await? == 0 {
-                transaction.rollback().await?;
-                return Ok(AdminUpdate::OutOfScope);
+            replace_links(&transaction, &id, &links).await?;
+            if let Some(scope) = scope {
+                let named: Condition = Condition::all().add(E::id_column().eq(key));
+                if Self::reachable(&transaction, named, scope).await? == 0 {
+                    transaction.rollback().await?;
+                    return Ok(AdminUpdate::OutOfScope);
+                }
             }
             transaction.commit().await?;
             Ok(AdminUpdate::Saved(self.row(&stored)))
+        })
+    }
+
+    fn list_in_creation_order<'a>(
+        &'a self,
+        db: &'a DatabaseConnection,
+        condition: Option<Condition>,
+        limit: u64,
+    ) -> BoxFuture<'a, Result<Vec<AdminRow>, AppError>> {
+        Box::pin(async move {
+            let mut query = E::find();
+            if let Some(extra) = condition {
+                query = query.filter(extra);
+            }
+            let models: Vec<E::Model> = query
+                .order_by(E::created_at_column(), Order::Asc)
+                .order_by(E::id_column(), Order::Asc)
+                .limit(limit)
+                .all(db)
+                .await?;
+            Ok(models.iter().map(|model| self.row(model)).collect())
         })
     }
 

@@ -216,6 +216,8 @@ Writes these files:
   (``scripts/python_admin_inline_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/admin_formset.json``: the admin
   editable inline formset (``scripts/python_admin_formset_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/admin_m2m.json``: the admin
+  many-to-many fields (``scripts/python_admin_m2m_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/firebase_revoked.json``:
   ``FirebaseAuth(check_revoked=True)`` against a fake Identity Toolkit
   (``scripts/python_firebase_revoked_fixtures.py``).
@@ -357,6 +359,7 @@ from python_explain_fixtures import record_explain
 from python_admin_fk_fixtures import record_admin_fk
 from python_admin_formset_fixtures import record_admin_formset
 from python_admin_inline_fixtures import record_admin_inline
+from python_admin_m2m_fixtures import record_admin_m2m
 from python_admin_scope_fixtures import record_admin_scope
 from python_firebase_revoked_fixtures import record_firebase_revoked
 from python_oidc_verifier_fixtures import record_oidc_verifier
@@ -737,6 +740,7 @@ def main() -> None:
         ("admin_fk.json", record_admin_fk),
         ("admin_inline.json", record_admin_inline),
         ("admin_formset.json", record_admin_formset),
+        ("admin_m2m.json", record_admin_m2m),
         ("privacy.json", record_privacy),
         ("rooms.json", record_rooms),
         ("share.json", record_share),
