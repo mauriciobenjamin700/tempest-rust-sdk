@@ -225,7 +225,10 @@ Uma feature por provedor: messaging (Zap, Telegram, Twilio), payment
 municípios do IBGE (código, nome, busca tolerante a erro e em texto livre,
 `resolve_br_municipality`), `uf_centroid`, `extract_cep` e o mapa do Brasil
 por estado (`render_br_map_svg`, `br_map_legend`, `uf_at`), mais os estados de
-`utils.locations` em `tempest_rust_sdk::locations`. Falta: roteamento (OSRM),
-geocodificação (Nominatim) e o cache, posição ao vivo, tráfego, a grade, os
-mixins de banco (`GeoPointMixin`, `BRLocationMixin`,
-`br_location_distribution`) e o vocabulário de viagem.
+`utils.locations` em `tempest_rust_sdk::locations`; depois, a grade decimal
+(`GridCellSchema`, `generate_grid`, `neighbor_cells`) e a estimativa de
+viagem offline (`estimate_travel`, `estimate_route_through`) (D105). Falta:
+roteamento (OSRM), geocodificação (Nominatim) e o cache, posição ao vivo,
+tráfego e `match_quality`, os mixins de banco (`GeoPointMixin`,
+`BRLocationMixin`, `br_location_distribution`) e o vocabulário de viagem
+(`trip_vocabulary`, `parse_trip_intent`).

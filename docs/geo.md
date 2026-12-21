@@ -2,7 +2,8 @@
 
 `tempest_rust_sdk::geo` é o núcleo offline do `tempest_fastapi_sdk.geo` da
 1.0.0: matemática esférica, o codec de *polyline*, os 5571 municípios do
-IBGE e o mapa do Brasil por estado em SVG. Nada aqui faz requisição nem
+IBGE, o mapa do Brasil por estado em SVG, a grade decimal e a estimativa de
+viagem sem servidor de rota. Nada aqui faz requisição nem
 toca banco. Fica atrás da feature `geo`, o mesmo nome do extra do Python:
 
 ```toml
@@ -171,14 +172,102 @@ O contrato compara o SVG byte a byte com o do Python. Os contornos são a
 malha de menor qualidade do IBGE: certos para um mapa de distribuição, não
 para dizer de que lado da divisa um ponto está.
 
+## Grade decimal
+
+`generate_grid` cobre uma caixa com células de passo fixo
+(`10^-decimal_places` graus; o padrão, `DEFAULT_GRID_DECIMAL_PLACES = 2`, dá
+cerca de 1,11 km por passo de latitude). Cada `GridCellSchema` guarda dois
+`GridDecimal`, decimais exatos como o `Decimal` do Python: andar pela caixa
+não acumula erro de float, e a célula serve de chave de `HashMap`/`HashSet`
+para deduplicar ou fazer cache por região.
+
+```rust
+use std::collections::HashSet;
+
+use tempest_rust_sdk::geo::{
+    BoundingBox, Coordinate, GridCellSchema, cell_for, generate_grid, neighbor_cells, round_to_grid,
+};
+
+let caixa = BoundingBox {
+    min_latitude: -23.56,
+    max_latitude: -23.54,
+    min_longitude: -46.64,
+    max_longitude: -46.62,
+};
+let celulas: Vec<GridCellSchema> = generate_grid(&caixa, 2).unwrap();
+assert_eq!(celulas.len(), 9);
+
+let paulista = cell_for(&Coordinate::new(-23.5505, -46.6333), 2).unwrap();
+assert_eq!(paulista.latitude.to_string(), "-23.55");
+assert_eq!(serde_json::to_string(&paulista).unwrap(), r#"{"latitude":"-23.55","longitude":"-46.63"}"#);
+
+let vistas: HashSet<GridCellSchema> = celulas.into_iter().collect();
+assert!(vistas.contains(&paulista));
+assert_eq!(neighbor_cells(&paulista, 2).unwrap().len(), 9);
+
+assert_eq!(round_to_grid(2.675, 2).unwrap().to_string(), "2.68");
+assert_eq!(round_to_grid(-0.004, 2).unwrap().to_string(), "0.00");
+```
+
+O arredondamento é *half up* sobre o texto do float (`2.675` vira `2.68`,
+não `2.67`), e `-0.00` vira `0.00`. Como no Python, a célula serializa os
+dois números como texto (`"-23.55"`), e o `GridCellSchema` aceita na entrada
+inteiro, float ou texto, com os erros do Pydantic. Perto dos polos e do
+antimeridiano, `neighbor_cells` omite o vizinho fora de `[-90, 90]` /
+`[-180, 180]` em vez de dar a volta.
+
+!!! note "28 dígitos"
+    O `Decimal` do Python trabalha com 28 dígitos. Uma resolução que pede mais
+    do que isso (`-23.5505` com 27 casas) é `GridError::InvalidOperation`,
+    onde o Python levanta `decimal.InvalidOperation`.
+
+## Estimativa de viagem offline
+
+Sem servidor de rota, `estimate_travel` estima a viagem pela distância em
+linha reta vezes o fator de circuidade (`1.3`), a 50 km/h, escalada pelo
+fator do modo (`DEFAULT_MODE_DURATION_FACTORS`: ônibus `1.6`, bicicleta
+`3.3`, a pé `10.0`). `estimate_route_through` faz o mesmo trecho a trecho.
+
+```rust
+use tempest_rust_sdk::geo::{
+    Coordinate, EstimateRouteThroughOptions, EstimateTravelOptions, TravelModeEnum,
+    estimate_route_through, estimate_travel,
+};
+
+let sao_paulo = Coordinate::new(-23.5505, -46.6333);
+let campinas = Coordinate::new(-22.9056, -47.0608);
+let rio = Coordinate::new(-22.9068, -43.1729);
+
+let carro = estimate_travel(&sao_paulo, &rio, TravelModeEnum::Car, &EstimateTravelOptions::default()).unwrap();
+assert_eq!(carro.source, "heuristic");
+assert_eq!(carro.distance_km.round(), 469.0);
+
+let fatores = [(TravelModeEnum::Bus, 1.2)];
+let opcoes = EstimateRouteThroughOptions {
+    with_geometry: true,
+    mode_duration_factors: Some(&fatores),
+    ..EstimateRouteThroughOptions::default()
+};
+let rota = estimate_route_through(&[campinas, sao_paulo, rio], TravelModeEnum::Bus, &opcoes).unwrap();
+assert_eq!(rota.legs.len(), 2);
+assert_eq!(rota.geometry.len(), 3);
+
+let erro = estimate_route_through(&[rio], TravelModeEnum::Car, &EstimateRouteThroughOptions::default());
+assert_eq!(erro.unwrap_err().to_string(), "a route needs at least two points");
+```
+
+`TravelEstimate`, `RouteThroughResult` e `DistanceMatrix` são os schemas que
+o roteamento também vai devolver; o contrato compara os números pelos bits
+do `f64`.
+
 ## Ainda não portado
 
 Roteamento (OSRM), geocodificação (Nominatim) e o cache dela,
 `cep_to_coordinate` e `resolve_br_coordinate`, posição ao vivo, tráfego da
-frota, a grade decimal, os mixins de banco (`GeoPointMixin`,
-`BRLocationMixin`, `br_location_distribution`), `BRLocationSchema` e o
-vocabulário de viagem (`parse_trip_intent`). Ficam para as próximas fatias
-(D103).
+frota, os mixins de banco (`GeoPointMixin`, `BRLocationMixin`,
+`br_location_distribution`), `BRLocationSchema`, `match_quality` e o
+vocabulário de viagem (`trip_vocabulary`, `parse_trip_intent`). Ficam para
+as próximas fatias (D103, D105).
 
 ## Recapitulando
 
@@ -187,3 +276,5 @@ vocabulário de viagem (`parse_trip_intent`). Ficam para as próximas fatias
 - Os municípios do IBGE estão no crate, com busca tolerante a erro e em
   texto livre.
 - `render_br_map_svg` desenha o Brasil por estado, sem rede.
+- `generate_grid` e `GridCellSchema` dão as mesmas células decimais do
+  Python; `estimate_travel` estima a viagem sem servidor de rota.
