@@ -121,6 +121,9 @@ pub enum CellValue {
     Empty,
     /// Text, written as text whatever its first character.
     Text(String),
+    /// A boolean, which `openpyxl` writes as a boolean cell (Python's
+    /// `bool` is an `int`, so `SheetWriter` takes it).
+    Bool(bool),
     /// A whole number.
     Int(i64),
     /// A number; write money as a number with
@@ -143,6 +146,12 @@ impl From<&str> for CellValue {
 impl From<String> for CellValue {
     fn from(value: String) -> Self {
         Self::Text(value)
+    }
+}
+
+impl From<bool> for CellValue {
+    fn from(value: bool) -> Self {
+        Self::Bool(value)
     }
 }
 
@@ -565,6 +574,9 @@ impl<'a> SheetWriter<'a> {
                 self.sheet
                     .write_string_with_format(row, column, clean(text), format)?
             }
+            CellValue::Bool(flag) => self
+                .sheet
+                .write_boolean_with_format(row, column, *flag, format)?,
             CellValue::Int(number) => {
                 #[allow(clippy::cast_precision_loss)]
                 let number: f64 = *number as f64;

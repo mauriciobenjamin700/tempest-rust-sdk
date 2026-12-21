@@ -236,6 +236,8 @@ the transfer stops with `SpreadsheetTooLargeError` (413).
 - A one-column `title_block` does not merge: `rust_xlsxwriter` refuses a
   single-cell merged range.
 - There is no `Decimal`: money goes as `f64` with the currency format.
+- `CellValue::Bool` is the boolean cell openpyxl writes for a `bool`
+  (D81).
 - The source is `XlsxSource`: bytes or a path. A file object does not
   go in; read the upload into a `Vec<u8>`.
 - Reading uses no ready-made engine: it parses the XML with `zip` and

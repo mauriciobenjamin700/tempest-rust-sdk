@@ -34,9 +34,10 @@
 //! `tests/fixtures/admin_artifact.json`
 //! (`scripts/python_admin_artifact_fixtures.py`) drives
 //! `make_activate_artifact_action`.
-#![cfg(all(feature = "admin", feature = "sqlite"))]
+#![cfg(all(feature = "admin", feature = "sqlite", feature = "spreadsheet"))]
 
 mod admin_support;
+mod xlsx_dump;
 
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -101,6 +102,20 @@ const PRICE_STEPS: [(&str, &[(&str, &str)]); 2] = [
         &[("\"-7.25\"", "-7.25"), ("\"12.50\"", "12.5")],
     ),
 ];
+
+/// An empty text cell, which `openpyxl` writes as an `inlineStr` with no
+/// value and `rust_xlsxwriter` as a blank: both read back as `None`, so
+/// the recorded type is read as the blank's `n` (D81).
+fn empty_text_as_blank(mut workbook: Value) -> Value {
+    for sheet in workbook.as_array_mut().expect("sheets") {
+        for cell in sheet["cells"].as_array_mut().expect("cells") {
+            if cell["value"].is_null() && cell["type"] == "inlineStr" {
+                cell["type"] = Value::from("n");
+            }
+        }
+    }
+    workbook
+}
 
 /// An identity that is not a UUID, looked up in a UUID column.
 const NOT_UUID_STEP: &str = "detail_not_uuid";
@@ -329,6 +344,20 @@ async fn replay(scenario: &Value) {
             .map(|cookie| cookie.as_str().expect("cookie").to_owned())
             .collect();
         assert_eq!(answer.set_cookie, cookies, "{label}: set-cookie");
+        if let Some(workbook) = step.get("xlsx") {
+            let workbook: &Value = &empty_text_as_blank(workbook.clone());
+            let ours: Value = xlsx_dump::without_default_font(xlsx_dump::dump(&answer.body), false);
+            for (ours, theirs) in ours[0]["cells"]
+                .as_array()
+                .expect("cells")
+                .iter()
+                .zip(workbook[0]["cells"].as_array().expect("cells"))
+            {
+                assert_eq!(ours, theirs, "{label}: xlsx cell");
+            }
+            assert_eq!(&ours, workbook, "{label}: xlsx");
+            continue;
+        }
         if let Some(expected) = step["body"].as_str() {
             assert_eq!(text, expected, "{label}: body");
         } else {

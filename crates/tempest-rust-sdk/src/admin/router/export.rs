@@ -1,5 +1,6 @@
-//! The CSV and JSON export of a model list: Python's `export_view`,
-//! `_export_value`, `_csv_cell`, `_to_csv` and `_to_json`.
+//! The CSV, JSON and `.xlsx` export of a model list: Python's
+//! `export_view`, `_export_value`, `_csv_cell`, `_to_csv`, `_to_json`,
+//! `_xlsx_cell` and `build_xlsx`.
 
 use std::sync::Arc;
 
@@ -13,13 +14,16 @@ use sea_orm::Condition;
 use serde_json::Value as Json;
 
 use super::pages::{ListQuery, all_of, list_search, resolve_list_query};
-use super::{AdminError, AdminResult, AdminState, Incoming, Params, endpoint, param, redirect};
+#[cfg(not(feature = "spreadsheet"))]
+use super::redirect;
+use super::{AdminError, AdminResult, AdminState, Incoming, Params, endpoint, param};
 use crate::admin::auth::AdminAuthBackend;
 use crate::admin::config::AdminModel;
 use crate::admin::entity::{AdminRow, PageQuery};
 use crate::admin::site::AdminPermission;
 use crate::admin::value::AdminValue;
 use crate::python::{dumps, isoformat, repr_float, repr_value};
+#[cfg(not(feature = "spreadsheet"))]
 use crate::schemas::link_headers::urlencode;
 
 /// Rows one export writes at most: Python's `export_max_rows` default.
@@ -27,6 +31,7 @@ pub const ADMIN_EXPORT_MAX_ROWS: u64 = 5000;
 
 /// The install hint of the `.xlsx` refusal: Python's
 /// `ADMIN_SPREADSHEET_EXTRA`, kept so the flash matches the Python panel.
+#[cfg(not(feature = "spreadsheet"))]
 const ADMIN_SPREADSHEET_EXTRA: &str = "tempest-fastapi-sdk[spreadsheet]";
 
 /// Leading characters a spreadsheet reads as the start of a formula, the
@@ -144,6 +149,24 @@ impl ExportCell {
         }
     }
 
+    /// The `.xlsx` cell: Python's `_xlsx_cell`, the CSV value without the
+    /// formula guard (an `.xlsx` text cell is never evaluated). A whole
+    /// number past `i64` is written as a float, as `openpyxl` does.
+    #[cfg(feature = "spreadsheet")]
+    fn xlsx_value(&self) -> crate::spreadsheet::CellValue {
+        use crate::spreadsheet::CellValue;
+        match self {
+            Self::None => CellValue::Empty,
+            Self::Bool(flag) => CellValue::Bool(*flag),
+            Self::Integer(digits) => digits.parse::<i64>().map_or_else(
+                |_| CellValue::Number(digits.parse::<f64>().unwrap_or(f64::NAN)),
+                CellValue::Int,
+            ),
+            Self::Float(number) => CellValue::Number(*number),
+            Self::Text(text) => CellValue::Text(text.clone()),
+        }
+    }
+
     /// The JSON Python's `json.dumps` writes for the cell.
     fn json_text(&self) -> String {
         match self {
@@ -220,8 +243,56 @@ fn to_json(columns: &[String], rows: &[AdminRow]) -> String {
     format!("[{}]", objects.join(", "))
 }
 
-fn attachment(payload: String, media: &'static str, filename: &str) -> Response {
-    let mut response: Response = Response::new(Body::from(payload));
+/// Longest worksheet name Excel opens: Python's `_SHEET_TITLE_MAX`.
+#[cfg(feature = "spreadsheet")]
+const SHEET_TITLE_MAX: usize = 31;
+
+/// Characters Excel refuses in a worksheet name: Python's
+/// `_SHEET_TITLE_FORBIDDEN`.
+#[cfg(feature = "spreadsheet")]
+const SHEET_TITLE_FORBIDDEN: &str = "[]:*?/\\";
+
+/// `Content-Type` of an `.xlsx` workbook: Python's `XLSX_MEDIA_TYPE`.
+#[cfg(feature = "spreadsheet")]
+const XLSX_MEDIA_TYPE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/// Python's `build_xlsx`: a styled header row, one row per record and
+/// the header frozen, on one sheet named after the model (Excel's
+/// forbidden characters dropped, cut at 31 characters, `export` when
+/// nothing is left).
+#[cfg(feature = "spreadsheet")]
+fn to_xlsx(title: &str, columns: &[String], rows: &[AdminRow]) -> Result<Vec<u8>, AdminError> {
+    use crate::spreadsheet::{
+        CellValue, Column, RowOptions, SheetWriter, new_workbook, workbook_to_bytes,
+    };
+    let clean: String = title
+        .chars()
+        .filter(|character| !SHEET_TITLE_FORBIDDEN.contains(*character))
+        .take(SHEET_TITLE_MAX)
+        .collect();
+    let sheet_title: &str = if clean.is_empty() { "export" } else { &clean };
+    let failed = |error: crate::spreadsheet::XlsxError| {
+        AdminError::http(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string())
+    };
+    let mut workbook = new_workbook(&[sheet_title]).map_err(failed)?;
+    let sheet = workbook.worksheet_from_index(0).map_err(failed)?;
+    let mut writer: SheetWriter<'_> =
+        SheetWriter::new(sheet, columns.iter().map(Column::new).collect());
+    writer.header_row(None).map_err(failed)?;
+    let options: RowOptions = RowOptions::default();
+    for row in rows {
+        let values: Vec<CellValue> = columns
+            .iter()
+            .map(|column| cell(row, column).xlsx_value())
+            .collect();
+        writer.write_row(&values, &options).map_err(failed)?;
+    }
+    writer.freeze_below(None).map_err(failed)?;
+    workbook_to_bytes(&mut workbook).map_err(failed)
+}
+
+fn attachment(payload: impl Into<Body>, media: &'static str, filename: &str) -> Response {
+    let mut response: Response = Response::new(payload.into());
     let headers = response.headers_mut();
     headers.insert(CONTENT_TYPE, HeaderValue::from_static(media));
     if let Ok(disposition) = HeaderValue::from_str(&format!("attachment; filename=\"{filename}\""))
@@ -234,8 +305,9 @@ fn attachment(payload: String, media: &'static str, filename: &str) -> Response 
 /// `GET {prefix}/m/{slug}/export.{fmt}`: the list's rows (same search,
 /// filters and order, at most `export_max_rows`) as an attachment.
 ///
-/// `.xlsx` is not served yet: like Python without the `[spreadsheet]`
-/// extra, it redirects to the list with an error flash.
+/// `.xlsx` needs the `spreadsheet` feature: without it, like Python
+/// without the `[spreadsheet]` extra, it redirects to the list with an
+/// error flash.
 async fn export_view<B: AdminAuthBackend>(
     state: Arc<AdminState<B>>,
     incoming: Incoming,
@@ -248,6 +320,7 @@ async fn export_view<B: AdminAuthBackend>(
         .ok_or_else(|| AdminError::http(StatusCode::NOT_FOUND, "unsupported format"))?;
     let (principal, _) = state.resolve_principal(&session).await?;
     state.require_access(&principal, admin, AdminPermission::View)?;
+    #[cfg(not(feature = "spreadsheet"))]
     if format == ExportFormat::Xlsx {
         let flash: String = crate::admin::i18n::admin_text(
             state.locale(),
@@ -287,7 +360,15 @@ async fn export_view<B: AdminAuthBackend>(
             "application/json; charset=utf-8",
             &format!("{slug}.json"),
         ),
-        ExportFormat::Csv | ExportFormat::Xlsx => attachment(
+        #[cfg(feature = "spreadsheet")]
+        ExportFormat::Xlsx => attachment(
+            to_xlsx(&slug, &columns, &rows)?,
+            XLSX_MEDIA_TYPE,
+            &format!("{slug}.xlsx"),
+        ),
+        #[cfg(not(feature = "spreadsheet"))]
+        ExportFormat::Xlsx => unreachable!("answered above"),
+        ExportFormat::Csv => attachment(
             to_csv(&columns, &rows),
             "text/csv; charset=utf-8",
             &format!("{slug}.csv"),

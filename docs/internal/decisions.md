@@ -3512,3 +3512,37 @@ da v1.0.0.
 **Consequências.** Contrato `admin_artifact.json`: duas versões
 selecionadas (aviso, nada gravado), uma (ativada, irmãs limpas, outro
 `name` intocado, `updated_at` com o relógio do passo) e seleção inválida.
+
+## D81 — Admin: export `.xlsx` (2026-12-14)
+
+Base: `tempest_fastapi_sdk.admin.spreadsheet_io.build_xlsx`,
+`_router_records._xlsx_cell` e o ramo `xlsx` do `export_view` da v1.0.0.
+
+- **Disponível pela feature.** O Python pergunta em tempo de execução se o
+  `openpyxl` importa (`spreadsheet_available`); aqui é
+  `cfg!(feature = "spreadsheet")`. Com a feature, a lista mostra o botão e
+  `export.xlsx` responde o workbook; sem ela, o `303` com
+  `export.error.xlsx_extra` de antes.
+- **O gravador deixa de esconder o extra na lista.** O patch de
+  `spreadsheet_available` sai do `_routes_list` (fica no
+  `_routes_create`, até a importação `.xlsx` chegar): toda lista das
+  fixtures tem o botão, e o teste de contrato do admin passa a exigir a
+  feature `spreadsheet`. O `303` sem a feature deixa de ter fixture.
+- **Paridade pelo arquivo relido (D56).** Uma resposta `.xlsx` é gravada
+  como o `openpyxl` a lê (`xlsx`, sem corpo nem tamanho); o teste relê a do
+  Rust com o `dump` que saiu do `spreadsheet_contract.rs` para
+  `tests/xlsx_dump/`. O dump aprende a célula booleana (`t="b"`) e decodifica
+  `_xHHHH_` nas strings compartilhadas, como o `openpyxl`: o
+  `rust_xlsxwriter` grava `\r` como `_x000D_`.
+- **Texto vazio.** O `openpyxl` grava `""` como `inlineStr` sem valor; o
+  `rust_xlsxwriter`, como célula em branco. Os dois leem `None`; o
+  comparador lê o tipo gravado como `n`.
+- **`CellValue::Bool`.** O `_export_value` mantém o `bool`, e o
+  `SheetWriter` do Python o aceita (é um `int`) e o `openpyxl` grava célula
+  booleana; o enum ganha a variante e `From<bool>`.
+- **`Numeric` vira número**, como o `Decimal` do Python: o desvio D11 do
+  CSV/JSON (`12.5` contra `12.50`) não existe no `.xlsx`.
+
+**Consequências.** Fixtures do admin regeneradas com o botão; passos
+`export_xlsx`, `export_xlsx_all`, `export_xlsx_empty` e
+`export_prices_xlsx` no `admin_export.json`.
