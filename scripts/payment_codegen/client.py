@@ -484,7 +484,9 @@ class Client:
             rust = self._result(operation.body, uses)
             if operation.body_required:
                 signature.append(f"body: &{rust}")
-                chain += ".body(body)"
+                chain += ".object(body)" if rust == "Map<String, Value>" else ".body(body)"
+            elif rust == "Map<String, Value>":
+                raise UnknownConstructError(f"{operation.name}: an optional body with no schema")
             else:
                 signature.append(f"body: Option<&{rust}>")
                 uses.add("use crate::integrations::wire::WireField;")
@@ -512,6 +514,7 @@ class Client:
         ending: dict[str, str] = {
             "()": "self.api.send(call).await.map(|_| ())",
             "Bytes": "self.api.send(call).await.map(Answer::bytes)",
+            "Map<String, Value>": "self.api.send(call).await?.object()",
         }
         if result == "Bytes":
             uses.add("use crate::integrations::payment::api::Answer;")

@@ -80,13 +80,7 @@ macro_rules! wire_enum {
 
         impl<'de> ::serde::Deserialize<'de> for $name {
             fn deserialize<D: ::serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                let value: String = ::serde::Deserialize::deserialize(deserializer)?;
-                Self::from_value(&value).ok_or_else(|| {
-                    ::serde::de::Error::custom(format!(
-                        concat!("{} is not a ", stringify!($name)),
-                        crate::python::repr_str(&value)
-                    ))
-                })
+                $crate::integrations::wire::lax(deserializer)
             }
         }
 
@@ -133,8 +127,13 @@ pub(crate) fn nullable<'de, T: Deserialize<'de>, D: Deserializer<'de>>(
     Option::<T>::deserialize(deserializer)
 }
 
+/// What Pydantic says of any refused email, before the reason.
+const EMAIL_MESSAGE: &str = "value is not a valid email address";
+
 /// The messages of `error`, each after its location: never the input, which
-/// may be somebody's message.
+/// may be a credential or somebody's message. Two of Pydantic's messages
+/// quote characters of the input after the constant part (a UUID, an email):
+/// they are cut there.
 pub(crate) fn describe(error: &ValidateError) -> String {
     match error {
         ValidateError::App(error) => error.to_string(),
@@ -149,10 +148,15 @@ pub(crate) fn describe(error: &ValidateError) -> String {
                         Loc::Index(index) => index.to_string(),
                     })
                     .collect();
+                let message: &str = match item.error_type.as_str() {
+                    "uuid_parsing" => "Input should be a valid UUID",
+                    "value_error" if item.msg.starts_with(EMAIL_MESSAGE) => EMAIL_MESSAGE,
+                    _ => &item.msg,
+                };
                 if path.is_empty() {
-                    item.msg.clone()
+                    message.to_owned()
                 } else {
-                    format!("{}: {}", path.join("."), item.msg)
+                    format!("{}: {message}", path.join("."))
                 }
             })
             .collect::<Vec<String>>()

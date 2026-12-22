@@ -6,7 +6,7 @@ use std::fmt;
 use axum::body::Bytes;
 use chrono::{DateTime, Utc};
 use reqwest::Method;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use super::PaymentError;
@@ -22,7 +22,9 @@ use crate::schemas::input::{FromInput, parse_input};
 ///
 /// The provider's status and body are in [`Status`](Self::Status); neither
 /// `Display` nor `Debug` prints the body, the URL or the refused value,
-/// because they carry the payer's data.
+/// because they carry the payer's data. The one exception is
+/// [`InvalidPathSegment`](Self::InvalidPathSegment), whose value is empty or
+/// dots.
 #[non_exhaustive]
 pub enum PaymentClientError {
     /// A path argument is empty, `"."` or `".."`, which would address another
@@ -31,11 +33,13 @@ pub enum PaymentClientError {
     /// The body breaks a constraint of the document: Python's
     /// `ValidationError` on building it. Nothing was sent.
     InvalidBody(ValidateError),
-    /// No answer: a transport, timeout or circuit breaker failure. Whether
-    /// the provider applied a write is an open question.
+    /// No answer: a transport, timeout or circuit breaker failure. After a
+    /// timeout or a connection cut once the request was sent, **a write may
+    /// have been applied**: look the operation up before sending it again.
     Http(HttpClientError),
     /// The provider answered a status that is not `2xx`: Python's
-    /// `httpx.HTTPStatusError`.
+    /// `httpx.HTTPStatusError`. A `4xx` is a refusal; after a `5xx` a write
+    /// may have been applied.
     Status {
         /// The method and the route, without its arguments.
         operation: String,
@@ -43,7 +47,8 @@ pub enum PaymentClientError {
         response: Box<HttpResponse>,
     },
     /// The provider answered `2xx` with a body that is not the documented
-    /// one. **The call was applied**; the answer is in `response`.
+    /// one. **The provider accepted the call**: sending it again charges,
+    /// refunds or pays twice. The answer is in `response`.
     UnexpectedBody {
         /// The method and the route, without its arguments.
         operation: String,
@@ -112,6 +117,9 @@ impl std::error::Error for PaymentClientError {
     }
 }
 
+/// `Invalid` is kept for what was refused before anything was sent. No
+/// answer and an unreadable one are both `Failed`, with this error as the
+/// source: the provider may have applied the call.
 impl From<PaymentClientError> for PaymentError {
     fn from(error: PaymentClientError) -> Self {
         match error {
@@ -120,8 +128,11 @@ impl From<PaymentClientError> for PaymentError {
                 url: response.url.to_string(),
                 body: response.text(),
             },
-            PaymentClientError::Http(error) => Self::Failed(Box::new(error)),
-            other => Self::Invalid(other.to_string()),
+            error @ (PaymentClientError::Http(_) | PaymentClientError::UnexpectedBody { .. }) => {
+                Self::Failed(Box::new(error))
+            }
+            error @ (PaymentClientError::InvalidPathSegment(_)
+            | PaymentClientError::InvalidBody(_)) => Self::Invalid(error.to_string()),
         }
     }
 }
@@ -275,6 +286,13 @@ impl Call {
         self
     }
 
+    /// An object nobody modelled as the JSON body, its keys as they came.
+    #[allow(dead_code)]
+    pub(crate) fn object(mut self, body: &Map<String, Value>) -> Self {
+        self.json = Some(Value::Object(body.clone()));
+        self
+    }
+
     /// The JSON body, or none at all.
     pub(crate) fn optional_body(self, body: Option<&dyn WireField>) -> Self {
         match body {
@@ -360,11 +378,28 @@ pub(crate) struct Answer {
 impl Answer {
     /// The body as `T`, validated as Pydantic validates it.
     pub(crate) fn json<T: FromInput>(self) -> Result<T, PaymentClientError> {
+        self.read(|body| parse_input(&body, &[]))
+    }
+
+    /// The body as an object, its keys as they came: a `dict[str, Any]` that
+    /// is not a field of a schema, whose keys Pydantic strips.
+    pub(crate) fn object(self) -> Result<Map<String, Value>, PaymentClientError> {
+        self.read(|body| match body {
+            Value::Object(object) => Ok(object),
+            other => parse_input(&other, &[]),
+        })
+    }
+
+    /// The body as JSON, then as `parse` reads it.
+    fn read<T>(
+        self,
+        parse: impl FnOnce(Value) -> Result<T, ValidateError>,
+    ) -> Result<T, PaymentClientError> {
         let parsed: Result<T, String> = self
             .response
             .json::<Value>()
             .map_err(|error| error.to_string())
-            .and_then(|body| parse_input(&body, &[]).map_err(|error| describe(&error)));
+            .and_then(|body| parse(body).map_err(|error| describe(&error)));
         parsed.map_err(|reason| PaymentClientError::UnexpectedBody {
             operation: self.operation,
             reason,
@@ -443,7 +478,55 @@ pub(crate) use {call_params, enum_arguments};
 mod tests {
     use reqwest::Method;
 
-    use super::{Call, PaymentClientError};
+    use std::error::Error;
+
+    use axum::body::Bytes;
+    use axum::http::HeaderMap;
+    use serde_json::{Map, Value};
+
+    use super::{Answer, Call, PaymentClientError};
+    use crate::http_client::{HttpClientError, HttpResponse};
+    use crate::integrations::payment::PaymentError;
+
+    fn answer(body: &'static str) -> Answer {
+        Answer {
+            operation: "POST /a".to_owned(),
+            response: Box::new(HttpResponse {
+                status: 200,
+                headers: HeaderMap::new(),
+                content: Bytes::from_static(body.as_bytes()),
+                url: "http://127.0.0.1/a".parse().expect("url"),
+            }),
+        }
+    }
+
+    #[test]
+    fn an_unreadable_answer_is_not_a_refusal() {
+        for body in ["<html>s3cret", "[\"s3cret\"]"] {
+            let error: PaymentClientError = answer(body)
+                .json::<Map<String, Value>>()
+                .expect_err("refused");
+            assert!(!format!("{error}{error:?}").contains("s3cret"));
+            assert_eq!(error.status(), Some(200));
+            let error: PaymentError = error.into();
+            assert!(!format!("{error}{error:?}").contains("s3cret"));
+            assert!(matches!(error, PaymentError::Failed(_)));
+            let source: &PaymentClientError = error
+                .source()
+                .and_then(<dyn Error>::downcast_ref)
+                .expect("the source");
+            assert!(matches!(source, PaymentClientError::UnexpectedBody { .. }));
+        }
+    }
+
+    #[test]
+    fn only_what_was_never_sent_is_invalid() {
+        let lost: PaymentError = PaymentClientError::Http(HttpClientError::ReadTimeout).into();
+        assert!(matches!(lost, PaymentError::Failed(_)));
+        let refused: PaymentError =
+            PaymentClientError::InvalidPathSegment("invalid path segment: ''".to_owned()).into();
+        assert!(matches!(refused, PaymentError::Invalid(_)));
+    }
 
     #[test]
     fn a_segment_is_escaped_into_one() {

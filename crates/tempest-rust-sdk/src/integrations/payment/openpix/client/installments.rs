@@ -47,7 +47,7 @@ impl OpenPixClient {
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/installments/{id}/cobr", &[&id])
             .optional_body(body.map(|body| body as &dyn WireField));
-        self.api.send(call).await?.json()
+        self.api.send(call).await?.object()
     }
 
     /// Create a new Retry Manually.
@@ -66,6 +66,6 @@ impl OpenPixClient {
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/installments/{id}/cobr/retry", &[&id])
             .optional_body(body.map(|body| body as &dyn WireField));
-        self.api.send(call).await?.json()
+        self.api.send(call).await?.object()
     }
 }

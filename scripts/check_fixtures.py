@@ -33,6 +33,7 @@ GENERATED: tuple[pathlib.Path, ...] = (
     CRATE / "src" / "integrations" / "payment" / "stripe" / "events.rs",
     CRATE / "src" / "integrations" / "payment" / "openpix" / "schemas",
     CRATE / "src" / "integrations" / "payment" / "openpix" / "client",
+    CRATE / "tests" / "payment_calls" / "openpix",
     CRATE / "src" / "email" / "templates",
     CRATE / "src" / "admin" / "assets",
 )

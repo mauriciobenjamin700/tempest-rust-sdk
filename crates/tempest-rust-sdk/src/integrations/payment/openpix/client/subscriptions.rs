@@ -69,7 +69,7 @@ impl OpenPixClient {
         id: &str,
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::PUT, "/api/v1/subscriptions/{id}/cancel", &[&id]);
-        self.api.send(call).await?.json()
+        self.api.send(call).await?.object()
     }
 
     /// Get a list of installments by subscription.
@@ -104,6 +104,6 @@ impl OpenPixClient {
         id: &str,
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::PUT, "/api/v1/subscriptions/{id}/value", &[&id]);
-        self.api.send(call).await?.json()
+        self.api.send(call).await?.object()
     }
 }

@@ -670,8 +670,8 @@ mod tests {
 
     use super::{OpenEnum, body_of};
     use crate::integrations::wire::{Rule, describe, wire_enum};
-    use crate::schemas::ValidateError;
     use crate::schemas::input::{FromInput, parse_input};
+    use crate::schemas::{EmailStr, ValidateError};
 
     wire_enum! {
         /// A status.
@@ -798,6 +798,24 @@ mod tests {
         assert!(!debug.contains("secret"), "{debug}");
         assert!(debug.contains(r#"app_id: "***""#), "{debug}");
         assert!(debug.contains(r#"extra: ["other"]"#), "{debug}");
+    }
+
+    #[test]
+    fn an_error_never_repeats_the_input() {
+        let shown = [
+            parse::<uuid::Uuid>(&json!("zzz")).map(|_| ()),
+            parse::<EmailStr>(&json!("zzz z@é")).map(|_| ()),
+            parse::<EmailStr>(&json!("zzz\u{7}@example.com")).map(|_| ()),
+            parse::<Status>(&json!("zzz")).map(|_| ()),
+            parse::<Either>(&json!("zzz")).map(|_| ()),
+            parse::<Order>(&json!({"referenceID": ["zzz"], "type": "zzz"})).map(|_| ()),
+        ]
+        .map(|parsed| describe(&parsed.expect_err("refused")));
+        assert!(shown.iter().all(|text| !text.contains('z')), "{shown:?}");
+        assert_eq!(shown[0], "Input should be a valid UUID");
+        assert_eq!(shown[1], "value is not a valid email address");
+        assert_eq!(Status::from_value("zzz"), None);
+        assert_eq!(Status::MEMBERS, [Status::Open]);
     }
 
     #[test]

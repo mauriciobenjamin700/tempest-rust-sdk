@@ -23,7 +23,7 @@ Some recorders also write data the crate embeds, all of it under
   (``python_geo_fixtures.py``).
 - ``integrations/payment/stripe/events.rs`` (``python_stripe_fixtures.py``).
 - ``integrations/payment/openpix/schemas`` and ``client``
-  (``generate_payment_clients.py``).
+  (``generate_payment_clients.py``), and the calls of their contract test.
 """
 
 import json
@@ -127,6 +127,7 @@ from python_testing_fakes_fixtures import record_testing_fakes
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
+from python_payment_client_fixtures import write_payment_client
 from python_payment_fixtures import record_payment
 from python_stripe_fixtures import record_stripe, write_stripe_events
 from python_geo_fixtures import record_geo, write_geo_data
@@ -477,6 +478,7 @@ def main() -> None:
     write_geo_data(CRATE)
     write_stripe_events(CRATE)
     generate_payment_client("openpix")
+    write_payment_client("openpix", tests_dir)
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

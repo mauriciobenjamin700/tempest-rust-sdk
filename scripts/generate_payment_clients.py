@@ -7,7 +7,8 @@ pinned Python SDK, never the provider's document: the corrections the Python
 applies over the document are part of the contract. Writes, under
 ``src/integrations/payment/<provider>/``, the ``schemas`` and ``client``
 directories whole, formatted by ``rustfmt``, one file per group of routes and
-none above the line limit. ``payment_codegen/providers.py`` holds what has to
+none above the line limit. The contract test's calls go in
+``tests/payment_calls/<provider>``. ``payment_codegen/providers.py`` holds what has to
 be decided by a person for each provider.
 
 A construct the generator was not taught stops it.
@@ -21,6 +22,7 @@ import sys
 import types
 from importlib.metadata import version
 
+from payment_codegen.calls import write_calls
 from payment_codegen.client import Client, Operation
 from payment_codegen.providers import PROVIDERS, Provider
 from payment_codegen.schemas import Item, Schemas
@@ -33,6 +35,9 @@ PAYMENT: pathlib.Path = (
     ROOT / "crates" / "tempest-rust-sdk" / "src" / "integrations" / "payment"
 )
 """Where the providers live."""
+
+CALLS: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk" / "tests" / "payment_calls"
+"""Where the calls of each provider's contract test live."""
 
 LIMIT: int = 900
 """The most lines this script puts in a file, before ``rustfmt``."""
@@ -295,8 +300,31 @@ def _write_client(target: pathlib.Path, client: Client) -> None:
     (target / "mod.rs").write_text("\n".join(head))
 
 
+def read_provider(name: str) -> tuple[Client, Schemas]:
+    """Read the Python client and schemas of one provider.
+
+    Args:
+        name (str): A key of ``PROVIDERS``.
+
+    Returns:
+        tuple[Client, Schemas]: The operations and the types, declared.
+
+    Raises:
+        UnknownConstructError: When the Python has something new.
+    """
+    provider: Provider = PROVIDERS[name]
+    package: str = f"tempest_fastapi_sdk.integrations.payment.{provider.name}"
+    module: types.ModuleType = importlib.import_module(f"{package}.schemas")
+    source: str = pathlib.Path(str(module.__file__)).with_name("client.py").read_text()
+    schemas: Schemas = Schemas(module, provider)
+    client: Client = Client(source, provider, schemas)
+    schemas.build(client.bodies())
+    return client, schemas
+
+
 def generate_payment_client(name: str) -> None:
-    """Write the ``schemas`` and ``client`` directories of one provider.
+    """Write the ``schemas`` and ``client`` directories of one provider, and
+    the calls of its contract test.
 
     Args:
         name (str): A key of ``PROVIDERS``.
@@ -304,20 +332,16 @@ def generate_payment_client(name: str) -> None:
     Raises:
         UnknownConstructError: When the Python has something new.
     """
-    provider: Provider = PROVIDERS[name]
+    client, schemas = read_provider(name)
     target: pathlib.Path = PAYMENT / name
-    package: str = f"tempest_fastapi_sdk.integrations.payment.{provider.name}"
-    module: types.ModuleType = importlib.import_module(f"{package}.schemas")
-    source: str = pathlib.Path(str(module.__file__)).with_name("client.py").read_text()
-    schemas: Schemas = Schemas(module, provider)
-    client: Client = Client(source, provider, schemas)
-    schemas.build(client.bodies())
-    for directory in ("schemas", "client"):
-        shutil.rmtree(target / directory, ignore_errors=True)
-        (target / directory).mkdir(parents=True)
+    for directory in (target / "schemas", target / "client", CALLS / name):
+        shutil.rmtree(directory, ignore_errors=True)
+        directory.mkdir(parents=True)
     _write_schemas(target / "schemas", client, schemas)
     _write_client(target / "client", client)
-    files: list[str] = sorted(str(path) for path in target.glob("*/*.rs"))
+    write_calls(CALLS / name, client, schemas)
+    written: list[pathlib.Path] = [*target.glob("*/*.rs"), *(CALLS / name).glob("*.rs")]
+    files: list[str] = sorted(str(path) for path in written)
     subprocess.run(["rustfmt", "--edition", "2024", *files], check=True)
 
 
