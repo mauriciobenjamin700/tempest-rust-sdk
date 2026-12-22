@@ -1,0 +1,2768 @@
+{
+  "defaults": {
+    "forwarded_headers": [
+      "authorization",
+      "cookie"
+    ],
+    "call_timeout": 30.0,
+    "tool_timeout": 120.0
+  },
+  "agent": [
+    {
+      "name": "initialize 2024-11-05",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2024-11-05\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "orders",
+              "version": "1.2.3"
+            },
+            "instructions": "Ask about orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize 2025-03-26",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-03-26\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "orders",
+              "version": "1.2.3"
+            },
+            "instructions": "Ask about orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize 2025-06-18",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "orders",
+              "version": "1.2.3"
+            },
+            "instructions": "Ask about orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize 2025-11-25",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "orders",
+              "version": "1.2.3"
+            },
+            "instructions": "Ask about orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize 1999-01-01",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"1999-01-01\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "orders",
+              "version": "1.2.3"
+            },
+            "instructions": "Ask about orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/list\"}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "tools": [
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Echo.",
+                "inputSchema": {
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "name": "echo_text",
+                "title": "Echo Text"
+              },
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Who is calling.",
+                "inputSchema": {
+                  "properties": {},
+                  "type": "object"
+                },
+                "name": "whoami",
+                "title": "Whoami"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "list without a version",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/list\"}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "tools": [
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Echo.",
+                "inputSchema": {
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "name": "echo_text",
+                "title": "Echo Text"
+              },
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Who is calling.",
+                "inputSchema": {
+                  "properties": {},
+                  "type": "object"
+                },
+                "name": "whoami",
+                "title": "Whoami"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "list of an unknown version",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "1999-01-01",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/list\"}",
+      "status": 400,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32602,
+            "message": "params._meta must be an object carrying the required 'io.modelcontextprotocol/protocolVersion' and 'io.modelcontextprotocol/clientCapabilities' envelope keys"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list of 2026-07-28",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2026-07-28",
+        "x-user": "ana",
+        "mcp-method": "tools/list"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/list\", \"params\": {\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientInfo\": {\"name\": \"c\", \"version\": \"1\"}, \"io.modelcontextprotocol/clientCapabilities\": {}}}}",
+      "status": 200,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "cacheScope": "private",
+            "resultType": "complete",
+            "tools": [
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Echo.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "name": "echo_text",
+                "title": "Echo Text"
+              },
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": []
+                  }
+                },
+                "description": "Who is calling.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "name": "whoami",
+                "title": "Whoami"
+              }
+            ],
+            "ttlMs": 0,
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "orders",
+                "version": "1.2.3"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "call of 2026-07-28",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2026-07-28",
+        "x-user": "ana",
+        "mcp-method": "tools/call",
+        "mcp-name": "whoami"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"whoami\", \"arguments\": {}, \"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientInfo\": {\"name\": \"c\", \"version\": \"1\"}, \"io.modelcontextprotocol/clientCapabilities\": {}}}}",
+      "status": 200,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "ana",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "orders",
+                "version": "1.2.3"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ping",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"ping\"}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "name": "an unknown method",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"foo/bar\"}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "foo/bar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "whoami",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"whoami\", \"arguments\": {}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "ana",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "another caller",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "bia"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"whoami\", \"arguments\": {}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "bia",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unknown tool",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"nope\", \"arguments\": {}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "Unknown tool: 'nope'",
+                "type": "text"
+              }
+            ],
+            "isError": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no credential",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"}}}",
+      "status": 401,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "detail": "Unauthorized",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "broken JSON",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{oops",
+      "status": 400,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": null,
+          "error": {
+            "code": -32700,
+            "message": "Parse error: key must be a string at line 1 column 2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "not JSON-RPC",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"a\": 1}",
+      "status": 400,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": null,
+          "error": {
+            "code": -32602,
+            "message": "Validation error: 11 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.id\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.jsonrpc\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.jsonrpc\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.id\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one media type accepted",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"ping\"}",
+      "status": 406,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": null,
+          "error": {
+            "code": -32600,
+            "message": "Not Acceptable: Client must accept both application/json and text/event-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "not JSON",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "text/plain",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"ping\"}",
+      "status": 400,
+      "media_type": "",
+      "messages": [
+        "Invalid Content-Type header"
+      ]
+    },
+    {
+      "name": "notification",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}",
+      "status": 202,
+      "media_type": "application/json",
+      "messages": []
+    },
+    {
+      "name": "echo olá",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"echo_text\", \"arguments\": {\"text\": \"ol\\u00e1\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "olá",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "echo refuse",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"echo_text\", \"arguments\": {\"text\": \"refuse\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "the shop is closed",
+                "type": "text"
+              }
+            ],
+            "isError": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "echo slow",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"echo_text\", \"arguments\": {\"text\": \"slow\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "tool 'echo_text' timed out after 0.3s",
+                "type": "text"
+              }
+            ],
+            "isError": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "echo art",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"echo_text\", \"arguments\": {\"text\": \"art\"}}}",
+      "status": 200,
+      "media_type": "text/event-stream",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "content": [
+              {
+                "text": "drawn",
+                "type": "text"
+              },
+              {
+                "data": "cG5n",
+                "mimeType": "image/png",
+                "type": "image"
+              },
+              {
+                "data": "d2F2",
+                "mimeType": "audio/wav",
+                "type": "audio"
+              },
+              {
+                "resource": {
+                  "blob": "YSxi",
+                  "mimeType": "text/csv",
+                  "uri": "artifact:///s%C3%A3o%20paulo.csv"
+                },
+                "type": "resource"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "method": "DELETE",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "",
+      "status": 405,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "jsonrpc": "2.0",
+          "id": null,
+          "error": {
+            "code": -32600,
+            "message": "Method Not Allowed: Session termination not supported"
+          }
+        }
+      ]
+    },
+    {
+      "name": "put",
+      "method": "PUT",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "",
+      "status": 405,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "detail": "Method Not Allowed"
+        }
+      ]
+    },
+    {
+      "name": "a principal of None",
+      "method": "POST",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+        "x-user": "ana"
+      },
+      "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"ping\"}",
+      "status": 401,
+      "media_type": "application/json",
+      "messages": [
+        {
+          "detail": "Authorization token is missing or invalid",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "document": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Orders",
+        "version": "1.0.0"
+      },
+      "paths": {
+        "/orders/{id}": {
+          "post": {
+            "tags": [
+              "orders"
+            ],
+            "summary": "Create Order",
+            "description": "Create an order.\n\nIt is charged at once.",
+            "operationId": "create_order",
+            "parameters": [
+              {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "title": "Id"
+                }
+              },
+              {
+                "name": "dry",
+                "in": "query",
+                "required": false,
+                "schema": {
+                  "type": "boolean",
+                  "default": false,
+                  "title": "Dry"
+                }
+              },
+              {
+                "name": "x-trace",
+                "in": "header",
+                "required": false,
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "X-Trace"
+                }
+              },
+              {
+                "name": "authorization",
+                "in": "header",
+                "required": false,
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Authorization"
+                }
+              },
+              {
+                "name": "session",
+                "in": "cookie",
+                "required": false,
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Session"
+                }
+              }
+            ],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Order"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Receipt"
+                    }
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/search": {
+          "get": {
+            "tags": [
+              "orders"
+            ],
+            "summary": "Search Orders",
+            "operationId": "search_orders",
+            "parameters": [
+              {
+                "name": "q",
+                "in": "query",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "title": "Q"
+                }
+              },
+              {
+                "name": "tag",
+                "in": "query",
+                "required": false,
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": [],
+                  "title": "Tag"
+                }
+              },
+              {
+                "name": "kind",
+                "in": "query",
+                "required": false,
+                "schema": {
+                  "enum": [
+                    "open",
+                    "closed"
+                  ],
+                  "type": "string",
+                  "default": "open",
+                  "title": "Kind"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "title": "Response Search Orders"
+                    }
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/text/{name}": {
+          "get": {
+            "summary": "Read a text",
+            "operationId": "read-text",
+            "parameters": [
+              {
+                "name": "name",
+                "in": "path",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "title": "Name"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {}
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/boom": {
+          "get": {
+            "summary": "Boom",
+            "operationId": "boom",
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object",
+                      "title": "Response Boom"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/conflict": {
+          "get": {
+            "summary": "Conflict",
+            "operationId": "conflict",
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object",
+                      "title": "Response Conflict"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/gone": {
+          "delete": {
+            "summary": "Gone",
+            "operationId": "gone",
+            "responses": {
+              "204": {
+                "description": "Successful Response"
+              }
+            }
+          }
+        },
+        "/sum": {
+          "post": {
+            "summary": "Sum All",
+            "operationId": "sum_all",
+            "requestBody": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array",
+                    "title": "Body"
+                  }
+                }
+              },
+              "required": true
+            },
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "integer",
+                      "title": "Response Sum All"
+                    }
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/map": {
+          "post": {
+            "summary": "Map All",
+            "operationId": "map_all",
+            "requestBody": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": {
+                      "type": "integer"
+                    },
+                    "type": "object",
+                    "title": "Body"
+                  }
+                }
+              },
+              "required": true
+            },
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "type": "object",
+                      "title": "Response Map All"
+                    }
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/tree": {
+          "post": {
+            "summary": "Tree",
+            "operationId": "tree",
+            "requestBody": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Node-Input"
+                  }
+                }
+              },
+              "required": true
+            },
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Node-Output"
+                    }
+                  }
+                }
+              },
+              "422": {
+                "description": "Validation Error",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "/hidden": {
+          "get": {
+            "summary": "Hidden",
+            "operationId": "hidden",
+            "responses": {
+              "200": {
+                "description": "Successful Response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "string",
+                      "title": "Response Hidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "components": {
+        "schemas": {
+          "HTTPValidationError": {
+            "properties": {
+              "detail": {
+                "items": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "type": "array",
+                "title": "Detail"
+              }
+            },
+            "type": "object",
+            "title": "HTTPValidationError"
+          },
+          "Item": {
+            "properties": {
+              "sku": {
+                "type": "string",
+                "title": "Sku"
+              },
+              "qty": {
+                "type": "integer",
+                "title": "Qty",
+                "default": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "sku"
+            ],
+            "title": "Item",
+            "description": "A line of an order."
+          },
+          "Node-Input": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "children": {
+                "items": {
+                  "$ref": "#/components/schemas/Node-Input"
+                },
+                "type": "array",
+                "title": "Children"
+              }
+            },
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "title": "Node",
+            "description": "A tree."
+          },
+          "Node-Output": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "children": {
+                "items": {
+                  "$ref": "#/components/schemas/Node-Output"
+                },
+                "type": "array",
+                "title": "Children"
+              }
+            },
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "title": "Node",
+            "description": "A tree."
+          },
+          "Order": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "type": "array",
+                "title": "Items",
+                "description": "The lines."
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Note"
+              },
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Id"
+              }
+            },
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "title": "Order",
+            "description": "An order."
+          },
+          "Receipt": {
+            "properties": {
+              "path_id": {
+                "type": "integer",
+                "title": "Path Id"
+              },
+              "dry": {
+                "type": "boolean",
+                "title": "Dry"
+              },
+              "order": {
+                "$ref": "#/components/schemas/Order"
+              }
+            },
+            "type": "object",
+            "required": [
+              "path_id",
+              "dry",
+              "order"
+            ],
+            "title": "Receipt",
+            "description": "What a created order answers."
+          },
+          "ValidationError": {
+            "properties": {
+              "loc": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array",
+                "title": "Location"
+              },
+              "msg": {
+                "type": "string",
+                "title": "Message"
+              },
+              "type": {
+                "type": "string",
+                "title": "Error Type"
+              },
+              "input": {
+                "title": "Input"
+              },
+              "ctx": {
+                "type": "object",
+                "title": "Context"
+              }
+            },
+            "type": "object",
+            "required": [
+              "loc",
+              "msg",
+              "type"
+            ],
+            "title": "ValidationError"
+          }
+        }
+      }
+    },
+    "operations": [
+      "read-text",
+      "boom",
+      "conflict",
+      "gone",
+      "sum_all",
+      "map_all",
+      "tree"
+    ],
+    "tags": [
+      "orders"
+    ],
+    "selected": [
+      "boom",
+      "conflict",
+      "create_order",
+      "gone",
+      "map_all",
+      "read-text",
+      "search_orders",
+      "sum_all",
+      "tree"
+    ],
+    "tools": [
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": [
+              "orders"
+            ]
+          }
+        },
+        "description": "Create an order.\n\nIt is charged at once.",
+        "inputSchema": {
+          "properties": {
+            "id__path": {
+              "type": "integer",
+              "title": "Id",
+              "description": "(Path parameter)"
+            },
+            "dry": {
+              "type": "boolean",
+              "title": "Dry",
+              "default": false
+            },
+            "x-trace": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Trace"
+            },
+            "items": {
+              "items": {
+                "properties": {
+                  "sku": {
+                    "type": "string",
+                    "title": "Sku"
+                  },
+                  "qty": {
+                    "type": "integer",
+                    "title": "Qty",
+                    "default": 1
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "sku"
+                ],
+                "title": "Item",
+                "description": "A line of an order."
+              },
+              "type": "array",
+              "title": "Items",
+              "description": "The lines."
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Note"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Id"
+            }
+          },
+          "required": [
+            "id__path",
+            "items"
+          ],
+          "type": "object"
+        },
+        "name": "create_order",
+        "outputSchema": {
+          "properties": {
+            "path_id": {
+              "type": "integer",
+              "title": "Path Id"
+            },
+            "dry": {
+              "type": "boolean",
+              "title": "Dry"
+            },
+            "order": {
+              "properties": {
+                "items": {
+                  "items": {
+                    "properties": {
+                      "sku": {
+                        "type": "string",
+                        "title": "Sku"
+                      },
+                      "qty": {
+                        "type": "integer",
+                        "title": "Qty",
+                        "default": 1
+                      }
+                    },
+                    "type": "object",
+                    "required": [
+                      "sku"
+                    ],
+                    "title": "Item",
+                    "description": "A line of an order."
+                  },
+                  "type": "array",
+                  "title": "Items",
+                  "description": "The lines."
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Note"
+                },
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Id"
+                }
+              },
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "title": "Order",
+              "description": "An order."
+            }
+          },
+          "required": [
+            "path_id",
+            "dry",
+            "order"
+          ],
+          "type": "object",
+          "title": "Receipt",
+          "description": "What a created order answers.",
+          "x-fastmcp-top-level-schema": "Receipt"
+        },
+        "title": "Create Order"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": [
+              "orders"
+            ]
+          }
+        },
+        "description": "Search Orders",
+        "inputSchema": {
+          "properties": {
+            "q": {
+              "type": "string",
+              "title": "Q"
+            },
+            "tag": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "title": "Tag",
+              "default": []
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ],
+              "title": "Kind",
+              "default": "open"
+            }
+          },
+          "required": [
+            "q"
+          ],
+          "type": "object"
+        },
+        "name": "search_orders",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "title": "Response Search Orders"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "title": "Search Orders"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Read a text",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "read_text",
+        "title": "Read Text"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Boom",
+        "inputSchema": {
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "name": "boom",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Response Boom"
+        },
+        "title": "Boom"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Conflict",
+        "inputSchema": {
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "name": "conflict",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Response Conflict"
+        },
+        "title": "Conflict"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Gone",
+        "inputSchema": {
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "name": "gone",
+        "title": "Gone"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Sum All",
+        "inputSchema": {
+          "properties": {
+            "body": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array",
+              "title": "Body"
+            }
+          },
+          "required": [
+            "body"
+          ],
+          "type": "object"
+        },
+        "name": "sum_all",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "type": "integer",
+              "title": "Response Sum All"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "title": "Sum All"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Map All",
+        "inputSchema": {
+          "properties": {
+            "body": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object",
+              "title": "Body"
+            }
+          },
+          "required": [
+            "body"
+          ],
+          "type": "object"
+        },
+        "name": "map_all",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Response Map All"
+        },
+        "title": "Map All"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "Tree",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name"
+            },
+            "children": {
+              "items": {
+                "$ref": "#/$defs/Node-Input"
+              },
+              "type": "array",
+              "title": "Children"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "$defs": {
+            "Node-Input": {
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "children": {
+                  "items": {
+                    "$ref": "#/$defs/Node-Input"
+                  },
+                  "type": "array",
+                  "title": "Children"
+                }
+              },
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "title": "Node",
+              "description": "A tree."
+            }
+          }
+        },
+        "name": "tree",
+        "outputSchema": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name"
+            },
+            "children": {
+              "items": {
+                "$ref": "#/$defs/Node-Output"
+              },
+              "type": "array",
+              "title": "Children"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "title": "Node",
+          "description": "A tree.",
+          "x-fastmcp-top-level-schema": "Node-Output",
+          "$defs": {
+            "Node-Output": {
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "children": {
+                  "items": {
+                    "$ref": "#/$defs/Node-Output"
+                  },
+                  "type": "array",
+                  "title": "Children"
+                }
+              },
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "title": "Node",
+              "description": "A tree."
+            }
+          }
+        },
+        "title": "Tree"
+      }
+    ],
+    "calls": [
+      {
+        "name": "create_order",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"create_order\", \"arguments\": {\"id\": \"body\", \"id__path\": 7, \"dry\": true, \"items\": [{\"sku\": \"a\"}], \"authorization\": \"Bearer evil\", \"x-trace\": \"z\"}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"path_id\":7,\"dry\":true,\"order\":{\"items\":[{\"sku\":\"a\",\"qty\":1}],\"note\":null,\"id\":\"body\"}}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "path_id": 7,
+                "dry": true,
+                "order": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "qty": 1
+                    }
+                  ],
+                  "note": null,
+                  "id": "body"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "create_order",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"create_order\", \"arguments\": {\"id__path\": 7}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'create_order'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "create_order",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"create_order\", \"arguments\": {\"items\": [{\"sku\": \"a\"}]}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'create_order'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "search_orders",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"search_orders\", \"arguments\": {\"q\": \"a b&c=d\", \"tag\": [\"x\", \"y\"], \"kind\": null}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"result\":[\"a b&c=d\",\"x\",\"y\",\"open\",\"localhost\",\"Bearer caller\"]}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "result": [
+                  "a b&c=d",
+                  "x",
+                  "y",
+                  "open",
+                  "localhost",
+                  "Bearer caller"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "search_orders",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"search_orders\", \"arguments\": {\"q\": \"\\u00e9\", \"unknown\": 1}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"result\":[\"é\",\"open\",\"localhost\",\"Bearer caller\"]}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "result": [
+                  "é",
+                  "open",
+                  "localhost",
+                  "Bearer caller"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "search_orders",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"search_orders\", \"arguments\": {\"q\": \"x\", \"kind\": \"other\"}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'search_orders'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "read_text",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"read_text\", \"arguments\": {\"name\": \"a.b c\"}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "hi a.b c",
+                  "type": "text"
+                }
+              ],
+              "isError": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "read_text",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"read_text\", \"arguments\": {\"name\": \"..\"}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'read_text'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "read_text",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"read_text\", \"arguments\": {\"name\": \"%2e%2e\"}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'read_text'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "boom",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"boom\", \"arguments\": {}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'boom'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "conflict",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"conflict\", \"arguments\": {}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "Error calling tool 'conflict'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "gone",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"gone\", \"arguments\": {}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "",
+                  "type": "text"
+                }
+              ],
+              "isError": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "sum_all",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"sum_all\", \"arguments\": {\"body\": [1, 2]}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"result\":3}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "result": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "map_all",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"map_all\", \"arguments\": {\"body\": {\"a\": 1}}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"a\":1}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "a": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "tree",
+        "method": "POST",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-user": "ana",
+          "authorization": "Bearer caller"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\", \"params\": {\"name\": \"tree\", \"arguments\": {\"name\": \"a\", \"children\": [{\"name\": \"b\"}]}}}",
+        "status": 200,
+        "media_type": "text/event-stream",
+        "messages": [
+          {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "text": "{\"name\":\"a\",\"children\":[{\"name\":\"b\",\"children\":[]}]}",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "name": "a",
+                "children": [
+                  {
+                    "name": "b",
+                    "children": []
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "refusals": [
+    {
+      "operations": [],
+      "tags": [],
+      "error": "add_fastapi_routes needs operations= or tags=; exposing every route of the app is not a default"
+    },
+    {
+      "operations": [
+        "zeta",
+        "boom",
+        "alpha"
+      ],
+      "tags": [],
+      "error": "no route has operation_id alpha, zeta"
+    },
+    {
+      "operations": [],
+      "tags": [
+        "orders",
+        "zeta",
+        "alpha"
+      ],
+      "error": "no route is tagged alpha, zeta"
+    }
+  ],
+  "client": [
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "one"
+          },
+          {
+            "type": "text",
+            "text": "two"
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "one\ntwo",
+      "artifacts": []
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "image",
+            "data": "aGk=",
+            "mimeType": "image/png"
+          },
+          {
+            "type": "image",
+            "data": "aGk=",
+            "mimeType": "image/png"
+          },
+          {
+            "type": "audio",
+            "data": "aGk=",
+            "mimeType": "audio/mpeg"
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "Saved image as draw-1.png.\nSaved image as draw-2.png.\nSaved audio as draw.mp3.",
+      "artifacts": [
+        {
+          "name": "draw-1.png",
+          "media_type": "image/png",
+          "data": "hi",
+          "description": "image from MCP tool draw"
+        },
+        {
+          "name": "draw-2.png",
+          "media_type": "image/png",
+          "data": "hi",
+          "description": "image from MCP tool draw"
+        },
+        {
+          "name": "draw.mp3",
+          "media_type": "audio/mpeg",
+          "data": "hi",
+          "description": "audio from MCP tool draw"
+        }
+      ]
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "image",
+            "data": "aGk=",
+            "mimeType": "image/tiff"
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "Saved image as draw.bin.",
+      "artifacts": [
+        {
+          "name": "draw.bin",
+          "media_type": "image/tiff",
+          "data": "hi",
+          "description": "image from MCP tool draw"
+        }
+      ]
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "resource",
+            "resource": {
+              "uri": "file:///tmp/a%20b.tar.gz",
+              "blob": "aGk=",
+              "mimeType": "application/gzip"
+            }
+          },
+          {
+            "type": "resource",
+            "resource": {
+              "uri": "https://h.test/x/report?v=1#top",
+              "blob": "aGk=",
+              "mimeType": "application/pdf"
+            }
+          },
+          {
+            "type": "resource",
+            "resource": {
+              "uri": "https://h.test/",
+              "blob": "aGk="
+            }
+          },
+          {
+            "type": "resource",
+            "resource": {
+              "uri": "mem://box/.env",
+              "blob": "aGk=",
+              "mimeType": "text/plain"
+            }
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "Saved file:///tmp/a%20b.tar.gz as a b.tar.gz.\nSaved https://h.test/x/report?v=1#top as report.pdf.\nSaved https://h.test/ as draw.bin.\nSaved mem://box/.env as .env.txt.",
+      "artifacts": [
+        {
+          "name": "a b.tar.gz",
+          "media_type": "application/gzip",
+          "data": "hi",
+          "description": "resource file:///tmp/a%20b.tar.gz from MCP tool draw"
+        },
+        {
+          "name": "report.pdf",
+          "media_type": "application/pdf",
+          "data": "hi",
+          "description": "resource https://h.test/x/report?v=1#top from MCP tool draw"
+        },
+        {
+          "name": "draw.bin",
+          "media_type": "application/octet-stream",
+          "data": "hi",
+          "description": "resource https://h.test/ from MCP tool draw"
+        },
+        {
+          "name": ".env.txt",
+          "media_type": "text/plain",
+          "data": "hi",
+          "description": "resource mem://box/.env from MCP tool draw"
+        }
+      ]
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "resource",
+            "resource": {
+              "uri": "file:///n.txt",
+              "text": "notes"
+            }
+          },
+          {
+            "type": "resource_link",
+            "uri": "https://h.test/doc",
+            "name": "doc"
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "notes\nResource: https://h.test/doc",
+      "artifacts": []
+    },
+    {
+      "result": {
+        "content": [],
+        "structuredContent": {
+          "ação": [
+            1,
+            2.5,
+            null,
+            true
+          ]
+        }
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "{\"ação\": [1, 2.5, null, true]}",
+      "artifacts": []
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "one"
+          }
+        ],
+        "structuredContent": {
+          "a": 1
+        }
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "one",
+      "artifacts": []
+    },
+    {
+      "result": {
+        "content": []
+      },
+      "tool": "art_draw",
+      "description": "",
+      "text": "",
+      "artifacts": []
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "one"
+          }
+        ],
+        "isError": true
+      },
+      "tool": "art_draw",
+      "description": "",
+      "refused": "one"
+    },
+    {
+      "result": {
+        "content": [],
+        "isError": true
+      },
+      "tool": "art_draw",
+      "description": "",
+      "refused": "the MCP tool 'draw' failed"
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "image",
+            "data": "***",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "tool": "art_draw",
+      "description": "",
+      "refused": "the MCP server sent invalid base64 content"
+    },
+    {
+      "error": {
+        "code": -32602,
+        "message": "Unknown tool: draw"
+      },
+      "tool": "art_draw",
+      "description": "",
+      "refused": "the MCP server 'art' refused 'draw': Unknown tool: draw"
+    }
+  ]
+}

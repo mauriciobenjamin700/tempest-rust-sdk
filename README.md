@@ -110,6 +110,8 @@ the provider-neutral payment contract (`PixProvider`, `CardProvider`,
 (`StripeClient`, `StripeWebhookEvent`) behind `http`,
 the zap-api `WhatsApp` gateway (`ZapClient`) behind `http`, with its webhook
 router behind `api` and the `ZapInbox` behind `db`,
+an MCP endpoint over agent tools and chosen routes (`mount_mcp`) and an MCP
+client (`McpToolset`) behind the `mcp` feature,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

@@ -87,7 +87,10 @@
 //! delegation, structured answers, skills, memory, ready tools) lives under
 //! `tempest_rust_sdk::agents`, always compiled, with the tables behind `db`,
 //! the Redis facts behind `cache`, the municipality search behind `geo` and
-//! the router behind `api` + `sse`.
+//! the router behind `api` + `sse`. The Model Context Protocol lives under
+//! `tempest_rust_sdk::mcp`, behind the `mcp` feature: an endpoint that
+//! serves those tools and chosen routes, and a client that brings the tools
+//! of another server to an agent.
 
 extern crate self as tempest_rust_sdk;
 
@@ -139,6 +142,8 @@ pub mod integrations;
 #[cfg(any(feature = "email", feature = "admin"))]
 mod jinja;
 pub mod locations;
+#[cfg(feature = "mcp")]
+pub mod mcp;
 #[cfg(any(
     feature = "email",
     feature = "http",
@@ -233,6 +238,14 @@ mod docs_examples {
     ))]
     #[doc = include_str!("../../../docs/agents.en.md")]
     struct AgentsEnUs;
+
+    #[cfg(feature = "mcp")]
+    #[doc = include_str!("../../../docs/mcp.md")]
+    struct McpPtBr;
+
+    #[cfg(feature = "mcp")]
+    #[doc = include_str!("../../../docs/mcp.en.md")]
+    struct McpEnUs;
 
     #[cfg(all(feature = "admin", feature = "sqlite"))]
     #[doc = include_str!("../../../docs/admin.md")]

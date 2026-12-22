@@ -105,6 +105,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `make_ai_chat_router`, com o dono da memória resolvido antes de o corpo ser lido,
   e `make_genai_router` (`/generate`, `/generate/stream`, `/chat`, `/embed` e
   `/rag`), com os tetos de `GenAiRequestLimits`.
+- `mcp`, feature `mcp` (D130): Model Context Protocol dos dois lados.
+  `mount_mcp` serve um `McpServer` num app axum, com `McpAccess` (quem entra),
+  `mcp_principal`, `Host` e `Origin` conferidos e corpo limitado.
+  `add_agent_tools` expõe as ferramentas de `agents` e `add_axum_routes`, rotas
+  escolhidas do documento OpenAPI, com a credencial de quem chamou. `McpToolset`
+  leva as ferramentas de outro servidor (HTTP ou subprocesso) a um `Agent`. Nova
+  dependência opcional `rmcp`.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

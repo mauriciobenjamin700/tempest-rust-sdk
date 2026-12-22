@@ -469,6 +469,7 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
 }
 
 #[cfg(any(
+    feature = "mcp",
     feature = "mfa",
     feature = "sessions",
     feature = "s3",

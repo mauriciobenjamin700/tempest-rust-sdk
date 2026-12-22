@@ -139,6 +139,7 @@ from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
 from python_apify_fixtures import record_apify
 from python_linkedin_fixtures import record_linkedin
+from python_mcp_fixtures import record_mcp
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
@@ -455,6 +456,7 @@ def main() -> None:
         ("agents_storage.json", record_agents_storage),
         ("genai_usage.json", record_genai_usage),
         ("genai_pipeline.json", record_genai_pipeline),
+        ("mcp.json", record_mcp),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
