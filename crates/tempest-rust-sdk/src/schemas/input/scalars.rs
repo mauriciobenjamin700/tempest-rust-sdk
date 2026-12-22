@@ -427,9 +427,16 @@ impl FromInput for Map<String, Value> {
         ])
     }
 
+    /// A `dict[str, Any]`: every key stripped, as any string of a schema;
+    /// the values stay as they came.
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         if let Value::Object(object) = input {
-            return Some(object.clone());
+            return Some(
+                object
+                    .iter()
+                    .map(|(key, value)| (key.trim().to_owned(), value.clone()))
+                    .collect(),
+            );
         }
         errors.push(
             loc,

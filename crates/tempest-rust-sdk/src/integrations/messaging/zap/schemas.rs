@@ -15,8 +15,7 @@ use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::integrations::messaging::wire::{Rule, WireBody, WireField, lax, nullable, wire_enum};
-use crate::schemas::input::InputErrors;
+use crate::integrations::wire::{Rule, WireBody, lax, nullable, wire_enum};
 use crate::schemas::{Validate, ValidateError, utc_datetime};
 
 /// A phone number, digits only.
@@ -88,12 +87,6 @@ wire_enum! {
         Recording => "recording",
         /// `paused`: clears the indicator.
         Paused => "paused",
-    }
-}
-
-impl WireField for TypingRequestState {
-    fn wire(&self, _name: &str, _rule: &Rule, _errors: &mut InputErrors) -> Option<Value> {
-        Some(Value::from(self.as_str()))
     }
 }
 

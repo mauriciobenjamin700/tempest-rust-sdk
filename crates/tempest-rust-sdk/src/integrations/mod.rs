@@ -19,3 +19,5 @@ pub mod storage;
 pub mod subscriptions;
 #[cfg(feature = "http")]
 mod timestamped;
+#[cfg(feature = "http")]
+mod wire;

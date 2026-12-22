@@ -4,7 +4,7 @@
 use std::fmt;
 
 use super::ZapStreamFrameError;
-use crate::integrations::messaging::wire::describe;
+use crate::integrations::wire::describe;
 use crate::schemas::ValidateError;
 
 /// The close codes of a connection that ended well.

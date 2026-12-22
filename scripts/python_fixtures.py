@@ -22,6 +22,8 @@ Some recorders also write data the crate embeds, all of it under
 - ``geo/data/`` and ``locations/br_locations.json``
   (``python_geo_fixtures.py``).
 - ``integrations/payment/stripe/events.rs`` (``python_stripe_fixtures.py``).
+- ``integrations/payment/openpix/schemas`` and ``client``
+  (``generate_payment_clients.py``).
 """
 
 import json
@@ -54,6 +56,7 @@ from tempest_fastapi_sdk.exceptions import (
 )
 from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
+from generate_payment_clients import generate_payment_client
 from python_admin_export_fixtures import record_admin_export
 from python_admin_fixtures import record_admin
 from python_agents_fixtures import record_agents
@@ -473,6 +476,7 @@ def main() -> None:
     write_unicode_tables(CRATE / "src" / "text" / "unicode_tables.json")
     write_geo_data(CRATE)
     write_stripe_events(CRATE)
+    generate_payment_client("openpix")
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

@@ -22,7 +22,7 @@ use serde_json::{Map, Value};
 use super::schemas::AcceptedResponseStatus;
 #[cfg(feature = "api")]
 use crate::exceptions::{AppError, UnauthorizedException, missing_extension};
-use crate::integrations::messaging::wire::{lax, wire_enum};
+use crate::integrations::wire::{lax, wire_enum};
 #[cfg(feature = "api")]
 use crate::python::latin1;
 use crate::python::str_value;

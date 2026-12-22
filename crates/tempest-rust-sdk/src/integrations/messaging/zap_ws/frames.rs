@@ -10,7 +10,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::integrations::messaging::wire::{Rule, WireBody, describe, lax, wire_enum};
+use crate::integrations::wire::{Rule, WireBody, describe, lax, wire_enum};
 use crate::python::{dumps_ascii, repr_value};
 use crate::schemas::{Validate, ValidateError};
 
