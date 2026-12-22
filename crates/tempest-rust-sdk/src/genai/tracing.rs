@@ -4,11 +4,29 @@ use std::fmt;
 use std::future::Future;
 use std::sync::{Mutex, PoisonError};
 
+use serde_json::Value;
+
 use super::tokens::TokenUsage;
 
 /// The instrumentation scope of the spans.
 #[cfg(feature = "otel")]
 const GENAI_TRACER: &str = "tempest.genai";
+
+/// An attribute value with the type the JSON one has; `None` for `null`.
+#[cfg(feature = "otel")]
+fn otel_value(value: &Value) -> Option<opentelemetry::Value> {
+    Some(match value {
+        Value::Null => return None,
+        Value::Bool(flag) => (*flag).into(),
+        Value::Number(number) => match (number.as_i64(), number.as_f64()) {
+            (Some(integer), _) => integer.into(),
+            (None, Some(float)) => float.into(),
+            (None, None) => number.to_string().into(),
+        },
+        Value::String(text) => text.clone().into(),
+        Value::Array(_) | Value::Object(_) => value.to_string().into(),
+    })
+}
 
 /// One span following OpenTelemetry's conventions for generative AI, named
 /// `"{operation} {model}"`.
@@ -42,7 +60,7 @@ const GENAI_TRACER: &str = "tempest.genai";
 pub struct GenAiSpan {
     operation: String,
     model: String,
-    attributes: Vec<(String, String)>,
+    attributes: Vec<(String, Value)>,
     tokens: Mutex<(Option<u64>, Option<u64>)>,
 }
 
@@ -59,9 +77,11 @@ impl GenAiSpan {
         }
     }
 
-    /// The span with one more attribute (`gen_ai.request.top_k`).
+    /// The span with one more attribute (`gen_ai.request.top_k`). Numbers,
+    /// booleans and strings keep their type, `null` is dropped, and anything
+    /// else is written as JSON.
     #[must_use]
-    pub fn attribute(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+    pub fn attribute(mut self, name: impl Into<String>, value: impl Into<Value>) -> Self {
         self.attributes.push((name.into(), value.into()));
         self
     }
@@ -109,7 +129,7 @@ impl GenAiSpan {
         attributes.extend(
             self.attributes
                 .iter()
-                .map(|(name, value)| KeyValue::new(name.clone(), value.clone())),
+                .filter_map(|(name, value)| Some(KeyValue::new(name.clone(), otel_value(value)?))),
         );
         let span: TimedSpan = TimedSpan::open(
             GENAI_TRACER,

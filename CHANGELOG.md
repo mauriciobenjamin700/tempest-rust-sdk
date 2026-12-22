@@ -55,6 +55,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   gera o JSON Schema do struct, igual ao do Pydantic, com o atributo novo
   `description = "..."`. `FromInput` ganha `json_schema` e `json_default`, com
   padrão.
+- `genai::rag` (D124): a camada de RAG que não roda modelo. Sem feature:
+  `chunk_text`, `build_context`, `reciprocal_rank_fusion`, `Bm25Okapi`,
+  `Retriever`, `HybridRetriever`, `InMemoryVectorStore`, `SemanticNameIndex`,
+  `HybridNameIndex`, `rank_hits`, os traits `SupportsRerank` e `VectorStore`, e
+  `RagError`, que vira `AppError`. Em `genai::`, `cosine_similarity`,
+  `EmbeddingPrefixes`, `NOMIC_EMBED_TEXT_PREFIXES` e
+  `MULTILINGUAL_E5_PREFIXES`. Com `http`:
+  `SearxngBackend`, `WebSearch` e `ContentExtractor`, que recusa endereço
+  privado também depois de um redirecionamento. Com `db`: `PgVectorStore` e
+  `PgChatMemory` sobre pgvector. `SupportsEmbed` ganha `model_id` (com default)
+  e `GenAiSpan::attribute` aceita número e booleano, além de texto.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

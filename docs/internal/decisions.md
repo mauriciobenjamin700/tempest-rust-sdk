@@ -5608,6 +5608,86 @@ bytes. Ficam de fora: `ModelDtypeEnum`, `GPUInfo`, `HardwareInfo`,
 `embedding_prefixes`; `SupportsImageGeneration`, `SupportsVisionGenerate` e
 `SupportsWebRetrieve`.
 
+## D124 — `genai::rag`: a parte sem inferência local (2026-12-22)
+
+**Contexto.** O `tempest_fastapi_sdk.genai.rag` v1.0.0 mistura duas coisas: a
+lógica de RAG (fatiar, buscar, fundir, montar o contexto) e modelos locais
+(`transformers`, `onnxruntime`). A inferência local saiu do roadmap (D9). O
+resto só precisa de um embedder, venha ele de onde vier.
+
+**Decisão.**
+
+- **Nenhuma crate nova.** O núcleo compila sem feature. `http` abre `search` e
+  `extract`; `db` abre `pg_vectorstore` e `pg_memory`. Nenhum item pede as duas
+  juntas.
+- **Os traits são os do `genai` (D123).** `SupportsEmbed` e `SupportsRetrieve`
+  vêm de `genai/protocols.rs`; o `rag` os reexporta porque o Python também os
+  expõe em `genai.rag`. `VectorStore`, `SupportsRerank` e `WebSearchBackend` são
+  daqui e devolvem `GenAiFuture`, a mesma convenção de erro.
+- **`RagError`** existe ao lado do `GenAiError` porque o `Failed` deste prefixa
+  "generation failed:", e a mensagem do Python tem de sair igual. O erro que vem
+  de um trait chega inteiro em `RagError::GenAi`: um `HostedApiError` com seu
+  status continua reconhecível. Na ida e volta por um trait, um `RagError` volta
+  a ser ele mesmo. A conversão em `AppError` é a do `GenAiError`: `500` no log.
+- **`SupportsEmbed::model_id`**, com default `None`, é o
+  `getattr(embedder, "model_id", "rag")` do Python. O `Retriever` abre o span
+  `retrieve <modelo>` com `gen_ai.request.top_k`. Para o `top_k` sair inteiro,
+  como no Python, `GenAiSpan::attribute` passou a receber `impl Into<Value>`;
+  quem passava texto não muda.
+- **Caminhos do Python**: `cosine_similarity` e os prefixos ficam em `genai::`,
+  sem cópia em `rag`. A aritmética mora em `genai/embeddings.rs`.
+- **BM25 portado do `rank_bm25` 0.2.2** (`Bm25Okapi`), com as constantes
+  nomeadas. A soma é a de Neumaier, a do `sum()` do CPython 3.12+: os escores
+  batem no último bit.
+- **`TextExtractor` no lugar do `trafilatura`.** Quem usa passa a função que tira
+  o texto do HTML. O SDK não traz uma padrão: o Python também não tem plano B sem
+  o `trafilatura`.
+- **`ContentExtractor` cria o próprio cliente**, porque a proteção de rede é o
+  resolvedor DNS dele (`EgressGuard`). O endereço conferido é o endereço
+  conectado, e cada redirecionamento passa pela mesma checagem.
+- **`PgVectorStore` e `PgChatMemory` recebem `DatabaseConnection`.** O nome da
+  tabela é validado e citado; vetor e filtro vão como parâmetro. `AnnIndex` é um
+  enum fechado: `lists` com HNSW não compila.
+- **O schema é criado sob `pg_advisory_xact_lock`**, para processos que sobem
+  juntos.
+- **Contrato** em `genai_rag_contract.rs`, `genai_rag_http_contract.rs` e
+  `genai_rag_pg_contract.rs`. O último usa um PostgreSQL 17 com pgvector 0.8.7
+  descartável (`scripts/with_pgvector.sh`), que entrou no `make test` e no
+  `make fixtures`.
+- **Fora:** `chroma`, `pdf` e o reranker local. `PdfPage` existe como schema.
+
+**Divergências conscientes.**
+
+- Defeitos do Python v1.0.0 que não vieram:
+  1. Duas primeiras buscas simultâneas no `SemanticNameIndex` indexam em dobro e
+     dão `IndexError`. Aqui fica um resultado só.
+  2. `HybridRetriever.index` de um acervo sem palavra nenhuma dá
+     `ZeroDivisionError` depois de já ter gravado os vetores. Aqui é aceito.
+  3. `title` ou `content` `null` do SearXNG vira o texto `"None"`. Aqui, vazio.
+  4. Resposta do SearXNG que é uma lista estoura `AttributeError` cru. Aqui é
+     `RagError::Failed`.
+  5. Tabela com nome de 63 bytes: o índice `_source_idx` é truncado para o nome
+     da própria tabela e nunca é criado, sem aviso. Aqui o corte é na parte da
+     tabela.
+  6. `extract_many(concurrency=0)` trava para sempre. Aqui é `NonZeroUsize`.
+  7. O erro do SearXNG traz a URL, com a pergunta do usuário. Aqui só o status.
+  8. Processos que sobem juntos disputam o `CREATE EXTENSION IF NOT EXISTS`:
+     em 8 `ensure_schema` simultâneos, 7 deram `UniqueViolationError`. Aqui, o
+     advisory lock.
+- `ContentExtractor` recusa conteúdo que não é texto, `Content-Encoding` que não
+  seja `identity` e charset fora de UTF-8, ASCII, Latin-1 e CP1252. O Python lê
+  qualquer tipo.
+- `SemanticNameIndex` soma em `f64`; o Python com NumPy usa `float32`.
+- `top_k`, `ef_search` e `probes` não aceitam negativo nem zero onde não faz
+  sentido. `rank_hits` é público.
+- `user_agent` padrão é `tempest-rust-sdk/genai`.
+
+**Consequências.**
+
+- `make test` e `make fixtures` passam a subir mais um contêiner.
+- No Python só o `Embedder` local tem `model_id`; os hospedados e o do Ollama
+  têm `model`, e o span deles sai `retrieve rag`. O default mantém isso.
+
 ## D125 — `testing::fakes`: o cliente real, respondido dentro do processo (2026-12-22)
 
 **Contexto.** No Python o fake substitui qualquer coisa por *duck typing*. Aqui
