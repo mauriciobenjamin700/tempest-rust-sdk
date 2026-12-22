@@ -1,0 +1,5526 @@
+{
+  "defaults": {
+    "url": "http://127.0.0.1:11434",
+    "slack": 16,
+    "think_levels": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "generator": {
+      "base_url": "http://127.0.0.1:11434",
+      "timeout": 120.0,
+      "keep_alive": null,
+      "http_client": null,
+      "transport": null,
+      "retry_policy": null,
+      "metrics": null,
+      "generation_cache": null,
+      "config": null,
+      "num_ctx": null,
+      "options": null,
+      "think": null,
+      "truncate": null
+    },
+    "embedder": {
+      "base_url": "http://127.0.0.1:11434",
+      "timeout": 120.0,
+      "keep_alive": null,
+      "http_client": null,
+      "transport": null,
+      "retry_policy": null,
+      "metrics": null,
+      "generation_cache": null,
+      "query_prefix": "",
+      "passage_prefix": ""
+    },
+    "batch_size": 32,
+    "retry_on_read_timeout": false
+  },
+  "refused": [
+    [
+      {
+        "num_ctx": 4096,
+        "options": {
+          "num_ctx": 2048
+        }
+      },
+      "num_ctx given both as an argument and in options"
+    ],
+    [
+      {
+        "num_ctx": 4096,
+        "options": {
+          "num_ctx": null
+        }
+      },
+      "num_ctx given both as an argument and in options"
+    ]
+  ],
+  "calls": [
+    {
+      "name": "generate",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "generate config",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "max_new_tokens": 64,
+        "temperature": 0.5,
+        "top_p": 0.9,
+        "top_k": 40,
+        "repetition_penalty": 1.1,
+        "do_sample": true,
+        "seed": 7,
+        "stop": [
+          "###",
+          "fim"
+        ]
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"num_predict\":64,\"temperature\":0.5,\"top_p\":0.9,\"top_k\":40,\"repeat_penalty\":1.1,\"seed\":7,\"stop\":[\"###\",\"fim\"]}}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "greedy",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "do_sample": false
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"temperature\":0.0}}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "greedy with a temperature",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "do_sample": false,
+        "temperature": 0.3
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"temperature\":0.3}}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "greedy with a null temperature",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "do_sample": false,
+        "temperature": null
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "overrides win",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "max_new_tokens": 8,
+        "top_k": 3
+      },
+      "kwargs": {
+        "max_new_tokens": 9,
+        "mirostat": 2,
+        "top_k": null,
+        "stop": [
+          "x"
+        ]
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"num_predict\":9,\"mirostat\":2,\"stop\":[\"x\"]}}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "every default",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "num_ctx": 8192,
+        "options": {
+          "num_thread": 8,
+          "top_k": 1,
+          "temperature": 0.9
+        },
+        "think": "low",
+        "truncate": false,
+        "keep_alive": "5m",
+        "config": {
+          "temperature": 0.1,
+          "max_new_tokens": 10,
+          "stop": [
+            "a"
+          ]
+        }
+      },
+      "config": {
+        "max_new_tokens": 20
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"num_thread\":8,\"top_k\":1,\"temperature\":0.1,\"num_ctx\":8192,\"num_predict\":20,\"stop\":[\"a\"]},\"keep_alive\":\"5m\",\"think\":\"low\",\"truncate\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "defaults overridden",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "num_ctx": 8192,
+        "think": "low",
+        "truncate": false,
+        "keep_alive": 0
+      },
+      "kwargs": {
+        "think": false,
+        "truncate": true,
+        "num_ctx": 1024
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"num_ctx\":1024},\"keep_alive\":0,\"think\":false,\"truncate\":true}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "keep alive seconds",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "keep_alive": 300
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"keep_alive\":300}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "keep alive forever",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "keep_alive": -1
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"keep_alive\":-1}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "keep alive fraction",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "keep_alive": 0.5
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"keep_alive\":0.5}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think None",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": null
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think True",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":true}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think False",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": false
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think low",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": "low"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":\"low\"}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think medium",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": "medium"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":\"medium\"}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "think high",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": "high"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":\"high\"}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "bad think 'max'",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": "max"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'max'"
+      }
+    },
+    {
+      "name": "bad think ''",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": ""
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got ''"
+      }
+    },
+    {
+      "name": "bad think 'Low'",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": "Low"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'Low'"
+      }
+    },
+    {
+      "name": "bad think 1",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": 1
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 1"
+      }
+    },
+    {
+      "name": "bad think 0.5",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": 0.5
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 0.5"
+      }
+    },
+    {
+      "name": "bad truncate 'no'",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "truncate": "no"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "truncate must be None or a bool, got 'no'"
+      }
+    },
+    {
+      "name": "bad truncate 0",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "truncate": 0
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "truncate must be None or a bool, got 0"
+      }
+    },
+    {
+      "name": "both bad",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": "x",
+        "truncate": "y"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      }
+    },
+    {
+      "name": "bad think in chat_with_tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      }
+    },
+    {
+      "name": "bad think in chat_structured",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      }
+    },
+    {
+      "name": "bad think in generate_structured",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      }
+    },
+    {
+      "name": "bad think in stream",
+      "call": "stream",
+      "prompt": "Oi",
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      },
+      "pieces": []
+    },
+    {
+      "name": "bad think in stream_chat",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      },
+      "pieces": []
+    },
+    {
+      "name": "bad think in stream_chat_with_tools",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "think": "x"
+      },
+      "sent": [],
+      "error": {
+        "type": "ValueError",
+        "message": "think must be None, a bool or one of ['high', 'low', 'medium'], got 'x'"
+      },
+      "pieces": []
+    },
+    {
+      "name": "images",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "images": [
+          "aGk=",
+          "b2k="
+        ]
+      },
+      "options": {
+        "think": "high"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":\"high\",\"images\":[\"aGk=\",\"b2k=\"]}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "no images",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "images": []
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "trailing slash",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "slashes": "//"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"Olá.\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "Olá."
+    },
+    {
+      "name": "chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "Pagamento instantâneo."
+    },
+    {
+      "name": "chat options",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "config": {
+        "max_new_tokens": 64,
+        "temperature": 0.5,
+        "top_p": 0.9,
+        "top_k": 40,
+        "repetition_penalty": 1.1,
+        "do_sample": true,
+        "seed": 7,
+        "stop": [
+          "###",
+          "fim"
+        ]
+      },
+      "options": {
+        "think": true,
+        "keep_alive": "1h"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"options\":{\"num_predict\":64,\"temperature\":0.5,\"top_p\":0.9,\"top_k\":40,\"repeat_penalty\":1.1,\"seed\":7,\"stop\":[\"###\",\"fim\"]},\"keep_alive\":\"1h\",\"think\":true}"
+        ]
+      ],
+      "ok": "Pagamento instantâneo."
+    },
+    {
+      "name": "chat history",
+      "call": "chat",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "Que horas são?",
+          "images": [
+            "aGk="
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "clock",
+                "arguments": {
+                  "tz": "America/Fortaleza",
+                  "n": 1
+                }
+              }
+            },
+            {
+              "id": "call_1",
+              "function": {
+                "index": 0,
+                "name": "clock",
+                "arguments": {}
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "10:00",
+          "tool_name": "clock"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Que horas são?\",\"images\":[\"aGk=\"]},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"clock\",\"arguments\":{\"tz\":\"America/Fortaleza\",\"n\":1}}},{\"id\":\"call_1\",\"function\":{\"index\":0,\"name\":\"clock\",\"arguments\":{}}}]},{\"role\":\"tool\",\"content\":\"10:00\",\"tool_name\":\"clock\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "Pagamento instantâneo."
+    },
+    {
+      "name": "tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "num_ctx": 4096,
+        "think": "medium"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"\", \"thinking\": \"Preciso da hora.\", \"tool_calls\": [{\"function\": {\"name\": \"clock\", \"arguments\": {\"tz\": \"America/Fortaleza\", \"n\": 1}}}, {\"id\": \"call_1\", \"function\": {\"index\": 0, \"name\": \"clock\", \"arguments\": {}}}]}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"options\":{\"num_ctx\":4096},\"think\":\"medium\"}"
+        ]
+      ],
+      "ok": {
+        "role": "assistant",
+        "content": "",
+        "thinking": "Preciso da hora.",
+        "tool_calls": [
+          {
+            "function": {
+              "name": "clock",
+              "arguments": {
+                "tz": "America/Fortaleza",
+                "n": 1
+              }
+            }
+          },
+          {
+            "id": "call_1",
+            "function": {
+              "index": 0,
+              "name": "clock",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tools unused",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "ok": {
+        "role": "assistant",
+        "content": "Pagamento instantâneo."
+      }
+    },
+    {
+      "name": "no tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[]}"
+        ]
+      ],
+      "ok": {
+        "role": "assistant",
+        "content": "Pagamento instantâneo."
+      }
+    },
+    {
+      "name": "tools without a message",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "structured chat",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 16384
+      },
+      "config": {
+        "temperature": 0.0
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"options\":{\"num_ctx\":16384,\"temperature\":0.0}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      }
+    },
+    {
+      "name": "structured chat fenced",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Aqui:\\n```json\\n{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\\n```\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      }
+    },
+    {
+      "name": "structured chat empty",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied",
+        "content": "",
+        "think": null
+      }
+    },
+    {
+      "name": "structured chat null",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": null}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied",
+        "content": "",
+        "think": null
+      }
+    },
+    {
+      "name": "structured prose",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"**Nome:** Ana çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied",
+        "content": "**Nome:** Ana çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+        "think": null
+      }
+    },
+    {
+      "name": "structured prose without thinking",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": false
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"**Nome:** Ana\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"think\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied; think=False makes some models ignore format (measured: ornith:35b), so omit think or set it to True for this model",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied; think=False makes some models ignore format (measured: ornith:35b), so omit think or set it to True for this model",
+        "content": "**Nome:** Ana",
+        "think": false
+      }
+    },
+    {
+      "name": "structured prose, default think",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "options": {
+        "think": false
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"**Nome:** Ana\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"think\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied; think=False makes some models ignore format (measured: ornith:35b), so omit think or set it to True for this model",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied; think=False makes some models ignore format (measured: ornith:35b), so omit think or set it to True for this model",
+        "content": "**Nome:** Ana",
+        "think": false
+      }
+    },
+    {
+      "name": "structured invalid",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": 7, \\\"total_cents\\\": -1}\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "ValidationError",
+        "errors": [
+          [
+            [
+              "number"
+            ],
+            "string_type"
+          ],
+          [
+            [
+              "total_cents"
+            ],
+            "greater_than_equal"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "structured list",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"[1]\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaFormatIgnoredError",
+        "message": "Ollama error for model 'm': the reply holds no JSON object, so the format constraint was not applied",
+        "detail": "the reply holds no JSON object, so the format constraint was not applied",
+        "content": "[1]",
+        "think": null
+      }
+    },
+    {
+      "name": "structured format keyword",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "format": "json"
+      },
+      "sent": [],
+      "error": {
+        "type": "TypeError",
+        "message": "chat_structured() sets `format` from the schema argument; passing format= would be routed into `options` and ignored by the daemon."
+      }
+    },
+    {
+      "name": "structured prompt",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      }
+    },
+    {
+      "name": "structured prompt with system",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "system": "Extraia.",
+      "kwargs": {
+        "max_new_tokens": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Extraia.\"},{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"options\":{\"num_predict\":9}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      }
+    },
+    {
+      "name": "structured prompt with an empty system",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "system": "",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      }
+    },
+    {
+      "name": "structured prompt empty",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \" \\n\"}, \"done\": true, \"eval_count\": 12}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "ValueError",
+        "message": "model m answered with no content (eval_count=12); check that the model supports constrained structured output"
+      }
+    },
+    {
+      "name": "structured prompt empty, uncounted",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "ValueError",
+        "message": "model m answered with no content (eval_count=None); check that the model supports constrained structured output"
+      }
+    },
+    {
+      "name": "no response key",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": ""
+    },
+    {
+      "name": "null response",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "python_bug": "the text 'None'",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": null}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "None"
+    },
+    {
+      "name": "no message",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": ""
+    },
+    {
+      "name": "null message",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": null}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": ""
+    },
+    {
+      "name": "null content",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "python_bug": "the text 'None'",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": null}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "None"
+    },
+    {
+      "name": "thinking stays out",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"391\", \"thinking\": \"17 x 23\"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "391"
+    },
+    {
+      "name": "error in a 200",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": \"model 'm' not found\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': model 'm' not found",
+        "detail": "model 'm' not found"
+      }
+    },
+    {
+      "name": "error in a 200 chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": {\"message\": \"out of memory\"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': {'message': 'out of memory'}",
+        "detail": "{'message': 'out of memory'}"
+      }
+    },
+    {
+      "name": "error in a 200 with tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": \"runner crashed\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': runner crashed",
+        "detail": "runner crashed"
+      }
+    },
+    {
+      "name": "error in a structured 200",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": \"runner crashed\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"}}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': runner crashed",
+        "detail": "runner crashed"
+      }
+    },
+    {
+      "name": "empty error",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": \"\", \"response\": \"ok\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false}"
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "model not found",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 404,
+          "body": "{\"error\": \"model 'm' not found\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 404
+      }
+    },
+    {
+      "name": "bad request without a body",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 400
+      }
+    },
+    {
+      "name": "bad request in html",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "<html>secret prompt</html>"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 400
+      }
+    },
+    {
+      "name": "bad request, a list",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "[\"x\"]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 400
+      }
+    },
+    {
+      "name": "bad request, an object",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": {\"m\": 1}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 400
+      }
+    },
+    {
+      "name": "redirect",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 302
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 302
+      }
+    },
+    {
+      "name": "no thinking in generate",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      }
+    },
+    {
+      "name": "no thinking in chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      }
+    },
+    {
+      "name": "no thinking in chat_with_tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      }
+    },
+    {
+      "name": "no thinking in chat_structured",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      }
+    },
+    {
+      "name": "no thinking in generate_structured",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      }
+    },
+    {
+      "name": "no thinking in stream",
+      "call": "stream",
+      "prompt": "Oi",
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true,\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      },
+      "pieces": []
+    },
+    {
+      "name": "no thinking in stream_chat",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      },
+      "pieces": []
+    },
+    {
+      "name": "no thinking in stream_chat_with_tools",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "think": true
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"\\\"m\\\" does not support thinking\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"think\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaThinkingUnsupportedError",
+        "message": "Ollama model 'm' does not support thinking (\"m\" does not support thinking); leave think=None for this model",
+        "detail": "\"m\" does not support thinking"
+      },
+      "pieces": []
+    },
+    {
+      "name": "overflow in generate",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow in chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow in chat_with_tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow in chat_structured",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow in generate_structured",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow in stream",
+      "call": "stream",
+      "prompt": "Oi",
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true,\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      },
+      "pieces": []
+    },
+    {
+      "name": "overflow in stream_chat",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      },
+      "pieces": []
+    },
+    {
+      "name": "overflow in stream_chat_with_tools",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "truncate": false
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"code\\\": 400, \\\"message\\\": \\\"request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it\\\", \\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_prompt_tokens\\\": 18923, \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"truncate\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (the prompt has 18923 tokens and the context window 2048) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "request (18923 tokens) exceeds the available context size (2048 tokens), try increasing it",
+        "prompt_tokens": 18923,
+        "context_window": 2048
+      },
+      "pieces": []
+    },
+    {
+      "name": "overflow told as exceed_context_size_error",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"exceed_context_size_error\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window (exceed_context_size_error) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "exceed_context_size_error",
+        "prompt_tokens": null,
+        "context_window": null
+      }
+    },
+    {
+      "name": "overflow told as {\"type\": \"exceed_context_size_error\"}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"type\\\": \\\"exceed_context_size_error\\\"}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window ({\"type\": \"exceed_context_size_error\"}) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "{\"type\": \"exceed_context_size_error\"}",
+        "prompt_tokens": null,
+        "context_window": null
+      }
+    },
+    {
+      "name": "overflow told as {\"error\": \"exceed_context_size_error\"}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": \\\"exceed_context_size_error\\\"}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window ({\"error\": \"exceed_context_size_error\"}) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "{\"error\": \"exceed_context_size_error\"}",
+        "prompt_tokens": null,
+        "context_window": null
+      }
+    },
+    {
+      "name": "overflow told as {\"error\": {\"type\": \"exceed_context_size_error\", \"n_ctx\": 2048}}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"type\\\": \\\"exceed_context_size_error\\\", \\\"n_ctx\\\": 2048}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window ({\"error\": {\"type\": \"exceed_context_size_error\", \"n_ctx\": 2048}}) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "{\"error\": {\"type\": \"exceed_context_size_error\", \"n_ctx\": 2048}}",
+        "prompt_tokens": null,
+        "context_window": 2048
+      }
+    },
+    {
+      "name": "overflow told as {\"error\": {\"type\": \"exceed_context_size_error\", \"message\": 5, \"n_ctx\": true, \"n_prompt_tokens\": \"9\"}}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"{\\\"error\\\": {\\\"type\\\": \\\"exceed_context_size_error\\\", \\\"message\\\": 5, \\\"n_ctx\\\": true, \\\"n_prompt_tokens\\\": \\\"9\\\"}}\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaContextExceededError",
+        "message": "Ollama model 'm' refused a prompt longer than its context window ({\"error\": {\"type\": \"exceed_context_size_error\", \"message\": 5, \"n_ctx\": true, \"n_prompt_tokens\": \"9\"}}) because truncate=False; raise num_ctx or shorten the prompt",
+        "detail": "{\"error\": {\"type\": \"exceed_context_size_error\", \"message\": 5, \"n_ctx\": true, \"n_prompt_tokens\": \"9\"}}",
+        "prompt_tokens": null,
+        "context_window": null
+      }
+    },
+    {
+      "name": "retried",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 503
+        },
+        {
+          "status": 500
+        },
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "Pagamento instantâneo."
+    },
+    {
+      "name": "still failing",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 503,
+          "body": "{\"error\": \"loading\"}"
+        },
+        {
+          "status": 503,
+          "body": "{\"error\": \"loading\"}"
+        },
+        {
+          "status": 503,
+          "body": "{\"error\": \"loading\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 503
+      }
+    },
+    {
+      "name": "stream retried",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 503
+        },
+        {
+          "status": 200,
+          "body": "{\"response\": \"ok\"}\n{\"response\": \"\", \"done\": true, \"eval_count\": 2}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ],
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "ok"
+      ]
+    },
+    {
+      "name": "stream",
+      "call": "stream",
+      "prompt": "Oi",
+      "config": {
+        "max_new_tokens": 5
+      },
+      "options": {
+        "think": false
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"O\", \"done\": false}\n{\"response\": \"lá\", \"done\": false}\n\n  \n{\"response\": \"\", \"thinking\": \"hm\"}\n{\"response\": \"\", \"done\": true, \"eval_count\": 2}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true,\"options\":{\"num_predict\":5},\"think\":false}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "O",
+        "lá"
+      ]
+    },
+    {
+      "name": "no final newline",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\n{\"response\": \"b\", \"done\": true}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "carriage returns",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\r\n{\"response\": \"b\", \"done\": true}\r\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "nothing after done",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\", \"done\": true}\n{\"response\": \"b\"}\nnot json\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "error in the middle",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\n{\"error\": \"runner crashed\"}\n{\"response\": \"b\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': runner crashed",
+        "detail": "runner crashed"
+      },
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "not json in the middle",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\n<html>\n{\"response\": \"\", \"done\": true, \"eval_count\": 2}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "JSONDecodeError",
+        "message": "Expecting value: line 1 column 1 (char 0)"
+      },
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "cut json",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\n{\"response\": \"b"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "JSONDecodeError",
+        "message": "Unterminated string starting at: line 1 column 14 (char 13)"
+      },
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "ended without done",
+      "call": "stream",
+      "prompt": "Oi",
+      "python_bug": "an unfinished reply ends as a complete one",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"a\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "next line character",
+      "call": "stream",
+      "prompt": "Oi",
+      "python_bug": "a line split inside a string",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"ab\"}\n{\"response\": \"\", \"done\": true, \"eval_count\": 2}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "JSONDecodeError",
+        "message": "Unterminated string starting at: line 1 column 14 (char 13)"
+      },
+      "pieces": []
+    },
+    {
+      "name": "stream model not found",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 404,
+          "body": "{\"error\": \"model 'm' not found\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 404
+      },
+      "pieces": []
+    },
+    {
+      "name": "stream chat",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"\", \"thinking\": \"hm\"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"Pix \"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": null}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"é…\"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "Pix ",
+        "é…"
+      ]
+    },
+    {
+      "name": "stream chat error",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"a\"}, \"done\": false}\n{\"error\": \"boom\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': boom",
+        "detail": "boom"
+      },
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "name": "stream chat null message",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": null}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true}"
+        ]
+      ],
+      "ok": null,
+      "pieces": []
+    },
+    {
+      "name": "stream tools",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"Um \"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"function\": {\"name\": \"clock\", \"arguments\": {\"tz\": \"America/Fortaleza\", \"n\": 1}}}]}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"momento\", \"tool_calls\": [{\"id\": \"call_1\", \"function\": {\"index\": 0, \"name\": \"clock\", \"arguments\": {}}}]}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        {
+          "text": "Um "
+        },
+        {
+          "text": "momento"
+        },
+        {
+          "calls": [
+            {
+              "function": {
+                "name": "clock",
+                "arguments": {
+                  "tz": "America/Fortaleza",
+                  "n": 1
+                }
+              }
+            },
+            {
+              "id": "call_1",
+              "function": {
+                "index": 0,
+                "name": "clock",
+                "arguments": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stream tools on the last line",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": [{\"function\": {\"name\": \"clock\", \"arguments\": {\"tz\": \"America/Fortaleza\", \"n\": 1}}}]}, \"done\": true}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        {
+          "text": "x"
+        },
+        {
+          "calls": [
+            {
+              "function": {
+                "name": "clock",
+                "arguments": {
+                  "tz": "America/Fortaleza",
+                  "n": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stream tools unused",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"oi\"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        {
+          "text": "oi"
+        }
+      ]
+    },
+    {
+      "name": "stream tools error",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"a\", \"tool_calls\": [{\"function\": {\"name\": \"clock\", \"arguments\": {\"tz\": \"America/Fortaleza\", \"n\": 1}}}]}, \"done\": false}\n{\"error\": \"error parsing tool call: raw='{\\\"tz\\\": secret', err=unexpected end\"}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}]}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': error parsing tool call: raw='{\"tz\": secret', err=unexpected end",
+        "detail": "error parsing tool call: raw='{\"tz\": secret', err=unexpected end"
+      },
+      "pieces": [
+        {
+          "text": "a"
+        }
+      ]
+    },
+    {
+      "name": "cut in generate",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"ok\", \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Explique Pix.\",\"stream\":false,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": "ok",
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": "ok",
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in chat_with_tools",
+      "call": "chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": {
+        "role": "assistant",
+        "content": "ok"
+      },
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in chat_structured",
+      "call": "chat_structured",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      },
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in generate_structured",
+      "call": "generate_structured",
+      "prompt": "Nota 7",
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"number\\\": \\\"Ação 7\\\", \\\"total_cents\\\": 990, \\\"note\\\": null, \\\"tags\\\": [\\\"a\\\"], \\\"lines\\\": [{\\\"sku\\\": \\\"x\\\", \\\"amount\\\": 2}], \\\"main\\\": null}\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Nota 7\"}],\"stream\":false,\"format\":{\"$defs\":{\"Line\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"default\":1.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}},\"description\":\"An invoice.\",\"properties\":{\"number\":{\"title\":\"Number\",\"type\":\"string\"},\"total_cents\":{\"default\":0,\"minimum\":0,\"title\":\"Total Cents\",\"type\":\"integer\"},\"note\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"title\":\"Note\"},\"tags\":{\"items\":{\"type\":\"string\"},\"title\":\"Tags\",\"type\":\"array\"},\"lines\":{\"items\":{\"$ref\":\"#/$defs/Line\"},\"title\":\"Lines\",\"type\":\"array\"},\"main\":{\"anyOf\":[{\"$ref\":\"#/$defs/Line\"},{\"type\":\"null\"}],\"default\":null}},\"required\":[\"number\",\"total_cents\",\"note\",\"tags\",\"lines\",\"main\"],\"title\":\"Invoice\",\"type\":\"object\"},\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": {
+        "number": "Ação 7",
+        "total_cents": 990,
+        "note": null,
+        "tags": [
+          "a"
+        ],
+        "lines": [
+          {
+            "sku": "x",
+            "amount": 2.0
+          }
+        ],
+        "main": null
+      },
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in stream",
+      "call": "stream",
+      "prompt": "Oi",
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"ok\"}\n{\"response\": \"\", \"done\": true, \"eval_count\": 1, \"prompt_eval_count\": 2050}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "ok"
+      ],
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in stream_chat",
+      "call": "stream_chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 2050, \"eval_count\": 1}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "ok"
+      ],
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "cut in stream_chat_with_tools",
+      "call": "stream_chat_with_tools",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "clock",
+            "description": "Hora atual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tz": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"message\": {\"role\": \"assistant\", \"content\": \"ok\", \"tool_calls\": [{\"function\": {\"name\": \"clock\", \"arguments\": {\"tz\": \"America/Fortaleza\", \"n\": 1}}}]}, \"done\": false}\n{\"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 2050, \"eval_count\": 1}\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"clock\",\"description\":\"Hora atual.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"tz\":{\"type\":\"string\"}}}}}],\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        {
+          "text": "ok"
+        },
+        {
+          "calls": [
+            {
+              "function": {
+                "name": "clock",
+                "arguments": {
+                  "tz": "America/Fortaleza",
+                  "n": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "window of the call",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "num_ctx": 512
+      },
+      "kwargs": {
+        "num_ctx": 4096
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"options\":{\"num_ctx\":4096}}"
+        ]
+      ],
+      "ok": "ok",
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "window of the loaded model",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "{\"models\": [null, {\"name\": \"other:1b\", \"context_length\": 512}, {\"name\": \"m:latest\", \"model\": \"m:latest\", \"context_length\": 0}, {\"name\": \"m:latest\", \"model\": \"x\", \"context_length\": 4096}, {\"name\": \"m\", \"context_length\": 9}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok",
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "window of the loaded model, streamed",
+      "call": "stream",
+      "prompt": "Oi",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"response\": \"x\", \"done\": true, \"eval_count\": 1, \"prompt_eval_count\": 2050}\n"
+        },
+        {
+          "status": 200,
+          "body": "{\"models\": [null, {\"name\": \"other:1b\", \"context_length\": 512}, {\"name\": \"m:latest\", \"model\": \"m:latest\", \"context_length\": 0}, {\"name\": \"m:latest\", \"model\": \"x\", \"context_length\": 4096}, {\"name\": \"m\", \"context_length\": 9}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/generate",
+          "application/json",
+          "{\"model\":\"m\",\"prompt\":\"Oi\",\"stream\":true}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": null,
+      "pieces": [
+        "x"
+      ],
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "lookup answered {'status': 404}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 404
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "lookup answered {'status': 200, 'body': 'no'}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "no"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "lookup answered {'status': 200, 'body': '[]'}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "lookup answered {'status': 200, 'body': '{}'}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "{}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "lookup answered {'status': 200, 'body': '{\"models\": {}}'}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "{\"models\": {}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "lookup answered {'status': 200, 'body': '{\"models\": [{\"name\": \"m\", \"context_length\": \"4096\"}]}'}",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "{\"models\": [{\"name\": \"m\", \"context_length\": \"4096\"}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "invalid window",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "options": {
+        "options": {
+          "num_ctx": -1
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 2050, \"eval_count\": 1}"
+        },
+        {
+          "status": 200,
+          "body": "{\"models\": [null, {\"name\": \"other:1b\", \"context_length\": 512}, {\"name\": \"m:latest\", \"model\": \"m:latest\", \"context_length\": 0}, {\"name\": \"m:latest\", \"model\": \"x\", \"context_length\": 4096}, {\"name\": \"m\", \"context_length\": 9}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false,\"options\":{\"num_ctx\":-1}}"
+        ],
+        [
+          "GET",
+          "/api/ps",
+          null,
+          ""
+        ]
+      ],
+      "ok": "ok",
+      "warnings": [
+        {
+          "message": "Ollama model 'm' evaluated 2050 prompt tokens with a 4096-token context window: an overflowing prompt is cut to about half the window without an error, so this prompt was likely truncated. Raise num_ctx on the generator.",
+          "model": "m",
+          "prompt_eval_count": 2050,
+          "num_ctx": 4096
+        }
+      ]
+    },
+    {
+      "name": "count None",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": null}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "count 0",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": 0}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "count '2050'",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"ok\"}, \"done\": true, \"prompt_eval_count\": \"2050\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/chat",
+          "application/json",
+          "{\"model\":\"m\",\"messages\":[{\"role\":\"system\",\"content\":\"Você é breve.\"},{\"role\":\"user\",\"content\":\"O que é Pix?\"}],\"stream\":false}"
+        ]
+      ],
+      "ok": "ok"
+    },
+    {
+      "name": "embed",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1, 0.5], [0.1, 1e-09], [-3.25, 0]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          1.0,
+          0.5
+        ],
+        [
+          0.1,
+          1e-09
+        ],
+        [
+          -3.25,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "embed in batches",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "kwargs": {
+        "batch_size": 2
+      },
+      "options": {
+        "keep_alive": "10m"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1.0], [2.0]]}"
+        },
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[3.0]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\"],\"keep_alive\":\"10m\"}"
+        ],
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"três\"],\"keep_alive\":\"10m\"}"
+        ]
+      ],
+      "ok": [
+        [
+          1.0
+        ],
+        [
+          2.0
+        ],
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "embed many",
+      "call": "embed",
+      "texts": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32"
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20], [21], [22], [23], [24], [25], [26], [27], [28], [29], [30], [31]]}"
+        },
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[32]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"14\",\"15\",\"16\",\"17\",\"18\",\"19\",\"20\",\"21\",\"22\",\"23\",\"24\",\"25\",\"26\",\"27\",\"28\",\"29\",\"30\",\"31\"]}"
+        ],
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"32\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          0.0
+        ],
+        [
+          1.0
+        ],
+        [
+          2.0
+        ],
+        [
+          3.0
+        ],
+        [
+          4.0
+        ],
+        [
+          5.0
+        ],
+        [
+          6.0
+        ],
+        [
+          7.0
+        ],
+        [
+          8.0
+        ],
+        [
+          9.0
+        ],
+        [
+          10.0
+        ],
+        [
+          11.0
+        ],
+        [
+          12.0
+        ],
+        [
+          13.0
+        ],
+        [
+          14.0
+        ],
+        [
+          15.0
+        ],
+        [
+          16.0
+        ],
+        [
+          17.0
+        ],
+        [
+          18.0
+        ],
+        [
+          19.0
+        ],
+        [
+          20.0
+        ],
+        [
+          21.0
+        ],
+        [
+          22.0
+        ],
+        [
+          23.0
+        ],
+        [
+          24.0
+        ],
+        [
+          25.0
+        ],
+        [
+          26.0
+        ],
+        [
+          27.0
+        ],
+        [
+          28.0
+        ],
+        [
+          29.0
+        ],
+        [
+          30.0
+        ],
+        [
+          31.0
+        ],
+        [
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "embed nothing",
+      "call": "embed",
+      "texts": [],
+      "sent": [],
+      "ok": []
+    },
+    {
+      "name": "embed query",
+      "call": "embed_query",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "options": {
+        "query_prefix": "search_query: ",
+        "passage_prefix": "search_document: "
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1], [2], [3]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"search_query: um\",\"search_query: dois\",\"search_query: três\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          1.0
+        ],
+        [
+          2.0
+        ],
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "embed passages",
+      "call": "embed_passages",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "options": {
+        "query_prefix": "search_query: ",
+        "passage_prefix": "search_document: "
+      },
+      "kwargs": {
+        "batch_size": 1
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[0]]}"
+        },
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1]]}"
+        },
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[2]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"search_document: um\"]}"
+        ],
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"search_document: dois\"]}"
+        ],
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"search_document: três\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          0.0
+        ],
+        [
+          1.0
+        ],
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "name": "embed ignores the prefixes",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "options": {
+        "query_prefix": "q ",
+        "passage_prefix": "p "
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1], [2], [3]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          1.0
+        ],
+        [
+          2.0
+        ],
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "embed error",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"error\": \"model 'm' not found\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': model 'm' not found",
+        "detail": "model 'm' not found"
+      }
+    },
+    {
+      "name": "embed not found",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "replies": [
+        {
+          "status": 404,
+          "body": "{\"error\": \"model 'm' not found\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "error": {
+        "type": "HTTPStatusError",
+        "status": 404
+      }
+    },
+    {
+      "name": "embed error in the second batch",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "kwargs": {
+        "batch_size": 2
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1.0], [2.0]]}"
+        },
+        {
+          "status": 200,
+          "body": "{\"error\": \"x\"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\"]}"
+        ],
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"três\"]}"
+        ]
+      ],
+      "error": {
+        "type": "OllamaError",
+        "message": "Ollama error for model 'm': x",
+        "detail": "x"
+      }
+    },
+    {
+      "name": "embed too few",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "python_bug": "fewer vectors than texts",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": [[1.0]]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "ok": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "embed null",
+      "call": "embed",
+      "texts": [
+        "um",
+        "dois",
+        "três"
+      ],
+      "python_bug": "fewer vectors than texts",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"embeddings\": null}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/embed",
+          "application/json",
+          "{\"model\":\"m\",\"input\":[\"um\",\"dois\",\"três\"]}"
+        ]
+      ],
+      "ok": []
+    }
+  ],
+  "bands": [
+    [
+      4096,
+      1,
+      false
+    ],
+    [
+      4096,
+      2047,
+      false
+    ],
+    [
+      4096,
+      2048,
+      true
+    ],
+    [
+      4096,
+      2050,
+      true
+    ],
+    [
+      4096,
+      2064,
+      true
+    ],
+    [
+      4096,
+      2065,
+      false
+    ],
+    [
+      4096,
+      4095,
+      false
+    ],
+    [
+      4096,
+      4096,
+      true
+    ],
+    [
+      4096,
+      5000,
+      true
+    ],
+    [
+      3,
+      1,
+      true
+    ],
+    [
+      3,
+      2,
+      true
+    ],
+    [
+      3,
+      3,
+      true
+    ],
+    [
+      1,
+      1,
+      true
+    ],
+    [
+      40,
+      19,
+      false
+    ],
+    [
+      40,
+      20,
+      true
+    ],
+    [
+      40,
+      36,
+      true
+    ],
+    [
+      40,
+      37,
+      false
+    ],
+    [
+      40,
+      40,
+      true
+    ]
+  ],
+  "cache": [
+    {
+      "name": "sampled",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {},
+      "requests": 2
+    },
+    {
+      "name": "greedy",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "temperature": 0.0
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "f484db9b0dd9c5b4efb81f1b97c402de9460f99770ccbe6988f072709b663c21": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "greedy by flag",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "do_sample": false
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "85f1e86382a49029c121bdd8280bc64677716ed2c78f43226417a852a02952f7": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "integer temperature",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "temperature": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "2ea642ef775fe838ed1c5958484892cf8105cd5e4ad0a6a50f97f5b5164fc951": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "greedy taken back",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "config": {
+        "temperature": 0.0
+      },
+      "kwargs": {
+        "temperature": null
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {},
+      "requests": 2
+    },
+    {
+      "name": "defaults",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "config": {
+          "temperature": 0.0,
+          "stop": [
+            "fim"
+          ]
+        },
+        "num_ctx": 4096,
+        "options": {
+          "num_thread": 2
+        },
+        "think": "low",
+        "truncate": false
+      },
+      "config": {
+        "seed": 3,
+        "top_p": 0.1
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "83be5686b59a5ec1d3f2f5581cbbcb64682bf5626b6a42d63599733a1df95c92": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "think and truncate of the call",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "options": {
+        "think": "low"
+      },
+      "kwargs": {
+        "temperature": 0,
+        "think": false,
+        "truncate": true
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "6347eb33ea97428a6659f226fff6d7471120180a3411e159c02f7c30ec932f3e": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "images",
+      "call": "generate",
+      "prompt": "Explique Pix.",
+      "kwargs": {
+        "temperature": 0,
+        "images": [
+          "aGk="
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"response\": \"Olá.\", \"done\": true}"
+      },
+      "answers": [
+        "Olá.",
+        "Olá."
+      ],
+      "stored": {
+        "fcc84578e9fd38879a3a78e33524d889eb5f39d18c54c4b1c109f6caeeb036d7": "Olá."
+      },
+      "requests": 1
+    },
+    {
+      "name": "chat",
+      "call": "chat",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        }
+      ],
+      "kwargs": {
+        "temperature": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+      },
+      "answers": [
+        "Pagamento instantâneo.",
+        "Pagamento instantâneo."
+      ],
+      "stored": {
+        "1450a68abf76121d481525cf44eb7dcd3b9422be840d41917922e9f4f33546b2": "Pagamento instantâneo."
+      },
+      "requests": 1
+    },
+    {
+      "name": "chat with a call",
+      "call": "chat",
+      "kwargs": {
+        "temperature": 0
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Você é breve."
+        },
+        {
+          "role": "user",
+          "content": "O que é Pix?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "clock",
+                "arguments": {
+                  "tz": "America/Fortaleza",
+                  "n": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "10:00",
+          "tool_name": "clock"
+        }
+      ],
+      "reply": {
+        "status": 200,
+        "body": "{\"model\": \"m\", \"message\": {\"role\": \"assistant\", \"content\": \"Pagamento instantâneo.\"}, \"done\": true}"
+      },
+      "answers": [
+        "Pagamento instantâneo.",
+        "Pagamento instantâneo."
+      ],
+      "stored": {
+        "ba01b49cb2b9e38ea31feb152381d93d1ba78e7a4121fc737bbec3aa81d23fb4": "Pagamento instantâneo."
+      },
+      "requests": 1
+    }
+  ],
+  "attempts": {
+    "generate": 1,
+    "embed": 1,
+    "retrying": 3
+  },
+  "schemas": [
+    [
+      "{\"type\": \"string\"}",
+      "{\"type\": \"string\"}"
+    ],
+    [
+      "{\"type\": \"object\", \"properties\": {}}",
+      "{\"type\": \"object\", \"properties\": {}, \"required\": []}"
+    ],
+    [
+      "{\"required\": [\"a\"], \"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}, \"b\": {\"type\": \"object\", \"properties\": {\"c\": {}}}}}",
+      "{\"required\": [\"a\", \"b\"], \"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}, \"b\": {\"type\": \"object\", \"properties\": {\"c\": {}}, \"required\": [\"c\"]}}}"
+    ],
+    [
+      "{\"type\": \"object\", \"properties\": {\"properties\": {\"type\": \"object\", \"properties\": {\"x\": {}}}, \"required\": {\"type\": \"string\"}, \"odd\": true}}",
+      "{\"type\": \"object\", \"properties\": {\"properties\": {\"type\": \"object\", \"properties\": {\"x\": {}}, \"required\": [\"x\"]}, \"required\": {\"type\": \"string\"}, \"odd\": true}, \"required\": [\"properties\", \"required\", \"odd\"]}"
+    ],
+    [
+      "{\"$defs\": {\"D\": {\"properties\": {\"d\": {}}}}, \"definitions\": {\"E\": {\"properties\": {\"e\": {}}}, \"n\": 1}, \"anyOf\": [{\"properties\": {\"anyOf\": {}}}, 1], \"allOf\": [{\"properties\": {\"allOf\": {}}}, 1], \"oneOf\": [{\"properties\": {\"oneOf\": {}}}, 1], \"prefixItems\": [{\"properties\": {\"prefixItems\": {}}}, 1], \"items\": {\"properties\": {\"items\": {}}}, \"additionalProperties\": {\"properties\": {\"additionalProperties\": {}}}, \"not\": {\"properties\": {\"not\": {}}}}",
+      "{\"$defs\": {\"D\": {\"properties\": {\"d\": {}}, \"required\": [\"d\"]}}, \"definitions\": {\"E\": {\"properties\": {\"e\": {}}, \"required\": [\"e\"]}, \"n\": 1}, \"anyOf\": [{\"properties\": {\"anyOf\": {}}, \"required\": [\"anyOf\"]}, 1], \"allOf\": [{\"properties\": {\"allOf\": {}}, \"required\": [\"allOf\"]}, 1], \"oneOf\": [{\"properties\": {\"oneOf\": {}}, \"required\": [\"oneOf\"]}, 1], \"prefixItems\": [{\"properties\": {\"prefixItems\": {}}, \"required\": [\"prefixItems\"]}, 1], \"items\": {\"properties\": {\"items\": {}}, \"required\": [\"items\"]}, \"additionalProperties\": {\"properties\": {\"additionalProperties\": {}}, \"required\": [\"additionalProperties\"]}, \"not\": {\"properties\": {\"not\": {}}, \"required\": [\"not\"]}}"
+    ],
+    [
+      "{\"additionalProperties\": false, \"items\": [{\"properties\": {\"a\": {}}}], \"enum\": [{\"properties\": {\"a\": {}}}]}",
+      "{\"additionalProperties\": false, \"items\": [{\"properties\": {\"a\": {}}}], \"enum\": [{\"properties\": {\"a\": {}}}]}"
+    ]
+  ]
+}

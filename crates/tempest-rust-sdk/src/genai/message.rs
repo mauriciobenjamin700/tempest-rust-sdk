@@ -135,7 +135,8 @@ pub struct ToolCall {
     pub name: String,
     /// The arguments.
     pub arguments: ToolArguments,
-    /// Any other key of the call, kept.
+    /// Any other key of the call, kept. One inside `function` (Ollama's
+    /// `index`) is under `function` here too.
     pub extra: Map<String, Value>,
 }
 
@@ -158,12 +159,21 @@ impl ToolCall {
         let mut extra: Map<String, Value> = value.as_object().cloned().unwrap_or_default();
         let id: Option<String> = present(extra.shift_remove("id").as_ref());
         let kind: Option<String> = present(extra.shift_remove("type").as_ref());
-        let function: Value = extra.shift_remove("function").unwrap_or(Value::Null);
+        let mut function: Map<String, Value> = match extra.shift_remove("function") {
+            Some(Value::Object(function)) => function,
+            _ => Map::new(),
+        };
+        let name: Option<String> = present(function.shift_remove("name").as_ref());
+        let arguments: ToolArguments =
+            ToolArguments::from_value(function.shift_remove("arguments").as_ref());
+        if !function.is_empty() {
+            extra.insert("function".to_owned(), Value::Object(function));
+        }
         Self {
             id,
             kind,
-            name: present(function.get("name")).unwrap_or_default(),
-            arguments: ToolArguments::from_value(function.get("arguments")),
+            name: name.unwrap_or_default(),
+            arguments,
             extra,
         }
     }
@@ -187,12 +197,15 @@ impl ToolCall {
         if let Some(kind) = &self.kind {
             call.insert("type".to_owned(), Value::from(kind.as_str()));
         }
-        let function: Map<String, Value> = Map::from_iter([
-            ("name".to_owned(), Value::from(self.name.as_str())),
-            ("arguments".to_owned(), arguments),
-        ]);
+        let mut extra: Map<String, Value> = self.extra.clone();
+        let mut function: Map<String, Value> = match extra.shift_remove("function") {
+            Some(Value::Object(function)) => function,
+            _ => Map::new(),
+        };
+        function.insert("name".to_owned(), Value::from(self.name.as_str()));
+        function.insert("arguments".to_owned(), arguments);
         call.insert("function".to_owned(), Value::Object(function));
-        call.extend(self.extra.clone());
+        call.extend(extra);
         Value::Object(call)
     }
 }

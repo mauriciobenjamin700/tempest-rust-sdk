@@ -66,6 +66,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   privado também depois de um redirecionamento. Com `db`: `PgVectorStore` e
   `PgChatMemory` sobre pgvector. `SupportsEmbed` ganha `model_id` (com default)
   e `GenAiSpan::attribute` aceita número e booleano, além de texto.
+- `genai::ollama`, feature `genai-ollama` (D127): `OllamaGenerator` (texto,
+  conversa, stream, ferramentas e resposta em struct) e `OllamaEmbedder` (com
+  prefixos e lotes) sobre um daemon Ollama. `think`, `truncate` e `images` por
+  chamada em `OllamaCallOptions`; os erros são `OllamaError`, em
+  `GenAiError::Ollama`. Aviso no log quando o daemon corta o prompt.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

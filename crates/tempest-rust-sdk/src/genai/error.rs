@@ -32,6 +32,10 @@ pub enum GenAiError {
     /// The provider answered an error status, or an error inside the
     /// stream.
     Hosted(Box<HostedApiError>),
+    /// The Ollama daemon answered an error, or something that is not a
+    /// reply.
+    #[cfg(feature = "genai-ollama")]
+    Ollama(Box<super::ollama::OllamaError>),
     /// Anything else: a timeout, a connection that failed or broke. The
     /// source is the original error.
     Failed(BoxError),
@@ -73,6 +77,8 @@ impl fmt::Display for GenAiError {
             Self::Schema(error) => formatter.write_str(&schema_summary(error)),
             Self::Format(error) => error.fmt(formatter),
             Self::Hosted(error) => error.fmt(formatter),
+            #[cfg(feature = "genai-ollama")]
+            Self::Ollama(error) => error.fmt(formatter),
             Self::Failed(error) => write!(formatter, "generation failed: {error}"),
         }
     }
@@ -89,6 +95,8 @@ impl fmt::Debug for GenAiError {
                 .finish(),
             Self::Format(error) => formatter.debug_tuple("Format").field(error).finish(),
             Self::Hosted(error) => formatter.debug_tuple("Hosted").field(error).finish(),
+            #[cfg(feature = "genai-ollama")]
+            Self::Ollama(error) => formatter.debug_tuple("Ollama").field(error).finish(),
             Self::Failed(error) => formatter
                 .debug_tuple("Failed")
                 .field(&error.to_string())
@@ -102,6 +110,8 @@ impl std::error::Error for GenAiError {
         match self {
             Self::Format(error) => Some(error),
             Self::Hosted(error) => Some(error.as_ref()),
+            #[cfg(feature = "genai-ollama")]
+            Self::Ollama(error) => Some(error.as_ref()),
             Self::Failed(error) => Some(error.as_ref()),
             _ => None,
         }
@@ -122,6 +132,16 @@ impl From<StructuredFormatError> for GenAiError {
 
 impl From<GenAiError> for AppError {
     fn from(error: GenAiError) -> Self {
+        #[cfg(feature = "genai-ollama")]
+        if let GenAiError::Ollama(ollama) = &error {
+            tracing::error!(
+                provider = "ollama",
+                model = ollama.model,
+                kind = ?ollama.kind,
+                "generation failed"
+            );
+            return Self::default();
+        }
         if let GenAiError::Hosted(hosted) = &error {
             tracing::error!(
                 provider = hosted.provider,
