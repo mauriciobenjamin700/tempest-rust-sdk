@@ -66,8 +66,8 @@ pub use i18n::{
     default_message_catalog, parse_accept_language,
 };
 pub use integration::{
-    EmailDeliveryException, GmapsScraperJobError, GooglePlacesException,
-    IntegrationDisabledException,
+    EmailDeliveryException, GmapsScraperJobError, GoogleDriveException,
+    GoogleDriveFolderNotFoundException, GooglePlacesException, IntegrationDisabledException,
 };
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
 pub use oauth::{
@@ -83,7 +83,8 @@ pub use spreadsheet::{
     SpreadsheetRowError, SpreadsheetTooLargeError,
 };
 pub use storage::{
-    FileTooLargeException, FileTooSmallException, StorageException, StorageIntegrityException,
+    FileTooLargeException, FileTooSmallException, InvalidFileTypeException,
+    PresignedUrlUnsupportedException, StorageException, StorageIntegrityException,
     StorageObjectNotFoundException, StorageUnavailableException,
 };
 pub use tempest_rust_sdk_macros::AppException;

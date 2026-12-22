@@ -9,18 +9,12 @@ use std::fmt;
 
 use axum::http::Method;
 use rsa::PrivateKey;
-use rsa::pkcs1::DecodeRsaPrivateKey;
-use rsa::pkcs1v15::SigningKey;
-use rsa::pkcs8::DecodePrivateKey;
-use rsa::signature::{SignatureEncoding, Signer};
 use serde_json::{Map, Value, json};
-use sha2::Sha256;
 use tokio::sync::Mutex;
 
 use crate::core::Clock;
-use crate::encoding::{decode_base64_lenient, encode_base64};
+use crate::google_jwt::{pem_der, private_key, sign_rs256};
 use crate::http_client::{HttpClient, HttpResponse, RequestBody, RequestOptions};
-use crate::python::dumps_ascii;
 
 /// Google's OAuth 2.0 token endpoint: the assertion's `aud`, whatever the
 /// service account's `token_uri`.
@@ -117,16 +111,9 @@ impl FcmCredentials {
             return Err(invalid("type is not service_account"));
         }
         let pem: String = field("private_key").ok_or_else(|| invalid("no private_key"))?;
-        let der: Vec<u8> = decode_base64_lenient(
-            pem.lines()
-                .filter(|line| !line.starts_with("-----"))
-                .collect::<String>()
-                .as_bytes(),
-        )
-        .ok_or_else(|| invalid("private_key is not PEM"))?;
-        let key: PrivateKey = PrivateKey::from_pkcs8_der(&der)
-            .or_else(|_| PrivateKey::from_pkcs1_der(&der))
-            .map_err(|_| invalid("private_key is not an RSA key"))?;
+        let der: Vec<u8> = pem_der(&pem).ok_or_else(|| invalid("private_key is not PEM"))?;
+        let key: PrivateKey =
+            private_key(&der).ok_or_else(|| invalid("private_key is not an RSA key"))?;
         Ok(Self {
             project_id: field("project_id").unwrap_or_default(),
             client_email: field("client_email").ok_or_else(|| invalid("no client_email"))?,
@@ -146,13 +133,7 @@ impl FcmCredentials {
             "aud": GOOGLE_TOKEN_AUDIENCE,
             "scope": FIREBASE_SCOPES.join(" "),
         });
-        let input: String = format!(
-            "{}.{}",
-            encode_base64(dumps_ascii(&header, false).as_bytes()),
-            encode_base64(dumps_ascii(&claims, false).as_bytes())
-        );
-        let signature = SigningKey::<Sha256>::new(self.key.clone()).sign(input.as_bytes());
-        format!("{input}.{}", encode_base64(&signature.to_vec()))
+        sign_rs256(&header, &claims, false, &self.key)
     }
 }
 

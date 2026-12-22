@@ -679,6 +679,27 @@ impl HttpClient {
         }
     }
 
+    /// Send one attempt, outside the retry policy and the breaker, for a
+    /// caller whose protocol decides what may be sent again (a resumable
+    /// upload asks the server how much it holds first).
+    #[cfg(feature = "google-drive")]
+    pub(crate) async fn request_once(
+        &self,
+        method: Method,
+        url: &str,
+        options: RequestOptions,
+    ) -> Result<HttpResponse, HttpClientError> {
+        let mut prepared: Prepared = self.prepare(method, url, options)?;
+        let mut response: reqwest::Response = self.inner.send(&mut prepared).await?;
+        let content: Bytes = Inner::read(&mut response, prepared.timeout).await?;
+        Ok(HttpResponse {
+            status: response.status().as_u16(),
+            headers: response.headers().clone(),
+            content,
+            url: prepared.url,
+        })
+    }
+
     /// `request(GET, ...)`.
     ///
     /// # Errors

@@ -101,6 +101,8 @@ streaming) and the `EgressGuard` against SSRF behind the `http` feature,
 the inbox router with `api` + `db`, and `RevenueCatClient`) also behind `http`,
 Google Places and a Google Maps scraper sidecar (`GooglePlacesClient`,
 `GmapsScraperClient`) behind `geo` + `http`,
+uploads into a Google Drive folder (`GoogleDriveUploadStorage`) behind the
+`google-drive` feature,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

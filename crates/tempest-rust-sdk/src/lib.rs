@@ -105,6 +105,8 @@ pub mod exceptions;
 pub mod flags;
 #[cfg(feature = "geo")]
 pub mod geo;
+#[cfg(any(feature = "firebase", feature = "google-drive"))]
+mod google_jwt;
 #[cfg(feature = "http")]
 pub mod http_client;
 pub mod integrations;
@@ -153,6 +155,8 @@ pub mod tasks;
 pub mod testing;
 pub mod text;
 pub mod throttle;
+#[cfg(any(feature = "admin", feature = "google-drive"))]
+mod upload_storage;
 #[cfg(any(
     feature = "db",
     all(feature = "cli", any(feature = "cache", feature = "queue"))
@@ -706,6 +710,14 @@ mod docs_examples {
     #[cfg(all(feature = "geo", feature = "http", feature = "settings"))]
     #[doc = include_str!("../../../docs/places.en.md")]
     struct PlacesEnUs;
+
+    #[cfg(all(feature = "google-drive", feature = "settings"))]
+    #[doc = include_str!("../../../docs/google-drive.md")]
+    struct GoogleDrivePtBr;
+
+    #[cfg(all(feature = "google-drive", feature = "settings"))]
+    #[doc = include_str!("../../../docs/google-drive.en.md")]
+    struct GoogleDriveEnUs;
 }
 
 #[cfg(test)]

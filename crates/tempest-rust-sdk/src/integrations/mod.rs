@@ -8,5 +8,7 @@
 pub mod payment;
 #[cfg(all(feature = "geo", feature = "http"))]
 pub mod places;
+#[cfg(feature = "google-drive")]
+pub mod storage;
 #[cfg(feature = "http")]
 pub mod subscriptions;

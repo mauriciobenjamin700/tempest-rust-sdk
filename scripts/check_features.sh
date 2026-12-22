@@ -63,6 +63,9 @@ COMBINATIONS=(
     http,api
     http,api,db
     http,settings
+    google-drive,settings
+    google-drive,admin
+    google-drive,firebase
 )
 
 log="$(mktemp)"
