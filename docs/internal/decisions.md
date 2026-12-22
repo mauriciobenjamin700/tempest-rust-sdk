@@ -6256,3 +6256,83 @@ com o corpo das respostas, o que o modelo recebeu e o que a memória leu e gravo
 `genai_pipeline_safety.rs` cobre dono, autenticação antes do corpo, cliente que cai,
 moderador fora do ar e segredo em erro. Página nova `docs/genai-chat.md`. Fora:
 imagem, áudio, transcrição, voz e o inventário local (D9).
+
+## D132 — `genai`: fala por HTTP (2026-12-22)
+
+**Contexto.** `genai/openai_compat_speech.py` e `genai/ollama_speech.py` transcrevem e
+sintetizam num servidor. O resto da fala do Python (`genai/audio/`) roda o modelo no
+processo e está fora pela D9. A transcrição e a síntese custam dinheiro por chamada, e o
+áudio é dado pessoal.
+
+**Decisão.**
+
+- **Sem feature nova.** `OpenAiCompatSpeech` fica em `genai-hosted` e `OllamaSpeech`, em
+  `genai::ollama`. `genai-ollama` passa a ligar `futures-util`, que já era dependência,
+  para o corpo do `speech_response`.
+- **De `genai/audio/` vem só o que os dois usam**: os schemas de transcrição (agora com
+  `Serialize`), `LanguageEnum`, `PCMAligner` (`PcmAligner`) e o protocolo
+  `StreamingSpeechSynthesizer`. `whisper_language` é um método do `LanguageEnum`: o campo
+  `language` é texto, e um código qualquer vai como está. Os presets de modelo local
+  ficam fora.
+- **`GenAiError::Refused` leva um `AppError`.** É a `ValidationException` e a
+  `FileTooLargeException` do Python: vira a própria resposta, `422` ou `413`, sem log de
+  erro. O resto continua `500`.
+- **O áudio é `Bytes`.** O Python aceita caminho; aqui quem chama lê o arquivo e diz o
+  nome em `TranscribeOptions::filename`, que ficou no trait porque o caminho faz parte do
+  protocolo do Python. Só a última parte de um caminho é enviada, e aspas e quebras de
+  linha são escapadas como no `httpx`. O `out_path` também sai.
+- **`voice` e `speaker` são um campo só**, então a recusa por divergência não existe.
+- **Leitura que estourou o tempo não é refeita**, como nos geradores.
+- **`make_genai_router` ganha `/tts` e `/transcribe`**, sobre `Arc<dyn SpeechSynthesizer>`
+  e `Arc<dyn SpeechTranscriber>`. `/tts` vem sempre com o router. `/transcribe` só existe
+  com `storage`, que já traz o `multipart` do axum: nenhuma feature cresceu, e
+  `api,sse,storage` entrou em `COMBINATIONS`.
+- **O teto do upload vale durante a leitura.** O campo `file` é contado pedaço a pedaço:
+  passou de `GenAiRequestLimits::max_upload_bytes`, a rota para de ler e responde `413
+  UPLOAD_TOO_LARGE` sem chamar o backend. O `prompt` para do mesmo jeito, com `422`. O
+  corpo inteiro tem o próprio teto (áudio, `prompt` e 64 KiB de folga) no lugar dos 2 MB
+  do axum, então um campo desconhecido também não cresce sem limite. É esse segundo teto que vale
+  para o que já chegou: o leitor do axum consome tudo o que está pronto antes de entregar
+  um pedaço.
+- **Tamanho declarado no WAV não é confiável.** `fix_streamed_wav_sizes` troca só o
+  marcador `0xFFFFFFFF`, e um tamanho que passa do fim encerra a leitura.
+
+**Divergências conscientes.**
+
+- **`max_upload_bytes`** (25 MiB, o limite da OpenAI) recusa com `413` antes de enviar,
+  inclusive o clipe de clonagem. O Python envia qualquer tamanho.
+- **Corpo que não é o JSON documentado não entra no erro.** A mensagem é `HTTP 400`; o
+  Python copia até 500 caracteres do corpo, ou 200 de uma transcrição malformada. A chave
+  é mascarada na mensagem e no `server_code`.
+- **Stream que termina no meio de uma amostra é erro.** O Python guarda o byte e termina
+  como se estivesse completo.
+- **Status que não é `2xx` é erro no Ollama.** O Python só olha `4xx` e `5xx`: devolve o
+  corpo de um `302` como áudio.
+- **`error` num `200` do Ollama é erro.** O Python devolve uma transcrição vazia.
+- **`/transcribe` não lê o corpo todo antes de recusar.** O Python recebe o formulário
+  inteiro, em disco, e só então mede. Quando `file` e `prompt` passam juntos, aqui vale o
+  que chega primeiro; no Python, sempre o `prompt`. Um campo sem uso que estoura o corpo é
+  `413`, e um corpo cortado no meio é `400`.
+- `/transcribe` manda o nome do arquivo ao backend; o Python sempre manda `audio`.
+- `/transcribe` com corpo urlencoded responde `422` com `file` como `missing`. O Python
+  lê o formulário e responde `422` com `value_error`. O caso está fora da fixture.
+- O `model` em `details` é o da chamada. O Python põe o de transcrição também na síntese.
+- O stream não abre span: o do Ollama não abre no Python, e o da OpenAI só fecharia
+  quando quem lê terminasse.
+- Número que não é número na resposta vale `0`; o Python levanta `ValueError`.
+
+**Mantido por paridade.** `stream_speech` repassa os pedaços do daemon sem alinhar, e o
+WAV em stream mantém o marcador no cabeçalho. Áudio vazio é erro no `synthesize` da OpenAI
+e não no do Ollama.
+
+**Fora.** `audio/router.py` (`make_voice_router`): `/transcribe` pede um
+`ConversationTranscriber`, que separa falantes, e as rotas de perfil pedem impressão de voz.
+Nenhum dos dois existe sem modelo local (D9). As rotas de
+imagem, áudio e inventário do `make_genai_router` continuam fora.
+
+**Consequências.** Contrato `genai_speech.json`
+(`scripts/python_genai_speech_fixtures.py`): 59 chamadas com a requisição inteira, 4
+respostas de `speech_response`, 14 cabeçalhos de WAV e 30 pedidos às duas rotas. `genai_speech_transport.rs` cobre
+conexão cortada, stream largado, tempo estourado, tamanho, nome de arquivo e segredo em
+erro. `genai_speech_router.rs` prova, com um corpo sem fim, que a leitura para no teto.
+`UploadTooLargeException` entrou em `exceptions`. Página nova `docs/genai-speech.md`.

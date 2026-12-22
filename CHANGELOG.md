@@ -112,6 +112,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   escolhidas do documento OpenAPI, com a credencial de quem chamou. `McpToolset`
   leva as ferramentas de outro servidor (HTTP ou subprocesso) a um `Agent`. Nova
   dependência opcional `rmcp`.
+- `genai`, fala por HTTP (D132): `OpenAiCompatSpeech` (`genai-hosted`) transcreve
+  (`transcribe`, com o tempo de cada palavra) e fala (`synthesize`,
+  `synthesize_stream`) na API da OpenAI, e `ollama::OllamaSpeech` (`genai-ollama`), num
+  daemon (`transcribe`, `synthesize`, `stream_speech`, `speech_response`, `voices`,
+  `fix_streamed_wav_sizes`). Áudio acima de `max_upload_bytes` não é enviado, e áudio
+  cortado é erro. Novos: `StreamingSpeechSynthesizer`, `PcmAligner`, `LanguageEnum`,
+  `TranscribeOptions::filename` e `GenAiError::Refused`, que responde `422` ou `413`.
+  `make_genai_router` ganha `/tts` (`text_to_speech`) e, com `storage`, `/transcribe`
+  (`speech_to_text`), que para de ler o upload em `max_upload_bytes`
+  (`UploadTooLargeException`, `413`).
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

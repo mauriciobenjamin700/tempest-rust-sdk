@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 use axum::body::{Body, Bytes};
 use axum::extract::State;
+use axum::http::HeaderValue;
+use axum::http::header::CONTENT_TYPE;
 use axum::response::Response;
 use axum::routing::post;
 use axum::{Json, Router};
@@ -14,8 +16,10 @@ use serde_json::Value;
 
 use super::{
     ChatMessage, ChatRole, GenAiError, GenAiStream, GenerationConfig, GenerationOptions,
-    SupportsEmbed, SupportsRetrieve, TextBackend,
+    SpeechSynthesizer, SupportsEmbed, SupportsRetrieve, SynthesizeOptions, TextBackend,
 };
+#[cfg(feature = "storage")]
+use super::{SpeechTranscriber, upload_router::transcribe_route};
 use crate::Schema;
 use crate::api::ValidJson;
 use crate::exceptions::{AppError, Details, ValidationException};
@@ -101,6 +105,17 @@ pub struct RagResponseSchema {
     pub context: String,
 }
 
+/// The body of `POST {prefix}/tts`.
+#[derive(Debug, Clone, PartialEq, Eq, Schema, Serialize)]
+pub struct TtsRequestSchema {
+    /// The text to speak.
+    pub text: String,
+    /// The language.
+    pub language: Option<String>,
+    /// The voice.
+    pub speaker: Option<String>,
+}
+
 /// The most one request may ask for, checked before the model runs. Above
 /// any of them the answer is `422`, with the field and the limit in
 /// `details`.
@@ -118,6 +133,12 @@ pub struct GenAiRequestLimits {
     pub max_embed_texts: NonZeroUsize,
     /// Chunks of context. Default `50`.
     pub max_top_k: NonZeroUsize,
+    /// Characters of a text to speak. Default `5000`.
+    pub max_tts_chars: NonZeroUsize,
+    /// Bytes of a recording to transcribe, counted while it arrives. Above
+    /// it the route stops reading and answers `413`. Default 25 MiB.
+    #[cfg(feature = "storage")]
+    pub max_upload_bytes: NonZeroUsize,
 }
 
 /// A ceiling known not to be zero.
@@ -136,12 +157,19 @@ impl Default for GenAiRequestLimits {
             max_new_tokens: limit(4_096),
             max_embed_texts: limit(256),
             max_top_k: limit(50),
+            max_tts_chars: limit(5_000),
+            #[cfg(feature = "storage")]
+            max_upload_bytes: limit(25 * 1024 * 1024),
         }
     }
 }
 
 /// Refuse `value` above `limit`.
-fn check_at_most(field: &str, value: usize, limit: NonZeroUsize) -> Result<(), AppError> {
+pub(super) fn check_at_most(
+    field: &str,
+    value: usize,
+    limit: NonZeroUsize,
+) -> Result<(), AppError> {
     if value <= limit.get() {
         return Ok(());
     }
@@ -162,7 +190,7 @@ fn count(value: i64) -> usize {
 }
 
 impl GenAiRequestLimits {
-    fn check_text(&self, field: &str, text: &str) -> Result<(), AppError> {
+    pub(super) fn check_text(&self, field: &str, text: &str) -> Result<(), AppError> {
         check_at_most(field, text.chars().count(), self.max_prompt_chars)
     }
 
@@ -196,6 +224,11 @@ pub struct GenAiRouterOptions {
     pub embedder: Option<Arc<dyn SupportsEmbed>>,
     /// Serves `/rag`.
     pub retriever: Option<Arc<dyn SupportsRetrieve>>,
+    /// Serves `/transcribe`.
+    #[cfg(feature = "storage")]
+    pub speech_to_text: Option<Arc<dyn SpeechTranscriber>>,
+    /// Serves `/tts`.
+    pub text_to_speech: Option<Arc<dyn SpeechSynthesizer>>,
     /// URL prefix. Default `"/api/genai"`.
     pub prefix: String,
     /// The ceilings of a request.
@@ -208,6 +241,9 @@ impl Default for GenAiRouterOptions {
             text_generator: None,
             embedder: None,
             retriever: None,
+            #[cfg(feature = "storage")]
+            speech_to_text: None,
+            text_to_speech: None,
             prefix: "/api/genai".to_owned(),
             limits: GenAiRequestLimits::default(),
         }
@@ -216,11 +252,14 @@ impl Default for GenAiRouterOptions {
 
 impl fmt::Debug for GenAiRouterOptions {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter
-            .debug_struct("GenAiRouterOptions")
+        let mut shown: fmt::DebugStruct<'_, '_> = formatter.debug_struct("GenAiRouterOptions");
+        #[cfg(feature = "storage")]
+        shown.field("speech_to_text", &self.speech_to_text.is_some());
+        shown
             .field("text_generator", &self.text_generator.is_some())
             .field("embedder", &self.embedder.is_some())
             .field("retriever", &self.retriever.is_some())
+            .field("text_to_speech", &self.text_to_speech.is_some())
             .field("prefix", &self.prefix)
             .field("limits", &self.limits)
             .finish()
@@ -228,9 +267,9 @@ impl fmt::Debug for GenAiRouterOptions {
 }
 
 /// A backend and the ceilings of its routes.
-struct Serving<T: ?Sized> {
-    backend: Arc<T>,
-    limits: GenAiRequestLimits,
+pub(super) struct Serving<T: ?Sized> {
+    pub(super) backend: Arc<T>,
+    pub(super) limits: GenAiRequestLimits,
 }
 
 impl<T: ?Sized> Clone for Serving<T> {
@@ -368,6 +407,28 @@ async fn rag_context(
     }))
 }
 
+/// `POST {prefix}/tts`.
+async fn speak(
+    State(serving): State<Serving<dyn SpeechSynthesizer>>,
+    ValidJson(body): ValidJson<TtsRequestSchema>,
+) -> Result<Response, AppError> {
+    check_at_most(
+        "text",
+        body.text.chars().count(),
+        serving.limits.max_tts_chars,
+    )?;
+    let options: SynthesizeOptions = SynthesizeOptions {
+        language: body.language,
+        speaker: body.speaker,
+    };
+    let wav: Bytes = serving.backend.synthesize(&body.text, options).await?;
+    let mut response: Response = Response::new(Body::from(wav));
+    response
+        .headers_mut()
+        .insert(CONTENT_TYPE, HeaderValue::from_static("audio/wav"));
+    Ok(response)
+}
+
 /// Build a router with the routes of the backends you give it.
 ///
 /// - `text_generator`: `POST {prefix}/generate`, `POST
@@ -375,6 +436,11 @@ async fn rag_context(
 ///   {prefix}/chat`.
 /// - `embedder`: `POST {prefix}/embed`.
 /// - `retriever`: `POST {prefix}/rag`.
+/// - `text_to_speech`: `POST {prefix}/tts`, which answers `audio/wav`.
+/// - `speech_to_text` (feature `storage`, which reads the form): `POST
+///   {prefix}/transcribe`, with the recording in `file`, an optional
+///   `prompt` field and `?language=`. The name of the file goes to the
+///   backend.
 ///
 /// The router knows no users and every call spends money: mount it behind a
 /// layer that authenticates, and a rate limit. The caller of `/chat` writes
@@ -408,13 +474,22 @@ where
         text_generator,
         embedder,
         retriever,
+        #[cfg(feature = "storage")]
+        speech_to_text,
+        text_to_speech,
         prefix,
         limits,
     } = options;
-    if text_generator.is_none() && embedder.is_none() && retriever.is_none() {
+    let empty: bool = text_generator.is_none()
+        && embedder.is_none()
+        && retriever.is_none()
+        && text_to_speech.is_none();
+    #[cfg(feature = "storage")]
+    let empty: bool = empty && speech_to_text.is_none();
+    if empty {
         return Err(GenAiError::Invalid(
             "make_genai_router needs at least one GenAI object (text_generator / embedder / \
-             retriever)."
+             retriever / speech_to_text / text_to_speech)."
                 .to_owned(),
         ));
     }
@@ -441,6 +516,24 @@ where
             Router::new()
                 .route(&format!("{prefix}/rag"), post(rag_context))
                 .with_state(Serving { backend, limits }),
+        );
+    }
+    if let Some(backend) = text_to_speech {
+        router = router.merge(
+            Router::new()
+                .route(&format!("{prefix}/tts"), post(speak))
+                .with_state(Serving { backend, limits }),
+        );
+    }
+    #[cfg(feature = "storage")]
+    if let Some(backend) = speech_to_text {
+        router = router.merge(
+            Router::new()
+                .route(
+                    &format!("{prefix}/transcribe"),
+                    transcribe_route(backend, limits),
+                )
+                .with_state(()),
         );
     }
     Ok(router)

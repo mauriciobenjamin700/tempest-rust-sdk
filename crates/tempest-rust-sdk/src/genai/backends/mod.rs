@@ -6,6 +6,7 @@ mod generator;
 mod http;
 mod openai_compat;
 mod openai_embedder;
+mod openai_speech;
 mod openai_wire;
 #[cfg(feature = "settings")]
 mod settings;
@@ -33,6 +34,11 @@ pub use openai_compat::{
     StructuredOutputMode,
 };
 pub use openai_embedder::{OpenAiCompatEmbedder, OpenAiCompatEmbedderOptions};
+pub use openai_speech::{
+    DEFAULT_SPEECH_MODEL, OpenAiCompatSpeech, OpenAiCompatSpeechOptions, OpenAiSynthesizeOptions,
+    OpenAiTranscribeOptions, SPEECH_RESPONSE_FORMAT, STREAM_FORMAT, STREAM_RESPONSE_FORMAT,
+    TRANSCRIPTION_RESPONSE_FORMAT,
+};
 
 /// The keyword arguments of a generator's `generate_with_usage`.
 #[derive(Debug, Clone, Default, PartialEq)]

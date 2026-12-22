@@ -1,12 +1,13 @@
-//! From `HostedGenAiSettings` to a generator's options.
+//! From `HostedGenAiSettings` to the options of a backend.
 
 use super::generator::effort_named;
 use super::{
     AnthropicGeneratorOptions, HostedGeneratorOptions, OpenAiCompatGeneratorOptions,
-    StructuredOutputMode,
+    OpenAiCompatSpeechOptions, StructuredOutputMode,
 };
 use crate::settings::{
     AnthropicKwargs, DeepSeekKwargs, GeminiKwargs, HostedGenAiKwargs, OpenAiKwargs,
+    OpenAiSpeechKwargs,
 };
 
 fn mode(name: &str) -> StructuredOutputMode {
@@ -34,6 +35,16 @@ impl From<OpenAiKwargs> for OpenAiCompatGeneratorOptions {
             provider: kwargs.provider,
             max_tokens_field: kwargs.max_tokens_field,
             structured_output: mode(&kwargs.structured_output),
+            ..Self::new(kwargs.model, kwargs.api_key)
+        }
+    }
+}
+
+impl From<OpenAiSpeechKwargs> for OpenAiCompatSpeechOptions {
+    fn from(kwargs: OpenAiSpeechKwargs) -> Self {
+        Self {
+            base_url: kwargs.base_url,
+            provider: kwargs.provider,
             ..Self::new(kwargs.model, kwargs.api_key)
         }
     }

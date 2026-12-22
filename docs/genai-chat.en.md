@@ -258,10 +258,13 @@ fn routes(
 | `text_generator` | `POST /generate`, `POST /generate/stream` (SSE), `POST /chat` |
 | `embedder` | `POST /embed` |
 | `retriever` | `POST /rag` |
+| `text_to_speech` | `POST /tts` ([Speech](genai-speech.md)) |
+| `speech_to_text` (feature `storage`) | `POST /transcribe` ([Speech](genai-speech.md)) |
 
 `GenAiRequestLimits` stops the request before the model runs, with a `422` and the
-field in `details`: 32000 characters, 100 messages, 4096 reply tokens, 256 texts and
-`top_k` 50.
+field in `details`: 32000 characters, 100 messages, 4096 reply tokens, 256 texts,
+`top_k` 50 and 5000 characters of speech. The audio of `/transcribe` goes up to 25 MiB,
+with a `413`.
 
 !!! danger "This router knows no users"
     Anyone who reaches it spends your money, and on `/chat` writes even the `system`
@@ -277,8 +280,9 @@ field in `details`: 32000 characters, 100 messages, 4096 reply tokens, 256 texts
   and writes it to the memory.
 - A tool that fails is always a `500`. In Python an `AppException` of the tool becomes
   the answer.
-- The image, audio, transcription and voice routes stay out, and so does the inventory
-  of local models. The `speak` of the chat exists, with your `SpeechSynthesizer`.
+- The image and generated audio routes stay out, and so does the inventory of local
+  models. The `speak` of the chat exists, with your `SpeechSynthesizer`
+  ([Speech](genai-speech.md) has two).
 
 ## Recap
 

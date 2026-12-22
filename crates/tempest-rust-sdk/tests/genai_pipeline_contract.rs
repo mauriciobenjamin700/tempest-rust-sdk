@@ -205,6 +205,7 @@ async fn the_backends_over_http_match_python() {
             max_new_tokens: limit("max_new_tokens"),
             max_embed_texts: limit("max_embed_texts"),
             max_top_k: limit("max_top_k"),
+            ..GenAiRequestLimits::default()
         },
         ..GenAiRouterOptions::default()
     })

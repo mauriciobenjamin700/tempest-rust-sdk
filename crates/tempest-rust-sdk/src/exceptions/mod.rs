@@ -95,7 +95,7 @@ pub use spreadsheet::{
 pub use storage::{
     FileTooLargeException, FileTooSmallException, InvalidFileTypeException,
     PresignedUrlUnsupportedException, StorageException, StorageIntegrityException,
-    StorageObjectNotFoundException, StorageUnavailableException,
+    StorageObjectNotFoundException, StorageUnavailableException, UploadTooLargeException,
 };
 pub use tempest_rust_sdk_macros::AppException;
 pub use too_many_requests::TooManyRequestsException;

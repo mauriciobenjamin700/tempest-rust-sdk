@@ -13,7 +13,8 @@ use crate::schemas::{Loc, ValidateError};
 ///
 /// `Display` and `Debug` never show the prompt, the reply or a key. Turned
 /// into an [`AppError`] it is a logged `500`, as an unhandled exception in
-/// Python; the log line leaves the provider's message out.
+/// Python; the log line leaves the provider's message out. The exception is
+/// [`Refused`](Self::Refused), which keeps its own status.
 #[non_exhaustive]
 pub enum GenAiError {
     /// An argument the call refuses, before anything is sent: Python's
@@ -36,6 +37,11 @@ pub enum GenAiError {
     /// reply.
     #[cfg(feature = "genai-ollama")]
     Ollama(Box<super::ollama::OllamaError>),
+    /// The input was refused, by the backend or before anything was sent (a
+    /// voice it does not have, audio it cannot read, a file too large):
+    /// Python's `ValidationException` and `FileTooLargeException`. As an
+    /// [`AppError`] it is the one inside, a `422` or a `413`, not logged.
+    Refused(Box<AppError>),
     /// Anything else: a timeout, a connection that failed or broke. The
     /// source is the original error.
     Failed(BoxError),
@@ -79,6 +85,7 @@ impl fmt::Display for GenAiError {
             Self::Hosted(error) => error.fmt(formatter),
             #[cfg(feature = "genai-ollama")]
             Self::Ollama(error) => error.fmt(formatter),
+            Self::Refused(error) => error.fmt(formatter),
             Self::Failed(error) => write!(formatter, "generation failed: {error}"),
         }
     }
@@ -97,6 +104,11 @@ impl fmt::Debug for GenAiError {
             Self::Hosted(error) => formatter.debug_tuple("Hosted").field(error).finish(),
             #[cfg(feature = "genai-ollama")]
             Self::Ollama(error) => formatter.debug_tuple("Ollama").field(error).finish(),
+            Self::Refused(error) => formatter
+                .debug_struct("Refused")
+                .field("status_code", &error.status_code)
+                .field("message", &error.message)
+                .finish(),
             Self::Failed(error) => formatter
                 .debug_tuple("Failed")
                 .field(&error.to_string())
@@ -112,6 +124,7 @@ impl std::error::Error for GenAiError {
             Self::Hosted(error) => Some(error.as_ref()),
             #[cfg(feature = "genai-ollama")]
             Self::Ollama(error) => Some(error.as_ref()),
+            Self::Refused(error) => Some(error.as_ref()),
             Self::Failed(error) => Some(error.as_ref()),
             _ => None,
         }
@@ -132,6 +145,10 @@ impl From<StructuredFormatError> for GenAiError {
 
 impl From<GenAiError> for AppError {
     fn from(error: GenAiError) -> Self {
+        let error: GenAiError = match error {
+            GenAiError::Refused(refusal) => return *refusal,
+            other => other,
+        };
         #[cfg(feature = "genai-ollama")]
         if let GenAiError::Ollama(ollama) = &error {
             tracing::error!(

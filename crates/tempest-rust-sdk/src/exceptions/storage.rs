@@ -65,6 +65,16 @@ generic_exception!(
 );
 
 generic_exception!(
+    /// 413: a request body read into memory passed its ceiling. Python makes
+    /// it a subclass of [`FileTooLargeException`].
+    UploadTooLargeException,
+    413,
+    "UPLOAD_TOO_LARGE",
+    "Upload too large",
+    "Raised when ``read_upload_capped`` stops at its byte ceiling."
+);
+
+generic_exception!(
     /// 400: an uploaded file is smaller than the signed minimum.
     FileTooSmallException,
     400,

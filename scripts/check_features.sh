@@ -80,6 +80,7 @@ COMBINATIONS=(
     genai-hosted,settings
     genai-hosted,otel
     api,sse
+    api,sse,storage
     db,cache
     testing,sqlite,cache,api,sse
     genai-hosted,prometheus

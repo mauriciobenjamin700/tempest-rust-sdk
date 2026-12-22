@@ -85,6 +85,7 @@ from python_genai_ollama_fixtures import record_genai_ollama
 from python_genai_pipeline_fixtures import record_genai_pipeline
 from python_genai_rag_fixtures import record_genai_rag
 from python_genai_rag_pg_fixtures import record_genai_rag_pg
+from python_genai_speech_fixtures import record_genai_speech
 from python_genai_usage_fixtures import record_genai_usage
 from python_google_drive_fixtures import record_google_drive
 from python_guards_fixtures import record_guards
@@ -454,6 +455,7 @@ def main() -> None:
         ("agents.json", record_agents),
         ("agents_search.json", record_agents_search),
         ("agents_storage.json", record_agents_storage),
+        ("genai_speech.json", record_genai_speech),
         ("genai_usage.json", record_genai_usage),
         ("genai_pipeline.json", record_genai_pipeline),
         ("mcp.json", record_mcp),

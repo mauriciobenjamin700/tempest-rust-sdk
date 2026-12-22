@@ -257,10 +257,12 @@ fn routes(
 | `text_generator` | `POST /generate`, `POST /generate/stream` (SSE), `POST /chat` |
 | `embedder` | `POST /embed` |
 | `retriever` | `POST /rag` |
+| `text_to_speech` | `POST /tts` ([Fala](genai-speech.md)) |
+| `speech_to_text` (feature `storage`) | `POST /transcribe` ([Fala](genai-speech.md)) |
 
 `GenAiRequestLimits` barra o pedido antes de o modelo rodar, com `422` e o campo em
-`details`: 32000 caracteres, 100 mensagens, 4096 tokens de resposta, 256 textos e
-`top_k` 50.
+`details`: 32000 caracteres, 100 mensagens, 4096 tokens de resposta, 256 textos,
+`top_k` 50 e 5000 caracteres de fala. O áudio do `/transcribe` vai até 25 MiB, com `413`.
 
 !!! danger "Este router não conhece usuários"
     Qualquer um que o alcance gasta a sua conta, e no `/chat` escreve até o turno de
@@ -276,8 +278,8 @@ fn routes(
   grava na memória.
 - Ferramenta que falha é sempre `500`. No Python, uma `AppException` dela vira a
   resposta.
-- Ficam de fora as rotas de imagem, áudio, transcrição e voz, e o inventário de
-  modelos locais. O `speak` do chat existe, com o seu `SpeechSynthesizer`.
+- Ficam de fora as rotas de imagem e áudio gerado, e o inventário de modelos locais. O `speak` do chat existe, com o seu `SpeechSynthesizer`
+  ([Fala](genai-speech.md) traz dois).
 
 ## Recapitulando
 
