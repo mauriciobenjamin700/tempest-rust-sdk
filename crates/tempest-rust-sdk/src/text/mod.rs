@@ -43,14 +43,18 @@ pub fn unidata_version() -> &'static str {
 /// `_`, lower case, accents kept.
 pub(crate) fn lowercase_words(text: &str) -> Vec<String> {
     text.to_lowercase()
-        .split(|character: char| character != '_' && !tables::is_word(character))
+        .split(|character: char| !is_word_character(character))
         .filter(|word| !word.is_empty())
         .map(str::to_owned)
         .collect()
 }
 
+/// Whether Python's `\w` matches `character`.
+pub(crate) fn is_word_character(character: char) -> bool {
+    character == '_' || tables::is_word(character)
+}
+
 /// Python's `str.casefold` using the embedded Python Unicode tables.
-#[cfg(feature = "geo")]
 pub(crate) fn casefold(text: &str) -> String {
     let mut folded: String = String::with_capacity(text.len());
     for character in text.chars() {

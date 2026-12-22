@@ -10,6 +10,10 @@
 //! - [`StructuredTextBackend`] and [`StructuredCompletionBackend`]: a reply
 //!   parsed into a struct deriving [`Schema`](macro@crate::Schema).
 //! - [`SupportsEmbed`] and [`SupportsRetrieve`]: vectors and context.
+//! - [`SupportsImageGeneration`], [`SupportsVisionGenerate`],
+//!   [`SpeechTranscriber`], [`SpeechSynthesizer`] and
+//!   [`SupportsWebRetrieve`]: what the ready-made tools of an agent hold.
+//! - [`ModerationBackend`]: what screens a prompt or a reply.
 //!
 //! [`rag`] feeds a model with knowledge it was not trained on: chunks,
 //! vector stores, retrievers, name search, web search and chat memory.
@@ -39,7 +43,9 @@ mod embeddings;
 mod error;
 mod generation_cache;
 mod hosted;
+mod media;
 mod message;
+mod moderation;
 #[cfg(feature = "genai-ollama")]
 pub mod ollama;
 mod protocols;
@@ -51,6 +57,7 @@ mod schemas;
 mod stream;
 mod structured;
 mod tokens;
+mod tool;
 mod tracing;
 
 #[cfg(feature = "genai-hosted")]
@@ -83,7 +90,13 @@ pub use hosted::{
 };
 #[cfg(feature = "http")]
 pub use hosted::{hosted_error, raise_for_hosted_status};
+pub use media::{
+    GeneratedImage, ImageGenerationConfig, SpeechSynthesizer, SpeechTranscriber,
+    SupportsImageGeneration, SupportsVisionGenerate, SupportsWebRetrieve, SynthesizeOptions,
+    TranscribeOptions, Transcription, TranscriptionSegment, TranscriptionWord,
+};
 pub use message::{ChatMessage, ChatRole, MessageContent, ToolArguments, ToolCall};
+pub use moderation::{MAX_BLOCKLIST_BYTES, ModerationBackend, ModerationResult, RuleModerator};
 pub use protocols::{
     ChatBackend, ChatStreamingBackend, CompleteStructuredOptions, GenAiFuture, GenerationOptions,
     StructuredCompletionBackend, StructuredTextBackend, SupportsEmbed, SupportsGenerate,
@@ -107,4 +120,6 @@ pub use tokens::{
     DEFAULT_PER_MESSAGE_OVERHEAD, TokenEncoder, TokenUsage, TruncateMessagesOptions,
     count_message_tokens, count_tokens, truncate_messages,
 };
+pub(crate) use tool::function_spec;
+pub use tool::{Tool, ToolError};
 pub use tracing::GenAiSpan;

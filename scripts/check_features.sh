@@ -79,6 +79,9 @@ COMBINATIONS=(
     testing,openapi
     genai-hosted,settings
     genai-hosted,otel
+    api,sse
+    db,cache
+    testing,sqlite,cache,api,sse
 )
 
 log="$(mktemp)"

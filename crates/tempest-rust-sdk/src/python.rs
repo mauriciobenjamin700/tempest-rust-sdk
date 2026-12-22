@@ -373,7 +373,6 @@ fn write_ascii_string(rendered: &mut String, text: &str) {
 /// terminators. A terminator is `\r\n` or any of `\n`, `\r`, `\x0b`,
 /// `\x0c`, `\x1c`, `\x1d`, `\x1e`, `\x85`, U+2028 and U+2029; a trailing
 /// one opens no empty line, and the empty string has no lines.
-#[cfg(all(feature = "db", feature = "sse"))]
 pub(crate) fn splitlines(value: &str) -> Vec<&str> {
     let mut lines: Vec<&str> = Vec::new();
     let mut start: usize = 0;
@@ -474,7 +473,8 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     feature = "sessions",
     feature = "s3",
     feature = "share",
-    feature = "http"
+    feature = "http",
+    feature = "cache"
 ))]
 /// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
 /// byte outside letters, digits, `_.-~` and `safe`.

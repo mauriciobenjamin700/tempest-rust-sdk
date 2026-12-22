@@ -71,6 +71,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   prefixos e lotes) sobre um daemon Ollama. `think`, `truncate` e `images` por
   chamada em `OllamaCallOptions`; os erros são `OllamaError`, em
   `GenAiError::Ollama`. Aviso no log quando o daemon corta o prompt.
+- `agents` (D128): `Agent` conduz um `Arc<dyn ChatBackend>` com ferramentas até a
+  resposta, com orçamento de passos, tempo e chamadas, stream de eventos e um
+  `AgentRun` com o trace. Sem feature: `typed_tool` (struct com `Schema` e handler
+  async), `text_tool`, `AgentTool`, as ferramentas prontas sobre traits,
+  `name_search_tool` sobre qualquer índice de nomes,
+  `run_structured`, `run_until`, `refine`, `agent_tool`, `team_tools`, `Skill`,
+  `scratchpad_tools`, `fact_tools`, `facts_prompt`, `recall_prompt`, `PathRoot` e
+  `InMemoryAgentRunSink`. Com `db`: `DbFactStore`, `DbAgentRunSink` e os kinds
+  `agent_fact` e `agent_run` do `#[model]`. Com `cache`: `RedisFactStore`. Com
+  `api` e `sse`: `make_agent_router`. Com `geo`: `municipality_search_tool`. O
+  `WebSearch` entra direto em `web_search_tool` e o `PgChatMemory` em
+  `recall_prompt`. Em `genai`: `Tool`, `ToolError`,
+  `ModerationBackend`, `RuleModerator` (`new` devolve `Result`) e os traits de imagem, fala, visão e busca na
+  web. Em `testing`: `ScriptedBackend`, `FailingBackend` e as verificações de
+  execução.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

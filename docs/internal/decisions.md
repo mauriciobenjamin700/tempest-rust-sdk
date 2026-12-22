@@ -5920,3 +5920,134 @@ que o transporte falso não mostra: conexão fechada pelo `Drop`, queda no meio,
 `next()` cancelado, spans. `ToolCall` passou a guardar as chaves desconhecidas de
 `function` em `extra["function"]`: o Ollama 0.30.11 manda `index` ali. Página
 bilíngue em `docs/ollama.md`. Fora: `ollama_speech`.
+
+## D128 — `agents`: o laço, as ferramentas e o que fica (2026-12-22)
+
+**Contexto.** O `tempest_fastapi_sdk.agents` v1.0.0 é um laço sobre um backend de
+chat. Ele descobre os argumentos de uma ferramenta pela assinatura da função, passa
+um contexto mutável e aceita quase tudo por `kwargs`. No Python o extra é o `genai`,
+porque o backend padrão roda modelo local. Aqui a inferência local está fora (D9) e
+o backend é um `Arc<dyn ChatBackend>` do `genai` (D123). Os argumentos das
+ferramentas são escritos por um modelo que lê texto de terceiros.
+
+**Decisão.**
+
+- **Nenhuma crate nova, e o núcleo sem feature.** O laço só precisa do que já
+  compila sempre, como o `genai`. Uma feature `agents` ou `genai` não ligaria crate
+  nenhuma. `db` abre `DbFactStore` e `DbAgentRunSink`; `cache`, o `RedisFactStore`;
+  `api` + `sse`, o router. Nada pede `http`: nenhuma ferramenta pronta faz uma
+  requisição.
+- **Ferramenta tipada = struct com `Schema` + handler async.** `typed_tool(nome,
+  descrição, |args: T, ctx| async …)` substitui o `@tool` e o `typed_tool` do Python.
+  O JSON Schema sai do mesmo derive que valida. O texto de argumento inválido é o do
+  Python, item por item.
+- **Erro de ferramenta.** `ToolError` guarda o nome do tipo e a causa, e o `?`
+  converte qualquer `Error`. O modelo lê o texto de um `AgentToolError`; de qualquer
+  outro, só o tipo (`tool failed: DbErr`). Ferramenta desconhecida, JSON inválido e
+  argumento recusado saem com o texto exato do Python, inclusive a posição que o
+  `json` do CPython aponta: por isso o leitor de JSON é próprio
+  (`agents/json_text.rs`), com limite de 128 níveis.
+- **Interrupção, sem aprovação.** O Python não tem passo de aprovação humana e o
+  porte não inventa um. O que para uma execução: o `AgentBudget`, um
+  `ToolResult::into_final()`, a moderação e largar o `AgentStream`.
+- **`AgentContext` é um handle clonável.** Artefatos, estado, skills abertas e
+  resposta ficam atrás de `Arc`; os campos simples são cópia, um conjunto por
+  execução. O filho de uma delegação divide o estado, o dono e o prazo.
+- **Eventos.** `AgentStream::next` dá `AgentEvent::Step` e, por último,
+  `AgentEvent::Finished` com o `AgentRun`.
+- **`Send + Sync`**: `Agent` (clone barato), `AgentTool`, `AgentContext`, `AgentRun`,
+  todo trait de backend, de store e de sink, e todo handler. Um teste fixa.
+- **Tabelas pelo `#[model]`**: kinds `agent_fact` e `agent_run`, com `BaseFactModel` e
+  `BaseAgentRunModel` como marcadores. O `model.rs` dos macros virou `model/mod.rs` e
+  `model/tables.rs`, e a lista de kinds dos erros sai da tabela de palavras.
+- **`fact_tools` recebe o `subject` por posição.** Quem chama escreve `Some(id)` ou
+  `None`; esquecer não compila.
+- **Moderação em `genai/moderation.rs`**: `ModerationBackend`, `ModerationResult` e
+  `RuleModerator`. O classificador local fica fora (D9). A lista de bloqueio é um
+  conjunto de termos normalizados, não uma regex: a alternância com *lookaround* do
+  `fancy-regex` estourava o limite de *backtracking* com 5 mil termos e uma mensagem
+  de 2 mil caracteres, e como falha bloqueia, barrava qualquer texto. `new` devolve
+  `Result`: acima de 16 MiB de termos é `GenAiError::Invalid`, sem mostrar nenhum.
+- **Busca em listas.** `name_search_tool` recebe um `NameIndex` (`Fuzzy`, `Semantic`
+  ou `Hybrid`), com `From` dos três índices. `municipality_search_tool` pede `geo` e
+  roda fora do executor. Contrato em `agents_search_contract.rs`.
+- **RAG nos agentes.** `WebSearch` implementa `SupportsWebRetrieve` (só os trechos do
+  buscador) e `PgChatMemory` implementa `SupportsMemorySearch`; o usuário é
+  argumento obrigatório e vai no `WHERE`.
+- **Imagem, fala, visão e web** entram como traits em `genai/media.rs`, com bytes,
+  nunca caminho.
+- **Contrato** em `agents_contract.rs` e `agents_storage_contract.rs`, as tabelas em
+  SQLite e PostgreSQL. O que o Python não faz está em `agents_limits.rs` e
+  `agents_memory.rs`.
+- **Fora:** `metrics` (`GenAIMetrics` não foi portado; o sink tem a duração).
+
+**Divergências conscientes.**
+
+- Defeitos do Python v1.0.0, todos reproduzidos, que não vieram:
+  1. `BaseAgentRunModel` não tem `owner` nem `run_id`: a linha não diz de quem é a
+     execução. A tabela ganhou as duas colunas, `NULL` aceito, para o Python seguir
+     gravando nela.
+  2. Do que o modelo escreve, a moderação só confere a resposta de uma execução
+     completa. O texto de uma execução cortada por orçamento sai sem conferência. O
+     passo vai para o stream antes de ser conferido e o texto barrado continua em
+     `steps`. A chamada ao moderador ignora o orçamento (3 s com limite de 0,5 s).
+     Aqui o objetivo e cada texto passam antes de aparecer, dentro do prazo, e falha
+     bloqueia.
+  3. O erro do backend sai cru em `output`, no trace e por HTTP, com a chave que
+     estiver na URL. Aqui só o tipo; `expose_tool_errors` mostra o texto mascarado.
+  4. Argumento de ferramenta ou resposta com JSON muito aninhado derruba o `run`
+     com `RecursionError`. Aqui é um erro que o modelo lê.
+  5. Uma `run_until` perde o dono e a profundidade da segunda volta em diante: a
+     execução fica sem dono e o limite de delegação recomeça. `refine` não aceita
+     dono. Aqui as duas recebem o contexto e o mantêm.
+  6. Um `AgentContext` usado de novo guarda o prazo da primeira execução, e a segunda
+     já começa em `timeout`.
+  7. Dois fatos com a mesma chave (o `UNIQUE` é só recomendado na doc) fazem `get` e
+     `put` levantarem `MultipleResultsFound` para sempre. Aqui a leitura é do mais
+     novo, a escrita e o `forget` atingem todas as cópias, e `fact_indexes` cria o
+     `UNIQUE`.
+  8. O endpoint de artefato serve `text/html` inline, na origem da API, sem
+     `nosniff`. Aqui vai `nosniff`, e um tipo ativo é download com
+     `Content-Security-Policy: sandbox`.
+  9. `facts_prompt` e `recall_prompt` põem quebra de linha de um valor guardado no
+     system prompt. Aqui cada item ocupa uma linha.
+  10. O modelo escolhe `../../etc/cron.d/x` como nome de artefato e `top_k` de um
+      bilhão. Aqui o nome é um nome simples de arquivo e a busca vai até 50.
+  11. `_mask_secrets` não mascara a senha de `redis://:senha@host`.
+  12. `skill_from_markdown` corta no primeiro `---` em qualquer lugar: uma descrição
+      `x --- y` perde o final, que vai para as instruções. Aqui o `---` é uma linha.
+- **Um NUL não tira a execução da auditoria.** O PostgreSQL recusa `\0` em texto e em
+  `jsonb`; basta um no objetivo ou no argumento de uma ferramenta para a linha não ser
+  gravada. O sink grava `U+FFFD` no lugar.
+- **Fato sem dono pode ter cópias**, e duas escritas que as travam em ordens
+  diferentes dão deadlock no PostgreSQL. O `DbFactStore` trava as cópias na ordem do
+  `id` e escreve só nelas; uma transação que o banco ainda assim desfizer é refeita.
+- **Tamanhos que o Python não limita:** saída de ferramenta (100 mil caracteres),
+  artefatos de uma execução (64 MiB), arquivo lido por `PathRoot` (64 MiB), chave de
+  fato (255) e valor de fato (4000). Os limites de saída, de artefatos e de valor de
+  fato são opções.
+- **Buscas em listas:** o texto vai até 2000 caracteres e o `limit` do modelo até 50;
+  o Python não limita nenhum dos dois, e o custo da busca de municípios cresce com
+  cada palavra. Uma quebra de linha no nome ou no valor vira espaço.
+- **`PathRoot` lê os bytes** depois de resolver o caminho. O Python devolve o caminho,
+  que o backend abre mais tarde.
+- `max_steps`, `max_tool_calls`, `max_rounds` e `max_runs` são `NonZeroUsize`; os
+  `ValueError` do Python não compilam.
+- Argumento inteiro malformado de uma ferramenta pronta diz `'top_k' must be an
+  integer` em vez de `tool failed: ValueError`.
+- `loop.py` é o módulo privado `repeat.rs`: `loop` é palavra reservada.
+- `SupportsMemorySearch::search` devolve o texto das mensagens, que é tudo o que
+  `recall_prompt` lê.
+- No router, `owner` e a fábrica do agente rodam antes de o corpo ser lido. No Python
+  um JSON malformado responde `422` antes da autenticação.
+
+**Mantido por paridade.** Os textos que o modelo lê, os prompts padrão, o orçamento
+(12 passos, 120 s), a profundidade 3, as chaves e os valores do Redis, os nomes de
+artefato repetidos (`chart-1.png`), os eventos SSE com JSON em ASCII e os `404` do
+router. Sem `owner`, o router mostra toda execução guardada a quem o alcança: está na
+doc das duas línguas. Artefatos não vão para a tabela, só o nome.
+
+**Consequências.** `agent_runs` criada pelo Python precisa de
+`ALTER TABLE agent_runs ADD COLUMN run_id VARCHAR(64)` e
+`ADD COLUMN owner VARCHAR(255)` antes de o Rust gravar nela. O `mcp` monta as
+ferramentas dele sobre `AgentTool` e `genai::Tool`.

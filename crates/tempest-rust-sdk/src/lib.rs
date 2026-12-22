@@ -83,12 +83,17 @@
 //! under `tempest_rust_sdk::genai::ollama`, behind `genai-ollama`. Retrieval
 //! (chunks, vector stores, BM25, name search) lives under
 //! `tempest_rust_sdk::genai::rag`, with the web search behind `http` and
-//! pgvector behind `db`.
+//! pgvector behind `db`. The agent loop over those backends (typed tools,
+//! delegation, structured answers, skills, memory, ready tools) lives under
+//! `tempest_rust_sdk::agents`, always compiled, with the tables behind `db`,
+//! the Redis facts behind `cache`, the municipality search behind `geo` and
+//! the router behind `api` + `sse`.
 
 extern crate self as tempest_rust_sdk;
 
 #[cfg(feature = "admin")]
 pub mod admin;
+pub mod agents;
 pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
@@ -211,6 +216,24 @@ pub mod __private {
 /// doctests so a page never shows code that does not build.
 #[cfg(doctest)]
 mod docs_examples {
+    #[cfg(all(
+        feature = "testing",
+        feature = "api",
+        feature = "sse",
+        feature = "sqlite"
+    ))]
+    #[doc = include_str!("../../../docs/agents.md")]
+    struct AgentsPtBr;
+
+    #[cfg(all(
+        feature = "testing",
+        feature = "api",
+        feature = "sse",
+        feature = "sqlite"
+    ))]
+    #[doc = include_str!("../../../docs/agents.en.md")]
+    struct AgentsEnUs;
+
     #[cfg(all(feature = "admin", feature = "sqlite"))]
     #[doc = include_str!("../../../docs/admin.md")]
     struct AdminPtBr;

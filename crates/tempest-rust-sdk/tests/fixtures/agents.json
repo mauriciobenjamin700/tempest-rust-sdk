@@ -1,0 +1,6040 @@
+{
+  "defaults": {
+    "system_prompt": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.",
+    "critic_prompt": "You are reviewing another agent's work against the goal below. If it fully satisfies the goal, reply with exactly APPROVED and nothing else. Otherwise list what is wrong and what to change, in specific terms the author can act on. Do not rewrite it yourself.",
+    "approval_token": "APPROVED",
+    "load_skill_tool": "load_skill",
+    "final_answer_tool": "final_answer",
+    "max_depth": 3,
+    "budget": {
+      "max_steps": 12,
+      "max_seconds": 120.0,
+      "max_tool_calls": null
+    },
+    "step_kinds": [
+      "model",
+      "tool",
+      "agent"
+    ],
+    "stop_reasons": [
+      "completed",
+      "max_steps",
+      "timeout",
+      "max_tool_calls",
+      "error",
+      "blocked",
+      "empty_response"
+    ],
+    "text_tool": {
+      "type": "function",
+      "function": {
+        "name": "echo",
+        "description": "Give the text back.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "The input text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    "answer_tool": {
+      "type": "function",
+      "function": {
+        "name": "final_answer",
+        "description": "Deliver your final answer. Call this exactly once, when you have everything you need. Do not answer in prose — the values you pass here are the answer.",
+        "parameters": {
+          "description": "An invoice.",
+          "properties": {
+            "number": {
+              "minLength": 2,
+              "title": "Number",
+              "type": "string"
+            },
+            "total_cents": {
+              "default": 0,
+              "title": "Total Cents",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "number"
+          ],
+          "type": "object"
+        }
+      }
+    },
+    "agent_tool": {
+      "type": "function",
+      "function": {
+        "name": "ask_helper",
+        "description": "Delegate a self-contained sub-task to the 'helper' agent and get its answer back. Give it one clear goal.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "goal": {
+              "type": "string",
+              "description": "The self-contained sub-task to delegate. The specialist cannot see this conversation, so state everything it needs."
+            }
+          },
+          "required": [
+            "goal"
+          ]
+        }
+      }
+    }
+  },
+  "schemas": {
+    "Add": "{\"description\": \"Add two numbers.\", \"properties\": {\"a\": {\"description\": \"The first.\", \"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"default\": 1, \"maximum\": 10, \"minimum\": 0, \"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\"], \"type\": \"object\"}",
+    "Trip": "{\"description\": \"A trip.\", \"properties\": {\"owner\": {\"description\": \"Who goes.\", \"title\": \"Owner\", \"type\": \"string\"}, \"first\": {\"description\": \"One leg.\", \"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}, \"nights\": {\"default\": 1, \"title\": \"Nights\", \"type\": \"integer\"}}, \"required\": [\"city\"], \"title\": \"Leg\", \"type\": \"object\"}, \"legs\": {\"items\": {\"description\": \"One leg.\", \"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}, \"nights\": {\"default\": 1, \"title\": \"Nights\", \"type\": \"integer\"}}, \"required\": [\"city\"], \"title\": \"Leg\", \"type\": \"object\"}, \"title\": \"Legs\", \"type\": \"array\"}}, \"required\": [\"owner\", \"first\"], \"type\": \"object\"}",
+    "Tree": "{\"description\": \"A tree.\", \"properties\": {\"label\": {\"title\": \"Label\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Tree\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"label\"], \"type\": \"object\", \"$defs\": {\"Tree\": {\"description\": \"A tree.\", \"properties\": {\"label\": {\"title\": \"Label\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Tree\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"label\"], \"title\": \"Tree\", \"type\": \"object\"}}}",
+    "Forest": "{\"description\": \"Trees and one leg.\", \"properties\": {\"trees\": {\"items\": {\"description\": \"A tree.\", \"properties\": {\"label\": {\"title\": \"Label\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Tree\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"label\"], \"title\": \"Tree\", \"type\": \"object\"}, \"title\": \"Trees\", \"type\": \"array\"}, \"leg\": {\"anyOf\": [{\"description\": \"One leg.\", \"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}, \"nights\": {\"default\": 1, \"title\": \"Nights\", \"type\": \"integer\"}}, \"required\": [\"city\"], \"title\": \"Leg\", \"type\": \"object\"}, {\"type\": \"null\"}], \"default\": null}}, \"required\": [\"trees\"], \"type\": \"object\", \"$defs\": {\"Tree\": {\"description\": \"A tree.\", \"properties\": {\"label\": {\"title\": \"Label\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Tree\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"label\"], \"title\": \"Tree\", \"type\": \"object\"}}}",
+    "Invoice": "{\"description\": \"An invoice.\", \"properties\": {\"number\": {\"minLength\": 2, \"title\": \"Number\", \"type\": \"string\"}, \"total_cents\": {\"default\": 0, \"title\": \"Total Cents\", \"type\": \"integer\"}}, \"required\": [\"number\"], \"type\": \"object\"}"
+  },
+  "arguments": [
+    [
+      "",
+      [
+        {},
+        null
+      ]
+    ],
+    [
+      "{}",
+      [
+        {},
+        null
+      ]
+    ],
+    [
+      " {\"a\": 1, \"b\": [1.0, 2e3, -0, -1.5E-2, 18446744073709551615]} ",
+      [
+        {
+          "a": 1,
+          "b": [
+            1.0,
+            2000.0,
+            0,
+            -0.015,
+            18446744073709551615
+          ]
+        },
+        null
+      ]
+    ],
+    [
+      "{\"a\": 1, \"a\": 2, \"b\": null}",
+      [
+        {
+          "a": 2,
+          "b": null
+        },
+        null
+      ]
+    ],
+    [
+      "{\"a\": \"\\u00e9\\n\\ud83d\\ude00\\/\"}",
+      [
+        {
+          "a": "é\n😀/"
+        },
+        null
+      ]
+    ],
+    [
+      "[1]",
+      [
+        {},
+        "arguments must be a JSON object"
+      ]
+    ],
+    [
+      "3",
+      [
+        {},
+        "arguments must be a JSON object"
+      ]
+    ],
+    [
+      "\"text\"",
+      [
+        {},
+        "arguments must be a JSON object"
+      ]
+    ],
+    [
+      "null",
+      [
+        {},
+        "arguments must be a JSON object"
+      ]
+    ],
+    [
+      "oops",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 1 (char 0)"
+      ]
+    ],
+    [
+      "{",
+      [
+        {},
+        "arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      ]
+    ],
+    [
+      "{a}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      ]
+    ],
+    [
+      "{\"a\"",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)"
+      ]
+    ],
+    [
+      "{\"a\" 1}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ':' delimiter: line 1 column 6 (char 5)"
+      ]
+    ],
+    [
+      "{\"a\":",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 6 (char 5)"
+      ]
+    ],
+    [
+      "{\"a\": }",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 7 (char 6)"
+      ]
+    ],
+    [
+      "{\"a\": 1",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ',' delimiter: line 1 column 8 (char 7)"
+      ]
+    ],
+    [
+      "{\"a\": 1 \"b\": 2}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ',' delimiter: line 1 column 9 (char 8)"
+      ]
+    ],
+    [
+      "{\"a\": 1,}",
+      [
+        {},
+        "arguments are not valid JSON: Illegal trailing comma before end of object: line 1 column 8 (char 7)"
+      ]
+    ],
+    [
+      "{\"a\": 1, b}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 10 (char 9)"
+      ]
+    ],
+    [
+      "{\"a\": [1,]}",
+      [
+        {},
+        "arguments are not valid JSON: Illegal trailing comma before end of array: line 1 column 9 (char 8)"
+      ]
+    ],
+    [
+      "{\"a\": [1 2]}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ',' delimiter: line 1 column 10 (char 9)"
+      ]
+    ],
+    [
+      "{\"a\": [",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 8 (char 7)"
+      ]
+    ],
+    [
+      "{\"a\": \"open",
+      [
+        {},
+        "arguments are not valid JSON: Unterminated string starting at: line 1 column 7 (char 6)"
+      ]
+    ],
+    [
+      "{\"a\": \"open\\",
+      [
+        {},
+        "arguments are not valid JSON: Unterminated string starting at: line 1 column 7 (char 6)"
+      ]
+    ],
+    [
+      "{\"a\": \"bad \\x\"}",
+      [
+        {},
+        "arguments are not valid JSON: Invalid \\escape: line 1 column 12 (char 11)"
+      ]
+    ],
+    [
+      "{\"a\": \"bad \\u12g4\"}",
+      [
+        {},
+        "arguments are not valid JSON: Invalid \\uXXXX escape: line 1 column 13 (char 12)"
+      ]
+    ],
+    [
+      "{\"a\": \"bad \\u12",
+      [
+        {},
+        "arguments are not valid JSON: Invalid \\uXXXX escape: line 1 column 13 (char 12)"
+      ]
+    ],
+    [
+      "{\"a\": \"line\nbreak\"}",
+      [
+        {},
+        "arguments are not valid JSON: Invalid control character at: line 1 column 12 (char 11)"
+      ]
+    ],
+    [
+      "{\"a\": 1}\n\n{\"b\": 2}",
+      [
+        {},
+        "arguments are not valid JSON: Extra data: line 3 column 1 (char 10)"
+      ]
+    ],
+    [
+      "{\n  \"a\": 1,\n  \"b\": tru\n}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 3 column 8 (char 19)"
+      ]
+    ],
+    [
+      "{\"a\": 01}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ',' delimiter: line 1 column 8 (char 7)"
+      ]
+    ],
+    [
+      "{\"a\": .5}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 7 (char 6)"
+      ]
+    ],
+    [
+      "{\"a\": 1.}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting ',' delimiter: line 1 column 8 (char 7)"
+      ]
+    ],
+    [
+      "{\"a\": -}",
+      [
+        {},
+        "arguments are not valid JSON: Expecting value: line 1 column 7 (char 6)"
+      ]
+    ],
+    [
+      "﻿{}",
+      [
+        {},
+        "arguments are not valid JSON: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+      ]
+    ]
+  ],
+  "text_calls": [
+    [
+      "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {
+              "text": "hi"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      "  {\"name\": \"echo\", \"arguments\": \"{\\\"text\\\": \\\"hi\\\"}\"}  ",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {
+              "text": "hi"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      "```json\n{\"name\": \"echo\", \"arguments\": {}}\n```",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        }
+      ]
+    ],
+    [
+      "```\r\n{\"name\": \"echo\", \"arguments\": {}}\r\n```",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        }
+      ]
+    ],
+    [
+      "```json {\"name\": \"echo\", \"arguments\": {}}```",
+      []
+    ],
+    [
+      "Sure:\n```json\n{\"name\": \"echo\", \"arguments\": {}}\n```",
+      []
+    ],
+    [
+      "[{\"name\": \"echo\", \"arguments\": {}}, {\"name\": \"add\", \"arguments\": {\"a\": 1}}]",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        },
+        {
+          "function": {
+            "name": "add",
+            "arguments": {
+              "a": 1
+            }
+          }
+        }
+      ]
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": {}}\n{\"name\": \"add\", \"arguments\": {}}",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        },
+        {
+          "function": {
+            "name": "add",
+            "arguments": {}
+          }
+        }
+      ]
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": {}} and more",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": {}},{\"name\": \"add\", \"arguments\": {}}",
+      []
+    ],
+    [
+      "{\"name\": \"other\", \"arguments\": {}}",
+      []
+    ],
+    [
+      "[{\"name\": \"echo\", \"arguments\": {}}, {\"name\": \"other\", \"arguments\": {}}]",
+      []
+    ],
+    [
+      "{\"name\": \"echo\"}",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": null}",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": []}",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": \"[1]\"}",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": \"\"}",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        }
+      ]
+    ],
+    [
+      "{\"name\": 3, \"arguments\": {}}",
+      []
+    ],
+    [
+      "{\"name\": \"echo\", \"arguments\": {}, \"id\": \"x\"}",
+      [
+        {
+          "function": {
+            "name": "echo",
+            "arguments": {}
+          }
+        }
+      ]
+    ],
+    [
+      "[]",
+      []
+    ],
+    [
+      "{}",
+      []
+    ],
+    [
+      "[1, 2]",
+      []
+    ],
+    [
+      "plain text",
+      []
+    ],
+    [
+      "   ",
+      []
+    ]
+  ],
+  "runs": [
+    {
+      "name": "answers",
+      "script": [
+        {
+          "content": "  Four.\n",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Four.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Four.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "no_tools",
+      "tools": [],
+      "script": [
+        {
+          "content": "Four.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          []
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Four.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Four.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "one_tool",
+      "script": [
+        {
+          "content": "Adding.",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Four.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "Adding.",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "4"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Four.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "add"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Adding.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {
+              "a": 2,
+              "b": 2
+            },
+            "output": "4",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Four.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "call_ids_and_text_arguments",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "add",
+                "arguments": "{\"a\": 2}"
+              }
+            },
+            {
+              "id": "call_2",
+              "type": "function",
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": " hi "
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Done.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "call_1",
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\": 2}"
+                  }
+                },
+                {
+                  "id": "call_2",
+                  "type": "function",
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": " hi "
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "3",
+              "tool_call_id": "call_1",
+              "name": "add"
+            },
+            {
+              "role": "tool",
+              "content": "hi",
+              "tool_call_id": "call_2",
+              "name": "echo"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Done.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "add",
+          "echo"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {
+              "a": 2
+            },
+            "output": "3",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": " hi "
+            },
+            "output": "hi",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Done.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "bad_calls",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "draw_it",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "{oops}"
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "[1]"
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": "x",
+                  "b": 11
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": {}
+              }
+            }
+          ]
+        },
+        {
+          "content": "Sorry.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "draw_it",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "{oops}"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "[1]"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": "x",
+                      "b": 11
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {}
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "unknown tool 'draw_it'; available: add, draw, echo, fail, save_text, submit"
+            },
+            {
+              "role": "tool",
+              "content": "unknown tool ''; available: add, draw, echo, fail, save_text, submit"
+            },
+            {
+              "role": "tool",
+              "content": "invalid call to 'add': arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+            },
+            {
+              "role": "tool",
+              "content": "invalid call to 'add': arguments must be a JSON object"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: invalid arguments for add: a: Input should be a valid integer, unable to parse string as an integer; b: Input should be less than or equal to 10"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: invalid arguments for add: a: Field required"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Sorry.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "draw_it",
+          "unknown",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "draw_it",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "unknown tool 'draw_it'; available: add, draw, echo, fail, save_text, submit",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "unknown",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "unknown tool ''; available: add, draw, echo, fail, save_text, submit",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "invalid call to 'add': arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 4,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "invalid call to 'add': arguments must be a JSON object",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 5,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {
+              "a": "x",
+              "b": 11
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: invalid arguments for add: a: Input should be a valid integer, unable to parse string as an integer; b: Input should be less than or equal to 10",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 6,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: invalid arguments for add: a: Field required",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 7,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Sorry.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "tool_errors",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "fail",
+                "arguments": {
+                  "curated": true
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "fail",
+                "arguments": {
+                  "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Failed.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "fail",
+                    "arguments": {
+                      "curated": true
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "fail",
+                    "arguments": {
+                      "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: the ledger is closed"
+            },
+            {
+              "role": "tool",
+              "content": "tool failed: ValueError"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Failed.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "fail",
+          "fail"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "fail",
+            "arguments": {
+              "curated": true
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: the ledger is closed",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "fail",
+            "arguments": {
+              "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "ValueError: the tool failed (details withheld)",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Failed.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "tool_errors_exposed",
+      "options": {
+        "expose_tool_errors": true
+      },
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "fail",
+                "arguments": {
+                  "curated": true
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "fail",
+                "arguments": {
+                  "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Failed.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "fail",
+                    "arguments": {
+                      "curated": true
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "fail",
+                    "arguments": {
+                      "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: the ledger is closed"
+            },
+            {
+              "role": "tool",
+              "content": "ValueError: 401 for https://api.test/v1?apikey=***&page=2"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Failed.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "fail",
+          "fail"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "fail",
+            "arguments": {
+              "curated": true
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: the ledger is closed",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "fail",
+            "arguments": {
+              "message": "401 for https://api.test/v1?apikey=abc123&page=2"
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "ValueError: 401 for https://api.test/v1?apikey=***&page=2",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Failed.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "artifacts",
+      "seeds": [
+        "chart.png"
+      ],
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "draw",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "draw",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "save_text",
+                "arguments": {
+                  "content": "x",
+                  "filename": "chart.png"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "save_text",
+                "arguments": {
+                  "content": "olá",
+                  "filename": "a.txt"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "save_text",
+                "arguments": {
+                  "content": "y"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Drew.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "draw",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "draw",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "save_text",
+                    "arguments": {
+                      "content": "x",
+                      "filename": "chart.png"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-1.png'."
+            },
+            {
+              "role": "tool",
+              "content": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-2.png'."
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: an artifact named 'chart.png' already exists; choose another filename"
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "draw",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "draw",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "save_text",
+                    "arguments": {
+                      "content": "x",
+                      "filename": "chart.png"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-1.png'."
+            },
+            {
+              "role": "tool",
+              "content": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-2.png'."
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: an artifact named 'chart.png' already exists; choose another filename"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "save_text",
+                    "arguments": {
+                      "content": "olá",
+                      "filename": "a.txt"
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "save_text",
+                    "arguments": {
+                      "content": "y"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Saved 3 characters to a.txt."
+            },
+            {
+              "role": "tool",
+              "content": "Saved 1 characters to note-4.txt."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Drew.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "draw",
+          "draw",
+          "save_text",
+          "save_text",
+          "save_text"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "draw",
+            "arguments": {},
+            "output": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-1.png'.",
+            "artifacts": [
+              "chart-1.png"
+            ],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "draw",
+            "arguments": {},
+            "output": "Drew chart.png.\nNote: 'chart.png' already existed, so this result was saved as 'chart-2.png'.",
+            "artifacts": [
+              "chart-2.png"
+            ],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "tool",
+            "name": "save_text",
+            "arguments": {
+              "content": "x",
+              "filename": "chart.png"
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: an artifact named 'chart.png' already exists; choose another filename",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 4,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 5,
+            "kind": "tool",
+            "name": "save_text",
+            "arguments": {
+              "content": "olá",
+              "filename": "a.txt"
+            },
+            "output": "Saved 3 characters to a.txt.",
+            "artifacts": [
+              "a.txt"
+            ],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 6,
+            "kind": "tool",
+            "name": "save_text",
+            "arguments": {
+              "content": "y"
+            },
+            "output": "Saved 1 characters to note-4.txt.",
+            "artifacts": [
+              "note-4.txt"
+            ],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 7,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Drew.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": [
+          [
+            "chart.png",
+            "image/png",
+            "seed",
+            null
+          ],
+          [
+            "chart-1.png",
+            "image/png",
+            "PNG",
+            "A chart"
+          ],
+          [
+            "chart-2.png",
+            "image/png",
+            "PNG",
+            "A chart"
+          ],
+          [
+            "a.txt",
+            "text/plain; charset=utf-8",
+            "olÃ¡",
+            "olá"
+          ],
+          [
+            "note-4.txt",
+            "text/plain; charset=utf-8",
+            "y",
+            "y"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text_call",
+      "script": [
+        {
+          "content": "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+          "tool_calls": []
+        },
+        {
+          "content": "ok",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": "hi"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "hi"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "ok",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "echo"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "hi"
+            },
+            "output": "hi",
+            "artifacts": [],
+            "error": null,
+            "from_text": true,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "ok",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "text_call_off",
+      "options": {
+        "parse_text_tool_calls": false
+      },
+      "script": [
+        {
+          "content": "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "{\"name\": \"echo\", \"arguments\": {\"text\": \"hi\"}}",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "final_tool",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "submit",
+                "arguments": {
+                  "answer": "42"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "never"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "42",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "submit"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "submit",
+            "arguments": {
+              "answer": "42"
+            },
+            "output": "42",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "empty",
+      "script": [
+        {
+          "content": "  \n",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "",
+        "stop_reason": "empty_response",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "empty_after_text",
+      "script": [
+        {
+          "content": "Looking.",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "a"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "Looking.",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": "a"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "a"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Looking.",
+        "stop_reason": "empty_response",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "echo"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Looking.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "a"
+            },
+            "output": "a",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "max_steps",
+      "budget": {
+        "max_steps": 3
+      },
+      "script": [
+        {
+          "content": "Again.",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "a"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "b"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "c"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Again.",
+        "stop_reason": "max_steps",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "echo",
+          "echo"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Again.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "a"
+            },
+            "output": "a",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "b"
+            },
+            "output": "b",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "max_tool_calls",
+      "budget": {
+        "max_tool_calls": 1
+      },
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "a"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "b"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "",
+        "stop_reason": "max_tool_calls",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "echo"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "a"
+            },
+            "output": "a",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "backend_down",
+      "failing": true,
+      "script": [],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [],
+        "specs": []
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "RuntimeError: backend is down",
+        "stop_reason": "error",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": "RuntimeError: backend is down",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "blocked_goal",
+      "blocklist": [
+        "bike"
+      ],
+      "goal": "Draw a bike",
+      "script": [],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [],
+        "specs": []
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "Draw a bike",
+        "output": "blocked by moderation (blocked)",
+        "stop_reason": "blocked",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "blocked_answer",
+      "blocklist": [
+        "bike"
+      ],
+      "script": [
+        {
+          "content": "A bike it is.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "blocked by moderation (blocked)",
+        "stop_reason": "blocked",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "A bike it is.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "moderated",
+      "blocklist": [
+        "bike"
+      ],
+      "script": [
+        {
+          "content": "A car it is.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "A car it is.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "A car it is.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "skills",
+      "skills": true,
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "a"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "load_skill",
+                "arguments": {
+                  "name": "nope"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "load_skill",
+                "arguments": {
+                  "name": " invoicing "
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "load_skill",
+                "arguments": {
+                  "name": "invoicing"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "ok",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nYou have skills available. Each is a set of instructions and tools you can load with the 'load_skill' tool when the task needs it:\n- invoicing: Read invoices.\nLoad a skill before doing work that falls under it. Do not load skills you do not need."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nYou have skills available. Each is a set of instructions and tools you can load with the 'load_skill' tool when the task needs it:\n- invoicing: Read invoices.\nLoad a skill before doing work that falls under it. Do not load skills you do not need."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": "a"
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": "nope"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "a"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: no skill named 'nope'; available: invoicing"
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nYou have skills available. Each is a set of instructions and tools you can load with the 'load_skill' tool when the task needs it:\n- invoicing: Read invoices.\nLoad a skill before doing work that falls under it. Do not load skills you do not need."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": "a"
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": "nope"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "a"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: no skill named 'nope'; available: invoicing"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": " invoicing "
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": "invoicing"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "# Skill: invoicing\n\nRead invoices.\n\nCheck the total.\n\nTools now available: add."
+            },
+            {
+              "role": "tool",
+              "content": "Skill 'invoicing' is already loaded."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nYou have skills available. Each is a set of instructions and tools you can load with the 'load_skill' tool when the task needs it:\n- invoicing: Read invoices.\nLoad a skill before doing work that falls under it. Do not load skills you do not need."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "echo",
+                    "arguments": {
+                      "text": "a"
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": "nope"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "a"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: no skill named 'nope'; available: invoicing"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": " invoicing "
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "load_skill",
+                    "arguments": {
+                      "name": "invoicing"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "# Skill: invoicing\n\nRead invoices.\n\nCheck the total.\n\nTools now available: add."
+            },
+            {
+              "role": "tool",
+              "content": "Skill 'invoicing' is already loaded."
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "2"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "load_skill"
+          ],
+          [
+            "echo",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "load_skill"
+          ],
+          [
+            "echo",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "load_skill",
+            "add"
+          ],
+          [
+            "echo",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "load_skill",
+            "add"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "ok",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "echo",
+          "load_skill",
+          "load_skill",
+          "load_skill",
+          "add"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "a"
+            },
+            "output": "a",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "load_skill",
+            "arguments": {
+              "name": "nope"
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: no skill named 'nope'; available: invoicing",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 4,
+            "kind": "tool",
+            "name": "load_skill",
+            "arguments": {
+              "name": " invoicing "
+            },
+            "output": "# Skill: invoicing\n\nRead invoices.\n\nCheck the total.\n\nTools now available: add.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 5,
+            "kind": "tool",
+            "name": "load_skill",
+            "arguments": {
+              "name": "invoicing"
+            },
+            "output": "Skill 'invoicing' is already loaded.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 6,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 7,
+            "kind": "tool",
+            "name": "add",
+            "arguments": {
+              "a": 1
+            },
+            "output": "2",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 8,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "ok",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "delegation",
+      "helper": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "draw",
+                "arguments": {}
+              }
+            }
+          ]
+        },
+        {
+          "content": "Bikes have two wheels.",
+          "tool_calls": []
+        }
+      ],
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "ask_helper",
+                "arguments": {
+                  "goal": " Find facts. "
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "ask_helper",
+                "arguments": {
+                  "goal": " "
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Two wheels.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "ask_helper",
+                    "arguments": {
+                      "goal": " Find facts. "
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "ask_helper",
+                    "arguments": {
+                      "goal": " "
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Bikes have two wheels.\n\nProduced: helper/chart.png"
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: 'goal' is required"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You help."
+            },
+            {
+              "role": "user",
+              "content": "Find facts."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You help."
+            },
+            {
+              "role": "user",
+              "content": "Find facts."
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "draw",
+                    "arguments": {}
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Drew chart.png."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "draw",
+            "echo"
+          ],
+          [
+            "draw",
+            "echo"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Two wheels.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "ask_helper",
+          "ask_helper"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "agent",
+            "name": "ask_helper",
+            "arguments": {
+              "goal": " Find facts. "
+            },
+            "output": "Bikes have two wheels.\n\nProduced: helper/chart.png",
+            "artifacts": [
+              "helper/chart.png"
+            ],
+            "error": null,
+            "from_text": false,
+            "agent": "helper",
+            "children": [
+              {
+                "index": 0,
+                "kind": "model",
+                "name": "chat",
+                "arguments": {},
+                "output": "",
+                "artifacts": [],
+                "error": null,
+                "from_text": false,
+                "agent": null,
+                "children": []
+              },
+              {
+                "index": 1,
+                "kind": "tool",
+                "name": "draw",
+                "arguments": {},
+                "output": "Drew chart.png.",
+                "artifacts": [
+                  "chart.png"
+                ],
+                "error": null,
+                "from_text": false,
+                "agent": null,
+                "children": []
+              },
+              {
+                "index": 2,
+                "kind": "model",
+                "name": "chat",
+                "arguments": {},
+                "output": "Bikes have two wheels.",
+                "artifacts": [],
+                "error": null,
+                "from_text": false,
+                "agent": null,
+                "children": []
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "ask_helper",
+            "arguments": {
+              "goal": " "
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: 'goal' is required",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Two wheels.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": [
+          [
+            "helper/chart.png",
+            "image/png",
+            "PNG",
+            "A chart"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "delegation_cut",
+      "helper": [
+        {
+          "content": "Half of it.",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "echo",
+                "arguments": {
+                  "text": "a"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "helper_budget": {
+        "max_steps": 1
+      },
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "ask_helper",
+                "arguments": {
+                  "goal": "Find facts."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Half.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "ask_helper",
+                    "arguments": {
+                      "goal": "Find facts."
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "[stopped: max_steps] Half of it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You help."
+            },
+            {
+              "role": "user",
+              "content": "Find facts."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "draw",
+            "echo"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Half.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "ask_helper"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "agent",
+            "name": "ask_helper",
+            "arguments": {
+              "goal": "Find facts."
+            },
+            "output": "[stopped: max_steps] Half of it.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": "helper",
+            "children": [
+              {
+                "index": 0,
+                "kind": "model",
+                "name": "chat",
+                "arguments": {},
+                "output": "Half of it.",
+                "artifacts": [],
+                "error": null,
+                "from_text": false,
+                "agent": null,
+                "children": []
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Half.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    },
+    {
+      "name": "delegation_too_deep",
+      "helper": [],
+      "depth": 3,
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "ask_helper",
+                "arguments": {
+                  "goal": "Find facts."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "Alone.",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        "echo",
+        "add",
+        "fail",
+        "draw",
+        "submit",
+        "save_text"
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools."
+            },
+            {
+              "role": "user",
+              "content": " What is it? "
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "ask_helper",
+                    "arguments": {
+                      "goal": "Find facts."
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: delegation refused: already 3 levels deep (max 3). Answer with what you have."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ],
+          [
+            "echo",
+            "add",
+            "fail",
+            "draw",
+            "submit",
+            "save_text",
+            "ask_helper"
+          ]
+        ]
+      },
+      "helper_seen": {
+        "messages": [],
+        "specs": []
+      },
+      "run": {
+        "goal": "What is it?",
+        "output": "Alone.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": "user-42",
+        "tool_calls": [
+          "ask_helper"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "ask_helper",
+            "arguments": {
+              "goal": "Find facts."
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: delegation refused: already 3 levels deep (max 3). Answer with what you have.",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Alone.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      }
+    }
+  ],
+  "media": {
+    "specs": [
+      {
+        "type": "function",
+        "function": {
+          "name": "generate_image",
+          "description": "Draw an image from a text prompt and save it under a name. Use the returned name with other tools to inspect or send it.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "description": "What to draw."
+              },
+              "filename": {
+                "type": "string",
+                "description": "Name to store the image under."
+              },
+              "steps": {
+                "type": "integer",
+                "description": "Denoising steps; leave unset for the default."
+              },
+              "seed": {
+                "type": "integer",
+                "description": "Seed for a reproducible image."
+              }
+            },
+            "required": [
+              "prompt"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "describe_image",
+          "description": "Look at an image and answer a question about it. Pass 'artifact' (a name from an earlier step).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "description": "Name of an image produced earlier."
+              },
+              "question": {
+                "type": "string",
+                "description": "What to ask about the image."
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "describe_rooted",
+          "description": "Look at an image and answer a question about it. Pass either 'artifact' (a name from an earlier step) or 'path'.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "description": "Name of an image produced earlier."
+              },
+              "path": {
+                "type": "string",
+                "description": "Path to an image, relative to the allowed directory."
+              },
+              "question": {
+                "type": "string",
+                "description": "What to ask about the image."
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transcribe_audio",
+          "description": "Transcribe speech from an audio file into text. Pass 'artifact' (a name from an earlier step).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "description": "Name of an audio clip from an earlier step."
+              },
+              "language": {
+                "type": "string",
+                "description": "Language hint (e.g. 'pt'); omit to detect."
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transcribe_rooted",
+          "description": "Transcribe speech from an audio file into text. Pass either 'artifact' (a name from an earlier step) or 'path'.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "description": "Name of an audio clip from an earlier step."
+              },
+              "path": {
+                "type": "string",
+                "description": "Path to an audio file, relative to the allowed directory."
+              },
+              "language": {
+                "type": "string",
+                "description": "Language hint (e.g. 'pt'); omit to detect."
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "speak",
+          "description": "Turn text into spoken audio and save it under a name. Use it when the answer should be heard rather than read.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "What to say."
+              },
+              "filename": {
+                "type": "string",
+                "description": "Name to store the audio under."
+              },
+              "language": {
+                "type": "string",
+                "description": "Language or preset for the voice."
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "search_documents",
+          "description": "Search the indexed document corpus and return the passages that best match a question.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to look for."
+              },
+              "top_k": {
+                "type": "integer",
+                "description": "How many passages to return."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "search_web",
+          "description": "Search the web and return the extracted text of the top results. Use it for facts that may have changed recently.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to search for."
+              },
+              "max_results": {
+                "type": "integer",
+                "description": "How many results to read."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "save_text",
+          "description": "Save a block of text as a named file the caller will receive.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "The text to save."
+              },
+              "filename": {
+                "type": "string",
+                "description": "Name to store it under."
+              }
+            },
+            "required": [
+              "content"
+            ]
+          }
+        }
+      }
+    ],
+    "calls": [
+      [
+        "generate_image",
+        {
+          "prompt": " a bike ",
+          "steps": 4,
+          "seed": "7",
+          "filename": "bike"
+        },
+        {
+          "text": "Generated bike.png (512x256, seed 7).",
+          "artifacts": [
+            [
+              "bike.png",
+              "image/png",
+              "img",
+              "a bike"
+            ]
+          ]
+        }
+      ],
+      [
+        "generate_image",
+        {
+          "prompt": "a car"
+        },
+        {
+          "text": "Generated generate_image-1.png (512x256, seed 7).",
+          "artifacts": [
+            [
+              "generate_image-1.png",
+              "image/png",
+              "img",
+              "a car"
+            ]
+          ]
+        }
+      ],
+      [
+        "generate_image",
+        {
+          "prompt": "a bus",
+          "filename": "photo.png"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "an artifact named 'photo.png' already exists; choose another filename"
+          ]
+        }
+      ],
+      [
+        "generate_image",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "'prompt' is required"
+          ]
+        }
+      ],
+      [
+        "describe_image",
+        {
+          "artifact": "photo.png"
+        },
+        {
+          "text": "Describe this image. -> photo",
+          "artifacts": []
+        }
+      ],
+      [
+        "describe_image",
+        {
+          "artifact": "photo.png",
+          "question": "What color?"
+        },
+        {
+          "text": "What color? -> photo",
+          "artifacts": []
+        }
+      ],
+      [
+        "describe_image",
+        {
+          "artifact": "none.png"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "no artifact named 'none.png'; available: photo.png"
+          ]
+        }
+      ],
+      [
+        "describe_image",
+        {
+          "path": "clip.txt"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "reading files by 'path' is disabled; pass an 'artifact'"
+          ]
+        }
+      ],
+      [
+        "describe_image",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "provide an 'artifact'"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "clip.txt"
+        },
+        {
+          "text": "Describe this image. -> inside",
+          "artifacts": []
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "missing.txt"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "../clip.txt"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "/etc/passwd"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "."
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "file://clip.txt"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {
+          "path": "clip.txt\u0000"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'path' must name a file under the allowed directory"
+          ]
+        }
+      ],
+      [
+        "describe_rooted",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "provide either 'artifact' or 'path'"
+          ]
+        }
+      ],
+      [
+        "transcribe_audio",
+        {
+          "artifact": "photo.png",
+          "language": "pt"
+        },
+        {
+          "text": "[pt] photo",
+          "artifacts": []
+        }
+      ],
+      [
+        "transcribe_audio",
+        {
+          "artifact": "photo.png"
+        },
+        {
+          "text": "photo",
+          "artifacts": []
+        }
+      ],
+      [
+        "speak",
+        {
+          "text": " Olá ",
+          "filename": "hi",
+          "language": "pt"
+        },
+        {
+          "text": "Spoke 3 characters into hi.wav.",
+          "artifacts": [
+            [
+              "hi.wav",
+              "audio/wav",
+              "pt:None:OlÃ¡",
+              "Olá"
+            ]
+          ]
+        }
+      ],
+      [
+        "speak",
+        {
+          "text": "Olá"
+        },
+        {
+          "text": "Spoke 3 characters into speak-1.wav.",
+          "artifacts": [
+            [
+              "speak-1.wav",
+              "audio/wav",
+              "None:None:OlÃ¡",
+              "Olá"
+            ]
+          ]
+        }
+      ],
+      [
+        "speak",
+        {
+          "text": ""
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'text' is required"
+          ]
+        }
+      ],
+      [
+        "search_documents",
+        {
+          "query": "pix"
+        },
+        {
+          "text": "pix [5]",
+          "artifacts": []
+        }
+      ],
+      [
+        "search_documents",
+        {
+          "query": "pix",
+          "top_k": "3"
+        },
+        {
+          "text": "pix [3]",
+          "artifacts": []
+        }
+      ],
+      [
+        "search_documents",
+        {
+          "query": "nothing"
+        },
+        {
+          "text": "No matching passages.",
+          "artifacts": []
+        }
+      ],
+      [
+        "search_documents",
+        {
+          "query": null
+        },
+        {
+          "text": "None [5]",
+          "artifacts": []
+        }
+      ],
+      [
+        "search_documents",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "'query' is required"
+          ]
+        }
+      ],
+      [
+        "search_web",
+        {
+          "query": "pix",
+          "max_results": 2
+        },
+        {
+          "text": "pix [2]",
+          "artifacts": []
+        }
+      ],
+      [
+        "search_web",
+        {
+          "query": "nothing"
+        },
+        {
+          "text": "No results.",
+          "artifacts": []
+        }
+      ],
+      [
+        "save_text",
+        {
+          "content": "café",
+          "filename": "a.txt"
+        },
+        {
+          "text": "Saved 4 characters to a.txt.",
+          "artifacts": [
+            [
+              "a.txt",
+              "text/plain; charset=utf-8",
+              "cafÃ©",
+              "café"
+            ]
+          ]
+        }
+      ],
+      [
+        "save_text",
+        {
+          "content": "café"
+        },
+        {
+          "text": "Saved 4 characters to note-1.txt.",
+          "artifacts": [
+            [
+              "note-1.txt",
+              "text/plain; charset=utf-8",
+              "cafÃ©",
+              "café"
+            ]
+          ]
+        }
+      ],
+      [
+        "save_text",
+        {
+          "content": "x",
+          "filename": "photo.png"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "an artifact named 'photo.png' already exists; choose another filename"
+          ]
+        }
+      ],
+      [
+        "save_text",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "'content' is required"
+          ]
+        }
+      ]
+    ]
+  },
+  "structured": [
+    {
+      "name": "tool",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "final_answer",
+                "arguments": {
+                  "number": " NF-1 ",
+                  "total_cents": 5
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "{\"number\":\"NF-1\",\"total_cents\":5}",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [
+          "final_answer"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "final_answer",
+            "arguments": {
+              "number": " NF-1 ",
+              "total_cents": 5
+            },
+            "output": "{\"number\":\"NF-1\",\"total_cents\":5}",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": {
+        "number": "NF-1",
+        "total_cents": 5
+      },
+      "parse_error": null,
+      "verdict": true
+    },
+    {
+      "name": "corrected",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "final_answer",
+                "arguments": {
+                  "number": "N",
+                  "total_cents": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "final_answer",
+                "arguments": {
+                  "number": "NF-1"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "final_answer",
+                    "arguments": {
+                      "number": "N",
+                      "total_cents": "x"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "AgentToolError: invalid answer for final_answer: number: String should have at least 2 characters; total_cents: Input should be a valid integer, unable to parse string as an integer"
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ],
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "{\"number\":\"NF-1\",\"total_cents\":0}",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [
+          "final_answer",
+          "final_answer"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "final_answer",
+            "arguments": {
+              "number": "N",
+              "total_cents": "x"
+            },
+            "output": "",
+            "artifacts": [],
+            "error": "AgentToolError: invalid answer for final_answer: number: String should have at least 2 characters; total_cents: Input should be a valid integer, unable to parse string as an integer",
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "tool",
+            "name": "final_answer",
+            "arguments": {
+              "number": "NF-1"
+            },
+            "output": "{\"number\":\"NF-1\",\"total_cents\":0}",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": {
+        "number": "NF-1",
+        "total_cents": 0
+      },
+      "parse_error": null,
+      "verdict": true
+    },
+    {
+      "name": "prose_json",
+      "script": [
+        {
+          "content": "It is {\"number\": \"NF-1\"}, done.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is {\"number\": \"NF-1\"}, done.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is {\"number\": \"NF-1\"}, done.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": {
+        "number": "NF-1",
+        "total_cents": 0
+      },
+      "parse_error": null,
+      "verdict": true
+    },
+    {
+      "name": "prose_bad_json",
+      "retry": false,
+      "script": [
+        {
+          "content": "It is {\"number\": }, done.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is {\"number\": }, done.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is {\"number\": }, done.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the answer is not valid JSON: Expecting value: line 1 column 12 (char 11)",
+      "verdict": false
+    },
+    {
+      "name": "prose_wrong_shape",
+      "retry": false,
+      "script": [
+        {
+          "content": "It is {\"total_cents\": \"x\"}, done.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is {\"total_cents\": \"x\"}, done.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is {\"total_cents\": \"x\"}, done.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the answer does not match the schema: 2 error(s)",
+      "verdict": false
+    },
+    {
+      "name": "prose_reversed",
+      "retry": false,
+      "script": [
+        {
+          "content": "} nothing {",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "} nothing {",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "} nothing {",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "no JSON object found in the answer",
+      "verdict": false
+    },
+    {
+      "name": "prose_only",
+      "retry": false,
+      "script": [
+        {
+          "content": "It is NF-1.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is NF-1.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is NF-1.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "no JSON object found in the answer",
+      "verdict": false
+    },
+    {
+      "name": "no_fallback",
+      "fallback": false,
+      "script": [
+        {
+          "content": "It is NF-1.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is NF-1.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is NF-1.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the model did not call 'final_answer' and the text fallback is disabled",
+      "verdict": false
+    },
+    {
+      "name": "extracted",
+      "script": [
+        {
+          "content": "It is NF-1.",
+          "tool_calls": []
+        },
+        {
+          "content": "",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "final_answer",
+                "arguments": {
+                  "number": "NF-1"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You convert an answer into structured fields. Call the 'final_answer' tool with the values found in the text below. Do not add information that is not there; if a field is genuinely absent, use the most reasonable empty value."
+            },
+            {
+              "role": "user",
+              "content": "TEXT TO CONVERT:\n\nIt is NF-1."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ],
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is NF-1.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is NF-1.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": {
+        "number": "NF-1",
+        "total_cents": 0
+      },
+      "parse_error": null,
+      "verdict": true
+    },
+    {
+      "name": "extraction_prose",
+      "script": [
+        {
+          "content": "It is NF-1.",
+          "tool_calls": []
+        },
+        {
+          "content": "NF-1, I said.",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You convert an answer into structured fields. Call the 'final_answer' tool with the values found in the text below. Do not add information that is not there; if a field is genuinely absent, use the most reasonable empty value."
+            },
+            {
+              "role": "user",
+              "content": "TEXT TO CONVERT:\n\nIt is NF-1."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ],
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is NF-1.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is NF-1.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the answer was prose and could not be converted to the schema",
+      "verdict": false
+    },
+    {
+      "name": "extraction_empty",
+      "script": [
+        {
+          "content": "It is NF-1.",
+          "tool_calls": []
+        },
+        {
+          "content": "",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "content": "You convert an answer into structured fields. Call the 'final_answer' tool with the values found in the text below. Do not add information that is not there; if a field is genuinely absent, use the most reasonable empty value."
+            },
+            {
+              "role": "user",
+              "content": "TEXT TO CONVERT:\n\nIt is NF-1."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ],
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "It is NF-1.",
+        "stop_reason": "completed",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "It is NF-1.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the extraction pass stopped before finishing (empty_response)",
+      "verdict": false
+    },
+    {
+      "name": "empty",
+      "script": [
+        {
+          "content": "",
+          "tool_calls": []
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "",
+        "stop_reason": "empty_response",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the run produced no answer",
+      "verdict": false
+    },
+    {
+      "name": "cut",
+      "budget": {
+        "max_steps": 1
+      },
+      "script": [
+        {
+          "content": "Wait.",
+          "tool_calls": [
+            {
+              "function": {
+                "name": "final_answer",
+                "arguments": {
+                  "number": "NF-1"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "messages": [
+          [
+            {
+              "role": "system",
+              "content": "You are a capable assistant working towards the user's goal. Use the available tools when they help and answer directly when they do not. When a tool fails, read the error and try a different approach rather than repeating the same call. When you have the answer, reply with it and stop calling tools.\n\nWhen you have the answer, call the 'final_answer' tool with it. That call is how you finish — do not write the answer as prose."
+            },
+            {
+              "role": "user",
+              "content": "Read it."
+            }
+          ]
+        ],
+        "specs": [
+          [
+            "final_answer"
+          ]
+        ]
+      },
+      "run": {
+        "goal": "Read it.",
+        "output": "Wait.",
+        "stop_reason": "max_steps",
+        "agent": "agent",
+        "owner": null,
+        "tool_calls": [],
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Wait.",
+            "artifacts": [],
+            "error": null,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifacts": []
+      },
+      "data": null,
+      "parse_error": "the run stopped before finishing (max_steps); a structured answer is only returned from a completed run",
+      "verdict": false
+    }
+  ],
+  "loops": {
+    "accepted": {
+      "goal": "Say yes.",
+      "output": "yes",
+      "accepted": true,
+      "rounds": 2,
+      "iterations": [
+        [
+          0,
+          "Say yes.",
+          "no",
+          false,
+          null
+        ],
+        [
+          1,
+          "Say yes.\n\nYour previous attempt was rejected. It was:\n\nno\n\nProduce a different and better answer.",
+          "yes",
+          true,
+          null
+        ]
+      ]
+    },
+    "never": {
+      "goal": "Say yes.",
+      "output": "b",
+      "accepted": false,
+      "rounds": 2,
+      "iterations": [
+        [
+          0,
+          "Say yes.",
+          "a",
+          false,
+          null
+        ],
+        [
+          1,
+          "1: not a",
+          "b",
+          false,
+          null
+        ]
+      ]
+    },
+    "refined": {
+      "goal": "Write.",
+      "output": "final",
+      "accepted": true,
+      "rounds": 2,
+      "iterations": [
+        [
+          0,
+          "Write.",
+          "draft",
+          false,
+          "Too long."
+        ],
+        [
+          1,
+          "Write.\n\nA reviewer rejected your previous attempt:\n\ndraft\n\nTheir feedback:\n\nToo long.\n\nProduce a corrected version.",
+          "final",
+          true,
+          null
+        ]
+      ]
+    },
+    "hedged": {
+      "goal": "Write.",
+      "output": "draft",
+      "accepted": false,
+      "rounds": 1,
+      "iterations": [
+        [
+          0,
+          "Write.",
+          "draft",
+          false,
+          "APPROVED? No."
+        ]
+      ]
+    },
+    "cut": {
+      "goal": "Write.",
+      "output": "half",
+      "accepted": false,
+      "rounds": 1,
+      "iterations": [
+        [
+          0,
+          "Write.",
+          "half",
+          false,
+          "The attempt stopped before finishing (max_steps); produce a complete answer."
+        ]
+      ]
+    }
+  },
+  "skills": {
+    "files": {
+      "invoicing": "---\nname: invoicing\ndescription: 'Read invoices: NF-e.'\n---\n\nCheck.\n\n---\nEnd.\n",
+      "unnamed": "---\ndescription: \"No name.\"\nother: x\n---\nBody",
+      "bare": "No frontmatter",
+      "open": "---\nname: open\n"
+    },
+    "read": {
+      "invoicing": [
+        "invoicing",
+        "Read invoices: NF-e.",
+        "Check.\n\n---\nEnd."
+      ],
+      "unnamed": [
+        "unnamed",
+        "No name.",
+        "Body"
+      ],
+      "bare": {
+        "error": "expected YAML frontmatter starting with '---'"
+      },
+      "open": {
+        "error": "frontmatter is not terminated with '---'"
+      }
+    },
+    "body": "# Skill: invoicing\n\nRead invoices.\n\nCheck the total.\n\nTools now available: add.",
+    "bare_body": "# Skill: a\n\nb",
+    "prompt": "\n\nYou have skills available. Each is a set of instructions and tools you can load with the 'load_skill' tool when the task needs it:\n- invoicing: Read invoices.\nLoad a skill before doing work that falls under it. Do not load skills you do not need.",
+    "loader": {
+      "type": "function",
+      "function": {
+        "name": "load_skill",
+        "description": "Load a skill's full instructions before doing work that needs it. Load only what the task requires.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The skill to load."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  },
+  "names": [
+    [
+      "chart.png",
+      "chart-1.png",
+      "chart-2.png"
+    ],
+    [
+      "a.tar.gz",
+      "a.tar-1.gz",
+      "a.tar-2.gz"
+    ],
+    [
+      "v1.2/report",
+      "v1.2/report-1",
+      "v1.2/report-2"
+    ],
+    [
+      ".env",
+      ".env-1",
+      ".env-2"
+    ],
+    [
+      "plain",
+      "plain-1",
+      "plain-2"
+    ],
+    [
+      "helper/bike.png",
+      "helper/bike-1.png",
+      "helper/bike-2.png"
+    ]
+  ],
+  "moderation": [
+    [
+      [
+        "secret"
+      ],
+      "the SECRET plan",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "secret"
+      ],
+      "secretary",
+      {
+        "flagged": false,
+        "categories": [],
+        "score": 0.0
+      }
+    ],
+    [
+      [
+        "secret"
+      ],
+      "s​ecret",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "secret"
+      ],
+      "Ｓｅｃｒｅｔ",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "strasse"
+      ],
+      "Hauptstraße is not it, STRAßE is",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "$hit",
+        "c++"
+      ],
+      "I write c++, ok",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "$hit"
+      ],
+      "a$hit",
+      {
+        "flagged": false,
+        "categories": [],
+        "score": 0.0
+      }
+    ],
+    [
+      [
+        "ab",
+        "abc"
+      ],
+      "xx abc",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "a_b"
+      ],
+      "a_bc a_b",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ],
+    [
+      [
+        "",
+        "​"
+      ],
+      "anything",
+      {
+        "flagged": false,
+        "categories": [],
+        "score": 0.0
+      }
+    ],
+    [
+      [],
+      "anything",
+      {
+        "flagged": false,
+        "categories": [],
+        "score": 0.0
+      }
+    ],
+    [
+      [
+        "pix"
+      ],
+      "pix_key",
+      {
+        "flagged": false,
+        "categories": [],
+        "score": 0.0
+      }
+    ],
+    [
+      [
+        "não"
+      ],
+      "Não!",
+      {
+        "flagged": true,
+        "categories": [
+          "blocked"
+        ],
+        "score": 1.0
+      }
+    ]
+  ],
+  "masked": [
+    [
+      "401 for https://api.test/v1?apikey=abc123&page=2",
+      "ValueError: 401 for https://api.test/v1?apikey=***&page=2"
+    ],
+    [
+      "refused: https://api.test/v1?page=2&access_token=abc.def",
+      "ValueError: refused: https://api.test/v1?page=2&access_token=***"
+    ],
+    [
+      "headers: {\"Authorization\": \"Bearer abc.def\", \"Accept\": \"*/*\"}",
+      "ValueError: headers: {\"Authorization\": \"Bearer ***\", \"Accept\": \"*/*\"}"
+    ],
+    [
+      "Proxy-Authorization: Basic Zm9vOmJhcg==",
+      "ValueError: Proxy-Authorization: Basic ***"
+    ],
+    [
+      "cannot reach postgresql://admin:hunter2@db:5432/app",
+      "ValueError: cannot reach postgresql://admin:***@db:5432/app"
+    ],
+    [
+      "nothing to hide in /v1/items?page=2",
+      "ValueError: nothing to hide in /v1/items?page=2"
+    ],
+    [
+      "the key abc123 is in another shape",
+      "ValueError: the key abc123 is in another shape"
+    ]
+  ]
+}
