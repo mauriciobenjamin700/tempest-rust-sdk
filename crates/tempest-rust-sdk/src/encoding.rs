@@ -109,7 +109,7 @@ pub(crate) fn decode_base64_lenient(text: &[u8]) -> Option<Vec<u8>> {
 /// Decode standard base64 as `base64.b64decode(text, validate=True)`
 /// does: only the alphabet, then at most the padding the length needs and
 /// nothing after it. `None` for anything Python refuses.
-#[cfg(any(feature = "settings", feature = "storage"))]
+#[cfg(any(feature = "settings", feature = "storage", feature = "mcp"))]
 pub(crate) fn decode_base64_validated(text: &str) -> Option<Vec<u8>> {
     let data: &str = text.trim_end_matches('=');
     let padding: usize = text.len() - data.len();

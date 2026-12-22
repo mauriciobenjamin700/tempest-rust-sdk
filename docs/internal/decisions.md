@@ -6129,6 +6129,75 @@ outras somas. Empate em `by_service` e `top_subjects` sai na ordem do banco. O
 `testing_fakes.json` (`scripts/python_testing_fakes_genai_fixtures.py`). Página
 nova `docs/genai-usage.md`.
 
+## D130 — `mcp`: servidor e cliente sobre o `rmcp` (2026-12-22)
+
+**Contexto.** O `tempest_fastapi_sdk.mcp` v1.0.0 é uma camada sobre o FastMCP: monta um
+endpoint *streamable HTTP* num app, expõe as ferramentas do agente e rotas escolhidas, e
+traz as ferramentas de outro servidor para um agente. Quem chama o endpoint é um modelo,
+que lê texto de terceiros. Um servidor MCP remoto também é um terceiro.
+
+**Decisão.**
+
+- **Uma crate nova, `rmcp` 3.16.0** (SDK oficial, aprovada na D9), com cinco features:
+  `client`, `server`, `transport-async-rw`, `transport-streamable-http-client-reqwest` e
+  `transport-streamable-http-server`. Sem os macros dela: o schema sai do nosso
+  `derive(Schema)`. Nenhum tipo público do SDK a menciona. A feature `mcp` liga `api`,
+  `reqwest` e o processo do `tokio`.
+- **Ferramentas compartilhadas.** `add_agent_tools` recebe `AgentTool`; uma `genai::Tool`
+  entra por `AgentTool::from_tool`. O `McpToolset` devolve `AgentTool`.
+- **`McpAccess` no lugar de `principal=`, `dependencies=` e
+  `allow_unauthenticated=`.** O Python recusa em tempo de execução um endpoint sem nenhum
+  dos três; aqui o argumento é obrigatório. Os guardas rodam antes do resolvedor, e
+  `None` é `401`, menos em `optional_principal`. `mcp_principal::<T>()` devolve
+  `Result<Arc<T>, _>`.
+- **`add_axum_routes(server, router, documento, opções)` no lugar de
+  `add_fastapi_routes`.** O axum não conhece as próprias rotas, então a seleção lê o
+  documento OpenAPI 3.1. A chamada roda no `Router`, dentro do processo. As referências do
+  schema são embutidas, como o FastMCP faz; só as recursivas mantêm `$defs`.
+- **Credencial só de quem chamou.** `Authorization`, `Cookie` e o que estiver em
+  `forward_headers` saem do request MCP. Um parâmetro com um desses nomes some do schema e
+  é ignorado se o modelo o mandar.
+- **Sem sessão.** Cada POST é independente, o padrão do Python (`stateless=True`). O
+  `stateless=False`, com sessão presa ao dono, não foi portado.
+- **`Host` e `Origin` conferidos.** Só loopback por padrão, e nenhum `Origin`: contra
+  *DNS rebinding*. Um domínio entra em `allowed_hosts`.
+- **Erros.** `AgentToolError` sai com o texto dele; o resto, só com o tipo. `panic` vira
+  `tool failed: panic`. `McpToolsetError` é fechado e não leva URL, header nem corpo.
+- **O log do `rmcp`.** Ele escreve em `ERROR` o erro do transporte, com a URL ou o corpo
+  da resposta. O cliente HTTP daqui (`mcp/http.rs`) tira os dois antes. As mensagens
+  inteiras só saem em `TRACE`. `tests/mcp_log.rs` fixa o que chega em `DEBUG`.
+- **Subprocesso** com ambiente limpo (só `PATH`, `HOME` e afins, a lista do SDK Python do
+  MCP), sem shell, e encerrado no `disconnect` ou no *drop*.
+- **Redirecionamento** só `307`/`308` e na mesma origem: outro levaria o token junto.
+- **Contrato** em `mcp_contract.rs` e `mcp_client_contract.rs`, gravado do servidor
+  Python. O que ele não faz está em `mcp_limits.rs`.
+
+**Divergências conscientes.**
+
+- Defeitos do Python v1.0.0, reproduzidos, que não vieram:
+  1. O `timeout` de `add_fastapi_routes` não tem efeito: o transporte ASGI do httpx o
+     ignora, e uma rota de 0,6 s passa com limite de 0,2 s. Aqui vale, com
+     `tool 'x' timed out after 0.2s`.
+  2. Qualquer `Host` e qualquer `Origin` são aceitos.
+  3. O nome de um arquivo vindo do servidor remoto não é tratado. Aqui `/`, `\`, `:` e
+     caractere de controle viram `_`.
+- **Limites novos:** corpo de 4 MiB (`413`) e resposta de rota de 16 MiB.
+- **Recusado no registro:** corpo que não é JSON (formulário, upload) e OpenAPI 3.0.
+- **Fica fora:** *resources*, *prompts*, *logging*, sessões e os metadados `_meta.fastmcp`
+  e `x-fastmcp-*`. O `initialize` anuncia só `tools`.
+- **Recusas do transporte** têm o texto do `rmcp`. O status muda em um caso: corpo sem
+  `application/json` é `415`, e no Python `400`.
+- `/` num argumento de caminho chega à rota do axum; o Starlette responde `404`.
+
+**Mantido por paridade.** Os textos que o modelo lê, os nomes e títulos das ferramentas,
+os limites de 30 s e 120 s, a segunda ferramenta de mesmo nome substitui a primeira (com
+aviso no log) e toda rota que falha responde só `Error calling tool 'x'`, seja `401`,
+`422` ou `500`. O status vai para o log.
+
+**Consequências.** `mcp` sozinha soma 24 crates a `api` + `http`; com todas as features
+são 11 novas no `Cargo.lock`. Subir a versão do `rmcp` pede rodar os quatro testes: textos
+e status de recusa são dele.
+
 ## D131 — `genai`: pipeline de chat e router (2026-12-22)
 
 **Contexto.** `genai/pipeline.py` junta moderação, memória, web, ferramentas e
