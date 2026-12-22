@@ -50,7 +50,6 @@ pub(crate) fn lowercase_words(text: &str) -> Vec<String> {
 }
 
 /// Python's `str.casefold` using the embedded Python Unicode tables.
-#[cfg(feature = "geo")]
 pub(crate) fn casefold(text: &str) -> String {
     let mut folded: String = String::with_capacity(text.len());
     for character in text.chars() {

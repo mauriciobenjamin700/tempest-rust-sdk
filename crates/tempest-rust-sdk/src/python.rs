@@ -373,7 +373,6 @@ fn write_ascii_string(rendered: &mut String, text: &str) {
 /// terminators. A terminator is `\r\n` or any of `\n`, `\r`, `\x0b`,
 /// `\x0c`, `\x1c`, `\x1d`, `\x1e`, `\x85`, U+2028 and U+2029; a trailing
 /// one opens no empty line, and the empty string has no lines.
-#[cfg(all(feature = "db", feature = "sse"))]
 pub(crate) fn splitlines(value: &str) -> Vec<&str> {
     let mut lines: Vec<&str> = Vec::new();
     let mut start: usize = 0;

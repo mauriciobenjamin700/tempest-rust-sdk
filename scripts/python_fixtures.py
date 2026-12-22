@@ -56,6 +56,7 @@ from tempest_fastapi_sdk.exceptions.i18n import _BUILTIN_TRANSLATIONS
 
 from python_admin_export_fixtures import record_admin_export
 from python_admin_fixtures import record_admin
+from python_agents_fixtures import record_agents
 from python_alerts_fixtures import record_alerts
 from python_api_fixtures import record_api
 from python_auth_fixtures import record_auth
@@ -445,6 +446,7 @@ def main() -> None:
         ("testing_fakes.json", record_testing_fakes),
         ("genai_hosted.json", record_genai_hosted),
         ("genai_ollama.json", record_genai_ollama),
+        ("agents.json", record_agents),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

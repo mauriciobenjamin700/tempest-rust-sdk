@@ -83,12 +83,15 @@
 //! under `tempest_rust_sdk::genai::ollama`, behind `genai-ollama`. Retrieval
 //! (chunks, vector stores, BM25, name search) lives under
 //! `tempest_rust_sdk::genai::rag`, with the web search behind `http` and
-//! pgvector behind `db`.
+//! pgvector behind `db`. The agent loop over those backends (typed tools,
+//! delegation, structured answers, skills, ready tools) lives under
+//! `tempest_rust_sdk::agents`, always compiled.
 
 extern crate self as tempest_rust_sdk;
 
 #[cfg(feature = "admin")]
 pub mod admin;
+pub mod agents;
 pub mod alerts;
 #[cfg(feature = "api")]
 pub mod api;
