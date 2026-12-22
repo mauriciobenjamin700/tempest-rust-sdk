@@ -262,7 +262,9 @@ ferramentas e embeddings. O
 `agents` (D128) conduz qualquer um desses backends com ferramentas, orçamento,
 busca em listas, memória e router. O consumo tem dois registros (D129): a
 tabela de uso por chamada (`AiUsageStore`, `db`) e as métricas do Prometheus
-(`GenAiMetrics`, `prometheus`).
+(`GenAiMetrics`, `prometheus`). O
+`AiChatPipeline` (D131) junta moderação, memória, web e ferramentas num turno de
+chat, e `make_ai_chat_router` e `make_genai_router` levam tudo ao HTTP.
 
 **Adiantado em 14/12/2026:** o núcleo offline de `geo` (D103), feature
 `geo`: `haversine_km`, a geometria esférica, o codec de *polyline*, os 5571

@@ -10,7 +10,7 @@ use crate::python::{is_python_whitespace, strip};
 /// The arguments of a call as an object. Anything else is an error for the
 /// model to read, never an empty object: a tool run with no arguments fails
 /// far from the cause.
-pub(super) fn parse_arguments(raw: &ToolArguments) -> Result<Map<String, Value>, String> {
+pub(crate) fn parse_arguments(raw: &ToolArguments) -> Result<Map<String, Value>, String> {
     match raw {
         ToolArguments::Object(arguments) => Ok(arguments.clone()),
         ToolArguments::Text(text) if text.is_empty() => Ok(Map::new()),
@@ -63,7 +63,7 @@ fn decode_values(text: &str) -> Option<Vec<Value>> {
 /// tools in `tool_names`: one `{"name", "arguments"}`, a list of them, or
 /// several one after the other. One entry that is not makes the whole reply
 /// plain text.
-pub(super) fn parse_text_tool_calls(content: &str, tool_names: &[&str]) -> Vec<ToolCall> {
+pub(crate) fn parse_text_tool_calls(content: &str, tool_names: &[&str]) -> Vec<ToolCall> {
     let text: &str = strip(content);
     if text.is_empty() || tool_names.is_empty() {
         return Vec::new();

@@ -82,6 +82,7 @@ from python_cors_fixtures import record_cors
 from python_genai_fixtures import record_genai
 from python_genai_hosted_fixtures import record_genai_hosted
 from python_genai_ollama_fixtures import record_genai_ollama
+from python_genai_pipeline_fixtures import record_genai_pipeline
 from python_genai_rag_fixtures import record_genai_rag
 from python_genai_rag_pg_fixtures import record_genai_rag_pg
 from python_genai_usage_fixtures import record_genai_usage
@@ -453,6 +454,7 @@ def main() -> None:
         ("agents_search.json", record_agents_search),
         ("agents_storage.json", record_agents_storage),
         ("genai_usage.json", record_genai_usage),
+        ("genai_pipeline.json", record_genai_pipeline),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

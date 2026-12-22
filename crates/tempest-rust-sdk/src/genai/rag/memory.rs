@@ -4,6 +4,7 @@
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 
+use crate::genai::GenAiFuture;
 use crate::genai::embeddings::descending;
 use crate::schemas::utc_datetime;
 
@@ -28,6 +29,67 @@ pub struct MemoryHit {
     /// The ranking score, after the recency blend; equal to `similarity`
     /// when the blend is off.
     pub score: f64,
+}
+
+/// The arguments of [`SupportsChatMemory::index`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MemoryMessage<'a> {
+    /// Who the message belongs to.
+    pub user_id: &'a str,
+    /// The chat it is in.
+    pub chat_id: &'a str,
+    /// Its id, unique across users: the primary key.
+    pub message_id: &'a str,
+    /// Who wrote it (`"user"`, `"assistant"`).
+    pub role: &'a str,
+    /// The text.
+    pub content: &'a str,
+    /// When it was written.
+    pub created_at: DateTime<Utc>,
+}
+
+/// The arguments of [`SupportsChatMemory::search`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MemorySearch<'a> {
+    /// Whose memory to search. No other user's rows are read.
+    pub user_id: &'a str,
+    /// What to look for.
+    pub query: &'a str,
+    /// A chat to leave out, usually the open one, so it does not find
+    /// itself.
+    pub exclude_chat_id: Option<&'a str>,
+    /// Hits returned; `None` for the memory's own.
+    pub top_k: Option<usize>,
+    /// Similarity floor; `None` for the memory's own.
+    pub min_similarity: Option<f64>,
+}
+
+impl<'a> MemorySearch<'a> {
+    /// A search over every chat of `user_id`, with the memory's defaults.
+    #[must_use]
+    pub fn new(user_id: &'a str, query: &'a str) -> Self {
+        Self {
+            user_id,
+            query,
+            exclude_chat_id: None,
+            top_k: None,
+            min_similarity: None,
+        }
+    }
+}
+
+/// What a person said before, kept per person: what
+/// [`AiChatPipeline`](crate::genai::AiChatPipeline) recalls from and writes
+/// to. `PgChatMemory` is one, with the feature `db`.
+///
+/// An implementation reads and writes only what belongs to the `user_id` it
+/// is given.
+pub trait SupportsChatMemory: Send + Sync {
+    /// The messages of the user closest to the query, best first.
+    fn search<'a>(&'a self, search: MemorySearch<'a>) -> GenAiFuture<'a, Vec<MemoryHit>>;
+
+    /// Keep one message. `false` when it was not worth keeping.
+    fn index<'a>(&'a self, message: MemoryMessage<'a>) -> GenAiFuture<'a, bool>;
 }
 
 /// A nearest neighbor before the floor and the recency blend: Python's

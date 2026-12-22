@@ -14,6 +14,10 @@ The contracts (traits, messages, token accounting, JSON reading, cache,
 batching) are always compiled. `genai-hosted` brings the providers, `cache`
 brings `RedisGenerationCache` and `otel` exports the spans.
 
+!!! tip "A whole chat"
+    Moderation, memory, web, tools and the ready-made routes are in
+    [A whole chat](genai-chat.md).
+
 ## First generation
 
 `hosted_generator` picks the provider by the model id. Changing provider is

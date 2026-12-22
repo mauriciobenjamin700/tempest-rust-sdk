@@ -54,7 +54,10 @@ pub use extract::{
 };
 pub use fusion::{DEFAULT_RRF_K, reciprocal_rank_fusion};
 pub use hybrid::{HybridRetrieveOptions, HybridRetriever, HybridSearchOptions};
-pub use memory::{MemoryCandidate, MemoryHit, RankOptions, rank_hits};
+pub use memory::{
+    MemoryCandidate, MemoryHit, MemoryMessage, MemorySearch, RankOptions, SupportsChatMemory,
+    rank_hits,
+};
 pub use name_search::{
     HybridNameIndex, HybridNameSearchOptions, MIN_LEXICAL_WORD_LENGTH, NameMatch,
     NameSearchOptions, SemanticNameIndex,
@@ -62,7 +65,7 @@ pub use name_search::{
 #[cfg(feature = "db")]
 pub use pg::AnnIndex;
 #[cfg(feature = "db")]
-pub use pg_memory::{MemoryMessage, MemorySearch, PgChatMemory, PgChatMemoryOptions};
+pub use pg_memory::{PgChatMemory, PgChatMemoryOptions};
 #[cfg(feature = "db")]
 pub use pg_vectorstore::{DEFAULT_VECTOR_TABLE, PgSearchOptions, PgVectorStore};
 pub use protocols::SupportsRerank;

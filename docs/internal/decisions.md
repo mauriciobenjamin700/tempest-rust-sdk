@@ -6128,3 +6128,62 @@ outras somas. Empate em `by_service` e `top_subjects` sai na ordem do banco. O
 (`scripts/python_genai_usage_fixtures.py`); os fakes entram em
 `testing_fakes.json` (`scripts/python_testing_fakes_genai_fixtures.py`). Página
 nova `docs/genai-usage.md`.
+
+## D131 — `genai`: pipeline de chat e router (2026-12-22)
+
+**Contexto.** `genai/pipeline.py` junta moderação, memória, web, ferramentas e
+resposta num turno de chat, e `_pipeline_router.py` o serve. `genai/router.py` serve
+os backends puros. As duas superfícies gastam dinheiro por chamada e recebem texto
+de quem chama.
+
+**Decisão.**
+
+- **O núcleo não tem feature**, como o resto do `genai`; os dois routers pedem `api`
+  e `sse`. `web_search` é um campo que só existe com `http`.
+- **A memória é um trait, `SupportsChatMemory`**, com `search` e `index` e os
+  mesmos `MemorySearch` e `MemoryMessage` do `PgChatMemory`, que passam a existir sem
+  `db`. O `SupportsMemorySearch` dos agentes só lê texto e não serve aqui.
+- **O turno é um struct, `AiChatRequest`.** `chat_id` e `content` são dois textos,
+  e trocá-los de lugar gravaria a mensagem como id. O corpo HTTP é outro tipo,
+  `AiChatRequestSchema`, sem usuário: `into_request` recebe o dono.
+- **`current_user_id` roda sobre os `Parts`**, antes de o corpo ser lido.
+  `Ok(None)` é o visitante, que não tem memória. Memória sem `current_user_id` é
+  `GenAiError::Invalid`, com o texto do Python.
+- **O stream é um produtor que anda no passo do leitor.** `produce` faz o papel do
+  `yield`: nada roda à frente, e descartar o stream descarta a chamada ao modelo. O
+  turno abandonado não vai para a memória, como o gerador cancelado do Python.
+- **Falha no meio do stream corta a conexão**, sem `done`, depois de registrada.
+- **`AiChatToolError` mostra a ferramenta e o tipo da falha**, nunca o texto dela.
+- **Os tetos são `NonZeroUsize`** e só os das rotas que existem: os de imagem, áudio,
+  voz e upload ficam de fora com elas.
+
+**Divergências conscientes.**
+
+- **O turno `tool` leva o `tool_call_id`.** O pipeline do Python v1.0.0 não manda, e a
+  API da OpenAI exige. O fixture guarda as conversas como o Python as escreve, e o teste
+  acrescenta o id antes de comparar. Sem id na chamada (Ollama), nada muda.
+- **Uma busca na web por turno.** O Python chama `retrieve` e depois `search`, com a
+  mesma pergunta: paga duas buscas, e o contexto pode não bater com `sources`.
+- Conteúdo nulo num turno com ferramentas é texto vazio. No Python vira a palavra
+  `None`, no histórico e na resposta. Nenhum backend do SDK devolve nulo; um seu pode.
+- O pedaço proibido derruba a chamada ao modelo antes de a mensagem de bloqueio sair, e
+  não depois.
+- Cliente que cai no meio do `/chat` cancela o turno; o Python termina e grava.
+- Ferramenta que falha é sempre `500`. No Python uma `AppException` dela vira a
+  resposta.
+- O corpo segue o `DefaultBodyLimit` do axum (2 MB), que o Python não tem.
+
+**Mantido por paridade.** Backend com ferramentas e sem stream delas roda o laço e
+descarta o texto final, para gerar de novo em pedaços: uma chamada a mais. Se as
+iterações acabam no `respond`, a resposta é o último texto do modelo, mesmo que ele
+seja uma chamada em JSON. No `/chat` do `make_genai_router`, quem chama escreve
+qualquer papel, `system` inclusive. O pipeline não grava uso: o Python também não, e
+os traits de chat não devolvem `TokenUsage`. As métricas do backend contam cada
+chamada uma vez.
+
+**Consequências.** Contrato `genai_pipeline.json`
+(`scripts/python_genai_pipeline_fixtures.py`): 24 pipelines e 23 pedidos ao router,
+com o corpo das respostas, o que o modelo recebeu e o que a memória leu e gravou.
+`genai_pipeline_safety.rs` cobre dono, autenticação antes do corpo, cliente que cai,
+moderador fora do ar e segredo em erro. Página nova `docs/genai-chat.md`. Fora:
+imagem, áudio, transcrição, voz e o inventário local (D9).
