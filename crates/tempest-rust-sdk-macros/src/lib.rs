@@ -100,7 +100,8 @@ pub fn model(args: TokenStream, item: TokenStream) -> TokenStream {
 /// It also implements `SchemaFields`: each field's name, `title = "..."`
 /// (Pydantic's `Field(title=...)`), whether it is required, the control its
 /// type asks for and its default, so an admin form can be drawn from the
-/// struct.
+/// struct. `description = "..."` goes with the title into
+/// `Schema::model_json_schema`, the JSON Schema of the struct.
 #[proc_macro_derive(Schema, attributes(schema))]
 pub fn derive_schema(input: TokenStream) -> TokenStream {
     let input: DeriveInput = parse_macro_input!(input as DeriveInput);

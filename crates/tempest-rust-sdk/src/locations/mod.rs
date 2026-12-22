@@ -75,6 +75,17 @@ macro_rules! str_enum {
                     Self::MEMBERS.iter().map(|member| (member.value(), *member)).collect();
                 $crate::schemas::input::enum_member(input, &choices, loc, errors)
             }
+
+            fn json_schema(
+                generator: &mut $crate::schemas::input::JsonSchemaGenerator,
+            ) -> ::serde_json::Map<String, ::serde_json::Value> {
+                let values: Vec<&str> = Self::MEMBERS.iter().map(|member| member.value()).collect();
+                generator.string_enum::<Self>(stringify!($name), &values)
+            }
+
+            fn json_default(&self) -> Option<::serde_json::Value> {
+                Some(::serde_json::Value::from(self.value()))
+            }
         }
     };
 }

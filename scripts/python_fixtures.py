@@ -87,6 +87,7 @@ from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
+from python_genai_fixtures import record_genai
 from python_google_drive_fixtures import record_google_drive
 from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
@@ -611,6 +612,7 @@ def main() -> None:
         ("revenuecat.json", record_revenuecat),
         ("places_integrations.json", record_places_integrations),
         ("google_drive.json", record_google_drive),
+        ("genai.json", record_genai),
         ("apify.json", record_apify),
         ("linkedin.json", record_linkedin),
         ("payment.json", record_payment),

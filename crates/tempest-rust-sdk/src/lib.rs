@@ -75,6 +75,10 @@
 //! webhook extractor and router behind `api`, the inbox behind `db` and its
 //! router behind both), and its `WebSocket` under `zap_ws`, with the connection
 //! behind `http` + `websocket`.
+//! Text generation (the backend traits, messages, token accounting, JSON
+//! read out of a reply, completion cache, batching) lives under
+//! `tempest_rust_sdk::genai`, always compiled, with the Redis cache behind
+//! `cache` and the spans behind `otel`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -114,6 +118,7 @@ mod encoding;
 pub mod eventsourcing;
 pub mod exceptions;
 pub mod flags;
+pub mod genai;
 #[cfg(feature = "geo")]
 pub mod geo;
 #[cfg(any(feature = "firebase", feature = "google-drive"))]

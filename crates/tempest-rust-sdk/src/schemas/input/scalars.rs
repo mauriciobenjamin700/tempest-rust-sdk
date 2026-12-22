@@ -7,13 +7,22 @@
 use std::collections::BTreeSet;
 
 use indexmap::IndexMap;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use super::{FromInput, InputErrors};
+use super::json_schema::{formatted, object, typed};
+use super::{FromInput, InputErrors, JsonSchemaGenerator};
 use crate::schemas::validation::Loc;
 
 impl FromInput for String {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        typed("string")
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        Some(Value::from(self.as_str()))
+    }
+
     fn input_text(&self) -> Option<String> {
         Some(self.clone())
     }
@@ -97,6 +106,18 @@ fn int_input(input: &Value) -> IntInput {
 macro_rules! integer_input {
     ($($ty:ty),* $(,)?) => {$(
         impl FromInput for $ty {
+            fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+                let mut schema: Map<String, Value> = typed("integer");
+                if <$ty>::MIN == 0 {
+                    schema.insert("minimum".to_owned(), Value::from(0));
+                }
+                schema
+            }
+
+            fn json_default(&self) -> Option<Value> {
+                Some(Value::from(*self))
+            }
+
             fn input_kind() -> super::InputKind {
                 super::InputKind::Integer
             }
@@ -182,6 +203,14 @@ fn float_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<f
 }
 
 impl FromInput for f64 {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        typed("number")
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        Some(Value::from(*self))
+    }
+
     fn input_kind() -> super::InputKind {
         super::InputKind::Number
     }
@@ -196,6 +225,14 @@ impl FromInput for f64 {
 }
 
 impl FromInput for f32 {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        typed("number")
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        Some(Value::from(*self))
+    }
+
     fn input_kind() -> super::InputKind {
         super::InputKind::Number
     }
@@ -222,6 +259,14 @@ fn bool_parsing(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<
 }
 
 impl FromInput for bool {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        typed("boolean")
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        Some(Value::from(*self))
+    }
+
     fn input_kind() -> super::InputKind {
         super::InputKind::Boolean
     }
@@ -322,6 +367,14 @@ fn legacy_uuid_error(input: &str) -> String {
 }
 
 impl FromInput for Uuid {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        formatted("uuid")
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        Some(Value::from(self.to_string()))
+    }
+
     fn input_text(&self) -> Option<String> {
         Some(self.to_string())
     }
@@ -353,6 +406,10 @@ impl FromInput for Uuid {
 }
 
 impl FromInput for Value {
+    fn json_default(&self) -> Option<Value> {
+        Some(self.clone())
+    }
+
     fn from_input(input: &Value, _loc: &[Loc], _errors: &mut InputErrors) -> Option<Self> {
         Some(input.clone())
     }
@@ -363,6 +420,13 @@ impl FromInput for Value {
 }
 
 impl FromInput for Map<String, Value> {
+    fn json_schema(_generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        object([
+            ("additionalProperties", Value::from(true)),
+            ("type", Value::from("object")),
+        ])
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         if let Value::Object(object) = input {
             return Some(object.clone());
@@ -380,6 +444,15 @@ impl FromInput for Map<String, Value> {
 
 impl<T: FromInput> FromInput for Option<T> {
     const IS_SEQUENCE: bool = T::IS_SEQUENCE;
+
+    fn json_schema(generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        let schema: Map<String, Value> = T::json_schema(generator);
+        object([("anyOf", json!([schema, {"type": "null"}]))])
+    }
+
+    fn json_default(&self) -> Option<Value> {
+        self.as_ref().map_or(Some(Value::Null), T::json_default)
+    }
 
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         if input.is_null() {
@@ -430,6 +503,13 @@ fn items<T: FromInput>(
 impl<T: FromInput> FromInput for Vec<T> {
     const IS_SEQUENCE: bool = true;
 
+    fn json_schema(generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        object([
+            ("items", Value::Object(T::json_schema(generator))),
+            ("type", Value::from("array")),
+        ])
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         items(
             input,
@@ -447,6 +527,14 @@ impl<T: FromInput> FromInput for Vec<T> {
 impl<T: FromInput + Ord> FromInput for BTreeSet<T> {
     const IS_SEQUENCE: bool = true;
 
+    fn json_schema(generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        object([
+            ("items", Value::Object(T::json_schema(generator))),
+            ("type", Value::from("array")),
+            ("uniqueItems", Value::from(true)),
+        ])
+    }
+
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
         items(
             input,
@@ -460,6 +548,16 @@ impl<T: FromInput + Ord> FromInput for BTreeSet<T> {
 }
 
 impl<T: FromInput> FromInput for IndexMap<String, T> {
+    fn json_schema(generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        object([
+            (
+                "additionalProperties",
+                Value::Object(T::json_schema(generator)),
+            ),
+            ("type", Value::from("object")),
+        ])
+    }
+
     /// A `dict[str, T]`: every key stripped like a string field, every
     /// value parsed at `loc + [key]`, insertion order kept (a repeated key
     /// keeps its first position and its last value, as a Python `dict`).
