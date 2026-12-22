@@ -69,7 +69,7 @@ pub fn utc_clock() -> UtcClock {
 pub type UuidFactory = Arc<dyn Fn() -> Uuid + Send + Sync>;
 
 /// [`unix_time`] as a [`Clock`].
-#[cfg(any(feature = "api", feature = "http"))]
+#[cfg(any(feature = "api", feature = "http", feature = "geo"))]
 pub(crate) fn unix_clock() -> Clock {
     Arc::new(unix_time)
 }

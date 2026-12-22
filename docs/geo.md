@@ -578,7 +578,7 @@ let app: Router = make_live_position_router(
         })
     }),
     Arc::new(|_parts: &Parts, ride_id: String| Box::pin(async move { Ok(ride_id == "ride-42") })),
-    &LivePositionRouterOptions { prefix: "/api/rides".to_owned() },
+    &LivePositionRouterOptions { prefix: "/api/rides".to_owned(), ..Default::default() },
 );
 # let _ = app;
 # });
@@ -672,10 +672,124 @@ assert_eq!(result.matches[0].unwrap().edge.data["name"], "Av. Sul");
 O formato de `RoadGraph::to_dict` é o do `createRoadGraph` do
 `tempest-react-sdk`, então o app casa contra o mesmo grafo do servidor.
 
+## Trânsito da frota: `TrafficAggregator`
+
+As mesmas posições ao vivo respondem "como está o trânsito agora": a
+velocidade mediana de cada trecho, nos últimos minutos. Rastro de GPS é dado
+pessoal, então as regras de privacidade (LGPD) são código. O exemplo põe
+cinco ônibus na mesma avenida (features `geo` e `api`):
+
+```rust
+# tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use axum::Router;
+use axum::http::request::Parts;
+use chrono::DateTime;
+use tempest_rust_sdk::exceptions::{AppError, ForbiddenException};
+use tempest_rust_sdk::geo::{
+    Coordinate, InMemoryTrafficSnapshotStore, LivePositionSchema, MatchQualityOptions, RoadEdge,
+    RoadGraph, TrafficAggregator, TrafficAggregatorOptions, TrafficPrivacy, TrafficRouterOptions,
+    make_traffic_router,
+};
+
+let nodes = (0..31).map(|n| Coordinate::new(-5.09, -42.80 + 0.0009 * f64::from(n))).collect();
+let blocks = (0..30)
+    .map(|n| RoadEdge { id: Some(format!("way/100:{n}")), ..RoadEdge::new(n, n + 1) })
+    .collect();
+let graph = Arc::new(RoadGraph::new(nodes, blocks, true).unwrap());
+
+let store = Arc::new(InMemoryTrafficSnapshotStore::new());
+let now = Arc::new(AtomicI64::new(1_793_534_400));
+let reading = Arc::clone(&now);
+let traffic = TrafficAggregator::new(
+    Arc::clone(&graph),
+    TrafficAggregatorOptions {
+        privacy: TrafficPrivacy { min_devices: 5, ..Default::default() },
+        quality: Some(MatchQualityOptions::default()),
+        store: Some(store.clone()),
+        clock: Arc::new(move || reading.load(Ordering::SeqCst) as f64),
+        ..Default::default()
+    },
+)
+.unwrap();
+
+for bus in 0..5 {
+    for second in 0..200_i32 {
+        let at = 1_793_534_400 + i64::from(second);
+        now.store(at, Ordering::SeqCst);
+        let position = LivePositionSchema {
+            lat: -5.09,
+            lng: -42.80 + 0.00009 * f64::from(second),
+            accuracy_m: Some(5.0),
+            speed_kmh: None,
+            heading: None,
+            recorded_at: DateTime::from_timestamp(at, 0).unwrap(),
+        };
+        traffic.add_position(&format!("bus-{bus}"), &position, None).unwrap();
+    }
+    traffic.end_trip(&format!("bus-{bus}"));
+    let snapshot = traffic.flush().await.unwrap();
+    assert_eq!(snapshot.edges.is_empty(), bus < 4);
+}
+
+let app: Router = make_traffic_router(
+    store,
+    Arc::new(|parts: &Parts| {
+        let ops = parts.headers.get("x-user-id").is_some_and(|id| id == "ops");
+        Box::pin(async move {
+            if ops { Ok(()) } else { Err(AppError::from(ForbiddenException::default())) }
+        })
+    }),
+    &TrafficRouterOptions { graph: Some(graph), prefix: "/api/traffic".to_owned() },
+);
+# let _ = app;
+# });
+```
+
+Com quatro ônibus nada sai; com o quinto, os trechos do meio da avenida
+aparecem. O app lê com `GET /api/traffic` e a caixa na query
+(`min_latitude`, `max_latitude`, `min_longitude`, `max_longitude`).
+
+- **Começo e fim cortados.** O que está a menos de `trim_radius_m` (200 m) da
+  origem ou do fim da viagem nunca é somado.
+- **k-anonimato.** Um trecho só sai com `min_devices` (5) aparelhos distintos
+  na janela. Menos de 2 é recusado.
+- **Nenhum rastro nem id guardado.** As posições ficam na memória até serem
+  somadas ou descartadas; o id vira um HMAC com sal que troca a cada janela.
+- **Quem chama o quê.** `add_position` em toda posição, `end_trip` quando a
+  viagem acaba e `flush` a cada 30 a 60 s: ele salva o retrato no store e,
+  com `delivery` (feature `sse`), avisa o público com `traffic_updated`.
+- **Vários workers.** Leia o retrato de um `RedisTrafficSnapshotStore`
+  (feature `cache`), mas mande todas as posições para um agregador só: cada
+  um conta apenas os aparelhos que vê.
+- **Posição ao vivo.** `LivePositionRouterOptions::traffic` entrega ao
+  agregador cada posição que o `make_live_position_router` recebe.
+- **Tiles.** Com `graph`, `GET <prefix>/graph` devolve as ruas da caixa, com
+  os mesmos ids do trânsito.
+
+!!! tip "Frota grande"
+    `process` é conta de CPU. Rode-o em `tokio::task::spawn_blocking` antes
+    do `flush`, e o `flush` acha pouco a fazer.
+
+### O casamento funciona nesta frota?
+
+Com `quality`, o agregador mede no mesmo casamento: quebras por 1000
+posições, distância até a rua (mediana e p90), fração casada e inferida,
+intervalo entre pontos e trocas para uma rua paralela. Só sai o agregado de
+uma janela fechada (1 h por padrão), também com k aparelhos.
+
+`make_match_quality_router` serve o último retrato ao lado de duas medições de
+referência (`match_quality_references`). Ele é separado para você dar um
+`authorize` mais restrito. `dimensions` divide a medida por algo grosso, como
+o sistema do aparelho; grupo pequeno é somado em `other`, para ninguém sair
+por subtração.
+
 ## Ainda não portado
 
-Tráfego da frota (agregação, `match_quality`, ruas inferidas e routers) e
-`places`. Ficam para as próximas fatias (D112).
+As ruas inferidas do trânsito (`road_inference`) e `places`. Ficam para as
+próximas fatias (D113).
 
 ## Recapitulando
 
@@ -694,6 +808,8 @@ Tráfego da frota (agregação, `match_quality`, ruas inferidas e routers) e
   serviço nomeia; `make_live_position_router` a recebe.
 - `RoadGraph` guarda a rede viária do OpenStreetMap, e `match_to_roads` põe um
   rastro de GPS nas ruas por onde passou.
+- `TrafficAggregator` transforma as posições em velocidade por trecho, só com
+  k aparelhos; `make_traffic_router` e `make_match_quality_router` a servem.
 - `BrLocationSchema` e `#[model(br_location)]` guardam a cidade conferida, e
   `br_location_distribution` conta por estado e cidade.
 - `#[model(geo_point)]` guarda o ponto, e `nearby` / `paginate_nearby`

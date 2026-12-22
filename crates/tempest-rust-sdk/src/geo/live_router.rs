@@ -6,6 +6,7 @@
 //! The answer says only whether the position was accepted; the position
 //! reaches viewers through the store's audience, nowhere else.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
@@ -20,6 +21,7 @@ use serde_json::Value;
 
 use super::live::LivePositionStore;
 use super::live_schemas::LivePositionSchema;
+use super::traffic::TrafficAggregator;
 use crate::api::extract::{body_value, reject};
 use crate::core::BoxFuture;
 use crate::exceptions::{AppError, ConflictException};
@@ -53,21 +55,56 @@ pub struct LivePositionPublishResponseSchema {
     pub accepted: bool,
 }
 
+/// Answers the coarse quality dimensions of the trip (`{"os": "android"}`,
+/// read from a header the app sends), or `None`: Python's
+/// `TrafficDimensionsResolver`.
+pub type TrafficDimensionsResolver = Arc<
+    dyn Fn(&Parts, String) -> BoxFuture<'static, Result<Option<BTreeMap<String, String>>, AppError>>
+        + Send
+        + Sync,
+>;
+
+/// The aggregator the router also feeds: Python's `traffic=` and
+/// `traffic_dimensions=`.
+#[derive(Clone)]
+pub struct LivePositionTraffic {
+    /// Gets every authorized position of an active channel, the channel id
+    /// as the device, throttled or not, since the matcher wants every fix.
+    /// It hashes the id at once and publishes only k-anonymous traffic.
+    pub aggregator: Arc<TrafficAggregator>,
+    /// The quality dimensions of the trip; needs an aggregator that
+    /// measures quality. Values it refuses are dropped with a warning and
+    /// the position is still aggregated.
+    pub dimensions: Option<TrafficDimensionsResolver>,
+}
+
+impl fmt::Debug for LivePositionTraffic {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("LivePositionTraffic")
+            .field("aggregator", &self.aggregator)
+            .field("dimensions", &self.dimensions.is_some())
+            .finish()
+    }
+}
+
 /// The keyword arguments of [`make_live_position_router`].
 ///
 /// Python's `tag` and `docs_locale` document the route in OpenAPI, which
-/// the Rust router does not have yet; `traffic` and `traffic_dimensions`
-/// come with the fleet traffic.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// the Rust router does not have yet.
+#[derive(Debug, Clone)]
 pub struct LivePositionRouterOptions {
     /// URL prefix. Default `"/live"`.
     pub prefix: String,
+    /// Also hands the positions to the fleet traffic. Default `None`.
+    pub traffic: Option<LivePositionTraffic>,
 }
 
 impl Default for LivePositionRouterOptions {
     fn default() -> Self {
         Self {
             prefix: "/live".to_owned(),
+            traffic: None,
         }
     }
 }
@@ -77,6 +114,32 @@ struct LivePositionState {
     store: LivePositionStore,
     authorize: LivePositionAuthorize,
     channel_active: LivePositionChannelActive,
+    traffic: Option<LivePositionTraffic>,
+}
+
+impl LivePositionState {
+    /// Hand a position to the fleet traffic; dimensions it refuses are
+    /// dropped, never the position.
+    fn feed(
+        &self,
+        channel_id: &str,
+        position: &LivePositionSchema,
+        dimensions: Option<&BTreeMap<String, String>>,
+    ) {
+        let Some(LivePositionTraffic { aggregator, .. }) = &self.traffic else {
+            return;
+        };
+        if aggregator
+            .add_position(channel_id, position, dimensions)
+            .is_err()
+        {
+            tracing::warn!(
+                target: "tempest_rust_sdk.geo",
+                "live position: quality dimensions refused, dropped"
+            );
+            let _ = aggregator.add_position(channel_id, position, None);
+        }
+    }
 }
 
 impl fmt::Debug for LivePositionState {
@@ -112,11 +175,12 @@ pub fn make_live_position_router(
             store,
             authorize,
             channel_active,
+            traffic: options.traffic.clone(),
         })
 }
 
 /// `POST {prefix}/{channel_id}/position`, in FastAPI's order: a body that is
-/// not JSON, the two dependencies, the schema, the handler.
+/// not JSON, the dependencies, the schema, the handler.
 async fn publish_position(
     State(state): State<LivePositionState>,
     Path(channel_id): Path<String>,
@@ -135,6 +199,17 @@ async fn publish_position(
         Ok(active) => active,
         Err(error) => return error.into_response(),
     };
+    let resolver: Option<&TrafficDimensionsResolver> = state
+        .traffic
+        .as_ref()
+        .and_then(|traffic| traffic.dimensions.as_ref());
+    let dimensions: Option<BTreeMap<String, String>> = match resolver {
+        None => None,
+        Some(resolver) => match resolver(&parts, channel_id.clone()).await {
+            Ok(dimensions) => dimensions,
+            Err(error) => return error.into_response(),
+        },
+    };
     let position: LivePositionSchema = match body
         .and_then(|value| parse_input::<LivePositionSchema>(&value, &[Loc::from("body")]))
     {
@@ -148,6 +223,7 @@ async fn publish_position(
         })
         .into_response();
     }
+    state.feed(&channel_id, &position, dimensions.as_ref());
     match state.store.publish(&channel_id, &position).await {
         Ok(accepted) => axum::Json(LivePositionPublishResponseSchema { accepted }).into_response(),
         Err(error) => error.into_response(),

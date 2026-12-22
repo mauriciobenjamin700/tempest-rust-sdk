@@ -1,5 +1,68 @@
 //! Python built-ins the geo port reproduces: float `%`, `sum()`,
-//! `round()`, `math.hypot`, `html.escape` and string slicing by code point.
+//! `round()`, `math.hypot`, `html.escape` and string slicing by code point;
+//! and the salted hashes and time windows the traffic modules share.
+
+use chrono::{DateTime, Utc};
+use hmac::{Hmac, KeyInit, Mac};
+use sha2::Sha256;
+
+/// The truncated HMAC a device is counted by: 16 bytes of HMAC-SHA256.
+pub(super) type Token = [u8; 16];
+
+/// HMAC-SHA256 of the concatenated `parts` under `key`.
+pub(super) fn keyed_hash(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
+    let mut mac: Hmac<Sha256> =
+        <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("HMAC takes any key");
+    for part in parts {
+        mac.update(part);
+    }
+    mac.finalize().into_bytes().into()
+}
+
+/// [`keyed_hash`] cut to a [`Token`].
+pub(super) fn token(key: &[u8], parts: &[&[u8]]) -> Token {
+    let mut out: Token = [0; 16];
+    out.copy_from_slice(&keyed_hash(key, parts)[..16]);
+    out
+}
+
+/// Python's `secrets.token_bytes(32)`: a secret or a salt.
+pub(super) fn random_bytes() -> [u8; 32] {
+    let mut bytes: [u8; 32] = [0; 32];
+    getrandom::fill(&mut bytes).expect("the OS random source is available");
+    bytes
+}
+
+/// The window an instant falls in: `floor(t / window_seconds)`.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "epoch seconds over a window are far inside i64, and the cast saturates"
+)]
+pub(super) fn window_of(t: f64, window_seconds: u32) -> i64 {
+    (t / f64::from(window_seconds)).floor() as i64
+}
+
+/// Python's `datetime.fromtimestamp(seconds, UTC)` of whole seconds.
+pub(super) fn from_epoch(seconds: i64) -> DateTime<Utc> {
+    DateTime::from_timestamp(seconds, 0).unwrap_or_default()
+}
+
+/// Python's `datetime.fromtimestamp(t, UTC)`: the microsecond rounded half
+/// to even.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "a clock reading in seconds is far inside i64, and the cast saturates"
+)]
+pub(super) fn from_timestamp(t: f64) -> DateTime<Utc> {
+    let whole: f64 = t.trunc();
+    let micros: f64 = ((t - whole) * 1e6).round_ties_even();
+    DateTime::from_timestamp_micros(
+        (whole as i64)
+            .saturating_mul(1_000_000)
+            .saturating_add(micros as i64),
+    )
+    .unwrap_or_default()
+}
 
 /// Python's float `%`: the result takes the sign of the divisor.
 pub(super) fn python_mod(dividend: f64, divisor: f64) -> f64 {

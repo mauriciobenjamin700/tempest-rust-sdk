@@ -5083,3 +5083,49 @@ documentos OSM nos dois formatos (com os que o Python recusa), 20 rastros com
 ruído sob cinco ajustes e os cenários de quarteirão da fixture de paridade do
 próprio SDK Python. Faltam no `geo`: `traffic`, `traffic_router`,
 `match_quality`, `road_inference` e `places`.
+
+## D113 — `geo`: trânsito da frota (`traffic`, `match_quality`, `traffic_router`) (2026-12-21)
+
+**Contexto.** Com a rede viária e o casamento prontos (D112), o agregador
+soma a velocidade por trecho. As regras de privacidade são o contrato mais
+importante: o que não pode sair, não sai.
+
+**Decisão.**
+
+- **`geo` passa a ligar `hmac` e `getrandom`**, crates que já eram opcionais
+  aqui: o agregador compila só com `geo`. Sem crate nova.
+- **`TrafficAggregator` usa `&self`**, com o estado atrás de um `Mutex` que
+  nunca atravessa um `await`. O Python confia no event loop; aqui o router e
+  a tarefa de `flush` podem rodar em threads diferentes.
+- **O que só existe junto virou um tipo**: `TrafficDelivery` (`broker` +
+  `audience`) e `LivePositionTraffic` (`aggregator` + `dimensions`). Os
+  `ValueError` de "um sem o outro" deixam de ser possíveis.
+- **`TrafficSnapshotStore` é um trait com `BoxFuture`**, usado como
+  `Arc<dyn ..>`. A fábrica por requisição do Python não foi portada: serve
+  para ler o `app.state`, e em axum o store já é clonado para o router.
+- **As referências são funções** (`match_quality_references`), porque os
+  textos são `String` e não cabem numa `const`.
+- **`density` fica para a fatia do `road_inference`**, que define o tipo.
+
+**Divergências conscientes.**
+
+- **Viagem sem dimensões conta como `unknown`.** Com `dimensions` declaradas e
+  uma viagem que não mandou nenhuma, o Python 1.0.0 guarda a célula vazia e,
+  ao fechar a janela com k aparelhos, levanta `ValueError` (`zip() argument 2
+  is shorter than argument 1`) em `process`, `snapshot` e `flush`. A docstring
+  dele promete `"unknown"`, e é o que o port faz.
+- **`maxspeed` negativo ou `nan` vira `None`**; no Python derruba o
+  `snapshot` com `ValidationError`.
+- **Datas do retrato lido do Redis saem em UTC (`Z`)**, como na D111.
+
+**Correção no caminho.** O `#[derive(Schema)]` reportava todos os limites que
+um valor falhava; o pydantic-core para no primeiro (`le`, `lt`, `ge`, `gt`).
+Só `NaN` mostra a diferença.
+
+**Consequências.** Contrato `geo_traffic.json`
+(`scripts/python_geo_traffic_fixtures.py`), comparado `f64` a `f64`: 16
+rastros com semente fixa, a resposta de cada posição, quanto cada `process`
+solta e cada retrato, em 22 cenários; o Redis e os frames SSE do `flush`; 20
+requisições aos routers; e o router ao vivo alimentando o agregador. O que o
+contrato não vê (hash por trecho e por janela, sal esquecido) tem teste de
+unidade. Faltam no `geo`: `road_inference` e `places`.

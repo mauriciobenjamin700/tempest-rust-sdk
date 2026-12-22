@@ -175,6 +175,9 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/geo_roads.json``: the road graph,
   the OpenStreetMap readers and the map-matcher
   (``scripts/python_geo_roads_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/geo_traffic.json``: the fleet
+  traffic, the map-matching quality and their routers
+  (``scripts/python_geo_traffic_fixtures.py``).
 - ``crates/tempest-rust-sdk/tests/fixtures/reviews.json``: every request to
   ``make_reviews_router`` on SQLite and the ``ReviewService`` calls the
   router does not reach (``scripts/python_reviews_fixtures.py``).
@@ -449,6 +452,7 @@ from python_geo_grid_fixtures import record_geo_grid
 from python_geo_routing_geocoding_fixtures import record_geo_routing_geocoding
 from python_geo_live_fixtures import record_geo_live
 from python_geo_roads_fixtures import record_geo_roads
+from python_geo_traffic_fixtures import record_geo_traffic
 from python_geo_trip_intent_fixtures import record_geo_trip_intent
 from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
@@ -851,6 +855,7 @@ def main() -> None:
         ("geo_trip_intent.json", record_geo_trip_intent),
         ("geo_live.json", record_geo_live),
         ("geo_roads.json", record_geo_roads),
+        ("geo_traffic.json", record_geo_traffic),
         ("app_errors.json", record_app_errors),
         ("artifacts.json", record_artifacts),
         ("wallet.json", record_wallet),
