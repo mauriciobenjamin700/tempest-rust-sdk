@@ -26,6 +26,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Rede viária e casamento de GPS em `geo` (D112): `RoadGraph` (`RoadEdge`,
+  `RoadCandidate`, `ShortestPaths`, `RoadGraphError`), os leitores de
+  OpenStreetMap `road_graph_from_overpass`, `road_graph_from_geojson`,
+  `road_graph_from_osm_json` e `load_road_graph` (`OsmHighways`, `OsmError`)
+  e `match_to_roads` (`RoadMatchOptions`, `ROAD_MATCH_DEFAULTS`,
+  `RoadMatchResult`, `MatchedFix`, `MatchedRoute`, `RoadTraversal`). Contrato
+  em `tests/geo_roads_contract.rs`.
 - Posição ao vivo em `geo` (D111, `geo` + `cache` + `sse`):
   `LivePositionStore` (`publish`, `latest`, `clear`) guarda a última posição
   por canal no Redis, com throttle, distância mínima e TTL, e a entrega por

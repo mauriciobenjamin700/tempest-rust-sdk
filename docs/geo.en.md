@@ -617,10 +617,67 @@ the position and tells the audience with `live_position_cleared`.
     Give the `SseBroker` a `pubsub` and a `channel_prefix` of your own, and
     run `broker.run()` at startup. The store does not change.
 
+## Road network and map-matching: `RoadGraph` and `match_to_roads`
+
+GPS is a few meters off and lands on the sidewalk or on the next street.
+`match_to_roads` puts the whole trace on the roads it drove (Newson & Krumm,
+2009), over a `RoadGraph` built from an OpenStreetMap extract:
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::geo::{
+    Coordinate, OsmHighways, ROAD_MATCH_DEFAULTS, match_to_roads, road_graph_from_osm_json,
+};
+
+let extract = json!({"elements": [
+    {"type": "node", "id": 1, "lat": -5.0900, "lon": -42.8000},
+    {"type": "node", "id": 2, "lat": -5.0900, "lon": -42.7980},
+    {"type": "node", "id": 3, "lat": -5.0880, "lon": -42.7980},
+    {"type": "way", "id": 10, "nodes": [1, 2], "tags": {"highway": "primary", "name": "Av. Sul"}},
+    {"type": "way", "id": 11, "nodes": [2, 3], "tags": {"highway": "residential"}},
+]});
+let graph = road_graph_from_osm_json(&extract, OsmHighways::Drivable).unwrap();
+
+let trace = [
+    Coordinate::new(-5.09004, -42.7995),
+    Coordinate::new(-5.08997, -42.7985),
+    Coordinate::new(-5.08900, -42.79796),
+];
+let result = match_to_roads(&trace, &graph, &ROAD_MATCH_DEFAULTS, None).unwrap();
+
+let driven: Vec<&str> = result.routes[0]
+    .edges
+    .iter()
+    .filter_map(|step| step.edge.id.as_deref())
+    .collect();
+assert_eq!(driven, ["way/10:0", "way/11:0"]);
+assert_eq!(result.matches[0].unwrap().edge.data["name"], "Av. Sul");
+```
+
+- **Where the extract comes from.** `road_graph_from_osm_json` reads an
+  Overpass answer (`way["highway"](bbox); (._;>;); out;`) or a GeoJSON
+  `FeatureCollection`. `load_road_graph` reads from disk and keeps up to 8
+  graphs in memory.
+- **Which roads get in.** `OsmHighways::Drivable` (the default) is the ones a
+  car drives; `All` and `Only(&["footway"])` change the filter. One-way
+  streets follow `oneway`.
+- **What comes back.** `matches` has one entry per fix, in order (`None` with
+  no road nearby), and `routes` has the edges in travel order, including the
+  ones between two fixes. `breaks` counts how often the chain restarted.
+- **Sparse fixes.** With a fix every 5 to 30 s, pass the times (epoch
+  seconds) as the last argument: the detour allowed grows with the interval.
+
+!!! tip "Build once, use on every request"
+    Building the graph is the expensive part. Keep it in an `Arc`, and match
+    a long trace in `tokio::task::spawn_blocking`: it is CPU work.
+
+`RoadGraph::to_dict` has the shape of `tempest-react-sdk`'s
+`createRoadGraph`, so the app matches against the server's own graph.
+
 ## Not ported yet
 
-Fleet traffic (with `match_quality`) and `places`. They come in the next
-slices (D111).
+Fleet traffic (aggregation, `match_quality`, inferred roads and routers) and
+`places`. They come in the next slices (D112).
 
 ## Recap
 
@@ -638,6 +695,8 @@ slices (D111).
   from a phrase.
 - `LivePositionStore` keeps the latest position and delivers it only to the
   audience the service names; `make_live_position_router` receives it.
+- `RoadGraph` holds the OpenStreetMap road network, and `match_to_roads` puts
+  a GPS trace on the roads it drove.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
 - `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`

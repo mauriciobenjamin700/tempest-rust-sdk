@@ -33,9 +33,13 @@
 //!   [`TripCityIndex`], with the words in [`trip_vocabulary`] (D110);
 //! - who is moving now: [`LivePositionSchema`] and, with `cache` and `sse`,
 //!   `LivePositionStore` (the latest position per channel, delivered to the
-//!   audience with each one's ETA) and `make_live_position_router` (D111).
+//!   audience with each one's ETA) and `make_live_position_router` (D111);
+//! - the road network: [`RoadGraph`], built by hand or from an
+//!   OpenStreetMap extract ([`road_graph_from_osm_json`],
+//!   [`load_road_graph`]), and [`match_to_roads`], which puts a GPS trace on
+//!   the roads it drove (D112).
 //!
-//! Fleet traffic is not ported yet (D103, D109).
+//! Traffic over the road network is not ported yet (D112).
 
 mod br;
 mod br_map;
@@ -58,8 +62,11 @@ mod location;
 #[cfg(feature = "db")]
 mod location_db;
 mod location_schema;
+mod map_matching;
 mod municipalities;
+mod osm;
 mod polyline;
+mod road_graph;
 mod routing;
 mod schemas;
 mod support;
@@ -135,6 +142,10 @@ pub use location::{
 #[cfg(feature = "db")]
 pub use location_db::{BrLocationDistributionOptions, BrLocationMixin, br_location_distribution};
 pub use location_schema::BrLocationSchema;
+pub use map_matching::{
+    MatchedFix, MatchedRoute, ROAD_MATCH_DEFAULTS, RoadMatchError, RoadMatchOptions,
+    RoadMatchResult, RoadTraversal, match_to_roads,
+};
 pub use municipalities::{
     BR_CITY_NICKNAMES, BRASILIA_IBGE_CODE, FUZZY_EDGE_STOPWORDS, FindMunicipalitiesInTextOptions,
     LOCATIVE_CUES, MAX_NAME_TOKENS, Municipality, MunicipalityMatch, MunicipalityPoint,
@@ -142,8 +153,16 @@ pub use municipalities::{
     find_municipalities_in_text, municipality_by_ibge_code, municipality_by_name,
     search_municipalities,
 };
+pub use osm::{
+    OSM_DRIVABLE_HIGHWAYS, OSM_GEOJSON_COORDINATE_DIGITS, OSM_GRAPH_CACHE_SIZE, OsmError,
+    OsmHighways, load_road_graph, road_graph_from_geojson, road_graph_from_osm_json,
+    road_graph_from_overpass,
+};
 pub use polyline::{
     DEFAULT_POLYLINE_PRECISION, PolylineDecodeError, decode_polyline, encode_polyline,
+};
+pub use road_graph::{
+    ROAD_GRID_CELL_M, RoadCandidate, RoadEdge, RoadGraph, RoadGraphError, ShortestPaths,
 };
 pub use routing::{
     DEFAULT_MODE_PROFILES, DEFAULT_OSRM_BASE_URL, DEFAULT_OSRM_MAX_POINTS, RouteOptions,
