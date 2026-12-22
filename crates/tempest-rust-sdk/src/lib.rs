@@ -73,7 +73,8 @@
 //! `tempest_rust_sdk::integrations::social::linkedin`, both behind `http`. The zap-api `WhatsApp` gateway lives under
 //! `tempest_rust_sdk::integrations::messaging::zap`, behind `http` (with the
 //! webhook extractor and router behind `api`, the inbox behind `db` and its
-//! router behind both), and its `WebSocket` frames under `zap_ws`.
+//! router behind both), and its `WebSocket` under `zap_ws`, with the connection
+//! behind `http` + `websocket`.
 
 extern crate self as tempest_rust_sdk;
 

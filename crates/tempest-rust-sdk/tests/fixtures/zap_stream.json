@@ -1,0 +1,1994 @@
+{
+  "api_key": "fixture-api-key",
+  "defaults": {
+    "open_timeout": 10,
+    "ping_interval": 20,
+    "ping_timeout": 20,
+    "close_timeout": 10,
+    "max_size": 1048576,
+    "max_queue": 16,
+    "compression": "deflate"
+  },
+  "uris": [
+    {
+      "url": "http://127.0.0.1/ws",
+      "message": "http://127.0.0.1/ws isn't a valid URI: scheme isn't ws or wss"
+    },
+    {
+      "url": "ws://127.0.0.1/ws#room",
+      "message": "ws://127.0.0.1/ws#room isn't a valid URI: fragment identifier is meaningless"
+    },
+    {
+      "url": "127.0.0.1:3000/ws",
+      "message": "127.0.0.1:3000/ws isn't a valid URI: scheme isn't ws or wss"
+    }
+  ],
+  "handshakes": [
+    {
+      "name": "plain",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "path and query",
+      "path": "/a/ws?room=1",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET /a/ws?room=1 HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "no path",
+      "path": "",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET / HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "credentials",
+      "credentials": "user:pass@",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "authorization": "Basic dXNlcjpwYXNz",
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "extra headers",
+      "extra_headers": [
+        [
+          "X-Trace",
+          "abc"
+        ]
+      ],
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key",
+          "x-trace": "abc"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "extra replaces the key",
+      "extra_headers": [
+        [
+          "x-api-key",
+          "other"
+        ]
+      ],
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "other"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "unauthorized",
+      "answer": "HTTP/1.1 401 Nope\r\nContent-Length: 2\r\n\r\nno",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "server rejected WebSocket connection: HTTP 401",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "forbidden",
+      "answer": "HTTP/1.1 403 Nope\r\nContent-Length: 2\r\n\r\nno",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "server rejected WebSocket connection: HTTP 403",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "not upgraded",
+      "answer": "HTTP/1.1 200 Nope\r\nContent-Length: 2\r\n\r\nno",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "server rejected WebSocket connection: HTTP 200",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "server error",
+      "answer": "HTTP/1.1 500 Nope\r\nContent-Length: 2\r\n\r\nno",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "server rejected WebSocket connection: HTTP 500",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "redirect without a location",
+      "answer": "HTTP/1.1 302 Nope\r\nContent-Length: 2\r\n\r\nno",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "server rejected WebSocket connection: HTTP 302",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "wrong accept",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: bm9wZQ==\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "invalid Sec-WebSocket-Accept header: bm9wZQ==",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "no accept",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "missing Sec-WebSocket-Accept header",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "no upgrade",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "missing Upgrade header",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "another upgrade",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: h2c\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "invalid Upgrade header: h2c",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "no connection",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "missing Connection header",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "another connection",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: close\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "invalid Connection header: close",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "case and lists",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: WebSocket\r\nconnection: keep-alive, UPGRADE\r\nSec-WebSocket-Accept: {accept}\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "unknown extension",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\nSec-WebSocket-Extensions: x-zip\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "Unsupported extension: name = x-zip, params = []",
+      "events": [],
+      "frames": []
+    },
+    {
+      "name": "subprotocol",
+      "answer": "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\nSec-WebSocket-Protocol: chat\r\n\r\n",
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": "no subprotocols supported",
+      "events": [],
+      "frames": []
+    }
+  ],
+  "conversations": [
+    {
+      "name": "conversation",
+      "steps": [
+        [
+          "read"
+        ],
+        [
+          "send",
+          "81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d"
+        ],
+        [
+          "send",
+          "817e00d67b2274797065223a20226d657373616765222c20227061796c6f6164223a207b2272656d6f74654a6964223a20223535383339393939393030303040732e77686174736170702e6e6574222c20226d6573736167654964223a20224131222c2022646972656374696f6e223a2022696e636f6d696e67222c202274657874223a20226f6c5c7530306531205c75643833635c7564663839222c20226d6564696154797065223a206e756c6c2c202274696d657374616d70223a2022323032362d30312d30325430333a30343a30352e3030305a227d7d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "81317b2274797065223a202261636b222c20226576656e74223a20226163636570746564222c2022726f6f6d223a20222a227d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "send",
+          {
+            "action": "subscribe",
+            "room": "*"
+          }
+        ],
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ],
+        [
+          "send",
+          {
+            "action": "send",
+            "room": "5583999990000",
+            "text": "olá 🎉"
+          }
+        ],
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "sent": true
+        },
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        },
+        {
+          "frame": {
+            "type": "message",
+            "payload": {
+              "remoteJid": "5583999990000@s.whatsapp.net",
+              "messageId": "A1",
+              "direction": "incoming",
+              "text": "olá 🎉",
+              "mediaType": null,
+              "timestamp": "2026-01-02T03:04:05.000Z"
+            }
+          }
+        },
+        {
+          "sent": true
+        },
+        {
+          "frame": {
+            "type": "ack",
+            "event": "accepted",
+            "room": "*"
+          }
+        }
+      ],
+      "frames": [
+        [
+          1,
+          "{\"action\": \"subscribe\", \"room\": \"*\"}"
+        ],
+        [
+          1,
+          "{\"action\": \"send\", \"room\": \"5583999990000\", \"text\": \"ol\\u00e1 \\ud83c\\udf89\"}"
+        ],
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "fragments with a ping between them",
+      "steps": [
+        [
+          "send",
+          "01467b2274797065223a20226d657373616765222c20227061796c6f6164223a207b2272656d6f74654a6964223a20223535383339393939393030303040732e77686174736170708902686900012e"
+        ],
+        [
+          "send",
+          "807e008f6e6574222c20226d6573736167654964223a20224131222c2022646972656374696f6e223a2022696e636f6d696e67222c202274657874223a20226f6c5c7530306531205c75643833635c7564663839222c20226d6564696154797065223a206e756c6c2c202274696d657374616d70223a2022323032362d30312d30325430333a30343a30352e3030305a227d7d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "message",
+            "payload": {
+              "remoteJid": "5583999990000@s.whatsapp.net",
+              "messageId": "A1",
+              "direction": "incoming",
+              "text": "olá 🎉",
+              "mediaType": null,
+              "timestamp": "2026-01-02T03:04:05.000Z"
+            }
+          }
+        }
+      ],
+      "frames": [
+        [
+          10,
+          "hi"
+        ],
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "pings and a stray pong",
+      "steps": [
+        [
+          "send",
+          "8900"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "89036162638a027a7a81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        }
+      ],
+      "frames": [
+        [
+          10,
+          ""
+        ],
+        [
+          10,
+          "abc"
+        ],
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "binary frame",
+      "steps": [
+        [
+          "send",
+          "827e00d67b2274797065223a20226d657373616765222c20227061796c6f6164223a207b2272656d6f74654a6964223a20223535383339393939393030303040732e77686174736170702e6e6574222c20226d6573736167654964223a20224131222c2022646972656374696f6e223a2022696e636f6d696e67222c202274657874223a20226f6c5c7530306531205c75643833635c7564663839222c20226d6564696154797065223a206e756c6c2c202274696d657374616d70223a2022323032362d30312d30325430333a30343a30352e3030305a227d7d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "message",
+            "payload": {
+              "remoteJid": "5583999990000@s.whatsapp.net",
+              "messageId": "A1",
+              "direction": "incoming",
+              "text": "olá 🎉",
+              "mediaType": null,
+              "timestamp": "2026-01-02T03:04:05.000Z"
+            }
+          }
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "unreadable frames keep the connection",
+      "steps": [
+        [
+          "send",
+          "811e7b2274797065223a202270726573656e6365222c202277686f223a20317d810f7b2274797065223a202261636b227d81046e6f7065810081337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "unknown": "unknown inbound frame 'presence'"
+        },
+        {
+          "invalid": true
+        },
+        {
+          "json": true
+        },
+        {
+          "json": true
+        },
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "the gateway goes away",
+      "steps": [
+        [
+          "send",
+          "81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d880c03e972657374617274696e67"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ],
+        [
+          "iterate"
+        ],
+        [
+          "receive"
+        ],
+        [
+          "send",
+          {
+            "action": "subscribe",
+            "room": "*"
+          }
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        },
+        {
+          "end": true
+        },
+        {
+          "end": true
+        },
+        {
+          "closed": "received 1001 (going away) restarting; then sent 1001 (going away) restarting",
+          "ok": true,
+          "received": 1001,
+          "sent": 1001
+        },
+        {
+          "closed": "received 1001 (going away) restarting; then sent 1001 (going away) restarting",
+          "ok": true,
+          "received": 1001,
+          "sent": 1001
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1001
+        ]
+      ]
+    },
+    {
+      "name": "normal close",
+      "steps": [
+        [
+          "send",
+          "880203e8"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ],
+        [
+          "iterate"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "received 1000 (OK); then sent 1000 (OK)",
+          "ok": true,
+          "received": 1000,
+          "sent": 1000
+        },
+        {
+          "end": true
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "close without a code",
+      "steps": [
+        [
+          "send",
+          "8800"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ],
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "end": true
+        },
+        {
+          "closed": "received 1005 (no status received [internal]); then sent 1005 (no status received [internal])",
+          "ok": true,
+          "received": 1005,
+          "sent": 1005
+        }
+      ],
+      "frames": [
+        [
+          8,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "refused after the upgrade",
+      "steps": [
+        [
+          "send",
+          "81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d880911317265766f6b6564"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        },
+        {
+          "closed": "received 4401 (private use) revoked; then sent 4401 (private use) revoked",
+          "ok": false,
+          "received": 4401,
+          "sent": 4401
+        }
+      ],
+      "frames": [
+        [
+          8,
+          4401
+        ]
+      ]
+    },
+    {
+      "name": "registered code",
+      "steps": [
+        [
+          "send",
+          "88020bb8"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "received 3000 (registered); then sent 3000 (registered)",
+          "ok": false,
+          "received": 3000,
+          "sent": 3000
+        }
+      ],
+      "frames": [
+        [
+          8,
+          3000
+        ]
+      ]
+    },
+    {
+      "name": "policy violation",
+      "steps": [
+        [
+          "send",
+          "880b03f0736c6f7720646f776e"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "received 1008 (policy violation) slow down; then sent 1008 (policy violation) slow down",
+          "ok": false,
+          "received": 1008,
+          "sent": 1008
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1008
+        ]
+      ]
+    },
+    {
+      "name": "close inside a fragmented message",
+      "steps": [
+        [
+          "send",
+          "01147b2274797065223a20226d657373616765222c20880203e8"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ],
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "received 1000 (OK); then sent 1002 (protocol error) incomplete fragmented message",
+          "ok": false,
+          "received": 1000,
+          "sent": 1002
+        },
+        {
+          "closed": "received 1000 (OK); then sent 1002 (protocol error) incomplete fragmented message",
+          "ok": false,
+          "received": 1000,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "dropped connection",
+      "steps": [
+        [
+          "send",
+          "81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "frame": {
+            "type": "ack",
+            "event": "subscribed",
+            "room": "*"
+          }
+        },
+        {
+          "closed": "no close frame received or sent",
+          "ok": false,
+          "received": null,
+          "sent": null
+        }
+      ],
+      "frames": []
+    },
+    {
+      "name": "dropped inside a frame",
+      "steps": [
+        [
+          "send",
+          "81337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a2022"
+        ]
+      ],
+      "actions": [
+        [
+          "iterate"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "no close frame received or sent",
+          "ok": false,
+          "received": null,
+          "sent": null
+        }
+      ],
+      "frames": []
+    },
+    {
+      "name": "message at the limit",
+      "steps": [
+        [
+          "send",
+          "817f00000000001000007b2274797065223a20226572726f72222c20226d657373616765223a2022"
+        ],
+        [
+          "fill",
+          "61",
+          1048544
+        ],
+        [
+          "send",
+          "227d"
+        ],
+        [
+          "read"
+        ],
+        [
+          "send",
+          "880203e8"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "message_length": 1048544
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "message above the limit",
+      "steps": [
+        [
+          "send",
+          "817f00000000001000017b2274797065223a20226572726f72222c20226d657373616765223a2022"
+        ],
+        [
+          "fill",
+          "61",
+          1048545
+        ],
+        [
+          "send",
+          "227d"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ],
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1009 (message too big) frame with 1048577 bytes exceeds limit of 1048576 bytes; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1009
+        },
+        {
+          "closed": "sent 1009 (message too big) frame with 1048577 bytes exceeds limit of 1048576 bytes; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1009
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1009
+        ]
+      ]
+    },
+    {
+      "name": "fragments above the limit",
+      "steps": [
+        [
+          "send",
+          "017f0000000000100000"
+        ],
+        [
+          "fill",
+          "61",
+          1048576
+        ],
+        [
+          "send",
+          "800161"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1009 (message too big) frame with 1 bytes after reading 1048576 bytes exceeds limit of 1048576 bytes; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1009
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1009
+        ]
+      ]
+    },
+    {
+      "name": "masked frame",
+      "steps": [
+        [
+          "send",
+          "8182010203040102"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) incorrect masking; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "reserved bit",
+      "steps": [
+        [
+          "send",
+          "c1337b2274797065223a202261636b222c20226576656e74223a202273756273637269626564222c2022726f6f6d223a20222a227d"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) reserved bits must be 0; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "unknown opcode",
+      "steps": [
+        [
+          "send",
+          "830178"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) invalid opcode; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "unexpected continuation",
+      "steps": [
+        [
+          "send",
+          "800178"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) unexpected continuation frame; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "text inside a fragmented message",
+      "steps": [
+        [
+          "send",
+          "01032261228103226222"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) expected a continuation frame; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "ping above 125 bytes",
+      "steps": [
+        [
+          "send",
+          "897e007e787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) control frame too long; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "fragmented ping",
+      "steps": [
+        [
+          "send",
+          "090178"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) fragmented control frame; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "text that is not UTF-8",
+      "steps": [
+        [
+          "send",
+          "8102c328"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1007 (invalid frame payload data) invalid continuation byte at position 0; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1007
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1007
+        ]
+      ]
+    },
+    {
+      "name": "close code out of range",
+      "steps": [
+        [
+          "send",
+          "880203e7"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) invalid status code; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    },
+    {
+      "name": "close with one byte",
+      "steps": [
+        [
+          "send",
+          "880178"
+        ],
+        [
+          "read"
+        ]
+      ],
+      "actions": [
+        [
+          "receive"
+        ]
+      ],
+      "request": {
+        "line": "GET /ws HTTP/1.1",
+        "headers": {
+          "connection": "Upgrade",
+          "host": "<host>",
+          "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+          "sec-websocket-key": "<key>",
+          "sec-websocket-version": "13",
+          "upgrade": "websocket",
+          "x-api-key": "fixture-api-key"
+        }
+      },
+      "error": null,
+      "events": [
+        {
+          "closed": "sent 1002 (protocol error) close frame too short; no close frame received",
+          "ok": false,
+          "received": null,
+          "sent": 1002
+        }
+      ],
+      "frames": [
+        [
+          8,
+          1002
+        ]
+      ]
+    }
+  ],
+  "redirect": {
+    "answer": "HTTP/1.1 302 Found\r\nLocation: ws://{other}/ws\r\nContent-Length: 0\r\n\r\n",
+    "extra_headers": [
+      [
+        "Authorization",
+        "Bearer made-up"
+      ]
+    ],
+    "request": {
+      "line": "GET /ws HTTP/1.1",
+      "headers": {
+        "authorization": "Bearer made-up",
+        "connection": "Upgrade",
+        "host": "<host>",
+        "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+        "sec-websocket-key": "<key>",
+        "sec-websocket-version": "13",
+        "upgrade": "websocket",
+        "x-api-key": "fixture-api-key"
+      }
+    },
+    "second_request": {
+      "line": "GET /ws HTTP/1.1",
+      "headers": {
+        "connection": "Upgrade",
+        "host": "<host>",
+        "sec-websocket-extensions": "permessage-deflate; client_max_window_bits",
+        "sec-websocket-key": "<key>",
+        "sec-websocket-version": "13",
+        "upgrade": "websocket",
+        "x-api-key": "fixture-api-key"
+      }
+    }
+  }
+}

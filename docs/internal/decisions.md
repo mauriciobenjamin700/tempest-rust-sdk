@@ -5400,7 +5400,7 @@ verificação do webhook, dois routers, o `ZapInbox` (duas tabelas) e o
   a entrega com os dois corpos não existe.
 - **Validação antes do envio.** Os corpos são structs com `Validate`; o cliente
   valida, apara e só então envia. Os erros têm a forma do Pydantic.
-- **`ZapStream` fica de fora.** Pediria `tokio-tungstenite` como dependência
+- **`ZapStream` fica de fora** (portado depois, na D126). Pediria `tokio-tungstenite` como dependência
   direta: hoje ela só entra pelo `ws` do axum e como dev-dependency (0.29.0 no
   `Cargo.lock`). Pela D9 ela passa: `scripts/audit_crates.py` responde `ok`, com
   a 0.30.0 estável de 2026-07-11 em `github.com/snapview/tokio-tungstenite`.
@@ -5438,7 +5438,7 @@ modelo: `200` e não gravada. Sem persistência no gateway, `outbound_id` recebe
 `zap_inbox.json` (`scripts/python_zap_inbox_fixtures.py`): as mesmas respostas
 roteirizadas nos dois lados, com as requisições comparadas em caminho,
 cabeçalhos e corpo, e as linhas das tabelas a cada passo. Ficam de fora o
-`FakeZap` do módulo `testing` e o `ZapStream`.
+`FakeZap` do módulo `testing` e o `ZapStream` (D126).
 
 ## D121 — `integrations.payment`: o contrato canônico (2026-12-21)
 
@@ -5522,3 +5522,91 @@ cabeçalho extra repetido substituem o anterior. `Debug` não mostra
 (`scripts/python_stripe_fixtures.py`): as chamadas passam por um servidor local
 e as requisições são comparadas com as do Python (método, URL, cabeçalhos e
 corpo).
+
+## D126 — `integrations`: `ZapStream`, o WebSocket do zap-api (2026-12-22)
+
+**Contexto.** A D120 portou os frames do `zap_ws` e deixou o `ZapStream` de fora,
+porque pedia `tokio-tungstenite` como dependência direta. O usuário aprovou a
+crate. No Python, o `ZapStream` usa o pacote `websockets` e herda os padrões do
+`connect()` dele.
+
+**Decisão.**
+
+- **Features `http` + `websocket`.** No Python o extra é `[websocket]`
+  (`websockets>=17.1`), o mesmo do hub, e o `httpx` é base. Aqui o equivalente é
+  `websocket` para a crate e `http` para a conexão. Nenhuma feature nova: um nome
+  próprio (`zap-ws`) não existiria no Python (regra 5 do `CLAUDE.md`). Quem usa
+  só `http` não compila nada a mais.
+- **Quem usa só `websocket` no servidor não paga nada.** O `axum/ws` já traz
+  `tokio-tungstenite` 0.29 e `futures-util`. Comparado com o commit anterior, o
+  `cargo tree` da feature `websocket` tem as mesmas 114 crates e as mesmas
+  features. O código do `ZapStream` só compila com `http` junto.
+- **`tokio-tungstenite` 0.29.0, não 0.30.0.** O axum 0.8.9 pede `^0.29`: a 0.30
+  poria duas cópias de `tungstenite` na árvore. O que a 0.30 muda é a recusa de
+  `Sec-WebSocket-Key` inválido no servidor e a versão de `rand` e `sha1`; nada
+  disso serve a um cliente. Sobe junto com o axum. Só a feature `handshake`, sem
+  `connect` e sem TLS.
+- **Quem abre a conexão é o `reqwest`**, que faz o upgrade HTTP/1.1 e entrega o
+  socket ao `tokio-tungstenite`. O TLS é o do `HttpClient`: rustls, com a
+  verificação e as raízes do sistema (`rustls-platform-verifier`), sem OpenSSL e
+  sem provider novo. O TLS do `tokio-tungstenite` foi descartado: ele monta o
+  `ClientConfig` com o provider padrão do processo, e com `ring` e `aws-lc-rs` na
+  mesma árvore, que é o caso com `otel` e `http`, o rustls não sabe escolher e
+  entra em pânico. O `reqwest` usa o provider instalado pelo serviço ou, sem um,
+  o `aws-lc-rs`. O preço é conferir aqui a resposta do upgrade (status,
+  `Connection`, `Upgrade`, `Sec-WebSocket-Accept`), na ordem do `websockets`.
+- **Uma task é dona do socket**, como o `websockets` faz por baixo. Responde
+  ping mesmo sem ninguém lendo, manda ping a cada 20 s, fecha com `1011` sem pong
+  em 20 s, com `1009` acima de 1 MiB, `1002` em quebra de protocolo e `1007` em
+  texto que não é UTF-8. Guarda 16 mensagens e então para de ler. Escreve e lê ao
+  mesmo tempo, então um gateway que também está escrevendo não trava o `send`.
+- **`connect` no lugar do `async with`.** O `RuntimeError` de "not connected" não
+  compila. `close(self)` consome o stream; descartar fecha em segundo plano, com
+  o mesmo aperto de mãos e no máximo 10 s.
+- **`next()`** é o `async for`: `None` no fim bom, um `Closed` e depois `None` nos
+  outros. O laço que pula erros termina.
+- **`ZapStreamError`** separa `Config`, `Connect`, `Timeout`, `Status`,
+  `Handshake`, `Invalid`, `Frame` e `Closed`. O `ZapStreamClosed` tem os dois
+  close frames e o texto do `ConnectionClosed`.
+
+**Bug do Python v1.0.0, corrigido aqui e gravado na fixture (`redirect`).** O
+`websockets` segue redirect e, ao mudar de origem, tira só `Authorization`,
+`Cookie` e `Proxy-Authorization`. O `x-api-key` vai para o outro host. Aqui
+redirect nenhum é seguido: é `Status(302)`.
+
+**Divergências conscientes.**
+
+- Sem `permessage-deflate`: o `tungstenite` não tem. O `websockets` oferece. A
+  extensão é opcional no protocolo; não foi testado contra um zap-api real.
+- Sem `User-Agent` próprio, como o `HttpClient`; e o `reqwest` manda
+  `Accept: */*`.
+- Close no meio de uma mensagem fragmentada: o Python responde `1002` e trata
+  como erro. O `tungstenite` ecoa o código, e a conexão termina bem, sem a
+  mensagem incompleta. Ele não informa que havia fragmentos pendentes.
+- Close com código inválido: os dois respondem `1002`, mas aqui o `received` vem
+  como `1002`, em vez de vazio.
+- O motivo que este lado escreve nos closes de erro tem outro texto; o código é o
+  mesmo.
+- `ws://` ignora as variáveis de proxy: o `reqwest` não abre túnel `CONNECT` para
+  `http://`. `wss://` usa `HTTPS_PROXY`, como no Python; `WSS_PROXY` não é lida.
+- Header extra com o nome de um do handshake (`Host`, `Upgrade`...) é
+  `Config`. O Python manda os dois. `X-Api-Key` com outra caixa substitui a
+  chave, como no `zap_http_client`; no Python vão os dois.
+- As mensagens de URL recusado não repetem o URL, que pode ter credencial.
+- Frame binário em UTF-16 ou UTF-32, que o `json.loads` aceita, é erro.
+- Dois `receive` ao mesmo tempo esperam a vez; o Python levanta
+  `ConcurrencyError`.
+
+**Mantido por paridade.** Não reconecta. Consumidor parado por mais tempo que o
+keepalive perde a conexão, mas ainda recebe o que já estava na fila. A chave vai
+em texto claro por `ws://`.
+
+**Consequências.** `http,websocket` entra nas combinações do
+`check_features.sh`. Contrato `zap_stream.json`
+(`scripts/python_zap_stream_fixtures.py`): o mesmo servidor TCP roteirizado nos
+dois lados, comparando o upgrade, os frames enviados, os eventos e os closes. Os
+relógios têm teste com o tempo pausado do tokio. O `wss://` tem teste de
+handshake TLS real em loopback, com `openssl s_server`: certificado aceito pela
+raiz do `SSL_CERT_FILE`, recusado sem ela e recusado em outro endereço. A
+suíte passa a precisar do comando `openssl` e do loopback `127.0.0.0/8` do
+Linux, e o `tokio` de teste, da feature `process`.

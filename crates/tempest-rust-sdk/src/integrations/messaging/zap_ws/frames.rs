@@ -197,7 +197,21 @@ impl ZapStreamServerFrame {
     /// `type`, and [`ZapStreamFrameError::Invalid`] when the frame breaks its
     /// declaration.
     pub fn parse(text: &str) -> Result<Self, ZapStreamFrameError> {
-        let payload: Value = serde_json::from_str(text).map_err(ZapStreamFrameError::Json)?;
+        serde_json::from_str(text)
+            .map_err(ZapStreamFrameError::Json)
+            .and_then(Self::from_payload)
+    }
+
+    /// Read one frame, text or binary: Python hands both to `json.loads`.
+    #[cfg(feature = "websocket")]
+    pub(super) fn parse_bytes(frame: &[u8]) -> Result<Self, ZapStreamFrameError> {
+        serde_json::from_slice(frame)
+            .map_err(ZapStreamFrameError::Json)
+            .and_then(Self::from_payload)
+    }
+
+    /// Read a decoded frame by its `type`.
+    fn from_payload(payload: Value) -> Result<Self, ZapStreamFrameError> {
         match payload.get("type").and_then(Value::as_str) {
             Some("ack") => {
                 let frame: AckFrame = decode(payload)?;

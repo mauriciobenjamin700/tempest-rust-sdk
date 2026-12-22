@@ -59,6 +59,7 @@ zip = { version = "9.7.3", default-features = false, features = ["deflate"], opt
 jiff = { version = "1.1.1", optional = true }
 flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"], optional = true }
 sqlparser = { version = "0.64.0", default-features = false, features = ["std", "visitor"], optional = true }
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["handshake"], optional = true }
 
 [features]
 default = []
@@ -95,7 +96,7 @@ admin = ["api", "auth", "mfa", "db", "settings", "dep:jiff", "dep:flate2", "dep:
 admin-sql = ["admin", "dep:sqlparser"]
 cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "dep:rpassword", "tokio/io-util", "tokio/net", "tokio/rt", "tokio/time"]
 sse = ["api", "tokio/macros", "dep:futures-util"]
-websocket = ["api", "axum/ws", "tokio/macros"]
+websocket = ["api", "axum/ws", "tokio/macros", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util", "futures-util/sink"]
 geo = ["dep:hmac", "dep:getrandom"]
 
 [[bin]]
@@ -105,7 +106,7 @@ required-features = ["cli"]
 
 [dev-dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
-tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "io-util", "net", "time", "test-util"] }
+tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "io-util", "net", "process", "time", "test-util"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid", "sqlx-sqlite", "runtime-tokio"] }
 utoipa = { version = "6.0.0", features = ["macros", "preserve_order"] }

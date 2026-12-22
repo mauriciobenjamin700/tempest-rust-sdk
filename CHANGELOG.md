@@ -33,8 +33,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `make_zap_webhook_router`. Com `db`, o `ZapInbox` sobre as tabelas
   `#[model(..., zap_inbound_message)]` e `#[model(..., zap_delivery)]`; com
   `api` e `db`, o `make_zap_inbox_router`. `ZapSendFailedException`
-  (`502 ZAP_SEND_FAILED`). Em `messaging::zap_ws`, os frames do WebSocket, sem a
-  conexão. O `Debug` de `ZapHttpKwargs` não mostra mais a chave.
+  (`502 ZAP_SEND_FAILED`). Em `messaging::zap_ws`, os frames do WebSocket. O `Debug` de `ZapHttpKwargs` não mostra mais a chave.
+- `integrations::messaging::zap_ws::ZapStream` (D126, features `http` +
+  `websocket`): a conexão WebSocket do zap-api. `ZapStream::connect` abre com a
+  chave no `x-api-key`, `send` manda um frame, `receive` e `next` leem os do
+  gateway, e `close` (ou descartar o valor) fecha. Mesmos limites do Python:
+  10 s para abrir, ping a cada 20 s, 1 MiB por mensagem, 16 na fila. Não
+  reconecta. A chave não segue redirect, ao contrário do Python v1.0.0.
+  `tokio-tungstenite` 0.29 passa a dependência direta e opcional, na versão que
+  o axum já usa.
 - `integrations::payment` (D121): o contrato canônico de pagamento. Cobrança Pix
   (`PixProvider`, `PixCharge`), estorno idempotente (`PixRefundProvider`),
   cartão (`CardProvider`), webhook (`PixWebhookProvider`), migração gradual de
