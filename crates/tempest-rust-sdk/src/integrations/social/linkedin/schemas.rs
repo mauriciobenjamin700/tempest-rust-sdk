@@ -4,13 +4,13 @@
 use std::fmt;
 
 use indexmap::IndexMap;
-use serde::{Serialize, Serializer};
+use serde::Serialize;
 use serde_json::{Map, Value, json};
 
 use crate::locations::str_enum;
 use crate::python::{is_python_whitespace, repr_str, strip};
 use crate::schemas::constraints::validation_result;
-use crate::schemas::input::{FromInput, InputErrors, enum_member};
+use crate::schemas::input::{FromInput, InputErrors};
 use crate::schemas::{Loc, Validate, ValidateError, ValidationErrorItem};
 
 /// The kind and the id of `urn:li:<kind>:<id>`, both well formed.

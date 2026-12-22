@@ -47,6 +47,7 @@ mod integration;
 mod jwt;
 mod linkedin;
 mod oauth;
+mod payment;
 mod signed_url;
 mod spreadsheet;
 mod storage;
@@ -84,6 +85,7 @@ pub use oauth::{
     OAuthProviderNotConfiguredException, OAuthRegistrationDisabledException,
     OAuthStateMismatchException, OAuthTokenAudienceMismatchException, OAuthTokenRejectedException,
 };
+pub use payment::{PixRefundExceedsBalanceException, PixRefundReferenceConflictException};
 pub use signed_url::{ExpiredSignedUrlException, InvalidSignedUrlException};
 pub use spreadsheet::{
     GoogleSheetAccessError, GoogleSheetRowError, InvalidSpreadsheetError, SheetNotFoundError,

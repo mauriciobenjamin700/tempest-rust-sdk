@@ -11,12 +11,9 @@
 use std::fmt;
 use std::sync::LazyLock;
 
-use serde::{Deserialize, Serialize, Serializer};
-use serde_json::Value;
+use serde::{Deserialize, Serialize};
 
 use crate::python::{repr_str, strip};
-use crate::schemas::Loc;
-use crate::schemas::input::{FromInput, InputErrors, enum_member};
 
 /// The raw dataset, as Python ships it.
 const BR_LOCATIONS_JSON: &str = include_str!("br_locations.json");
@@ -48,8 +45,8 @@ macro_rules! str_enum {
             }
         }
 
-        impl fmt::Display for $name {
-            fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        impl ::std::fmt::Display for $name {
+            fn fmt(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
                 formatter.write_str(self.value())
             }
         }
@@ -60,25 +57,28 @@ macro_rules! str_enum {
             }
         }
 
-        impl Serialize for $name {
-            fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        impl ::serde::Serialize for $name {
+            fn serialize<S: ::serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 serializer.serialize_str(self.value())
             }
         }
 
-        impl FromInput for $name {
+        impl $crate::schemas::input::FromInput for $name {
             /// Pydantic's enum validation: the exact value, or an `enum`
             /// error listing every value.
-            fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+            fn from_input(
+                input: &::serde_json::Value,
+                loc: &[$crate::schemas::Loc],
+                errors: &mut $crate::schemas::input::InputErrors,
+            ) -> Option<Self> {
                 let choices: Vec<(&str, Self)> =
                     Self::MEMBERS.iter().map(|member| (member.value(), *member)).collect();
-                enum_member(input, &choices, loc, errors)
+                $crate::schemas::input::enum_member(input, &choices, loc, errors)
             }
         }
     };
 }
 
-#[cfg(any(feature = "geo", feature = "http"))]
 pub(crate) use str_enum;
 
 str_enum! {
