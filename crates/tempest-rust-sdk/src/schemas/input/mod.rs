@@ -23,6 +23,8 @@ pub(crate) use choice::literal;
 pub use constraints::{
     Constrained, Length, LengthKind, finite, ge, gt, le, lt, max_length, min_length,
 };
+#[cfg(feature = "geo")]
+pub(crate) use datetime::AwareDatetime;
 pub use email::EmailStr;
 
 /// What parsing found wrong so far.

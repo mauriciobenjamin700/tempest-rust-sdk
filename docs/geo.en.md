@@ -513,10 +513,114 @@ assert_eq!(outside.unrecognized[&TripRoleEnum::Destination], "natal");
 The words the parser knows are constants in
 `tempest_rust_sdk::geo::trip_vocabulary`.
 
+## Live position: `LivePositionStore` and `make_live_position_router`
+
+A driver on the road, passengers watching the map. Whoever moves **sends**
+the position; the service **throttles** it and keeps **only the latest** in
+Redis; it reaches **only who may see it**, over SSE. It takes the features
+`geo`, `cache` and `sse` (plus `http` for the ETA from OSRM):
+
+```rust
+# tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::http::request::Parts;
+use tempest_rust_sdk::cache::AsyncRedisManager;
+use tempest_rust_sdk::exceptions::{AppError, ForbiddenException};
+use tempest_rust_sdk::geo::{
+    Coordinate, LivePositionDelivery, LivePositionEta, LivePositionRouterOptions,
+    LivePositionStore, LivePositionStoreOptions, OsrmBackend, OsrmBackendOptions,
+    make_live_position_router,
+};
+use tempest_rust_sdk::http_client::{HttpClient, HttpClientOptions};
+use tempest_rust_sdk::sse::{SseBroker, SseBrokerOptions};
+
+let redis = AsyncRedisManager::new("redis://localhost:6379/0");
+let osrm = OsrmBackend::new(
+    HttpClient::new(HttpClientOptions::default()).unwrap(),
+    OsrmBackendOptions::default(),
+)
+.unwrap();
+
+let store = LivePositionStore::new(
+    redis.client_proxy(),
+    LivePositionStoreOptions {
+        key_prefix: "rides:live".to_owned(),
+        delivery: Some(LivePositionDelivery {
+            broker: SseBroker::new(SseBrokerOptions::default()),
+            audience: Arc::new(|_ride_id| {
+                Box::pin(async { Ok(vec!["ana".to_owned(), "bruno".to_owned()]) })
+            }),
+            eta: Some(LivePositionEta {
+                targets: Arc::new(|_ride_id| {
+                    Box::pin(async {
+                        Ok(BTreeMap::from([("ana".to_owned(), Coordinate::new(-5.0381, -42.4608))]))
+                    })
+                }),
+                routing: Some(Arc::new(osrm)),
+            }),
+        }),
+        ..Default::default()
+    },
+)
+.unwrap();
+
+let app: Router = make_live_position_router(
+    store.clone(),
+    Arc::new(|parts: &Parts, ride_id: String| {
+        let driver = parts.headers.get("x-user-id").is_some_and(|id| id == "driver-1");
+        Box::pin(async move {
+            if driver && ride_id == "ride-42" {
+                Ok(())
+            } else {
+                Err(AppError::from(ForbiddenException::default()))
+            }
+        })
+    }),
+    Arc::new(|_parts: &Parts, ride_id: String| Box::pin(async move { Ok(ride_id == "ride-42") })),
+    &LivePositionRouterOptions { prefix: "/api/rides".to_owned() },
+);
+# let _ = app;
+# });
+```
+
+The app gains `POST /api/rides/{channel_id}/position`, whose body is
+`LivePositionSchema` (`lat`, `lng`, `accuracy_m`, `speed_kmh`, `heading`,
+`recorded_at`). When the trip ends, call `store.clear("ride-42")`: it deletes
+the position and tells the audience with `live_position_cleared`.
+
+- **What is refused.** `publish` answers `false`, in this order, for a
+  position no newer than the stored one, one that came before
+  `min_interval_seconds` (5 s), or one that moved less than `min_distance_m`
+  (10 m). The one refused for distance **renews the TTL**: a driver waiting
+  at a stop does not vanish from the map.
+- **Who gets it.** `broker` and `audience` only exist together, in
+  `LivePositionDelivery`: "sent to everyone by omission" does not compile.
+  Answer user ids, the default channels of `make_sse_router`.
+- **Each one's ETA.** Every point goes in one `matrix` request. Without
+  `routing`, or when it fails, `estimate_travel` answers, with
+  `source: "heuristic"`. Someone in `targets` but not in `audience` is
+  ignored.
+- **The answers.** `authorize` refuses with its own error (a `403`);
+  `channel_active` answering `false` is a `409` and nothing is stored.
+  Success is only `{"accepted": true | false}`.
+
+!!! warning "`recorded_at` needs a timezone"
+    A timestamp with no timezone, or more than 30 s in the future
+    (`LIVE_POSITION_MAX_CLOCK_SKEW`), is a `422`. The value is stored and sent
+    in UTC (`Z`); Python keeps the offset the device sent. The instant is the
+    same.
+
+!!! tip "Several workers"
+    Give the `SseBroker` a `pubsub` and a `channel_prefix` of your own, and
+    run `broker.run()` at startup. The store does not change.
+
 ## Not ported yet
 
-Live position, fleet traffic (with `match_quality`) and `places`. They come
-in the next slices (D110).
+Fleet traffic (with `match_quality`) and `places`. They come in the next
+slices (D111).
 
 ## Recap
 
@@ -532,6 +636,8 @@ in the next slices (D110).
   geocoding without a paid API.
 - `parse_trip_intent` reads origin, destination, date and part of the day
   from a phrase.
+- `LivePositionStore` keeps the latest position and delivers it only to the
+  audience the service names; `make_live_position_router` receives it.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
 - `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`

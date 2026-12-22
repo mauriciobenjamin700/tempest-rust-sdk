@@ -247,6 +247,8 @@ cache de geocodificação (`CachedGeocodingBackend`, `GeocodeCacheStore`,
 `InMemoryGeocodeCacheStore`, `RedisGeocodeCacheStore`) e os helpers BR
 (`cep_to_coordinate`, `resolve_br_coordinate`). **Em 21/12/2026
 (D110):** o pedido de viagem em português (`parse_trip_intent`,
-`TripCityIndex`, `build_trip_city_index`, `trip_vocabulary`). Falta: posição
-ao vivo, tráfego da frota (`osm`, `road_graph`, `map_matching`, `traffic`,
-`match_quality`, `road_inference`) e `places`.
+`TripCityIndex`, `build_trip_city_index`, `trip_vocabulary`) e **(D111):** a
+posição ao vivo (`LivePositionStore`, `make_live_position_router`, com
+`cache` + `sse`). Falta: tráfego da frota (`osm`, `road_graph`,
+`map_matching`, `traffic`, `traffic_router`, `match_quality`,
+`road_inference`) e `places`.

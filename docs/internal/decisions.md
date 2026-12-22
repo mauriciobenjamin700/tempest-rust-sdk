@@ -4991,3 +4991,53 @@ montadas do vocabulário com semente fixa e erros de digitação. Faltam no `geo
 posição ao vivo (`live`, `live_router`), tráfego (`osm`, `road_graph`,
 `map_matching`, `traffic`, `traffic_router`, `match_quality`,
 `road_inference`) e `places`.
+
+## D111 — `geo`: posição ao vivo (`live`, `live_router`) (2026-12-21)
+
+**Contexto.** O store junta três features que já existem: `cache` (Redis),
+`sse` (broker) e `geo` (distância, matriz, estimativa). No Python o `sse` é
+base e o cliente Redis é um protocolo.
+
+**Decisão.**
+
+- **Store e router atrás de `cache` + `sse`; schemas e constantes só com
+  `geo`.** Sem feature nova. Um store só de Redis também pede `sse`: separar
+  custaria campos condicionais nas opções para economizar uma feature sem
+  crate pesada.
+- **Combinação inválida não compila.** O Python levanta `ValueError` para
+  `broker` sem `audience`, `eta_targets` sem `broker` e `routing` sem
+  `eta_targets`. Aqui são tipos aninhados: `LivePositionDelivery { broker,
+  audience, eta }` e `LivePositionEta { targets, routing }`. Sobram em
+  `LivePositionStoreError` o TTL zero e o limiar negativo, com as mensagens
+  do Python.
+- **`authorize` e `channel_active` recebem `&Parts` e o canal**, como o
+  `ChatCurrentUserId`. São argumentos posicionais: omitir não compila.
+- **A ordem do FastAPI é contrato.** Corpo que não é JSON dá `422` antes do
+  `authorize`; depois vêm `authorize`, `channel_active`, a validação do
+  corpo, e só então o `409` do canal inativo.
+- **`AwareDatetime` interno** (`pub(crate)`): o `FromInput` de
+  `DateTime<Utc>` aceita data sem fuso como UTC, e o Pydantic aqui recusa com
+  `timezone_aware`.
+
+**Divergências conscientes.**
+
+- **`recorded_at` sai em UTC.** O Python guarda e envia o offset recebido
+  (`-03:00`); o crate usa `DateTime<Utc>` em todo schema. O instante é o
+  mesmo, e um SDK lê a chave que o outro gravou.
+- **`eta_targets` é `BTreeMap`.** Os destinos vão ao `matrix` em ordem de
+  destinatário, não de inserção. Cada um recebe a mesma ETA.
+- **O store é sempre o valor, não uma fábrica por requisição.** A fábrica do
+  Python existe para ler `app.state`; aqui o `client_proxy` permite montar o
+  store antes de o Redis conectar.
+- **`tag`, `docs_locale`, `traffic` e `traffic_dimensions` ausentes.** Os dois
+  primeiros documentam OpenAPI, que os routers do crate ainda não têm; os
+  outros dois vêm com o tráfego da frota.
+
+**Consequências.** Contrato `geo_live.json`
+(`scripts/python_geo_live_fixtures.py`): cenários declarativos que o Rust
+repete passo a passo (throttle, repetição, distância, renovação de TTL, 15
+valores corrompidos ou estranhos no Redis, público, ETA com a matriz certa,
+com erro, curta, vazia e negativa), comparando resposta, dump do Redis com
+TTL, envelope SSE e pedido ao `matrix`; e 38 requisições ao router. Faltam no
+`geo`: tráfego (`osm`, `road_graph`, `map_matching`, `traffic`,
+`traffic_router`, `match_quality`, `road_inference`) e `places`.

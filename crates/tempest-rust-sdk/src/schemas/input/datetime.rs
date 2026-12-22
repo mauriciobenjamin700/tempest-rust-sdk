@@ -131,6 +131,44 @@ impl FromInput for DateTime<Utc> {
     }
 }
 
+/// A datetime that must carry a timezone: Pydantic's `AwareDatetime`. A
+/// bare date and a datetime with no offset are `timezone_aware` errors; a
+/// Unix timestamp is UTC.
+#[cfg(feature = "geo")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AwareDatetime(pub DateTime<Utc>);
+
+#[cfg(feature = "geo")]
+impl FromInput for AwareDatetime {
+    fn input_kind() -> super::InputKind {
+        super::InputKind::DateTime
+    }
+
+    fn input_text(&self) -> Option<String> {
+        self.0.input_text()
+    }
+
+    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
+        let parsed: DateTime<Utc> = DateTime::<Utc>::from_input(input, loc, errors)?;
+        let aware: bool = match input {
+            Value::String(text) => speedate::DateTime::parse_str_with_config(text, &config())
+                .is_ok_and(|parsed| parsed.time.tz_offset.is_some()),
+            _ => true,
+        };
+        if !aware {
+            errors.push(
+                loc,
+                "timezone_aware",
+                "Input should have timezone info",
+                input,
+                None,
+            );
+            return None;
+        }
+        Some(Self(parsed))
+    }
+}
+
 /// The calendar date of a `speedate` date.
 fn naive_date(date: Date) -> Option<NaiveDate> {
     NaiveDate::from_ymd_opt(

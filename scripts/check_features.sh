@@ -54,6 +54,7 @@ COMBINATIONS=(
     geo,http
     geo,cache
     geo,http,cache
+    geo,cache,sse
     admin,geo
     http,api
     http,api,db

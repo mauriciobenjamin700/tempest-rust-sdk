@@ -195,7 +195,9 @@ in-memory or Redis pub/sub, the ticket-authenticated `make_sse_router`) behind t
 feature, the offline geo core (`haversine_km` and the spherical geometry,
 the polyline codec, the 5571 IBGE municipalities with typo-tolerant and
 free-text lookup, and `render_br_map_svg`, the map of Brazil by state,
-byte for byte equal to Python's) behind the `geo` feature,
+byte for byte equal to Python's) behind the `geo` feature, live position
+(`LivePositionStore`, `make_live_position_router`) behind `geo` + `cache` +
+`sse`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in
