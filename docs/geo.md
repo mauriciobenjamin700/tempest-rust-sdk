@@ -786,10 +786,100 @@ referência (`match_quality_references`). Ele é separado para você dar um
 o sistema do aparelho; grupo pequeno é somado em `other`, para ninguém sair
 por subtração.
 
+## Ruas que o mapa não tem: `OffRoadDensity`
+
+A frota passa por ruas que o OpenStreetMap ainda não desenhou. Dê um
+`OffRoadDensity` ao agregador: ele conta, numa grade de 5 m, as posições já
+cortadas que caíram a mais de 20 m de qualquer rua. No exemplo, cinco ônibus
+usam uma travessa que não está no grafo (feature `geo`):
+
+```rust
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use chrono::DateTime;
+use tempest_rust_sdk::geo::{
+    Coordinate, InferRoadCandidatesOptions, LivePositionSchema, OffRoadDensity,
+    OffRoadDensityOptions, RoadEdge, RoadGraph, TrafficAggregator, TrafficAggregatorOptions,
+    infer_road_candidates, road_candidates_geojson,
+};
+
+let at = |x: f64, y: f64| Coordinate::new(-5.09 + y / 111_195.0, -42.80 + x / 110_757.0);
+let graph = RoadGraph::new(
+    vec![at(0.0, 0.0), at(600.0, 0.0), at(0.0, 600.0), at(600.0, 600.0)],
+    vec![RoadEdge::new(0, 1), RoadEdge::new(2, 3)],
+    true,
+)
+.unwrap();
+
+let density = Arc::new(
+    OffRoadDensity::new(at(0.0, 0.0), OffRoadDensityOptions::default()).unwrap(),
+);
+let now = Arc::new(AtomicI64::new(1_793_534_400));
+let reading = Arc::clone(&now);
+let traffic = TrafficAggregator::new(
+    Arc::new(graph),
+    TrafficAggregatorOptions {
+        density: Some(Arc::clone(&density)),
+        clock: Arc::new(move || reading.load(Ordering::SeqCst) as f64),
+        ..Default::default()
+    },
+)
+.unwrap();
+
+for bus in 0..5 {
+    for second in 0..=120_i32 {
+        let driven = 10.0 * f64::from(second);
+        let point = if driven <= 300.0 {
+            at(driven, 0.0)
+        } else if driven <= 900.0 {
+            at(300.0, driven - 300.0)
+        } else {
+            at(driven - 600.0, 600.0)
+        };
+        let time = 1_793_534_400 + i64::from(second);
+        now.store(time, Ordering::SeqCst);
+        let position = LivePositionSchema {
+            lat: point.latitude,
+            lng: point.longitude,
+            accuracy_m: None,
+            speed_kmh: None,
+            heading: None,
+            recorded_at: DateTime::from_timestamp(time, 0).unwrap(),
+        };
+        traffic.add_position(&format!("bus-{bus}"), &position, None).unwrap();
+    }
+    traffic.end_trip(&format!("bus-{bus}"));
+}
+
+now.fetch_add(86_400, Ordering::SeqCst);
+traffic.process();
+let options = InferRoadCandidatesOptions::default();
+let roads = infer_road_candidates(&density, traffic.graph(), &options);
+assert_eq!(roads.len(), 1);
+assert!((roads[0].length_m - 600.0).abs() < 10.0);
+
+let review = serde_json::to_string(&road_candidates_geojson(&roads)).unwrap();
+assert!(review.contains("LineString"));
+```
+
+- **A mesma proteção.** Uma célula só é gravada quando o bloco de 25 m dela
+  teve k aparelhos distintos no mesmo dia. Até lá são hashes com o sal do dia,
+  apagados quando ele acaba. Por isso o exemplo avança o relógio.
+- **O que dá para guardar.** `to_dict` tem só `points` e `devices` por célula.
+  Guarde-o e volte com `from_dict`: o que está em memória some no restart.
+- **De célula a linha.** `infer_road_candidates` afina a mancha até uma linha,
+  corta nos cruzamentos e liga as pontas à rua mais próxima (até 40 m). Só sai
+  a linha com pelo menos 80% do comprimento longe de toda rua.
+
+!!! warning "Candidata não é rua"
+    Nada entra no grafo sozinho: toda `RoadCandidateSchema` sai com
+    `status: "candidate"`. Revise o `road_candidates_geojson` no JOSM ou no
+    QGIS antes de aceitar.
+
 ## Ainda não portado
 
-As ruas inferidas do trânsito (`road_inference`) e `places`. Ficam para as
-próximas fatias (D113).
+`places`, na próxima fatia (D114).
 
 ## Recapitulando
 
@@ -810,6 +900,8 @@ próximas fatias (D113).
   rastro de GPS nas ruas por onde passou.
 - `TrafficAggregator` transforma as posições em velocidade por trecho, só com
   k aparelhos; `make_traffic_router` e `make_match_quality_router` a servem.
+- `OffRoadDensity` conta onde a frota anda fora do mapa, e
+  `infer_road_candidates` vira isso em linhas para revisão humana.
 - `BrLocationSchema` e `#[model(br_location)]` guardam a cidade conferida, e
   `br_location_distribution` conta por estado e cidade.
 - `#[model(geo_point)]` guarda o ponto, e `nearby` / `paginate_nearby`

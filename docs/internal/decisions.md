@@ -5129,3 +5129,32 @@ solta e cada retrato, em 22 cenários; o Redis e os frames SSE do `flush`; 20
 requisições aos routers; e o router ao vivo alimentando o agregador. O que o
 contrato não vê (hash por trecho e por janela, sal esquecido) tem teste de
 unidade. Faltam no `geo`: `road_inference` e `places`.
+
+## D114 — `geo`: ruas inferidas da frota (`road_inference`) (2026-12-21)
+
+**Contexto.** Última peça do tráfego: contar onde a frota anda fora do grafo e
+transformar isso em linhas candidatas. Era o `density=` que a D113 deixou de
+fora.
+
+**Decisão.**
+
+- **`OffRoadDensity` usa `&self`** e é entregue ao agregador num `Arc`. No
+  Python o serviço e o agregador dividem o mesmo objeto; aqui o estado fica
+  atrás de um `Mutex` próprio. `cells` vira o método `cells()`, que copia.
+- **Dois módulos**: `off_road_density` (a contagem e a privacidade) e
+  `road_inference` (a geometria).
+- **`from_dict` responde `OffRoadDensityError`.** O Python levanta `KeyError`
+  ou `TypeError`, conforme o que falta.
+
+**Divergências conscientes.**
+
+- `cell_m` e `off_road_m` com `nan` ou infinito são recusados na construção.
+  No Python passam, e o erro aparece depois, longe da causa.
+- `points` e `devices` são `u64`: negativo dá `int_parsing_size`, não
+  `greater_than_equal` (regra geral da tabela de tipos).
+
+**Consequências.** Contrato `geo_inference.json`
+(`scripts/python_geo_inference_fixtures.py`), comparado `f64` a `f64`: 400
+células, 7 densidades montadas à mão, 12 formas sob 5 conjuntos de opções e 3
+frotas passando pelo agregador. Hash por bloco e por época, e sal apagado, têm
+teste de unidade. Falta no `geo`: `places`.
