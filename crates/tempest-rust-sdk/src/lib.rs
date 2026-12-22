@@ -55,9 +55,9 @@
 //! `share` feature. Geolocation (distance, polyline, the IBGE municipalities,
 //! the map of Brazil, the decimal grid, travel estimates, the radius search,
 //! OSRM routing, Nominatim geocoding, geocode cache, trip requests in
-//! Portuguese, live position, map-matching, fleet traffic and the roads
-//! inferred from it) lives under `tempest_rust_sdk::geo`, behind
-//! `geo` (with `db` for the radius search, `http` for OSRM/Nominatim, `cache`
+//! Portuguese, live position, map-matching, fleet traffic, the roads
+//! inferred from it and nearby places) lives under `tempest_rust_sdk::geo`, behind
+//! `geo` (with `db` for the radius search, `http` for OSRM/Nominatim/Overpass, `cache`
 //! for Redis and `cache` + `sse` for live position), and the Brazilian states
 //! under `tempest_rust_sdk::locations`, always compiled. `RevenueCat` in-app
 //! subscriptions live under

@@ -252,4 +252,5 @@ posição ao vivo (`LivePositionStore`, `make_live_position_router`, com
 `cache` + `sse`) e **(D112):** a rede viária e o casamento de GPS (`osm`,
 `road_graph`, `map_matching`) e **(D113):** o trânsito da frota (`traffic`,
 `traffic_router`, `match_quality`) e **(D114):** as ruas inferidas da frota
-(`road_inference`). Falta: `places`.
+(`road_inference`) e **(D115):** os pontos de interesse (`places`), que fecham
+o módulo.

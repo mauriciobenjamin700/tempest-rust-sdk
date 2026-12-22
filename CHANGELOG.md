@@ -26,6 +26,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Pontos de interesse em `geo` (D115): `PlaceSchema`, os traits
+  `PlacesBackend` e `BoundingBoxPlacesBackend`, `PlacesError` e
+  `parse_overpass_places`; com `http`, `OverpassPlacesBackend`
+  (`OverpassPlacesBackendOptions`, `OverpassNearbyOptions`) busca no
+  OpenStreetMap por raio, por retângulo e por elemento. Contrato em
+  `tests/geo_places_contract.rs`.
 - Ruas que o mapa não tem, em `geo` (D114): `OffRoadDensity`
   (`OffRoadDensityOptions`, `OffRoadDensityError`), ligado ao agregador por
   `TrafficAggregatorOptions::density`, conta com k-anonimato onde a frota anda
