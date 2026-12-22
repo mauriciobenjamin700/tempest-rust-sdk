@@ -8,7 +8,7 @@ byte com o Python v1.0.0 em `tests/revenuecat_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["http", "api", "sqlite", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["http", "api", "sqlite", "settings"] }
 ```
 
 A feature `http`, o mesmo extra do Python, traz os enums, os schemas, o `normalize`,

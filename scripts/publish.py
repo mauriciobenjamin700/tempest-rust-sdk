@@ -15,7 +15,10 @@ without uploading, and needs no token.
 A crates.io release cannot be deleted or replaced, only yanked: that is why
 the gate runs every time, including on the dry run.
 
-The main crate excludes ``tests/`` (7 MB of contract fixtures no consumer
+Cargo builds each package from its own archive before the upload, with every
+feature on: a file the archive lacks only fails there, never in the checkout.
+
+The main crate excludes ``/tests/`` (7 MB of contract fixtures no consumer
 needs), so cargo prints one ``ignoring test`` warning per test target while
 packaging. They are expected.
 
@@ -118,7 +121,15 @@ def publish(*, dry_run: bool) -> None:
     if not dry_run:
         require_token()
     run(["make", "check"])
-    run(["cargo", "publish", "--workspace", *(["--dry-run"] if dry_run else [])])
+    run(
+        [
+            "cargo",
+            "publish",
+            "--workspace",
+            "--all-features",
+            *(["--dry-run"] if dry_run else []),
+        ]
+    )
     if dry_run:
         print(f"  DRY_RUN: nothing uploaded, {tag} not created")
         return

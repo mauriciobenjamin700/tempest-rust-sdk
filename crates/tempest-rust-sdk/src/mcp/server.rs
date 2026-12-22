@@ -14,7 +14,7 @@ use crate::agents::AgentTool;
 
 /// How long a tool of an agent may run in one call: two minutes, what the
 /// default [`AgentBudget`](crate::agents::AgentBudget) gives a whole run.
-pub const DEFAULT_MCP_TOOL_TIMEOUT: Duration = Duration::from_secs(120);
+pub const DEFAULT_MCP_TOOL_TIMEOUT: Duration = Duration::from_mins(2);
 
 /// What runs when a tool is called.
 pub(super) enum McpToolBody {

@@ -7,7 +7,7 @@ v1.0.0 em `tests/linkedin_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["http", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["http", "settings"] }
 ```
 
 O módulo fica na feature `http`, o mesmo extra do Python. `settings` só é

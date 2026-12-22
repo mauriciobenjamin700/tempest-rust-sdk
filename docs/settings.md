@@ -4,7 +4,7 @@ A configuração do serviço fica atrás da feature `settings`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["settings"] }
 ```
 
 É o porte do `BaseAppSettings` do `tempest-fastapi-sdk` e dos fragmentos

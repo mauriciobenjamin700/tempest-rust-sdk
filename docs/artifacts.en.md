@@ -7,7 +7,7 @@ service serves one.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["sqlite"] }
 ```
 
 The table and the registry need `db`; `file_digest` is in every build;

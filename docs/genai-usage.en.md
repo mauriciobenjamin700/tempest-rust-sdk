@@ -11,7 +11,7 @@ in `tests/genai_usage_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["genai-hosted", "postgres", "prometheus"] }
+tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "postgres", "prometheus"] }
 ```
 
 `AiUsageStore` needs the `db` feature (turned on by `postgres` and `sqlite`);

@@ -7,7 +7,7 @@ recebe precisa ordenar, filtrar, somar de novo ou auditar.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["spreadsheet"] }
+tempest-rust-sdk = { version = "0.2", features = ["spreadsheet"] }
 ```
 
 Os formatos e o tema (`SheetStyle`) estão em todo build; o writer e os

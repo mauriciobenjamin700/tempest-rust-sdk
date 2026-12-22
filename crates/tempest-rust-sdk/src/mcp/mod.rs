@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn seconds_read_as_python_writes_them() {
-        assert_eq!(seconds(Duration::from_secs(120)), "120");
+        assert_eq!(seconds(Duration::from_mins(2)), "120");
         assert_eq!(seconds(Duration::from_millis(300)), "0.3");
         assert_eq!(seconds(Duration::from_millis(1500)), "1.5");
         assert_eq!(seconds(Duration::ZERO), "0");

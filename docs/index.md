@@ -13,8 +13,10 @@ Ou direto no `Cargo.toml`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
 ```
+
+Precisa do Rust 1.94 ou mais novo.
 
 Cada feature do Cargo tem o nome do extra do Python que ela porta (`auth`,
 `cache`, `email`, ...), e o crate base não puxa nenhuma. A referência da API

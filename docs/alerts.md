@@ -21,7 +21,7 @@ O módulo está sempre compilado. A parte que lê uma requisição que falhou
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "settings"] }
 ```
 
 ## O mailer

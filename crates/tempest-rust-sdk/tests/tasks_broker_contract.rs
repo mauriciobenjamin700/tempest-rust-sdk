@@ -495,7 +495,7 @@ async fn cancellation_case(
             return Err(KeyError);
         }
         let guard: Cancelled = Cancelled(flag);
-        tokio::time::sleep(Duration::from_secs(3600)).await;
+        tokio::time::sleep(Duration::from_hours(1)).await;
         std::mem::forget(guard);
         Ok("late")
     };

@@ -6,7 +6,7 @@ cobrar, estornar e transferir, seja qual for o provedor.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api"] }
+tempest-rust-sdk = { version = "0.2", features = ["api"] }
 ```
 
 O contrato está em todo build. Cada provedor entra pela sua feature.

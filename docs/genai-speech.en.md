@@ -7,7 +7,7 @@ or on an Ollama daemon. It is the port of `genai.openai_compat_speech` and
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["genai-hosted", "genai-ollama"] }
+tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "genai-ollama"] }
 ```
 
 | Feature | Backend | What for |

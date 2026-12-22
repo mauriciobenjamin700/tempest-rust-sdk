@@ -11,7 +11,7 @@ with Python v1.0.0 in `tests/genai_pipeline_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["genai-hosted", "http", "postgres", "sse"] }
+tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "http", "postgres", "sse"] }
 ```
 
 The pipeline needs no feature. The routes need `api` (on by default) and `sse`; the web

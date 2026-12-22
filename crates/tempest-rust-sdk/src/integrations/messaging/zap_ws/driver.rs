@@ -481,7 +481,7 @@ mod tests {
         for number in 0..=u8::try_from(MAX_QUEUE).unwrap() {
             gateway.write_all(&[0x81, 1, number]).await.unwrap();
         }
-        tokio::time::sleep(Duration::from_secs(120)).await;
+        tokio::time::sleep(Duration::from_mins(2)).await;
         assert_eq!(link.closed.get().unwrap().sent.as_ref().unwrap().code, 1011);
         for number in 0..=u8::try_from(MAX_QUEUE).unwrap() {
             assert_eq!(link.incoming.recv().await.unwrap(), vec![number]);

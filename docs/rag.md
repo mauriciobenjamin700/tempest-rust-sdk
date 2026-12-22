@@ -7,7 +7,7 @@ v1.0.0 em `tests/genai_rag_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["http", "postgres"] }
+tempest-rust-sdk = { version = "0.2", features = ["http", "postgres"] }
 ```
 
 O núcleo compila sem feature nenhuma. `http` traz a busca web e a leitura de

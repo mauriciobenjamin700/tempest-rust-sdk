@@ -105,7 +105,7 @@ async fn retries_ignore_retry_after_and_return_the_last_answer() {
     let (client, seen) = serve(slow_down, "key").await;
     let started: Instant = Instant::now();
     let result: Result<Vec<u8>, StorageError> = client.get_object_bytes("a.txt", None).await;
-    assert!(started.elapsed() < Duration::from_secs(60));
+    assert!(started.elapsed() < Duration::from_mins(1));
     assert_eq!(seen.lock().expect("lock").len(), 6);
     let Err(StorageError::Unavailable(failure)) = result else {
         panic!("expected StorageUnavailableException, got {result:?}");

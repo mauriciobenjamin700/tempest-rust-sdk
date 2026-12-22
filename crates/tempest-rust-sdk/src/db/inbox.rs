@@ -151,7 +151,7 @@ impl Default for WebhookInboxOptions {
         Self {
             max_attempts: NonZeroU32::new(DEFAULT_WEBHOOK_MAX_ATTEMPTS).unwrap_or(NonZeroU32::MIN),
             backoff_base_seconds: DEFAULT_WEBHOOK_BACKOFF_SECONDS,
-            stale_after: Some(Duration::from_secs(600)),
+            stale_after: Some(Duration::from_mins(10)),
             clock: Arc::new(utc_now),
         }
     }

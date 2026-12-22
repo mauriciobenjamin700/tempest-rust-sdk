@@ -9,7 +9,7 @@ attributes and the same `traceparent`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["otel"] }
+tempest-rust-sdk = { version = "0.2", features = ["otel"] }
 ```
 
 The `otel` feature turns `api` on too. The OpenTelemetry crates are

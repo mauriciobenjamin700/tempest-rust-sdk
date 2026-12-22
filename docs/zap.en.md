@@ -8,7 +8,7 @@ signed webhook and keep what came in and what went out. Port of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["http", "api", "sqlite", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["http", "api", "sqlite", "settings"] }
 ```
 
 The `http` feature brings the client, the schemas and the signature check. The

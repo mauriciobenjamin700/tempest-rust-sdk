@@ -175,7 +175,7 @@ pub fn tool(name: &str) -> AgentTool {
             "Never end.",
             no_parameters(),
             |_arguments, _context: AgentContext| async move {
-                tokio::time::sleep(Duration::from_secs(3600)).await;
+                tokio::time::sleep(Duration::from_hours(1)).await;
                 Ok("late")
             },
         ),
