@@ -24,6 +24,9 @@
 //! DeepSeek, vLLM), `OpenAiCompatEmbedder` and `hosted_generator`, which
 //! picks one by the model id.
 //!
+//! The feature `genai-ollama` adds `genai::ollama`, the backend of an
+//! Ollama daemon.
+//!
 //! Nothing here logs a prompt, a completion or a key, and no error shows
 //! one: [`GenAiError`] says what failed and where to look.
 
@@ -37,6 +40,8 @@ mod error;
 mod generation_cache;
 mod hosted;
 mod message;
+#[cfg(feature = "genai-ollama")]
+pub mod ollama;
 mod protocols;
 mod providers;
 pub mod rag;

@@ -5856,3 +5856,67 @@ handshake TLS real em loopback, com `openssl s_server`: certificado aceito pela
 raiz do `SSL_CERT_FILE`, recusado sem ela e recusado em outro endereço. A
 suíte passa a precisar do comando `openssl` e do loopback `127.0.0.0/8` do
 Linux, e o `tokio` de teste, da feature `process`.
+
+## D127 — `genai::ollama`: gerador e embedder (2026-12-22)
+
+**Contexto.** O `tempest_fastapi_sdk.genai.ollama` v1.0.0 fala com o daemon por
+HTTP: `/api/generate`, `/api/chat`, `/api/embed` e `/api/ps`. É o caminho para
+modelo local sem inferência no processo (D9). Os contratos já estavam em `genai`.
+
+**Decisão.**
+
+- **Feature `genai-ollama = ["http"]`**, o nome do extra do Python. Nenhuma crate
+  nova. Os módulos novos ficam em `src/genai/ollama/`.
+- **Um caminho por chamada: os traits.** `think`, `truncate` e `images`, que no
+  Python são keywords, vão em `OllamaCallOptions`, que se converte em
+  `GenerationOptions`. Funciona também atrás de `dyn TextBackend`. Só
+  `generate_structured` é método próprio: não há trait para ele.
+- **`ThinkLevel` e `KeepAlive` são enums fechados**, `num_ctx` é `NonZeroU32`.
+- **Um `OllamaError` com `kind`** no lugar das subclasses, como no
+  `HostedApiError`, na variante nova `GenAiError::Ollama`. O `httpx.HTTPStatusError`
+  do Python vira `OllamaErrorKind::Status`, com a mensagem do daemon.
+- **NDJSON lido de `stream_bytes`**, cortado só em `\n`. O `LineStream` corta
+  como o `str.splitlines`, que também quebra em U+0085.
+- **O stream guarda a requisição em andamento.** Cancelar um `next()` não reenvia
+  nada; largar o stream fecha a conexão.
+
+**Divergências conscientes.**
+
+- Defeitos do Python v1.0.0 que não vieram (estão na fixture, com
+  `python_bug`):
+  1. `response` ou `message.content` `null` vira o texto `"None"`. Aqui, vazio.
+  2. Stream que fecha sem a linha `done` termina como resposta completa. Aqui é
+     `OllamaErrorKind::Interrupted`.
+  3. U+0085 dentro de um pedaço corta a linha no meio do JSON e dá
+     `JSONDecodeError`. Aqui o pedaço chega inteiro.
+  4. `/api/embed` com menos vetores do que textos, ou `null`, devolve a
+     lista curta, e o acervo desalinha calado. Aqui é `OllamaErrorKind::Malformed`.
+- `images` fora do `generate`, e `format` no `generate_structured`, são erro. O
+  Python manda os dois para as `options`, onde o daemon ignora.
+- `error parsing tool call: raw='...'` repete o que o modelo escreveu. O `Display`
+  corta antes do `raw=`; o texto inteiro fica em `detail`. O log do `500` leva só
+  modelo e `kind`.
+- Argumentos de ferramenta em texto JSON (a forma da OpenAI) vão como objeto, a
+  única que o daemon lê.
+- Resposta que não é JSON, ou não é objeto, é `Malformed`; no Python,
+  `JSONDecodeError` ou `AttributeError`.
+- `batch_size` zero é erro com mensagem própria.
+- O span só leva tokens quando o daemon contou os dois lados: `set_usage` recebe
+  o `TokenUsage` inteiro, e um zero diria que a chamada não gastou.
+- `load`, `unload`, `is_loaded` e `aclose` somem: nada é carregado aqui e o `Drop`
+  fecha. `transport` também: o teste passa um `HttpClient`.
+- `metrics` fica de fora: o `GenAIMetrics` ainda não existe aqui.
+- O alvo do aviso de corte é `tempest_rust_sdk::genai::ollama`.
+
+**Mantido por paridade.** Sem `num_ctx`, a consulta ao `/api/ps` que falha se
+repete a cada resposta. `format` no `chat` vai para as `options`.
+
+**Consequências.** Contrato `genai_ollama.json`
+(`scripts/python_genai_ollama_fixtures.py`): 147 chamadas roteirizadas, com as
+requisições comparadas byte a byte e as respostas entregues inteiras, em pedaços
+de 7 bytes e de 1; a faixa do aviso; as chaves de cache, as mesmas do Python; as
+tentativas de uma leitura que estoura o tempo. `genai_ollama_transport.rs` cobre o
+que o transporte falso não mostra: conexão fechada pelo `Drop`, queda no meio,
+`next()` cancelado, spans. `ToolCall` passou a guardar as chaves desconhecidas de
+`function` em `extra["function"]`: o Ollama 0.30.11 manda `index` ali. Página
+bilíngue em `docs/ollama.md`. Fora: `ollama_speech`.

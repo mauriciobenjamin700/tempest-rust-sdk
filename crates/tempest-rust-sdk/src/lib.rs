@@ -79,9 +79,11 @@
 //! read out of a reply, completion cache, batching) lives under
 //! `tempest_rust_sdk::genai`, always compiled, with the Redis cache behind
 //! `cache`, the spans behind `otel` and the hosted providers (Anthropic,
-//! OpenAI, Gemini, DeepSeek) behind `genai-hosted`. Retrieval (chunks, vector stores, BM25,
-//! name search) lives under `tempest_rust_sdk::genai::rag`, with the web search
-//! behind `http` and pgvector behind `db`.
+//! OpenAI, Gemini, DeepSeek) behind `genai-hosted`. The Ollama backend lives
+//! under `tempest_rust_sdk::genai::ollama`, behind `genai-ollama`. Retrieval
+//! (chunks, vector stores, BM25, name search) lives under
+//! `tempest_rust_sdk::genai::rag`, with the web search behind `http` and
+//! pgvector behind `db`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -827,6 +829,14 @@ mod docs_examples {
     #[cfg(all(feature = "http", feature = "db"))]
     #[doc = include_str!("../../../docs/rag.en.md")]
     struct RagEnUs;
+
+    #[cfg(feature = "genai-ollama")]
+    #[doc = include_str!("../../../docs/ollama.md")]
+    struct OllamaPtBr;
+
+    #[cfg(feature = "genai-ollama")]
+    #[doc = include_str!("../../../docs/ollama.en.md")]
+    struct OllamaEnUs;
 }
 
 #[cfg(test)]
