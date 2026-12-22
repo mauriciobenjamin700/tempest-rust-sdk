@@ -8,6 +8,10 @@
 pub mod payment;
 #[cfg(all(feature = "geo", feature = "http"))]
 pub mod places;
+#[cfg(feature = "http")]
+pub mod scraping;
+#[cfg(feature = "http")]
+pub mod social;
 #[cfg(feature = "google-drive")]
 pub mod storage;
 #[cfg(feature = "http")]

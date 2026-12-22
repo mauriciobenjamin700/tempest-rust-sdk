@@ -78,7 +78,7 @@ macro_rules! str_enum {
     };
 }
 
-#[cfg(feature = "geo")]
+#[cfg(any(feature = "geo", feature = "http"))]
 pub(crate) use str_enum;
 
 str_enum! {

@@ -1,0 +1,4708 @@
+{
+  "constants": {
+    "LINKEDIN_API_VERSION": "202505",
+    "LINKEDIN_AUTH_URL": "https://www.linkedin.com/oauth/v2/authorization",
+    "LINKEDIN_BASE_URL": "https://api.linkedin.com",
+    "LINKEDIN_ORGANIZATION_SCOPES": [
+      "openid",
+      "profile",
+      "w_organization_social",
+      "r_organization_social"
+    ],
+    "LINKEDIN_PERSONAL_SCOPES": [
+      "openid",
+      "profile",
+      "w_member_social"
+    ],
+    "LINKEDIN_RESTLI_ID_HEADER": "x-restli-id",
+    "LINKEDIN_RESTLI_PROTOCOL_HEADER": "X-Restli-Protocol-Version",
+    "LINKEDIN_RESTLI_PROTOCOL_VERSION": "2.0.0",
+    "LINKEDIN_TOKEN_URL": "https://www.linkedin.com/oauth/v2/accessToken",
+    "LINKEDIN_USERINFO_PATH": "/v2/userinfo",
+    "LINKEDIN_VERSION_HEADER": "LinkedIn-Version"
+  },
+  "defaults": {
+    "http": {
+      "api_version": "202505",
+      "base_url": "https://api.linkedin.com",
+      "timeout": 30.0
+    },
+    "oauth": {
+      "auth_url": "https://www.linkedin.com/oauth/v2/authorization",
+      "token_url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "api_base_url": "https://api.linkedin.com",
+      "timeout": 30.0,
+      "enabled": true
+    },
+    "publish": {
+      "visibility": "PUBLIC",
+      "distribution": "MAIN_FEED",
+      "lifecycle_state": "PUBLISHED"
+    },
+    "content_type": "image/jpeg"
+  },
+  "enums": {
+    "LinkedInVisibilityEnum": [
+      "PUBLIC",
+      "CONNECTIONS"
+    ],
+    "LinkedInFeedDistributionEnum": [
+      "MAIN_FEED",
+      "NONE"
+    ],
+    "LinkedInLifecycleStateEnum": [
+      "PUBLISHED",
+      "DRAFT"
+    ]
+  },
+  "token": "contract-token",
+  "exceptions": {
+    "api": {
+      "example": {
+        "status": 500,
+        "reason": "upstream_error"
+      },
+      "shapes": [
+        [
+          {
+            "upstream_status": null
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_API_ERROR",
+            "detail": "LinkedIn refused the request",
+            "details": {
+              "status": null,
+              "reason": null
+            }
+          }
+        ],
+        [
+          {
+            "upstream_status": 500,
+            "reason": "upstream_error"
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_API_ERROR",
+            "detail": "LinkedIn refused the request",
+            "details": {
+              "status": 500,
+              "reason": "upstream_error"
+            }
+          }
+        ],
+        [
+          {
+            "upstream_status": 422,
+            "reason": "X",
+            "service_error_code": 7,
+            "retry_after": 1.5,
+            "message": "M"
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_API_ERROR",
+            "detail": "M",
+            "details": {
+              "status": 422,
+              "reason": "X",
+              "service_error_code": 7,
+              "retry_after": 1.5
+            }
+          }
+        ]
+      ],
+      "translations": {
+        "pt-BR": "O LinkedIn recusou a requisição",
+        "en-US": "LinkedIn refused the request"
+      }
+    },
+    "unauthorized": {
+      "example": {
+        "status": 401,
+        "reason": "unauthorized"
+      },
+      "shapes": [
+        [
+          {},
+          {
+            "status": 502,
+            "code": "LINKEDIN_UNAUTHORIZED",
+            "detail": "LinkedIn rejected or expired the access token",
+            "details": {
+              "status": 401,
+              "reason": "unauthorized"
+            }
+          }
+        ],
+        [
+          {
+            "reason": ""
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_UNAUTHORIZED",
+            "detail": "LinkedIn rejected or expired the access token",
+            "details": {
+              "status": 401,
+              "reason": "unauthorized"
+            }
+          }
+        ],
+        [
+          {
+            "reason": "X",
+            "service_error_code": 7,
+            "message": "M"
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_UNAUTHORIZED",
+            "detail": "M",
+            "details": {
+              "status": 401,
+              "reason": "X",
+              "service_error_code": 7
+            }
+          }
+        ]
+      ],
+      "translations": {
+        "pt-BR": "O LinkedIn recusou ou expirou o token de acesso",
+        "en-US": "LinkedIn rejected or expired the access token"
+      }
+    },
+    "forbidden": {
+      "example": {
+        "status": 403,
+        "reason": "forbidden"
+      },
+      "shapes": [
+        [
+          {},
+          {
+            "status": 502,
+            "code": "LINKEDIN_FORBIDDEN",
+            "detail": "LinkedIn denied the request due to missing permissions or scopes",
+            "details": {
+              "status": 403,
+              "reason": "forbidden"
+            }
+          }
+        ],
+        [
+          {
+            "reason": ""
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_FORBIDDEN",
+            "detail": "LinkedIn denied the request due to missing permissions or scopes",
+            "details": {
+              "status": 403,
+              "reason": "forbidden"
+            }
+          }
+        ],
+        [
+          {
+            "reason": "X",
+            "service_error_code": 7,
+            "message": "M"
+          },
+          {
+            "status": 502,
+            "code": "LINKEDIN_FORBIDDEN",
+            "detail": "M",
+            "details": {
+              "status": 403,
+              "reason": "X",
+              "service_error_code": 7
+            }
+          }
+        ]
+      ],
+      "translations": {
+        "pt-BR": "O LinkedIn negou a requisição por falta de permissões ou escopos",
+        "en-US": "LinkedIn denied the request due to missing permissions or scopes"
+      }
+    },
+    "rate_limit": {
+      "example": {
+        "status": 429,
+        "reason": "rate_limited",
+        "retry_after": 60.0
+      },
+      "shapes": [
+        [
+          {},
+          {
+            "status": 503,
+            "code": "LINKEDIN_RATE_LIMITED",
+            "detail": "LinkedIn rate limit reached; try again later",
+            "details": {
+              "status": 429,
+              "reason": "rate_limited"
+            }
+          }
+        ],
+        [
+          {
+            "retry_after": 60.0
+          },
+          {
+            "status": 503,
+            "code": "LINKEDIN_RATE_LIMITED",
+            "detail": "LinkedIn rate limit reached; try again later",
+            "details": {
+              "status": 429,
+              "reason": "rate_limited",
+              "retry_after": 60.0
+            }
+          }
+        ],
+        [
+          {
+            "reason": "X",
+            "service_error_code": 7,
+            "retry_after": 0.0,
+            "message": "M"
+          },
+          {
+            "status": 503,
+            "code": "LINKEDIN_RATE_LIMITED",
+            "detail": "M",
+            "details": {
+              "status": 429,
+              "reason": "X",
+              "service_error_code": 7,
+              "retry_after": 0.0
+            }
+          }
+        ]
+      ],
+      "translations": {
+        "pt-BR": "Limite de requisições do LinkedIn atingido; tente novamente mais tarde",
+        "en-US": "LinkedIn rate limit reached; try again later"
+      }
+    }
+  },
+  "versions": [
+    [
+      "202505",
+      {
+        "ok": "202505"
+      }
+    ],
+    [
+      " 202512 ",
+      {
+        "ok": "202512"
+      }
+    ],
+    [
+      "202501",
+      {
+        "ok": "202501"
+      }
+    ],
+    [
+      "",
+      {
+        "error": "invalid LinkedIn api_version '': expected YYYYMM format"
+      }
+    ],
+    [
+      "2025",
+      {
+        "error": "invalid LinkedIn api_version '2025': expected YYYYMM format"
+      }
+    ],
+    [
+      "2025-05",
+      {
+        "error": "invalid LinkedIn api_version '2025-05': expected YYYYMM format"
+      }
+    ],
+    [
+      "202500",
+      {
+        "error": "invalid LinkedIn api_version '202500': month must be 01..12"
+      }
+    ],
+    [
+      "202513",
+      {
+        "error": "invalid LinkedIn api_version '202513': month must be 01..12"
+      }
+    ],
+    [
+      "2025055",
+      {
+        "error": "invalid LinkedIn api_version '2025055': expected YYYYMM format"
+      }
+    ],
+    [
+      "20250a",
+      {
+        "error": "invalid LinkedIn api_version '20250a': expected YYYYMM format"
+      }
+    ],
+    [
+      "+20255",
+      {
+        "error": "invalid LinkedIn api_version '+20255': expected YYYYMM format"
+      }
+    ]
+  ],
+  "factory": [
+    [
+      {
+        "access_token": ""
+      },
+      "LinkedIn access_token must be a non-empty string"
+    ],
+    [
+      {
+        "access_token": " "
+      },
+      "LinkedIn access_token must be a non-empty string"
+    ],
+    [
+      {
+        "access_token": "t",
+        "api_version": "2025"
+      },
+      "invalid LinkedIn api_version '2025': expected YYYYMM format"
+    ],
+    [
+      {
+        "access_token": "t",
+        "api_version": "202513"
+      },
+      "invalid LinkedIn api_version '202513': month must be 01..12"
+    ],
+    [
+      {
+        "access_token": "t",
+        "base_url": " / "
+      },
+      "LinkedIn base_url must be a non-empty URL"
+    ],
+    [
+      {
+        "access_token": "t",
+        "timeout": 0.0
+      },
+      "LinkedIn timeout must be a finite positive number"
+    ],
+    [
+      {
+        "access_token": "t",
+        "timeout": -1.0
+      },
+      "LinkedIn timeout must be a finite positive number"
+    ],
+    [
+      {
+        "access_token": "",
+        "api_version": "",
+        "base_url": "",
+        "timeout": 0.0
+      },
+      "LinkedIn access_token must be a non-empty string"
+    ],
+    [
+      {
+        "access_token": "t",
+        "base_url": "",
+        "timeout": 0.0
+      },
+      "LinkedIn base_url must be a non-empty URL"
+    ]
+  ],
+  "oauth_factory": [
+    [
+      {
+        "auth_url": " "
+      },
+      "LinkedIn auth_url must be a non-empty URL"
+    ],
+    [
+      {
+        "token_url": ""
+      },
+      "LinkedIn token_url must be a non-empty URL"
+    ],
+    [
+      {
+        "api_base_url": "/"
+      },
+      "LinkedIn api_base_url must be a non-empty URL"
+    ],
+    [
+      {
+        "timeout": 0.0
+      },
+      "LinkedIn timeout must be a finite positive number"
+    ],
+    [
+      {
+        "auth_url": "",
+        "token_url": "",
+        "timeout": 0.0
+      },
+      "LinkedIn auth_url must be a non-empty URL"
+    ]
+  ],
+  "authorization": [
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s t+a/te"
+      },
+      {
+        "ok": "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=app+id&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&state=s+t%2Ba%2Fte&scope=openid+profile+w_member_social"
+      }
+    ],
+    [
+      {
+        "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+        "state": " s "
+      },
+      {
+        "ok": "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=app+id&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&state=s&scope=openid+profile+w_member_social"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s",
+        "scopes": [
+          "openid",
+          "profile",
+          "w_organization_social",
+          "r_organization_social"
+        ]
+      },
+      {
+        "ok": "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=app+id&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&state=s&scope=openid+profile+w_organization_social+r_organization_social"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s",
+        "scopes": [
+          " openid ",
+          "email",
+          "openid"
+        ]
+      },
+      {
+        "ok": "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=app+id&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&state=s&scope=openid+email"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s",
+        "scopes": []
+      },
+      {
+        "error": "LinkedIn OAuth requires at least one scope"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s",
+        "scopes": [
+          "openid",
+          " "
+        ]
+      },
+      {
+        "error": "LinkedIn OAuth scopes cannot contain empty values"
+      }
+    ],
+    [
+      {
+        "redirect_uri": " ",
+        "state": "s"
+      },
+      {
+        "error": "LinkedIn redirect_uri must be a non-empty URL"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": " "
+      },
+      {
+        "error": "LinkedIn OAuth state must be a non-empty string"
+      }
+    ],
+    [
+      {
+        "redirect_uri": "",
+        "state": "",
+        "scopes": []
+      },
+      {
+        "error": "LinkedIn redirect_uri must be a non-empty URL"
+      }
+    ],
+    [
+      {
+        "client_id": " ",
+        "redirect_uri": "",
+        "state": ""
+      },
+      {
+        "error": "LinkedIn client_id must be non-empty"
+      }
+    ],
+    [
+      {
+        "enabled": false,
+        "redirect_uri": "",
+        "state": ""
+      },
+      {
+        "exception": {
+          "status": 503,
+          "code": "INTEGRATION_DISABLED",
+          "detail": "The linkedin integration is disabled in this environment",
+          "details": {
+            "integration": "linkedin"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "auth_url": " https://proxy.local/auth ",
+        "redirect_uri": "https://app.example.com/cb?x=1&y=ç",
+        "state": "s"
+      },
+      {
+        "ok": "https://proxy.local/auth?response_type=code&client_id=app+id&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&state=s&scope=openid+profile+w_member_social"
+      }
+    ]
+  ],
+  "schemas": {
+    "article": [
+      [
+        {
+          "source": "https://example.com",
+          "title": " T "
+        },
+        {
+          "dump": {
+            "source": "https://example.com",
+            "title": "T",
+            "description": null,
+            "thumbnail": null
+          },
+          "payload": {
+            "source": "https://example.com",
+            "title": "T"
+          }
+        }
+      ],
+      [
+        {
+          "source": "s",
+          "title": "t",
+          "description": "",
+          "thumbnail": " urn:li:image:C4E1 "
+        },
+        {
+          "dump": {
+            "source": "s",
+            "title": "t",
+            "description": "",
+            "thumbnail": "urn:li:image:C4E1"
+          },
+          "payload": {
+            "source": "s",
+            "title": "t",
+            "description": "",
+            "thumbnail": "urn:li:image:C4E1"
+          }
+        }
+      ],
+      [
+        {
+          "source": " ",
+          "title": ""
+        },
+        {
+          "errors": [
+            [
+              "string_too_short",
+              [
+                "source"
+              ],
+              "String should have at least 1 character"
+            ],
+            [
+              "string_too_short",
+              [
+                "title"
+              ],
+              "String should have at least 1 character"
+            ]
+          ]
+        }
+      ],
+      [
+        {},
+        {
+          "errors": [
+            [
+              "missing",
+              [
+                "source"
+              ],
+              "Field required"
+            ],
+            [
+              "missing",
+              [
+                "title"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "source": "s",
+          "title": "t",
+          "thumbnail": "urn:li:person:abc123"
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [
+                "thumbnail"
+              ],
+              "Value error, invalid LinkedIn image URN 'urn:li:person:abc123': expected 'urn:li:image:<id>'"
+            ]
+          ]
+        }
+      ]
+    ],
+    "media_upload": [
+      [
+        {
+          "uploadUrl": " https://up.local/1 ",
+          "image": "urn:li:image:C4E1",
+          "uploadUrlExpiresAt": 1770000000000,
+          "extra": 1
+        },
+        {
+          "dump": {
+            "uploadUrl": "https://up.local/1",
+            "image": "urn:li:image:C4E1",
+            "uploadUrlExpiresAt": 1770000000000
+          }
+        }
+      ],
+      [
+        {
+          "uploadUrl": "u",
+          "image": "urn:li:image:C4E1"
+        },
+        {
+          "dump": {
+            "uploadUrl": "u",
+            "image": "urn:li:image:C4E1",
+            "uploadUrlExpiresAt": null
+          }
+        }
+      ],
+      [
+        {
+          "uploadUrl": "",
+          "image": ""
+        },
+        {
+          "errors": [
+            [
+              "string_too_short",
+              [
+                "uploadUrl"
+              ],
+              "String should have at least 1 character"
+            ],
+            [
+              "string_too_short",
+              [
+                "image"
+              ],
+              "String should have at least 1 character"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "uploadUrl": "u",
+          "image": "urn:li:share:1"
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [
+                "image"
+              ],
+              "Value error, invalid LinkedIn image URN 'urn:li:share:1': expected 'urn:li:image:<id>'"
+            ]
+          ]
+        }
+      ],
+      [
+        {},
+        {
+          "errors": [
+            [
+              "missing",
+              [
+                "uploadUrl"
+              ],
+              "Field required"
+            ],
+            [
+              "missing",
+              [
+                "image"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ]
+    ],
+    "post_create": [
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá "
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": null,
+            "media_urn": null,
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "visibility": "CONNECTIONS",
+          "distribution": "NONE",
+          "lifecycle_state": "DRAFT"
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "CONNECTIONS",
+            "distribution": "NONE",
+            "lifecycle_state": "DRAFT",
+            "article": null,
+            "media_urn": null,
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "CONNECTIONS",
+            "distribution": {
+              "feedDistribution": "NONE",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "DRAFT",
+            "isReshareDisabledByAuthor": false
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "article": {
+            "source": "s",
+            "title": "t"
+          }
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": {
+              "source": "s",
+              "title": "t",
+              "description": null,
+              "thumbnail": null
+            },
+            "media_urn": null,
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false,
+            "content": {
+              "article": {
+                "source": "s",
+                "title": "t"
+              }
+            }
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "article": {
+            "source": "s",
+            "title": "t",
+            "description": "d",
+            "thumbnail": "urn:li:image:C4E1"
+          }
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": {
+              "source": "s",
+              "title": "t",
+              "description": "d",
+              "thumbnail": "urn:li:image:C4E1"
+            },
+            "media_urn": null,
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false,
+            "content": {
+              "article": {
+                "source": "s",
+                "title": "t",
+                "description": "d",
+                "thumbnail": "urn:li:image:C4E1"
+              }
+            }
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "media_urn": "urn:li:image:C4E1"
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": null,
+            "media_urn": "urn:li:image:C4E1",
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "Olá",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false,
+            "content": {
+              "media": {
+                "id": "urn:li:image:C4E1"
+              }
+            }
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": "",
+          "media_urn": "urn:li:image:C4E1",
+          "alt_text": "a"
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": null,
+            "media_urn": "urn:li:image:C4E1",
+            "alt_text": "a"
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false,
+            "content": {
+              "media": {
+                "id": "urn:li:image:C4E1",
+                "altText": "a"
+              }
+            }
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": "",
+          "article": {
+            "source": "s",
+            "title": "t"
+          }
+        },
+        {
+          "dump": {
+            "author_urn": "urn:li:person:abc123",
+            "commentary": "",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": {
+              "source": "s",
+              "title": "t",
+              "description": null,
+              "thumbnail": null
+            },
+            "media_urn": null,
+            "alt_text": null
+          },
+          "payload": {
+            "author": "urn:li:person:abc123",
+            "commentary": "",
+            "visibility": "PUBLIC",
+            "distribution": {
+              "feedDistribution": "MAIN_FEED",
+              "targetEntities": [],
+              "thirdPartyDistributionChannels": []
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": false,
+            "content": {
+              "article": {
+                "source": "s",
+                "title": "t"
+              }
+            }
+          }
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " "
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [],
+              "Value error, commentary must be non-empty when neither article nor media_urn is set"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "alt_text": "a"
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [],
+              "Value error, alt_text requires media_urn to be set"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "author_urn": "urn:li:person:abc123",
+          "commentary": " Olá ",
+          "media_urn": "urn:li:image:C4E1",
+          "article": {
+            "source": "s",
+            "title": "t"
+          },
+          "alt_text": "a"
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [],
+              "Value error, article and media_urn are mutually exclusive in LinkedIn Posts API"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "author_urn": "y",
+          "commentary": " Olá ",
+          "media_urn": "x",
+          "visibility": "public"
+        },
+        {
+          "errors": [
+            [
+              "value_error",
+              [
+                "author_urn"
+              ],
+              "Value error, invalid LinkedIn author URN 'y': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+            ],
+            [
+              "enum",
+              [
+                "visibility"
+              ],
+              "Input should be 'PUBLIC' or 'CONNECTIONS'"
+            ],
+            [
+              "value_error",
+              [
+                "media_urn"
+              ],
+              "Value error, invalid LinkedIn image URN 'x': expected 'urn:li:image:<id>'"
+            ]
+          ]
+        }
+      ],
+      [
+        {},
+        {
+          "errors": [
+            [
+              "missing",
+              [
+                "author_urn"
+              ],
+              "Field required"
+            ],
+            [
+              "missing",
+              [
+                "commentary"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ]
+    ],
+    "post_result": [
+      [
+        {
+          "post_urn": "p",
+          "author_urn": "a",
+          "visibility": "PUBLIC",
+          "lifecycle_state": "DRAFT"
+        },
+        {
+          "dump": {
+            "post_urn": "p",
+            "author_urn": "a",
+            "visibility": "PUBLIC",
+            "lifecycle_state": "DRAFT"
+          }
+        }
+      ],
+      [
+        {
+          "post_urn": "",
+          "author_urn": "",
+          "visibility": "x"
+        },
+        {
+          "errors": [
+            [
+              "string_too_short",
+              [
+                "post_urn"
+              ],
+              "String should have at least 1 character"
+            ],
+            [
+              "string_too_short",
+              [
+                "author_urn"
+              ],
+              "String should have at least 1 character"
+            ],
+            [
+              "enum",
+              [
+                "visibility"
+              ],
+              "Input should be 'PUBLIC' or 'CONNECTIONS'"
+            ],
+            [
+              "missing",
+              [
+                "lifecycle_state"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ]
+    ],
+    "token": [
+      [
+        {
+          "access_token": " a ",
+          "expires_in": 5184000
+        },
+        {
+          "dump": {
+            "access_token": "a",
+            "expires_in": 5184000,
+            "token_type": "Bearer",
+            "refresh_token": null,
+            "refresh_token_expires_in": null,
+            "scope": null
+          }
+        }
+      ],
+      [
+        {
+          "access_token": "a",
+          "expires_in": "60",
+          "token_type": "bearer",
+          "refresh_token": "r",
+          "refresh_token_expires_in": 9,
+          "scope": "openid,profile"
+        },
+        {
+          "dump": {
+            "access_token": "a",
+            "expires_in": 60,
+            "token_type": "bearer",
+            "refresh_token": "r",
+            "refresh_token_expires_in": 9,
+            "scope": "openid,profile"
+          }
+        }
+      ],
+      [
+        {
+          "access_token": "",
+          "expires_in": 1.5
+        },
+        {
+          "errors": [
+            [
+              "string_too_short",
+              [
+                "access_token"
+              ],
+              "String should have at least 1 character"
+            ],
+            [
+              "int_from_float",
+              [
+                "expires_in"
+              ],
+              "Input should be a valid integer, got a number with a fractional part"
+            ]
+          ]
+        }
+      ],
+      [
+        {},
+        {
+          "errors": [
+            [
+              "missing",
+              [
+                "access_token"
+              ],
+              "Field required"
+            ],
+            [
+              "missing",
+              [
+                "expires_in"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ]
+    ],
+    "userinfo": [
+      [
+        {
+          "sub": " abc "
+        },
+        {
+          "dump": {
+            "sub": "abc",
+            "name": null,
+            "given_name": null,
+            "family_name": null,
+            "email": null,
+            "email_verified": null,
+            "picture": null,
+            "locale": null
+          },
+          "person_urn": "urn:li:person:abc"
+        }
+      ],
+      [
+        {
+          "sub": "a",
+          "name": "N",
+          "given_name": "G",
+          "family_name": "F",
+          "email": "e@example.com",
+          "email_verified": "true",
+          "picture": "p",
+          "locale": "pt-BR"
+        },
+        {
+          "dump": {
+            "sub": "a",
+            "name": "N",
+            "given_name": "G",
+            "family_name": "F",
+            "email": "e@example.com",
+            "email_verified": true,
+            "picture": "p",
+            "locale": "pt-BR"
+          },
+          "person_urn": "urn:li:person:a"
+        }
+      ],
+      [
+        {
+          "sub": "a",
+          "locale": {
+            "country": "BR",
+            "language": " pt "
+          },
+          "email_verified": true
+        },
+        {
+          "dump": {
+            "sub": "a",
+            "name": null,
+            "given_name": null,
+            "family_name": null,
+            "email": null,
+            "email_verified": true,
+            "picture": null,
+            "locale": {
+              "country": "BR",
+              "language": "pt"
+            }
+          },
+          "person_urn": "urn:li:person:a"
+        }
+      ],
+      [
+        {
+          "sub": ""
+        },
+        {
+          "errors": [
+            [
+              "string_too_short",
+              [
+                "sub"
+              ],
+              "String should have at least 1 character"
+            ]
+          ]
+        }
+      ],
+      [
+        {},
+        {
+          "errors": [
+            [
+              "missing",
+              [
+                "sub"
+              ],
+              "Field required"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "sub": "a",
+          "locale": 3
+        },
+        {
+          "errors": [
+            [
+              "string_type",
+              [
+                "locale",
+                "constrained-str"
+              ],
+              "Input should be a valid string"
+            ],
+            [
+              "dict_type",
+              [
+                "locale",
+                "dict[constrained-str,constrained-str]"
+              ],
+              "Input should be a valid dictionary"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "sub": "a",
+          "locale": {
+            "country": 1
+          }
+        },
+        {
+          "errors": [
+            [
+              "string_type",
+              [
+                "locale",
+                "constrained-str"
+              ],
+              "Input should be a valid string"
+            ],
+            [
+              "string_type",
+              [
+                "locale",
+                "dict[constrained-str,constrained-str]",
+                "country"
+              ],
+              "Input should be a valid string"
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "calls": [
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:organization:42",
+      "commentary": " Olá (mundo) ",
+      "options": {
+        "visibility": "CONNECTIONS",
+        "distribution": "NONE",
+        "lifecycle_state": "DRAFT"
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:organization:42\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"CONNECTIONS\",\"distribution\":{\"feedDistribution\":\"NONE\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"DRAFT\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:organization:42",
+        "visibility": "CONNECTIONS",
+        "lifecycle_state": "DRAFT"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "options": {
+        "article": {
+          "source": "https://example.com/a",
+          "title": " T ",
+          "description": "D",
+          "thumbnail": "urn:li:image:C4E1"
+        }
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false,\"content\":{\"article\":{\"source\":\"https://example.com/a\",\"title\":\"T\",\"description\":\"D\",\"thumbnail\":\"urn:li:image:C4E1\"}}}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": "",
+      "options": {
+        "article": {
+          "source": "s",
+          "title": "t"
+        }
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false,\"content\":{\"article\":{\"source\":\"s\",\"title\":\"t\"}}}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "options": {
+        "media_urn": " urn:li:image:C4E1 "
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false,\"content\":{\"media\":{\"id\":\"urn:li:image:C4E1\"}}}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": "",
+      "options": {
+        "media_urn": "urn:li:image:C4E1",
+        "alt_text": " a "
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false,\"content\":{\"media\":{\"id\":\"urn:li:image:C4E1\",\"altText\":\"a\"}}}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": "  ",
+      "sent": [],
+      "error": "commentary must be non-empty when neither article nor media_urn is set"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "options": {
+        "media_urn": "urn:li:share:1"
+      },
+      "sent": [],
+      "error": "invalid LinkedIn image URN 'urn:li:share:1': expected 'urn:li:image:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "",
+      "commentary": " Olá (mundo) ",
+      "enabled": false,
+      "sent": [],
+      "exception": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The linkedin integration is disabled in this environment",
+        "details": {
+          "integration": "linkedin"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": " urn:li:organization:42 ",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:organization:42\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:organization:42",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a:b",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:a:b\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:a:b",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN '': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "abc",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'abc': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a b",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:a b': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a/b",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:a/b': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a?b",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:a?b': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a#b",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:a#b': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:../x",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:../x': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:member:1",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:member:1': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "URN:li:person:1",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'URN:li:person:1': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:share:1",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:share:1': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:a\u001cb",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'urn:li:person:a\\x1cb': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "it's",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn author URN \"it's\": expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 201,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn created the post without an x-restli-id header",
+        "details": {
+          "status": 201,
+          "reason": "missing_post_id"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn created the post without an x-restli-id header",
+        "details": {
+          "status": 200,
+          "reason": "missing_post_id"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 401,
+          "body": "{\"status\": 401, \"serviceErrorCode\": 65600, \"code\": \" INVALID_ACCESS_TOKEN \", \"message\": \" Invalid token \"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_UNAUTHORIZED",
+        "detail": "Invalid token",
+        "details": {
+          "status": 401,
+          "reason": "INVALID_ACCESS_TOKEN",
+          "service_error_code": 65600
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 401,
+          "body": "nope",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_UNAUTHORIZED",
+        "detail": "LinkedIn rejected or expired the access token",
+        "details": {
+          "status": 401,
+          "reason": "unauthorized"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 401,
+          "body": "{\"error\": \"invalid_client\", \"error_description\": \"Client authentication failed\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_UNAUTHORIZED",
+        "detail": "Client authentication failed",
+        "details": {
+          "status": 401,
+          "reason": "invalid_client"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 403,
+          "body": "{\"serviceErrorCode\": 100, \"code\": \"ACCESS_DENIED\", \"message\": \"Not enough permissions\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_FORBIDDEN",
+        "detail": "Not enough permissions",
+        "details": {
+          "status": 403,
+          "reason": "ACCESS_DENIED",
+          "service_error_code": 100
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 403,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_FORBIDDEN",
+        "detail": "LinkedIn denied the request due to missing permissions or scopes",
+        "details": {
+          "status": 403,
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"invalid_grant\", \"error_description\": \"code expired\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "code expired",
+        "details": {
+          "status": 400,
+          "reason": "invalid_grant"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"code\": \"\", \"error\": \"e\", \"message\": null, \"error_description\": \"d\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "d",
+        "details": {
+          "status": 400,
+          "reason": "e"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"code\": 5, \"error\": \"e\", \"message\": [\"m\"], \"error_description\": \"d\", \"serviceErrorCode\": true}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"code\": \" \", \"message\": \" \"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"serviceErrorCode\": \"7\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"serviceErrorCode\": -7}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error",
+          "service_error_code": -7
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "[1]",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 422,
+          "body": "{",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 422,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 404,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "5"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 404,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "60"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited",
+          "retry_after": 60.0
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              " 1.5 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited",
+          "retry_after": 1.5
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "0"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited",
+          "retry_after": 0.0
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "-1"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              ""
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "Wed, 21 Oct 2026 07:28:00 GMT"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "",
+          "headers": [
+            [
+              "retry-after",
+              "1e2"
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "LinkedIn rate limit reached; try again later",
+        "details": {
+          "status": 429,
+          "reason": "rate_limited",
+          "retry_after": 100.0
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 429,
+          "body": "{\"code\": \"TOO_MANY\", \"message\": \"Slow down\", \"serviceErrorCode\": 101}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 503,
+        "code": "LINKEDIN_RATE_LIMITED",
+        "detail": "Slow down",
+        "details": {
+          "status": 429,
+          "reason": "TOO_MANY",
+          "service_error_code": 101
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 503,
+          "body": "",
+          "headers": []
+        },
+        {
+          "status": 500,
+          "body": "",
+          "headers": []
+        },
+        {
+          "status": 201,
+          "body": "",
+          "headers": [
+            [
+              "x-restli-id",
+              " urn:li:share:9 "
+            ]
+          ]
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ],
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ],
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "ok": {
+        "post_urn": "urn:li:share:9",
+        "author_urn": "urn:li:person:abc123",
+        "visibility": "PUBLIC",
+        "lifecycle_state": "PUBLISHED"
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "replies": [
+        {
+          "status": 500,
+          "body": "{\"code\": \"BOOM\"}",
+          "headers": []
+        },
+        {
+          "status": 500,
+          "body": "{\"code\": \"BOOM\"}",
+          "headers": []
+        },
+        {
+          "status": 500,
+          "body": "{\"code\": \"BOOM\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ],
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ],
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 500,
+          "reason": "BOOM"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not reach LinkedIn Posts API",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    },
+    {
+      "call": "publish",
+      "author": "urn:li:person:abc123",
+      "commentary": " Olá (mundo) ",
+      "redirect": true,
+      "replies": [
+        {
+          "status": 302,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/posts",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"author\":\"urn:li:person:abc123\",\"commentary\":\"Olá (mundo)\",\"visibility\":\"PUBLIC\",\"distribution\":{\"feedDistribution\":\"MAIN_FEED\",\"targetEntities\":[],\"thirdPartyDistributionChannels\":[]},\"lifecycleState\":\"PUBLISHED\",\"isReshareDisabledByAuthor\":false}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn created the post without an x-restli-id header",
+        "details": {
+          "status": 302,
+          "reason": "missing_post_id"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "status": 201,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/jpeg",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "ok": "urn:li:image:C4E1"
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "content_type": " image/png ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "status": 201,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/png",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "ok": "urn:li:image:C4E1"
+    },
+    {
+      "call": "upload",
+      "owner": "x",
+      "data": "jpeg-bytes",
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'x': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "",
+      "sent": [],
+      "error": "LinkedIn image upload data must be non-empty"
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "content_type": " ",
+      "sent": [],
+      "error": "LinkedIn image content_type must be non-empty"
+    },
+    {
+      "call": "upload",
+      "owner": "x",
+      "data": "",
+      "content_type": "",
+      "sent": [],
+      "error": "invalid LinkedIn author URN 'x': expected 'urn:li:person:<id>' or 'urn:li:organization:<id>'"
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "enabled": false,
+      "sent": [],
+      "exception": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The linkedin integration is disabled in this environment",
+        "details": {
+          "integration": "linkedin"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload returned invalid JSON",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload payload missing 'value' object",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload payload missing 'value' object",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": []}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload payload missing 'value' object",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {}}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload payload missing uploadUrl or image",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"u\", \"image\": \"urn:li:share:1\"}}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn initializeUpload payload missing uploadUrl or image",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 403,
+          "body": "{\"code\": \"ACCESS_DENIED\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_FORBIDDEN",
+        "detail": "LinkedIn denied the request due to missing permissions or scopes",
+        "details": {
+          "status": 403,
+          "reason": "ACCESS_DENIED"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "status": 401,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/jpeg",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_UNAUTHORIZED",
+        "detail": "LinkedIn rejected or expired the access token",
+        "details": {
+          "status": 401,
+          "reason": "unauthorized"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "status": 400,
+          "body": "x",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/jpeg",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 400,
+          "reason": "upstream_error"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not reach LinkedIn Images API",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/jpeg",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not upload image binary to LinkedIn uploadUrl",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    },
+    {
+      "call": "upload",
+      "owner": "urn:li:organization:42",
+      "data": "jpeg-bytes",
+      "redirect": true,
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"value\": {\"uploadUrl\": \"{server}/upload/1?sig=a%2Fb\", \"image\": \"urn:li:image:C4E1\"}}",
+          "headers": []
+        },
+        {
+          "status": 307,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/rest/images?action=initializeUpload",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          "{\"initializeUploadRequest\":{\"owner\":\"urn:li:organization:42\"}}"
+        ],
+        [
+          "PUT",
+          "/upload/1?sig=a%2Fb",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "image/jpeg",
+            "202505",
+            "2.0.0"
+          ],
+          "jpeg-bytes"
+        ]
+      ],
+      "ok": "urn:li:image:C4E1"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:123",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3Ashare%3A123",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "ok": null
+    },
+    {
+      "call": "delete",
+      "post": " urn:li:ugcPost:1 ",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3AugcPost%3A1",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "ok": null
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:a%2Fb+ç~(x)",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3Ashare%3Aa%252Fb%2B%C3%A7~%28x%29",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "ok": null
+    },
+    {
+      "call": "delete",
+      "post": "",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN '': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:1a:1",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'urn:li:1a:1': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:a-b:1",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'urn:li:a-b:1': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'urn:li:share:': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:..",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'urn:li:share:..': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:1/2",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'urn:li:share:1/2': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "share:1",
+      "replies": [
+        {
+          "status": 204,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [],
+      "error": "invalid LinkedIn post URN 'share:1': expected 'urn:li:<type>:<id>'"
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:1",
+      "replies": [
+        {
+          "status": 404,
+          "body": "{\"code\": \"NOT_FOUND\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3Ashare%3A1",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn refused the request",
+        "details": {
+          "status": 404,
+          "reason": "NOT_FOUND"
+        }
+      }
+    },
+    {
+      "call": "delete",
+      "post": "",
+      "enabled": false,
+      "sent": [],
+      "exception": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The linkedin integration is disabled in this environment",
+        "details": {
+          "integration": "linkedin"
+        }
+      }
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:1",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3Ashare%3A1",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not reach LinkedIn Posts API",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    },
+    {
+      "call": "delete",
+      "post": "urn:li:share:1",
+      "redirect": true,
+      "replies": [
+        {
+          "status": 302,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "DELETE",
+          "/rest/posts/urn%3Ali%3Ashare%3A1",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json",
+            "202505",
+            "2.0.0"
+          ],
+          ""
+        ]
+      ],
+      "ok": null
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"access_token\": \"t\", \"expires_in\": 60, \"scope\": \"openid\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "ok": {
+        "access_token": "t",
+        "expires_in": 60,
+        "token_type": "Bearer",
+        "refresh_token": null,
+        "refresh_token_expires_in": null,
+        "scope": "openid"
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "sent": [],
+      "error": "LinkedIn authorization code must be non-empty"
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": "",
+      "sent": [],
+      "error": "LinkedIn redirect_uri must be a non-empty URL"
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "client_id": "",
+      "sent": [],
+      "error": "LinkedIn client_id must be non-empty"
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "client_secret": " ",
+      "sent": [],
+      "error": "LinkedIn client_secret must be non-empty"
+    },
+    {
+      "call": "exchange",
+      "code": "",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "client_id": "",
+      "client_secret": "",
+      "sent": [],
+      "error": "LinkedIn client_id must be non-empty"
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "enabled": false,
+      "sent": [],
+      "exception": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The linkedin integration is disabled in this environment",
+        "details": {
+          "integration": "linkedin"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token endpoint returned invalid JSON",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token endpoint returned an unexpected JSON payload",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"access_token\": \"t\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"access_token\": \"\", \"expires_in\": 1}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"access_token\": \"t\", \"expires_in\": -1}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn token response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": \"invalid_grant\", \"error_description\": \"code expired\"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "code expired",
+        "details": {
+          "status": 400,
+          "reason": "invalid_grant"
+        }
+      }
+    },
+    {
+      "call": "exchange",
+      "code": " c/o de ",
+      "redirect_uri": " https://app.example.com/cb?x=1&y=ç ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/oauth/v2/accessToken",
+          [
+            null,
+            "application/json",
+            "application/x-www-form-urlencoded",
+            null,
+            null
+          ],
+          "grant_type=authorization_code&code=c%2Fo+de&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D1%26y%3D%C3%A7&client_id=id&client_secret=s%26cret"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not reach LinkedIn OAuth token endpoint",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"sub\": \"abc\", \"name\": \"N\", \"locale\": {\"country\": \"BR\", \"language\": \"pt\"}}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "ok": {
+        "sub": "abc",
+        "name": "N",
+        "given_name": null,
+        "family_name": null,
+        "email": null,
+        "email_verified": null,
+        "picture": null,
+        "locale": {
+          "country": "BR",
+          "language": "pt"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " ",
+      "sent": [],
+      "error": "LinkedIn access_token must be non-empty"
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "enabled": false,
+      "sent": [],
+      "exception": {
+        "status": 503,
+        "code": "INTEGRATION_DISABLED",
+        "detail": "The linkedin integration is disabled in this environment",
+        "details": {
+          "integration": "linkedin"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "x",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn userinfo endpoint returned invalid JSON",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "3",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn userinfo endpoint returned an unexpected JSON payload",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn userinfo response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"sub\": 3}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "LinkedIn userinfo response did not match the expected schema",
+        "details": {
+          "status": 200,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "replies": [
+        {
+          "status": 401,
+          "body": "{\"status\": 401, \"serviceErrorCode\": 65600, \"code\": \" INVALID_ACCESS_TOKEN \", \"message\": \" Invalid token \"}",
+          "headers": []
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_UNAUTHORIZED",
+        "detail": "Invalid token",
+        "details": {
+          "status": 401,
+          "reason": "INVALID_ACCESS_TOKEN",
+          "service_error_code": 65600
+        }
+      }
+    },
+    {
+      "call": "userinfo",
+      "token": " member-token ",
+      "max_attempts": 1,
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "sent": [
+        [
+          "GET",
+          "/v2/userinfo",
+          [
+            "Bearer member-token",
+            "application/json",
+            null,
+            null,
+            null
+          ],
+          ""
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "LINKEDIN_API_ERROR",
+        "detail": "Could not reach LinkedIn userinfo endpoint",
+        "details": {
+          "status": null,
+          "reason": "network_error"
+        }
+      }
+    }
+  ]
+}

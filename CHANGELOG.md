@@ -26,6 +26,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `integrations::scraping::apify` (D117), feature `http`: execução síncrona de
+  qualquer actor (`ApifyClient`, `ApifyClientProtocol`, `apify_http_client`,
+  `ApifyHttpClientOptions`, `normalize_actor_id`), o scraper do Instagram
+  (`InstagramApifyScraper`, `InstagramProfileSchema`, `InstagramPostSchema`) e
+  a normalização de handle sem rede (`extract_instagram_username`,
+  `instagram_profile_url`). `ApifyRequestException` (`502`).
+- `integrations::social::linkedin` (D118), feature `http`: OAuth 2.0
+  (`LinkedInOAuthClient`), posts e imagens (`LinkedInClient`,
+  `linkedin_http_client`), os schemas e enums do Python e `LinkedInError`.
+  `LinkedInApiException`, `LinkedInUnauthorizedException`,
+  `LinkedInForbiddenException` (`502`) e `LinkedInRateLimitException` (`503`).
 - Google Drive como destino de upload, feature `google-drive` (D119):
   `integrations::storage::google_drive` traz `GoogleDriveUploadStorage`
   (implementa `UploadStorage`), `GoogleDriveClient` (upload resumível com
@@ -594,6 +605,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- `#[derive(Schema)]` aceita campo chamado `errors`, `object`, `loc` ou
+  `missing_input`: o nome colidia com as variáveis do código gerado e não
+  compilava (`InstagramProfileSchema::errors`, D117).
+- As mensagens com o `repr` do Python escapam também os caracteres de controle
+  de `\x80` a `\xa0` e o `\xad`, como o Python (D117).
+- O `Debug` de `ApifyHttpKwargs`, `LinkedInOAuthKwargs` e `LinkedInHttpKwargs`
+  não mostra mais o token nem o segredo.
 - O `Debug` de `GoogleDriveStorageKwargs` não mostra mais a chave inline
   (`credentials_json`).
 - `#[derive(Schema)]`: um campo com `ge` e `le` reporta só o primeiro limite

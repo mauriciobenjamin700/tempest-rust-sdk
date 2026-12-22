@@ -271,7 +271,7 @@ Rust e mostra o do Python.
 | `media_type` do `RedisIdempotencyStore` | Gravado e usado na repetição (o middleware sempre grava `None`). | Gravado `null`, ignorado na leitura: o `CachedResponse` do Rust não tem o campo (D18). |
 | `HTTPClient(max_attempts=0)` / `RetryPolicy(max_attempts=0)` | `AssertionError` no cliente, `ValueError` no `async_retry`. | `NonZeroU32`: não compila. |
 | `ConnectTimeout` no `HTTPClient` | Não é repetido nem conta no breaker: só `ConnectError` entra no `except`. Host que engole o SYN nunca abre o circuito. | `HttpClientError::Connect`: repetido e contado, como a conexão recusada. |
-| conexão derrubada sem resposta (`RemoteProtocolError`, `ReadError`, `WriteError`) | Não repetida, não conta no breaker. | Não repetida (o pedido pode ter chegado), mas conta no breaker como falha do host. Cenário `a_dropped_connection_is_not_retried_nor_counted`. |
+| conexão derrubada sem resposta (`RemoteProtocolError`, `ReadError`, `WriteError`) | Repetida, e conta no breaker (v1.0.0, gravado na fixture). | Não repetida (o pedido pode ter chegado), mas conta no breaker como falha do host. Cenário `a_dropped_connection_is_not_retried_nor_counted`. |
 | chave do breaker | `httpx.URL(base_url + url).host`: `"health"` com base que tem porta levanta `InvalidURL`; sem porta a chave vira `api.x.comhealth`. | O host da URL já montada pelo merge do `httpx`. Cenário `relative_path_without_slash_and_a_port`. |
 | `stream` com `4xx` | Conta no breaker (o `request` não conta). | Não conta: só status de `retry_statuses` depois da última tentativa. Cenário `a_stream_client_error_trips_the_breaker`. |
 | corpo do `HTTPClient` | `json=`, `data=`, `files=`, `content=`; o `httpx` usa o primeiro. | `RequestBody`, um tipo por vez; `data=` com `files=` é `Multipart`. |
@@ -5248,6 +5248,79 @@ padrão, recusas, parsers e chamadas com as mesmas respostas roteirizadas, as
 requisições comparadas byte a byte e as esperas do polling num relógio falso.
 Em Rust ficam o `DELETE` do futuro largado, o aviso de limpeza no log, o
 `Debug` sem segredo e as settings. Página bilíngue `docs/places.md`.
+
+## D117 — Integração Apify (`scraping`) (2026-12-21)
+
+**Contexto.** `integrations/scraping/apify` do Python v1.0.0: um cliente de
+execução síncrona de actors e um scraper do Instagram em cima dele.
+
+**Decisão.**
+
+- **Feature `http`**, o extra do Python. Nenhuma crate nova.
+- **`apify_http_client(token, options)`** devolve o `HttpClient`; a recusa é
+  `HttpClientConfigError`, com a mensagem do `ValueError`. `aclose` e o context
+  manager somem: o `Drop` fecha.
+- **`ApifyError`**: `Invalid` (o `ValueError`, `500` registrado no log) e
+  `Request` (`ApifyRequestException`, `502`).
+- **`ApifyClientProtocol` é um trait `dyn`**, e o scraper guarda
+  `Arc<dyn ApifyClientProtocol>`: um double de teste entra no lugar do cliente.
+- **`FakeApifyClient` não entra**: os fakes são do módulo `testing`.
+
+**Mantido por paridade.** Prazo de leitura estourado não repete a execução,
+que é paga; conexão recusada, `429` e `5xx` repetem. Toda falha é erro, nunca
+lista vazia.
+
+**Divergências conscientes.** `max_posts` é `u32`. Um host que só termina
+parecido (`https://notinstagram.com/loja` dentro de um texto) não é perfil: o
+Python devolve `loja`. URL com colchete solto devolve `None`: o Python levanta
+`ValueError`. Conexão derrubada sem resposta não é repetida (D11): o Python
+v1.0.0 repete e pode pagar uma segunda execução. Inteiro acima de `u64` é
+descartado. Data só na forma ISO estendida.
+
+**Consequências.** Contrato `apify.json` (`scripts/python_apify_fixtures.py`):
+constantes, recusas, usernames e chamadas com as mesmas respostas roteirizadas,
+comparando as requisições byte a byte. Em Rust ficam o prazo de leitura, a
+conexão recusada, o double do trait e as settings. Página bilíngue
+`docs/apify.md`.
+
+## D118 — Integração LinkedIn (`social`) (2026-12-21)
+
+**Contexto.** `integrations/social/linkedin` do Python v1.0.0: OAuth 2.0 do
+membro e publicação pelas APIs REST versionadas.
+
+**Decisão.**
+
+- **Feature `http`**, o extra do Python. Nenhuma crate nova. O `str_enum!` de
+  `locations` passa a ser exportado também com `http`.
+- **`LinkedInError`** no lugar da hierarquia de exceções: `Unauthorized`,
+  `Forbidden`, `RateLimit`, `Api`, `Disabled` e `Invalid` (o `ValueError`).
+- **`LinkedInPostContent`** (`Article` ou `Media { media_urn, alt_text }`):
+  `article` com `media_urn` e `alt_text` sem imagem não compilam em
+  `publish_post`. O `LinkedInPostCreateSchema`, que valida entrada, mantém as
+  duas recusas com a mensagem do Python.
+- **`LinkedInMediaUploadSchema`** lê e escreve só as chaves do LinkedIn
+  (`uploadUrl`, `image`): o `populate_by_name` do Python some.
+- **Segredo fora do `Debug`**: `LinkedInTokenSchema`, as opções e o cliente
+  OAuth, e a URL pré-assinada do upload.
+- **`FakeLinkedInClient` não entra**: os fakes são do módulo `testing`.
+
+**Mantido por paridade.** A política de tentativas padrão repete o
+`POST /rest/posts` depois de prazo de leitura ou `5xx`, e pode publicar duas
+vezes. A página avisa e mostra a política de uma tentativa só. O `commentary`
+vai sem escapar os caracteres reservados do *little text format* do LinkedIn.
+
+**Divergências conscientes.** Todo status fora de `2xx` é erro. O Python usa
+`is_error` (`>= 400`): num `3xx`, `delete_post` responde sucesso e
+`upload_image` devolve o URN de uma imagem que não subiu. `Retry-After` `nan`
+ou `inf` é descartado: no Python chega a `details` e quebra o JSON da resposta.
+Conexão derrubada sem resposta não é repetida (D11).
+
+**Consequências.** Contrato `linkedin.json`
+(`scripts/python_linkedin_fixtures.py`): constantes, exceções, recusas, URLs de
+consentimento, schemas e chamadas com as mesmas respostas roteirizadas,
+comparando as requisições byte a byte; os três `3xx` ficam marcados com
+`redirect`. Em Rust ficam o `Debug` sem segredo e as settings. Página bilíngue
+`docs/linkedin.md`.
 
 ## D119 — `integrations::storage::google_drive` (2026-12-21)
 

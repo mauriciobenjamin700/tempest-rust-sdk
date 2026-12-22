@@ -1,11 +1,13 @@
 //! `ApifySettings`: the Apify REST API v2 token, endpoint and timeout.
 
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::settings::{SecretStr, Settings};
 
 /// `ApifyHttpKwargs`: the Apify HTTP client's options.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 pub struct ApifyHttpKwargs {
     /// `APIFY_API_TOKEN`.
     pub api_token: String,
@@ -13,6 +15,18 @@ pub struct ApifyHttpKwargs {
     pub base_url: String,
     /// `APIFY_TIMEOUT`.
     pub timeout: f64,
+}
+
+impl fmt::Debug for ApifyHttpKwargs {
+    /// The secret masked, as [`SecretStr`] prints it.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ApifyHttpKwargs")
+            .field("api_token", &SecretStr::from(self.api_token.as_str()))
+            .field("base_url", &self.base_url)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 
 /// Credentials, endpoint and kill-switch of the Apify client: the Python

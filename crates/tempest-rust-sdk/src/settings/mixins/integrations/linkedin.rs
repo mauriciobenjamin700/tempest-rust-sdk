@@ -1,13 +1,15 @@
 //! `LinkedInSettings`: the OAuth credentials, the API version pin and the
 //! timeout.
 
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::python::{repr_str, strip};
 use crate::settings::{SecretStr, Settings};
 
 /// `LinkedInOAuthKwargs`: the LinkedIn OAuth client's options.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 pub struct LinkedInOAuthKwargs {
     /// `LINKEDIN_CLIENT_ID`.
     pub client_id: String,
@@ -19,8 +21,24 @@ pub struct LinkedInOAuthKwargs {
     pub enabled: bool,
 }
 
+impl fmt::Debug for LinkedInOAuthKwargs {
+    /// The secret masked, as [`SecretStr`] prints it.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("LinkedInOAuthKwargs")
+            .field("client_id", &self.client_id)
+            .field(
+                "client_secret",
+                &SecretStr::from(self.client_secret.as_str()),
+            )
+            .field("timeout", &self.timeout)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
+}
+
 /// `LinkedInHTTPKwargs`: the LinkedIn HTTP client's options.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 pub struct LinkedInHttpKwargs {
     /// The member's OAuth 2.0 bearer token.
     pub access_token: String,
@@ -28,6 +46,18 @@ pub struct LinkedInHttpKwargs {
     pub api_version: String,
     /// `LINKEDIN_TIMEOUT`.
     pub timeout: f64,
+}
+
+impl fmt::Debug for LinkedInHttpKwargs {
+    /// The secret masked, as [`SecretStr`] prints it.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("LinkedInHttpKwargs")
+            .field("access_token", &SecretStr::from(self.access_token.as_str()))
+            .field("api_version", &self.api_version)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 
 /// LinkedIn OAuth credentials, API version pin and kill-switch: the Python
