@@ -27,7 +27,7 @@ MAPPING: dict[str, tuple[str, str, str, str]] = {
     "services": ("0.1", "(base)", "—", "BaseService"),
     "controllers": ("0.1", "(base)", "—", "BaseController"),
     "api": ("0.1", "(base) / http / prometheus / otel / oidc", "axum, tower, http-body, utoipa, opentelemetry, opentelemetry_sdk, opentelemetry-otlp", "app factory, run_server, TempestAPIRouter + raises/error_responses, handlers, RequestId, AccessLog, CORS, health, setup_tracing (`otel`) na 0.1; segurança HTTP na 0.2; Prometheus (`prometheus`, texto do `prometheus_client` escrito à mão) e router de logs entregues (D43); cotas (token bucket, plano) entregues (D68); clientes OAuth (Google, GitHub, OIDC) adiantados com o login social (D37), com o `token_verifier` offline (`OidcTokenVerifier`, feature `oidc`) entregue (D69)"),
-    "testing": ("0.1", "tests", "sea-orm (sqlite memory)", "test database + ModelFactory na 0.1; fakes de integração chegam com a integração"),
+    "testing": ("0.1", "tests", "sea-orm (sqlite memory)", "test database + ModelFactory na 0.1; `admin`, `schemas` (sobre o documento OpenAPI), `privacy` e os fakes de apify, e-mail, geo, Google Maps, LinkedIn, push, storage, RevenueCat e zap (D125); faltam os fakes de pagamento (pausados), `genai` e `search`"),
     "utils": ("0.1", "(base)", "—", "porta sob demanda, junto com quem usa"),
     "auth": ("0.2", "auth / mfa / webauthn / firebase", "jsonwebtoken, argon2/bcrypt, totp-rs, p256, ed25519-dalek, rsa", "JWT, hash, signup/activation/reset, MFA, login social OAuth/OIDC (D37), passkeys WebAuthn (CBOR/COSE do `fido2` portados, D41), páginas HTML, `FormCsrf`, introspecção e Firebase (JWKS, D48; `check_revoked`, D70)"),
     "authz": ("0.2", "(base)", "—", "autorização por objeto"),

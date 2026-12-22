@@ -14,12 +14,14 @@ use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 
 use super::error::StorageError;
+use super::local::is_bare_media_type;
 use super::stream::ObjectStream;
 use crate::api::DeliberateStatus;
 use crate::api::http_cache::{
     ByteRange, format_http_date, if_range_allows, is_not_modified, resolve_byte_range,
 };
 use crate::core::BoxFuture;
+use crate::python::repr_str;
 
 /// Headers stamped on every response that serves a stored file: Python's
 /// `DEFAULT_STATIC_SECURITY_HEADERS`.
@@ -187,6 +189,60 @@ pub fn build_content_disposition(
         "{disposition}; filename=\"{fallback}\"; filename*=UTF-8''{}",
         quote_all(safe_name)
     )
+}
+
+/// Build the S3 `response-*` overrides a download link signs: Python's
+/// `download_overrides`.
+///
+/// Nothing is overridden unless asked. `Content-Disposition` is signed when
+/// `filename` or `as_attachment` is given (`inline` only for an
+/// inline-safe `media_type`; the name defaults to the key's basename).
+///
+/// ```
+/// use tempest_rust_sdk::storage::download_overrides;
+///
+/// let overrides = download_overrides("docs/a.pdf", None, Some("application/pdf"), Some(false))?;
+/// assert_eq!(
+///     overrides["response-content-disposition"],
+///     "inline; filename=\"a.pdf\"; filename*=UTF-8''a.pdf",
+/// );
+/// assert_eq!(overrides["response-content-type"], "application/pdf");
+/// assert!(download_overrides("a", None, None, None)?.is_empty());
+/// # Ok::<(), tempest_rust_sdk::storage::StorageError>(())
+/// ```
+///
+/// # Errors
+///
+/// [`StorageError::Invalid`] when `media_type` is not a bare
+/// `type/subtype`.
+pub fn download_overrides(
+    key: &str,
+    filename: Option<&str>,
+    media_type: Option<&str>,
+    as_attachment: Option<bool>,
+) -> Result<IndexMap<String, String>, StorageError> {
+    if let Some(media_type) = media_type
+        && !is_bare_media_type(media_type)
+    {
+        return Err(StorageError::Invalid(format!(
+            "media_type must be type/subtype, got {}",
+            repr_str(media_type)
+        )));
+    }
+    let mut overrides: IndexMap<String, String> = IndexMap::new();
+    if filename.is_some() || as_attachment.is_some() {
+        let name: &str = filename
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| key.rsplit('/').next().unwrap_or(key));
+        overrides.insert(
+            "response-content-disposition".to_owned(),
+            build_content_disposition(name, as_attachment.unwrap_or(true), media_type),
+        );
+    }
+    if let Some(media_type) = media_type {
+        overrides.insert("response-content-type".to_owned(), media_type.to_owned());
+    }
+    Ok(overrides)
 }
 
 /// What a store answers about one object without reading it: Python's

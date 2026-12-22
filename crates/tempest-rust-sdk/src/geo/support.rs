@@ -122,7 +122,7 @@ pub(super) fn python_hypot(x: f64, y: f64) -> f64 {
 
 /// Python's `sum()` of floats, which since 3.12 compensates the rounding
 /// error (Neumaier) instead of adding left to right.
-pub(super) fn python_sum(values: impl Iterator<Item = f64>) -> f64 {
+pub(crate) fn python_sum(values: impl Iterator<Item = f64>) -> f64 {
     let mut total: f64 = 0.0;
     let mut compensation: f64 = 0.0;
     for value in values {

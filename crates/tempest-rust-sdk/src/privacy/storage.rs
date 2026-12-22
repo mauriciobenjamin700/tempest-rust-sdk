@@ -195,6 +195,8 @@ macro_rules! subject_storage_client {
 subject_storage_client!(LocalObjectStorageClient);
 #[cfg(feature = "s3")]
 subject_storage_client!(crate::storage::AsyncS3Client);
+#[cfg(feature = "testing")]
+subject_storage_client!(crate::testing::fakes::FakeObjectStorageClient);
 
 /// The store refused to delete some of a subject's objects: Python's
 /// `SubjectErasureError`.

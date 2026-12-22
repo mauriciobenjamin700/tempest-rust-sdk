@@ -120,6 +120,7 @@ from python_storage_s3_fixtures import record_storage_s3
 from python_storage_tus_fixtures import record_storage_tus
 from python_tasks_broker_fixtures import record_tasks_broker
 from python_tasks_fixtures import record_tasks
+from python_testing_fakes_fixtures import record_testing_fakes
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
@@ -617,6 +618,7 @@ def main() -> None:
         ("zap.json", record_zap),
         ("zap_inbox.json", record_zap_inbox),
         ("zap_stream.json", record_zap_stream),
+        ("testing_fakes.json", record_testing_fakes),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

@@ -15,7 +15,7 @@ use super::url::{SplitUrl, check_bucket_name, check_object_name};
 use super::{AsyncS3Client, check_accel_prefix};
 use crate::encoding::encode_base64_standard;
 use crate::python::{dumps_ascii, repr_str};
-use crate::storage::download::{DownloadOptions, build_content_disposition};
+use crate::storage::download::{DownloadOptions, download_overrides};
 use crate::storage::error::StorageError;
 use crate::storage::local::is_bare_media_type;
 use crate::storage::local::{
@@ -25,60 +25,6 @@ use crate::storage::local::{
 
 /// Longest presign lifetime `minio` signs: seven days, in seconds.
 const MAX_PRESIGN_SECONDS: i64 = 604_800;
-
-/// Build the S3 `response-*` overrides a download link signs: Python's
-/// `download_overrides`.
-///
-/// Nothing is overridden unless asked. `Content-Disposition` is signed when
-/// `filename` or `as_attachment` is given (`inline` only for an
-/// inline-safe `media_type`; the name defaults to the key's basename).
-///
-/// ```
-/// use tempest_rust_sdk::storage::download_overrides;
-///
-/// let overrides = download_overrides("docs/a.pdf", None, Some("application/pdf"), Some(false))?;
-/// assert_eq!(
-///     overrides["response-content-disposition"],
-///     "inline; filename=\"a.pdf\"; filename*=UTF-8''a.pdf",
-/// );
-/// assert_eq!(overrides["response-content-type"], "application/pdf");
-/// assert!(download_overrides("a", None, None, None)?.is_empty());
-/// # Ok::<(), tempest_rust_sdk::storage::StorageError>(())
-/// ```
-///
-/// # Errors
-///
-/// [`StorageError::Invalid`] when `media_type` is not a bare
-/// `type/subtype`.
-pub fn download_overrides(
-    key: &str,
-    filename: Option<&str>,
-    media_type: Option<&str>,
-    as_attachment: Option<bool>,
-) -> Result<IndexMap<String, String>, StorageError> {
-    if let Some(media_type) = media_type
-        && !is_bare_media_type(media_type)
-    {
-        return Err(StorageError::Invalid(format!(
-            "media_type must be type/subtype, got {}",
-            repr_str(media_type)
-        )));
-    }
-    let mut overrides: IndexMap<String, String> = IndexMap::new();
-    if filename.is_some() || as_attachment.is_some() {
-        let name: &str = filename
-            .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| key.rsplit('/').next().unwrap_or(key));
-        overrides.insert(
-            "response-content-disposition".to_owned(),
-            build_content_disposition(name, as_attachment.unwrap_or(true), media_type),
-        );
-    }
-    if let Some(media_type) = media_type {
-        overrides.insert("response-content-type".to_owned(), media_type.to_owned());
-    }
-    Ok(overrides)
-}
 
 /// Options of [`AsyncS3Client::accel_redirect_response`].
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -5523,6 +5523,87 @@ cabeçalho extra repetido substituem o anterior. `Debug` não mostra
 e as requisições são comparadas com as do Python (método, URL, cabeçalhos e
 corpo).
 
+## D125 — `testing::fakes`: o cliente real, respondido dentro do processo (2026-12-22)
+
+**Contexto.** No Python o fake substitui qualquer coisa por *duck typing*. Aqui
+ele só serve se couber no tipo que a aplicação recebe. Metade das integrações
+recebe um trait (`PlacesBackend`, `PushDispatcher`, `ApifyClientProtocol`). A
+outra metade recebe um cliente concreto: `ZapInbox::new` pede um `ZapClient`, e
+quem envia e-mail com anexo ou template guarda um `EmailUtils`.
+
+**Decisão.**
+
+- **Uma regra só.** Há trait: o fake o implementa. Há tipo concreto: o fake
+  entrega o tipo real, por `client()` (`mailer()` no e-mail).
+- **Transporte dentro do processo.** `http_client::Inner` ganha o campo
+  `in_process`, que só existe com a feature `testing`. `Inner::send`, por onde
+  toda requisição passa, chama o fake no lugar do `reqwest`. O construtor é
+  `pub(crate)`: de fora do crate não há como ligar isso, e sem `testing` o
+  código não compila junto.
+- **Por que não um trait por cliente.** Criaria um segundo contrato público para
+  cada cliente e tornaria genéricos `ZapInbox` e companhia, só por causa de
+  teste.
+- **Por que não um servidor em loopback.** Pede runtime, porta e encerramento, e
+  uma falha de rede vira ruído no teste.
+- **Efeito útil**: a validação, a URL e a leitura da resposta exercitadas no
+  teste são as de produção.
+- **E-mail**: o `EmailUtils` ganha um `outbox` com o mesmo `cfg`, porque o SMTP
+  não passa pelo `HttpClient`.
+- **Falhas**: `fail_next` recebe o erro do trait, ou `FakeHttpFailure`
+  (`Status`, `ReadTimeout`, `Connect`) onde há cliente real. O `Connect` vem de
+  um `reqwest` com um resolvedor que recusa todo nome, sem abrir socket. Uma
+  tentativa por chamada e sem circuit breaker: uma falha na fila é uma chamada
+  que falha.
+- **Estado**: todo fake é `Clone` sobre `Arc<Mutex<_>>`. Os leitores devolvem
+  cópias. O `Debug` não mostra o que foi guardado.
+- **Features**: `testing` não liga integração nenhuma. Cada fake aparece com a
+  feature da sua integração; as combinações estão em `check_features.sh`.
+- **`assert_schema_metadata` lê o documento OpenAPI.** O derive `Schema` do crate
+  não guarda descrição nem exemplo, e o Rust não lista os tipos de um módulo.
+
+**Divergências conscientes.**
+
+- **Argumento que o cliente real recusa não é registrado** e não gasta uma falha.
+  O Python registra a chamada antes de validar. Vale para zap, LinkedIn,
+  RevenueCat e para o `scrape` do Google Maps.
+- **`title` não é exigido** por `assert_schema_metadata`: o `derive(ToSchema)` não
+  aceita `title` em campo, e exigir reprovaria todo schema. Um enum registrado
+  conta como schema: basta a descrição. Schema fora do documento não é visto.
+- **`send_many` do fake guarda uma mensagem por endereço.** O Python tenta abrir
+  SMTP (ver abaixo).
+- `FakeEmailUtils` tem `calls()`; o do Python não registra chamadas.
+- `FakeZapClient` não tem `persistent`: `status: None` já diz isso.
+- As demais rotas do zap respondem `501` com o nome da rota; no Python dão
+  `AttributeError`.
+- Os `404` do zap e do RevenueCat levam no corpo a dica de como semear, que no
+  Python está na mensagem da exceção.
+- `FakeRoutingBackend::route` preenche a geometria quando pedida, com os dois
+  pontos; o do Python não tem o parâmetro. Rota fixada volta como está.
+- `scrape` e `fetch_tags`: o `FakeGmapsScraperClient` só tem `scrape` por
+  `client()`, e o CSV no meio reescreve `source` e `raw_data` de um lugar montado
+  à mão. Uma busca por `client()` entra em `calls()` como `scrape`.
+- Os `timeout_s` de `search_bbox` e `fetch_tags` não existem no fake.
+- No storage, objeto ausente é `StorageError::NotFound` e exclusão recusada é
+  `StorageError::Io` com `PermissionDenied`. `put_object` recebe bytes.
+- `admin_login` recebe o `axum::Router` e devolve o `cookie`: não há cliente HTTP
+  com jar. `admin_login_sync` não existe.
+- `aclose`, `closed` e o gerenciador de contexto não têm equivalente.
+
+**Consequências.**
+
+- Cliente HTTP novo ganha fake com um `client()` e uma função que responde
+  rotas; não muda o cliente.
+- Dois tipos concretos ficam sem substituto: `AsyncS3Client` (não passa pelo
+  `HttpClient`) e `OverpassPlacesBackend`. Quem recebe o trait
+  `SubjectStorageClient`, `DownloadableStore` ou `PlacesBackend` usa o fake.
+- `download_overrides` saiu de `storage/s3` para `storage/download`; o caminho
+  público é o mesmo e agora basta a feature `storage`.
+- Fora: os fakes de pagamento (pausados), `genai` e `search`.
+
+**Bug do Python v1.0.0 (reproduzido).** `FakeEmailUtils` herda o `send_many` de
+`EmailUtils`, que não passa pelo `send` do fake: tenta resolver `fake.invalid` e
+levanta `EmailDeliveryException`, com o `outbox` vazio.
+
 ## D126 — `integrations`: `ZapStream`, o WebSocket do zap-api (2026-12-22)
 
 **Contexto.** A D120 portou os frames do `zap_ws` e deixou o `ZapStream` de fora,

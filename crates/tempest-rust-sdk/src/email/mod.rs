@@ -242,8 +242,17 @@ pub struct EmailUtils {
     pub from_addr: String,
     options: EmailUtilsOptions,
     templates: EmailTemplates,
+    #[cfg(feature = "testing")]
+    outbox: Option<crate::testing::fakes::Outbox>,
 }
 
+#[cfg_attr(
+    feature = "testing",
+    expect(
+        clippy::missing_fields_in_debug,
+        reason = "the outbox of a fake is not a setting of the mailer"
+    )
+)]
 impl fmt::Debug for EmailUtils {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
@@ -272,6 +281,18 @@ impl EmailUtils {
             from_addr: from_addr.into(),
             templates: EmailTemplates::new(options.template_dir.as_deref()),
             options,
+            #[cfg(feature = "testing")]
+            outbox: None,
+        }
+    }
+
+    /// The same mailer, handing every message to `outbox` instead of
+    /// connecting.
+    #[cfg(feature = "testing")]
+    pub(crate) fn with_outbox(self, outbox: crate::testing::fakes::Outbox) -> Self {
+        Self {
+            outbox: Some(outbox),
+            ..self
         }
     }
 
@@ -392,6 +413,10 @@ impl EmailUtils {
     {
         self.require_enabled()?;
         let to: Vec<String> = to.into_iter().map(Into::into).collect();
+        #[cfg(feature = "testing")]
+        if let Some(outbox) = &self.outbox {
+            return outbox.accept(to, subject, body, options);
+        }
         let draft: Draft<'_> = Draft {
             from_addr: options.from_addr.as_deref().unwrap_or(&self.from_addr),
             to: &to,
@@ -466,6 +491,10 @@ impl EmailUtils {
             .collect();
         if targets.is_empty() {
             return Ok(BulkEmailReport::default());
+        }
+        #[cfg(feature = "testing")]
+        if let Some(outbox) = &self.outbox {
+            return outbox.accept_many(targets, subject, body, &options);
         }
         let shared: Arc<(Self, String, String, SendManyOptions)> = Arc::new((
             self.clone(),
