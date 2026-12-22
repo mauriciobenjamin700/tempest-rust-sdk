@@ -330,6 +330,7 @@ pub(crate) fn parse_float(text: &str) -> Option<f64> {
 /// `\uXXXX` in lowercase hex, UTF-16 surrogates for the astral planes.
 /// Floats use [`repr_float`], Python's `float.__repr__`.
 #[cfg(any(
+    feature = "http",
     feature = "cache",
     feature = "storage",
     feature = "tasks",

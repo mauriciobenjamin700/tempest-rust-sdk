@@ -1,11 +1,13 @@
 //! `ZapSettings`: the zap-api WhatsApp gateway.
 
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::settings::{SecretStr, Settings};
 
-/// `ZapHttpKwargs`: the zap-api HTTP client's options.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// `ZapHttpKwargs`: the zap-api HTTP client's options. `Debug` hides the key.
+#[derive(Clone, PartialEq, Serialize)]
 pub struct ZapHttpKwargs {
     /// `ZAP_BASE_URL`.
     pub base_url: String,
@@ -13,6 +15,17 @@ pub struct ZapHttpKwargs {
     pub api_key: String,
     /// `ZAP_TIMEOUT`.
     pub timeout: f64,
+}
+
+impl fmt::Debug for ZapHttpKwargs {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ZapHttpKwargs")
+            .field("base_url", &self.base_url)
+            .field("api_key", &"***")
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 
 /// The zap-api gateway: the Python `ZapSettings`. Each field reads the

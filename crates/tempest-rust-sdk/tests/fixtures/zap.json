@@ -1,0 +1,4739 @@
+{
+  "api_key": "fixture-api-key",
+  "secret": "fixture-webhook-secret",
+  "constants": {
+    "DEFAULT_BASE_URL": "/",
+    "ZAP_API_KEY_HEADER": "x-api-key",
+    "ZAP_WEBHOOK_SIGNATURE_HEADER": "x-zap-signature",
+    "ZAP_WEBHOOK_SIGNATURE_PREFIX": "sha256=",
+    "ZAP_INBOUND_EVENT": "message.received",
+    "WS_DEFAULT_URL": "ws://127.0.0.1:3000/ws",
+    "DEFAULT_ACCEPTED_SERVERS": [
+      "lid",
+      "s.whatsapp.net"
+    ],
+    "REPLYABLE_OUTCOMES": [
+      "media-lost",
+      "stored"
+    ]
+  },
+  "enums": {
+    "AcceptedResponseStatus": [
+      "queued",
+      "sending",
+      "sent",
+      "delivered",
+      "read",
+      "failed"
+    ],
+    "HistoryMessageDirection": [
+      "incoming",
+      "outgoing"
+    ],
+    "SessionStatusResponseStatus": [
+      "disconnected",
+      "connecting",
+      "connected"
+    ],
+    "TypingRequestState": [
+      "composing",
+      "recording",
+      "paused"
+    ],
+    "ZapWebhookEventEnum": [
+      "message.received",
+      "message.sent",
+      "message.delivered",
+      "message.read",
+      "message.failed"
+    ],
+    "ZapInboundMediaTypeEnum": [
+      "image",
+      "video",
+      "audio",
+      "document",
+      "sticker"
+    ],
+    "ZapOutboundKindEnum": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "document",
+      "reaction"
+    ],
+    "ZapJidServerEnum": [
+      "s.whatsapp.net",
+      "lid",
+      "g.us",
+      "broadcast",
+      "newsletter",
+      "c.us",
+      "call",
+      "bot",
+      "hosted",
+      "hosted.lid"
+    ],
+    "ZapInboundOutcomeEnum": [
+      "stored",
+      "duplicate",
+      "media-lost",
+      "skipped"
+    ],
+    "ZapStatusOutcomeEnum": [
+      "applied",
+      "stale"
+    ],
+    "AckFrameEvent": [
+      "subscribed",
+      "unsubscribed",
+      "accepted"
+    ],
+    "ServerMessageFramePayloadDirection": [
+      "incoming",
+      "outgoing"
+    ]
+  },
+  "http_client_errors": [
+    {
+      "base_url": "",
+      "api_key": "",
+      "timeout": "0.0",
+      "error": "base_url must be a non-empty URL"
+    },
+    {
+      "base_url": "  ",
+      "api_key": "fixture-api-key",
+      "timeout": "10.0",
+      "error": "base_url must be a non-empty URL"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": "",
+      "timeout": "-1.0",
+      "error": "api_key must be a non-empty string"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": " \t",
+      "timeout": "10.0",
+      "error": "api_key must be a non-empty string"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": "fixture-api-key",
+      "timeout": "0.0",
+      "error": "timeout must be a positive finite number"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": "fixture-api-key",
+      "timeout": "-1.0",
+      "error": "timeout must be a positive finite number"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": "fixture-api-key",
+      "timeout": "nan",
+      "error": "timeout must be a positive finite number"
+    },
+    {
+      "base_url": "http://gateway",
+      "api_key": "fixture-api-key",
+      "timeout": "inf",
+      "error": "timeout must be a positive finite number"
+    }
+  ],
+  "calls": [
+    {
+      "method": "health",
+      "path": "/health",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"ok\"}"
+      },
+      "outcome": {
+        "ok": null
+      },
+      "requests": {
+        "/health": [
+          {
+            "method": "GET",
+            "target": "/health",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "ready",
+      "path": "/ready",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"ready\"}"
+      },
+      "outcome": {
+        "ok": null
+      },
+      "requests": {
+        "/ready": [
+          {
+            "method": "GET",
+            "target": "/ready",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "ready",
+      "path": "/ready",
+      "reply": {
+        "status": 503,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"whatsapp not connected\"}"
+      },
+      "outcome": {
+        "status": 503
+      },
+      "requests": {
+        "/ready": [
+          {
+            "method": "GET",
+            "target": "/ready",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "metrics",
+      "path": "/metrics",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "zap_up 1\n"
+      },
+      "outcome": {
+        "ok": {
+          "bytes": "zap_up 1\n"
+        }
+      },
+      "requests": {
+        "/metrics": [
+          {
+            "method": "GET",
+            "target": "/metrics",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "check_number",
+      "arg": "5583999990000",
+      "path": "/message/check-number/5583999990000",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"number\": \"5583999990000\", \"exists\": true, \"jid\": \"5583999990000@s.whatsapp.net\", \"lid\": \"1@lid\"}"
+      },
+      "outcome": {
+        "ok": {
+          "number": "5583999990000",
+          "exists": true,
+          "jid": "5583999990000@s.whatsapp.net",
+          "lid": "1@lid"
+        }
+      },
+      "requests": {
+        "/message/check-number/5583999990000": [
+          {
+            "method": "GET",
+            "target": "/message/check-number/5583999990000",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "check_number",
+      "arg": "55/83#9 é",
+      "path": "/message/check-number/55%2F83%239%20%C3%A9",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"number\": \" 55 \", \"exists\": \"false\", \"jid\": null}"
+      },
+      "outcome": {
+        "ok": {
+          "number": "55",
+          "exists": false,
+          "jid": null
+        }
+      },
+      "requests": {
+        "/message/check-number/55%2F83%239%20%C3%A9": [
+          {
+            "method": "GET",
+            "target": "/message/check-number/55%2F83%239%20%C3%A9",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "check_number",
+      "arg": "5583999990000",
+      "path": "/message/check-number/5583999990000",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"number\": \"5583999990000\", \"exists\": false}"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/message/check-number/5583999990000": [
+          {
+            "method": "GET",
+            "target": "/message/check-number/5583999990000",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "check_number",
+      "arg": "",
+      "path": "/",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "invalid path segment: ''"
+      },
+      "requests": {}
+    },
+    {
+      "method": "check_number",
+      "arg": ".",
+      "path": "/",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "invalid path segment: '.'"
+      },
+      "requests": {}
+    },
+    {
+      "method": "get_history",
+      "arg": "..",
+      "path": "/",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "invalid path segment: '..'"
+      },
+      "requests": {}
+    },
+    {
+      "method": "get_history",
+      "arg": "5583999990000",
+      "path": "/message/history/5583999990000",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"chat\": \"5583999990000\", \"messages\": [{\"messageId\": \"A1\", \"direction\": \"incoming\", \"text\": \" oi \", \"mediaType\": null, \"timestamp\": \"2026-01-02T03:04:05.678Z\", \"starred\": true}, {\"messageId\": \"A2\", \"direction\": \"outgoing\", \"text\": null, \"mediaType\": \"image\", \"timestamp\": 1767323045}], \"cursor\": \"next\"}"
+      },
+      "outcome": {
+        "ok": {
+          "chat": "5583999990000",
+          "messages": [
+            {
+              "messageId": "A1",
+              "direction": "incoming",
+              "text": "oi",
+              "mediaType": null,
+              "timestamp": "2026-01-02T03:04:05.678000Z",
+              "starred": true
+            },
+            {
+              "messageId": "A2",
+              "direction": "outgoing",
+              "text": null,
+              "mediaType": "image",
+              "timestamp": "2026-01-02T03:04:05Z"
+            }
+          ],
+          "cursor": "next"
+        }
+      },
+      "requests": {
+        "/message/history/5583999990000": [
+          {
+            "method": "GET",
+            "target": "/message/history/5583999990000",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_history",
+      "arg": "5583999990000@s.whatsapp.net",
+      "limit": 5,
+      "path": "/message/history/5583999990000%40s.whatsapp.net",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"chat\": \"5583999990000\", \"messages\": []}"
+      },
+      "outcome": {
+        "ok": {
+          "chat": "5583999990000",
+          "messages": []
+        }
+      },
+      "requests": {
+        "/message/history/5583999990000%40s.whatsapp.net": [
+          {
+            "method": "GET",
+            "target": "/message/history/5583999990000%40s.whatsapp.net?limit=5",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_message_media",
+      "arg": "3EB0=/+",
+      "path": "/message/3EB0%3D%2F%2B/media",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "PNG"
+      },
+      "outcome": {
+        "ok": {
+          "bytes": "ÂPNG"
+        }
+      },
+      "requests": {
+        "/message/3EB0%3D%2F%2B/media": [
+          {
+            "method": "GET",
+            "target": "/message/3EB0%3D%2F%2B/media",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_message_media",
+      "arg": "gone",
+      "path": "/message/gone/media",
+      "reply": {
+        "status": 404,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"media not found\"}"
+      },
+      "outcome": {
+        "status": 404
+      },
+      "requests": {
+        "/message/gone/media": [
+          {
+            "method": "GET",
+            "target": "/message/gone/media",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_qr",
+      "path": "/session/qr",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"qr\": \"/session/qr/image\"}"
+      },
+      "outcome": {
+        "ok": {
+          "qr": "/session/qr/image"
+        }
+      },
+      "requests": {
+        "/session/qr": [
+          {
+            "method": "GET",
+            "target": "/session/qr",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_qr",
+      "path": "/session/qr",
+      "reply": {
+        "status": 409,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"already connected\"}"
+      },
+      "outcome": {
+        "status": 409
+      },
+      "requests": {
+        "/session/qr": [
+          {
+            "method": "GET",
+            "target": "/session/qr",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_qr_image",
+      "path": "/session/qr/image",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "PNG"
+      },
+      "outcome": {
+        "ok": {
+          "bytes": "PNG"
+        }
+      },
+      "requests": {
+        "/session/qr/image": [
+          {
+            "method": "GET",
+            "target": "/session/qr/image",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "start_session",
+      "path": "/session/start",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"connecting\", \"qr\": \"/q\"}"
+      },
+      "outcome": {
+        "ok": {
+          "status": "connecting",
+          "qr": "/q"
+        }
+      },
+      "requests": {
+        "/session/start": [
+          {
+            "method": "POST",
+            "target": "/session/start",
+            "headers": [
+              [
+                "content-length",
+                "0"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "start_session",
+      "path": "/session/start",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"connected\", \"qr\": null}"
+      },
+      "outcome": {
+        "ok": {
+          "status": "connected",
+          "qr": null
+        }
+      },
+      "requests": {
+        "/session/start": [
+          {
+            "method": "POST",
+            "target": "/session/start",
+            "headers": [
+              [
+                "content-length",
+                "0"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "start_session",
+      "path": "/session/start",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"connected\"}"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/session/start": [
+          {
+            "method": "POST",
+            "target": "/session/start",
+            "headers": [
+              [
+                "content-length",
+                "0"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_status",
+      "path": "/session/status",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"connected\"}"
+      },
+      "outcome": {
+        "ok": {
+          "status": "connected"
+        }
+      },
+      "requests": {
+        "/session/status": [
+          {
+            "method": "GET",
+            "target": "/session/status",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_status",
+      "path": "/session/status",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"sleeping\"}"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/session/status": [
+          {
+            "method": "GET",
+            "target": "/session/status",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "get_session_status",
+      "path": "/session/status",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "<html>"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/session/status": [
+          {
+            "method": "GET",
+            "target": "/session/status",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "disconnect_session",
+      "path": "/session/disconnect",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"status\": \"disconnected\"}"
+      },
+      "outcome": {
+        "ok": {
+          "status": "disconnected"
+        }
+      },
+      "requests": {
+        "/session/disconnect": [
+          {
+            "method": "DELETE",
+            "target": "/session/disconnect",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "react",
+      "body": {
+        "to": "5583999990000@s.whatsapp.net",
+        "messageId": "A1",
+        "emoji": "👍"
+      },
+      "key": "react-1",
+      "path": "/message/react",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/react": [
+          {
+            "method": "POST",
+            "target": "/message/react",
+            "headers": [
+              [
+                "content-length",
+                "69"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "react-1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000@s.whatsapp.net\",\"messageId\":\"A1\",\"emoji\":\"👍\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "react",
+      "body": {
+        "to": "5583999990000",
+        "message_id": " A1 ",
+        "emoji": ""
+      },
+      "path": "/message/react",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/react": [
+          {
+            "method": "POST",
+            "target": "/message/react",
+            "headers": [
+              [
+                "content-length",
+                "50"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"messageId\":\"A1\",\"emoji\":\"\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "mark_read",
+      "body": {
+        "to": "5583999990000",
+        "messageIds": [
+          "A1",
+          " A2 "
+        ]
+      },
+      "path": "/message/read",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"ok\": true}"
+      },
+      "outcome": {
+        "ok": null
+      },
+      "requests": {
+        "/message/read": [
+          {
+            "method": "POST",
+            "target": "/message/read",
+            "headers": [
+              [
+                "content-length",
+                "47"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"messageIds\":[\"A1\",\"A2\"]}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "set_typing",
+      "body": {
+        "to": "5583999990000",
+        "state": "composing"
+      },
+      "path": "/message/typing",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"ok\": true}"
+      },
+      "outcome": {
+        "ok": null
+      },
+      "requests": {
+        "/message/typing": [
+          {
+            "method": "POST",
+            "target": "/message/typing",
+            "headers": [
+              [
+                "content-length",
+                "42"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"state\":\"composing\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": " 5583999990000 ",
+        "text": "  Olá, ção 🎉\n",
+        "replyTo": "A1"
+      },
+      "key": "text-1",
+      "path": "/message/send-text",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "63"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "text-1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"replyTo\":\"A1\",\"text\":\"Olá, ção 🎉\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": "5583999990000",
+        "text": "oi"
+      },
+      "path": "/message/send-text",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": null, \"status\": null, \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": null,
+          "status": null,
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": "5583999990000",
+        "text": "oi"
+      },
+      "path": "/message/send-text",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"deduped\": false}"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": "5583999990000",
+        "text": "oi"
+      },
+      "path": "/message/send-text",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"teleported\", \"deduped\": false}"
+      },
+      "outcome": {
+        "decode": true
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": "5583999990000",
+        "text": "oi"
+      },
+      "path": "/message/send-text",
+      "reply": {
+        "status": 401,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"invalid api key\"}"
+      },
+      "outcome": {
+        "status": 401
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_text",
+      "body": {
+        "to": "123",
+        "text": ""
+      },
+      "path": "/",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "invalid": [
+          {
+            "type": "string_pattern_mismatch",
+            "loc": [
+              "to"
+            ],
+            "msg": "String should match pattern '^\\d{10,15}$'",
+            "input": "123",
+            "ctx": {
+              "pattern": "^\\d{10,15}$"
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "text"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      },
+      "requests": {}
+    },
+    {
+      "method": "send_audio",
+      "body": {
+        "to": "5583999990000",
+        "media": "https://files.example.com/a"
+      },
+      "key": "a",
+      "path": "/message/send-audio",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-audio": [
+          {
+            "method": "POST",
+            "target": "/message/send-audio",
+            "headers": [
+              [
+                "content-length",
+                "60"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "a"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"media\":\"https://files.example.com/a\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_audio_base64",
+      "body": {
+        "to": "5583999990000",
+        "data": "aGVsbG8="
+      },
+      "path": "/message/send-audio-base64",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-audio-base64": [
+          {
+            "method": "POST",
+            "target": "/message/send-audio-base64",
+            "headers": [
+              [
+                "content-length",
+                "40"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"data\":\"aGVsbG8=\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_document",
+      "body": {
+        "to": "5583999990000",
+        "media": "https://files.example.com/a",
+        "fileName": "nota fiscal.pdf"
+      },
+      "path": "/message/send-document",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-document": [
+          {
+            "method": "POST",
+            "target": "/message/send-document",
+            "headers": [
+              [
+                "content-length",
+                "89"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"media\":\"https://files.example.com/a\",\"fileName\":\"nota fiscal.pdf\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_document_base64",
+      "body": {
+        "to": "5583999990000",
+        "data": "aGVsbG8=",
+        "file_name": "nota.pdf",
+        "reply_to": "A1"
+      },
+      "path": "/message/send-document-base64",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-document-base64": [
+          {
+            "method": "POST",
+            "target": "/message/send-document-base64",
+            "headers": [
+              [
+                "content-length",
+                "77"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"replyTo\":\"A1\",\"data\":\"aGVsbG8=\",\"fileName\":\"nota.pdf\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_image",
+      "body": {
+        "to": "5583999990000",
+        "media": "https://files.example.com/a",
+        "caption": "foto"
+      },
+      "path": "/message/send-image",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-image": [
+          {
+            "method": "POST",
+            "target": "/message/send-image",
+            "headers": [
+              [
+                "content-length",
+                "77"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"media\":\"https://files.example.com/a\",\"caption\":\"foto\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_image_base64",
+      "body": {
+        "to": "5583999990000",
+        "data": "aGVsbG8="
+      },
+      "path": "/message/send-image-base64",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-image-base64": [
+          {
+            "method": "POST",
+            "target": "/message/send-image-base64",
+            "headers": [
+              [
+                "content-length",
+                "40"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"data\":\"aGVsbG8=\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_video",
+      "body": {
+        "to": "5583999990000",
+        "media": "https://files.example.com/a"
+      },
+      "path": "/message/send-video",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-video": [
+          {
+            "method": "POST",
+            "target": "/message/send-video",
+            "headers": [
+              [
+                "content-length",
+                "60"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"media\":\"https://files.example.com/a\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "send_video_base64",
+      "body": {
+        "to": "5583999990000",
+        "data": "aGVsbG8=",
+        "caption": ""
+      },
+      "path": "/message/send-video-base64",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-video-base64": [
+          {
+            "method": "POST",
+            "target": "/message/send-video-base64",
+            "headers": [
+              [
+                "content-length",
+                "53"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"data\":\"aGVsbG8=\",\"caption\":\"\"}"
+          }
+        ]
+      }
+    },
+    {
+      "method": "upload_audio",
+      "form": {
+        "to": "5583999990000",
+        "file": "bytes",
+        "reply_to": "A1"
+      },
+      "key": "up-1",
+      "path": "/message/upload-audio",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/upload-audio": [
+          {
+            "method": "POST",
+            "target": "/message/upload-audio",
+            "headers": [
+              [
+                "content-length",
+                "373"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ],
+              [
+                "idempotency-key",
+                "up-1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"to\"\r\n\r\n5583999990000\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"replyTo\"\r\n\r\nA1\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "method": "upload_document",
+      "form": {
+        "to": "5583999990000",
+        "file": "bytes",
+        "file_name": "ção.pdf",
+        "reply_to": "A1"
+      },
+      "path": "/message/upload-document",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/upload-document": [
+          {
+            "method": "POST",
+            "target": "/message/upload-document",
+            "headers": [
+              [
+                "content-length",
+                "471"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"to\"\r\n\r\n5583999990000\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"fileName\"\r\n\r\nção.pdf\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"replyTo\"\r\n\r\nA1\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "method": "upload_document",
+      "form": {
+        "to": " 1 ",
+        "file": "bytes"
+      },
+      "path": "/message/upload-document",
+      "reply": {
+        "status": 400,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"to\"}"
+      },
+      "outcome": {
+        "status": 400
+      },
+      "requests": {
+        "/message/upload-document": [
+          {
+            "method": "POST",
+            "target": "/message/upload-document",
+            "headers": [
+              [
+                "content-length",
+                "273"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"to\"\r\n\r\n 1 \r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "method": "upload_image",
+      "form": {
+        "to": "5583999990000",
+        "file": "bytes",
+        "caption": " oi ",
+        "reply_to": "A1"
+      },
+      "path": "/message/upload-image",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/upload-image": [
+          {
+            "method": "POST",
+            "target": "/message/upload-image",
+            "headers": [
+              [
+                "content-length",
+                "465"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"to\"\r\n\r\n5583999990000\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n oi \r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"replyTo\"\r\n\r\nA1\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "method": "upload_video",
+      "form": {
+        "to": "5583999990000",
+        "file": "",
+        "caption": ""
+      },
+      "path": "/message/upload-video",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"out-1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "out-1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/upload-video": [
+          {
+            "method": "POST",
+            "target": "/message/upload-video",
+            "headers": [
+              [
+                "content-length",
+                "366"
+              ],
+              [
+                "content-type",
+                "multipart/form-data; boundary=BOUNDARY"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ],
+              [
+                "x-tenant",
+                "t1"
+              ]
+            ],
+            "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"to\"\r\n\r\n5583999990000\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload\"\r\nContent-Type: application/octet-stream\r\n\r\n\r\n--BOUNDARY--\r\n"
+          }
+        ]
+      }
+    }
+  ],
+  "validations": [
+    {
+      "schema": "ReactionRequest",
+      "input": {
+        "to": "5583999990000",
+        "messageId": {
+          "repeat": [
+            "x",
+            128
+          ]
+        },
+        "emoji": {
+          "repeat": [
+            "é",
+            16
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "schema": "ReactionRequest",
+      "input": {
+        "to": "5583999990000@lid",
+        "messageId": "",
+        "emoji": {
+          "repeat": [
+            "é",
+            17
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}(@s\\.whatsapp\\.net)?$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}(@s\\.whatsapp\\.net)?$"
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "messageId"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "emoji"
+          ],
+          "msg": "String should have at most 16 characters",
+          "ctx": {
+            "max_length": 16
+          }
+        }
+      ]
+    },
+    {
+      "schema": "ReactionRequest",
+      "input": {
+        "to": "",
+        "messageId": {
+          "repeat": [
+            "x",
+            129
+          ]
+        },
+        "emoji": ""
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "messageId"
+          ],
+          "msg": "String should have at most 128 characters",
+          "ctx": {
+            "max_length": 128
+          }
+        }
+      ]
+    },
+    {
+      "schema": "ReadRequest",
+      "input": {
+        "to": "5583999990000@s.whatsapp.net",
+        "messageIds": []
+      },
+      "errors": [
+        {
+          "type": "too_short",
+          "loc": [
+            "messageIds"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "ctx": {
+            "field_type": "List",
+            "min_length": 1,
+            "actual_length": 0
+          }
+        }
+      ]
+    },
+    {
+      "schema": "ReadRequest",
+      "input": {
+        "to": "5583999990000",
+        "messageIds": {
+          "repeat": [
+            "A",
+            101
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "too_long",
+          "loc": [
+            "messageIds"
+          ],
+          "msg": "List should have at most 100 items after validation, not 101",
+          "ctx": {
+            "field_type": "List",
+            "max_length": 100,
+            "actual_length": 101
+          }
+        }
+      ]
+    },
+    {
+      "schema": "ReadRequest",
+      "input": {
+        "to": {
+          "repeat": [
+            "1",
+            129
+          ]
+        },
+        "messageIds": [
+          ""
+        ]
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should have at most 128 characters",
+          "ctx": {
+            "max_length": 128
+          }
+        }
+      ]
+    },
+    {
+      "schema": "TypingRequest",
+      "input": {
+        "to": "abc",
+        "state": "paused"
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}(@s\\.whatsapp\\.net)?$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}(@s\\.whatsapp\\.net)?$"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendTextRequest",
+      "input": {
+        "to": "123456789",
+        "text": "   "
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "text"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendTextRequest",
+      "input": {
+        "to": "1234567890",
+        "text": {
+          "repeat": [
+            "ã",
+            4096
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "schema": "SendTextRequest",
+      "input": {
+        "to": "1234567890123456",
+        "text": {
+          "repeat": [
+            "a",
+            4097
+          ]
+        },
+        "replyTo": " "
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "replyTo"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "text"
+          ],
+          "msg": "String should have at most 4096 characters",
+          "ctx": {
+            "max_length": 4096
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendTextRequest",
+      "input": {
+        "to": "5583999990000@s.whatsapp.net",
+        "text": "oi",
+        "replyTo": {
+          "repeat": [
+            "x",
+            129
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "replyTo"
+          ],
+          "msg": "String should have at most 128 characters",
+          "ctx": {
+            "max_length": 128
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendTextRequest",
+      "input": {
+        "to": "٠١٢٣٤٥٦٧٨٩",
+        "text": "oi"
+      },
+      "errors": []
+    },
+    {
+      "schema": "SendAudioRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": ""
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "media"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendAudioBase64Request",
+      "input": {
+        "to": "5583999990000",
+        "data": ""
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "data"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendDocumentRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": {
+          "repeat": [
+            "m",
+            8193
+          ]
+        },
+        "fileName": "a/b"
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "media"
+          ],
+          "msg": "String should have at most 8192 characters",
+          "ctx": {
+            "max_length": 8192
+          }
+        },
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "fileName"
+          ],
+          "msg": "String should match pattern '^[^\\\\/\\x00]+$'",
+          "ctx": {
+            "pattern": "^[^\\\\/\\x00]+$"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendDocumentRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": "m",
+        "fileName": "a\\b"
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "fileName"
+          ],
+          "msg": "String should match pattern '^[^\\\\/\\x00]+$'",
+          "ctx": {
+            "pattern": "^[^\\\\/\\x00]+$"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendDocumentRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": "m",
+        "fileName": "a\u0000b"
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "fileName"
+          ],
+          "msg": "String should match pattern '^[^\\\\/\\x00]+$'",
+          "ctx": {
+            "pattern": "^[^\\\\/\\x00]+$"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendDocumentBase64Request",
+      "input": {
+        "to": "5583999990000",
+        "data": "d",
+        "fileName": {
+          "repeat": [
+            "n",
+            256
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "fileName"
+          ],
+          "msg": "String should have at most 255 characters",
+          "ctx": {
+            "max_length": 255
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendImageRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": "m",
+        "caption": {
+          "repeat": [
+            "c",
+            4097
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "caption"
+          ],
+          "msg": "String should have at most 4096 characters",
+          "ctx": {
+            "max_length": 4096
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendImageBase64Request",
+      "input": {
+        "to": "x",
+        "data": "d",
+        "replyTo": "",
+        "caption": "c"
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "replyTo"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    },
+    {
+      "schema": "SendVideoRequest",
+      "input": {
+        "to": "5583999990000",
+        "media": "m",
+        "caption": ""
+      },
+      "errors": []
+    },
+    {
+      "schema": "SendVideoBase64Request",
+      "input": {
+        "to": "5583999990000",
+        "data": "",
+        "caption": {
+          "repeat": [
+            "c",
+            4097
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "data"
+          ],
+          "msg": "String should have at least 1 character",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "caption"
+          ],
+          "msg": "String should have at most 4096 characters",
+          "ctx": {
+            "max_length": 4096
+          }
+        }
+      ]
+    },
+    {
+      "schema": "UploadAudioForm",
+      "input": {
+        "to": "x",
+        "file": "b",
+        "replyTo": {
+          "repeat": [
+            "x",
+            129
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "replyTo"
+          ],
+          "msg": "String should have at most 128 characters",
+          "ctx": {
+            "max_length": 128
+          }
+        }
+      ]
+    },
+    {
+      "schema": "UploadAudioForm",
+      "input": {
+        "to": "5583999990000",
+        "file": "",
+        "replyTo": ""
+      },
+      "errors": []
+    },
+    {
+      "schema": "UploadDocumentForm",
+      "input": {
+        "to": "5583999990000",
+        "file": "b",
+        "fileName": {
+          "repeat": [
+            "n",
+            256
+          ]
+        },
+        "replyTo": {
+          "repeat": [
+            "x",
+            129
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "fileName"
+          ],
+          "msg": "String should have at most 255 characters",
+          "ctx": {
+            "max_length": 255
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "replyTo"
+          ],
+          "msg": "String should have at most 128 characters",
+          "ctx": {
+            "max_length": 128
+          }
+        }
+      ]
+    },
+    {
+      "schema": "UploadImageForm",
+      "input": {
+        "to": "5583999990000",
+        "file": "b",
+        "caption": {
+          "repeat": [
+            "c",
+            4097
+          ]
+        },
+        "replyTo": "A"
+      },
+      "errors": [
+        {
+          "type": "string_too_long",
+          "loc": [
+            "caption"
+          ],
+          "msg": "String should have at most 4096 characters",
+          "ctx": {
+            "max_length": 4096
+          }
+        }
+      ]
+    },
+    {
+      "schema": "UploadVideoForm",
+      "input": {
+        "to": "",
+        "file": "b",
+        "caption": {
+          "repeat": [
+            "c",
+            4097
+          ]
+        }
+      },
+      "errors": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "to"
+          ],
+          "msg": "String should match pattern '^\\d{10,15}$'",
+          "ctx": {
+            "pattern": "^\\d{10,15}$"
+          }
+        },
+        {
+          "type": "string_too_long",
+          "loc": [
+            "caption"
+          ],
+          "msg": "String should have at most 4096 characters",
+          "ctx": {
+            "max_length": 4096
+          }
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "s.whatsapp.net",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \" Ana \", \"text\": \"  espaços \\n\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\", \"future\": {\"a\": 1}}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": " Ana ",
+        "text": "  espaços \n",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z",
+        "future": {
+          "a": 1
+        }
+      },
+      "from_server": "s.whatsapp.net",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": " Ana ",
+        "text": "  espaços \n",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "future": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": null, \"mediaType\": \"image\", \"mediaUrl\": \"http://gw/message/3EB0A/media\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": "image",
+        "mediaUrl": "http://gw/message/3EB0A/media",
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "s.whatsapp.net",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": "image",
+        "mediaUrl": "http://gw/message/3EB0A/media",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": \"hologram\", \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": "hologram",
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"1\", \"from\": \"x\", \"timestamp\": 1767323045}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "1",
+        "from": "x",
+        "chatKey": null,
+        "pushName": null,
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "1",
+        "from": "x",
+        "timestamp": 1767323045
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"1@lid\", \"chatKey\": null, \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1@lid",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "lid",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1@lid",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"1-2@g.us\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1-2@g.us",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "g.us",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1-2@g.us",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"status@broadcast\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "status@broadcast",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "broadcast",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "status@broadcast",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"a@b@newsletter\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "a@b@newsletter",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": "newsletter",
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "a@b@newsletter",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"1@unknown.example\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1@unknown.example",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "1@unknown.example",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"sem-arroba\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": "message.received",
+      "inbound": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "sem-arroba",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "sem-arroba",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"ontem\"}",
+      "event_name": "message.received",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "ontem"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.received\", \"messageId\": 1, \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.received",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.received",
+        "messageId": 1,
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.sent\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"sent\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.sent",
+      "event": "message.sent",
+      "inbound": null,
+      "from_server": null,
+      "status": {
+        "event": "message.sent",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "waMessageId": null,
+        "error": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "payload": {
+        "event": "message.sent",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.read\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"read\", \"timestamp\": \"2026-01-02T03:04:05.000Z\", \"waMessageId\": \" 3EB0B \", \"future\": true}",
+      "event_name": "message.read",
+      "event": "message.read",
+      "inbound": null,
+      "from_server": null,
+      "status": {
+        "event": "message.read",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "read",
+        "waMessageId": "3EB0B",
+        "error": null,
+        "timestamp": "2026-01-02T03:04:05Z",
+        "future": true
+      },
+      "payload": {
+        "event": "message.read",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "read",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "waMessageId": " 3EB0B ",
+        "future": true
+      }
+    },
+    {
+      "body": "{\"event\": \"message.failed\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"failed\", \"timestamp\": \"2026-01-02T03:04:05.000Z\", \"error\": \" número inválido \"}",
+      "event_name": "message.failed",
+      "event": "message.failed",
+      "inbound": null,
+      "from_server": null,
+      "status": {
+        "event": "message.failed",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "waMessageId": null,
+        "error": "número inválido",
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "payload": {
+        "event": "message.failed",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "error": " número inválido "
+      }
+    },
+    {
+      "body": "{\"event\": \"message.delivered\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"poll\", \"status\": \"delivered\", \"timestamp\": \"2026-01-02T03:04:05.000Z\", \"waMessageId\": null}",
+      "event_name": "message.delivered",
+      "event": "message.delivered",
+      "inbound": null,
+      "from_server": null,
+      "status": {
+        "event": "message.delivered",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "poll",
+        "status": "delivered",
+        "waMessageId": null,
+        "error": null,
+        "timestamp": "2026-01-02T03:04:05Z"
+      },
+      "payload": {
+        "event": "message.delivered",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "poll",
+        "status": "delivered",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "waMessageId": null
+      }
+    },
+    {
+      "body": "{\"event\": \"message.sent\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"teleported\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.sent",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.sent",
+        "id": "out-1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "teleported",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.sent\", \"id\": null, \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"sent\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "event_name": "message.sent",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.sent",
+        "id": null,
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      }
+    },
+    {
+      "body": "{\"event\": \"message.edited\", \"id\": \"1\"}",
+      "event_name": "message.edited",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": "message.edited",
+        "id": "1"
+      }
+    },
+    {
+      "body": "{\"event\": null}",
+      "event_name": "None",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": null
+      }
+    },
+    {
+      "body": "{\"event\": 7}",
+      "event_name": "7",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": 7
+      }
+    },
+    {
+      "body": "{\"event\": [\"message.sent\"]}",
+      "event_name": "['message.sent']",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "event": [
+          "message.sent"
+        ]
+      }
+    },
+    {
+      "body": "{\"other\": \"x\"}",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {
+        "other": "x"
+      }
+    },
+    {
+      "body": "{}",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    },
+    {
+      "body": "[1, 2]",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    },
+    {
+      "body": "\"text\"",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    },
+    {
+      "body": "not json",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    },
+    {
+      "body": "",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    },
+    {
+      "body": "{\"event\": \"message.sent\"",
+      "event_name": "",
+      "event": null,
+      "inbound": null,
+      "from_server": null,
+      "status": null,
+      "payload": {}
+    }
+  ],
+  "signatures": {
+    "body": "{\"event\": \"message.sent\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"sent\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+    "requests": [
+      {
+        "path": "/default",
+        "signature": "sha256=d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c51",
+        "status": 200,
+        "response": null
+      },
+      {
+        "path": "/default",
+        "signature": null,
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c51",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "sha256=",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "SHA256=D59ECBFB91A9A36DCC43F79526027FB8D1CDC86500CC368A456E93BFEDB35C51",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "sha256=d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c50",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "sha256=6f00ed05699dd7945485ec40d473250c2dd3e6ef1ae57ee00c9cc4933f6ff419",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/default",
+        "signature": "sha256=68adccdeca01f079d3515db582869386894c9184675197ffc3bc08630d12b631",
+        "status": 401,
+        "response": {
+          "detail": "Invalid zap-api webhook signature",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/custom",
+        "signature": "sha256=d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c51",
+        "status": 401,
+        "response": {
+          "detail": "nope",
+          "code": "UNAUTHORIZED",
+          "details": {}
+        }
+      },
+      {
+        "path": "/custom",
+        "signature": "sha256=6f00ed05699dd7945485ec40d473250c2dd3e6ef1ae57ee00c9cc4933f6ff419",
+        "status": 200,
+        "response": null
+      }
+    ],
+    "config_errors": [
+      {
+        "secret": "",
+        "error": "a non-empty `secret` (or a `verifier`) is required"
+      },
+      {
+        "secret": "  ",
+        "error": "webhook signing secret must not be empty"
+      }
+    ]
+  },
+  "transitions": [
+    [
+      null,
+      "queued",
+      true
+    ],
+    [
+      null,
+      "sending",
+      true
+    ],
+    [
+      null,
+      "sent",
+      true
+    ],
+    [
+      null,
+      "delivered",
+      true
+    ],
+    [
+      null,
+      "read",
+      true
+    ],
+    [
+      null,
+      "failed",
+      true
+    ],
+    [
+      "queued",
+      "queued",
+      false
+    ],
+    [
+      "queued",
+      "sending",
+      true
+    ],
+    [
+      "queued",
+      "sent",
+      true
+    ],
+    [
+      "queued",
+      "delivered",
+      true
+    ],
+    [
+      "queued",
+      "read",
+      true
+    ],
+    [
+      "queued",
+      "failed",
+      true
+    ],
+    [
+      "sending",
+      "queued",
+      false
+    ],
+    [
+      "sending",
+      "sending",
+      false
+    ],
+    [
+      "sending",
+      "sent",
+      true
+    ],
+    [
+      "sending",
+      "delivered",
+      true
+    ],
+    [
+      "sending",
+      "read",
+      true
+    ],
+    [
+      "sending",
+      "failed",
+      true
+    ],
+    [
+      "sent",
+      "queued",
+      false
+    ],
+    [
+      "sent",
+      "sending",
+      false
+    ],
+    [
+      "sent",
+      "sent",
+      false
+    ],
+    [
+      "sent",
+      "delivered",
+      true
+    ],
+    [
+      "sent",
+      "read",
+      true
+    ],
+    [
+      "sent",
+      "failed",
+      true
+    ],
+    [
+      "delivered",
+      "queued",
+      false
+    ],
+    [
+      "delivered",
+      "sending",
+      false
+    ],
+    [
+      "delivered",
+      "sent",
+      false
+    ],
+    [
+      "delivered",
+      "delivered",
+      false
+    ],
+    [
+      "delivered",
+      "read",
+      true
+    ],
+    [
+      "delivered",
+      "failed",
+      false
+    ],
+    [
+      "read",
+      "queued",
+      false
+    ],
+    [
+      "read",
+      "sending",
+      false
+    ],
+    [
+      "read",
+      "sent",
+      false
+    ],
+    [
+      "read",
+      "delivered",
+      false
+    ],
+    [
+      "read",
+      "read",
+      false
+    ],
+    [
+      "read",
+      "failed",
+      false
+    ],
+    [
+      "failed",
+      "queued",
+      false
+    ],
+    [
+      "failed",
+      "sending",
+      false
+    ],
+    [
+      "failed",
+      "sent",
+      false
+    ],
+    [
+      "failed",
+      "delivered",
+      false
+    ],
+    [
+      "failed",
+      "read",
+      false
+    ],
+    [
+      "failed",
+      "failed",
+      false
+    ]
+  ],
+  "replyable": [
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      true
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "stored",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "duplicate",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      true
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "media-lost",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      true
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": null,
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      true,
+      false
+    ],
+    [
+      "skipped",
+      {
+        "event": "message.received",
+        "messageId": "3EB0A",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      false,
+      false
+    ]
+  ],
+  "frames": {
+    "client": [
+      {
+        "frame": {
+          "action": "subscribe",
+          "room": "*"
+        },
+        "sent": "{\"action\": \"subscribe\", \"room\": \"*\"}",
+        "errors": []
+      },
+      {
+        "frame": {
+          "action": "subscribe",
+          "room": "5583999990000"
+        },
+        "sent": "{\"action\": \"subscribe\", \"room\": \"5583999990000\"}",
+        "errors": []
+      },
+      {
+        "frame": {
+          "action": "subscribe",
+          "room": "a b"
+        },
+        "sent": null,
+        "errors": [
+          {
+            "type": "string_pattern_mismatch",
+            "loc": [
+              "room"
+            ],
+            "msg": "String should match pattern '^(\\*|\\d{10,15}|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+)$'"
+          }
+        ]
+      },
+      {
+        "frame": {
+          "action": "subscribe",
+          "room": ""
+        },
+        "sent": null,
+        "errors": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "room"
+            ],
+            "msg": "String should have at least 1 character"
+          }
+        ]
+      },
+      {
+        "frame": {
+          "action": "unsubscribe",
+          "room": " 1@lid "
+        },
+        "sent": "{\"action\": \"unsubscribe\", \"room\": \"1@lid\"}",
+        "errors": []
+      },
+      {
+        "frame": {
+          "action": "unsubscribe",
+          "room": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "sent": null,
+        "errors": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "room"
+            ],
+            "msg": "String should have at most 128 characters"
+          }
+        ]
+      },
+      {
+        "frame": {
+          "action": "send",
+          "room": "5583999990000",
+          "text": " ção \"1\" 🎉 "
+        },
+        "sent": "{\"action\": \"send\", \"room\": \"5583999990000\", \"text\": \"\\u00e7\\u00e3o \\\"1\\\" \\ud83c\\udf89\"}",
+        "errors": []
+      },
+      {
+        "frame": {
+          "action": "send",
+          "room": "*",
+          "text": ""
+        },
+        "sent": null,
+        "errors": [
+          {
+            "type": "string_pattern_mismatch",
+            "loc": [
+              "room"
+            ],
+            "msg": "String should match pattern '^(\\d{10,15}|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+)$'"
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "text"
+            ],
+            "msg": "String should have at least 1 character"
+          }
+        ]
+      }
+    ],
+    "server": [
+      {
+        "text": "{\"type\": \"ack\", \"event\": \"subscribed\", \"room\": \"*\"}",
+        "frame": {
+          "type": "ack",
+          "event": "subscribed",
+          "room": "*"
+        }
+      },
+      {
+        "text": "{\"type\": \"ack\", \"event\": \"accepted\", \"room\": \"5583999990000\", \"id\": \"extra\"}",
+        "frame": {
+          "type": "ack",
+          "event": "accepted",
+          "room": "5583999990000"
+        }
+      },
+      {
+        "text": "{\"type\": \"ack\", \"event\": \"dropped\", \"room\": \"*\"}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"ack\", \"event\": \"subscribed\", \"room\": \"a b\"}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"error\", \"message\": \"invalid room\"}",
+        "frame": {
+          "type": "error",
+          "message": "invalid room"
+        }
+      },
+      {
+        "text": "{\"type\": \"error\", \"message\": \" \"}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"message\", \"payload\": {\"remoteJid\": \"5583999990000@s.whatsapp.net\", \"messageId\": \"A1\", \"direction\": \"incoming\", \"text\": \" oi \", \"mediaType\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}}",
+        "frame": {
+          "type": "message",
+          "payload": {
+            "remoteJid": "5583999990000@s.whatsapp.net",
+            "messageId": "A1",
+            "direction": "incoming",
+            "text": "oi",
+            "mediaType": null,
+            "timestamp": "2026-01-02T03:04:05.000Z"
+          }
+        }
+      },
+      {
+        "text": "{\"type\": \"message\", \"payload\": {\"remoteJid\": \"5583999990000@s.whatsapp.net\", \"messageId\": \"A1\", \"direction\": \"sideways\", \"text\": \" oi \", \"mediaType\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"message\", \"payload\": {\"remoteJid\": \"5583999990000@s.whatsapp.net\", \"messageId\": \"A1\", \"direction\": \"incoming\", \"mediaType\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"message\"}",
+        "invalid": true
+      },
+      {
+        "text": "{\"type\": \"presence\", \"who\": 1}",
+        "unknown": "unknown inbound frame 'presence'"
+      },
+      {
+        "text": "{\"type\": null}",
+        "unknown": "unknown inbound frame None"
+      },
+      {
+        "text": "{\"type\": 3}",
+        "unknown": "unknown inbound frame 3"
+      },
+      {
+        "text": "{\"room\": \"*\"}",
+        "unknown": "unknown inbound frame None"
+      },
+      {
+        "text": "[1]",
+        "unknown": "unknown inbound frame None"
+      },
+      {
+        "text": "\"ack\"",
+        "unknown": "unknown inbound frame None"
+      },
+      {
+        "text": "nope",
+        "json": true
+      }
+    ]
+  }
+}

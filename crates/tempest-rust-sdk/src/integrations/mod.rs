@@ -4,6 +4,8 @@
 //! canonical payment contract, whose payout half the wallet withdraws
 //! through, is always compiled.
 
+#[cfg(feature = "http")]
+pub mod messaging;
 pub mod payment;
 #[cfg(all(feature = "geo", feature = "http"))]
 pub mod places;
