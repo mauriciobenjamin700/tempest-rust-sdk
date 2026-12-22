@@ -22,8 +22,8 @@
 
 #[cfg(feature = "spreadsheet")]
 mod cells;
-#[cfg(feature = "spreadsheet")]
-mod csv;
+#[cfg(any(feature = "spreadsheet", all(feature = "geo", feature = "http")))]
+pub(crate) mod csv;
 mod formats;
 #[cfg(feature = "spreadsheet")]
 mod google;

@@ -5190,3 +5190,61 @@ descartado.
 **Consequências.** Contrato `geo_places.json`
 (`scripts/python_geo_places_fixtures.py`): as mesmas respostas roteirizadas nos
 dois lados, e as requisições comparadas byte a byte (cabeçalhos e corpo).
+
+## D116 — `integrations::places`: Google Places e Google Maps scraper (2026-12-21)
+
+**Contexto.** Os dois provedores de `tempest_fastapi_sdk.integrations.places`
+da **v1.0.0**, sobre o `PlaceSchema` e o `PlacesBackend` da D115. Os mixins
+`GooglePlacesSettings` e `GmapsScraperSettings` já existiam.
+
+**Decisão.**
+
+- **Atrás de `geo` + `http`, sem crate nova.** O Python não tem extra para
+  eles; o módulo precisa do schema (`geo`) e do cliente (`http`). Entram
+  `geo,http,settings` e `geo,http,spreadsheet` em `COMBINATIONS`.
+- **Um erro só, o `PlacesError`.** O trait já o devolve, então as duas exceções
+  do Python viram variantes: `GooglePlaces(GooglePlacesException)` e
+  `GmapsScraperJob(GmapsScraperJobError)`. `From<PlacesError> for AppError`
+  mantém o `502` das duas; o resto é `500` com a causa só no log, como a
+  exceção não tratada do Python.
+- **O leitor de CSV é o da D58.** `spreadsheet::csv` (o `_csv.c` portado) passa
+  a compilar também com `geo` + `http` e ganha `read_newline_records`, que
+  quebra linha só em `\n`, como o `io.StringIO` do `parse_gmaps_csv`.
+- **O `finally` do `scrape` vira uma guarda.** No caminho normal o `DELETE` é
+  aguardado. Futuro largado no meio (o cancelamento do Python) dispara o
+  `DELETE` numa task própria.
+- **`clock` e `sleep` nas opções do cliente**, como no `HttpClientOptions`,
+  para testar a espera sem esperar.
+- **Opções e variantes com sufixo**: `search_nearby_with_options` e
+  `get_place_details_with_field_mask`, como na D115.
+- **Sem `transport=`**: o teste aponta a URL para um servidor local.
+- **`FakePlacesBackend` e `FakeGmapsScraperClient` não entram**, pela razão da
+  D115.
+
+**Divergências conscientes.**
+
+- `parse_gmaps_csv` devolve `Result`: o `csv.Error` do Python é
+  `PlacesError::Backend`, com a mesma mensagem.
+- `complete_address` com JSON aninhado demais só perde as partes do endereço.
+  No Python, o `RecursionError` derruba o lote.
+- `NaN` e `Infinity` num JSON são malformados aqui; o `json` do Python os aceita.
+- Header extra substitui o padrão de mesmo nome em qualquer caixa. O Python só
+  substitui com a grafia igual e, fora disso, manda os dois.
+- `radius_m`, `zoom`, `depth` e `max_results` são `u32`: negativo não compila.
+- Falha de transporte que não é conexão nem prazo de leitura aparece sempre
+  como `RemoteProtocolError` na mensagem do Google: o `reqwest` não separa as
+  classes do `httpx`.
+- Numa mensagem que cita um valor (`job_id`, `place_id`), o `repr_str` do crate
+  só escapa controle ASCII: um U+00A0 sai literal, e o Python escreve `\xa0`. A
+  recusa é a mesma.
+
+**Mantido por paridade.** Com a política padrão, um `POST /api/v1/jobs` que
+estoura o prazo de leitura é repetido. Se o sidecar já tinha criado o primeiro
+job, ele fica órfão: ninguém conhece o id para apagar.
+
+**Consequências.** Contrato `places_integrations.json`
+(`scripts/python_places_integrations_fixtures.py`): constantes, argumentos
+padrão, recusas, parsers e chamadas com as mesmas respostas roteirizadas, as
+requisições comparadas byte a byte e as esperas do polling num relógio falso.
+Em Rust ficam o `DELETE` do futuro largado, o aviso de limpeza no log, o
+`Debug` sem segredo e as settings. Página bilíngue `docs/places.md`.

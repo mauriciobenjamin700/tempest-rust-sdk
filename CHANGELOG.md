@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `integrations::places` (D116, features `geo` + `http`): Google Places API (New) v1
+  (`GooglePlacesClient`, `google_places_http_client`, `parse_google_place`,
+  `parse_google_places`) e o sidecar `gosom/google-maps-scraper`
+  (`GmapsScraperClient`, `gmaps_scraper_http_client`, `parse_gmaps_csv`), os
+  dois um `PlacesBackend`. `PlacesError` ganha `GooglePlaces` e
+  `GmapsScraperJob` e se converte em `AppError`; `GooglePlacesException` e
+  `GmapsScraperJobError` entram em `exceptions`. O `Debug` de
+  `GooglePlacesHttpKwargs` passa a mascarar a chave. Contrato em
+  `tests/places_integrations_contract.rs`, página `docs/places.md`.
 - Pontos de interesse em `geo` (D115): `PlaceSchema`, os traits
   `PlacesBackend` e `BoundingBoxPlacesBackend`, `PlacesError` e
   `parse_overpass_places`; com `http`, `OverpassPlacesBackend`

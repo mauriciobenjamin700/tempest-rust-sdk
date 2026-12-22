@@ -352,6 +352,9 @@ Writes these files:
   redaction, ``normalize`` across all 21 event types, webhook dependency
   and inbox router scenarios, and ``RevenueCatClient.get_subscriber``
   (``scripts/python_revenuecat_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/places_integrations.json``: the
+  Google Places client and the Google Maps scraper client and CSV parser
+  (``scripts/python_places_integrations_fixtures.py``).
 """
 
 import json
@@ -457,6 +460,7 @@ from python_geo_grid_fixtures import record_geo_grid
 from python_geo_routing_geocoding_fixtures import record_geo_routing_geocoding
 from python_geo_inference_fixtures import record_geo_inference
 from python_geo_places_fixtures import record_geo_places_sync
+from python_places_integrations_fixtures import record_places_integrations
 from python_geo_live_fixtures import record_geo_live
 from python_geo_roads_fixtures import record_geo_roads
 from python_geo_traffic_fixtures import record_geo_traffic
@@ -929,6 +933,7 @@ def main() -> None:
         ("sse.json", record_sse),
         ("websockets.json", record_websockets),
         ("revenuecat.json", record_revenuecat),
+        ("places_integrations.json", record_places_integrations),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

@@ -203,6 +203,8 @@ pub use places::{
     BoundingBoxPlacesBackend, PlaceSchema, PlacesBackend, PlacesError, PlacesFuture,
     parse_overpass_places,
 };
+#[cfg(feature = "http")]
+pub(crate) use places::{clean, joined, trimmed_object};
 pub use polyline::{
     DEFAULT_POLYLINE_PRECISION, PolylineDecodeError, decode_polyline, encode_polyline,
 };
