@@ -98,6 +98,10 @@ impl Serialize for EmailStr {
 }
 
 impl FromInput for EmailStr {
+    fn json_schema(_generator: &mut super::JsonSchemaGenerator) -> Map<String, Value> {
+        super::json_schema::formatted("email")
+    }
+
     fn input_text(&self) -> Option<String> {
         Some(self.to_string())
     }

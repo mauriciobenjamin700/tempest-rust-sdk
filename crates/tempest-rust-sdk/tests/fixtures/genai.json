@@ -1,0 +1,4574 @@
+{
+  "defaults": {
+    "overhead": 4,
+    "list": {
+      "max_attempts": 3,
+      "temperature_step": 0.2,
+      "skip_invalid": true
+    },
+    "batch": {
+      "max_batch": 32,
+      "max_wait_ms": 10.0
+    },
+    "redis": {
+      "namespace": "genai:gen:",
+      "ttl_seconds": null
+    },
+    "max_entries": 1024,
+    "keep_system": true,
+    "document": [
+      "application/pdf",
+      [
+        "application/pdf"
+      ],
+      "document.pdf"
+    ],
+    "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "stop": [
+      "end",
+      "max_tokens",
+      "refusal",
+      "tool_use",
+      "other"
+    ]
+  },
+  "config": {
+    "validated": [
+      [
+        {},
+        {
+          "ok": {
+            "max_new_tokens": null,
+            "temperature": null,
+            "top_p": null,
+            "top_k": null,
+            "repetition_penalty": null,
+            "do_sample": null,
+            "seed": null,
+            "stop": []
+          }
+        },
+        {}
+      ],
+      [
+        {
+          "max_new_tokens": 512,
+          "temperature": 0.2
+        },
+        {
+          "ok": {
+            "max_new_tokens": 512,
+            "temperature": 0.2,
+            "top_p": null,
+            "top_k": null,
+            "repetition_penalty": null,
+            "do_sample": null,
+            "seed": null,
+            "stop": []
+          }
+        },
+        {
+          "max_new_tokens": 512,
+          "temperature": 0.2
+        }
+      ],
+      [
+        {
+          "max_new_tokens": "7",
+          "temperature": 1,
+          "top_p": 0.9,
+          "top_k": 0,
+          "repetition_penalty": 1.1,
+          "do_sample": true,
+          "seed": 42,
+          "stop": [
+            "END"
+          ]
+        },
+        {
+          "ok": {
+            "max_new_tokens": 7,
+            "temperature": 1.0,
+            "top_p": 0.9,
+            "top_k": 0,
+            "repetition_penalty": 1.1,
+            "do_sample": true,
+            "seed": 42,
+            "stop": [
+              "END"
+            ]
+          }
+        },
+        {
+          "max_new_tokens": 7,
+          "temperature": 1.0,
+          "top_p": 0.9,
+          "top_k": 0,
+          "repetition_penalty": 1.1,
+          "do_sample": true
+        }
+      ],
+      [
+        {
+          "max_new_tokens": 0
+        },
+        {
+          "items": [
+            {
+              "type": "greater_than",
+              "loc": [
+                "max_new_tokens"
+              ],
+              "msg": "Input should be greater than 0",
+              "input": 0,
+              "ctx": {
+                "gt": 0
+              }
+            }
+          ]
+        },
+        null
+      ],
+      [
+        {
+          "max_new_tokens": -1,
+          "temperature": 2.5,
+          "top_p": -0.1,
+          "top_k": -1,
+          "repetition_penalty": 0
+        },
+        {
+          "items": [
+            {
+              "type": "greater_than",
+              "loc": [
+                "max_new_tokens"
+              ],
+              "msg": "Input should be greater than 0",
+              "input": -1,
+              "ctx": {
+                "gt": 0
+              }
+            },
+            {
+              "type": "less_than_equal",
+              "loc": [
+                "temperature"
+              ],
+              "msg": "Input should be less than or equal to 2",
+              "input": 2.5,
+              "ctx": {
+                "le": 2.0
+              }
+            },
+            {
+              "type": "greater_than_equal",
+              "loc": [
+                "top_p"
+              ],
+              "msg": "Input should be greater than or equal to 0",
+              "input": -0.1,
+              "ctx": {
+                "ge": 0.0
+              }
+            },
+            {
+              "type": "greater_than_equal",
+              "loc": [
+                "top_k"
+              ],
+              "msg": "Input should be greater than or equal to 0",
+              "input": -1,
+              "ctx": {
+                "ge": 0
+              }
+            },
+            {
+              "type": "greater_than",
+              "loc": [
+                "repetition_penalty"
+              ],
+              "msg": "Input should be greater than 0",
+              "input": 0,
+              "ctx": {
+                "gt": 0.0
+              }
+            }
+          ]
+        },
+        null
+      ],
+      [
+        {
+          "stop": null
+        },
+        {
+          "items": [
+            {
+              "type": "list_type",
+              "loc": [
+                "stop"
+              ],
+              "msg": "Input should be a valid list",
+              "input": null
+            }
+          ]
+        },
+        null
+      ],
+      [
+        {
+          "temperature": "hot"
+        },
+        {
+          "items": [
+            {
+              "type": "float_parsing",
+              "loc": [
+                "temperature"
+              ],
+              "msg": "Input should be a valid number, unable to parse string as a number",
+              "input": "hot"
+            }
+          ]
+        },
+        null
+      ]
+    ],
+    "layered": [
+      [
+        {
+          "temperature": 0.7,
+          "max_new_tokens": 100,
+          "stop": [
+            "A"
+          ]
+        },
+        {
+          "temperature": 0.1
+        },
+        {
+          "max_new_tokens": 100,
+          "temperature": 0.1,
+          "top_p": null,
+          "top_k": null,
+          "repetition_penalty": null,
+          "do_sample": null,
+          "seed": null,
+          "stop": [
+            "A"
+          ]
+        }
+      ],
+      [
+        {
+          "temperature": 0.7
+        },
+        {
+          "top_p": 0.5,
+          "stop": [
+            "B"
+          ]
+        },
+        {
+          "max_new_tokens": null,
+          "temperature": 0.7,
+          "top_p": 0.5,
+          "top_k": null,
+          "repetition_penalty": null,
+          "do_sample": null,
+          "seed": null,
+          "stop": [
+            "B"
+          ]
+        }
+      ],
+      [
+        {
+          "seed": 1,
+          "do_sample": false
+        },
+        {
+          "seed": 2
+        },
+        {
+          "max_new_tokens": null,
+          "temperature": null,
+          "top_p": null,
+          "top_k": null,
+          "repetition_penalty": null,
+          "do_sample": false,
+          "seed": 2,
+          "stop": []
+        }
+      ]
+    ]
+  },
+  "schemas": {
+    "Item": [
+      "{\"description\": \"An item.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"score\": {\"default\": 0, \"title\": \"Score\", \"type\": \"integer\"}}, \"required\": [\"name\"], \"title\": \"Item\", \"type\": \"object\"}",
+      "{\"description\": \"An item.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"score\": {\"default\": 0, \"title\": \"Score\", \"type\": \"integer\"}}, \"required\": [\"name\"], \"title\": \"Item\", \"type\": \"object\", \"additionalProperties\": false}"
+    ],
+    "Line": [
+      "{\"description\": \"One line.\", \"properties\": {\"sku\": {\"maxLength\": 8, \"minLength\": 2, \"title\": \"Sku\", \"type\": \"string\"}, \"amount\": {\"exclusiveMinimum\": 0, \"maximum\": 10.5, \"title\": \"Amount\", \"type\": \"number\"}}, \"required\": [\"sku\", \"amount\"], \"title\": \"Line\", \"type\": \"object\"}",
+      "{\"description\": \"One line.\", \"properties\": {\"sku\": {\"title\": \"Sku\", \"type\": \"string\"}, \"amount\": {\"title\": \"Amount\", \"type\": \"number\"}}, \"required\": [\"sku\", \"amount\"], \"title\": \"Line\", \"type\": \"object\", \"additionalProperties\": false}"
+    ],
+    "Invoice": [
+      "{\"$defs\": {\"Color\": {\"description\": \"A string enum of the sample schema.\", \"enum\": [\"red\", \"blue\"], \"title\": \"Color\", \"type\": \"string\"}, \"Line\": {\"description\": \"One line.\", \"properties\": {\"sku\": {\"maxLength\": 8, \"minLength\": 2, \"title\": \"Sku\", \"type\": \"string\"}, \"amount\": {\"exclusiveMinimum\": 0, \"maximum\": 10.5, \"title\": \"Amount\", \"type\": \"number\"}}, \"required\": [\"sku\", \"amount\"], \"title\": \"Line\", \"type\": \"object\"}}, \"description\": \"An invoice.\\n\\nWith two paragraphs.\", \"properties\": {\"number\": {\"description\": \"As printed.\", \"title\": \"Invoice no.\", \"type\": \"string\"}, \"issued_on\": {\"format\": \"date\", \"title\": \"Issued On\", \"type\": \"string\"}, \"paid_at\": {\"anyOf\": [{\"format\": \"date-time\", \"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Paid At\"}, \"owner_id\": {\"format\": \"uuid\", \"title\": \"Owner Id\", \"type\": \"string\"}, \"lines\": {\"items\": {\"$ref\": \"#/$defs/Line\"}, \"maxItems\": 5, \"minItems\": 2, \"title\": \"Lines\", \"type\": \"array\"}, \"first_line\": {\"$ref\": \"#/$defs/Line\"}, \"extra_line\": {\"anyOf\": [{\"$ref\": \"#/$defs/Line\"}, {\"type\": \"null\"}], \"default\": null}, \"tags\": {\"items\": {\"type\": \"string\"}, \"title\": \"Tags\", \"type\": \"array\"}, \"quantity\": {\"default\": 3, \"exclusiveMaximum\": 100, \"minimum\": 1, \"title\": \"Quantity\", \"type\": \"integer\"}, \"paid\": {\"default\": false, \"title\": \"Paid\", \"type\": \"boolean\"}, \"note\": {\"anyOf\": [{\"maxLength\": 20, \"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Note\"}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"red\"}, \"label\": {\"default\": \"\\u00e9\", \"title\": \"Label\", \"type\": \"string\"}}, \"required\": [\"number\", \"issued_on\", \"owner_id\", \"lines\", \"first_line\"], \"title\": \"Invoice\", \"type\": \"object\"}",
+      "{\"$defs\": {\"Color\": {\"description\": \"A string enum of the sample schema.\", \"enum\": [\"red\", \"blue\"], \"title\": \"Color\", \"type\": \"string\"}, \"Line\": {\"description\": \"One line.\", \"properties\": {\"sku\": {\"title\": \"Sku\", \"type\": \"string\"}, \"amount\": {\"title\": \"Amount\", \"type\": \"number\"}}, \"required\": [\"sku\", \"amount\"], \"title\": \"Line\", \"type\": \"object\", \"additionalProperties\": false}}, \"description\": \"An invoice.\\n\\nWith two paragraphs.\", \"properties\": {\"number\": {\"description\": \"As printed.\", \"title\": \"Invoice no.\", \"type\": \"string\"}, \"issued_on\": {\"format\": \"date\", \"title\": \"Issued On\", \"type\": \"string\"}, \"paid_at\": {\"anyOf\": [{\"format\": \"date-time\", \"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Paid At\"}, \"owner_id\": {\"format\": \"uuid\", \"title\": \"Owner Id\", \"type\": \"string\"}, \"lines\": {\"items\": {\"$ref\": \"#/$defs/Line\"}, \"title\": \"Lines\", \"type\": \"array\"}, \"first_line\": {\"$ref\": \"#/$defs/Line\"}, \"extra_line\": {\"anyOf\": [{\"$ref\": \"#/$defs/Line\"}, {\"type\": \"null\"}], \"default\": null}, \"tags\": {\"items\": {\"type\": \"string\"}, \"title\": \"Tags\", \"type\": \"array\"}, \"quantity\": {\"default\": 3, \"title\": \"Quantity\", \"type\": \"integer\"}, \"paid\": {\"default\": false, \"title\": \"Paid\", \"type\": \"boolean\"}, \"note\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Note\"}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"red\"}, \"label\": {\"default\": \"\\u00e9\", \"title\": \"Label\", \"type\": \"string\"}}, \"required\": [\"number\", \"issued_on\", \"owner_id\", \"lines\", \"first_line\"], \"title\": \"Invoice\", \"type\": \"object\", \"additionalProperties\": false}"
+    ],
+    "Node": [
+      "{\"$defs\": {\"Node\": {\"description\": \"A tree.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Node\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"name\"], \"title\": \"Node\", \"type\": \"object\"}}, \"$ref\": \"#/$defs/Node\"}",
+      "{\"$defs\": {\"Node\": {\"description\": \"A tree.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"children\": {\"items\": {\"$ref\": \"#/$defs/Node\"}, \"title\": \"Children\", \"type\": \"array\"}}, \"required\": [\"name\"], \"title\": \"Node\", \"type\": \"object\", \"additionalProperties\": false}}, \"$ref\": \"#/$defs/Node\"}"
+    ]
+  },
+  "structured": [
+    {
+      "text": "{\"name\": \"a\", \"score\": 1}",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 1
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a",
+        "score": 1
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "```json\n{\"name\": \"a\"}\n```",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "```JSON {\"name\": \"a\"}```",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "```\n[{\"name\": \"a\"}]\n```",
+      "parsed": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": [
+              {
+                "name": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "list": [
+        {
+          "name": "a"
+        }
+      ],
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      }
+    },
+    {
+      "text": "Here you go:\n```json\n[{\"name\": \"a\"}, {\"nome\": 1}]\n```\nAnything else?",
+      "parsed": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": [
+              {
+                "name": "a"
+              },
+              {
+                "nome": 1
+              }
+            ]
+          }
+        ]
+      },
+      "list": [
+        {
+          "name": "a"
+        },
+        {
+          "nome": 1
+        }
+      ],
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "items": [
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "nome": 1
+            }
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      }
+    },
+    {
+      "text": "Sure! {\"name\": \"a [sic] }\", \"score\": 2} hope it helps",
+      "parsed": {
+        "ok": {
+          "name": "a [sic] }",
+          "score": 2
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a [sic] }",
+        "score": 2
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "[{\"name\": \"a\"}]]",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": [
+        {
+          "name": "a"
+        }
+      ],
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      }
+    },
+    {
+      "text": "{\"name\": \"a\"}}",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"name\": \"\\\"}{\"}",
+      "parsed": {
+        "ok": {
+          "name": "\"}{",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "\"}{"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"name\": \"a\", \"score\": ",
+      "parsed": {
+        "message": "could not parse a JSON object from the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"name\": oops}",
+      "parsed": {
+        "message": "could not parse a JSON object from the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "nothing here",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "   ",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "[1, 2]",
+      "parsed": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "list": [
+        1,
+        2
+      ],
+      "object": null,
+      "items": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 1
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": []
+      }
+    },
+    {
+      "text": "\"text\"",
+      "parsed": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "[]",
+      "parsed": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      },
+      "list": [],
+      "object": null,
+      "items": {
+        "ok": []
+      },
+      "valid_items": {
+        "ok": []
+      }
+    },
+    {
+      "text": "{}",
+      "parsed": {
+        "items": [
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      },
+      "list": null,
+      "object": {},
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"items\": [{\"name\": \"a\"}]}",
+      "parsed": {
+        "items": [
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "items": [
+                {
+                  "name": "a"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "list": [
+        {
+          "name": "a"
+        }
+      ],
+      "object": {
+        "items": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": [
+          {
+            "name": "a",
+            "score": 0
+          }
+        ]
+      }
+    },
+    {
+      "text": "[[{\"name\": \"a\"}], 1] trailing",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": [
+        [
+          {
+            "name": "a"
+          }
+        ],
+        1
+      ],
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "items": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": [
+              {
+                "name": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "valid_items": {
+        "ok": []
+      }
+    },
+    {
+      "text": "```",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "``````",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "```json```",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "```json\n{\"name\": \"a\"}",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"name\": \"a\"}\n```",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "a ``` b ``` c {\"name\": \"a\"}",
+      "parsed": {
+        "message": "no JSON object found in the model output"
+      },
+      "list": null,
+      "object": null,
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": " {\"name\": \"ação\"} ",
+      "parsed": {
+        "ok": {
+          "name": "ação",
+          "score": 0
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "ação"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"score\": \"x\"}",
+      "parsed": {
+        "items": [
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "score": "x"
+            }
+          },
+          {
+            "type": "int_parsing",
+            "loc": [
+              "score"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "x"
+          }
+        ]
+      },
+      "list": null,
+      "object": {
+        "score": "x"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    },
+    {
+      "text": "{\"name\": \"a\", \"score\": \"5\"}",
+      "parsed": {
+        "ok": {
+          "name": "a",
+          "score": 5
+        }
+      },
+      "list": null,
+      "object": {
+        "name": "a",
+        "score": "5"
+      },
+      "items": {
+        "message": "no JSON array found in the model output"
+      },
+      "valid_items": {
+        "message": "no JSON array found in the model output"
+      }
+    }
+  ],
+  "lists": [
+    {
+      "name": "first try",
+      "replies": [
+        "[{\"name\": \"a\"}]"
+      ],
+      "options": {},
+      "ok": [
+        {
+          "name": "a",
+          "score": 0
+        }
+      ],
+      "temperatures": [
+        0.0
+      ],
+      "budgets": [
+        null
+      ]
+    },
+    {
+      "name": "third try",
+      "replies": [
+        "no",
+        "still no",
+        "[{\"name\": \"a\"}, {\"x\": 1}]"
+      ],
+      "options": {},
+      "ok": [
+        {
+          "name": "a",
+          "score": 0
+        }
+      ],
+      "temperatures": [
+        0.0,
+        0.2,
+        0.4
+      ],
+      "budgets": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "empty is success",
+      "replies": [
+        "[]"
+      ],
+      "options": {},
+      "ok": [],
+      "temperatures": [
+        0.0
+      ],
+      "budgets": [
+        null
+      ]
+    },
+    {
+      "name": "gives up",
+      "replies": [
+        "no",
+        "no",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "options": {},
+      "format": {
+        "attempts": 3,
+        "last_output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "temperatures": [
+        0.0,
+        0.2,
+        0.4
+      ],
+      "budgets": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "strict item",
+      "replies": [
+        "[{\"x\": 1}]"
+      ],
+      "options": {
+        "skip_invalid": false
+      },
+      "items": [
+        {
+          "type": "missing",
+          "loc": [
+            "name"
+          ],
+          "msg": "Field required",
+          "input": {
+            "x": 1
+          }
+        }
+      ],
+      "temperatures": [
+        0.0
+      ],
+      "budgets": [
+        null
+      ]
+    },
+    {
+      "name": "no attempts",
+      "replies": [],
+      "options": {
+        "max_attempts": 0
+      },
+      "message": "max_attempts must be at least 1",
+      "temperatures": [],
+      "budgets": []
+    },
+    {
+      "name": "step",
+      "replies": [
+        "no",
+        "[]"
+      ],
+      "options": {
+        "temperature_step": 0.5,
+        "max_attempts": 2
+      },
+      "ok": [],
+      "temperatures": [
+        0.0,
+        0.5
+      ],
+      "budgets": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "keeps the config",
+      "replies": [
+        "[]"
+      ],
+      "options": {
+        "config": {
+          "max_new_tokens": 9,
+          "temperature": 1.5
+        }
+      },
+      "ok": [],
+      "temperatures": [
+        0.0
+      ],
+      "budgets": [
+        9
+      ]
+    }
+  ],
+  "completions": [
+    {
+      "text": "{\"name\": \"a\"}",
+      "stop": "end",
+      "ok": true,
+      "output": {
+        "name": "a",
+        "score": 0
+      },
+      "error": null
+    },
+    {
+      "text": "{\"name\": \"a\"}",
+      "stop": "max_tokens",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"name\": \"a\"}",
+      "stop": "refusal",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"name\": \"a\"}",
+      "stop": "tool_use",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"name\": \"a\"}",
+      "stop": "other",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"score\": 1}",
+      "stop": "end",
+      "ok": false,
+      "output": null,
+      "error": {
+        "items": [
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "score": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "text": "{\"score\": 1}",
+      "stop": "max_tokens",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"score\": 1}",
+      "stop": "refusal",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"score\": 1}",
+      "stop": "tool_use",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "{\"score\": 1}",
+      "stop": "other",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "sorry",
+      "stop": "end",
+      "ok": false,
+      "output": null,
+      "error": {
+        "message": "no JSON object found in the model output"
+      }
+    },
+    {
+      "text": "sorry",
+      "stop": "max_tokens",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "sorry",
+      "stop": "refusal",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "sorry",
+      "stop": "tool_use",
+      "ok": false,
+      "output": null,
+      "error": null
+    },
+    {
+      "text": "sorry",
+      "stop": "other",
+      "ok": false,
+      "output": null,
+      "error": null
+    }
+  ],
+  "parts": {
+    "image": {
+      "type": "image_url",
+      "image_url": {
+        "url": "data:image/png;base64,iVBOR/8A"
+      }
+    },
+    "document": {
+      "type": "file",
+      "file": {
+        "filename": "document.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjc="
+      }
+    },
+    "named": {
+      "type": "file",
+      "file": {
+        "filename": "agenda.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjc="
+      }
+    },
+    "unnamed": {
+      "type": "file",
+      "file": {
+        "filename": "document.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjc="
+      }
+    },
+    "refused": {
+      "message": "document_part accepts ['application/pdf'], got 'text/plain'; send plain text as a text part."
+    },
+    "empty": {
+      "message": "document_part got empty data."
+    }
+  },
+  "usage": [
+    [
+      null,
+      null
+    ],
+    [
+      "x",
+      null
+    ],
+    [
+      {},
+      {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "cache_hit_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": 10,
+        "completion_tokens": 5,
+        "total_tokens": 15
+      },
+      {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "cache_hit_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": 10,
+        "completion_tokens": 5
+      },
+      {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "cache_hit_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": 10,
+        "completion_tokens": 5,
+        "total_tokens": 99,
+        "prompt_cache_hit_tokens": 4
+      },
+      {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 99,
+        "cache_hit_tokens": 4,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": 10,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "prompt_tokens_details": {
+          "cached_tokens": 7
+        }
+      },
+      {
+        "input_tokens": 10,
+        "output_tokens": 0,
+        "total_tokens": 10,
+        "cache_hit_tokens": 7,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": "12",
+        "prompt_tokens_details": {
+          "cached_tokens": "7"
+        }
+      },
+      {
+        "input_tokens": 12,
+        "output_tokens": 0,
+        "total_tokens": 12,
+        "cache_hit_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ],
+    [
+      {
+        "prompt_tokens": 1.9,
+        "prompt_tokens_details": null
+      },
+      {
+        "input_tokens": 1,
+        "output_tokens": 0,
+        "total_tokens": 1,
+        "cache_hit_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ]
+  ],
+  "counts": [
+    [
+      [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      50
+    ]
+  ],
+  "truncated": [
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 0,
+      "kept": [
+        0,
+        5,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 10,
+      "kept": [
+        0,
+        5,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 20,
+      "kept": [
+        0,
+        5,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 25,
+      "kept": [
+        0,
+        5,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 30,
+      "kept": [
+        0,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 35,
+      "kept": [
+        0,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 45,
+      "kept": [
+        0,
+        5,
+        2,
+        3,
+        4,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": true,
+      "budget": 100,
+      "kept": [
+        0,
+        5,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 0,
+      "kept": [
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 10,
+      "kept": [
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 20,
+      "kept": [
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 25,
+      "kept": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 30,
+      "kept": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 35,
+      "kept": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 45,
+      "kept": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        },
+        {
+          "role": "system",
+          "content": "still brief"
+        },
+        {
+          "role": "assistant",
+          "content": "seven eight"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "nine ten"
+            }
+          ]
+        }
+      ],
+      "keep_system": false,
+      "budget": 100,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 0,
+      "kept": [
+        0,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 10,
+      "kept": [
+        0,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 20,
+      "kept": [
+        0,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 25,
+      "kept": [
+        0,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 30,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 35,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 45,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": true,
+      "budget": 100,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 0,
+      "kept": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 10,
+      "kept": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 20,
+      "kept": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 25,
+      "kept": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 30,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 35,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 45,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "system",
+          "content": "be brief"
+        },
+        {
+          "role": "user",
+          "content": "one two three"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "g",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "four five"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "six"
+        }
+      ],
+      "keep_system": false,
+      "budget": 100,
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 0,
+      "kept": [
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 10,
+      "kept": [
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 20,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 25,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 30,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 35,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 45,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": true,
+      "budget": 100,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 0,
+      "kept": [
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 10,
+      "kept": [
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 20,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 25,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 30,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 35,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 45,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [
+        {
+          "role": "tool",
+          "content": "a b"
+        },
+        {
+          "role": "tool",
+          "content": "c"
+        },
+        {
+          "role": "user",
+          "content": "d"
+        }
+      ],
+      "keep_system": false,
+      "budget": 100,
+      "kept": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 0,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 10,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 20,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 25,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 30,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 35,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 45,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": true,
+      "budget": 100,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 0,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 10,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 20,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 25,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 30,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 35,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 45,
+      "kept": []
+    },
+    {
+      "messages": [],
+      "keep_system": false,
+      "budget": 100,
+      "kept": []
+    }
+  ],
+  "hosted": {
+    "errors": [
+      [
+        "anthropic",
+        401,
+        {
+          "request-id": "req_1"
+        },
+        "{\"type\": \"error\", \"error\": {\"type\": \"authentication_error\", \"message\": \"invalid x-api-key\"}, \"request_id\": \"req_body\"}",
+        {
+          "class": "HostedAuthenticationError",
+          "message": "anthropic answered 401 (authentication_error: invalid x-api-key)",
+          "provider": "anthropic",
+          "status_code": 401,
+          "error_type": "authentication_error",
+          "detail": "invalid x-api-key",
+          "request_id": "req_1",
+          "retry_after": null
+        }
+      ],
+      [
+        "anthropic",
+        529,
+        {},
+        "{\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}, \"request_id\": \"req_2\"}",
+        {
+          "class": "HostedServerError",
+          "message": "anthropic answered 529 (overloaded_error: Overloaded)",
+          "provider": "anthropic",
+          "status_code": 529,
+          "error_type": "overloaded_error",
+          "detail": "Overloaded",
+          "request_id": "req_2",
+          "retry_after": null
+        }
+      ],
+      [
+        "openai",
+        429,
+        {
+          "retry-after": "2.5"
+        },
+        "{\"error\": {\"message\": \"slow down\", \"type\": \"requests\", \"param\": null, \"code\": null}}",
+        {
+          "class": "HostedRateLimitError",
+          "message": "openai answered 429 (requests: slow down)",
+          "provider": "openai",
+          "status_code": 429,
+          "error_type": "requests",
+          "detail": "slow down",
+          "request_id": null,
+          "retry_after": 2.5
+        }
+      ],
+      [
+        "openai",
+        429,
+        {
+          "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"
+        },
+        "{\"error\": {\"message\": \"slow down\"}}",
+        {
+          "class": "HostedRateLimitError",
+          "message": "openai answered 429 (slow down)",
+          "provider": "openai",
+          "status_code": 429,
+          "error_type": null,
+          "detail": "slow down",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "openai",
+        403,
+        {},
+        "{\"error\": {\"message\": \"no access\", \"type\": null}}",
+        {
+          "class": "HostedAuthenticationError",
+          "message": "openai answered 403 (no access)",
+          "provider": "openai",
+          "status_code": 403,
+          "error_type": null,
+          "detail": "no access",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "openai",
+        400,
+        {},
+        "{\"error\": {\"message\": \"\", \"type\": \"bad\"}}",
+        {
+          "class": "HostedAPIError",
+          "message": "openai answered 400 (bad: {\"error\": {\"message\": \"\", \"type\": \"bad\"}})",
+          "provider": "openai",
+          "status_code": 400,
+          "error_type": "bad",
+          "detail": "{\"error\": {\"message\": \"\", \"type\": \"bad\"}}",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "deepseek",
+        402,
+        {},
+        "{\"error\": \"balance\"}",
+        {
+          "class": "HostedAPIError",
+          "message": "deepseek answered 402 ({\"error\": \"balance\"})",
+          "provider": "deepseek",
+          "status_code": 402,
+          "error_type": null,
+          "detail": "{\"error\": \"balance\"}",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "google",
+        500,
+        {},
+        "<html>oops</html>",
+        {
+          "class": "HostedServerError",
+          "message": "google answered 500 (<html>oops</html>)",
+          "provider": "google",
+          "status_code": 500,
+          "error_type": null,
+          "detail": "<html>oops</html>",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "google",
+        503,
+        {},
+        "",
+        {
+          "class": "HostedServerError",
+          "message": "google answered 503",
+          "provider": "google",
+          "status_code": 503,
+          "error_type": null,
+          "detail": "",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "google",
+        418,
+        {},
+        "[1]",
+        {
+          "class": "HostedAPIError",
+          "message": "google answered 418 ([1])",
+          "provider": "google",
+          "status_code": 418,
+          "error_type": null,
+          "detail": "[1]",
+          "request_id": null,
+          "retry_after": null
+        }
+      ]
+    ],
+    "stream": [
+      [
+        "invalid_request_error",
+        {
+          "class": "HostedAPIError",
+          "message": "anthropic failed mid-stream (invalid_request_error: why)",
+          "provider": "anthropic",
+          "status_code": 400,
+          "error_type": "invalid_request_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "authentication_error",
+        {
+          "class": "HostedAuthenticationError",
+          "message": "anthropic failed mid-stream (authentication_error: why)",
+          "provider": "anthropic",
+          "status_code": 401,
+          "error_type": "authentication_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "billing_error",
+        {
+          "class": "HostedAPIError",
+          "message": "anthropic failed mid-stream (billing_error: why)",
+          "provider": "anthropic",
+          "status_code": 402,
+          "error_type": "billing_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "permission_error",
+        {
+          "class": "HostedAuthenticationError",
+          "message": "anthropic failed mid-stream (permission_error: why)",
+          "provider": "anthropic",
+          "status_code": 403,
+          "error_type": "permission_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "not_found_error",
+        {
+          "class": "HostedAPIError",
+          "message": "anthropic failed mid-stream (not_found_error: why)",
+          "provider": "anthropic",
+          "status_code": 404,
+          "error_type": "not_found_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "conflict_error",
+        {
+          "class": "HostedAPIError",
+          "message": "anthropic failed mid-stream (conflict_error: why)",
+          "provider": "anthropic",
+          "status_code": 409,
+          "error_type": "conflict_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "request_too_large",
+        {
+          "class": "HostedAPIError",
+          "message": "anthropic failed mid-stream (request_too_large: why)",
+          "provider": "anthropic",
+          "status_code": 413,
+          "error_type": "request_too_large",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "rate_limit_error",
+        {
+          "class": "HostedRateLimitError",
+          "message": "anthropic failed mid-stream (rate_limit_error: why)",
+          "provider": "anthropic",
+          "status_code": 429,
+          "error_type": "rate_limit_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "api_error",
+        {
+          "class": "HostedServerError",
+          "message": "anthropic failed mid-stream (api_error: why)",
+          "provider": "anthropic",
+          "status_code": 500,
+          "error_type": "api_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "timeout_error",
+        {
+          "class": "HostedServerError",
+          "message": "anthropic failed mid-stream (timeout_error: why)",
+          "provider": "anthropic",
+          "status_code": 504,
+          "error_type": "timeout_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "overloaded_error",
+        {
+          "class": "HostedServerError",
+          "message": "anthropic failed mid-stream (overloaded_error: why)",
+          "provider": "anthropic",
+          "status_code": 529,
+          "error_type": "overloaded_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ],
+      [
+        "brand_new_error",
+        {
+          "class": "HostedServerError",
+          "message": "anthropic failed mid-stream (brand_new_error: why)",
+          "provider": "anthropic",
+          "status_code": 500,
+          "error_type": "brand_new_error",
+          "detail": "why",
+          "request_id": null,
+          "retry_after": null
+        }
+      ]
+    ],
+    "table": [
+      [
+        "invalid_request_error",
+        400
+      ],
+      [
+        "authentication_error",
+        401
+      ],
+      [
+        "billing_error",
+        402
+      ],
+      [
+        "permission_error",
+        403
+      ],
+      [
+        "not_found_error",
+        404
+      ],
+      [
+        "conflict_error",
+        409
+      ],
+      [
+        "request_too_large",
+        413
+      ],
+      [
+        "rate_limit_error",
+        429
+      ],
+      [
+        "api_error",
+        500
+      ],
+      [
+        "timeout_error",
+        504
+      ],
+      [
+        "overloaded_error",
+        529
+      ]
+    ],
+    "lines": [
+      [
+        "data: {\"a\": 1}",
+        {
+          "a": 1
+        }
+      ],
+      [
+        "data:{\"a\": 1}",
+        {
+          "a": 1
+        }
+      ],
+      [
+        "  data: {\"a\": 1}\r",
+        {
+          "a": 1
+        }
+      ],
+      [
+        "data: [DONE]",
+        null
+      ],
+      [
+        "data:",
+        null
+      ],
+      [
+        "event: ping",
+        null
+      ],
+      [
+        "",
+        null
+      ],
+      [
+        ": keep-alive",
+        null
+      ],
+      [
+        "data: [1]",
+        null
+      ],
+      [
+        "data: {oops",
+        null
+      ],
+      [
+        "data: null",
+        null
+      ],
+      [
+        "x data: {\"a\": 1}",
+        null
+      ]
+    ]
+  },
+  "cache": {
+    "keys": [
+      [
+        "m",
+        "p",
+        {},
+        {},
+        "2d99a89b89d0146125c0b46401e12538ae1ecf1f4ec7aa41b9308a8d9ed5f1f9"
+      ],
+      [
+        "m",
+        "olá 🎉\n",
+        {
+          "temperature": 0.0,
+          "b": 1,
+          "a": [
+            1e-05,
+            1e+16,
+            true,
+            null
+          ]
+        },
+        {},
+        "f8cb356a9712156f4ed2aac31fa7000ab84829f1a033767fbe0483f9e8b3f3b1"
+      ],
+      [
+        "m",
+        "p",
+        {
+          "temperature": 0
+        },
+        {
+          "operation": "chat"
+        },
+        "aae5d4b1adecdf28dcdf02b5f236fda362b38f3aef992f71922c1bfe9d23ad88"
+      ],
+      [
+        "m",
+        "p",
+        {},
+        {
+          "identity": {
+            "revision": "r1",
+            "quantization": null
+          }
+        },
+        "ce3a8f133bc549be70c28ada7c82e059e601479c36c0965ac8cad0e49f7786af"
+      ],
+      [
+        "m",
+        "p",
+        {},
+        {
+          "identity": {
+            "revision": null
+          }
+        },
+        "2d99a89b89d0146125c0b46401e12538ae1ecf1f4ec7aa41b9308a8d9ed5f1f9"
+      ]
+    ],
+    "determinism": [
+      [
+        {},
+        false
+      ],
+      [
+        {
+          "do_sample": false
+        },
+        true
+      ],
+      [
+        {
+          "do_sample": true
+        },
+        false
+      ],
+      [
+        {
+          "temperature": 0
+        },
+        true
+      ],
+      [
+        {
+          "temperature": 0.0
+        },
+        true
+      ],
+      [
+        {
+          "temperature": 0.1
+        },
+        false
+      ],
+      [
+        {
+          "do_sample": false,
+          "temperature": 0.9
+        },
+        true
+      ],
+      [
+        {
+          "do_sample": 0
+        },
+        false
+      ],
+      [
+        {
+          "temperature": null
+        },
+        false
+      ]
+    ],
+    "operations": [
+      [
+        "set",
+        "a",
+        "1",
+        null,
+        1
+      ],
+      [
+        "set",
+        "b",
+        "2",
+        null,
+        2
+      ],
+      [
+        "get",
+        "a",
+        "1",
+        2
+      ],
+      [
+        "set",
+        "c",
+        "3",
+        null,
+        2
+      ],
+      [
+        "get",
+        "b",
+        null,
+        2
+      ],
+      [
+        "get",
+        "a",
+        "1",
+        2
+      ],
+      [
+        "set",
+        "c",
+        "4",
+        null,
+        2
+      ],
+      [
+        "set",
+        "d",
+        "5",
+        null,
+        2
+      ],
+      [
+        "get",
+        "a",
+        null,
+        2
+      ],
+      [
+        "get",
+        "c",
+        "4",
+        2
+      ]
+    ],
+    "calls": [
+      [
+        {
+          "temperature": 0
+        },
+        "1"
+      ],
+      [
+        {
+          "temperature": 0
+        },
+        "1"
+      ],
+      [
+        {
+          "temperature": 0.5
+        },
+        "2"
+      ],
+      [
+        {
+          "temperature": 0.5
+        },
+        "3"
+      ],
+      [
+        {},
+        "4"
+      ]
+    ]
+  },
+  "spans": [
+    {
+      "name": "chat m1",
+      "scope": "tempest.genai",
+      "attributes": {
+        "gen_ai.system": "tempest",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": "m1",
+        "gen_ai.usage.input_tokens": 12,
+        "gen_ai.usage.output_tokens": 3
+      },
+      "status": "UNSET",
+      "description": null,
+      "events": []
+    },
+    {
+      "name": "embed m2",
+      "scope": "tempest.genai",
+      "attributes": {
+        "gen_ai.system": "tempest",
+        "gen_ai.operation.name": "embed",
+        "gen_ai.request.model": "m2",
+        "gen_ai.request.note": "x"
+      },
+      "status": "UNSET",
+      "description": null,
+      "events": []
+    },
+    {
+      "name": "chat m3",
+      "scope": "tempest.genai",
+      "attributes": {
+        "gen_ai.system": "tempest",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": "m3"
+      },
+      "status": "ERROR",
+      "description": "ValueError: boom",
+      "events": [
+        "exception",
+        "exception"
+      ]
+    }
+  ]
+}

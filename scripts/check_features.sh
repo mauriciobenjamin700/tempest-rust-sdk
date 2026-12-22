@@ -77,6 +77,8 @@ COMBINATIONS=(
     testing,webpush
     testing,admin
     testing,openapi
+    genai-hosted,settings
+    genai-hosted,otel
 )
 
 log="$(mktemp)"

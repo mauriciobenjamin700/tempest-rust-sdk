@@ -7,6 +7,10 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- O `Debug` de `AnthropicKwargs`, `OpenAiKwargs`, `OpenAiSpeechKwargs`,
+  `DeepSeekKwargs`, `GeminiKwargs` e `HostedGenAiKwargs` não mostra mais a chave.
+- `HostedProvider` e `GOOGLE_EFFORT_VALUES` moram em `genai`; os caminhos em
+  `settings` continuam valendo.
 - `ManualPayoutServiceOptions` ganha `clock: Option<UtcClock>`, usado pelas
   ações do admin para carimbar `completed_at`, `rejected_at` e `updated_at`
   com o relógio do painel; `edit_submit` passa o nome dos arquivos enviados
@@ -34,6 +38,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `#[model(..., zap_inbound_message)]` e `#[model(..., zap_delivery)]`; com
   `api` e `db`, o `make_zap_inbox_router`. `ZapSendFailedException`
   (`502 ZAP_SEND_FAILED`). Em `messaging::zap_ws`, os frames do WebSocket. O `Debug` de `ZapHttpKwargs` não mostra mais a chave.
+- `genai` (D123): os contratos de geração, sempre compilados. Mensagens e
+  chamadas de ferramenta em tipos fechados (`ChatMessage`, `ToolCall`), os
+  traits `ChatBackend`, `ToolCallingBackend`, `TextBackend`,
+  `ChatStreamingBackend`, `ToolStreamingBackend`, `StructuredTextBackend`,
+  `StructuredCompletionBackend`, `SupportsEmbed` e `SupportsRetrieve`,
+  `GenerationConfig`, `TokenUsage` e `truncate_messages`, `parse_structured`,
+  `generate_structured_list`, `HostedApiError`, `cached_generate`,
+  `BatchScheduler` e `GenAiSpan`. O `RedisGenerationCache` pede `cache`; os
+  spans saem com `otel`.
+- Feature `genai-hosted` (D123): `AnthropicGenerator`, `OpenAiCompatGenerator`
+  (OpenAI, Gemini, DeepSeek, vLLM), `OpenAiCompatEmbedder` e `hosted_generator`,
+  que escolhe o provedor pelo id do modelo. Os `*Kwargs` de `HostedGenAiSettings`
+  viram as opções com `.into()`.
+- `Schema::model_json_schema()` e `Schema::schema_name()`: o `derive(Schema)`
+  gera o JSON Schema do struct, igual ao do Pydantic, com o atributo novo
+  `description = "..."`. `FromInput` ganha `json_schema` e `json_default`, com
+  padrão.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

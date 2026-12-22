@@ -10,6 +10,7 @@ mod choice;
 mod constraints;
 mod datetime;
 mod email;
+mod json_schema;
 mod scalars;
 mod timedelta;
 
@@ -27,6 +28,7 @@ pub use constraints::{
 #[cfg(feature = "geo")]
 pub(crate) use datetime::AwareDatetime;
 pub use email::EmailStr;
+pub use json_schema::{FieldJsonSchema, JsonSchemaGenerator, field_json_schema, model_schema};
 pub(crate) use timedelta::serialize_time_delta;
 
 /// What parsing found wrong so far.
@@ -135,6 +137,22 @@ pub trait FromInput: Sized {
     fn input_text(&self) -> Option<String> {
         None
     }
+
+    /// The JSON Schema of the type, as Pydantic writes it. A hand-written
+    /// type that does not say accepts anything (`{}`); an enum returns
+    /// [`JsonSchemaGenerator::string_enum`].
+    #[must_use]
+    fn json_schema(generator: &mut JsonSchemaGenerator) -> Map<String, Value> {
+        let _ = generator;
+        Map::new()
+    }
+
+    /// The value as the `default` of a JSON Schema, or `None` to leave the
+    /// keyword out, as Pydantic does for a `default_factory`.
+    #[must_use]
+    fn json_default(&self) -> Option<Value> {
+        None
+    }
 }
 
 /// The control a form draws for a schema field: Python's
@@ -211,6 +229,37 @@ pub trait Schema: FromInput {
     /// [`ValidateError::App`] when a validator raised.
     fn model_validate(value: &Value) -> Result<Self, ValidateError> {
         parse_input(value, &[])
+    }
+
+    /// Pydantic's `model_json_schema()`: the JSON Schema of the struct, its
+    /// documentation comment as the `description`.
+    ///
+    /// ```
+    /// use tempest_rust_sdk::Schema;
+    ///
+    /// /// An invoice.
+    /// #[derive(Schema)]
+    /// struct Invoice {
+    ///     #[schema(description = "As printed", min_length = 1)]
+    ///     number: String,
+    /// }
+    ///
+    /// assert_eq!(
+    ///     Invoice::model_json_schema().to_string(),
+    ///     r#"{"description":"An invoice.","properties":{"number":{"description":"As printed","minLength":1,"title":"Number","type":"string"}},"required":["number"],"title":"Invoice","type":"object"}"#,
+    /// );
+    /// ```
+    #[must_use]
+    fn model_json_schema() -> Value {
+        JsonSchemaGenerator::document::<Self>()
+    }
+
+    /// The name of the struct: Python's `__name__`.
+    #[must_use]
+    fn schema_name() -> &'static str {
+        let full: &'static str = std::any::type_name::<Self>();
+        let path: &'static str = full.split('<').next().unwrap_or(full);
+        path.rsplit("::").next().unwrap_or(path)
     }
 }
 

@@ -253,6 +253,10 @@ verificações `assert_schema_metadata` e `assert_subject_graph_valid`.
 
 `mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.
 
+**Em 22/12/2026:** os contratos de `genai` e os provedores hospedados (D123):
+Anthropic e a API de chat da OpenAI (OpenAI, Gemini, DeepSeek, vLLM), com a
+feature `genai-hosted`.
+
 **Adiantado em 14/12/2026:** o núcleo offline de `geo` (D103), feature
 `geo`: `haversine_km`, a geometria esférica, o codec de *polyline*, os 5571
 municípios do IBGE (código, nome, busca tolerante a erro e em texto livre,

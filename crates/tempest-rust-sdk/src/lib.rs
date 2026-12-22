@@ -75,6 +75,11 @@
 //! webhook extractor and router behind `api`, the inbox behind `db` and its
 //! router behind both), and its `WebSocket` under `zap_ws`, with the connection
 //! behind `http` + `websocket`.
+//! Text generation (the backend traits, messages, token accounting, JSON
+//! read out of a reply, completion cache, batching) lives under
+//! `tempest_rust_sdk::genai`, always compiled, with the Redis cache behind
+//! `cache`, the spans behind `otel` and the hosted providers (Anthropic,
+//! OpenAI, Gemini, DeepSeek) behind `genai-hosted`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -114,6 +119,7 @@ mod encoding;
 pub mod eventsourcing;
 pub mod exceptions;
 pub mod flags;
+pub mod genai;
 #[cfg(feature = "geo")]
 pub mod geo;
 #[cfg(any(feature = "firebase", feature = "google-drive"))]
@@ -803,6 +809,14 @@ mod docs_examples {
     ))]
     #[doc = include_str!("../../../docs/zap.en.md")]
     struct ZapEnUs;
+
+    #[cfg(all(feature = "genai-hosted", feature = "settings"))]
+    #[doc = include_str!("../../../docs/genai.md")]
+    struct GenAiPtBr;
+
+    #[cfg(all(feature = "genai-hosted", feature = "settings"))]
+    #[doc = include_str!("../../../docs/genai.en.md")]
+    struct GenAiEnUs;
 }
 
 #[cfg(test)]

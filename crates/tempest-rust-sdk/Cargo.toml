@@ -23,7 +23,7 @@ sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "registry", "std"] }
 fancy-regex = { version = "0.21.0", default-features = false, features = ["std", "unicode", "perf"] }
-tokio = { version = "1.54.1", default-features = false, features = ["rt", "time"] }
+tokio = { version = "1.54.1", default-features = false, features = ["rt", "sync", "time"] }
 tower = { version = "0.5.3", default-features = false, optional = true }
 http-body = { version = "1.1.0", optional = true }
 tempest-rust-sdk-macros = { version = "=0.1.0", path = "../tempest-rust-sdk-macros" }
@@ -87,6 +87,7 @@ share = ["api"]
 rooms = ["dep:getrandom", "tokio/net", "tokio/sync", "tokio/time", "tokio/io-util", "tokio/rt", "tokio/macros"]
 webpush = ["api", "db", "http", "settings", "dep:p256", "p256/ecdh", "p256/pkcs8", "dep:aes-gcm", "dep:getrandom", "dep:hmac", "tokio/sync"]
 firebase = ["auth", "api", "http", "dep:rsa", "rsa/encoding", "sha2/oid"]
+genai-hosted = ["http"]
 google-drive = ["http", "dep:http-body", "dep:rsa", "rsa/encoding", "sha2/oid"]
 oidc = ["api", "http", "dep:rsa", "dep:p256", "dep:ed25519-dalek", "sha2/oid", "tokio/sync"]
 queue = ["dep:lapin", "dep:futures-core", "tokio/sync", "tokio/time"]

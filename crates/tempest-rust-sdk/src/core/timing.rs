@@ -275,7 +275,7 @@ pub(crate) fn round_to(value: f64, digits: usize) -> f64 {
     format!("{value:.digits$}").parse().unwrap_or(value)
 }
 
-fn short_type_name<T>() -> &'static str {
+pub(crate) fn short_type_name<T>() -> &'static str {
     let full: &'static str = std::any::type_name::<T>();
     let base: &'static str = full.split('<').next().unwrap_or(full);
     base.rsplit("::").next().unwrap_or(base)

@@ -50,6 +50,10 @@ pub(crate) fn serialize_time_delta<S: Serializer>(
 }
 
 impl FromInput for TimeDelta {
+    fn json_schema(_generator: &mut super::JsonSchemaGenerator) -> Map<String, Value> {
+        super::json_schema::formatted("duration")
+    }
+
     fn input_text(&self) -> Option<String> {
         to_duration(*self).map(|duration| duration.to_string())
     }

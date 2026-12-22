@@ -93,6 +93,10 @@ fn from_number(number: &serde_json::Number) -> Result<speedate::DateTime, ParseE
 }
 
 impl FromInput for DateTime<Utc> {
+    fn json_schema(_generator: &mut super::JsonSchemaGenerator) -> Map<String, Value> {
+        super::json_schema::formatted("date-time")
+    }
+
     fn input_kind() -> super::InputKind {
         super::InputKind::DateTime
     }
@@ -186,6 +190,10 @@ const fn is_midnight(parsed: &speedate::DateTime) -> bool {
 }
 
 impl FromInput for NaiveDate {
+    fn json_schema(_generator: &mut super::JsonSchemaGenerator) -> Map<String, Value> {
+        super::json_schema::formatted("date")
+    }
+
     fn input_kind() -> super::InputKind {
         super::InputKind::Date
     }

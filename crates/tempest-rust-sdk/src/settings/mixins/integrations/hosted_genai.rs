@@ -4,94 +4,18 @@
 use std::fmt;
 
 use indexmap::IndexMap;
-use serde::Serialize;
 use serde_json::Value;
 
+use crate::genai::{
+    DEFAULT_ANTHROPIC_MODEL, DEFAULT_ANTHROPIC_URL, DEFAULT_DEEPSEEK_MODEL, DEFAULT_DEEPSEEK_URL,
+    DEFAULT_GOOGLE_OPENAI_URL, DEFAULT_OPENAI_URL, OPENAI_MAX_TOKENS_FIELD, resolve_provider,
+};
+pub use crate::genai::{GOOGLE_EFFORT_VALUES, HostedProvider};
 use crate::python::{repr_str, strip};
-use crate::schemas::Loc;
-use crate::schemas::input::{FromInput, InputErrors};
-use crate::settings::values::literal;
 use crate::settings::{
     AnthropicKwargs, DeepSeekKwargs, GeminiKwargs, HostedGenAiKwargs, OpenAiKwargs,
     OpenAiSpeechKwargs, SecretStr, Settings, SettingsField,
 };
-
-/// Effort values translated to Gemini's `reasoning_effort`: `xhigh` and
-/// `max` have no Gemini spelling, so they ask for the highest one it has.
-pub const GOOGLE_EFFORT_VALUES: [(&str, &str); 5] = [
-    ("low", "low"),
-    ("medium", "medium"),
-    ("high", "high"),
-    ("xhigh", "high"),
-    ("max", "high"),
-];
-
-/// Model-id prefixes and the provider each belongs to, checked in order.
-const MODEL_PREFIXES: [(&str, HostedProvider); 8] = [
-    ("claude-", HostedProvider::Anthropic),
-    ("gpt-", HostedProvider::Openai),
-    ("chatgpt-", HostedProvider::Openai),
-    ("o1", HostedProvider::Openai),
-    ("o3", HostedProvider::Openai),
-    ("o4", HostedProvider::Openai),
-    ("gemini-", HostedProvider::Google),
-    ("deepseek-", HostedProvider::Deepseek),
-];
-
-/// A hosted generation provider: `GENAI_PROVIDER`, the Python
-/// `Literal["anthropic", "openai", "google", "deepseek"]`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum HostedProvider {
-    /// `anthropic`.
-    Anthropic,
-    /// `openai`.
-    Openai,
-    /// `google`.
-    Google,
-    /// `deepseek`.
-    Deepseek,
-}
-
-impl HostedProvider {
-    const CHOICES: [(&'static str, Self); 4] = [
-        ("anthropic", Self::Anthropic),
-        ("openai", Self::Openai),
-        ("google", Self::Google),
-        ("deepseek", Self::Deepseek),
-    ];
-
-    /// The provider's name, as configured.
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Anthropic => "anthropic",
-            Self::Openai => "openai",
-            Self::Google => "google",
-            Self::Deepseek => "deepseek",
-        }
-    }
-
-    /// The provider named `name`, exactly.
-    fn from_name(name: &str) -> Option<Self> {
-        Self::CHOICES
-            .iter()
-            .find(|(choice, _)| *choice == name)
-            .map(|(_, provider)| *provider)
-    }
-}
-
-impl fmt::Display for HostedProvider {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-impl FromInput for HostedProvider {
-    fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
-        literal(input, &Self::CHOICES, loc, errors)
-    }
-}
 
 impl SettingsField for HostedProvider {}
 
@@ -108,20 +32,9 @@ impl fmt::Display for HostedGenAiError {
 
 impl std::error::Error for HostedGenAiError {}
 
-/// Read the provider off a model id, the Python `resolve_provider`.
-fn resolve_provider(model: &str) -> Result<HostedProvider, HostedGenAiError> {
-    let normalized: String = strip(model).to_lowercase();
-    MODEL_PREFIXES
-        .iter()
-        .find(|(prefix, _)| normalized.starts_with(prefix))
-        .map(|(_, provider)| *provider)
-        .ok_or_else(|| {
-            HostedGenAiError(format!(
-                "cannot tell the provider of model {} from its id; pass provider= explicitly \
-                 (anthropic, openai, google, deepseek).",
-                repr_str(model)
-            ))
-        })
+/// [`resolve_provider`], its message in this module's error.
+fn provider_of(model: &str) -> Result<HostedProvider, HostedGenAiError> {
+    resolve_provider(model).map_err(|error| HostedGenAiError(error.to_string()))
 }
 
 /// Keys, endpoints and models of the hosted providers: the Python
@@ -148,16 +61,16 @@ pub struct HostedGenAiSettings {
     #[settings(default)]
     pub anthropic_api_key: SecretStr,
     /// `ANTHROPIC_BASE_URL`. Default: `https://api.anthropic.com`.
-    #[settings(default = "https://api.anthropic.com")]
+    #[settings(default = DEFAULT_ANTHROPIC_URL)]
     pub anthropic_base_url: String,
     /// `ANTHROPIC_MODEL`. Default: `claude-opus-5-5`.
-    #[settings(default = "claude-opus-5-5")]
+    #[settings(default = DEFAULT_ANTHROPIC_MODEL)]
     pub anthropic_model: String,
     /// `OPENAI_API_KEY`. Default: `""`.
     #[settings(default)]
     pub openai_api_key: SecretStr,
     /// `OPENAI_BASE_URL`. Default: `https://api.openai.com/v1`.
-    #[settings(default = "https://api.openai.com/v1")]
+    #[settings(default = DEFAULT_OPENAI_URL)]
     pub openai_base_url: String,
     /// `OPENAI_MODEL`: required by
     /// [`openai_kwargs`](Self::openai_kwargs). Default: `""`.
@@ -171,17 +84,17 @@ pub struct HostedGenAiSettings {
     #[settings(default)]
     pub deepseek_api_key: SecretStr,
     /// `DEEPSEEK_BASE_URL`. Default: `https://api.deepseek.com`.
-    #[settings(default = "https://api.deepseek.com")]
+    #[settings(default = DEFAULT_DEEPSEEK_URL)]
     pub deepseek_base_url: String,
     /// `DEEPSEEK_MODEL`. Default: `deepseek-flash`.
-    #[settings(default = "deepseek-flash")]
+    #[settings(default = DEFAULT_DEEPSEEK_MODEL)]
     pub deepseek_model: String,
     /// `GOOGLE_API_KEY`. Default: `""`.
     #[settings(default)]
     pub google_api_key: SecretStr,
     /// `GOOGLE_BASE_URL`: Gemini's OpenAI-compatible root. Default:
     /// `https://generativelanguage.googleapis.com/v1beta/openai`.
-    #[settings(default = "https://generativelanguage.googleapis.com/v1beta/openai")]
+    #[settings(default = DEFAULT_GOOGLE_OPENAI_URL)]
     pub google_base_url: String,
     /// `GOOGLE_MODEL`: required by
     /// [`gemini_kwargs`](Self::gemini_kwargs). Default: `""`.
@@ -276,7 +189,7 @@ impl HostedGenAiSettings {
             api_key: self.openai_api_key.get_secret_value().to_owned(),
             base_url: self.openai_base_url.clone(),
             provider: "openai".to_owned(),
-            max_tokens_field: "max_completion_tokens".to_owned(),
+            max_tokens_field: OPENAI_MAX_TOKENS_FIELD.to_owned(),
             structured_output: "json_schema".to_owned(),
         })
     }
@@ -410,7 +323,7 @@ impl HostedGenAiSettings {
                     repr_str(name)
                 ))
             })?,
-            None => resolve_provider(model)?,
+            None => provider_of(model)?,
         };
         let (api_key, base_url) = self.provider_credentials(resolved);
         Ok(HostedGenAiKwargs {

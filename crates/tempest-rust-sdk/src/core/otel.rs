@@ -49,14 +49,23 @@ impl TimedSpan {
     /// Open `"<layer>.<op>"` with `tempest.layer` and `tempest.op`, from the
     /// global tracer provider: a no-op span until one is installed.
     pub(crate) fn start(layer: &str, op: &str) -> Self {
-        let tracer = global::tracer(TIMING_TRACER);
-        let parent: Context = Context::current();
-        let span = tracer
-            .span_builder(format!("{layer}.{op}"))
-            .with_attributes([
+        Self::open(
+            TIMING_TRACER,
+            format!("{layer}.{op}"),
+            vec![
                 KeyValue::new("tempest.layer", layer.to_owned()),
                 KeyValue::new("tempest.op", op.to_owned()),
-            ])
+            ],
+        )
+    }
+
+    /// Open the span `name` of the instrumentation scope `scope`.
+    pub(crate) fn open(scope: &'static str, name: String, attributes: Vec<KeyValue>) -> Self {
+        let tracer = global::tracer(scope);
+        let parent: Context = Context::current();
+        let span = tracer
+            .span_builder(name)
+            .with_attributes(attributes)
             .start_with_context(&tracer, &parent);
         Self {
             context: parent.with_span(span),
@@ -66,6 +75,11 @@ impl TimedSpan {
     /// Poll `future` with this span current.
     pub(crate) fn instrument<F: Future>(&self, future: F) -> WithContext<F> {
         future.with_context(self.context.clone())
+    }
+
+    /// Add an attribute.
+    pub(crate) fn set_attribute(&self, attribute: KeyValue) {
+        self.context.span().set_attribute(attribute);
     }
 
     /// Record a failure the way the Python span does: one `exception` event

@@ -35,6 +35,9 @@ pub struct FieldArgs {
     pub before: Option<Expr>,
     /// `title = "..."`: the form label, Pydantic's `Field(title=...)`.
     title: Option<syn::LitStr>,
+    /// `description = "..."`: Pydantic's `Field(description=...)`, for the
+    /// JSON Schema.
+    description: Option<syn::LitStr>,
 }
 
 impl FieldArgs {
@@ -63,6 +66,8 @@ impl FieldArgs {
             self.before = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("title") {
             self.title = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("description") {
+            self.description = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("default") {
             self.default = if meta.input.peek(syn::Token![=]) {
                 FieldDefault::Expr(meta.value()?.parse()?)
@@ -72,7 +77,7 @@ impl FieldArgs {
         } else {
             return Err(meta.error(
                 "expected `gt`, `ge`, `lt`, `le`, `allow_inf_nan`, `min_length`, `max_length`, \
-                 `validate`, `before`, `title` or `default`",
+                 `validate`, `before`, `title`, `description` or `default`",
             ));
         }
         Ok(())
@@ -113,6 +118,90 @@ fn field_info(ty: &syn::Type, name: &str, root: &TokenStream2, args: &FieldArgs)
             default: #default,
         }
     }
+}
+
+/// The JSON Schema of one field, and its name when the input must carry it.
+fn field_schema(ty: &syn::Type, name: &str, root: &TokenStream2, args: &FieldArgs) -> TokenStream2 {
+    let optional = |text: Option<&syn::LitStr>| {
+        text.map_or_else(
+            || quote!(::core::option::Option::None),
+            |text| quote!(::core::option::Option::Some(#text)),
+        )
+    };
+    let title: TokenStream2 = optional(args.title.as_ref());
+    let description: TokenStream2 = optional(args.description.as_ref());
+    let default: TokenStream2 = match &args.default {
+        FieldDefault::Required => quote! {
+            <#ty as #root::FromInput>::when_missing()
+                .and_then(|value| #root::FromInput::json_default(&value))
+        },
+        FieldDefault::Trait => {
+            quote!(#root::FromInput::json_default(&<#ty as ::core::default::Default>::default()))
+        }
+        FieldDefault::Expr(expr) => quote!({
+            let value: #ty = (#expr).into();
+            #root::FromInput::json_default(&value)
+        }),
+    };
+    let value: TokenStream2 = quote!(::tempest_rust_sdk::__private::serde_json::Value);
+    let mut constraints: Vec<TokenStream2> = Vec::new();
+    for (kind, bound) in &args.bounds {
+        let keyword: &str = match *kind {
+            "gt" => "exclusiveMinimum",
+            "ge" => "minimum",
+            "lt" => "exclusiveMaximum",
+            _ => "maximum",
+        };
+        constraints.push(quote!((#keyword, #value::from(#bound))));
+    }
+    if let Some(bound) = &args.min_length {
+        constraints.push(quote!(("minLength", #value::from(#bound))));
+    }
+    if let Some(bound) = &args.max_length {
+        constraints.push(quote!(("maxLength", #value::from(#bound))));
+    }
+    quote! {
+        (#name, #root::field_json_schema::<#ty>(generator, #root::FieldJsonSchema {
+            name: #name,
+            title: #title,
+            description: #description,
+            default: #default,
+            constraints: ::std::vec![#(#constraints),*],
+        }))
+    }
+}
+
+/// Whether the input must carry the field, as an expression.
+fn field_required(ty: &syn::Type, root: &TokenStream2, args: &FieldArgs) -> TokenStream2 {
+    match args.default {
+        FieldDefault::Required => quote!(<#ty as #root::FromInput>::when_missing().is_none()),
+        FieldDefault::Trait | FieldDefault::Expr(_) => quote!(false),
+    }
+}
+
+/// The documentation comment of the struct, without the leading blanks.
+fn documentation(attributes: &[syn::Attribute]) -> String {
+    let lines: Vec<String> = attributes
+        .iter()
+        .filter(|attribute| attribute.path().is_ident("doc"))
+        .filter_map(|attribute| match &attribute.meta {
+            syn::Meta::NameValue(pair) => match &pair.value {
+                Expr::Lit(syn::ExprLit {
+                    lit: syn::Lit::Str(text),
+                    ..
+                }) => Some(text.value()),
+                _ => None,
+            },
+            _ => None,
+        })
+        .map(|line| {
+            line.strip_prefix(' ')
+                .unwrap_or(&line)
+                .trim_end()
+                .to_owned()
+        })
+        .collect();
+    lines.join("\n").trim().to_owned()
 }
 
 /// The order pydantic-core checks the bounds in, reporting only the first
@@ -250,6 +339,35 @@ fn field_local(name: &str) -> syn::Ident {
     syn::Ident::new(&format!("__field_{name}"), proc_macro2::Span::call_site())
 }
 
+/// `FromInput::json_schema` of the struct.
+fn json_schema_method(
+    input: &DeriveInput,
+    root: &TokenStream2,
+    names: &[String],
+    required: &[TokenStream2],
+    schemas: &[TokenStream2],
+) -> TokenStream2 {
+    let schema_name: String = input.ident.to_string();
+    let description: String = documentation(&input.attrs);
+    quote! {
+        fn json_schema(
+            generator: &mut #root::JsonSchemaGenerator,
+        ) -> ::tempest_rust_sdk::__private::serde_json::Map<::std::string::String, ::tempest_rust_sdk::__private::serde_json::Value> {
+            let required: ::std::vec::Vec<&'static str> = [#((#names, #required)),*]
+                .into_iter()
+                .filter_map(|(name, required): (&'static str, bool)| required.then_some(name))
+                .collect();
+            #root::model_schema::<Self>(
+                generator,
+                #schema_name,
+                #description,
+                &required,
+                |generator| ::std::vec![#(#schemas),*],
+            )
+        }
+    }
+}
+
 /// Expand the derive.
 pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let Data::Struct(data) = &input.data else {
@@ -266,6 +384,8 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let mut types: Vec<syn::Type> = Vec::new();
     let mut parses: Vec<TokenStream2> = Vec::new();
     let mut infos: Vec<TokenStream2> = Vec::new();
+    let mut schemas: Vec<TokenStream2> = Vec::new();
+    let mut required: Vec<TokenStream2> = Vec::new();
     for field in &fields.named {
         let ident: syn::Ident = field.ident.clone().expect("named field");
         let name: String = ident.to_string().trim_start_matches("r#").to_owned();
@@ -279,11 +399,14 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
         parses.push(field_parse(field, &local, &name, &root, &args));
         locals.push(local);
         infos.push(field_info(&field.ty, &name, &root, &args));
+        schemas.push(field_schema(&field.ty, &name, &root, &args));
+        required.push(field_required(&field.ty, &root, &args));
         idents.push(ident);
         names.push(name);
         types.push(field.ty.clone());
     }
     let name: &syn::Ident = &input.ident;
+    let json_schema: TokenStream2 = json_schema_method(input, &root, &names, &required, &schemas);
     let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
     let after: TokenStream2 = if validate {
         quote! {
@@ -342,6 +465,8 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
                     }
                 }
             }
+
+            #json_schema
         }
     })
 }
