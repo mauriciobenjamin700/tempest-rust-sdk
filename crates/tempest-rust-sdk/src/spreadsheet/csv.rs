@@ -7,6 +7,8 @@
 //! character by character followed by an end-of-line marker. A quoted
 //! field spans lines; a quote inside an unquoted field is a character; a
 //! character after a closing quote joins the field (`strict=False`).
+//! `parse_gmaps_csv` reads through an `io.StringIO`, which splits on `\n`
+//! only: [`read_newline_records`].
 
 /// Characters one field may hold: `csv.field_size_limit()`'s default.
 pub const CSV_FIELD_SIZE_LIMIT: usize = 131_072;
@@ -166,6 +168,7 @@ impl Parser {
 }
 
 /// The lines of `text` as `TextIOWrapper(newline="")` yields them.
+#[cfg(feature = "spreadsheet")]
 fn lines(text: &str) -> Vec<&str> {
     let mut lines: Vec<&str> = Vec::new();
     let bytes: &[u8] = text.as_bytes();
@@ -204,7 +207,23 @@ fn lines(text: &str) -> Vec<&str> {
 ///
 /// [`CsvError`] with `_csv.Error`'s message: a field past
 /// [`CSV_FIELD_SIZE_LIMIT`] characters.
+#[cfg(feature = "spreadsheet")]
 pub fn read_records(text: &str) -> Result<Vec<Vec<String>>, CsvError> {
+    read_lines(lines(text))
+}
+
+/// Every record of `text`, as `list(csv.reader(io.StringIO(text)))` gives
+/// them: only `\n` ends a line, so a lone `\r` outside quotes is an error.
+///
+/// # Errors
+///
+/// As [`read_records`], plus the stray `\r`.
+#[cfg(all(feature = "geo", feature = "http"))]
+pub(crate) fn read_newline_records(text: &str) -> Result<Vec<Vec<String>>, CsvError> {
+    read_lines(text.split_inclusive('\n'))
+}
+
+fn read_lines<'a>(lines: impl IntoIterator<Item = &'a str>) -> Result<Vec<Vec<String>>, CsvError> {
     let mut parser: Parser = Parser {
         state: State::StartRecord,
         field: String::new(),
@@ -212,7 +231,7 @@ pub fn read_records(text: &str) -> Result<Vec<Vec<String>>, CsvError> {
         fields: Vec::new(),
     };
     let mut records: Vec<Vec<String>> = Vec::new();
-    for line in lines(text) {
+    for line in lines {
         for character in line.chars() {
             parser.process(Input::Char(character))?;
         }

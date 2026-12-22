@@ -14,6 +14,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::schemas::{BoundingBox, Coordinate};
+use crate::exceptions::{AppError, GmapsScraperJobError, GooglePlacesException};
 use crate::python::strip;
 
 /// Boxed future returned by [`PlacesBackend`] methods.
@@ -35,8 +36,12 @@ pub enum PlacesError {
         /// The URL that was requested.
         url: String,
     },
-    /// Transport failure, or a payload that is not a JSON object.
+    /// Transport failure, or a payload that cannot be read.
     Backend(String),
+    /// The Google Places API refused the call or could not be reached.
+    GooglePlaces(GooglePlacesException),
+    /// A job of the Google Maps scraper failed or timed out.
+    GmapsScraperJob(GmapsScraperJobError),
 }
 
 impl fmt::Display for PlacesError {
@@ -44,11 +49,41 @@ impl fmt::Display for PlacesError {
         match self {
             Self::Invalid(message) | Self::Backend(message) => formatter.write_str(message),
             Self::Status { status, url } => write!(formatter, "HTTP {status} from {url}"),
+            Self::GooglePlaces(error) => error.fmt(formatter),
+            Self::GmapsScraperJob(error) => error.fmt(formatter),
         }
     }
 }
 
 impl std::error::Error for PlacesError {}
+
+impl From<GooglePlacesException> for PlacesError {
+    fn from(error: GooglePlacesException) -> Self {
+        Self::GooglePlaces(error)
+    }
+}
+
+impl From<GmapsScraperJobError> for PlacesError {
+    fn from(error: GmapsScraperJobError) -> Self {
+        Self::GmapsScraperJob(error)
+    }
+}
+
+impl From<PlacesError> for AppError {
+    /// The `502` of the two provider exceptions; any other failure is a
+    /// `500`, as the unhandled exception is in Python, with the cause in the
+    /// log only.
+    fn from(error: PlacesError) -> Self {
+        match error {
+            PlacesError::GooglePlaces(error) => error.into(),
+            PlacesError::GmapsScraperJob(error) => error.into(),
+            other => {
+                tracing::error!(error = %other, "places call failed");
+                Self::default()
+            }
+        }
+    }
+}
 
 /// A point of interest, the same shape whatever the source: `PlaceSchema`.
 ///
@@ -128,7 +163,7 @@ fn trimmed(value: &Value) -> Value {
     }
 }
 
-fn trimmed_object(object: &Map<String, Value>) -> Map<String, Value> {
+pub(crate) fn trimmed_object(object: &Map<String, Value>) -> Map<String, Value> {
     object
         .iter()
         .map(|(key, value)| (key.trim().to_owned(), trimmed(value)))
@@ -136,7 +171,7 @@ fn trimmed_object(object: &Map<String, Value>) -> Map<String, Value> {
 }
 
 /// The trimmed text of a JSON string that is not blank.
-fn clean(value: Option<&Value>) -> Option<String> {
+pub(crate) fn clean(value: Option<&Value>) -> Option<String> {
     let cleaned: &str = strip(value?.as_str()?);
     (!cleaned.is_empty()).then(|| cleaned.to_owned())
 }
@@ -158,7 +193,11 @@ fn coordinate_of(element: &Map<String, Value>) -> Option<Coordinate> {
 }
 
 /// `left` and `right` joined, or whichever exists.
-fn joined(left: Option<&String>, separator: &str, right: Option<&String>) -> Option<String> {
+pub(crate) fn joined(
+    left: Option<&String>,
+    separator: &str,
+    right: Option<&String>,
+) -> Option<String> {
     match (left, right) {
         (Some(left), Some(right)) => Some(format!("{left}{separator}{right}")),
         (left, right) => left.or(right).cloned(),

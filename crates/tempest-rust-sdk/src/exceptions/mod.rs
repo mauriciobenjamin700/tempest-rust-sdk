@@ -65,7 +65,10 @@ pub use i18n::{
     DEFAULT_LOCALE, MessageCatalog, NegotiateOptions, VALIDATION_KEY_PREFIX,
     default_message_catalog, parse_accept_language,
 };
-pub use integration::{EmailDeliveryException, IntegrationDisabledException};
+pub use integration::{
+    EmailDeliveryException, GmapsScraperJobError, GooglePlacesException,
+    IntegrationDisabledException,
+};
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
 pub use oauth::{
     OAuthAccountInactiveException, OAuthAccountNotLinkedException,

@@ -1,6 +1,8 @@
 //! `GooglePlacesSettings`: the Google Places API (New) v1 key, endpoint
 //! and timeout.
 
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::settings::{SecretStr, Settings};
@@ -9,7 +11,7 @@ use crate::settings::{SecretStr, Settings};
 pub const DEFAULT_GOOGLE_PLACES_BASE_URL: &str = "https://places.googleapis.com";
 
 /// `GooglePlacesHTTPKwargs`: the Google Places HTTP client's options.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 pub struct GooglePlacesHttpKwargs {
     /// `GOOGLE_PLACES_API_KEY`, sent in `X-Goog-Api-Key`.
     pub api_key: String,
@@ -17,6 +19,18 @@ pub struct GooglePlacesHttpKwargs {
     pub base_url: String,
     /// `GOOGLE_PLACES_TIMEOUT`.
     pub timeout: f64,
+}
+
+impl fmt::Debug for GooglePlacesHttpKwargs {
+    /// The key masked, as [`SecretStr`] prints it.
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("GooglePlacesHttpKwargs")
+            .field("api_key", &SecretStr::from(self.api_key.as_str()))
+            .field("base_url", &self.base_url)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 
 /// Credentials, endpoint and kill-switch of Google Places: the Python

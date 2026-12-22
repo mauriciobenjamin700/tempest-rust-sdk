@@ -63,7 +63,8 @@
 //! subscriptions live under
 //! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
 //! `http` (with the extractor behind `api` and the inbox router behind
-//! `api` + `db`).
+//! `api` + `db`), and Google Places and the Google Maps scraper under
+//! `tempest_rust_sdk::integrations::places`, behind `geo` + `http`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -697,6 +698,14 @@ mod docs_examples {
     ))]
     #[doc = include_str!("../../../docs/revenuecat.en.md")]
     struct RevenueCatEnUs;
+
+    #[cfg(all(feature = "geo", feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/places.md")]
+    struct PlacesPtBr;
+
+    #[cfg(all(feature = "geo", feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/places.en.md")]
+    struct PlacesEnUs;
 }
 
 #[cfg(test)]

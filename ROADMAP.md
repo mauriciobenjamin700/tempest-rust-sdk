@@ -225,6 +225,10 @@ autenticação `Authorization` e HMAC (`verify_authorization`, `verify_signature
 `RevenueCatClient` (`GET /v1/subscribers/{app_user_id}`). Contrato em
 `tests/revenuecat_contract.rs`.
 
+**Em 22/12/2026:** `integrations::places` (D116), atrás de `geo` + `http`:
+Google Places (`GooglePlacesClient`) e o scraper do Google Maps
+(`GmapsScraperClient`), os dois um `PlacesBackend`.
+
 ## 0.10.0 — IA
 
 `mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.

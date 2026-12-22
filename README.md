@@ -99,6 +99,8 @@ streaming) and the `EgressGuard` against SSRF behind the `http` feature,
 `RevenueCat` in-app subscriptions (webhook authentication, `normalize` to a
 `SubscriptionSnapshot`, the `RevenueCatWebhookDelivery` extractor with `api`,
 the inbox router with `api` + `db`, and `RevenueCatClient`) also behind `http`,
+Google Places and a Google Maps scraper sidecar (`GooglePlacesClient`,
+`GmapsScraperClient`) behind `geo` + `http`,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

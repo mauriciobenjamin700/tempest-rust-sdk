@@ -933,6 +933,9 @@ assert!(refused.is_err());
   continuar, vem `PlacesError::Status`. Com o seu próprio `client`, valem as
   tentativas e o circuit breaker dele.
 
+Google Places e o scraper do Google Maps são o mesmo `PlacesBackend`: veja
+[Lugares](places.md).
+
 !!! tip "Servidor público é cortesia"
     O `overpass-api.de` é compartilhado e limita quem abusa. Guarde as
     respostas, ou aponte `base_url` para um servidor seu.

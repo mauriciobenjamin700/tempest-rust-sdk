@@ -6,5 +6,7 @@
 //! always compiled.
 
 pub mod payment;
+#[cfg(all(feature = "geo", feature = "http"))]
+pub mod places;
 #[cfg(feature = "http")]
 pub mod subscriptions;
