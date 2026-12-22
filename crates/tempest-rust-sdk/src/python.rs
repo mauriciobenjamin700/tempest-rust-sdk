@@ -473,7 +473,8 @@ pub(crate) fn compare_digest(left: &[u8], right: &[u8]) -> bool {
     feature = "sessions",
     feature = "s3",
     feature = "share",
-    feature = "http"
+    feature = "http",
+    feature = "cache"
 ))]
 /// Python's `urllib.parse.quote(value, safe=safe)`: `%XX` for every UTF-8
 /// byte outside letters, digits, `_.-~` and `safe`.

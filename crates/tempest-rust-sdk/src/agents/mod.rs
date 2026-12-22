@@ -12,18 +12,32 @@
 //! - Loops over a whole agent: [`run_until`] and [`refine`].
 //! - Delegation: [`agent_tool`] and [`team_tools`].
 //! - Capabilities loaded on demand: [`Skill`].
+//! - Memory: [`scratchpad_tools`] for one run, [`fact_tools`] over a
+//!   [`FactStore`] for good, [`recall_prompt`] over past conversations.
+//! - What stays: an [`AgentRunSink`] receives every run.
+//!
+//! The core needs no optional crate, so it is always compiled. The tables
+//! (`DbFactStore`, `DbAgentRunSink`) need `db`, `RedisFactStore` needs
+//! `cache` and `make_agent_router` needs `api` and `sse`.
 //!
 //! The arguments of a tool are written by a model that reads what users,
 //! documents and web pages say: treat them as input from a stranger.
 
 mod agent;
 mod builtin;
+#[cfg(any(feature = "db", feature = "cache"))]
+mod fact_stores;
 mod failure;
 mod json_text;
+mod memory;
 mod multi;
 mod path_root;
 mod repeat;
+#[cfg(all(feature = "api", feature = "sse"))]
+mod router;
 mod run_loop;
+#[cfg(feature = "db")]
+mod run_table;
 mod schemas;
 mod skills;
 mod storage;
@@ -43,12 +57,28 @@ pub use builtin::{
     describe_image_tool, generate_image_tool, retrieve_tool, save_artifact_tool, speak_tool,
     transcribe_audio_tool, web_search_tool,
 };
+#[cfg(feature = "db")]
+pub use fact_stores::{BaseFactModel, DbFactStore, fact_indexes};
+#[cfg(feature = "cache")]
+pub use fact_stores::{DEFAULT_FACT_PREFIX, RedisFactStore};
+pub use memory::{
+    Fact, FactFuture, FactStore, FactStoreError, FactToolsOptions, InMemoryFactStore,
+    RecallPromptOptions, SupportsMemorySearch, fact_tools, facts_prompt, recall_prompt, scratchpad,
+    scratchpad_tools,
+};
 pub use multi::{AgentToolOptions, DEFAULT_MAX_DEPTH, agent_tool, team_tools};
 pub use path_root::{MAX_PATH_FILE_BYTES, PathRoot};
 pub use repeat::{
     APPROVAL_TOKEN, DEFAULT_CRITIC_PROMPT, LoopFeedback, LoopIteration, LoopResult, RefineOptions,
     RunUntilOptions, Verdict, refine, run_until, succeeded,
 };
+#[cfg(all(feature = "api", feature = "sse"))]
+pub use router::{
+    AgentArtifactSchema, AgentFactory, AgentOwner, AgentRouterOptions, AgentRunRequestSchema,
+    AgentRunResponseSchema, AgentSource, make_agent_router,
+};
+#[cfg(feature = "db")]
+pub use run_table::{AgentTable, BaseAgentRunModel, DbAgentRunSink};
 pub use schemas::{
     AgentArtifact, AgentBudget, AgentRun, AgentStep, StepKindEnum, StopReasonEnum, ToolResult,
 };

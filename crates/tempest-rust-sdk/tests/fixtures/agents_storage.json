@@ -1,0 +1,1718 @@
+{
+  "now": 1767225600.5,
+  "tools": {
+    "note_specs": [
+      {
+        "type": "function",
+        "function": {
+          "name": "note_write",
+          "description": "Save a short note under a name so a later step can use it without working it out again.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "Name for the note."
+              },
+              "value": {
+                "type": "string",
+                "description": "What to remember."
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "note_read",
+          "description": "Read back a note saved earlier in this task.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The note's name."
+              }
+            },
+            "required": [
+              "key"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "note_list",
+          "description": "List the names of the notes saved so far.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      }
+    ],
+    "fact_specs": [
+      {
+        "type": "function",
+        "function": {
+          "name": "fact_remember",
+          "description": "Remember something durably, across conversations. Use it for stable truths like preferences or identifiers, not for passing notes within this task.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "Short name."
+              },
+              "value": {
+                "type": "string",
+                "description": "What is true."
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "fact_recall",
+          "description": "Look up something remembered earlier, by name.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The fact's name."
+              }
+            },
+            "required": [
+              "key"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "fact_list",
+          "description": "List everything remembered durably.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "fact_forget",
+          "description": "Delete something remembered, when it is wrong.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The fact's name."
+              }
+            },
+            "required": [
+              "key"
+            ]
+          }
+        }
+      }
+    ],
+    "read_only": [
+      "fato_remember",
+      "fato_recall",
+      "fato_list"
+    ],
+    "note_calls": [
+      [
+        "note_list",
+        {},
+        {
+          "text": "No notes yet.",
+          "artifacts": []
+        }
+      ],
+      [
+        "note_read",
+        {
+          "key": "total"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "no note named 'total'; notes so far: none"
+          ]
+        }
+      ],
+      [
+        "note_write",
+        {
+          "key": " total ",
+          "value": " 42 "
+        },
+        {
+          "text": "Noted 'total'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "note_write",
+        {
+          "key": "a",
+          "value": 3
+        },
+        {
+          "text": "Noted 'a'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "note_write",
+        {
+          "key": "b"
+        },
+        {
+          "text": "Noted 'b'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "note_write",
+        {
+          "value": "x"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'key' is required"
+          ]
+        }
+      ],
+      [
+        "note_read",
+        {
+          "key": "total"
+        },
+        {
+          "text": "42",
+          "artifacts": []
+        }
+      ],
+      [
+        "note_read",
+        {
+          "key": "it's"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "no note named \"it's\"; notes so far: a, b, total"
+          ]
+        }
+      ],
+      [
+        "note_read",
+        {},
+        {
+          "error": [
+            "AgentToolError",
+            "no note named ''; notes so far: a, b, total"
+          ]
+        }
+      ],
+      [
+        "note_list",
+        {},
+        {
+          "text": "a, b, total",
+          "artifacts": []
+        }
+      ]
+    ],
+    "notes": {
+      "total": " 42 ",
+      "a": "3",
+      "b": ""
+    },
+    "fact_calls": [
+      [
+        "fact_list",
+        {},
+        {
+          "text": "Nothing remembered yet.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_recall",
+        {
+          "key": "plan"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "nothing remembered for 'plan'; known: nothing"
+          ]
+        }
+      ],
+      [
+        "fact_remember",
+        {
+          "key": " plan ",
+          "value": " pro "
+        },
+        {
+          "text": "Remembered 'plan'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_remember",
+        {
+          "key": "city",
+          "value": "São Paulo"
+        },
+        {
+          "text": "Remembered 'city'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_remember",
+        {
+          "key": "plan",
+          "value": "free"
+        },
+        {
+          "text": "Remembered 'plan'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_remember",
+        {
+          "key": "plan"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'key' and 'value' are both required"
+          ]
+        }
+      ],
+      [
+        "fact_remember",
+        {
+          "value": "x"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "'key' and 'value' are both required"
+          ]
+        }
+      ],
+      [
+        "fact_recall",
+        {
+          "key": "plan"
+        },
+        {
+          "text": "free",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_recall",
+        {
+          "key": "it's"
+        },
+        {
+          "error": [
+            "AgentToolError",
+            "nothing remembered for \"it's\"; known: city, plan"
+          ]
+        }
+      ],
+      [
+        "fact_list",
+        {},
+        {
+          "text": "city: São Paulo\nplan: free",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_forget",
+        {
+          "key": "city"
+        },
+        {
+          "text": "Forgot 'city'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_forget",
+        {
+          "key": "city"
+        },
+        {
+          "text": "Nothing was stored for 'city'.",
+          "artifacts": []
+        }
+      ],
+      [
+        "fact_list",
+        {},
+        {
+          "text": "plan: free",
+          "artifacts": []
+        }
+      ]
+    ]
+  },
+  "prompts": {
+    "facts": "\n\nWhat you already know:\n- city: Recife\n- plan: pro",
+    "facts_heading": "\n\nKnown:\n- city: Recife\n- plan: pro",
+    "no_facts": "",
+    "recall": "\n\nPossibly relevant from earlier conversations:\n- ana/bikes/4\n- Likes red.",
+    "recall_down": ""
+  },
+  "memory_operations": [
+    [
+      [
+        "get",
+        "plan",
+        null
+      ],
+      null
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "pro",
+        null
+      ],
+      {
+        "key": "plan",
+        "value": "pro",
+        "subject": null,
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "plan",
+        " free ",
+        "ana"
+      ],
+      {
+        "key": "plan",
+        "value": "free",
+        "subject": "ana",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "city",
+        "São 😀",
+        "ana"
+      ],
+      {
+        "key": "city",
+        "value": "São 😀",
+        "subject": "ana",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "team",
+        ""
+      ],
+      {
+        "key": "plan",
+        "value": "team",
+        "subject": "",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "x",
+        "_"
+      ],
+      {
+        "key": "plan",
+        "value": "x",
+        "subject": "_",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "y",
+        "~:s:_"
+      ],
+      {
+        "key": "plan",
+        "value": "y",
+        "subject": "~:s:_",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "z",
+        "a:b/c"
+      ],
+      {
+        "key": "plan",
+        "value": "z",
+        "subject": "a:b/c",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "get",
+        "plan",
+        null
+      ],
+      {
+        "key": "plan",
+        "value": "pro",
+        "subject": null,
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "get",
+        "plan",
+        "ana"
+      ],
+      {
+        "key": "plan",
+        "value": "free",
+        "subject": "ana",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "get",
+        "plan",
+        ""
+      ],
+      {
+        "key": "plan",
+        "value": "team",
+        "subject": "",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "get",
+        "plan",
+        "_"
+      ],
+      {
+        "key": "plan",
+        "value": "x",
+        "subject": "_",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "get",
+        "plan",
+        "bia"
+      ],
+      null
+    ],
+    [
+      [
+        "put",
+        "plan",
+        "gold",
+        "ana"
+      ],
+      {
+        "key": "plan",
+        "value": "gold",
+        "subject": "ana",
+        "updated_at": 1767225600.5
+      }
+    ],
+    [
+      [
+        "all",
+        "ana"
+      ],
+      [
+        {
+          "key": "city",
+          "value": "São 😀",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        },
+        {
+          "key": "plan",
+          "value": "gold",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ]
+    ],
+    [
+      [
+        "all",
+        null
+      ],
+      [
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ]
+    ],
+    [
+      [
+        "all",
+        "bia"
+      ],
+      []
+    ],
+    [
+      [
+        "forget",
+        "plan",
+        "bia"
+      ],
+      false
+    ],
+    [
+      [
+        "forget",
+        "plan",
+        "ana"
+      ],
+      true
+    ],
+    [
+      [
+        "forget",
+        "plan",
+        "ana"
+      ],
+      false
+    ],
+    [
+      [
+        "all",
+        "ana"
+      ],
+      [
+        {
+          "key": "city",
+          "value": "São 😀",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ]
+    ],
+    [
+      [
+        "all",
+        null
+      ],
+      [
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ]
+    ]
+  ],
+  "database": {
+    "operations": [
+      [
+        [
+          "get",
+          "plan",
+          null
+        ],
+        null
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "pro",
+          null
+        ],
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          " free ",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "free",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "city",
+          "São 😀",
+          "ana"
+        ],
+        {
+          "key": "city",
+          "value": "São 😀",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "team",
+          ""
+        ],
+        {
+          "key": "plan",
+          "value": "team",
+          "subject": "",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "x",
+          "_"
+        ],
+        {
+          "key": "plan",
+          "value": "x",
+          "subject": "_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "y",
+          "~:s:_"
+        ],
+        {
+          "key": "plan",
+          "value": "y",
+          "subject": "~:s:_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "z",
+          "a:b/c"
+        ],
+        {
+          "key": "plan",
+          "value": "z",
+          "subject": "a:b/c",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          null
+        ],
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "free",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          ""
+        ],
+        {
+          "key": "plan",
+          "value": "team",
+          "subject": "",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "_"
+        ],
+        {
+          "key": "plan",
+          "value": "x",
+          "subject": "_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "bia"
+        ],
+        null
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "gold",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "gold",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "all",
+          "ana"
+        ],
+        [
+          {
+            "key": "city",
+            "value": "São 😀",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          },
+          {
+            "key": "plan",
+            "value": "gold",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          null
+        ],
+        [
+          {
+            "key": "plan",
+            "value": "pro",
+            "subject": null,
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          "bia"
+        ],
+        []
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "bia"
+        ],
+        false
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "ana"
+        ],
+        true
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "ana"
+        ],
+        false
+      ],
+      [
+        [
+          "all",
+          "ana"
+        ],
+        [
+          {
+            "key": "city",
+            "value": "São 😀",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          null
+        ],
+        [
+          {
+            "key": "plan",
+            "value": "pro",
+            "subject": null,
+            "updated_at": 1767225600.5
+          }
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "key": "plan",
+        "value": "pro",
+        "subject": null,
+        "written_at": 1767225600.5
+      },
+      {
+        "key": "city",
+        "value": "São 😀",
+        "subject": "ana",
+        "written_at": 1767225600.5
+      },
+      {
+        "key": "plan",
+        "value": "team",
+        "subject": "",
+        "written_at": 1767225600.5
+      },
+      {
+        "key": "plan",
+        "value": "x",
+        "subject": "_",
+        "written_at": 1767225600.5
+      },
+      {
+        "key": "plan",
+        "value": "y",
+        "subject": "~:s:_",
+        "written_at": 1767225600.5
+      },
+      {
+        "key": "plan",
+        "value": "z",
+        "subject": "a:b/c",
+        "written_at": 1767225600.5
+      }
+    ],
+    "runs": [
+      {
+        "agent": "artist",
+        "goal": "Desenhe.",
+        "output": "Pronto.",
+        "stop_reason": "completed",
+        "seconds": 0,
+        "step_count": 4,
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Desenhando.",
+            "artifacts": [],
+            "error": null,
+            "seconds": 0,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 1,
+            "kind": "tool",
+            "name": "draw",
+            "arguments": {},
+            "output": "Drew chart.png.",
+            "artifacts": [
+              "chart.png"
+            ],
+            "error": null,
+            "seconds": 0,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 2,
+            "kind": "tool",
+            "name": "echo",
+            "arguments": {
+              "text": "olá"
+            },
+            "output": "olá",
+            "artifacts": [],
+            "error": null,
+            "seconds": 0,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          },
+          {
+            "index": 3,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "Pronto.",
+            "artifacts": [],
+            "error": null,
+            "seconds": 0,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifact_names": [
+          "chart.png"
+        ]
+      },
+      {
+        "agent": "artist",
+        "goal": "Desenhe.",
+        "output": "",
+        "stop_reason": "empty_response",
+        "seconds": 0,
+        "step_count": 1,
+        "steps": [
+          {
+            "index": 0,
+            "kind": "model",
+            "name": "chat",
+            "arguments": {},
+            "output": "",
+            "artifacts": [],
+            "error": null,
+            "seconds": 0,
+            "from_text": false,
+            "agent": null,
+            "children": []
+          }
+        ],
+        "artifact_names": []
+      }
+    ]
+  },
+  "redis": {
+    "operations": [
+      [
+        [
+          "get",
+          "plan",
+          null
+        ],
+        null
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "pro",
+          null
+        ],
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          " free ",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "free",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "city",
+          "São 😀",
+          "ana"
+        ],
+        {
+          "key": "city",
+          "value": "São 😀",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "team",
+          ""
+        ],
+        {
+          "key": "plan",
+          "value": "team",
+          "subject": "",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "x",
+          "_"
+        ],
+        {
+          "key": "plan",
+          "value": "x",
+          "subject": "_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "y",
+          "~:s:_"
+        ],
+        {
+          "key": "plan",
+          "value": "y",
+          "subject": "~:s:_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "z",
+          "a:b/c"
+        ],
+        {
+          "key": "plan",
+          "value": "z",
+          "subject": "a:b/c",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          null
+        ],
+        {
+          "key": "plan",
+          "value": "pro",
+          "subject": null,
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "free",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          ""
+        ],
+        {
+          "key": "plan",
+          "value": "team",
+          "subject": "",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "_"
+        ],
+        {
+          "key": "plan",
+          "value": "x",
+          "subject": "_",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "get",
+          "plan",
+          "bia"
+        ],
+        null
+      ],
+      [
+        [
+          "put",
+          "plan",
+          "gold",
+          "ana"
+        ],
+        {
+          "key": "plan",
+          "value": "gold",
+          "subject": "ana",
+          "updated_at": 1767225600.5
+        }
+      ],
+      [
+        [
+          "all",
+          "ana"
+        ],
+        [
+          {
+            "key": "city",
+            "value": "São 😀",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          },
+          {
+            "key": "plan",
+            "value": "gold",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          null
+        ],
+        [
+          {
+            "key": "plan",
+            "value": "pro",
+            "subject": null,
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          "bia"
+        ],
+        []
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "bia"
+        ],
+        false
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "ana"
+        ],
+        true
+      ],
+      [
+        [
+          "forget",
+          "plan",
+          "ana"
+        ],
+        false
+      ],
+      [
+        [
+          "all",
+          "ana"
+        ],
+        [
+          {
+            "key": "city",
+            "value": "São 😀",
+            "subject": "ana",
+            "updated_at": 1767225600.5
+          }
+        ]
+      ],
+      [
+        [
+          "all",
+          null
+        ],
+        [
+          {
+            "key": "plan",
+            "value": "pro",
+            "subject": null,
+            "updated_at": 1767225600.5
+          }
+        ]
+      ]
+    ],
+    "hashes": {
+      "agent:facts:_": {
+        "plan": "{\"value\": \"pro\", \"updated_at\": 1767225600.5}"
+      },
+      "agent:facts:a:b/c": {
+        "plan": "{\"value\": \"z\", \"updated_at\": 1767225600.5}"
+      },
+      "agent:facts:ana": {
+        "city": "{\"value\": \"S\\u00e3o \\ud83d\\ude00\", \"updated_at\": 1767225600.5}"
+      },
+      "agent:facts:~:s:": {
+        "plan": "{\"value\": \"team\", \"updated_at\": 1767225600.5}"
+      },
+      "agent:facts:~:s:_": {
+        "plan": "{\"value\": \"x\", \"updated_at\": 1767225600.5}"
+      },
+      "agent:facts:~:s:~%3As%3A_": {
+        "plan": "{\"value\": \"y\", \"updated_at\": 1767225600.5}"
+      }
+    }
+  },
+  "http": {
+    "script": [
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "function": {
+              "name": "draw",
+              "arguments": {}
+            }
+          },
+          {
+            "function": {
+              "name": "page",
+              "arguments": {}
+            }
+          },
+          {
+            "function": {
+              "name": "ask_helper",
+              "arguments": {
+                "goal": "Draw too."
+              }
+            }
+          }
+        ]
+      },
+      {
+        "content": "Drew.",
+        "tool_calls": []
+      },
+      {
+        "content": "Olá.",
+        "tool_calls": [
+          {
+            "function": {
+              "name": "echo",
+              "arguments": {
+                "text": "é\nend"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "content": "Fim.",
+        "tool_calls": []
+      },
+      {
+        "content": "Again.",
+        "tool_calls": []
+      }
+    ],
+    "helper_script": [
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "function": {
+              "name": "draw",
+              "arguments": {}
+            }
+          }
+        ]
+      },
+      {
+        "content": "Done.",
+        "tool_calls": []
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "user": "ana",
+        "body": {
+          "goal": " Draw. "
+        },
+        "status": 200,
+        "type": "application/json",
+        "text": "{\"run_id\":\"<run 0>\",\"goal\":\"Draw.\",\"output\":\"Drew.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":1,\"kind\":\"tool\",\"name\":\"draw\",\"arguments\":{},\"output\":\"Drew chart.png.\",\"artifacts\":[\"chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":2,\"kind\":\"tool\",\"name\":\"page\",\"arguments\":{},\"output\":\"Wrote.\",\"artifacts\":[\"page.html\",\"notes.txt\",\"data.csv\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":3,\"kind\":\"agent\",\"name\":\"ask_helper\",\"arguments\":{\"goal\":\"Draw too.\"},\"output\":\"Done.\\n\\nProduced: helper/chart.png\",\"artifacts\":[\"helper/chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":\"helper\",\"children\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":1,\"kind\":\"tool\",\"name\":\"draw\",\"arguments\":{},\"output\":\"Drew chart.png.\",\"artifacts\":[\"chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":2,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Done.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}]},{\"index\":4,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Drew.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[{\"name\":\"chart.png\",\"media_type\":\"image/png\",\"size_bytes\":4,\"description\":\"A chart\"},{\"name\":\"page.html\",\"media_type\":\"text/html\",\"size_bytes\":3,\"description\":null},{\"name\":\"notes.txt\",\"media_type\":\"text/plain\",\"size_bytes\":3,\"description\":null},{\"name\":\"data.csv\",\"media_type\":\"text/csv; charset=latin-1\",\"size_bytes\":3,\"description\":null},{\"name\":\"helper/chart.png\",\"media_type\":\"image/png\",\"size_bytes\":4,\"description\":\"A chart\"}]}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "body": {
+          "goal": "Draw."
+        },
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "body": {},
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "user": "ana",
+        "body": {},
+        "status": 422,
+        "type": "application/json",
+        "text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"goal\"],\"msg\":\"Field required\",\"input\":{}}]}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "user": "ana",
+        "body": {
+          "goal": 3
+        },
+        "status": 422,
+        "type": "application/json",
+        "text": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"goal\"],\"msg\":\"Input should be a valid string\",\"input\":3}]}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run/stream",
+        "user": "ana",
+        "body": {
+          "goal": null
+        },
+        "status": 422,
+        "type": "application/json",
+        "text": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"goal\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run/stream",
+        "body": {
+          "goal": "Speak."
+        },
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run/stream",
+        "user": "bia",
+        "body": {
+          "goal": "Speak."
+        },
+        "status": 200,
+        "type": "text/event-stream; charset=utf-8",
+        "text": "event: step\ndata: {\"index\": 0, \"kind\": \"model\", \"name\": \"chat\", \"arguments\": {}, \"output\": \"Ol\\u00e1.\", \"artifacts\": [], \"error\": null, \"seconds\": 0, \"from_text\": false, \"agent\": null, \"children\": []}\n\nevent: step\ndata: {\"index\": 1, \"kind\": \"tool\", \"name\": \"echo\", \"arguments\": {\"text\": \"\\u00e9\\nend\"}, \"output\": \"\\u00e9\\nend\", \"artifacts\": [], \"error\": null, \"seconds\": 0, \"from_text\": false, \"agent\": null, \"children\": []}\n\nevent: step\ndata: {\"index\": 2, \"kind\": \"model\", \"name\": \"chat\", \"arguments\": {}, \"output\": \"Fim.\", \"artifacts\": [], \"error\": null, \"seconds\": 0, \"from_text\": false, \"agent\": null, \"children\": []}\n\nevent: done\ndata: {\"run_id\": \"<run 1>\"}\n\n"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/run",
+        "user": "ana",
+        "body": {
+          "goal": "Again."
+        },
+        "status": 200,
+        "type": "application/json",
+        "text": "{\"run_id\":\"<run 2>\",\"goal\":\"Again.\",\"output\":\"Again.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Again.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[]}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs",
+        "user": "ana",
+        "status": 200,
+        "type": "application/json",
+        "text": "[{\"run_id\":\"<run 2>\",\"goal\":\"Again.\",\"output\":\"Again.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Again.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[]},{\"run_id\":\"<run 0>\",\"goal\":\"Draw.\",\"output\":\"Drew.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":1,\"kind\":\"tool\",\"name\":\"draw\",\"arguments\":{},\"output\":\"Drew chart.png.\",\"artifacts\":[\"chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":2,\"kind\":\"tool\",\"name\":\"page\",\"arguments\":{},\"output\":\"Wrote.\",\"artifacts\":[\"page.html\",\"notes.txt\",\"data.csv\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":3,\"kind\":\"agent\",\"name\":\"ask_helper\",\"arguments\":{\"goal\":\"Draw too.\"},\"output\":\"Done.\\n\\nProduced: helper/chart.png\",\"artifacts\":[\"helper/chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":\"helper\",\"children\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":1,\"kind\":\"tool\",\"name\":\"draw\",\"arguments\":{},\"output\":\"Drew chart.png.\",\"artifacts\":[\"chart.png\"],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":2,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Done.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}]},{\"index\":4,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Drew.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[{\"name\":\"chart.png\",\"media_type\":\"image/png\",\"size_bytes\":4,\"description\":\"A chart\"},{\"name\":\"page.html\",\"media_type\":\"text/html\",\"size_bytes\":3,\"description\":null},{\"name\":\"notes.txt\",\"media_type\":\"text/plain\",\"size_bytes\":3,\"description\":null},{\"name\":\"data.csv\",\"media_type\":\"text/csv; charset=latin-1\",\"size_bytes\":3,\"description\":null},{\"name\":\"helper/chart.png\",\"media_type\":\"image/png\",\"size_bytes\":4,\"description\":\"A chart\"}]}]"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs?limit=1",
+        "user": "ana",
+        "status": 200,
+        "type": "application/json",
+        "text": "[{\"run_id\":\"<run 2>\",\"goal\":\"Again.\",\"output\":\"Again.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Again.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[]}]"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs",
+        "user": "bia",
+        "status": 200,
+        "type": "application/json",
+        "text": "[{\"run_id\":\"<run 1>\",\"goal\":\"Speak.\",\"output\":\"Fim.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"OlÃ¡.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":1,\"kind\":\"tool\",\"name\":\"echo\",\"arguments\":{\"text\":\"Ã©\\nend\"},\"output\":\"Ã©\\nend\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]},{\"index\":2,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Fim.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[]}]"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs",
+        "user": "eve",
+        "status": 200,
+        "type": "application/json",
+        "text": "[]"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs",
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs?limit=0",
+        "user": "ana",
+        "status": 422,
+        "type": "application/json",
+        "text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs?limit=x",
+        "user": "ana",
+        "status": 422,
+        "type": "application/json",
+        "text": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\"}]}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/chart.png",
+        "user": "ana",
+        "status": 200,
+        "type": "image/png",
+        "text": "PNG"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/helper/chart.png",
+        "user": "ana",
+        "status": 200,
+        "type": "image/png",
+        "text": "PNG"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/helper%2Fchart.png",
+        "user": "ana",
+        "status": 200,
+        "type": "image/png",
+        "text": "PNG"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/page.html",
+        "user": "ana",
+        "status": 200,
+        "type": "text/html; charset=utf-8",
+        "text": "<b>"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/notes.txt",
+        "user": "ana",
+        "status": 200,
+        "type": "text/plain; charset=utf-8",
+        "text": "<b>"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/data.csv",
+        "user": "ana",
+        "status": 200,
+        "type": "text/csv; charset=latin-1",
+        "text": "<b>"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/none.png",
+        "user": "ana",
+        "status": 404,
+        "type": "application/json",
+        "text": "{\"detail\":\"run '<run 0>' has no artifact named 'none.png'\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/chart.png",
+        "user": "bia",
+        "status": 404,
+        "type": "application/json",
+        "text": "{\"detail\":\"no kept run with id '<run 0>'\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/<run 0>/artifacts/chart.png",
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/runs/it's/artifacts/chart.png",
+        "user": "ana",
+        "status": 404,
+        "type": "application/json",
+        "text": "{\"detail\":\"no kept run with id \\\"it's\\\"\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/factory/run",
+        "user": "bia",
+        "body": {
+          "goal": "Hi."
+        },
+        "status": 200,
+        "type": "application/json",
+        "text": "{\"run_id\":\"<run 3>\",\"goal\":\"Hi.\",\"output\":\"Hello.\",\"stop_reason\":\"completed\",\"succeeded\":true,\"seconds\":0,\"agent\":\"agent\",\"steps\":[{\"index\":0,\"kind\":\"model\",\"name\":\"chat\",\"arguments\":{},\"output\":\"Hello.\",\"artifacts\":[],\"error\":null,\"seconds\":0,\"from_text\":false,\"agent\":null,\"children\":[]}],\"artifacts\":[]}"
+      },
+      {
+        "method": "POST",
+        "path": "/factory/run",
+        "body": {
+          "goal": "Hi."
+        },
+        "status": 401,
+        "type": "application/json",
+        "text": "{\"detail\":\"Unauthorized\",\"code\":\"UNAUTHORIZED\",\"details\":{}}"
+      },
+      {
+        "method": "GET",
+        "path": "/factory/runs",
+        "user": "bia",
+        "status": 404,
+        "type": "application/json",
+        "text": "{\"detail\":\"Not Found\"}"
+      }
+    ],
+    "prompted": [
+      [
+        {
+          "role": "system",
+          "content": "You serve bia."
+        },
+        {
+          "role": "user",
+          "content": "Hi."
+        }
+      ]
+    ]
+  }
+}

@@ -71,9 +71,10 @@ use syn::{
 /// `manual_payout` (`BaseManualPayoutModel`, also of `wallet`), the
 /// five tables of the `chat` module (`conversation`,
 /// `conversation_participant`, `message`, `message_attachment` and
-/// `message_reaction`), and `zap_inbound_message` and `zap_delivery`
+/// `message_reaction`), `zap_inbound_message` and `zap_delivery`
 /// (`ZapInboundMessageMixin` and `ZapDeliveryMixin` of
-/// `integrations::messaging::zap`).
+/// `integrations::messaging::zap`), and `agent_fact` and `agent_run`
+/// (`BaseFactModel` and `BaseAgentRunModel` of the `agents` module).
 /// The struct keeps its
 /// own columns: an `actor_id` or a domain column of an audit table is
 /// declared there.

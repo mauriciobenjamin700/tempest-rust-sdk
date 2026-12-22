@@ -1,37 +1,16 @@
-//! The `#[model]` attribute: the port of the Python `BaseModel` mixins.
+//! The SDK table kinds of `#[model]`: their keywords, columns and marker
+//! traits.
 
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
-use syn::meta::ParseNestedMeta;
-use syn::parse::Parser;
-use syn::{Expr, ExprArray, Field, Fields, ItemStruct, Lit, LitStr};
+use syn::Field;
 
-/// The arguments of `#[model(...)]`.
-#[derive(Default)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "one flag per #[model] keyword, as the attribute is written"
-)]
-struct ModelArgs {
-    name: Option<LitStr>,
-    integer_pk: bool,
-    soft_delete: bool,
-    custom_behavior: bool,
-    user: bool,
-    mfa: bool,
-    wallet_balance: bool,
-    br_location: bool,
-    geo_point: bool,
-    secret_columns: Vec<LitStr>,
-    audit_redact: Vec<LitStr>,
-    table: Option<TableKind>,
-    audit_request: bool,
-}
+use super::field;
 
 /// The SDK table a `#[model]` struct is, when it is one: the abstract
 /// Python base it ports.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum TableKind {
+pub(super) enum TableKind {
     AuditLog,
     Outbox,
     WebhookEvent,
@@ -52,11 +31,13 @@ enum TableKind {
     MessageReaction,
     ZapInboundMessage,
     ZapDelivery,
+    AgentFact,
+    AgentRun,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 20] = [
+    const KEYWORDS: [(&'static str, Self); 22] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("webhook_event", Self::WebhookEvent),
@@ -77,170 +58,24 @@ impl TableKind {
         ("message_reaction", Self::MessageReaction),
         ("zap_inbound_message", Self::ZapInboundMessage),
         ("zap_delivery", Self::ZapDelivery),
+        ("agent_fact", Self::AgentFact),
+        ("agent_run", Self::AgentRun),
     ];
-}
 
-/// Read a `["a", "b"]` list of string literals.
-fn string_list(meta: &ParseNestedMeta<'_>) -> syn::Result<Vec<LitStr>> {
-    let array: ExprArray = meta.value()?.parse()?;
-    let mut items: Vec<LitStr> = Vec::new();
-    for element in array.elems {
-        match element {
-            Expr::Lit(literal) => match literal.lit {
-                Lit::Str(text) => items.push(text),
-                other => return Err(syn::Error::new_spanned(other, "expected a string")),
-            },
-            other => return Err(syn::Error::new_spanned(other, "expected a string")),
-        }
-    }
-    Ok(items)
-}
-
-impl ModelArgs {
-    /// Read one `key` or `key = value` argument.
-    fn parse(&mut self, meta: &ParseNestedMeta<'_>) -> syn::Result<()> {
-        if meta.path.is_ident("name") {
-            self.name = Some(meta.value()?.parse()?);
-        } else if meta.path.is_ident("integer_pk") {
-            self.integer_pk = true;
-        } else if meta.path.is_ident("soft_delete") {
-            self.soft_delete = true;
-        } else if meta.path.is_ident("custom_behavior") {
-            self.custom_behavior = true;
-        } else if meta.path.is_ident("user") {
-            self.user = true;
-        } else if meta.path.is_ident("mfa") {
-            self.mfa = true;
-        } else if meta.path.is_ident("wallet_balance") {
-            self.wallet_balance = true;
-        } else if meta.path.is_ident("br_location") {
-            self.br_location = true;
-        } else if meta.path.is_ident("geo_point") {
-            self.geo_point = true;
-        } else if meta.path.is_ident("secret_columns") {
-            self.secret_columns.extend(string_list(meta)?);
-        } else if meta.path.is_ident("audit_redact") {
-            self.audit_redact.extend(string_list(meta)?);
-        } else if meta.path.is_ident("audit_request") {
-            self.audit_request = true;
-        } else if let Some((_, kind)) = TableKind::KEYWORDS
+    /// The kind a `#[model]` keyword names.
+    pub(super) fn of(path: &syn::Path) -> Option<Self> {
+        Self::KEYWORDS
             .iter()
-            .find(|(keyword, _)| meta.path.is_ident(keyword))
-        {
-            if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment, message_reaction, zap_inbound_message or zap_delivery"));
-            }
-            self.table = Some(*kind);
-        } else {
-            return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, geo_point, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment, message_reaction, zap_inbound_message or zap_delivery",
-            ));
-        }
-        Ok(())
+            .find(|(keyword, _)| path.is_ident(keyword))
+            .map(|(_, kind)| *kind)
     }
-}
 
-/// Parse one field declaration written with `quote!`.
-fn field(tokens: TokenStream2) -> syn::Result<Field> {
-    Field::parse_named.parse2(tokens)
-}
-
-/// The columns `#[model(user)]` adds: Python's `BaseUserModel`.
-fn user_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
-    Ok(vec![
-        field(
-            quote! { #[doc = "Login identifier, unique and lowercased."] #[sea_orm(unique)] pub email: String },
-        )?,
-        field(quote! { #[doc = "Bcrypt hash of the password."] pub hashed_password: String })?,
-        field(
-            quote! { #[doc = "Whether the account reaches the admin site."] pub is_admin: bool },
-        )?,
-        field(
-            quote! { #[doc = "The most recent successful login."] pub last_login_at: Option<#datetime> },
-        )?,
-        field(
-            quote! { #[doc = "When ownership of the current e-mail was proven."] pub email_verified_at: Option<#datetime> },
-        )?,
-    ])
-}
-
-/// The columns `#[model(user, mfa)]` adds: Python's `MFAMixin`.
-fn mfa_fields(datetime: &TokenStream2) -> syn::Result<Vec<Field>> {
-    Ok(vec![
-        field(
-            quote! { #[doc = "Base32 TOTP secret staged by enrollment; `None` until then."] pub totp_secret: Option<String> },
-        )?,
-        field(
-            quote! { #[doc = "When enrollment was confirmed; `None` while MFA is not active."] pub totp_enabled_at: Option<#datetime> },
-        )?,
-        field(
-            quote! { #[doc = "TOTP step of the last accepted code; a code at or below it is refused."] pub totp_last_step: Option<i32> },
-        )?,
-    ])
-}
-
-/// The columns `#[model(br_location)]` adds: Python's `BRLocationMixin`.
-fn br_location_fields() -> syn::Result<Vec<Field>> {
-    Ok(vec![
-        field(
-            quote! { #[doc = "Official IBGE name of the city."] #[sea_orm(column_type = "String(StringLen::N(64))", nullable)] pub city: Option<String> },
-        )?,
-        field(
-            quote! { #[doc = "Two-letter acronym of the Brazilian state."] #[sea_orm(column_type = "String(StringLen::N(2))", nullable, indexed)] pub state: Option<String> },
-        )?,
-        field(
-            quote! { #[doc = "Seven-digit IBGE code of the city."] #[sea_orm(nullable, indexed)] pub city_ibge_code: Option<i32> },
-        )?,
-    ])
-}
-
-/// `impl BrLocationMixin for Entity`, for `#[model(br_location)]`.
-fn br_location_impl() -> TokenStream2 {
-    quote! {
-        impl ::tempest_rust_sdk::geo::BrLocationMixin for Entity {
-            fn city_column() -> Column {
-                Column::City
-            }
-
-            fn state_column() -> Column {
-                Column::State
-            }
-
-            fn city_ibge_code_column() -> Column {
-                Column::CityIbgeCode
-            }
-        }
-    }
-}
-
-/// The columns `#[model(geo_point)]` adds: Python's `GeoPointMixin`.
-fn geo_point_fields() -> syn::Result<Vec<Field>> {
-    Ok(vec![
-        field(quote! { #[doc = "Latitude in decimal degrees (WGS84)."] pub latitude: f64 })?,
-        field(quote! { #[doc = "Longitude in decimal degrees (WGS84)."] pub longitude: f64 })?,
-    ])
-}
-
-/// `impl GeoPointMixin for Entity` and `Model::coordinate`, for
-/// `#[model(geo_point)]`.
-fn geo_point_impl() -> TokenStream2 {
-    quote! {
-        impl ::tempest_rust_sdk::geo::GeoPointMixin for Entity {
-            fn latitude_column() -> Column {
-                Column::Latitude
-            }
-
-            fn longitude_column() -> Column {
-                Column::Longitude
-            }
-        }
-
-        impl Model {
-            /// Return this row's point as a [`Coordinate`](::tempest_rust_sdk::geo::Coordinate).
-            #[must_use]
-            pub const fn coordinate(&self) -> ::tempest_rust_sdk::geo::Coordinate {
-                ::tempest_rust_sdk::geo::Coordinate::new(self.latitude, self.longitude)
-            }
+    /// Every keyword as a sentence lists them: `a, b or c`.
+    pub(super) fn listed() -> String {
+        let keywords: Vec<&str> = Self::KEYWORDS.iter().map(|(keyword, _)| *keyword).collect();
+        match keywords.split_last() {
+            Some((last, others)) => format!("{} or {last}", others.join(", ")),
+            None => String::new(),
         }
     }
 }
@@ -283,7 +118,7 @@ fn webhook_event_fields(datetime: &TokenStream2, json: &TokenStream2) -> syn::Re
 }
 
 /// The columns of an SDK table kind, in the Python declaration order.
-fn table_fields(
+pub(super) fn table_fields(
     kind: TableKind,
     audit_request: bool,
     sea_orm: &TokenStream2,
@@ -319,30 +154,12 @@ fn table_fields(
             field(quote! { #[doc = "The last publish error message, for triage."] #[sea_orm(column_type = "Text", nullable)] pub last_error: Option<String> })?,
         ]),
         TableKind::WebhookEvent => fields.extend(webhook_event_fields(&datetime, &json)?),
-        TableKind::EventLog => fields.extend([
-            field(quote! { #[doc = "Store-wide position, assigned in commit order."] #[sea_orm(unique)] pub position: i64 })?,
-            field(quote! { #[doc = "The stream the event belongs to."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
-            field(quote! { #[doc = "0-based version within the stream."] pub version: i32 })?,
-            field(quote! { #[doc = "Registered event type name."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub event_type: String })?,
-            field(quote! { #[doc = "The event payload."] #[sea_orm(column_type = "Json")] pub data: #json })?,
-            field(quote! { #[doc = "Correlation id from the event metadata."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))", nullable)] pub correlation_id: Option<String> })?,
-            field(quote! { #[doc = "Causation id from the event metadata."] #[sea_orm(column_type = "String(StringLen::N(255))", nullable)] pub causation_id: Option<String> })?,
-            field(quote! { #[doc = "Remaining event metadata."] #[sea_orm(column_type = "Json")] pub extra: #json })?,
-            field(quote! { #[doc = "When the store recorded the event."] pub recorded_at: #datetime })?,
-        ]),
-        TableKind::EventStream => fields.extend([
-            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
-            field(quote! { #[doc = "The stream's last 0-based version."] pub version: i32 })?,
-        ]),
-        TableKind::EventSnapshot => fields.extend([
-            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
-            field(quote! { #[doc = "Last version folded into the state."] pub version: i32 })?,
-            field(quote! { #[doc = "The folded aggregate state."] #[sea_orm(column_type = "Json")] pub state: #json })?,
-        ]),
-        TableKind::ProjectionCheckpoint => fields.extend([
-            field(quote! { #[doc = "The projection name."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub name: String })?,
-            field(quote! { #[doc = "Last `$all` position processed."] pub position: i64 })?,
-        ]),
+        TableKind::EventLog
+        | TableKind::EventStream
+        | TableKind::EventSnapshot
+        | TableKind::ProjectionCheckpoint => {
+            fields.extend(event_fields(kind, &datetime, &json)?);
+        }
         TableKind::Comment => fields.extend([
             field(quote! { #[doc = "The kind of target commented on (`\"product\"`)."] #[sea_orm(indexed, column_type = "String(StringLen::N(64))")] pub target_type: String })?,
             field(quote! { #[doc = "The id of the target within its type."] #[sea_orm(indexed)] pub target_id: #uuid })?,
@@ -386,6 +203,46 @@ fn table_fields(
         TableKind::ZapInboundMessage | TableKind::ZapDelivery => {
             fields.extend(zap_fields(kind)?);
         }
+        TableKind::AgentFact | TableKind::AgentRun => {
+            fields.extend(agent_fields(kind, &json)?);
+        }
+    }
+    Ok(fields)
+}
+
+/// The columns of the event store's table kinds.
+fn event_fields(
+    kind: TableKind,
+    datetime: &TokenStream2,
+    json: &TokenStream2,
+) -> syn::Result<Vec<Field>> {
+    let mut fields: Vec<Field> = Vec::new();
+    match kind {
+        TableKind::EventLog => fields.extend([
+            field(quote! { #[doc = "Store-wide position, assigned in commit order."] #[sea_orm(unique)] pub position: i64 })?,
+            field(quote! { #[doc = "The stream the event belongs to."] #[sea_orm(column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "0-based version within the stream."] pub version: i32 })?,
+            field(quote! { #[doc = "Registered event type name."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub event_type: String })?,
+            field(quote! { #[doc = "The event payload."] #[sea_orm(column_type = "Json")] pub data: #json })?,
+            field(quote! { #[doc = "Correlation id from the event metadata."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))", nullable)] pub correlation_id: Option<String> })?,
+            field(quote! { #[doc = "Causation id from the event metadata."] #[sea_orm(column_type = "String(StringLen::N(255))", nullable)] pub causation_id: Option<String> })?,
+            field(quote! { #[doc = "Remaining event metadata."] #[sea_orm(column_type = "Json")] pub extra: #json })?,
+            field(quote! { #[doc = "When the store recorded the event."] pub recorded_at: #datetime })?,
+        ]),
+        TableKind::EventStream => fields.extend([
+            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "The stream's last 0-based version."] pub version: i32 })?,
+        ]),
+        TableKind::EventSnapshot => fields.extend([
+            field(quote! { #[doc = "The stream id."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub stream_id: String })?,
+            field(quote! { #[doc = "Last version folded into the state."] pub version: i32 })?,
+            field(quote! { #[doc = "The folded aggregate state."] #[sea_orm(column_type = "Json")] pub state: #json })?,
+        ]),
+        TableKind::ProjectionCheckpoint => fields.extend([
+            field(quote! { #[doc = "The projection name."] #[sea_orm(unique, column_type = "String(StringLen::N(255))")] pub name: String })?,
+            field(quote! { #[doc = "Last `$all` position processed."] pub position: i64 })?,
+        ]),
+        _ => {}
     }
     Ok(fields)
 }
@@ -541,8 +398,57 @@ fn zap_fields(kind: TableKind) -> syn::Result<Vec<Field>> {
     })
 }
 
+/// The columns of an agent table kind. `run_id` and `owner` are not in
+/// Python's `BaseAgentRunModel`; both are nullable, so the Python SDK can
+/// write to the same table.
+fn agent_fields(kind: TableKind, json: &TokenStream2) -> syn::Result<Vec<Field>> {
+    Ok(match kind {
+        TableKind::AgentFact => vec![
+            field(
+                quote! { #[doc = "The fact's stable identifier."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub key: String },
+            )?,
+            field(
+                quote! { #[doc = "What is believed."] #[sea_orm(column_type = "Text")] pub value: String },
+            )?,
+            field(
+                quote! { #[doc = "Who or what the fact is about."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(255))")] pub subject: Option<String> },
+            )?,
+            field(quote! { #[doc = "Unix timestamp of the last write."] pub written_at: f64 })?,
+        ],
+        TableKind::AgentRun => vec![
+            field(
+                quote! { #[doc = "The agent's name."] #[sea_orm(indexed, column_type = "String(StringLen::N(255))")] pub agent: String },
+            )?,
+            field(
+                quote! { #[doc = "What the agent was asked to do."] #[sea_orm(column_type = "Text")] pub goal: String },
+            )?,
+            field(
+                quote! { #[doc = "The final answer."] #[sea_orm(column_type = "Text")] pub output: String },
+            )?,
+            field(
+                quote! { #[doc = "Why the run ended (`StopReasonEnum` value)."] #[sea_orm(indexed, column_type = "String(StringLen::N(32))")] pub stop_reason: String },
+            )?,
+            field(quote! { #[doc = "Total wall-clock duration."] pub seconds: f64 })?,
+            field(quote! { #[doc = "How many steps the trace holds."] pub step_count: i32 })?,
+            field(
+                quote! { #[doc = "The trace, as JSON."] #[sea_orm(column_type = "Json")] pub steps: #json },
+            )?,
+            field(
+                quote! { #[doc = "Names of the artifacts the run produced."] #[sea_orm(column_type = "Json")] pub artifact_names: #json },
+            )?,
+            field(
+                quote! { #[doc = "The id of the run; `None` on a row Python wrote."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(64))")] pub run_id: Option<String> },
+            )?,
+            field(
+                quote! { #[doc = "Whose run it is, or `None`."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(255))")] pub owner: Option<String> },
+            )?,
+        ],
+        _ => Vec::new(),
+    })
+}
+
 /// The marker trait `impl` of an SDK table kind.
-fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
+pub(super) fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
     let path = match kind {
         None => return quote!(),
         Some(TableKind::AuditLog) => quote!(::tempest_rust_sdk::db::BaseAuditLogModel),
@@ -578,6 +484,8 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         Some(TableKind::ZapDelivery) => {
             quote!(::tempest_rust_sdk::integrations::messaging::zap::ZapDeliveryMixin)
         }
+        Some(TableKind::AgentFact) => quote!(::tempest_rust_sdk::agents::BaseFactModel),
+        Some(TableKind::AgentRun) => quote!(::tempest_rust_sdk::agents::BaseAgentRunModel),
         Some(TableKind::WalletEntry) => {
             return quote! {
                 impl ::tempest_rust_sdk::wallet::BaseWalletEntryModel for Entity {
@@ -635,336 +543,4 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
     quote! {
         impl #path for Entity {}
     }
-}
-
-/// `impl BaseUserModel for Entity`, for `#[model(user)]`.
-fn user_impl() -> TokenStream2 {
-    quote! {
-        impl ::tempest_rust_sdk::db::BaseUserModel for Entity {
-            fn email_column() -> Column {
-                Column::Email
-            }
-
-            fn hashed_password_column() -> Column {
-                Column::HashedPassword
-            }
-
-            fn is_admin_column() -> Column {
-                Column::IsAdmin
-            }
-
-            fn last_login_at_column() -> Column {
-                Column::LastLoginAt
-            }
-
-            fn email_verified_at_column() -> Column {
-                Column::EmailVerifiedAt
-            }
-        }
-    }
-}
-
-/// The columns `#[model]` adds before the struct's own.
-fn injected_fields(
-    parsed: &ModelArgs,
-    sea_orm: &TokenStream2,
-    ident: &syn::Ident,
-) -> syn::Result<Vec<Field>> {
-    let datetime = quote!(#sea_orm::prelude::ChronoDateTimeUtc);
-    let id: Field = if parsed.integer_pk {
-        field(quote! { #[doc = "The primary key."] #[sea_orm(primary_key)] pub id: i64 })?
-    } else {
-        field(
-            quote! { #[doc = "The primary key."] #[sea_orm(primary_key, auto_increment = false)] pub id: #sea_orm::prelude::Uuid },
-        )?
-    };
-    let mut injected: Vec<Field> = vec![
-        id,
-        field(quote! { #[doc = "Whether the row is active."] pub is_active: bool })?,
-        field(quote! { #[doc = "When the row was created."] pub created_at: #datetime })?,
-        field(quote! { #[doc = "When the row last changed."] pub updated_at: #datetime })?,
-    ];
-    if parsed.soft_delete {
-        injected.push(field(
-            quote! { #[doc = "When the row was soft-deleted."] pub deleted_at: Option<#datetime> },
-        )?);
-    }
-    if parsed.user {
-        if parsed.integer_pk {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model(user)] needs the UUID primary key of BaseUserModel",
-            ));
-        }
-        injected.extend(user_fields(&datetime)?);
-    }
-    if parsed.mfa {
-        if !parsed.user {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model(mfa)] adds the MFAMixin columns to a user table: write #[model(..., user, mfa)]",
-            ));
-        }
-        injected.extend(mfa_fields(&datetime)?);
-    }
-    if parsed.br_location {
-        injected.extend(br_location_fields()?);
-    }
-    if parsed.geo_point {
-        injected.extend(geo_point_fields()?);
-    }
-    if parsed.wallet_balance {
-        injected.push(field(
-            quote! { #[doc = "Wallet balance in integer cents."] #[sea_orm(default_value = 0)] pub wallet_cents: i64 },
-        )?);
-    }
-    match parsed.table {
-        Some(kind) => {
-            if parsed.user {
-                return Err(syn::Error::new_spanned(
-                    ident,
-                    "#[model] takes either user or an SDK table kind, not both",
-                ));
-            }
-            if parsed.audit_request && kind != TableKind::AuditLog {
-                return Err(syn::Error::new_spanned(
-                    ident,
-                    "#[model(audit_request)] adds the AuditRequestMixin columns to an audit table: write #[model(..., audit_log, audit_request)]",
-                ));
-            }
-            injected.extend(table_fields(kind, parsed.audit_request, sea_orm)?);
-        }
-        None if parsed.audit_request => {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model(audit_request)] adds the AuditRequestMixin columns to an audit table: write #[model(..., audit_log, audit_request)]",
-            ));
-        }
-        None => {}
-    }
-    Ok(injected)
-}
-
-/// The column names in the order Python's mapper lists them
-/// (`inspect(model).mapper.column_attrs`) for the class the model ports:
-/// the model's own columns, then `BRLocationMixin`'s, then
-/// `GeoPointMixin`'s, then `BaseUserModel`'s or the SDK table kind's, then
-/// `BaseModel`'s, then `MFAMixin`'s, as
-/// `class X(BRLocationMixin, GeoPointMixin, BaseUserModel, MFAMixin)` and
-/// `class Y(BaseManualPayoutModel)` resolve them.
-fn python_column_order(own: &[Field], injected: &[Field], parsed: &ModelArgs) -> Vec<LitStr> {
-    const BASE: [&str; 5] = ["id", "is_active", "created_at", "updated_at", "deleted_at"];
-    const MFA: [&str; 3] = ["totp_secret", "totp_enabled_at", "totp_last_step"];
-    const BR: [&str; 3] = ["city", "state", "city_ibge_code"];
-    const GEO_POINT: [&str; 2] = ["latitude", "longitude"];
-    let name = |field: &Field| {
-        field
-            .ident
-            .as_ref()
-            .map(ToString::to_string)
-            .unwrap_or_default()
-    };
-    let injected_named = |keep: &dyn Fn(&str) -> bool| -> Vec<String> {
-        injected
-            .iter()
-            .map(name)
-            .filter(|column| keep(column))
-            .collect()
-    };
-    let mut order: Vec<String> = own.iter().map(name).collect();
-    if parsed.br_location {
-        order.extend(injected_named(&|column| BR.contains(&column)));
-    }
-    if parsed.geo_point {
-        order.extend(injected_named(&|column| GEO_POINT.contains(&column)));
-    }
-    if parsed.user || parsed.table.is_some() {
-        order.extend(injected_named(&|column| {
-            !BASE.contains(&column)
-                && !MFA.contains(&column)
-                && !BR.contains(&column)
-                && !GEO_POINT.contains(&column)
-        }));
-    }
-    order.extend(injected_named(&|column| BASE.contains(&column)));
-    order.extend(injected_named(&|column| {
-        !BASE.contains(&column)
-            && !BR.contains(&column)
-            && !GEO_POINT.contains(&column)
-            && ((parsed.user && MFA.contains(&column)) || (!parsed.user && parsed.table.is_none()))
-    }));
-    order
-        .iter()
-        .map(|column| LitStr::new(column, proc_macro2::Span::call_site()))
-        .collect()
-}
-
-/// Refuse an `audit_redact` name that is not a column of the model.
-fn check_audit_redact(
-    redact: &[LitStr],
-    columns: &syn::punctuated::Punctuated<Field, syn::token::Comma>,
-) -> syn::Result<()> {
-    for redacted in redact {
-        if !columns.iter().any(|column| {
-            column
-                .ident
-                .as_ref()
-                .is_some_and(|ident| *ident == redacted.value())
-        }) {
-            return Err(syn::Error::new_spanned(
-                redacted,
-                format!(
-                    "audit_redact names a column the model does not have: {}",
-                    redacted.value()
-                ),
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// Refuse a struct that declares a column `#[model]` injects.
-fn check_no_redeclared<'a>(
-    declared: impl IntoIterator<Item = &'a Field>,
-    injected: &[Field],
-) -> syn::Result<()> {
-    for existing in declared {
-        if let Some(ident) = &existing.ident
-            && injected
-                .iter()
-                .any(|added| added.ident.as_ref() == Some(ident))
-        {
-            return Err(syn::Error::new_spanned(
-                ident,
-                "#[model] already declares this column",
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// The trait impls of the flags that port a Python base class or mixin:
-/// `user`, the SDK table kind, `br_location` and `geo_point`.
-fn mixin_impls(parsed: &ModelArgs) -> TokenStream2 {
-    let user_impl: TokenStream2 = if parsed.user { user_impl() } else { quote!() };
-    let table_impl: TokenStream2 = table_impl(parsed.table);
-    let br_location_impl: TokenStream2 = if parsed.br_location {
-        br_location_impl()
-    } else {
-        quote!()
-    };
-    let geo_point_impl: TokenStream2 = if parsed.geo_point {
-        geo_point_impl()
-    } else {
-        quote!()
-    };
-    quote! {
-        #user_impl
-
-        #table_impl
-
-        #br_location_impl
-
-        #geo_point_impl
-    }
-}
-
-/// Expand `#[model(...)]` on a `SeaORM` `Model` struct.
-pub fn expand(args: TokenStream2, item: TokenStream2) -> syn::Result<TokenStream2> {
-    let mut parsed: ModelArgs = ModelArgs::default();
-    syn::meta::parser(|meta| parsed.parse(&meta)).parse2(args)?;
-    let mut model: ItemStruct = syn::parse2(item)?;
-    let Some(name) = parsed.name.clone() else {
-        return Err(syn::Error::new_spanned(
-            &model.ident,
-            "#[model] needs name = \"...\": the Python class name, used in \"<name> not found\"",
-        ));
-    };
-    let Fields::Named(named) = &mut model.fields else {
-        return Err(syn::Error::new_spanned(
-            &model.ident,
-            "#[model] goes on a struct with named fields",
-        ));
-    };
-    let sea_orm = quote!(::tempest_rust_sdk::__private::sea_orm);
-    let injected: Vec<Field> = injected_fields(&parsed, &sea_orm, &model.ident)?;
-    check_no_redeclared(&named.named, &injected)?;
-    let own: Vec<Field> = std::mem::take(&mut named.named).into_iter().collect();
-    let column_order: Vec<LitStr> = python_column_order(&own, &injected, &parsed);
-    named.named.extend(injected);
-    named.named.extend(own);
-    check_audit_redact(&parsed.audit_redact, &named.named)?;
-    let audit_redact: &Vec<LitStr> = &parsed.audit_redact;
-    let deleted_at = if parsed.soft_delete {
-        quote!(Some(Column::DeletedAt))
-    } else {
-        quote!(None)
-    };
-    let stamp = if parsed.user {
-        quote!(::tempest_rust_sdk::db::stamp_user::<Entity, Self>(
-            self, insert
-        ))
-    } else {
-        quote!(::tempest_rust_sdk::db::stamp::<Entity, Self>(self, insert))
-    };
-    let mixin_impls: TokenStream2 = mixin_impls(&parsed);
-    let behavior = if parsed.custom_behavior {
-        quote!()
-    } else {
-        quote! {
-            #[#sea_orm::prelude::async_trait::async_trait]
-            impl #sea_orm::ActiveModelBehavior for ActiveModel {
-                async fn before_save<C>(self, _db: &C, insert: bool) -> Result<Self, #sea_orm::DbErr>
-                where
-                    C: #sea_orm::ConnectionTrait,
-                {
-                    Ok(#stamp)
-                }
-            }
-        }
-    };
-    let mut secret_columns: Vec<LitStr> = parsed.secret_columns.clone();
-    if parsed.mfa {
-        secret_columns.push(LitStr::new("totp_secret", proc_macro2::Span::call_site()));
-    }
-    let id_kind = if parsed.integer_pk {
-        quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Integer)
-    } else {
-        quote!(::tempest_rust_sdk::db::PrimaryKeyKind::Uuid)
-    };
-    Ok(quote! {
-        #model
-
-        impl ::tempest_rust_sdk::db::TempestModel for Entity {
-            const MODEL_NAME: &'static str = #name;
-            const PRIMARY_KEY: ::tempest_rust_sdk::db::PrimaryKeyKind = #id_kind;
-            const SECRET_COLUMNS: &'static [&'static str] = &[#(#secret_columns),*];
-            const AUDIT_REDACT: &'static [&'static str] = &[#(#audit_redact),*];
-            const COLUMN_ORDER: &'static [&'static str] = &[#(#column_order),*];
-
-            fn id_column() -> Column {
-                Column::Id
-            }
-
-            fn is_active_column() -> Column {
-                Column::IsActive
-            }
-
-            fn created_at_column() -> Column {
-                Column::CreatedAt
-            }
-
-            fn updated_at_column() -> Column {
-                Column::UpdatedAt
-            }
-
-            fn deleted_at_column() -> Option<Column> {
-                #deleted_at
-            }
-        }
-
-        #behavior
-
-        #mixin_impls
-    })
 }
