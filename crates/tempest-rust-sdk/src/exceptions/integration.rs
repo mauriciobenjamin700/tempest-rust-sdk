@@ -1,9 +1,8 @@
 //! The errors of an integration that is switched off, cannot be reached or
 //! refuses a call.
 //!
-//! Port of `tempest_fastapi_sdk.exceptions.integration`: e-mail, places and
-//! Google Drive. The exceptions of the other integrations (`WhatsApp`, Apify,
-//! `LinkedIn`) arrive with the integration that raises them.
+//! Port of `tempest_fastapi_sdk.exceptions.integration`: e-mail, places,
+//! Google Drive and `WhatsApp`. Apify and `LinkedIn` have their own modules.
 
 use crate::exceptions::{AppException, Details, MessageParams};
 use crate::python::repr_str;
@@ -412,4 +411,23 @@ impl axum::response::IntoResponse for GoogleDriveFolderNotFoundException {
     fn into_response(self) -> axum::response::Response {
         crate::exceptions::AppError::from(self).into_response()
     }
+}
+
+/// 502: the zap-api `202` answered a key whose send had already failed.
+///
+/// `ZapInbox::send_text` raises it when the `202` carries `status =
+/// "failed"`: the `deduped` answer to a key whose outbox row the gateway
+/// already gave up on. `details.idempotency_key` names that send. Reusing the
+/// key returns the same failed row, so a real retry needs a fresh key.
+#[derive(Debug, Clone, Default, PartialEq, Eq, crate::AppException)]
+#[app_exception(
+    code = "ZAP_SEND_FAILED",
+    status = 502,
+    message = "The WhatsApp gateway refused the message",
+    summary = "Raised when the zap-api ``202`` answers a key whose send already failed.",
+    details_example = r#"{"idempotency_key": "reply-ABCD1234"}"#
+)]
+pub struct ZapSendFailedException {
+    /// The key the refused send went out with.
+    pub idempotency_key: String,
 }

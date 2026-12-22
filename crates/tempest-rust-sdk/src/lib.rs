@@ -67,9 +67,13 @@
 //! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
 //! `http` (with the extractor behind `api` and the inbox router behind
 //! `api` + `db`), and Google Places and the Google Maps scraper under
-//! `tempest_rust_sdk::integrations::places`, behind `geo` + `http`. Apify actor runs and Instagram profiles live under
-//! `tempest_rust_sdk::integrations::scraping::apify`, and LinkedIn posts under
-//! `tempest_rust_sdk::integrations::social::linkedin`, both behind `http`.
+//! `tempest_rust_sdk::integrations::places`, behind `geo` + `http`. Apify
+//! actor runs and Instagram profiles live under
+//! `tempest_rust_sdk::integrations::scraping::apify`, and `LinkedIn` posts under
+//! `tempest_rust_sdk::integrations::social::linkedin`, both behind `http`. The zap-api `WhatsApp` gateway lives under
+//! `tempest_rust_sdk::integrations::messaging::zap`, behind `http` (with the
+//! webhook extractor and router behind `api`, the inbox behind `db` and its
+//! router behind both), and its `WebSocket` frames under `zap_ws`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -756,6 +760,24 @@ mod docs_examples {
     #[cfg(all(feature = "http", feature = "api"))]
     #[doc = include_str!("../../../docs/stripe.en.md")]
     struct StripeEnUs;
+
+    #[cfg(all(
+        feature = "http",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings"
+    ))]
+    #[doc = include_str!("../../../docs/zap.md")]
+    struct ZapPtBr;
+
+    #[cfg(all(
+        feature = "http",
+        feature = "api",
+        feature = "sqlite",
+        feature = "settings"
+    ))]
+    #[doc = include_str!("../../../docs/zap.en.md")]
+    struct ZapEnUs;
 }
 
 #[cfg(test)]

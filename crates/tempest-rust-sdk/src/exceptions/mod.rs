@@ -72,6 +72,7 @@ pub use i18n::{
 pub use integration::{
     EmailDeliveryException, GmapsScraperJobError, GoogleDriveException,
     GoogleDriveFolderNotFoundException, GooglePlacesException, IntegrationDisabledException,
+    ZapSendFailedException,
 };
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
 pub use linkedin::{

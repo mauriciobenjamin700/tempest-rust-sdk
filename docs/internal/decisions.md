@@ -5378,6 +5378,68 @@ Nada foi medido contra o Google real, como no Python. Combinações novas em
 `check_features.sh`: `google-drive` com `settings`, `admin` e `firebase`.
 Página bilíngue em `docs/google-drive.md`.
 
+## D120 — `integrations`: WhatsApp pelo zap-api (`messaging/zap`) (2026-12-22)
+
+**Contexto.** O Python traz o cliente gerado do OpenAPI do gateway, a
+verificação do webhook, dois routers, o `ZapInbox` (duas tabelas) e o
+`ZapStream`, um cliente WebSocket. O `ZapSettings` já existia aqui.
+
+**Decisão.**
+
+- **Features**: cliente, schemas, assinatura e frames com `http`; extractor e
+  router de handlers com `api`; `ZapInbox` com `db`; router do inbox com os dois.
+- **O `ZapInbox` não usa o `WebhookInbox`.** O `WebhookInbox` guarda o evento
+  cru e o reprocessa por status da fila. O `ZapInbox` tem duas tabelas próprias,
+  a escada de status da entrega e o registro do envio: outro contrato.
+- **Tabelas** por `#[model]`, com os tipos `zap_inbound_message` e
+  `zap_delivery`, como no `chat`. Os traits levam o nome dos mixins.
+- **Extractor (D15)**: `make_zap_webhook_dependency` vira `ZapWebhookDelivery`
+  com `Extension(ZapWebhookVerification)`. `secret` e `verifier` juntos não
+  compilam. `or_verifier` aceita um segundo segredo durante a rotação.
+- **`ZapWebhookContent`** é um enum fechado (`Inbound`, `Status`, `Unmodeled`):
+  a entrega com os dois corpos não existe.
+- **Validação antes do envio.** Os corpos são structs com `Validate`; o cliente
+  valida, apara e só então envia. Os erros têm a forma do Pydantic.
+- **`ZapStream` fica de fora.** Pediria `tokio-tungstenite` como dependência
+  direta: hoje ela só entra pelo `ws` do axum e como dev-dependency (0.29.0 no
+  `Cargo.lock`). Pela D9 ela passa: `scripts/audit_crates.py` responde `ok`, com
+  a 0.30.0 estável de 2026-07-11 em `github.com/snapview/tokio-tungstenite`.
+  Portar o stream é uma decisão de dependência, não um impedimento.
+
+**Divergências conscientes.**
+
+- **A escada não regride sob concorrência.** O Python lê, decide e grava. Dois
+  callbacks simultâneos podem levar `read` de volta a `delivered` (reproduzido
+  na v1.0.0). Aqui o `UPDATE` filtra pelo status lido; se nada casar, relê e
+  decide de novo, no máximo uma vez por degrau da escada. Os sinais `pre_save` e
+  `post_save` continuam disparando; o `pre_save` dispara de novo a cada rodada.
+- O corpo de `send_*` é obrigatório; o Python aceita `None` e manda um `POST`
+  vazio. `limit` é `u32`.
+- `upload_*` recebe `Upload*Form` e não valida, como o Python. O `Validate` do
+  formulário fica com quem chama.
+- `send_reply` pede o prefixo da chave; o padrão do Python é a constante
+  `DEFAULT_REPLY_KEY_PREFIX`.
+- `make_zap_inbox_router` recebe a conexão e o cliente prontos, no lugar de
+  `session_factory` e `client_dependency`. O `on_reply` roda em `tokio::spawn`,
+  com o id da requisição, e pode começar antes de a resposta sair.
+- Os routers não têm `tags`, `include_in_schema` nem `docs_locale`.
+- Status gravado que o enum não conhece é `500`.
+- Nos frames, `action` e `type` são a variante do enum, e os enums de um membro
+  só do Python não existem.
+- O `Debug` de `ZapHttpKwargs`, `ZapHttpClientOptions` e `SocketHeaders` esconde
+  a chave.
+
+**Mantido por paridade.** `mediaType` desconhecido deixa a mensagem inteira sem
+modelo: `200` e não gravada. Sem persistência no gateway, `outbound_id` recebe a
+`idempotency_key`, que admite 255 caracteres numa coluna de 64.
+
+**Consequências.** `python::dumps_ascii` passa a compilar também com `http`, e
+`http,db` entra nas combinações do `check_features.sh`. Contratos `zap.json` (`scripts/python_zap_fixtures.py`) e
+`zap_inbox.json` (`scripts/python_zap_inbox_fixtures.py`): as mesmas respostas
+roteirizadas nos dois lados, com as requisições comparadas em caminho,
+cabeçalhos e corpo, e as linhas das tabelas a cada passo. Ficam de fora o
+`FakeZap` do módulo `testing` e o `ZapStream`.
+
 ## D121 — `integrations.payment`: o contrato canônico (2026-12-21)
 
 **Contexto.** O Rust só tinha a metade de payout do `payment/base.py`, usada

@@ -235,7 +235,12 @@ numa pasta do Drive por conta de serviço (`GoogleDriveUploadStorage`); e, com
 `LinkedInOAuthClient`, `LinkedInClient`); e o contrato de pagamento em
 `integrations::payment` (D121: `PixProvider`, `PixRefundProvider`,
 `CardProvider`, `PixProviderRouter`, `confirm_pix_payment`), sempre compilado,
-com `integrations::payment::stripe` (D122: `StripeClient`) atrás de `http`.
+com `integrations::payment::stripe` (D122: `StripeClient`) atrás de `http`; e o
+WhatsApp em `integrations::messaging::zap` (D120: `ZapClient`, `ZapInbox`,
+routers), com `http`, `api` e `db`.
+
+**Falta na 0.9:** OpenPix, Mercado Pago e os adapters de pagamento, e o
+`ZapStream` (WebSocket do zap-api), que pede `tokio-tungstenite`.
 
 ## 0.10.0 — IA
 

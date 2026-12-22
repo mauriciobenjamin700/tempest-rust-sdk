@@ -7,20 +7,43 @@
 //!   [`zap_http_client`]. A send answers the outbox row, not a delivery.
 //! - **The webhook** — [`webhook_verifier`] checks `x-zap-signature`; with
 //!   `api`, [`ZapWebhookDelivery`] extracts a verified, typed delivery from an
-//!   `Extension(ZapWebhookVerification)` (D15).
+//!   `Extension(ZapWebhookVerification)` (D15), and
+//!   [`make_zap_webhook_router`] dispatches it to a handler by event.
+//! - **The inbox** — with `db`, [`ZapInbox`] stores an incoming message once,
+//!   moves a delivery status only forward ([`is_forward_transition`]) and
+//!   records a send once per idempotency key; with `api` too,
+//!   [`make_zap_inbox_router`] is the route around it.
 
 mod client;
 mod http_client;
+#[cfg(feature = "db")]
+mod inbox;
 mod outcomes;
+#[cfg(feature = "api")]
+mod router;
 mod schemas;
 mod webhooks;
 
 pub use client::{DEFAULT_BASE_URL, ZapClient, ZapClientError};
 pub use http_client::{ZAP_API_KEY_HEADER, ZapHttpClientOptions, zap_http_client};
+#[cfg(feature = "db")]
+pub use inbox::{
+    DEFAULT_REPLY_KEY_PREFIX, ZapDeliveryMixin, ZapInboundMessageMixin, ZapInbox, ZapInboxError,
+    ZapSendTextOptions, ZapTable,
+};
 pub use outcomes::{
     DEFAULT_ACCEPTED_SERVERS, REPLYABLE_OUTCOMES, ZapDeliveryResponseSchema,
     ZapInboundMessageResponseSchema, ZapInboundOutcomeEnum, ZapStatusOutcomeEnum,
     ZapWebhookOutcome, ZapWebhookResponseSchema, is_replyable,
+};
+#[cfg(feature = "api")]
+pub use router::{
+    DEFAULT_ZAP_WEBHOOK_PATH, ZapInboundHandler, ZapStatusHandler, ZapWebhookAckSchema,
+    ZapWebhookRouterOptions, make_zap_webhook_router,
+};
+#[cfg(all(feature = "api", feature = "db"))]
+pub use router::{
+    ZapInboxReplyHandler, ZapInboxRouterOptions, ZapShouldReplyPredicate, make_zap_inbox_router,
 };
 pub use schemas::{
     AcceptedResponse, AcceptedResponseStatus, CheckNumberResponse, ErrorResponse, HistoryMessage,

@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `integrations::messaging::zap` (D120, feature `http`): o gateway de WhatsApp
+  zap-api. `ZapClient` com os 27 métodos do Python, `zap_http_client`, todos os
+  schemas com as restrições do documento OpenAPI, `webhook_verifier` e
+  `is_forward_transition`. Com `api`, o extractor `ZapWebhookDelivery` e o
+  `make_zap_webhook_router`. Com `db`, o `ZapInbox` sobre as tabelas
+  `#[model(..., zap_inbound_message)]` e `#[model(..., zap_delivery)]`; com
+  `api` e `db`, o `make_zap_inbox_router`. `ZapSendFailedException`
+  (`502 ZAP_SEND_FAILED`). Em `messaging::zap_ws`, os frames do WebSocket, sem a
+  conexão. O `Debug` de `ZapHttpKwargs` não mostra mais a chave.
 - `integrations::payment` (D121): o contrato canônico de pagamento. Cobrança Pix
   (`PixProvider`, `PixCharge`), estorno idempotente (`PixRefundProvider`),
   cartão (`CardProvider`), webhook (`PixWebhookProvider`), migração gradual de
