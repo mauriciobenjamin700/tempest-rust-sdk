@@ -222,6 +222,13 @@ pub trait SupportsEmbed: Send + Sync {
     ) -> GenAiFuture<'a, Vec<Vec<f64>>> {
         self.embed(texts, batch_size)
     }
+
+    /// The model behind the vectors, as the spans name it
+    /// (`gen_ai.request.model`): Python's `model_id` attribute. `None`, the
+    /// default, is an embedder without one.
+    fn model_id(&self) -> Option<&str> {
+        None
+    }
 }
 
 /// Query in, block of context for the prompt out.

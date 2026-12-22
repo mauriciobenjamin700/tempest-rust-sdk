@@ -65,6 +65,7 @@ def main() -> int:
             "scripts/with_minio.sh",
             "scripts/with_rabbitmq.sh",
             "scripts/with_postgres.sh",
+            "scripts/with_pgvector.sh",
             "scripts/python_sdk.sh",
             "scripts/python_fixtures.py",
         ],

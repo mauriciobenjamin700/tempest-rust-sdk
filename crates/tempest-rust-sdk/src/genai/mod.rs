@@ -11,6 +11,9 @@
 //!   parsed into a struct deriving [`Schema`](macro@crate::Schema).
 //! - [`SupportsEmbed`] and [`SupportsRetrieve`]: vectors and context.
 //!
+//! [`rag`] feeds a model with knowledge it was not trained on: chunks,
+//! vector stores, retrievers, name search, web search and chat memory.
+//!
 //! Next to them: token accounting ([`TokenUsage`], [`truncate_messages`]),
 //! the reading of JSON out of a reply ([`parse_structured`]), a completion
 //! cache ([`cached_generate`]), request batching ([`BatchScheduler`]) and
@@ -28,12 +31,15 @@
 mod backends;
 mod batching;
 mod completion;
+mod embedding_prefixes;
+mod embeddings;
 mod error;
 mod generation_cache;
 mod hosted;
 mod message;
 mod protocols;
 mod providers;
+pub mod rag;
 #[cfg(feature = "cache")]
 mod redis_cache;
 mod schemas;
@@ -57,6 +63,10 @@ pub use completion::{
     DocumentPartOptions, Effort, PDF_MEDIA_TYPE, StopReason, StructuredCompletion,
     build_structured_completion, document_part, image_part, is_document_part,
 };
+pub use embedding_prefixes::{
+    EmbeddingPrefixes, MULTILINGUAL_E5_PREFIXES, NOMIC_EMBED_TEXT_PREFIXES,
+};
+pub use embeddings::cosine_similarity;
 pub use error::GenAiError;
 pub use generation_cache::{
     CachedGenerateOptions, GenerationCache, InMemoryGenerationCache, cached_generate,

@@ -79,7 +79,9 @@
 //! read out of a reply, completion cache, batching) lives under
 //! `tempest_rust_sdk::genai`, always compiled, with the Redis cache behind
 //! `cache`, the spans behind `otel` and the hosted providers (Anthropic,
-//! OpenAI, Gemini, DeepSeek) behind `genai-hosted`.
+//! OpenAI, Gemini, DeepSeek) behind `genai-hosted`. Retrieval (chunks, vector stores, BM25,
+//! name search) lives under `tempest_rust_sdk::genai::rag`, with the web search
+//! behind `http` and pgvector behind `db`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -817,6 +819,14 @@ mod docs_examples {
     #[cfg(all(feature = "genai-hosted", feature = "settings"))]
     #[doc = include_str!("../../../docs/genai.en.md")]
     struct GenAiEnUs;
+
+    #[cfg(all(feature = "http", feature = "db"))]
+    #[doc = include_str!("../../../docs/rag.md")]
+    struct RagPtBr;
+
+    #[cfg(all(feature = "http", feature = "db"))]
+    #[doc = include_str!("../../../docs/rag.en.md")]
+    struct RagEnUs;
 }
 
 #[cfg(test)]

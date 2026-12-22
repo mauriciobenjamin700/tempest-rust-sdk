@@ -1,0 +1,1130 @@
+{
+  "targets": [
+    {
+      "table": "rag_chunks",
+      "dim": 3,
+      "ann_index_name": "rag_chunks_embedding_idx"
+    },
+    {
+      "table": "app.rag_chunks",
+      "dim": 3,
+      "ann_index_name": "app.rag_chunks_embedding_idx"
+    },
+    {
+      "table": "_t",
+      "dim": 1,
+      "ann_index_name": "_t_embedding_idx"
+    },
+    {
+      "table": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dim": 3,
+      "ann_index_name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_embedding_idx"
+    },
+    {
+      "table": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+      "table": "",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got ''"
+    },
+    {
+      "table": "a.b.c",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'a.b.c'"
+    },
+    {
+      "table": "1a",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got '1a'"
+    },
+    {
+      "table": "a-b",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'a-b'"
+    },
+    {
+      "table": "a; DROP TABLE users",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'a; DROP TABLE users'"
+    },
+    {
+      "table": "a\"b",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'a\"b'"
+    },
+    {
+      "table": "a'b",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got \"a'b\""
+    },
+    {
+      "table": "não",
+      "dim": 3,
+      "error": "table must be a bare or schema-qualified identifier ([A-Za-z_][A-Za-z0-9_]*, at most 63 chars each), got 'não'"
+    },
+    {
+      "table": "t",
+      "dim": 0,
+      "error": "dim must be a positive integer, got 0"
+    }
+  ],
+  "store": [
+    {
+      "batch": [
+        {
+          "text": "O PIX é instantâneo",
+          "source": "kb",
+          "index": 0,
+          "page": 1,
+          "score": null
+        },
+        {
+          "text": "Boleto vence em 3 dias",
+          "source": "kb",
+          "index": 1,
+          "page": null,
+          "score": null
+        },
+        {
+          "text": "O PIX é instantâneo",
+          "source": "kb",
+          "index": 0,
+          "page": 1,
+          "score": null
+        },
+        {
+          "text": "Refunds take 7 days",
+          "source": "it's; --",
+          "index": 0,
+          "page": null,
+          "score": null
+        }
+      ],
+      "rows": [
+        [
+          "Refunds take 7 days",
+          "it's; --",
+          0,
+          null
+        ],
+        [
+          "O PIX é instantâneo",
+          "kb",
+          0,
+          1
+        ],
+        [
+          "Boleto vence em 3 dias",
+          "kb",
+          1,
+          null
+        ]
+      ],
+      "searches": [
+        {
+          "query": "PIX",
+          "kwargs": {},
+          "hits": [
+            {
+              "text": "O PIX é instantâneo",
+              "source": "kb",
+              "index": 0,
+              "page": 1,
+              "score": 0.468475
+            },
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.281779
+            },
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.123289
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 1
+          },
+          "hits": [
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.739471
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 0
+          },
+          "hits": []
+        },
+        {
+          "query": "days",
+          "kwargs": {
+            "ef_search": 7,
+            "probes": 3
+          },
+          "hits": [
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.731377
+            },
+            {
+              "text": "O PIX é instantâneo",
+              "source": "kb",
+              "index": 0,
+              "page": 1,
+              "score": 0.357395
+            },
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.347279
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": [],
+      "rows": [
+        [
+          "Refunds take 7 days",
+          "it's; --",
+          0,
+          null
+        ],
+        [
+          "O PIX é instantâneo",
+          "kb",
+          0,
+          1
+        ],
+        [
+          "Boleto vence em 3 dias",
+          "kb",
+          1,
+          null
+        ]
+      ],
+      "searches": [
+        {
+          "query": "PIX",
+          "kwargs": {},
+          "hits": [
+            {
+              "text": "O PIX é instantâneo",
+              "source": "kb",
+              "index": 0,
+              "page": 1,
+              "score": 0.468475
+            },
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.281779
+            },
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.123289
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 1
+          },
+          "hits": [
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.739471
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 0
+          },
+          "hits": []
+        },
+        {
+          "query": "days",
+          "kwargs": {
+            "ef_search": 7,
+            "probes": 3
+          },
+          "hits": [
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.731377
+            },
+            {
+              "text": "O PIX é instantâneo",
+              "source": "kb",
+              "index": 0,
+              "page": 1,
+              "score": 0.357395
+            },
+            {
+              "text": "Boleto vence em 3 dias",
+              "source": "kb",
+              "index": 1,
+              "page": null,
+              "score": 0.347279
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": [
+        {
+          "text": "Boleto vence em 5 dias",
+          "source": "kb",
+          "index": 0,
+          "page": 9,
+          "score": null
+        }
+      ],
+      "rows": [
+        [
+          "Refunds take 7 days",
+          "it's; --",
+          0,
+          null
+        ],
+        [
+          "Boleto vence em 5 dias",
+          "kb",
+          0,
+          9
+        ]
+      ],
+      "searches": [
+        {
+          "query": "PIX",
+          "kwargs": {},
+          "hits": [
+            {
+              "text": "Boleto vence em 5 dias",
+              "source": "kb",
+              "index": 0,
+              "page": 9,
+              "score": 0.281779
+            },
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.123289
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 1
+          },
+          "hits": [
+            {
+              "text": "Boleto vence em 5 dias",
+              "source": "kb",
+              "index": 0,
+              "page": 9,
+              "score": 0.739471
+            }
+          ]
+        },
+        {
+          "query": "boleto",
+          "kwargs": {
+            "top_k": 0
+          },
+          "hits": []
+        },
+        {
+          "query": "days",
+          "kwargs": {
+            "ef_search": 7,
+            "probes": 3
+          },
+          "hits": [
+            {
+              "text": "Refunds take 7 days",
+              "source": "it's; --",
+              "index": 0,
+              "page": null,
+              "score": 0.731377
+            },
+            {
+              "text": "Boleto vence em 5 dias",
+              "source": "kb",
+              "index": 0,
+              "page": 9,
+              "score": 0.347279
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "store_indexes": [
+    [
+      "docs_pkey",
+      "CREATE UNIQUE INDEX docs_pkey ON app.docs USING btree (id)"
+    ],
+    [
+      "docs_source_idx",
+      "CREATE INDEX docs_source_idx ON app.docs USING btree (source)"
+    ]
+  ],
+  "indexes": {
+    "calls": [
+      {
+        "table": "ann.graph",
+        "kwargs": {
+          "ann_index": "hnsw",
+          "m": 8,
+          "ef_construction": 32
+        },
+        "error": null
+      },
+      {
+        "table": "ann.graph",
+        "kwargs": {
+          "ann_index": "hnsw",
+          "m": 8,
+          "ef_construction": 32
+        },
+        "error": null
+      },
+      {
+        "table": "ann.graph",
+        "kwargs": {
+          "ann_index": "hnsw",
+          "m": 9
+        },
+        "error": "index ann.graph_embedding_idx already exists as hnsw {'m': '8', 'ef_construction': '32'}, not hnsw {'m': '9'}; DROP INDEX ann.graph_embedding_idx to rebuild it"
+      },
+      {
+        "table": "ann.graph",
+        "kwargs": {
+          "ann_index": "hnsw"
+        },
+        "error": "index ann.graph_embedding_idx already exists as hnsw {'m': '8', 'ef_construction': '32'}, not hnsw {}; DROP INDEX ann.graph_embedding_idx to rebuild it"
+      },
+      {
+        "table": "ann.graph",
+        "kwargs": {
+          "ann_index": "ivfflat",
+          "lists": 2
+        },
+        "error": "index ann.graph_embedding_idx already exists as hnsw {'m': '8', 'ef_construction': '32'}, not ivfflat {'lists': '2'}; DROP INDEX ann.graph_embedding_idx to rebuild it"
+      },
+      {
+        "table": "ann.graph",
+        "kwargs": {},
+        "error": null
+      },
+      {
+        "table": "ann.lists",
+        "kwargs": {
+          "ann_index": "ivfflat",
+          "lists": 2
+        },
+        "error": null
+      },
+      {
+        "table": "ann.plain",
+        "kwargs": {
+          "ann_index": "hnsw"
+        },
+        "error": null
+      }
+    ],
+    "definitions": [
+      [
+        "chat_embedding_idx",
+        "CREATE INDEX chat_embedding_idx ON ann.chat USING hnsw (embedding vector_cosine_ops) WITH (m='4')"
+      ],
+      [
+        "chat_pkey",
+        "CREATE UNIQUE INDEX chat_pkey ON ann.chat USING btree (message_id)"
+      ],
+      [
+        "chat_user_chat_idx",
+        "CREATE INDEX chat_user_chat_idx ON ann.chat USING btree (user_id, chat_id)"
+      ],
+      [
+        "chat_user_created_idx",
+        "CREATE INDEX chat_user_created_idx ON ann.chat USING btree (user_id, created_at)"
+      ],
+      [
+        "graph_embedding_idx",
+        "CREATE INDEX graph_embedding_idx ON ann.graph USING hnsw (embedding vector_cosine_ops) WITH (m='8', ef_construction='32')"
+      ],
+      [
+        "graph_pkey",
+        "CREATE UNIQUE INDEX graph_pkey ON ann.graph USING btree (id)"
+      ],
+      [
+        "graph_source_idx",
+        "CREATE INDEX graph_source_idx ON ann.graph USING btree (source)"
+      ],
+      [
+        "lists_embedding_idx",
+        "CREATE INDEX lists_embedding_idx ON ann.lists USING ivfflat (embedding vector_cosine_ops) WITH (lists='2')"
+      ],
+      [
+        "lists_pkey",
+        "CREATE UNIQUE INDEX lists_pkey ON ann.lists USING btree (id)"
+      ],
+      [
+        "lists_source_idx",
+        "CREATE INDEX lists_source_idx ON ann.lists USING btree (source)"
+      ],
+      [
+        "plain_embedding_idx",
+        "CREATE INDEX plain_embedding_idx ON ann.plain USING hnsw (embedding vector_cosine_ops)"
+      ],
+      [
+        "plain_pkey",
+        "CREATE UNIQUE INDEX plain_pkey ON ann.plain USING btree (id)"
+      ],
+      [
+        "plain_source_idx",
+        "CREATE INDEX plain_source_idx ON ann.plain USING btree (source)"
+      ]
+    ]
+  },
+  "memory": {
+    "messages": [
+      {
+        "user_id": "ana",
+        "chat_id": "c1",
+        "message_id": "m1",
+        "role": "user",
+        "content": "  gosto de café sem açúcar ",
+        "created_at": "2026-01-01T09:30:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c1",
+            "user",
+            "gosto de café sem açúcar",
+            "2026-01-01T09:30:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c1",
+        "message_id": "m2",
+        "role": "assistant",
+        "content": "anotado: café sem açúcar",
+        "created_at": "2026-01-01T09:31:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c1",
+            "user",
+            "gosto de café sem açúcar",
+            "2026-01-01T09:30:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c2",
+        "message_id": "m3",
+        "role": "user",
+        "content": "moro em Teresina",
+        "created_at": "2026-01-01T09:32:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c1",
+            "user",
+            "gosto de café sem açúcar",
+            "2026-01-01T09:30:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "bia",
+        "chat_id": "c1",
+        "message_id": "m4",
+        "role": "user",
+        "content": "gosto de café com leite",
+        "created_at": "2026-01-01T09:33:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c1",
+            "user",
+            "gosto de café sem açúcar",
+            "2026-01-01T09:30:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c2",
+        "message_id": "m5",
+        "role": "user",
+        "content": " oi  ",
+        "created_at": "2026-01-01T09:34:00+00:00",
+        "indexed": false,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c1",
+            "user",
+            "gosto de café sem açúcar",
+            "2026-01-01T09:30:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c3",
+        "message_id": "m1",
+        "role": "user",
+        "content": "prefiro chá de camomila",
+        "created_at": "2026-01-01T09:35:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c3",
+            "user",
+            "prefiro chá de camomila",
+            "2026-01-01T09:35:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "bia",
+        "chat_id": "c9",
+        "message_id": "m3",
+        "role": "user",
+        "content": "tentando tomar a mensagem",
+        "created_at": "2026-01-01T09:36:00+00:00",
+        "error": "message_id 'm3' is already indexed for another user; message ids must be unique across users.",
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c3",
+            "user",
+            "prefiro chá de camomila",
+            "2026-01-01T09:35:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c1",
+            "assistant",
+            "anotado: café sem açúcar",
+            "2026-01-01T09:31:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c4",
+        "message_id": "m6",
+        "role": "user",
+        "content": "trabalho com logística",
+        "created_at": "2026-01-01T09:37:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c3",
+            "user",
+            "prefiro chá de camomila",
+            "2026-01-01T09:35:00+00:00"
+          ],
+          [
+            "m3",
+            "ana",
+            "c2",
+            "user",
+            "moro em Teresina",
+            "2026-01-01T09:32:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ],
+          [
+            "m6",
+            "ana",
+            "c4",
+            "user",
+            "trabalho com logística",
+            "2026-01-01T09:37:00+00:00"
+          ]
+        ]
+      },
+      {
+        "user_id": "ana",
+        "chat_id": "c4",
+        "message_id": "m2",
+        "role": "assistant",
+        "content": "anotado de novo: café",
+        "created_at": "2026-01-01T09:38:00+00:00",
+        "indexed": true,
+        "rows": [
+          [
+            "m1",
+            "ana",
+            "c3",
+            "user",
+            "prefiro chá de camomila",
+            "2026-01-01T09:35:00+00:00"
+          ],
+          [
+            "m2",
+            "ana",
+            "c4",
+            "assistant",
+            "anotado de novo: café",
+            "2026-01-01T09:38:00+00:00"
+          ],
+          [
+            "m4",
+            "bia",
+            "c1",
+            "user",
+            "gosto de café com leite",
+            "2026-01-01T09:33:00+00:00"
+          ],
+          [
+            "m6",
+            "ana",
+            "c4",
+            "user",
+            "trabalho com logística",
+            "2026-01-01T09:37:00+00:00"
+          ]
+        ]
+      }
+    ],
+    "searches": [
+      {
+        "user_id": "ana",
+        "query": "café",
+        "hits": [
+          {
+            "content": "trabalho com logística",
+            "role": "user",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:37:00Z",
+            "similarity": 0.610329,
+            "score": 0.610329
+          },
+          {
+            "content": "anotado de novo: café",
+            "role": "assistant",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:38:00Z",
+            "similarity": 0.599155,
+            "score": 0.599155
+          }
+        ]
+      },
+      {
+        "user_id": "ana",
+        "query": " café ",
+        "min_similarity": 0.0,
+        "top_k": 10,
+        "hits": [
+          {
+            "content": "trabalho com logística",
+            "role": "user",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:37:00Z",
+            "similarity": 0.610329,
+            "score": 0.610329
+          },
+          {
+            "content": "anotado de novo: café",
+            "role": "assistant",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:38:00Z",
+            "similarity": 0.599155,
+            "score": 0.599155
+          },
+          {
+            "content": "prefiro chá de camomila",
+            "role": "user",
+            "chat_id": "c3",
+            "created_at": "2026-01-01T09:35:00Z",
+            "similarity": 0.492611,
+            "score": 0.492611
+          }
+        ]
+      },
+      {
+        "user_id": "ana",
+        "query": "café",
+        "min_similarity": 0.0,
+        "exclude_chat_id": "c1",
+        "hits": [
+          {
+            "content": "trabalho com logística",
+            "role": "user",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:37:00Z",
+            "similarity": 0.610329,
+            "score": 0.610329
+          },
+          {
+            "content": "anotado de novo: café",
+            "role": "assistant",
+            "chat_id": "c4",
+            "created_at": "2026-01-01T09:38:00Z",
+            "similarity": 0.599155,
+            "score": 0.599155
+          },
+          {
+            "content": "prefiro chá de camomila",
+            "role": "user",
+            "chat_id": "c3",
+            "created_at": "2026-01-01T09:35:00Z",
+            "similarity": 0.492611,
+            "score": 0.492611
+          }
+        ]
+      },
+      {
+        "user_id": "bia",
+        "query": "café",
+        "min_similarity": 0.0,
+        "top_k": 1,
+        "hits": [
+          {
+            "content": "gosto de café com leite",
+            "role": "user",
+            "chat_id": "c1",
+            "created_at": "2026-01-01T09:33:00Z",
+            "similarity": 0.313717,
+            "score": 0.313717
+          }
+        ]
+      },
+      {
+        "user_id": "ana' OR '1'='1",
+        "query": "café",
+        "min_similarity": 0.0,
+        "hits": []
+      },
+      {
+        "user_id": "ana",
+        "query": "café",
+        "top_k": 0,
+        "hits": []
+      },
+      {
+        "user_id": "ana",
+        "query": "  ",
+        "hits": []
+      },
+      {
+        "user_id": "ana",
+        "query": "café",
+        "min_similarity": 0.99,
+        "hits": []
+      }
+    ],
+    "after_chat": [
+      [
+        "m1",
+        "ana",
+        "c3",
+        "user",
+        "prefiro chá de camomila",
+        "2026-01-01T09:35:00+00:00"
+      ],
+      [
+        "m4",
+        "bia",
+        "c1",
+        "user",
+        "gosto de café com leite",
+        "2026-01-01T09:33:00+00:00"
+      ]
+    ],
+    "after_user": [
+      [
+        "m4",
+        "bia",
+        "c1",
+        "user",
+        "gosto de café com leite",
+        "2026-01-01T09:33:00+00:00"
+      ]
+    ],
+    "wrong_dimension": "embedder returned 12 dimensions, table app.memory stores 3",
+    "embedder_calls": [
+      [
+        "embed",
+        [
+          "gosto de café sem açúcar"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "anotado: café sem açúcar"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "moro em Teresina"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "gosto de café com leite"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "prefiro chá de camomila"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "tentando tomar a mensagem"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "trabalho com logística"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "anotado de novo: café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "café"
+        ]
+      ],
+      [
+        "embed",
+        [
+          "long enough"
+        ]
+      ]
+    ]
+  },
+  "bugs": {
+    "source_index_of_a_63_byte_table": [
+      "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttt_pkey"
+    ]
+  }
+}

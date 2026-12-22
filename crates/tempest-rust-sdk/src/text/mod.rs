@@ -39,6 +39,16 @@ pub fn unidata_version() -> &'static str {
     tables::unidata_version()
 }
 
+/// Python's `re.findall(r"\w+", text.lower())`: runs of letters, digits and
+/// `_`, lower case, accents kept.
+pub(crate) fn lowercase_words(text: &str) -> Vec<String> {
+    text.to_lowercase()
+        .split(|character: char| character != '_' && !tables::is_word(character))
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 /// Python's `str.casefold` using the embedded Python Unicode tables.
 #[cfg(feature = "geo")]
 pub(crate) fn casefold(text: &str) -> String {
