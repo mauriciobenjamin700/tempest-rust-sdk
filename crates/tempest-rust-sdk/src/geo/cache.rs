@@ -19,6 +19,7 @@ use sha2::{Digest, Sha256};
 
 use super::geocoding::{GeocodingBackend, GeocodingFuture};
 use super::schemas::{Coordinate, GeocodeResult};
+use super::support::python_round;
 use crate::core::{Clock, monotonic_clock};
 use crate::python::strip;
 use crate::schemas::Schema;
@@ -379,8 +380,8 @@ impl CachedGeocodingBackend {
 
     fn round_coordinate(&self, coordinate: &Coordinate) -> Coordinate {
         Coordinate::new(
-            round_python(coordinate.latitude, self.precision),
-            round_python(coordinate.longitude, self.precision),
+            python_round(coordinate.latitude, self.precision as usize) + 0.0,
+            python_round(coordinate.longitude, self.precision as usize) + 0.0,
         )
     }
 
@@ -476,18 +477,6 @@ impl GeocodingBackend for CachedGeocodingBackend {
             Ok(result)
         })
     }
-}
-
-/// Round `value` to `precision` decimal places using exact half-to-even
-/// decimal rounding, collapsing `-0.0` into `+0.0`, matching Python's
-/// `round(value, precision) + 0.0`.
-fn round_python(value: f64, precision: u32) -> f64 {
-    if !value.is_finite() {
-        return value;
-    }
-    let places: usize = precision as usize;
-    let formatted: String = format!("{value:.places$}");
-    formatted.parse::<f64>().unwrap_or(value) + 0.0
 }
 
 fn parse_cached_result(raw: &str) -> Result<GeocodeResult, String> {

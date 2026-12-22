@@ -616,10 +616,66 @@ apaga a posição e avisa o público com `live_position_cleared`.
     Dê ao `SseBroker` um `pubsub` e um `channel_prefix` seu, e rode
     `broker.run()` na subida do app. O store não muda.
 
+## Rede viária e casamento de GPS: `RoadGraph` e `match_to_roads`
+
+O GPS erra alguns metros e cai na calçada ou na rua do lado. `match_to_roads`
+põe o rastro inteiro nas ruas por onde ele passou (Newson & Krumm, 2009), num
+`RoadGraph` montado de um recorte do OpenStreetMap:
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::geo::{
+    Coordinate, OsmHighways, ROAD_MATCH_DEFAULTS, match_to_roads, road_graph_from_osm_json,
+};
+
+let extract = json!({"elements": [
+    {"type": "node", "id": 1, "lat": -5.0900, "lon": -42.8000},
+    {"type": "node", "id": 2, "lat": -5.0900, "lon": -42.7980},
+    {"type": "node", "id": 3, "lat": -5.0880, "lon": -42.7980},
+    {"type": "way", "id": 10, "nodes": [1, 2], "tags": {"highway": "primary", "name": "Av. Sul"}},
+    {"type": "way", "id": 11, "nodes": [2, 3], "tags": {"highway": "residential"}},
+]});
+let graph = road_graph_from_osm_json(&extract, OsmHighways::Drivable).unwrap();
+
+let trace = [
+    Coordinate::new(-5.09004, -42.7995),
+    Coordinate::new(-5.08997, -42.7985),
+    Coordinate::new(-5.08900, -42.79796),
+];
+let result = match_to_roads(&trace, &graph, &ROAD_MATCH_DEFAULTS, None).unwrap();
+
+let driven: Vec<&str> = result.routes[0]
+    .edges
+    .iter()
+    .filter_map(|step| step.edge.id.as_deref())
+    .collect();
+assert_eq!(driven, ["way/10:0", "way/11:0"]);
+assert_eq!(result.matches[0].unwrap().edge.data["name"], "Av. Sul");
+```
+
+- **De onde vem o recorte.** `road_graph_from_osm_json` lê a resposta do
+  Overpass (`way["highway"](bbox); (._;>;); out;`) ou um `FeatureCollection`
+  GeoJSON. `load_road_graph` lê do disco e guarda até 8 grafos em memória.
+- **Que ruas entram.** `OsmHighways::Drivable` (padrão) são as de carro;
+  `All` e `Only(&["footway"])` mudam o filtro. Mão única segue o `oneway`.
+- **O que volta.** `matches` tem um item por ponto, na ordem (`None` sem rua
+  por perto), e `routes` tem as arestas na ordem do trajeto, com as que
+  ficaram entre dois pontos. `breaks` conta quantas vezes a cadeia recomeçou.
+- **Pontos espaçados.** Com um ponto a cada 5 a 30 s, passe os horários
+  (segundos desde a época) no último argumento: o desvio permitido cresce com
+  o intervalo.
+
+!!! tip "Monte uma vez, use em toda requisição"
+    Montar o grafo é a parte cara. Guarde-o num `Arc` e rode o casamento de
+    rastro longo em `tokio::task::spawn_blocking`: é conta de CPU.
+
+O formato de `RoadGraph::to_dict` é o do `createRoadGraph` do
+`tempest-react-sdk`, então o app casa contra o mesmo grafo do servidor.
+
 ## Ainda não portado
 
-Tráfego da frota (com `match_quality`) e `places`. Ficam para as próximas
-fatias (D111).
+Tráfego da frota (agregação, `match_quality`, ruas inferidas e routers) e
+`places`. Ficam para as próximas fatias (D112).
 
 ## Recapitulando
 
@@ -636,6 +692,8 @@ fatias (D111).
 - `parse_trip_intent` lê origem, destino, data e período de uma frase.
 - `LivePositionStore` guarda a última posição e a entrega só ao público que o
   serviço nomeia; `make_live_position_router` a recebe.
+- `RoadGraph` guarda a rede viária do OpenStreetMap, e `match_to_roads` põe um
+  rastro de GPS nas ruas por onde passou.
 - `BrLocationSchema` e `#[model(br_location)]` guardam a cidade conferida, e
   `br_location_distribution` conta por estado e cidade.
 - `#[model(geo_point)]` guarda o ponto, e `nearby` / `paginate_nearby`

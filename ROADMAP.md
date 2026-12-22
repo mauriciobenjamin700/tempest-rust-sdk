@@ -249,6 +249,6 @@ cache de geocodificação (`CachedGeocodingBackend`, `GeocodeCacheStore`,
 (D110):** o pedido de viagem em português (`parse_trip_intent`,
 `TripCityIndex`, `build_trip_city_index`, `trip_vocabulary`) e **(D111):** a
 posição ao vivo (`LivePositionStore`, `make_live_position_router`, com
-`cache` + `sse`). Falta: tráfego da frota (`osm`, `road_graph`,
-`map_matching`, `traffic`, `traffic_router`, `match_quality`,
-`road_inference`) e `places`.
+`cache` + `sse`) e **(D112):** a rede viária e o casamento de GPS (`osm`,
+`road_graph`, `map_matching`). Falta: tráfego da frota (`traffic`,
+`traffic_router`, `match_quality`, `road_inference`) e `places`.

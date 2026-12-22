@@ -1,5 +1,5 @@
 //! Python built-ins the geo port reproduces: float `%`, `sum()`,
-//! `html.escape` and string slicing by code point.
+//! `round()`, `math.hypot`, `html.escape` and string slicing by code point.
 
 /// Python's float `%`: the result takes the sign of the divisor.
 pub(super) fn python_mod(dividend: f64, divisor: f64) -> f64 {
@@ -11,6 +11,50 @@ pub(super) fn python_mod(dividend: f64, divisor: f64) -> f64 {
     } else {
         remainder
     }
+}
+
+/// Python's `round(value, places)`: the decimal rounded exactly, half to
+/// even, keeping the sign of a zero.
+pub(super) fn python_round(value: f64, places: usize) -> f64 {
+    if !value.is_finite() {
+        return value;
+    }
+    format!("{value:.places$}").parse().unwrap_or(value)
+}
+
+/// `a + b` and what the rounding lost, for `|a| >= |b|`.
+fn fast_sum(a: f64, b: f64) -> (f64, f64) {
+    let sum: f64 = a + b;
+    (sum, (a - sum) + b)
+}
+
+/// Python's `math.hypot(x, y)`, which can differ from the C library's in the
+/// last bit.
+///
+/// Ported from `CPython`'s `vector_norm`: squares and sums keep their
+/// rounding error, and the square root gets one correction step. Magnitudes
+/// outside `1e±300`, which no distance reaches, use [`f64::hypot`].
+pub(super) fn python_hypot(x: f64, y: f64) -> f64 {
+    let largest: f64 = x.abs().max(y.abs());
+    if !(1e-300..=1e300).contains(&largest) || x.is_nan() || y.is_nan() {
+        return x.hypot(y);
+    }
+    let biased: u64 = largest.to_bits() >> 52;
+    let scale: f64 = f64::from_bits((2045 - biased) << 52);
+    let (mut sum, mut product_error, mut sum_error): (f64, f64, f64) = (1.0, 0.0, 0.0);
+    let mut add = |left: f64, right: f64| -> f64 {
+        let product: f64 = left * right;
+        product_error += left.mul_add(right, -product);
+        let (high, low): (f64, f64) = fast_sum(sum, product);
+        sum = high;
+        sum_error += low;
+        sum - 1.0 + (product_error + sum_error)
+    };
+    let (x, y): (f64, f64) = (x.abs() * scale, y.abs() * scale);
+    add(x, x);
+    let root: f64 = add(y, y).sqrt();
+    let rest: f64 = add(-root, root);
+    (root + rest / (2.0 * root)) / scale
 }
 
 /// Python's `sum()` of floats, which since 3.12 compensates the rounding
@@ -60,7 +104,7 @@ pub(super) fn char_slice(text: &str, start: usize, end: usize) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{python_mod, python_sum};
+    use super::{python_hypot, python_mod, python_sum};
 
     #[test]
     fn float_mod_takes_the_divisor_sign() {
@@ -76,5 +120,22 @@ mod tests {
             1.0_f64.to_bits()
         );
         assert_eq!(python_sum(std::iter::empty()).to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn hypot_matches_python() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("../../tests/fixtures/geo_roads.json"))
+                .expect("fixture");
+        let cases: Vec<[f64; 3]> =
+            serde_json::from_str(fixture["hypot"].as_str().expect("text")).expect("vectors");
+        assert!(cases.len() > 1000);
+        for [x, y, expected] in cases {
+            assert_eq!(
+                python_hypot(x, y).to_bits(),
+                expected.to_bits(),
+                "hypot({x}, {y})"
+            );
+        }
     }
 }

@@ -5041,3 +5041,45 @@ com erro, curta, vazia e negativa), comparando resposta, dump do Redis com
 TTL, envelope SSE e pedido ao `matrix`; e 38 requisições ao router. Faltam no
 `geo`: tráfego (`osm`, `road_graph`, `map_matching`, `traffic`,
 `traffic_router`, `match_quality`, `road_inference`) e `places`.
+
+## D112 — `geo`: rede viária e casamento de GPS (`road_graph`, `osm`, `map_matching`) (2026-12-21)
+
+**Contexto.** O tráfego da frota são sete módulos. Três são offline e servem
+de base aos outros quatro (`traffic`, `match_quality`, `road_inference`,
+`traffic_router`), então vêm primeiro, sozinhos.
+
+**Decisão.**
+
+- **Sem crate nova.** As crates de grafo e de leitura do OSM fariam a parte
+  fácil; o que é contrato aqui (ordem de desempate da grade, do Dijkstra e do
+  Viterbi) teria de ser escrito de qualquer forma.
+- **`MatchedFix<'g>` e `RoadTraversal<'g>` emprestam a aresta** do grafo. O
+  Python guarda a referência ao objeto; o empréstimo dá o mesmo
+  `found.edge.data["name"]` sem copiar o mapa de tags por ponto.
+- **`RoadEdge::data` é `Arc<Map>`**: os segmentos de uma via dividem as tags.
+- **`OsmHighways` no lugar de `frozenset | None`**: `Drivable`, `All` e
+  `Only(..)` dizem o que o `None` do Python significa.
+- **`ShortestPaths { dist, prev }`** no lugar da tupla, e `path_to` o recebe
+  inteiro. `reverse_of` responde `Option`, não `-1`.
+- **`math.hypot` do CPython portado** (`support::python_hypot`). Ele difere
+  da libm no último bit, e o casamento compara distâncias e custos: um empate
+  desfeito para o outro lado muda a rua.
+- **As opções são conferidas em `match_to_roads`** (e em
+  `RoadMatchOptions::validate`), não na construção: são campos públicos.
+
+**Divergências conscientes.**
+
+- **Extrato malformado tem erro próprio.** O Python levanta o que a leitura
+  causar (`KeyError`, `TypeError`, `AttributeError`); aqui é
+  `OsmError::Malformed` com a parte que falhou. Id de nó que não é inteiro
+  (`1.5`, `true`) também é recusado; o `int()` do Python o aceitaria.
+- **Índice negativo de nó** é recusado já em `RoadEdge::from_dict`, com a
+  mensagem de `from`/`to`; no Python o erro vem ao montar o grafo.
+
+**Consequências.** Contrato `geo_roads.json`
+(`scripts/python_geo_roads_fixtures.py`), comparado `f64` a `f64`, sem
+tolerância: uma cidade com semente fixa e a resposta de cada consulta, os
+documentos OSM nos dois formatos (com os que o Python recusa), 20 rastros com
+ruído sob cinco ajustes e os cenários de quarteirão da fixture de paridade do
+próprio SDK Python. Faltam no `geo`: `traffic`, `traffic_router`,
+`match_quality`, `road_inference` e `places`.
