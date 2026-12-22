@@ -3845,5 +3845,1842 @@
         ]
       ]
     }
+  },
+  "genai_text": {
+    "steps": [
+      {
+        "op": "generate",
+        "args": [
+          "Oi"
+        ],
+        "result": {
+          "ok": "[fake] Oi"
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Bom  dia,\ncliente!",
+          "Um.",
+          "Dois três."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "generate",
+        "args": [
+          "Cumprimente"
+        ],
+        "result": {
+          "ok": "Bom  dia,\ncliente!"
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "model down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "model down"
+          }
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": "Um."
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          "Conte"
+        ],
+        "result": {
+          "ok": [
+            "Dois",
+            " três."
+          ]
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          " Conte\tde   novo "
+        ],
+        "result": {
+          "ok": [
+            "[fake]",
+            " Conte",
+            " de",
+            " novo"
+          ]
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          []
+        ],
+        "result": {
+          "ok": "[fake] "
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "[fake]",
+            " Que",
+            " horas",
+            " são?"
+          ]
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "cut"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "cut"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "cut again"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          "Conte"
+        ],
+        "result": {
+          "error": {
+            "failed": "cut again"
+          }
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          ""
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          []
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "calls": [
+      "generate",
+      "generate",
+      "chat",
+      "chat",
+      "stream",
+      "stream",
+      "chat",
+      "stream_chat",
+      "stream_chat",
+      "stream",
+      "stream_chat"
+    ],
+    "state": {
+      "prompts": [
+        "Oi",
+        "Cumprimente",
+        "Que horas são?",
+        "Conte",
+        " Conte\tde   novo ",
+        "",
+        "Que horas são?",
+        ""
+      ],
+      "conversations": [
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "genai_text_default": {
+    "steps": [
+      {
+        "op": "generate",
+        "args": [
+          "Oi"
+        ],
+        "result": {
+          "ok": "Sempre igual"
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Bom  dia,\ncliente!",
+          "Um.",
+          "Dois três."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "generate",
+        "args": [
+          "Cumprimente"
+        ],
+        "result": {
+          "ok": "Bom  dia,\ncliente!"
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "model down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "model down"
+          }
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": "Um."
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          "Conte"
+        ],
+        "result": {
+          "ok": [
+            "Dois",
+            " três."
+          ]
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          " Conte\tde   novo "
+        ],
+        "result": {
+          "ok": [
+            "Sempre",
+            " igual"
+          ]
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          []
+        ],
+        "result": {
+          "ok": "Sempre igual"
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "Sempre",
+            " igual"
+          ]
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "cut"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "cut"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "cut again"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream",
+        "args": [
+          "Conte"
+        ],
+        "result": {
+          "error": {
+            "failed": "cut again"
+          }
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          ""
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          []
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "calls": [
+      "generate",
+      "generate",
+      "chat",
+      "chat",
+      "stream",
+      "stream",
+      "chat",
+      "stream_chat",
+      "stream_chat",
+      "stream",
+      "stream_chat"
+    ],
+    "state": {
+      "prompts": [
+        "Oi",
+        "Cumprimente",
+        "Que horas são?",
+        "Conte",
+        " Conte\tde   novo ",
+        "",
+        "Que horas são?",
+        ""
+      ],
+      "conversations": [
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "genai_tools": {
+    "steps": [
+      {
+        "op": "chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": {
+            "role": "assistant",
+            "content": "[fake] Que horas são?",
+            "tool_calls": []
+          }
+        }
+      },
+      {
+        "op": "queue_tool_calls",
+        "args": [
+          [
+            {
+              "function": {
+                "name": "hora",
+                "arguments": {
+                  "fuso": "BRT"
+                }
+              }
+            }
+          ],
+          "Vou ver."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "São 10h.",
+          "Até logo."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": "[fake] Que horas são?"
+        }
+      },
+      {
+        "op": "chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": {
+            "role": "assistant",
+            "content": "Vou ver.",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "hora",
+                  "arguments": {
+                    "fuso": "BRT"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "op": "chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          []
+        ],
+        "result": {
+          "ok": {
+            "role": "assistant",
+            "content": "São 10h.",
+            "tool_calls": []
+          }
+        }
+      },
+      {
+        "op": "stream_chat",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "Até",
+            " logo."
+          ]
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "model down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "model down"
+          }
+        }
+      },
+      {
+        "op": "queue_tool_calls",
+        "args": [
+          [
+            {
+              "function": {
+                "name": "hora",
+                "arguments": {
+                  "fuso": "BRT"
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "hora",
+                "arguments": {
+                  "fuso": "BRT"
+                }
+              }
+            }
+          ],
+          ""
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue_tool_calls",
+        "args": [
+          [
+            {
+              "function": {
+                "name": "hora",
+                "arguments": {
+                  "fuso": "BRT"
+                }
+              }
+            }
+          ],
+          "Já vejo isso."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue_tool_calls",
+        "args": [
+          [],
+          "Nada a chamar."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Fim da conversa."
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            {
+              "calls": [
+                {
+                  "function": {
+                    "name": "hora",
+                    "arguments": {
+                      "fuso": "BRT"
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "hora",
+                    "arguments": {
+                      "fuso": "BRT"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "Já",
+            " vejo",
+            " isso.",
+            {
+              "calls": [
+                {
+                  "function": {
+                    "name": "hora",
+                    "arguments": {
+                      "fuso": "BRT"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "generate",
+        "args": [
+          "Oi"
+        ],
+        "result": {
+          "ok": "[fake] Oi"
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "Nada",
+            " a",
+            " chamar."
+          ]
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "ok": [
+            "Fim",
+            " da",
+            " conversa."
+          ]
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [],
+          []
+        ],
+        "result": {
+          "ok": [
+            "[fake]"
+          ]
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "cut"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stream_chat_with_tools",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          [
+            {
+              "type": "function",
+              "function": {
+                "name": "hora",
+                "parameters": {}
+              }
+            }
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "cut"
+          }
+        }
+      }
+    ],
+    "calls": [
+      "chat_with_tools",
+      "chat",
+      "chat_with_tools",
+      "chat_with_tools",
+      "stream_chat",
+      "chat_with_tools",
+      "stream_chat_with_tools",
+      "stream_chat_with_tools",
+      "generate",
+      "stream_chat_with_tools",
+      "stream_chat_with_tools",
+      "stream_chat_with_tools",
+      "stream_chat_with_tools"
+    ],
+    "state": {
+      "prompts": [
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "Oi",
+        "Que horas são?",
+        "Que horas são?",
+        ""
+      ],
+      "conversations": [
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Que horas são?"
+          }
+        ],
+        []
+      ],
+      "tool_specs": [
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        [],
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        [
+          {
+            "type": "function",
+            "function": {
+              "name": "hora",
+              "parameters": {}
+            }
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "genai_structured": {
+    "steps": [
+      {
+        "op": "chat_structured",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "Invoice",
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "FakeStructuredBackend has no reply queued for Invoice; call queue(Invoice(...)) first"
+          }
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Invoice",
+          {
+            "total": 90,
+            "note": "à vista"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Ticket",
+          {
+            "subject": "Troca"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Invoice",
+          {
+            "total": 1
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "model down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "chat_structured",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "Invoice",
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "model down"
+          }
+        }
+      },
+      {
+        "op": "chat_structured",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "Invoice",
+          {
+            "seed": 7
+          }
+        ],
+        "result": {
+          "ok": {
+            "total": 90,
+            "note": "à vista"
+          }
+        }
+      },
+      {
+        "op": "chat_structured",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "Invoice",
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "FakeStructuredBackend queued a Ticket but the call asked for Invoice"
+          }
+        }
+      },
+      {
+        "op": "chat_structured",
+        "args": [
+          [],
+          "Invoice",
+          {}
+        ],
+        "result": {
+          "ok": {
+            "total": 1,
+            "note": null
+          }
+        }
+      },
+      {
+        "op": "chat_structured",
+        "args": [
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "Ticket",
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "FakeStructuredBackend has no reply queued for Ticket; call queue(Ticket(...)) first"
+          }
+        }
+      },
+      {
+        "op": "generate_structured",
+        "args": [
+          "Leia",
+          "Ticket",
+          null,
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "FakeStructuredBackend has no reply queued for Ticket; call queue(Ticket(...)) first"
+          }
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Ticket",
+          {
+            "subject": "Troca"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "queue",
+        "args": [
+          "Ticket",
+          {
+            "subject": "Frete"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "generate_structured",
+        "args": [
+          "Leia",
+          "Ticket",
+          "Seja breve.",
+          {
+            "seed": 7,
+            "think": false,
+            "truncate": true
+          }
+        ],
+        "result": {
+          "ok": {
+            "subject": "Troca"
+          }
+        }
+      },
+      {
+        "op": "generate_structured",
+        "args": [
+          "Leia",
+          "Ticket",
+          "",
+          {}
+        ],
+        "result": {
+          "ok": {
+            "subject": "Frete"
+          }
+        }
+      }
+    ],
+    "calls": [
+      "chat_structured",
+      "chat_structured",
+      "chat_structured",
+      "chat_structured",
+      "chat_structured",
+      "chat_structured",
+      "generate_structured",
+      "generate_structured",
+      "generate_structured"
+    ],
+    "state": {
+      "prompts": [
+        "Que horas são?",
+        "Que horas são?",
+        "Que horas são?",
+        "",
+        "Que horas são?",
+        "Leia",
+        "Leia",
+        "Leia"
+      ],
+      "requests": [
+        {
+          "method": "chat_structured",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "schema": "Invoice",
+          "options": {}
+        },
+        {
+          "method": "chat_structured",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "schema": "Invoice",
+          "options": {
+            "seed": 7
+          }
+        },
+        {
+          "method": "chat_structured",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "schema": "Invoice",
+          "options": {}
+        },
+        {
+          "method": "chat_structured",
+          "messages": [],
+          "schema": "Invoice",
+          "options": {}
+        },
+        {
+          "method": "chat_structured",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Que horas são?"
+            }
+          ],
+          "schema": "Ticket",
+          "options": {}
+        },
+        {
+          "method": "generate_structured",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Leia"
+            }
+          ],
+          "schema": "Ticket",
+          "options": {}
+        },
+        {
+          "method": "generate_structured",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Leia"
+            }
+          ],
+          "schema": "Ticket",
+          "options": {
+            "seed": 7,
+            "think": false,
+            "truncate": true
+          }
+        },
+        {
+          "method": "generate_structured",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Leia"
+            }
+          ],
+          "schema": "Ticket",
+          "options": {}
+        }
+      ]
+    }
+  },
+  "genai_moderation": {
+    "steps": [
+      {
+        "op": "check",
+        "args": [
+          "Straße"
+        ],
+        "result": {
+          "ok": {
+            "flagged": false,
+            "categories": [],
+            "score": 0.0
+          }
+        }
+      },
+      {
+        "op": "flag",
+        "args": [
+          "STRASSE"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "flag_as",
+        "args": [
+          "rua",
+          "place"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "flag_as",
+        "args": [
+          "ruas",
+          "place"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "flag_as",
+        "args": [
+          "bobo",
+          "insult"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "check",
+        "args": [
+          "A straße é bobo e tem ruas"
+        ],
+        "result": {
+          "ok": {
+            "flagged": true,
+            "categories": [
+              "fake",
+              "insult",
+              "place"
+            ],
+            "score": 0.99
+          }
+        }
+      },
+      {
+        "op": "check",
+        "args": [
+          "RUA"
+        ],
+        "result": {
+          "ok": {
+            "flagged": true,
+            "categories": [
+              "place"
+            ],
+            "score": 0.99
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "check",
+        "args": [
+          "rua"
+        ],
+        "result": {
+          "error": {
+            "failed": "down"
+          }
+        }
+      },
+      {
+        "op": "flag_as",
+        "args": [
+          "strasse",
+          "insult"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "check",
+        "args": [
+          "straße"
+        ],
+        "result": {
+          "ok": {
+            "flagged": true,
+            "categories": [
+              "insult"
+            ],
+            "score": 0.99
+          }
+        }
+      },
+      {
+        "op": "check",
+        "args": [
+          ""
+        ],
+        "result": {
+          "ok": {
+            "flagged": false,
+            "categories": [],
+            "score": 0.0
+          }
+        }
+      }
+    ],
+    "calls": [
+      "check",
+      "check",
+      "check",
+      "check",
+      "check",
+      "check"
+    ],
+    "state": [
+      "Straße",
+      "A straße é bobo e tem ruas",
+      "RUA",
+      "straße",
+      ""
+    ]
+  },
+  "genai_search": {
+    "steps": [
+      {
+        "op": "search",
+        "args": [
+          "prazo",
+          3
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "add_results",
+        "args": [
+          "Straße e PRAZO",
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "search",
+        "args": [
+          "STRASSE E prazo",
+          2
+        ],
+        "result": {
+          "ok": [
+            {
+              "title": "a",
+              "url": "https://a.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            },
+            {
+              "title": "b",
+              "url": "https://b.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "search",
+        "args": [
+          "straße e prazo",
+          9
+        ],
+        "result": {
+          "ok": [
+            {
+              "title": "a",
+              "url": "https://a.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            },
+            {
+              "title": "b",
+              "url": "https://b.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            },
+            {
+              "title": "c",
+              "url": "https://c.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "search",
+        "args": [
+          "straße e prazo",
+          0
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "add_results",
+        "args": [
+          "STRASSE e prazo",
+          [
+            "d"
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "engine down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "search",
+        "args": [
+          "straße e prazo",
+          3
+        ],
+        "result": {
+          "error": {
+            "failed": "engine down"
+          }
+        }
+      },
+      {
+        "op": "search",
+        "args": [
+          "straße e prazo",
+          3
+        ],
+        "result": {
+          "ok": [
+            {
+              "title": "d",
+              "url": "https://d.test",
+              "snippet": "",
+              "content": "",
+              "score": null
+            }
+          ]
+        }
+      }
+    ],
+    "calls": [
+      "search",
+      "search",
+      "search",
+      "search",
+      "search",
+      "search"
+    ],
+    "state": [
+      "prazo",
+      "STRASSE E prazo",
+      "straße e prazo",
+      "straße e prazo",
+      "straße e prazo"
+    ]
   }
 }

@@ -31,6 +31,11 @@
 //! The feature `genai-ollama` adds `genai::ollama`, the backend of an
 //! Ollama daemon.
 //!
+//! What the calls cost: `AiUsageStore` keeps one row per call and answers
+//! per user, per service and per day (feature `db`), and `GenAiMetrics`
+//! publishes requests, latency and tokens to Prometheus (feature
+//! `prometheus`).
+//!
 //! Nothing here logs a prompt, a completion or a key, and no error shows
 //! one: [`GenAiError`] says what failed and where to look.
 
@@ -45,6 +50,8 @@ mod generation_cache;
 mod hosted;
 mod media;
 mod message;
+#[cfg(feature = "prometheus")]
+mod metrics;
 mod moderation;
 #[cfg(feature = "genai-ollama")]
 pub mod ollama;
@@ -59,6 +66,8 @@ mod structured;
 mod tokens;
 mod tool;
 mod tracing;
+#[cfg(feature = "db")]
+mod usage;
 
 #[cfg(feature = "genai-hosted")]
 pub use backends::{
@@ -96,6 +105,10 @@ pub use media::{
     TranscribeOptions, Transcription, TranscriptionSegment, TranscriptionWord,
 };
 pub use message::{ChatMessage, ChatRole, MessageContent, ToolArguments, ToolCall};
+#[cfg(feature = "prometheus")]
+pub use metrics::{
+    GenAiCallStatus, GenAiMetrics, GenAiMetricsOptions, GenAiRecordOptions, GenAiTrack,
+};
 pub use moderation::{MAX_BLOCKLIST_BYTES, ModerationBackend, ModerationResult, RuleModerator};
 pub use protocols::{
     ChatBackend, ChatStreamingBackend, CompleteStructuredOptions, GenAiFuture, GenerationOptions,
@@ -123,3 +136,9 @@ pub use tokens::{
 pub(crate) use tool::function_spec;
 pub use tool::{Tool, ToolError};
 pub use tracing::GenAiSpan;
+#[cfg(feature = "db")]
+pub use usage::{
+    AiUsageError, AiUsageStore, AiUsageStoreOptions, BaseAiUsageModel, DailyUsage, PerDayOptions,
+    RecordDuration, RecordUsage, ServiceUsage, SubjectUsage, TopSubjectsOptions, UsageSince,
+    UsageTotals, UsageWindow,
+};

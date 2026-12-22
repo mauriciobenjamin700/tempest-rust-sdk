@@ -21,6 +21,8 @@ use crate::genai::{
     TextBackend, TokenUsage, ToolCallingBackend, ToolStreamingBackend, build_structured_completion,
     parse_structured,
 };
+#[cfg(feature = "prometheus")]
+use crate::genai::{GenAiMetrics, GenAiTrack};
 use crate::http_client::HttpClient;
 use crate::python::{dumps_ascii, is_truthy, repr_str, str_value};
 use crate::retry::RetryPolicy;
@@ -38,6 +40,10 @@ pub const OPENAI_FINISH_REASONS: [(&str, StopReason); 4] = [
 /// Parameters only a local engine reads, dropped unless
 /// [`OpenAiCompatGeneratorOptions::forward_params`] names them.
 const HF_ONLY_PARAMS: [&str; 3] = ["do_sample", "top_k", "repetition_penalty"];
+
+/// The `op` of a conversation, and of a prompt.
+const CHAT_OP: &str = "chat";
+const GENERATE_OP: &str = "generate";
 
 const RESERVED_BODY_KEYS: [&str; 3] = ["messages", "model", "stream"];
 
@@ -92,6 +98,10 @@ pub struct OpenAiCompatGeneratorOptions {
     /// Whether the provider reads a
     /// [`document_part`](crate::genai::document_part). Default `true`.
     pub accepts_documents: bool,
+    /// Where to record each call that is not a stream: `generate` for a
+    /// prompt, `chat` for a conversation.
+    #[cfg(feature = "prometheus")]
+    pub metrics: Option<GenAiMetrics>,
 }
 
 impl OpenAiCompatGeneratorOptions {
@@ -114,6 +124,8 @@ impl OpenAiCompatGeneratorOptions {
             effort_field: Some("reasoning_effort".to_owned()),
             effort_values: BTreeMap::new(),
             accepts_documents: true,
+            #[cfg(feature = "prometheus")]
+            metrics: None,
         }
     }
 }
@@ -310,8 +322,45 @@ impl OpenAiCompatGenerator {
         Ok(body)
     }
 
-    async fn post(&self, body: Body) -> Result<Body, GenAiError> {
+    /// Send one call and record it as `op`. A refused argument never gets
+    /// here, so it counts as no request.
+    async fn post(
+        &self,
+        #[cfg_attr(
+            not(feature = "prometheus"),
+            expect(unused_variables, reason = "only a metric reads it")
+        )]
+        op: &'static str,
+        body: Body,
+    ) -> Result<Body, GenAiError> {
+        #[cfg(feature = "prometheus")]
+        if let Some(metrics) = &self.inner.options.metrics {
+            let track: GenAiTrack<'_> = metrics.track(self.model(), op);
+            return track
+                .run(async {
+                    let payload: Body = self.inner.http.post(&self.url(), body).await?;
+                    if let Some(usage) = TokenUsage::from_payload(payload.get("usage")) {
+                        track.set_usage(&usage);
+                    }
+                    Ok(payload)
+                })
+                .await;
+        }
         self.inner.http.post(&self.url(), body).await
+    }
+
+    async fn measured(
+        &self,
+        op: &'static str,
+        messages: &[ChatMessage],
+        options: GenerationOptions,
+    ) -> Result<(String, Option<TokenUsage>), GenAiError> {
+        let body: Body = self.body(messages, options.config.as_ref(), options.overrides, false)?;
+        let payload: Body = self.post(op, body).await?;
+        Ok((
+            content(&payload),
+            TokenUsage::from_payload(payload.get("usage")),
+        ))
     }
 
     /// The reply to `messages` and what it cost, `None` when the provider
@@ -327,12 +376,7 @@ impl OpenAiCompatGenerator {
         messages: &[ChatMessage],
         options: GenerationOptions,
     ) -> Result<(String, Option<TokenUsage>), GenAiError> {
-        let body: Body = self.body(messages, options.config.as_ref(), options.overrides, false)?;
-        let payload: Body = self.post(body).await?;
-        Ok((
-            content(&payload),
-            TokenUsage::from_payload(payload.get("usage")),
-        ))
+        self.measured(CHAT_OP, messages, options).await
     }
 
     /// The completion of `prompt` and what it cost.
@@ -346,7 +390,8 @@ impl OpenAiCompatGenerator {
         options: GenerateWithUsageOptions,
     ) -> Result<(String, Option<TokenUsage>), GenAiError> {
         let messages: Vec<ChatMessage> = prompt_messages(prompt, options.system.as_deref());
-        self.chat_with_usage(&messages, options.generation).await
+        self.measured(GENERATE_OP, &messages, options.generation)
+            .await
     }
 }
 
@@ -390,7 +435,7 @@ impl ToolCallingBackend for OpenAiCompatGenerator {
             if !tools.is_empty() {
                 body.insert("tools".to_owned(), Value::Array(tools.to_vec()));
             }
-            Ok(assistant_turn(&self.post(body).await?))
+            Ok(assistant_turn(&self.post(CHAT_OP, body).await?))
         })
     }
 }
@@ -465,7 +510,7 @@ impl StructuredTextBackend for OpenAiCompatGenerator {
             options.config.as_ref(),
             options.overrides,
         )?;
-        parse_structured(&content(&self.post(body).await?))
+        parse_structured(&content(&self.post(CHAT_OP, body).await?))
     }
 }
 
@@ -494,7 +539,7 @@ impl StructuredCompletionBackend for OpenAiCompatGenerator {
                 .map_or(effort.as_str(), String::as_str);
             body.insert(field.clone(), Value::from(value));
         }
-        let payload: Body = self.post(body).await?;
+        let payload: Body = self.post(CHAT_OP, body).await?;
         let choice: Option<&Value> = first_choice(&payload);
         let provider_stop_reason: Option<String> = choice
             .and_then(|choice| choice.get("finish_reason"))

@@ -1,0 +1,976 @@
+{
+  "columns": [
+    {
+      "name": "subject_id",
+      "type": "CHAR(32)",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "name": "service",
+      "type": "VARCHAR(64)",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "name": "model",
+      "type": "VARCHAR(128)",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "name": "input_tokens",
+      "type": "INTEGER",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "name": "output_tokens",
+      "type": "INTEGER",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "name": "total_tokens",
+      "type": "INTEGER",
+      "nullable": false,
+      "index": false
+    },
+    {
+      "name": "duration_seconds",
+      "type": "FLOAT",
+      "nullable": true,
+      "index": false
+    },
+    {
+      "name": "cache_hit_tokens",
+      "type": "INTEGER",
+      "nullable": true,
+      "index": false
+    }
+  ],
+  "refused": [
+    {
+      "prices": {
+        "price_input_per_1k": -0.1
+      },
+      "error": "prices must not be negative"
+    },
+    {
+      "prices": {
+        "price_output_per_1k": -0.1
+      },
+      "error": "prices must not be negative"
+    },
+    {
+      "prices": {
+        "price_cache_hit_per_1k": -0.1
+      },
+      "error": "prices must not be negative"
+    }
+  ],
+  "counts": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      1234,
+      567,
+      0
+    ],
+    [
+      1234,
+      567,
+      1000
+    ],
+    [
+      1234,
+      567,
+      9999
+    ],
+    [
+      1234,
+      567,
+      -5
+    ],
+    [
+      987654321,
+      123456789,
+      987654320
+    ],
+    [
+      7,
+      3,
+      2
+    ]
+  ],
+  "estimates": [
+    {
+      "prices": {},
+      "costs": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "prices": {
+        "price_input_per_1k": 0.00014,
+        "price_output_per_1k": 0.00028
+      },
+      "costs": [
+        0.0,
+        4.1999999999999995e-07,
+        0.00033151999999999997,
+        0.00033151999999999997,
+        0.00033151999999999997,
+        0.00033151999999999997,
+        172.83950585999997,
+        1.82e-06
+      ]
+    },
+    {
+      "prices": {
+        "price_input_per_1k": 0.00014,
+        "price_output_per_1k": 0.00028,
+        "price_cache_hit_per_1k": 1.4e-05
+      },
+      "costs": [
+        0.0,
+        4.1999999999999995e-07,
+        0.00033151999999999997,
+        0.00020551999999999997,
+        0.00017603599999999997,
+        0.00033151999999999997,
+        48.39506154,
+        1.5679999999999999e-06
+      ]
+    },
+    {
+      "prices": {
+        "price_input_per_1k": 3.0,
+        "price_cache_hit_per_1k": 0.0
+      },
+      "costs": [
+        0.0,
+        0.003,
+        3.702,
+        0.7020000000000001,
+        0.0,
+        3.702,
+        0.003,
+        0.015
+      ]
+    },
+    {
+      "prices": {
+        "price_output_per_1k": 0.1
+      },
+      "costs": [
+        0.0,
+        0.0001,
+        0.0567,
+        0.0567,
+        0.0567,
+        0.0567,
+        12345.6789,
+        0.00030000000000000003
+      ]
+    },
+    {
+      "prices": {
+        "price_cache_hit_per_1k": 0.5
+      },
+      "costs": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "recorded": [
+    {
+      "call": {
+        "subject_id": "11111111-1111-4111-8111-111111111111",
+        "service": "summary",
+        "model": "m-1",
+        "usage": [
+          12,
+          3,
+          15,
+          4
+        ]
+      },
+      "row": {
+        "subject_id": "11111111-1111-4111-8111-111111111111",
+        "service": "summary",
+        "model": "m-1",
+        "input_tokens": 12,
+        "output_tokens": 3,
+        "total_tokens": 15,
+        "duration_seconds": null,
+        "cache_hit_tokens": 4
+      }
+    },
+    {
+      "call": {
+        "subject_id": null,
+        "service": "sweep",
+        "model": null,
+        "usage": [
+          12,
+          3,
+          20,
+          0
+        ]
+      },
+      "row": {
+        "subject_id": null,
+        "service": "sweep",
+        "model": null,
+        "input_tokens": 12,
+        "output_tokens": 3,
+        "total_tokens": 20,
+        "duration_seconds": null,
+        "cache_hit_tokens": 0
+      }
+    },
+    {
+      "call": {
+        "subject_id": "11111111-1111-4111-8111-111111111111",
+        "service": "summary",
+        "model": "m-1",
+        "usage": null
+      },
+      "row": null
+    },
+    {
+      "call": {
+        "subject_id": "11111111-1111-4111-8111-111111111111",
+        "service": "summary",
+        "model": "m-1",
+        "usage": [
+          12,
+          3,
+          0,
+          0
+        ]
+      },
+      "row": null
+    },
+    {
+      "call": {
+        "subject_id": "22222222-2222-4222-8222-222222222222",
+        "seconds": 2.75,
+        "model": "whisper"
+      },
+      "row": {
+        "subject_id": "22222222-2222-4222-8222-222222222222",
+        "service": null,
+        "model": "whisper",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "duration_seconds": 2.75,
+        "cache_hit_tokens": 0
+      }
+    },
+    {
+      "call": {
+        "subject_id": null,
+        "seconds": 0.0,
+        "model": null
+      },
+      "row": {
+        "subject_id": null,
+        "service": null,
+        "model": null,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "duration_seconds": 0.0,
+        "cache_hit_tokens": 0
+      }
+    }
+  ],
+  "rows": [
+    [
+      "2026-01-09T12:00:00+00:00",
+      "11111111-1111-4111-8111-111111111111",
+      "summary",
+      "m-1",
+      1200,
+      300,
+      1500,
+      null,
+      0
+    ],
+    [
+      "2026-01-10T00:00:00+00:00",
+      "11111111-1111-4111-8111-111111111111",
+      "summary",
+      "m-1",
+      700,
+      77,
+      777,
+      null,
+      512
+    ],
+    [
+      "2026-01-10T01:30:00+00:00",
+      "22222222-2222-4222-8222-222222222222",
+      "chat",
+      "m-2",
+      90,
+      11,
+      101,
+      null,
+      null
+    ],
+    [
+      "2026-01-10T23:59:59.999999+00:00",
+      "11111111-1111-4111-8111-111111111111",
+      "chat",
+      "m-2",
+      333,
+      33,
+      400,
+      null,
+      100
+    ],
+    [
+      "2026-01-11T00:00:00+00:00",
+      "22222222-2222-4222-8222-222222222222",
+      "summary",
+      "m-1",
+      5000,
+      2500,
+      7500,
+      null,
+      4096
+    ],
+    [
+      "2026-01-11T02:00:00+00:00",
+      null,
+      "sweep",
+      null,
+      40,
+      2,
+      42,
+      null,
+      0
+    ],
+    [
+      "2026-01-11T03:00:00+00:00",
+      "11111111-1111-4111-8111-111111111111",
+      null,
+      "whisper",
+      0,
+      0,
+      0,
+      12.5,
+      0
+    ],
+    [
+      "2026-01-12T10:00:00+00:00",
+      "22222222-2222-4222-8222-222222222222",
+      null,
+      "whisper",
+      0,
+      0,
+      0,
+      0.25,
+      null
+    ],
+    [
+      "2026-01-12T11:00:00+00:00",
+      null,
+      null,
+      null,
+      0,
+      0,
+      0,
+      3.0,
+      0
+    ]
+  ],
+  "queries": [
+    {
+      "since": null,
+      "subject_id": null,
+      "totals": {
+        "input_tokens": 7363,
+        "output_tokens": 2923,
+        "total_tokens": 10320,
+        "duration_seconds": 15.75,
+        "calls": 9,
+        "cost": 0.001256052,
+        "cache_hit_tokens": 4708
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 9777,
+          "share": 94.7
+        },
+        {
+          "service": "chat",
+          "total_tokens": 501,
+          "share": 4.9
+        },
+        {
+          "service": "sweep",
+          "total_tokens": 42,
+          "share": 0.4
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-09",
+          "service": "summary",
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 501
+        },
+        {
+          "day": "2026-01-10",
+          "service": "summary",
+          "total_tokens": 777
+        },
+        {
+          "day": "2026-01-11",
+          "service": "summary",
+          "total_tokens": 7500
+        },
+        {
+          "day": "2026-01-11",
+          "service": "sweep",
+          "total_tokens": 42
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-09",
+          "service": null,
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 1278
+        },
+        {
+          "day": "2026-01-11",
+          "service": null,
+          "total_tokens": 7542
+        }
+      ],
+      "top_subjects": {
+        "1": [
+          {
+            "subject_id": "22222222-2222-4222-8222-222222222222",
+            "total_tokens": 7601
+          }
+        ],
+        "20": [
+          {
+            "subject_id": "22222222-2222-4222-8222-222222222222",
+            "total_tokens": 7601
+          },
+          {
+            "subject_id": "11111111-1111-4111-8111-111111111111",
+            "total_tokens": 2677
+          },
+          {
+            "subject_id": null,
+            "total_tokens": 42
+          }
+        ]
+      }
+    },
+    {
+      "since": null,
+      "subject_id": "11111111-1111-4111-8111-111111111111",
+      "totals": {
+        "input_tokens": 2233,
+        "output_tokens": 410,
+        "total_tokens": 2677,
+        "duration_seconds": 12.5,
+        "calls": 4,
+        "cost": 0.00035030799999999997,
+        "cache_hit_tokens": 612
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 2277,
+          "share": 85.1
+        },
+        {
+          "service": "chat",
+          "total_tokens": 400,
+          "share": 14.9
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-09",
+          "service": "summary",
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 400
+        },
+        {
+          "day": "2026-01-10",
+          "service": "summary",
+          "total_tokens": 777
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-09",
+          "service": null,
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 1177
+        }
+      ]
+    },
+    {
+      "since": null,
+      "subject_id": "22222222-2222-4222-8222-222222222222",
+      "totals": {
+        "input_tokens": 5090,
+        "output_tokens": 2511,
+        "total_tokens": 7601,
+        "duration_seconds": 0.25,
+        "calls": 3,
+        "cost": 0.000899584,
+        "cache_hit_tokens": 4096
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 7500,
+          "share": 98.7
+        },
+        {
+          "service": "chat",
+          "total_tokens": 101,
+          "share": 1.3
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 101
+        },
+        {
+          "day": "2026-01-11",
+          "service": "summary",
+          "total_tokens": 7500
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 101
+        },
+        {
+          "day": "2026-01-11",
+          "service": null,
+          "total_tokens": 7500
+        }
+      ]
+    },
+    {
+      "since": null,
+      "subject_id": "33333333-3333-4333-8333-333333333333",
+      "totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "duration_seconds": 0.0,
+        "calls": 0,
+        "cost": 0.0,
+        "cache_hit_tokens": 0
+      },
+      "by_service": [],
+      "per_day": [],
+      "per_day_whole": []
+    },
+    {
+      "since": "2026-01-10T00:00:00+00:00",
+      "subject_id": null,
+      "totals": {
+        "input_tokens": 6163,
+        "output_tokens": 2623,
+        "total_tokens": 8820,
+        "duration_seconds": 15.75,
+        "calls": 8,
+        "cost": 0.001004052,
+        "cache_hit_tokens": 4708
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 8277,
+          "share": 93.8
+        },
+        {
+          "service": "chat",
+          "total_tokens": 501,
+          "share": 5.7
+        },
+        {
+          "service": "sweep",
+          "total_tokens": 42,
+          "share": 0.5
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 501
+        },
+        {
+          "day": "2026-01-10",
+          "service": "summary",
+          "total_tokens": 777
+        },
+        {
+          "day": "2026-01-11",
+          "service": "summary",
+          "total_tokens": 7500
+        },
+        {
+          "day": "2026-01-11",
+          "service": "sweep",
+          "total_tokens": 42
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 1278
+        },
+        {
+          "day": "2026-01-11",
+          "service": null,
+          "total_tokens": 7542
+        }
+      ],
+      "top_subjects": {
+        "1": [
+          {
+            "subject_id": "22222222-2222-4222-8222-222222222222",
+            "total_tokens": 7601
+          }
+        ],
+        "20": [
+          {
+            "subject_id": "22222222-2222-4222-8222-222222222222",
+            "total_tokens": 7601
+          },
+          {
+            "subject_id": "11111111-1111-4111-8111-111111111111",
+            "total_tokens": 1177
+          },
+          {
+            "subject_id": null,
+            "total_tokens": 42
+          }
+        ]
+      }
+    },
+    {
+      "since": "2026-01-10T00:00:00.000001+00:00",
+      "subject_id": "11111111-1111-4111-8111-111111111111",
+      "totals": {
+        "input_tokens": 333,
+        "output_tokens": 33,
+        "total_tokens": 400,
+        "duration_seconds": 12.5,
+        "calls": 2,
+        "cost": 4.3259999999999996e-05,
+        "cache_hit_tokens": 100
+      },
+      "by_service": [
+        {
+          "service": "chat",
+          "total_tokens": 400,
+          "share": 100.0
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 400
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 400
+        }
+      ]
+    },
+    {
+      "since": "2026-01-11T00:00:00+00:00",
+      "subject_id": "22222222-2222-4222-8222-222222222222",
+      "totals": {
+        "input_tokens": 5000,
+        "output_tokens": 2500,
+        "total_tokens": 7500,
+        "duration_seconds": 0.25,
+        "calls": 2,
+        "cost": 0.0008839039999999998,
+        "cache_hit_tokens": 4096
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 7500,
+          "share": 100.0
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-11",
+          "service": "summary",
+          "total_tokens": 7500
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-11",
+          "service": null,
+          "total_tokens": 7500
+        }
+      ]
+    },
+    {
+      "since": "2030-01-01T00:00:00+00:00",
+      "subject_id": null,
+      "totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "duration_seconds": 0.0,
+        "calls": 0,
+        "cost": 0.0,
+        "cache_hit_tokens": 0
+      },
+      "by_service": [],
+      "per_day": [],
+      "per_day_whole": [],
+      "top_subjects": {
+        "1": [],
+        "20": []
+      }
+    },
+    {
+      "since": 3153600000,
+      "subject_id": "11111111-1111-4111-8111-111111111111",
+      "totals": {
+        "input_tokens": 2233,
+        "output_tokens": 410,
+        "total_tokens": 2677,
+        "duration_seconds": 12.5,
+        "calls": 4,
+        "cost": 0.00035030799999999997,
+        "cache_hit_tokens": 612
+      },
+      "by_service": [
+        {
+          "service": "summary",
+          "total_tokens": 2277,
+          "share": 85.1
+        },
+        {
+          "service": "chat",
+          "total_tokens": 400,
+          "share": 14.9
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2026-01-09",
+          "service": "summary",
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": "chat",
+          "total_tokens": 400
+        },
+        {
+          "day": "2026-01-10",
+          "service": "summary",
+          "total_tokens": 777
+        }
+      ],
+      "per_day_whole": [
+        {
+          "day": "2026-01-09",
+          "service": null,
+          "total_tokens": 1500
+        },
+        {
+          "day": "2026-01-10",
+          "service": null,
+          "total_tokens": 1177
+        }
+      ]
+    },
+    {
+      "since": 1,
+      "subject_id": null,
+      "totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "duration_seconds": 0.0,
+        "calls": 0,
+        "cost": 0.0,
+        "cache_hit_tokens": 0
+      },
+      "by_service": [],
+      "per_day": [],
+      "per_day_whole": [],
+      "top_subjects": {
+        "1": [],
+        "20": []
+      }
+    }
+  ],
+  "metrics": {
+    "calls": [
+      [
+        "m-1",
+        "generate",
+        0.25,
+        12,
+        3,
+        "ok"
+      ],
+      [
+        "m-1",
+        "chat",
+        7.5,
+        100,
+        null,
+        "ok"
+      ],
+      [
+        "m-1",
+        "chat",
+        0.004,
+        null,
+        null,
+        "error"
+      ],
+      [
+        "m-2",
+        "embed",
+        20.0,
+        0,
+        0,
+        "ok"
+      ],
+      [
+        "m-\"3\"",
+        "generate",
+        1.0,
+        5,
+        0,
+        "ok"
+      ]
+    ],
+    "expositions": {
+      "genai": "# HELP genai_requests_total Total genai inference requests.\n# TYPE genai_requests_total counter\ngenai_requests_total{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_requests_total{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\ngenai_requests_total{model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_requests_total{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\ngenai_requests_total{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\n# HELP genai_requests_created Total genai inference requests.\n# TYPE genai_requests_created gauge\ngenai_requests_created{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.7650656e+09\ngenai_requests_created{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.765065601e+09\ngenai_requests_created{model=\"m-1\",op=\"chat\",status=\"error\"} 1.7650656015e+09\ngenai_requests_created{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.765065602e+09\ngenai_requests_created{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.7650656025e+09\n# HELP genai_request_seconds genai inference request latency in seconds.\n# TYPE genai_request_seconds histogram\ngenai_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_count{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_sum{model=\"m-1\",op=\"generate\",status=\"ok\"} 0.25\ngenai_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\ngenai_request_seconds_count{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\ngenai_request_seconds_sum{model=\"m-1\",op=\"chat\",status=\"ok\"} 7.5\ngenai_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_count{model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\ngenai_request_seconds_sum{model=\"m-1\",op=\"chat\",status=\"error\"} 0.004\ngenai_request_seconds_bucket{le=\"0.005\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.01\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.025\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.05\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.075\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.1\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.25\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.75\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"1.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"2.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"5.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"7.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"10.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"+Inf\",model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\ngenai_request_seconds_count{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\ngenai_request_seconds_sum{model=\"m-2\",op=\"embed\",status=\"ok\"} 20.0\ngenai_request_seconds_bucket{le=\"0.005\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.01\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.025\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.05\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.075\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.1\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.25\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"0.75\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\ngenai_request_seconds_bucket{le=\"1.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"2.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"5.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"7.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"10.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_bucket{le=\"+Inf\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_count{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\ngenai_request_seconds_sum{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\n# HELP genai_request_seconds_created genai inference request latency in seconds.\n# TYPE genai_request_seconds_created gauge\ngenai_request_seconds_created{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.76506560025e+09\ngenai_request_seconds_created{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.76506560125e+09\ngenai_request_seconds_created{model=\"m-1\",op=\"chat\",status=\"error\"} 1.76506560175e+09\ngenai_request_seconds_created{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.76506560225e+09\ngenai_request_seconds_created{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.76506560275e+09\n# HELP genai_tokens_in_total Total input tokens sent to genai models.\n# TYPE genai_tokens_in_total counter\ngenai_tokens_in_total{model=\"m-1\"} 112.0\ngenai_tokens_in_total{model=\"m-\\\"3\\\"\"} 5.0\ngenai_tokens_in_total{model=\"m-2\"} 8.0\n# HELP genai_tokens_in_created Total input tokens sent to genai models.\n# TYPE genai_tokens_in_created gauge\ngenai_tokens_in_created{model=\"m-1\"} 1.7650656005e+09\ngenai_tokens_in_created{model=\"m-\\\"3\\\"\"} 1.765065603e+09\ngenai_tokens_in_created{model=\"m-2\"} 1.76506560325e+09\n# HELP genai_tokens_out_total Total output tokens produced by genai models.\n# TYPE genai_tokens_out_total counter\ngenai_tokens_out_total{model=\"m-1\"} 3.0\ngenai_tokens_out_total{model=\"m-2\"} 9.0\n# HELP genai_tokens_out_created Total output tokens produced by genai models.\n# TYPE genai_tokens_out_created gauge\ngenai_tokens_out_created{model=\"m-1\"} 1.76506560075e+09\ngenai_tokens_out_created{model=\"m-2\"} 1.7650656035e+09\n",
+      "loja": "# HELP loja_requests_total Total genai inference requests.\n# TYPE loja_requests_total counter\nloja_requests_total{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_requests_total{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\nloja_requests_total{model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_requests_total{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\nloja_requests_total{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\n# HELP loja_requests_created Total genai inference requests.\n# TYPE loja_requests_created gauge\nloja_requests_created{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.7650656e+09\nloja_requests_created{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.765065601e+09\nloja_requests_created{model=\"m-1\",op=\"chat\",status=\"error\"} 1.7650656015e+09\nloja_requests_created{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.765065602e+09\nloja_requests_created{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.7650656025e+09\n# HELP loja_request_seconds genai inference request latency in seconds.\n# TYPE loja_request_seconds histogram\nloja_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_count{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_sum{model=\"m-1\",op=\"generate\",status=\"ok\"} 0.25\nloja_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\nloja_request_seconds_count{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.0\nloja_request_seconds_sum{model=\"m-1\",op=\"chat\",status=\"ok\"} 7.5\nloja_request_seconds_bucket{le=\"0.005\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.01\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.025\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.05\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.075\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.1\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.25\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"0.75\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"1.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"2.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"5.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"7.5\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"10.0\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_bucket{le=\"+Inf\",model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_count{model=\"m-1\",op=\"chat\",status=\"error\"} 1.0\nloja_request_seconds_sum{model=\"m-1\",op=\"chat\",status=\"error\"} 0.004\nloja_request_seconds_bucket{le=\"0.005\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.01\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.025\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.05\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.075\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.1\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.25\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.75\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"1.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"2.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"5.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"7.5\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"10.0\",model=\"m-2\",op=\"embed\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"+Inf\",model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\nloja_request_seconds_count{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.0\nloja_request_seconds_sum{model=\"m-2\",op=\"embed\",status=\"ok\"} 20.0\nloja_request_seconds_bucket{le=\"0.005\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.01\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.025\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.05\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.075\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.1\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.25\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"0.75\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 0.0\nloja_request_seconds_bucket{le=\"1.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"2.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"5.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"7.5\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"10.0\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_bucket{le=\"+Inf\",model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_count{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\nloja_request_seconds_sum{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.0\n# HELP loja_request_seconds_created genai inference request latency in seconds.\n# TYPE loja_request_seconds_created gauge\nloja_request_seconds_created{model=\"m-1\",op=\"generate\",status=\"ok\"} 1.76506560025e+09\nloja_request_seconds_created{model=\"m-1\",op=\"chat\",status=\"ok\"} 1.76506560125e+09\nloja_request_seconds_created{model=\"m-1\",op=\"chat\",status=\"error\"} 1.76506560175e+09\nloja_request_seconds_created{model=\"m-2\",op=\"embed\",status=\"ok\"} 1.76506560225e+09\nloja_request_seconds_created{model=\"m-\\\"3\\\"\",op=\"generate\",status=\"ok\"} 1.76506560275e+09\n# HELP loja_tokens_in_total Total input tokens sent to genai models.\n# TYPE loja_tokens_in_total counter\nloja_tokens_in_total{model=\"m-1\"} 112.0\nloja_tokens_in_total{model=\"m-\\\"3\\\"\"} 5.0\nloja_tokens_in_total{model=\"m-2\"} 8.0\n# HELP loja_tokens_in_created Total input tokens sent to genai models.\n# TYPE loja_tokens_in_created gauge\nloja_tokens_in_created{model=\"m-1\"} 1.7650656005e+09\nloja_tokens_in_created{model=\"m-\\\"3\\\"\"} 1.765065603e+09\nloja_tokens_in_created{model=\"m-2\"} 1.76506560325e+09\n# HELP loja_tokens_out_total Total output tokens produced by genai models.\n# TYPE loja_tokens_out_total counter\nloja_tokens_out_total{model=\"m-1\"} 3.0\nloja_tokens_out_total{model=\"m-2\"} 9.0\n# HELP loja_tokens_out_created Total output tokens produced by genai models.\n# TYPE loja_tokens_out_created gauge\nloja_tokens_out_created{model=\"m-1\"} 1.76506560075e+09\nloja_tokens_out_created{model=\"m-2\"} 1.7650656035e+09\n"
+    }
+  },
+  "hosted_generator_records": false,
+  "ollama": {
+    "replies": [
+      [
+        200,
+        {
+          "response": "oi",
+          "prompt_eval_count": 7,
+          "eval_count": 2
+        }
+      ],
+      [
+        200,
+        {
+          "message": {
+            "role": "assistant",
+            "content": "oi"
+          },
+          "prompt_eval_count": 11,
+          "eval_count": 5
+        }
+      ],
+      [
+        200,
+        {
+          "message": {
+            "role": "assistant",
+            "content": "oi"
+          },
+          "eval_count": 3
+        }
+      ],
+      [
+        404,
+        {
+          "error": "model not found"
+        }
+      ]
+    ],
+    "samples": [
+      "genai_requests_total{model=\"m\",op=\"generate\",status=\"ok\"} 1.0",
+      "genai_requests_total{model=\"m\",op=\"chat\",status=\"ok\"} 2.0",
+      "genai_requests_total{model=\"m\",op=\"chat\",status=\"error\"} 1.0",
+      "genai_tokens_in_total{model=\"m\"} 18.0",
+      "genai_tokens_out_total{model=\"m\"} 10.0"
+    ],
+    "failed": "HTTPStatusError",
+    "embedder_records": false
+  }
+}

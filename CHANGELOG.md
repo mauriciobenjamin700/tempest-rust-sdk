@@ -86,6 +86,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `ModerationBackend`, `RuleModerator` (`new` devolve `Result`) e os traits de imagem, fala, visão e busca na
   web. Em `testing`: `ScriptedBackend`, `FailingBackend` e as verificações de
   execução.
+- `genai::AiUsageStore` (D129, feature `db`): o custo de cada chamada numa tabela
+  sua, declarada com `#[model(..., ai_usage)]`. `record` e `record_duration`
+  gravam; `totals`, `by_service`, `per_day` e `top_subjects` somam, sobre um
+  `UsageWindow` que diz de quem são as linhas. O preço não vai para o banco: o
+  custo sai dos tokens na leitura.
+- `genai::GenAiMetrics` (D129, feature `prometheus`): requisições, latência e
+  tokens por modelo e operação, com os nomes, labels e buckets do Python. O
+  `OpenAiCompatGenerator`, o `OllamaGenerator` e o `OllamaEmbedder` ganham a opção
+  `metrics`; em volta de outra chamada, use `GenAiMetrics::track`.
+- `testing::fakes` (D129): `FakeTextBackend`, `FakeToolStreamingBackend`,
+  `FakeStructuredBackend` e `FakeModerationBackend` (só `testing`) e
+  `FakeWebSearchBackend` (`http`), que implementam os traits do `genai`.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

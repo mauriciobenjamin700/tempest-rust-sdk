@@ -82,6 +82,7 @@ COMBINATIONS=(
     api,sse
     db,cache
     testing,sqlite,cache,api,sse
+    genai-hosted,prometheus
 )
 
 log="$(mktemp)"

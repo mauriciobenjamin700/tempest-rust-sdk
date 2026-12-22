@@ -3,14 +3,16 @@
 //!
 //! No fake needs a credential or a network. Each one holds state and lets a
 //! test move it: seed an answer, read what was sent, make the next call fail
-//! ([`fail_next`](FakeEmailUtils::fail_next)) as the provider would.
+//! ([`fail_next`](FakeTextBackend::fail_next)) as the provider would.
 //!
 //! A fake goes where the real thing goes, in one of two ways:
 //!
 //! - where the crate asks for a trait, the fake implements it:
 //!   `FakeGeocodingBackend`, `FakeRoutingBackend`, `FakePlacesBackend`,
 //!   `FakePushDispatcher`, `FakeObjectStorageClient`, `FakeApifyClient`,
-//!   `FakeGmapsScraperClient`;
+//!   `FakeGmapsScraperClient`, [`FakeTextBackend`],
+//!   [`FakeToolStreamingBackend`], [`FakeStructuredBackend`],
+//!   [`FakeModerationBackend`], `FakeWebSearchBackend`;
 //! - where the crate takes a concrete client, the fake hands out the **real**
 //!   client, answered in process: `FakeZapClient::client`,
 //!   `FakeRevenueCatClient::client`, `FakeLinkedInClient::client`,
@@ -27,6 +29,7 @@ mod apify;
 mod control;
 #[cfg(feature = "email")]
 mod email;
+mod genai;
 #[cfg(feature = "geo")]
 mod geo;
 #[cfg(all(feature = "geo", feature = "http"))]
@@ -35,8 +38,11 @@ mod gmaps_scraper;
 mod http;
 #[cfg(feature = "http")]
 mod linkedin;
+mod moderation;
 #[cfg(feature = "webpush")]
 mod push;
+#[cfg(feature = "http")]
+mod search;
 #[cfg(feature = "storage")]
 mod storage;
 #[cfg(feature = "http")]
@@ -50,6 +56,9 @@ pub use apify::{ApifyActorCall, FakeApifyClient};
 pub(crate) use email::Outbox;
 #[cfg(feature = "email")]
 pub use email::{FakeEmailUtils, FakeEmailUtilsOptions, SentEmail};
+pub use genai::{
+    FakeStructuredBackend, FakeTextBackend, FakeToolStreamingBackend, StructuredRequest,
+};
 #[cfg(feature = "geo")]
 pub use geo::{FakeGeocodingBackend, FakePlaceOptions, FakePlacesBackend, FakeRoutingBackend};
 #[cfg(all(feature = "geo", feature = "http"))]
@@ -58,8 +67,11 @@ pub use gmaps_scraper::{FakeGmapsScraperClient, GmapsScrapeCall};
 pub use http::FakeHttpFailure;
 #[cfg(feature = "http")]
 pub use linkedin::{FakeLinkedInClient, PublishedLinkedInPost, UploadedLinkedInImage};
+pub use moderation::FakeModerationBackend;
 #[cfg(feature = "webpush")]
 pub use push::{FakePushDispatcher, SentPush};
+#[cfg(feature = "http")]
+pub use search::FakeWebSearchBackend;
 #[cfg(feature = "storage")]
 pub use storage::{DEFAULT_FAKE_BUCKET, FakeObjectStorageClient};
 #[cfg(feature = "http")]

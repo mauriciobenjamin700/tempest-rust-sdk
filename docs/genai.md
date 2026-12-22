@@ -239,6 +239,12 @@ assert_eq!(cache.len(), 1);
 # });
 ```
 
+## Custo por usuário e métricas
+
+`generate_with_usage` e `chat_with_usage` devolvem os tokens junto do texto.
+[Uso e métricas](genai-usage.md) mostra como guardar o custo por usuário e
+publicar as chamadas no Prometheus.
+
 ## Recapitulando
 
 - `hosted_generator` monta o gerador pelo id do modelo.
