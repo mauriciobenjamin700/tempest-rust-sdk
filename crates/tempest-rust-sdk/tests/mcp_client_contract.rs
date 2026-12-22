@@ -6,6 +6,7 @@
 #![cfg(feature = "mcp")]
 
 mod mcp_support;
+mod ports;
 
 use std::collections::{BTreeMap, HashSet};
 use std::net::SocketAddr;
@@ -18,6 +19,7 @@ use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{any, post};
 use axum::{Json, Router};
 use mcp_support::{any_host, by_header, fixtures, list, orders_app, text};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::agents::{
     AgentArtifact, AgentContext, AgentTool, AgentToolError, ToolError, ToolResult,
@@ -310,11 +312,6 @@ async fn no_error_and_no_debug_shows_a_credential() {
         McpToolset::stdio("x", ["--key=arg-secret"], "s", stdio)
     ));
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
-        .await
-        .expect("a free port");
-    let closed: SocketAddr = listener.local_addr().expect("an address");
-    drop(listener);
     let refusing: String = serve(Router::new().route(
         "/mcp",
         any(|| async { (StatusCode::UNAUTHORIZED, "the secret you sent is wrong") }),
@@ -328,7 +325,10 @@ async fn no_error_and_no_debug_shows_a_credential() {
     let page: String = serve(Router::new().route("/mcp", any(|| async { "secret page" }))).await;
     let cases: [(String, &str); 4] = [
         (
-            format!("http://user:url-secret@{closed}/mcp?key=query-secret"),
+            format!(
+                "http://user:url-secret@127.0.0.1:{}/mcp?key=query-secret",
+                closed_port()
+            ),
             "cannot talk to the MCP server 'art'",
         ),
         (refusing, "the MCP server 'art' answered HTTP 401"),

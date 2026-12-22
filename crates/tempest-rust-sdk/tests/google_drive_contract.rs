@@ -7,12 +7,15 @@
 
 #![cfg(feature = "google-drive")]
 
+mod ports;
+
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::body::{Body, Bytes};
 use chrono::TimeDelta;
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tempest_rust_sdk::core::{BoxError, BoxFuture};
@@ -709,14 +712,11 @@ async fn a_refused_session_url_is_final_and_never_shown() {
 
 #[tokio::test]
 async fn a_server_that_is_down_names_the_connection() {
-    let server: Server = Server::start(Vec::new()).await;
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-    let url: String = format!("http://{}", listener.local_addr().expect("address"));
-    drop(listener);
+    let url: String = format!("http://127.0.0.1:{}", closed_port());
     let (storage, slept) = backend(
         &Server {
             url,
-            sent: Arc::clone(&server.sent),
+            sent: Arc::default(),
         },
         &json!({"max_retries": 1}),
     );

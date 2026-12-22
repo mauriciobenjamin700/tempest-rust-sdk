@@ -9,6 +9,7 @@
 //! headers name the runtime and are compared by name only.
 #![cfg(all(feature = "firebase", feature = "webpush", feature = "sqlite"))]
 
+mod ports;
 mod push_support;
 
 use std::collections::BTreeMap;
@@ -38,7 +39,8 @@ use tempest_rust_sdk::webpush::{
 use tower::ServiceExt;
 use uuid::Uuid;
 
-use push_support::{FakePushServer, ForwardingSession, closed_port, resolver};
+use ports::closed_port;
+use push_support::{FakePushServer, ForwardingSession, resolver};
 
 const FIXTURES: &str = include_str!("fixtures/push.json");
 const WEBPUSH: &str = include_str!("fixtures/webpush.json");
@@ -172,7 +174,7 @@ fn push_error_json(error: &tempest_rust_sdk::push::PushError) -> Value {
 async fn fcm_transport_talks_to_google_as_firebase_admin() {
     let fixture: Value = fixtures();
     let server: FakePushServer = FakePushServer::start().await;
-    let closed: u16 = closed_port().await;
+    let closed: u16 = closed_port();
     for scenario in fixture["fcm"].as_array().expect("scenarios") {
         let Some(sends) = scenario["sends"].as_array() else {
             continue;
@@ -279,6 +281,7 @@ async fn a_token_close_to_expiry_is_refreshed() {
     .expect("builds");
     let token = |seconds: u32| json!({"status": 200, "body": format!("{{\"access_token\": \"t{seconds}\", \"expires_in\": {seconds}}}")});
     server.set("/token", &[token(225), token(226), token(3600)]);
+    server.push("/v1/projects/tempest-push/messages:send", &[]);
     let device: PushDevice = PushDevice::new(PushPlatformEnum::Android, "t");
     for _ in 0..4 {
         transport

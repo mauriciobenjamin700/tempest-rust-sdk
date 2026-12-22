@@ -10,11 +10,12 @@
 #[path = "http/fake_http.rs"]
 mod fake_http;
 mod integrations_support;
+mod ports;
 
 use std::num::NonZeroU32;
 
-use fake_http::closed_port;
 use integrations_support::{ScriptedServer, envelope, list, text};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::exceptions::{
@@ -438,7 +439,7 @@ async fn an_unreachable_linkedin_matches_python() {
     let fixture: Value = fixtures();
     let mut seen: usize = 0;
     for case in list(&fixture["calls"]).iter().filter(|case| is_drop(case)) {
-        let gone: String = format!("http://127.0.0.1:{}", closed_port().await);
+        let gone: String = format!("http://127.0.0.1:{}", closed_port());
         let replies: &[Value] = list(&case["replies"]);
         let (_, value): (&str, Value) = if replies.len() == 1 {
             outcome(answer(&gone, case).await)

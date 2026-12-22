@@ -10,12 +10,14 @@
 #[path = "http/fake_http.rs"]
 mod fake_http;
 mod integrations_support;
+mod ports;
 
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fake_http::{FakeHttp, closed_port};
+use fake_http::FakeHttp;
 use integrations_support::{ScriptedServer, envelope, list, text};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::exceptions::{ApifyRequestException, AppException, default_message_catalog};
@@ -253,7 +255,7 @@ async fn transport_failures_are_named_as_in_python() {
 
     let refused: ApifyRequestException = failure(
         client(
-            &format!("http://127.0.0.1:{}", closed_port().await),
+            &format!("http://127.0.0.1:{}", closed_port()),
             ApifyHttpClientOptions {
                 retry_policy: Some(policy(1)),
                 ..ApifyHttpClientOptions::default()

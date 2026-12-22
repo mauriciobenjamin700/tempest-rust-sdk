@@ -26,7 +26,6 @@ both clients face the same replies.
 
 import asyncio
 import contextlib
-import socket
 import types
 from collections.abc import AsyncIterator
 from typing import Any
@@ -35,6 +34,7 @@ from unittest import mock
 import httpx
 
 from python_email_fixtures import _builtin_mimetypes
+from python_ports import closed_port
 from tempest_fastapi_sdk.core.context import clear_request_id, set_request_id
 from tempest_fastapi_sdk.genai.rag.extract import ContentExtractor
 from tempest_fastapi_sdk.utils import _egress, http_client, retry
@@ -61,7 +61,9 @@ class FakeHttp:
     """Scripted HTTP/1.1 server: one request per connection, then close.
 
     ``script`` maps a request path to the replies it gets, in order; a path
-    with no reply left gets ``200`` and an empty body. A reply is a dict:
+    with no reply left gets ``200`` and an empty body. A path the script does
+    not name is closed without an answer and fails :meth:`stop`: the request is
+    from another process, or the scenario forgot it. A reply is a dict:
 
     * ``status`` (int), ``headers`` (list of ``[name, value]``), ``body`` (str);
     * ``delay`` (float): seconds to wait before answering;
@@ -83,6 +85,7 @@ class FakeHttp:
         """
         self.script: dict[str, list[dict[str, Any]]] = {path: list(steps) for path, steps in script.items()}
         self.requests: dict[str, list[dict[str, Any]]] = {}
+        self.unexpected: list[str] = []
         self.server: asyncio.Server | None = None
 
     async def start(self) -> int:
@@ -95,9 +98,20 @@ class FakeHttp:
         return int(self.server.sockets[0].getsockname()[1])
 
     async def stop(self) -> None:
-        """Stop listening."""
+        """Stop listening, and refuse a request nobody scripted."""
         assert self.server is not None
         self.server.close()
+        self.check()
+
+    def check(self) -> None:
+        """Refuse to go on after a request nobody scripted.
+
+        Raises:
+            RuntimeError: With the requests to paths without a script. They
+                came from another process, or the scenario forgot the path.
+        """
+        if self.unexpected:
+            raise RuntimeError(f"requests to paths without a script: {self.unexpected}")
 
     async def _read_body(self, reader: asyncio.StreamReader, headers: list[list[str]]) -> bytes:
         """Read the request body, by ``Content-Length`` or chunked.
@@ -143,6 +157,10 @@ class FakeHttp:
             writer.close()
             return
         path = target.split("?", 1)[0]
+        if path not in self.script:
+            self.unexpected.append(f"{method} {path}")
+            writer.close()
+            return
         self.requests.setdefault(path, []).append(_record(method, target, headers, body))
         steps = self.script.get(path, [])
         step: dict[str, Any] = steps.pop(0) if steps else {"status": 200}
@@ -203,17 +221,6 @@ def _record(method: str, target: str, headers: list[list[str]], body: bytes) -> 
             text = text.replace(boundary, "BOUNDARY")
             kept = [[n, v.replace(boundary, "BOUNDARY")] for n, v in kept]
     return {"method": method, "target": target, "headers": kept, "body": text}
-
-
-def closed_port() -> int:
-    """A loopback port nothing listens on.
-
-    Returns:
-        int: The port, bound and released.
-    """
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
 
 
 class FakeTime:
@@ -884,6 +891,27 @@ CLIENT_SCENARIOS: list[dict[str, Any]] = [
 listens on. The last two scenarios are the D11 deviations of the Rust client."""
 
 
+def _called_paths(scenario: dict[str, Any]) -> list[str]:
+    """The paths of the fake server the calls of a scenario name.
+
+    Args:
+        scenario (dict[str, Any]): The scenario.
+
+    Returns:
+        list[str]: The paths, those of a relative URL under ``base_url``.
+    """
+    prefix: str = scenario["client"].get("base_url", "").removeprefix("{base}").rstrip("/")
+    paths: list[str] = []
+    for call in scenario["calls"]:
+        url: str = call["url"].split("?", 1)[0]
+        for origin in ("{base}", "{localhost}"):
+            if url.startswith(origin):
+                paths.append(url.removeprefix(origin) or "/")
+        if "{" not in url:
+            paths.append(f"{prefix}/{url.lstrip('/')}")
+    return paths
+
+
 async def _run_client(scenario: dict[str, Any]) -> dict[str, Any]:
     """Run one ``HTTPClient`` scenario.
 
@@ -894,7 +922,7 @@ async def _run_client(scenario: dict[str, Any]) -> dict[str, Any]:
         dict[str, Any]: The scenario with each call's outcome and sleeps and
         the requests the server received.
     """
-    server = FakeHttp(scenario["script"])
+    server = FakeHttp({path: [] for path in _called_paths(scenario)} | scenario["script"])
     port = await server.start()
     urls = {
         "base": f"http://127.0.0.1:{port}",

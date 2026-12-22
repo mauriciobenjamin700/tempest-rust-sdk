@@ -37,7 +37,6 @@ import email
 import email.policy
 import json
 import mimetypes
-import socket
 from collections.abc import Iterator
 from email.message import EmailMessage
 from typing import Any
@@ -47,6 +46,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from python_ports import closed_port
 from tempest_fastapi_sdk import register_exception_handlers
 from tempest_fastapi_sdk.exceptions import AppException
 from tempest_fastapi_sdk.exceptions.i18n import default_message_catalog
@@ -140,6 +140,7 @@ class FakeSmtp:
         silent (bool): Never greet (a timeout).
         connections (list[list[str]]): Normalized commands per connection.
         messages (list[bytes]): Every ``DATA`` content received.
+        unexpected (list[str]): Lines that are not SMTP: the recorder fails.
     """
 
     def __init__(self, *, auth: bool = True, silent: bool = False) -> None:
@@ -153,6 +154,7 @@ class FakeSmtp:
         self.silent: bool = silent
         self.connections: list[list[str]] = []
         self.messages: list[bytes] = []
+        self.unexpected: list[str] = []
 
     async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         """Serve one connection.
@@ -239,7 +241,7 @@ class FakeSmtp:
                 writer.close()
                 return
             else:
-                transcript.append(line)
+                self.unexpected.append(line)
                 await reply("500 5.5.2 Unknown command")
         writer.close()
 
@@ -399,17 +401,6 @@ SCENARIOS: list[dict[str, Any]] = [
 """Scenarios run against :class:`FakeSmtp`, by both SDKs."""
 
 
-def _free_port() -> int:
-    """A TCP port nothing listens on.
-
-    Returns:
-        int: The port.
-    """
-    with contextlib.closing(socket.socket()) as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
-
-
 def _envelope(error: AppException) -> dict[str, Any]:
     """The status and envelope of an SDK exception.
 
@@ -434,7 +425,7 @@ async def _run(scenario: dict[str, Any]) -> dict[str, Any]:
     options: dict[str, Any] = scenario.get("server", {})
     fake = FakeSmtp(auth=options.get("auth", True), silent=options.get("silent", False))
     server = await asyncio.start_server(fake.handle, "127.0.0.1", 0)
-    port: int = _free_port() if options.get("closed") else server.sockets[0].getsockname()[1]
+    port: int = closed_port() if options.get("closed") else server.sockets[0].getsockname()[1]
     mailer_kwargs: dict[str, Any] = {"from_addr": "noreply@tempest.dev", **scenario.get("mailer", {})}
     mailer = EmailUtils("127.0.0.1", port, **mailer_kwargs)
     args: dict[str, Any] = dict(scenario["args"])
@@ -463,6 +454,8 @@ async def _run(scenario: dict[str, Any]) -> dict[str, Any]:
     except AppException as error:
         outcome = {"error": _envelope(error)}
     server.close()
+    if fake.unexpected:
+        raise RuntimeError(f"commands outside the script: {fake.unexpected}")
     connections: list[list[str]] = fake.connections
     if scenario["name"] in CONCURRENT_SCENARIOS:
         connections = sorted(connections)

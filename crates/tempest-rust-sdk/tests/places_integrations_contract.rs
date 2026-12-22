@@ -10,6 +10,8 @@
 
 #![cfg(all(feature = "geo", feature = "http", feature = "api"))]
 
+mod ports;
+
 use std::io::Write;
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -19,6 +21,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::Response;
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::exceptions::{GmapsScraperJobError, GooglePlacesException};
@@ -137,11 +140,8 @@ impl Server {
         if case.get("raises").is_none() {
             return Self::start(case["replies"].as_array().cloned().unwrap_or_default()).await;
         }
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-        let address = listener.local_addr().expect("address");
-        drop(listener);
         Self {
-            url: format!("http://{address}"),
+            url: format!("http://127.0.0.1:{}", closed_port()),
             sent: Arc::default(),
         }
     }

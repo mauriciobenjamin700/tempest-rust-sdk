@@ -576,7 +576,7 @@ fn settings_kwargs_hide_the_key() {
 
 #[tokio::test]
 async fn an_extra_header_replaces_the_key() {
-    let server: FakeHttp = FakeHttp::start(&json!({})).await;
+    let server: FakeHttp = FakeHttp::start(&json!({"/health": []})).await;
     let http = zap_http_client(
         &format!("http://127.0.0.1:{}", server.port),
         "default",

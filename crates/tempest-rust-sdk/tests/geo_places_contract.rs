@@ -7,6 +7,8 @@
 
 #![cfg(all(feature = "geo", feature = "http", feature = "api"))]
 
+mod ports;
+
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -14,6 +16,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::Response;
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::Schema;
 use tempest_rust_sdk::geo::{
@@ -325,13 +328,10 @@ async fn a_given_client_keeps_its_own_retries() {
 
 #[tokio::test]
 async fn a_server_that_is_down_is_a_backend_error() {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-    let address = listener.local_addr().expect("address");
-    drop(listener);
     let backend: OverpassPlacesBackend = OverpassPlacesBackend::new(
         "app/1.0",
         OverpassPlacesBackendOptions {
-            base_url: format!("http://{address}"),
+            base_url: format!("http://127.0.0.1:{}", closed_port()),
             retry_policy: policy(&json!({})),
             ..Default::default()
         },

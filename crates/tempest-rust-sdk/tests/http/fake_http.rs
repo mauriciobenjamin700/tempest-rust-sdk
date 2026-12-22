@@ -24,6 +24,7 @@ const IGNORED_HEADERS: [&str; 5] = [
 struct State {
     script: BTreeMap<String, Vec<Value>>,
     requests: BTreeMap<String, Vec<Value>>,
+    unexpected: Vec<String>,
 }
 
 /// A running fake server.
@@ -33,14 +34,9 @@ pub struct FakeHttp {
     state: Arc<Mutex<State>>,
 }
 
-/// A loopback port nothing listens on.
-pub async fn closed_port() -> u16 {
-    let listener: TcpListener = TcpListener::bind("127.0.0.1:0").await.expect("binds");
-    listener.local_addr().expect("address").port()
-}
-
 impl FakeHttp {
-    /// Serve `script` (path to the replies it gets, in order).
+    /// Serve `script` (path to the replies it gets, in order). A path with
+    /// no reply left gets an empty `200`; one that is not there is refused.
     pub async fn start(script: &Value) -> Self {
         let mut replies: BTreeMap<String, Vec<Value>> = BTreeMap::new();
         for (path, steps) in script.as_object().expect("script") {
@@ -49,6 +45,7 @@ impl FakeHttp {
         let state: Arc<Mutex<State>> = Arc::new(Mutex::new(State {
             script: replies,
             requests: BTreeMap::new(),
+            unexpected: Vec::new(),
         }));
         let listener: TcpListener = TcpListener::bind("127.0.0.1:0").await.expect("binds");
         let port: u16 = listener.local_addr().expect("address").port();
@@ -90,6 +87,21 @@ impl FakeHttp {
             requests.insert(path.clone(), Value::Array(list.clone()));
         }
         Value::Object(requests)
+    }
+}
+
+/// A request nobody scripted fails the test that owns the server: it came
+/// from somewhere else, or the test forgot to say it expects it.
+impl Drop for FakeHttp {
+    fn drop(&mut self) {
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if !std::thread::panicking() {
+            assert!(
+                state.unexpected.is_empty(),
+                "requests to paths without a script: {:?}",
+                state.unexpected
+            );
+        }
     }
 }
 
@@ -200,6 +212,10 @@ async fn serve(stream: TcpStream, state: Arc<Mutex<State>>) {
     let path: String = target.split('?').next().unwrap_or_default().to_owned();
     let step: Value = {
         let mut state = state.lock().unwrap_or_else(PoisonError::into_inner);
+        if !state.script.contains_key(&path) {
+            state.unexpected.push(format!("{method} {path}"));
+            return;
+        }
         state
             .requests
             .entry(path.clone())

@@ -4,6 +4,8 @@
 //! the connection ends are compared.
 #![cfg(all(feature = "http", feature = "websocket"))]
 
+mod ports;
+
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -11,6 +13,7 @@ use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ports::{closed_port, reserve};
 use serde_json::{Value, json};
 use tempest_rust_sdk::integrations::messaging::zap_ws::{
     DEFAULT_URL, SendFrame, SubscribeFrame, ZapStream, ZapStreamClientFrame, ZapStreamError,
@@ -148,13 +151,6 @@ async fn server(answer: &str, steps: Vec<Value>) -> (String, JoinHandle<Seen>) {
         serve(socket, answer, steps).await
     });
     (address, task)
-}
-
-/// A free address on `host`. A loopback address no other test uses keeps the
-/// port free until it is taken again.
-fn free_address(host: &str) -> String {
-    let listener = std::net::TcpListener::bind((host, 0)).expect("a port");
-    listener.local_addr().expect("an address").to_string()
 }
 
 async fn seen(task: JoinHandle<Seen>) -> Seen {
@@ -444,8 +440,8 @@ async fn the_key_never_shows() {
         extra_headers: vec![("x-other".to_owned(), secret.to_owned())],
     };
     let refused: ZapStreamOptions = shown(&format!(
-        "ws://u:{secret}@{}/ws?t={secret}",
-        free_address("127.0.0.4")
+        "ws://u:{secret}@127.0.0.1:{}/ws?t={secret}",
+        closed_port()
     ));
     assert!(!format!("{refused:?}").contains(secret));
     let error: ZapStreamError = ZapStream::connect(refused)
@@ -581,7 +577,8 @@ async fn wss_checks_the_certificate_against_the_system_roots() {
         ("127.0.0.2", false),
         ("127.0.0.3", true),
     ] {
-        let address: String = free_address(host);
+        let (held, address) = reserve(host.parse().expect("an address"));
+        let address: String = address.to_string();
         let mut gateway: Child = Command::new("openssl")
             .args(["s_server", "-quiet", "-accept", &address, "-key"])
             .arg(&key)
@@ -640,5 +637,6 @@ async fn wss_checks_the_certificate_against_the_system_roots() {
             client.await;
             gateway.kill().await.expect("stopped");
         }
+        drop(held);
     }
 }

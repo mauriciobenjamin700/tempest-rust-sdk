@@ -1,6 +1,8 @@
 //! `run_server` on a real socket, and the health routes' options.
 #![cfg(feature = "api")]
 
+mod ports;
+
 use std::time::Duration;
 
 use axum::Router;
@@ -8,6 +10,7 @@ use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::StatusCode;
 use axum::routing;
+use ports::reserve;
 use serde_json::Value;
 use tempest_rust_sdk::api::{
     DEFAULT_HOST, DEFAULT_PORT, HealthRouterOptions, ServerOptions, get_client_ip_from_scope,
@@ -48,11 +51,8 @@ fn the_default_address_is_loopback_8000() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn run_server_answers_on_the_bound_port() {
-    let port: u16 = std::net::TcpListener::bind("127.0.0.1:0")
-        .expect("free port")
-        .local_addr()
-        .expect("address")
-        .port();
+    let (held, address) = reserve(std::net::Ipv4Addr::LOCALHOST);
+    let port: u16 = address.port();
     let server = tokio::spawn(async move {
         let app: Router = health(HealthRouterOptions::default()).route(
             "/ip",
@@ -78,6 +78,7 @@ async fn run_server_answers_on_the_bound_port() {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     let mut stream: TcpStream = stream.expect("the server accepts connections");
+    drop(held);
     stream
         .write_all(b"GET /health/liveness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
         .await

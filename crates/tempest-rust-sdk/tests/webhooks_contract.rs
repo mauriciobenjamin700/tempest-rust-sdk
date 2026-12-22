@@ -10,12 +10,13 @@
 //! the clock, the sleep and the delivery ids fixed.
 #![cfg(any(feature = "api", feature = "http"))]
 
-#[cfg(feature = "http")]
 #[path = "http/client.rs"]
 mod client;
 #[cfg(feature = "http")]
 #[path = "http/fake_http.rs"]
 mod fake_http;
+#[cfg(feature = "http")]
+mod ports;
 
 use std::str::FromStr;
 
@@ -322,7 +323,8 @@ mod sender {
 
     use super::{fixtures, secret, verifier_options};
     use crate::client::{FakeTime, fill};
-    use crate::fake_http::{FakeHttp, closed_port};
+    use crate::fake_http::FakeHttp;
+    use crate::ports::closed_port;
 
     fn options(spec: &Value, now: f64, time: &FakeTime) -> WebhookSenderOptions {
         let mut options: WebhookSenderOptions = WebhookSenderOptions {
@@ -384,7 +386,7 @@ mod sender {
         let fixtures: Value = fixtures();
         let server: FakeHttp = FakeHttp::start(&scenario["script"]).await;
         let base: String = format!("http://127.0.0.1:{}", server.port);
-        let closed: String = format!("http://127.0.0.1:{}", closed_port().await);
+        let closed: String = format!("http://127.0.0.1:{}", closed_port());
         let urls =
             std::collections::BTreeMap::from([("base", base.clone()), ("closed", closed.clone())]);
         let time: FakeTime = FakeTime::default();

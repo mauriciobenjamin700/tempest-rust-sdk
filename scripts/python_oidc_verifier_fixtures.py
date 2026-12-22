@@ -28,7 +28,8 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from python_auth_firebase_fixtures import _key as _rsa_key
-from python_http_fixtures import FakeHttp, closed_port
+from python_http_fixtures import FakeHttp
+from python_ports import closed_port
 
 from tempest_fastapi_sdk.api.oauth import OAuthTokens, OIDCProvider
 from tempest_fastapi_sdk.api.oidc_verifier import OIDCTokenVerifier
