@@ -789,10 +789,102 @@ narrower `authorize`. `dimensions` splits the measure by something coarse, such
 as the device's system; a small group is added into `other`, so nobody can be
 found by subtraction.
 
+## Roads the map lacks: `OffRoadDensity`
+
+The fleet drives roads OpenStreetMap has not drawn yet. Give the aggregator an
+`OffRoadDensity`: it counts, on a 5 m grid, the already trimmed positions that
+fell more than 20 m from any road. In the example, five buses use a cross
+street the graph does not have (feature `geo`):
+
+```rust
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use chrono::DateTime;
+use tempest_rust_sdk::geo::{
+    Coordinate, InferRoadCandidatesOptions, LivePositionSchema, OffRoadDensity,
+    OffRoadDensityOptions, RoadEdge, RoadGraph, TrafficAggregator, TrafficAggregatorOptions,
+    infer_road_candidates, road_candidates_geojson,
+};
+
+let at = |x: f64, y: f64| Coordinate::new(-5.09 + y / 111_195.0, -42.80 + x / 110_757.0);
+let graph = RoadGraph::new(
+    vec![at(0.0, 0.0), at(600.0, 0.0), at(0.0, 600.0), at(600.0, 600.0)],
+    vec![RoadEdge::new(0, 1), RoadEdge::new(2, 3)],
+    true,
+)
+.unwrap();
+
+let density = Arc::new(
+    OffRoadDensity::new(at(0.0, 0.0), OffRoadDensityOptions::default()).unwrap(),
+);
+let now = Arc::new(AtomicI64::new(1_793_534_400));
+let reading = Arc::clone(&now);
+let traffic = TrafficAggregator::new(
+    Arc::new(graph),
+    TrafficAggregatorOptions {
+        density: Some(Arc::clone(&density)),
+        clock: Arc::new(move || reading.load(Ordering::SeqCst) as f64),
+        ..Default::default()
+    },
+)
+.unwrap();
+
+for bus in 0..5 {
+    for second in 0..=120_i32 {
+        let driven = 10.0 * f64::from(second);
+        let point = if driven <= 300.0 {
+            at(driven, 0.0)
+        } else if driven <= 900.0 {
+            at(300.0, driven - 300.0)
+        } else {
+            at(driven - 600.0, 600.0)
+        };
+        let time = 1_793_534_400 + i64::from(second);
+        now.store(time, Ordering::SeqCst);
+        let position = LivePositionSchema {
+            lat: point.latitude,
+            lng: point.longitude,
+            accuracy_m: None,
+            speed_kmh: None,
+            heading: None,
+            recorded_at: DateTime::from_timestamp(time, 0).unwrap(),
+        };
+        traffic.add_position(&format!("bus-{bus}"), &position, None).unwrap();
+    }
+    traffic.end_trip(&format!("bus-{bus}"));
+}
+
+now.fetch_add(86_400, Ordering::SeqCst);
+traffic.process();
+let options = InferRoadCandidatesOptions::default();
+let roads = infer_road_candidates(&density, traffic.graph(), &options);
+assert_eq!(roads.len(), 1);
+assert!((roads[0].length_m - 600.0).abs() < 10.0);
+
+let review = serde_json::to_string(&road_candidates_geojson(&roads)).unwrap();
+assert!(review.contains("LineString"));
+```
+
+- **The same protection.** A cell is only kept when its 25 m block had k
+  distinct devices on the same day. Until then there are hashes under the
+  day's salt, erased when it ends. That is why the example moves the clock.
+- **What you can store.** `to_dict` has only `points` and `devices` per cell.
+  Store it and come back with `from_dict`: what is in memory is gone on a
+  restart.
+- **From cells to a line.** `infer_road_candidates` thins the blot down to a
+  line, cuts it at the junctions and joins its ends to the nearest road (up to
+  40 m). A line only comes out with at least 80% of its length away from every
+  road.
+
+!!! warning "A candidate is not a road"
+    Nothing enters the graph by itself: every `RoadCandidateSchema` comes out
+    with `status: "candidate"`. Review the `road_candidates_geojson` in JOSM or
+    QGIS before accepting it.
+
 ## Not ported yet
 
-The roads inferred from traffic (`road_inference`) and `places`. They come in
-the next slices (D113).
+`places`, in the next slice (D114).
 
 ## Recap
 
@@ -814,6 +906,8 @@ the next slices (D113).
   a GPS trace on the roads it drove.
 - `TrafficAggregator` turns positions into speed per stretch, only with k
   devices; `make_traffic_router` and `make_match_quality_router` serve it.
+- `OffRoadDensity` counts where the fleet drives off the map, and
+  `infer_road_candidates` turns it into lines for human review.
 - `BrLocationSchema` and `#[model(br_location)]` keep the checked city, and
   `br_location_distribution` counts per state and city.
 - `#[model(geo_point)]` stores the point, and `nearby` / `paginate_nearby`

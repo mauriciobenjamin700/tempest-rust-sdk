@@ -42,7 +42,10 @@
 //!   k-anonymous speed per road ([`TrafficSnapshotSchema`], kept in a
 //!   [`TrafficSnapshotStore`]), measures the map-matching
 //!   ([`MatchQualityOptions`]) and, with `api`, is read through
-//!   `make_traffic_router` and `make_match_quality_router` (D113).
+//!   `make_traffic_router` and `make_match_quality_router` (D113);
+//! - the roads the map lacks: [`OffRoadDensity`] counts, k-anonymously,
+//!   where the fleet drives off the graph, and [`infer_road_candidates`]
+//!   turns it into lines for human review (D114).
 
 mod br;
 mod br_map;
@@ -69,9 +72,11 @@ mod map_matching;
 mod match_quality;
 mod match_quality_schemas;
 mod municipalities;
+mod off_road_density;
 mod osm;
 mod polyline;
 mod road_graph;
+mod road_inference;
 mod routing;
 mod schemas;
 mod support;
@@ -175,6 +180,10 @@ pub use municipalities::{
     find_municipalities_in_text, municipality_by_ibge_code, municipality_by_name,
     search_municipalities,
 };
+pub use off_road_density::{
+    DEFAULT_DENSITY_BLOCK_CELLS, DEFAULT_DENSITY_CELL_M, DEFAULT_DENSITY_EPOCH_SECONDS,
+    DEFAULT_OFF_ROAD_M, OffRoadDensity, OffRoadDensityError, OffRoadDensityOptions,
+};
 pub use osm::{
     OSM_DRIVABLE_HIGHWAYS, OSM_GEOJSON_COORDINATE_DIGITS, OSM_GRAPH_CACHE_SIZE, OsmError,
     OsmHighways, load_road_graph, road_graph_from_geojson, road_graph_from_osm_json,
@@ -185,6 +194,10 @@ pub use polyline::{
 };
 pub use road_graph::{
     ROAD_GRID_CELL_M, RoadCandidate, RoadEdge, RoadGraph, RoadGraphError, ShortestPaths,
+};
+pub use road_inference::{
+    InferRoadCandidatesOptions, RoadCandidateSchema, RoadCandidateStatus, infer_road_candidates,
+    road_candidates_geojson,
 };
 pub use routing::{
     DEFAULT_MODE_PROFILES, DEFAULT_OSRM_BASE_URL, DEFAULT_OSRM_MAX_POINTS, RouteOptions,

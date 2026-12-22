@@ -40,6 +40,7 @@ use super::map_matching::{
 };
 use super::match_quality::{MatchQualityOptions, MatchQualityTracker, QualityTrackPoint};
 use super::match_quality_schemas::MatchQualitySnapshotSchema;
+use super::off_road_density::OffRoadDensity;
 use super::road_graph::RoadGraph;
 use super::schemas::Coordinate;
 use super::support::{
@@ -83,8 +84,6 @@ impl fmt::Debug for TrafficDelivery {
 }
 
 /// The keyword arguments of Python's `TrafficAggregator(...)`.
-///
-/// `density` comes with the road inference.
 #[derive(Clone)]
 pub struct TrafficAggregatorOptions {
     /// Trim radius, k, window and cleaning.
@@ -103,6 +102,10 @@ pub struct TrafficAggregatorOptions {
     /// Also measure the map-matching quality of every released stretch,
     /// published only per window and k-anonymously.
     pub quality: Option<MatchQualityOptions>,
+    /// Counts the released positions far from every road, k-anonymously:
+    /// the raw material of
+    /// [`infer_road_candidates`](super::infer_road_candidates).
+    pub density: Option<Arc<OffRoadDensity>>,
     /// Server time, in epoch seconds.
     pub clock: Clock,
 }
@@ -117,6 +120,7 @@ impl Default for TrafficAggregatorOptions {
             delivery: None,
             event_name: DEFAULT_TRAFFIC_EVENT.to_owned(),
             quality: None,
+            density: None,
             clock: unix_clock(),
         }
     }
@@ -131,6 +135,7 @@ impl fmt::Debug for TrafficAggregatorOptions {
             .field("store", &self.store.is_some())
             .field("event_name", &self.event_name)
             .field("quality", &self.quality)
+            .field("density", &self.density)
             .finish_non_exhaustive()
     }
 }
@@ -497,6 +502,18 @@ impl TrafficAggregator {
         let Some(newest) = chunk.last() else {
             return;
         };
+        if let Some(density) = &self.options.density {
+            let radius: f64 = density.options().off_road_m;
+            for fix in chunk {
+                if self
+                    .graph
+                    .candidates_near(fix.x, fix.y, radius, 1)
+                    .is_empty()
+                {
+                    density.add(key, &fix.coordinate, fix.t);
+                }
+            }
+        }
         let fixes: Vec<Fix> = trip.tail.iter().chain(chunk).copied().collect();
         trip.tail = Some(*newest);
         if fixes.len() < 2 && quality.is_none() {
@@ -644,7 +661,7 @@ impl TrafficAggregator {
     }
 
     /// Drop samples older than the window and salts no sample can use, and
-    /// close a finished quality window.
+    /// close the finished density epochs and quality window.
     fn prune(&self, state: &mut State, now: f64) {
         let window: u32 = self.options.privacy.window_seconds;
         let horizon: f64 = now - f64::from(window);
@@ -654,6 +671,9 @@ impl TrafficAggregator {
         });
         let oldest: i64 = window_of(horizon, window);
         state.samples.salts.retain(|epoch, _| *epoch >= oldest);
+        if let Some(density) = &self.options.density {
+            density.roll(now);
+        }
         if let Some(quality) = &mut state.quality {
             quality.roll(now);
         }

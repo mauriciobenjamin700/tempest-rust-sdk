@@ -26,6 +26,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Ruas que o mapa não tem, em `geo` (D114): `OffRoadDensity`
+  (`OffRoadDensityOptions`, `OffRoadDensityError`), ligado ao agregador por
+  `TrafficAggregatorOptions::density`, conta com k-anonimato onde a frota anda
+  fora do grafo; `infer_road_candidates` (`InferRoadCandidatesOptions`) vira
+  isso em `RoadCandidateSchema`, e `road_candidates_geojson` as exporta para
+  revisão. Contrato em `tests/geo_inference_contract.rs`.
 - Trânsito da frota em `geo` (D113): `TrafficAggregator`
   (`TrafficAggregatorOptions`, `TrafficPrivacy`, `TrafficError`,
   `TrafficDelivery` com `sse`) publica a velocidade por trecho só com k
