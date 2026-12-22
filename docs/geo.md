@@ -877,9 +877,65 @@ assert!(review.contains("LineString"));
     `status: "candidate"`. Revise o `road_candidates_geojson` no JOSM ou no
     QGIS antes de aceitar.
 
-## Ainda não portado
+## O que há por perto: `PlacesBackend`
 
-`places`, na próxima fatia (D114).
+Farmácia, padaria, posto: o OpenStreetMap responde de graça, pela API
+Overpass. O serviço depende só do trait `PlacesBackend`, e o
+`OverpassPlacesBackend` (features `geo` e `http`) é uma das fontes:
+
+```rust
+# tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+use tempest_rust_sdk::geo::{
+    Coordinate, OverpassPlacesBackend, OverpassPlacesBackendOptions, PlaceSchema, PlacesBackend,
+    PlacesError, parse_overpass_places,
+};
+
+async fn names(places: &dyn PlacesBackend, here: Coordinate) -> Result<Vec<String>, PlacesError> {
+    let found = places.search_nearby(&here, 800).await?;
+    Ok(found.into_iter().map(|place| place.name).collect())
+}
+
+let overpass = OverpassPlacesBackend::new(
+    "myapp/1.0 (https://myapp.example.com)",
+    OverpassPlacesBackendOptions {
+        amenity_types: vec!["pharmacy".to_owned(), "hospital".to_owned()],
+        ..Default::default()
+    },
+)
+.unwrap();
+let search = names(&overpass, Coordinate::new(-5.0892, -42.8019));
+# drop(search);
+
+let payload = serde_json::json!({
+    "elements": [{
+        "type": "node", "id": 101, "lat": -5.0892, "lon": -42.8019,
+        "tags": {"name": "Farmácia Central", "amenity": "pharmacy", "addr:city": "Teresina"},
+    }],
+});
+let places: Vec<PlaceSchema> = parse_overpass_places(payload.as_object().unwrap());
+assert_eq!(places[0].external_id, "node/101");
+assert_eq!(places[0].categories, ["pharmacy"]);
+
+let refused = OverpassPlacesBackend::new("curl/8.0", OverpassPlacesBackendOptions::default());
+assert!(refused.is_err());
+# });
+```
+
+- **Identifique o app.** O `user_agent` é obrigatório. O servidor público
+  recusa `curl`, `python-httpx` e parecidos com `406`; aqui eles nem passam do
+  `new`.
+- **O que é buscado.** Lojas (`shop`) e os `amenity_types` que você listar, só
+  as que têm nome. Sem a opção, vão os 20 tipos de
+  `DEFAULT_OVERPASS_AMENITY_TYPES`.
+- **Três buscas.** Por raio (`search_nearby`), por retângulo (`search_bbox`) e
+  todas as tags de um elemento (`fetch_tags("node/101")`).
+- **Servidor ocupado.** `429`, `502`, `503` e `504` são tentados três vezes. Se
+  continuar, vem `PlacesError::Status`. Com o seu próprio `client`, valem as
+  tentativas e o circuit breaker dele.
+
+!!! tip "Servidor público é cortesia"
+    O `overpass-api.de` é compartilhado e limita quem abusa. Guarde as
+    respostas, ou aponte `base_url` para um servidor seu.
 
 ## Recapitulando
 
@@ -902,6 +958,8 @@ assert!(review.contains("LineString"));
   k aparelhos; `make_traffic_router` e `make_match_quality_router` a servem.
 - `OffRoadDensity` conta onde a frota anda fora do mapa, e
   `infer_road_candidates` vira isso em linhas para revisão humana.
+- `OverpassPlacesBackend` acha lojas e serviços por perto no OpenStreetMap,
+  atrás do trait `PlacesBackend`.
 - `BrLocationSchema` e `#[model(br_location)]` guardam a cidade conferida, e
   `br_location_distribution` conta por estado e cidade.
 - `#[model(geo_point)]` guarda o ponto, e `nearby` / `paginate_nearby`

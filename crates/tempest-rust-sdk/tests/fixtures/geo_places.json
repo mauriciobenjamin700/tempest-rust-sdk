@@ -1,0 +1,2943 @@
+{
+  "defaults": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "amenity_types": [
+      "restaurant",
+      "cafe",
+      "bar",
+      "pub",
+      "fast_food",
+      "ice_cream",
+      "pharmacy",
+      "clinic",
+      "hospital",
+      "dentist",
+      "doctors",
+      "veterinary",
+      "bank",
+      "fuel",
+      "school",
+      "library",
+      "cinema",
+      "theatre",
+      "post_office",
+      "marketplace"
+    ],
+    "retry_statuses": [
+      429,
+      502,
+      503,
+      504
+    ],
+    "policy": {
+      "max_attempts": 3,
+      "backoff_initial_seconds": 1.0,
+      "backoff_max_seconds": 8.0,
+      "retry_statuses": [
+        429,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": true
+    },
+    "nearby": {
+      "radius_m": 800,
+      "timeout_s": 45
+    }
+  },
+  "agent": "contract/1.0 (https://contract.example.com)",
+  "errors": [
+    [
+      {
+        "user_agent": ""
+      },
+      "user_agent must be a non-empty identifying string"
+    ],
+    [
+      {
+        "user_agent": "  "
+      },
+      "user_agent must be a non-empty identifying string"
+    ],
+    [
+      {
+        "user_agent": "curl"
+      },
+      "user_agent must identify your application; generic client names such as 'curl' are rejected by public Overpass with HTTP 406"
+    ],
+    [
+      {
+        "user_agent": "CURL/8.1"
+      },
+      "user_agent must identify your application; generic client names such as 'curl' are rejected by public Overpass with HTTP 406"
+    ],
+    [
+      {
+        "user_agent": " Wget 1.2"
+      },
+      "user_agent must identify your application; generic client names such as 'wget' are rejected by public Overpass with HTTP 406"
+    ],
+    [
+      {
+        "user_agent": "python-httpx/0.28"
+      },
+      "user_agent must identify your application; generic client names such as 'python-httpx' are rejected by public Overpass with HTTP 406"
+    ],
+    [
+      {
+        "user_agent": "httpx foo/1"
+      },
+      "user_agent must identify your application; generic client names such as 'httpx' are rejected by public Overpass with HTTP 406"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "base_url": "  "
+      },
+      "base_url must be a non-empty URL"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          ""
+        ]
+      },
+      "invalid Overpass amenity type ''; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          "Bar"
+        ]
+      },
+      "invalid Overpass amenity type 'Bar'; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          "a b"
+        ]
+      },
+      "invalid Overpass amenity type 'a b'; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          "bar\"];out;"
+        ]
+      },
+      "invalid Overpass amenity type 'bar\"];out;'; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          "a\n"
+        ]
+      },
+      "invalid Overpass amenity type 'a\\n'; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "contract/1.0 (https://contract.example.com)",
+        "amenity_types": [
+          "café"
+        ]
+      },
+      "invalid Overpass amenity type 'café'; expected lowercase alphanumeric/underscore identifier matching ^[a-z0-9_]+$"
+    ],
+    [
+      {
+        "user_agent": "",
+        "base_url": "",
+        "amenity_types": [
+          "X"
+        ]
+      },
+      "user_agent must be a non-empty identifying string"
+    ]
+  ],
+  "agents": [
+    [
+      "contract/1.0 (https://contract.example.com)",
+      "contract/1.0 (https://contract.example.com)"
+    ],
+    [
+      "  app  ",
+      "app"
+    ],
+    [
+      "curlew/1",
+      "curlew/1"
+    ],
+    [
+      "my httpx",
+      "my httpx"
+    ],
+    [
+      "/curl",
+      "/curl"
+    ]
+  ],
+  "parse": [
+    [
+      {},
+      []
+    ],
+    [
+      {
+        "elements": null
+      },
+      []
+    ],
+    [
+      {
+        "elements": {
+          "0": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": " Padaria São José ",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      },
+      []
+    ],
+    [
+      {
+        "elements": [
+          null,
+          3,
+          "x",
+          [],
+          {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": " Padaria São José ",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": "way",
+            "id": 202,
+            "center": {
+              "lat": -5.1,
+              "lon": -42.7
+            },
+            "tags": {
+              "name": "Shopping",
+              "shop": "mall"
+            }
+          },
+          {
+            "type": "relation",
+            "id": "303",
+            "center": {
+              "lat": 10,
+              "lon": 20
+            },
+            "tags": {
+              "name": "R"
+            }
+          },
+          {
+            "type": "way",
+            "id": 1,
+            "lat": 9.0,
+            "center": {
+              "lat": 1.0,
+              "lon": 2.0
+            },
+            "tags": {
+              "name": "half"
+            }
+          },
+          {
+            "type": "way",
+            "id": 1,
+            "lat": 9.0,
+            "center": [
+              1.0,
+              2.0
+            ],
+            "tags": {
+              "name": "no center"
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "way/202",
+          "name": "Shopping",
+          "coordinate": {
+            "latitude": -5.1,
+            "longitude": -42.7
+          },
+          "address": null,
+          "categories": [
+            "mall"
+          ],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "way",
+            "id": 202,
+            "center": {
+              "lat": -5.1,
+              "lon": -42.7
+            },
+            "tags": {
+              "name": "Shopping",
+              "shop": "mall"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "relation/303",
+          "name": "R",
+          "coordinate": {
+            "latitude": 10.0,
+            "longitude": 20.0
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "relation",
+            "id": "303",
+            "center": {
+              "lat": 10,
+              "lon": 20
+            },
+            "tags": {
+              "name": "R"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "way/1",
+          "name": "half",
+          "coordinate": {
+            "latitude": 1.0,
+            "longitude": 2.0
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "way",
+            "id": 1,
+            "lat": 9.0,
+            "center": {
+              "lat": 1.0,
+              "lon": 2.0
+            },
+            "tags": {
+              "name": "half"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": "node",
+            "id": null,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": true,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 1.0,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": "",
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": "  ",
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": " 42 ",
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 0,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": -5,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": [],
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 9007199254740993,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "node/42",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": "42",
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/0",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 0,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/-5",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": -5,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/9007199254740993",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 9007199254740993,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": null,
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": " way ",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": 4,
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "way/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "way",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": null
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": []
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {}
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": ""
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "  "
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": 5
+            }
+          }
+        ]
+      },
+      []
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": "node",
+            "id": 7,
+            "lat": null,
+            "lon": 1.0,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": "1.0",
+            "lon": 2.0,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": true,
+            "lon": 1.0,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 90.0,
+            "lon": 180.0,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": -90,
+            "lon": -180,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 90.1,
+            "lon": 0.0,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 0.0,
+            "lon": -180.5,
+            "tags": {
+              "name": "X"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 0,
+            "lon": 0,
+            "tags": {
+              "name": "X"
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 90.0,
+            "longitude": 180.0
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 90.0,
+            "lon": 180.0,
+            "tags": {
+              "name": "X"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": -90.0,
+            "longitude": -180.0
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": -90,
+            "lon": -180,
+            "tags": {
+              "name": "X"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 0.0,
+            "longitude": 0.0
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 0,
+            "lon": 0,
+            "tags": {
+              "name": "X"
+            }
+          }
+        }
+      ]
+    ],
+    [
+      {
+        "elements": [
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:housenumber": "9"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S",
+              "addr:housenumber": "9"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:housenumber": "9",
+              "addr:full": "Full, 9"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": " ",
+              "addr:full": " Full "
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S",
+              "addr:full": "Full"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:city": "C"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:state": "ST",
+              "addr:postcode": "1"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:neighbourhood": "N",
+              "addr:city": "C",
+              "addr:state": "ST"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:suburb": " ",
+              "addr:neighbourhood": "N"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:suburb": "Sub",
+              "addr:neighbourhood": "N"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:postcode": 64000
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "contact:phone": "1",
+              "contact:website": "w"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "phone": " ",
+              "contact:phone": "1",
+              "website": "a",
+              "contact:website": "b"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "shop": " ; ;",
+              "amenity": "bar"
+            }
+          },
+          {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "shop": 3
+            }
+          }
+        ]
+      },
+      [
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "S",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:housenumber": "9"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "S, 9",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S",
+              "addr:housenumber": "9"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "Full, 9",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:housenumber": "9",
+              "addr:full": "Full, 9"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "Full",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "",
+              "addr:full": "Full"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "S",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:street": "S",
+              "addr:full": "Full"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "C",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": "C",
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:city": "C"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "ST, 1",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": "ST",
+          "postal_code": "1",
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:state": "ST",
+              "addr:postcode": "1"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "N, C - ST",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": "N",
+          "city": "C",
+          "state": "ST",
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:neighbourhood": "N",
+              "addr:city": "C",
+              "addr:state": "ST"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "N",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": "N",
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:suburb": "",
+              "addr:neighbourhood": "N"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": "Sub",
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": "Sub",
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:suburb": "Sub",
+              "addr:neighbourhood": "N"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "addr:postcode": 64000
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": "1",
+          "website_uri": "w",
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "contact:phone": "1",
+              "contact:website": "w"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": "1",
+          "website_uri": "a",
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "phone": "",
+              "contact:phone": "1",
+              "website": "a",
+              "contact:website": "b"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [
+            "bar"
+          ],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "shop": "; ;",
+              "amenity": "bar"
+            }
+          }
+        },
+        {
+          "source": "overpass",
+          "external_id": "node/7",
+          "name": "X",
+          "coordinate": {
+            "latitude": 1.5,
+            "longitude": 2.5
+          },
+          "address": null,
+          "categories": [],
+          "phone": null,
+          "website_uri": null,
+          "rating": null,
+          "neighborhood": null,
+          "city": null,
+          "state": null,
+          "postal_code": null,
+          "raw_data": {
+            "type": "node",
+            "id": 7,
+            "lat": 1.5,
+            "lon": 2.5,
+            "tags": {
+              "name": "X",
+              "shop": 3
+            }
+          }
+        }
+      ]
+    ]
+  ],
+  "calls": [
+    {
+      "name": "nearby defaults",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "nearby options",
+      "call": "search_nearby",
+      "at": [
+        0.0,
+        1e-07
+      ],
+      "kwargs": {
+        "radius_m": 50,
+        "timeout_s": 5
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A5%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A50%2C0.0%2C1e-07%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A50%2C0.0%2C1e-07%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A50%2C0.0%2C1e-07%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A50%2C0.0%2C1e-07%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "only shops",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "options": {
+        "amenity_types": []
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "own amenities",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "options": {
+        "amenity_types": [
+          "bar",
+          "pub",
+          "bar",
+          "x_1"
+        ]
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28bar%7Cpub%7Cx_1%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28bar%7Cpub%7Cx_1%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "nothing",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": []}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": []
+    },
+    {
+      "name": "radius zero",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "kwargs": {
+        "radius_m": 0
+      },
+      "sent": [],
+      "error": "radius_m must be > 0"
+    },
+    {
+      "name": "timeout zero",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "kwargs": {
+        "timeout_s": 0
+      },
+      "sent": [],
+      "error": "timeout_s must be > 0"
+    },
+    {
+      "name": "both zero",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "kwargs": {
+        "radius_m": 0,
+        "timeout_s": 0
+      },
+      "sent": [],
+      "error": "radius_m must be > 0"
+    },
+    {
+      "name": "bbox",
+      "call": "search_bbox",
+      "bbox": {
+        "min_latitude": -5.2,
+        "max_latitude": -5.0,
+        "min_longitude": -42.9,
+        "max_longitude": -42.7
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A180%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "bbox timeout",
+      "call": "search_bbox",
+      "bbox": {
+        "min_latitude": -5.2,
+        "max_latitude": -5.0,
+        "min_longitude": -42.9,
+        "max_longitude": -42.7
+      },
+      "kwargs": {
+        "timeout_s": 60
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28-5.2%2C-42.9%2C-5.0%2C-42.7%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "bbox timeout zero",
+      "call": "search_bbox",
+      "bbox": {
+        "min_latitude": -5.2,
+        "max_latitude": -5.0,
+        "min_longitude": -42.9,
+        "max_longitude": -42.7
+      },
+      "kwargs": {
+        "timeout_s": 0
+      },
+      "sent": [],
+      "error": "timeout_s must be > 0"
+    },
+    {
+      "name": "bbox latitude inverted",
+      "call": "search_bbox",
+      "bbox": {
+        "min_latitude": -5.2,
+        "max_latitude": -6.0,
+        "min_longitude": -42.9,
+        "max_longitude": -42.7
+      },
+      "sent": [],
+      "error": "bbox min coordinates must be <= max coordinates"
+    },
+    {
+      "name": "bbox longitude inverted",
+      "call": "search_bbox",
+      "bbox": {
+        "min_latitude": -5.2,
+        "max_latitude": -5.0,
+        "min_longitude": -42.9,
+        "max_longitude": -43.0
+      },
+      "sent": [],
+      "error": "bbox min coordinates must be <= max coordinates"
+    },
+    {
+      "name": "tags",
+      "call": "fetch_tags",
+      "osm_id": "way/0456",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"way\", \"tags\": {\"name\": \"A\\u00e7\\u00e3o\", \"level\": 2, \"ok\": true, \"none\": null, \"x\": 1.0}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A30%5D%3B%0Away%280456%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {
+        "name": "Ação",
+        "level": "2",
+        "ok": "True",
+        "none": "None",
+        "x": "1.0"
+      }
+    },
+    {
+      "name": "tags of {}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "tags of {\"elements\": []}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": []}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "tags of {\"elements\": [3]}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [3]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "tags of {\"elements\": [{}]}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "tags of {\"elements\": [{\"tags\": []}]}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"tags\": []}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "tags of {\"elements\": {\"a\": 1}}",
+      "call": "fetch_tags",
+      "osm_id": "node/1",
+      "kwargs": {
+        "timeout_s": 9
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{\"elements\": {\"a\": 1}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A9%5D%3B%0Anode%281%29%3B%0Aout+tags%3B"
+        ]
+      ],
+      "ok": {}
+    },
+    {
+      "name": "osm_id ''",
+      "call": "fetch_tags",
+      "osm_id": "",
+      "sent": [],
+      "error": "osm_id must be '<type>/<id>' (node, way or relation), got ''"
+    },
+    {
+      "name": "osm_id 'node'",
+      "call": "fetch_tags",
+      "osm_id": "node",
+      "sent": [],
+      "error": "osm_id must be '<type>/<id>' (node, way or relation), got 'node'"
+    },
+    {
+      "name": "osm_id 'node/'",
+      "call": "fetch_tags",
+      "osm_id": "node/",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/'"
+    },
+    {
+      "name": "osm_id 'node/0'",
+      "call": "fetch_tags",
+      "osm_id": "node/0",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/0'"
+    },
+    {
+      "name": "osm_id 'node/00'",
+      "call": "fetch_tags",
+      "osm_id": "node/00",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/00'"
+    },
+    {
+      "name": "osm_id 'node/-1'",
+      "call": "fetch_tags",
+      "osm_id": "node/-1",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/-1'"
+    },
+    {
+      "name": "osm_id 'node/1/2'",
+      "call": "fetch_tags",
+      "osm_id": "node/1/2",
+      "sent": [],
+      "error": "osm_id must be '<type>/<id>' (node, way or relation), got 'node/1/2'"
+    },
+    {
+      "name": "osm_id 'area/1'",
+      "call": "fetch_tags",
+      "osm_id": "area/1",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'area/1'"
+    },
+    {
+      "name": "osm_id 'Node/1'",
+      "call": "fetch_tags",
+      "osm_id": "Node/1",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'Node/1'"
+    },
+    {
+      "name": "osm_id 'node/1);out;'",
+      "call": "fetch_tags",
+      "osm_id": "node/1);out;",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/1);out;'"
+    },
+    {
+      "name": "osm_id 'node/٣'",
+      "call": "fetch_tags",
+      "osm_id": "node/٣",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got 'node/٣'"
+    },
+    {
+      "name": "osm_id ' node/1'",
+      "call": "fetch_tags",
+      "osm_id": " node/1",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got ' node/1'"
+    },
+    {
+      "name": "osm_id '/1'",
+      "call": "fetch_tags",
+      "osm_id": "/1",
+      "sent": [],
+      "error": "osm_id must be '<type>/<positive-int>' (node, way or relation), got '/1'"
+    },
+    {
+      "name": "tags timeout zero",
+      "call": "fetch_tags",
+      "osm_id": "bad",
+      "kwargs": {
+        "timeout_s": 0
+      },
+      "sent": [],
+      "error": "timeout_s must be > 0"
+    },
+    {
+      "name": "retried",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 429
+        },
+        {
+          "status": 504
+        },
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ],
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ],
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "ok": [
+        {
+          "source": "overpass",
+          "external_id": "node/101",
+          "name": "Padaria São José",
+          "coordinate": {
+            "latitude": -5.0892,
+            "longitude": -42.8019
+          },
+          "address": "Rua Álvaro Mendes, 1200, Centro, Teresina - PI, 64000-060",
+          "categories": [
+            "bakery",
+            "pastry",
+            "cafe"
+          ],
+          "phone": "+55 86 3000-0000",
+          "website_uri": "https://padaria.example.com",
+          "rating": null,
+          "neighborhood": "Centro",
+          "city": "Teresina",
+          "state": "PI",
+          "postal_code": "64000-060",
+          "raw_data": {
+            "type": "node",
+            "id": 101,
+            "lat": -5.0892,
+            "lon": -42.8019,
+            "tags": {
+              "name": "Padaria São José",
+              "shop": "bakery; pastry;bakery",
+              "amenity": "cafe;pastry",
+              "addr:street": "Rua Álvaro Mendes",
+              "addr:housenumber": "1200",
+              "addr:suburb": "Centro",
+              "addr:city": "Teresina",
+              "addr:state": "PI",
+              "addr:postcode": "64000-060",
+              "phone": "+55 86 3000-0000",
+              "website": "https://padaria.example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "still failing",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 503
+        },
+        {
+          "status": 503
+        },
+        {
+          "status": 503
+        },
+        {
+          "status": 503
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ],
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ],
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 503
+    },
+    {
+      "name": "one attempt",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "options": {
+        "max_attempts": 1
+      },
+      "replies": [
+        {
+          "status": 502
+        },
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 502
+    },
+    {
+      "name": "own statuses",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "options": {
+        "max_attempts": 2,
+        "retry_statuses": [
+          418
+        ]
+      },
+      "replies": [
+        {
+          "status": 418
+        },
+        {
+          "status": 429
+        },
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ],
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 429
+    },
+    {
+      "name": "500 is final",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 500
+        },
+        {
+          "status": 200,
+          "body": "{\"elements\": [{\"type\": \"node\", \"id\": 101, \"lat\": -5.0892, \"lon\": -42.8019, \"tags\": {\"name\": \" Padaria S\\u00e3o Jos\\u00e9 \", \"shop\": \"bakery; pastry;bakery\", \"amenity\": \"cafe;pastry\", \"addr:street\": \"Rua \\u00c1lvaro Mendes\", \"addr:housenumber\": \"1200\", \"addr:suburb\": \"Centro\", \"addr:city\": \"Teresina\", \"addr:state\": \"PI\", \"addr:postcode\": \"64000-060\", \"phone\": \"+55 86 3000-0000\", \"website\": \"https://padaria.example.com\"}}]}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 500
+    },
+    {
+      "name": "refused agent",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 406
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 406
+    },
+    {
+      "name": "redirect",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 302
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "status": 302
+    },
+    {
+      "name": "a list",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "error": "Overpass API response must be a JSON object"
+    },
+    {
+      "name": "not json",
+      "call": "search_nearby",
+      "at": [
+        -5.0892,
+        -42.8019
+      ],
+      "replies": [
+        {
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/api/interpreter",
+          [
+            "contract/1.0 (https://contract.example.com)",
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ],
+          "data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3B%0A%28%0A++node%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++node%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22shop%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A++way%5B%22name%22%5D%5B%22amenity%22~%22%5E%28restaurant%7Ccafe%7Cbar%7Cpub%7Cfast_food%7Cice_cream%7Cpharmacy%7Cclinic%7Chospital%7Cdentist%7Cdoctors%7Cveterinary%7Cbank%7Cfuel%7Cschool%7Clibrary%7Ccinema%7Ctheatre%7Cpost_office%7Cmarketplace%29%24%22%5D%28around%3A800%2C-5.0892%2C-42.8019%29%3B%0A%29%3B%0Aout+center%3B"
+        ]
+      ],
+      "undecodable": true
+    }
+  ],
+  "bodies": [
+    [
+      {
+        "source": "s",
+        "external_id": "e",
+        "name": "n"
+      },
+      {
+        "source": "s",
+        "external_id": "e",
+        "name": "n",
+        "coordinate": null,
+        "address": null,
+        "categories": [],
+        "phone": null,
+        "website_uri": null,
+        "rating": null,
+        "neighborhood": null,
+        "city": null,
+        "state": null,
+        "postal_code": null,
+        "raw_data": {}
+      }
+    ],
+    [
+      {
+        "source": "s",
+        "external_id": "e",
+        "name": "n",
+        "coordinate": {
+          "latitude": 1.0,
+          "longitude": 2.0
+        },
+        "rating": 4.5,
+        "raw_data": {
+          " a ": [
+            1,
+            null,
+            " x ",
+            {
+              " b": " y "
+            }
+          ]
+        },
+        "categories": [
+          "x"
+        ]
+      },
+      {
+        "source": "s",
+        "external_id": "e",
+        "name": "n",
+        "coordinate": {
+          "latitude": 1.0,
+          "longitude": 2.0
+        },
+        "address": null,
+        "categories": [
+          "x"
+        ],
+        "phone": null,
+        "website_uri": null,
+        "rating": 4.5,
+        "neighborhood": null,
+        "city": null,
+        "state": null,
+        "postal_code": null,
+        "raw_data": {
+          "a": [
+            1,
+            null,
+            "x",
+            {
+              "b": "y"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "source": "s",
+        "external_id": "e",
+        "name": "n",
+        "coordinate": {
+          "latitude": 91.0,
+          "longitude": 2.0
+        },
+        "categories": null,
+        "raw_data": []
+      },
+      {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "coordinate",
+              "latitude"
+            ],
+            "msg": "Input should be less than or equal to 90",
+            "input": 91.0,
+            "ctx": {
+              "le": 90.0
+            }
+          },
+          {
+            "type": "list_type",
+            "loc": [
+              "categories"
+            ],
+            "msg": "Input should be a valid list",
+            "input": null
+          },
+          {
+            "type": "dict_type",
+            "loc": [
+              "raw_data"
+            ],
+            "msg": "Input should be a valid dictionary",
+            "input": []
+          }
+        ]
+      }
+    ],
+    [
+      {},
+      {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "source"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "external_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    ]
+  ]
+}

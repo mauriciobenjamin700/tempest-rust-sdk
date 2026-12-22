@@ -45,7 +45,9 @@
 //!   `make_traffic_router` and `make_match_quality_router` (D113);
 //! - the roads the map lacks: [`OffRoadDensity`] counts, k-anonymously,
 //!   where the fleet drives off the graph, and [`infer_road_candidates`]
-//!   turns it into lines for human review (D114).
+//!   turns it into lines for human review (D114);
+//! - what is around: [`PlaceSchema`] behind [`PlacesBackend`] and, with
+//!   `http`, `OverpassPlacesBackend` over OpenStreetMap (D115).
 
 mod br;
 mod br_map;
@@ -74,6 +76,9 @@ mod match_quality_schemas;
 mod municipalities;
 mod off_road_density;
 mod osm;
+#[cfg(feature = "http")]
+mod overpass;
+mod places;
 mod polyline;
 mod road_graph;
 mod road_inference;
@@ -188,6 +193,15 @@ pub use osm::{
     OSM_DRIVABLE_HIGHWAYS, OSM_GEOJSON_COORDINATE_DIGITS, OSM_GRAPH_CACHE_SIZE, OsmError,
     OsmHighways, load_road_graph, road_graph_from_geojson, road_graph_from_osm_json,
     road_graph_from_overpass,
+};
+#[cfg(feature = "http")]
+pub use overpass::{
+    DEFAULT_OVERPASS_AMENITY_TYPES, DEFAULT_OVERPASS_RETRY_STATUSES, DEFAULT_OVERPASS_URL,
+    OverpassNearbyOptions, OverpassPlacesBackend, OverpassPlacesBackendOptions,
+};
+pub use places::{
+    BoundingBoxPlacesBackend, PlaceSchema, PlacesBackend, PlacesError, PlacesFuture,
+    parse_overpass_places,
 };
 pub use polyline::{
     DEFAULT_POLYLINE_PRECISION, PolylineDecodeError, decode_polyline, encode_polyline,

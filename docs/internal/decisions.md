@@ -5158,3 +5158,35 @@ fora.
 células, 7 densidades montadas à mão, 12 formas sob 5 conjuntos de opções e 3
 frotas passando pelo agregador. Hash por bloco e por época, e sal apagado, têm
 teste de unidade. Falta no `geo`: `places`.
+
+## D115 — `geo`: pontos de interesse (`places`) (2026-12-21)
+
+**Contexto.** Último módulo do `geo`. O `PlaceSchema` e o `PlacesBackend` são
+também a base das integrações `google_places` e `gmaps_scraper` (0.9).
+
+**Decisão.**
+
+- **Dois módulos**: `places` (o schema, os traits, o parser puro) compila só
+  com `geo`; `overpass` (o cliente) pede `http`, como o Nominatim (D109).
+- **Um `HttpClient` só.** O Python aceita `httpx.AsyncClient` ou `HTTPClient` e
+  repete o laço de tentativas para o primeiro. Aqui, sem `client`, o backend
+  monta um `HttpClient` com a `retry_policy`, sem circuit breaker e sem o id
+  da requisição. `aclose` e o context manager somem: o `Drop` fecha.
+- **`PlacesError`**: `Invalid` (o `ValueError`, com a mesma mensagem), `Status`
+  (o `HTTPStatusError`) e `Backend` (rede ou payload que não é objeto).
+- **`timeout_s` fica fora do trait**, em `search_nearby_with_options`,
+  `search_bbox_with_timeout` e `fetch_tags_with_timeout`.
+- **`FakePlacesBackend` não entra**: os fakes de teste do Python são outra
+  fatia, do módulo `testing`.
+
+**Mantido por paridade.** `raw_data` sai com chaves e textos aparados, em
+qualquer profundidade. No Python é efeito do `str_strip_whitespace` do
+`BaseSchema`, embora a docstring diga que o payload é preservado.
+
+**Divergências conscientes.** `radius_m` e `timeout_s` são `u32`: negativo não
+compila, e `0` dá o erro do Python. Um `id` inteiro acima de `u64` é
+descartado.
+
+**Consequências.** Contrato `geo_places.json`
+(`scripts/python_geo_places_fixtures.py`): as mesmas respostas roteirizadas nos
+dois lados, e as requisições comparadas byte a byte (cabeçalhos e corpo).
