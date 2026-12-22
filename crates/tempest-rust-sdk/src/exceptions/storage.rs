@@ -1,5 +1,5 @@
 //! The errors of the object stores and of the upload routes: Python's
-//! `exceptions.storage` and the size half of `exceptions.upload`.
+//! `exceptions.storage` and `exceptions.upload`.
 //!
 //! The S3 trio ([`StorageException`], [`StorageUnavailableException`],
 //! [`StorageObjectNotFoundException`]) is what a
@@ -72,6 +72,87 @@ generic_exception!(
     "File too small",
     "Raised when an uploaded file is below the signed minimum size."
 );
+
+generic_exception!(
+    /// 415: an uploaded file's type is not accepted.
+    InvalidFileTypeException,
+    415,
+    "INVALID_FILE_TYPE",
+    "Invalid file type",
+    "Raised when an uploaded file's extension or MIME is not allowed."
+);
+
+/// 501: the upload backend cannot mint a presigned URL.
+///
+/// Google Drive serves a file to callers holding a Drive permission, never
+/// through a temporary signed link, so its backend answers this instead of
+/// a permanent link a caller would treat as one that expires.
+///
+/// ```
+/// use tempest_rust_sdk::{AppError, PresignedUrlUnsupportedException};
+///
+/// let error: AppError = PresignedUrlUnsupportedException::new("google_drive").into();
+/// assert_eq!(error.status_code, 501);
+/// assert_eq!(
+///     error.envelope(),
+///     r#"{"detail":"This storage backend cannot mint presigned URLs","code":"PRESIGNED_URL_UNSUPPORTED","details":{"backend":"google_drive"}}"#,
+/// );
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PresignedUrlUnsupportedException {
+    /// The backend that refused, such as `"google_drive"`.
+    pub backend: String,
+    /// Overrides the message.
+    pub message: Option<String>,
+}
+
+impl PresignedUrlUnsupportedException {
+    /// The exception for `backend`, with the default message.
+    #[must_use]
+    pub fn new(backend: impl Into<String>) -> Self {
+        Self {
+            backend: backend.into(),
+            message: None,
+        }
+    }
+}
+
+impl AppException for PresignedUrlUnsupportedException {
+    const STATUS_CODE: u16 = 501;
+    const CODE: &'static str = "PRESIGNED_URL_UNSUPPORTED";
+    const MESSAGE: &'static str = "This storage backend cannot mint presigned URLs";
+    const SUMMARY: &'static str = "Raised by an upload backend that cannot mint a presigned URL.";
+
+    fn details_example() -> Details {
+        Self::new("google_drive").details()
+    }
+
+    fn message(&self) -> String {
+        self.message
+            .clone()
+            .unwrap_or_else(|| Self::MESSAGE.to_owned())
+    }
+
+    fn details(&self) -> Details {
+        let mut details: Details = Details::new();
+        details.insert("backend".to_owned(), self.backend.clone().into());
+        details
+    }
+}
+
+impl std::fmt::Display for PresignedUrlUnsupportedException {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&AppException::message(self))
+    }
+}
+
+impl std::error::Error for PresignedUrlUnsupportedException {}
+
+impl axum::response::IntoResponse for PresignedUrlUnsupportedException {
+    fn into_response(self) -> axum::response::Response {
+        crate::exceptions::AppError::from(self).into_response()
+    }
+}
 
 generic_exception!(
     /// 502: the object store answered and refused the call.

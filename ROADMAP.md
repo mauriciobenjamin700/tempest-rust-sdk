@@ -227,7 +227,9 @@ autenticação `Authorization` e HMAC (`verify_authorization`, `verify_signature
 
 **Em 22/12/2026:** `integrations::places` (D116), atrás de `geo` + `http`:
 Google Places (`GooglePlacesClient`) e o scraper do Google Maps
-(`GmapsScraperClient`), os dois um `PlacesBackend`.
+(`GmapsScraperClient`), os dois um `PlacesBackend`; e
+`integrations::storage::google_drive` (D119), feature `google-drive`: upload
+numa pasta do Drive por conta de serviço (`GoogleDriveUploadStorage`).
 
 ## 0.10.0 — IA
 

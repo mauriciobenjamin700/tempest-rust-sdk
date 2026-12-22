@@ -1,11 +1,12 @@
 //! The errors of an integration that is switched off, cannot be reached or
 //! refuses a call.
 //!
-//! Port of `tempest_fastapi_sdk.exceptions.integration`: e-mail and places.
-//! The exceptions of the other integrations (`WhatsApp`, Google Drive, Apify,
+//! Port of `tempest_fastapi_sdk.exceptions.integration`: e-mail, places and
+//! Google Drive. The exceptions of the other integrations (`WhatsApp`, Apify,
 //! `LinkedIn`) arrive with the integration that raises them.
 
 use crate::exceptions::{AppException, Details, MessageParams};
+use crate::python::repr_str;
 
 /// 503: code used an integration its `<NAME>_ENABLED` flag turned off.
 ///
@@ -268,6 +269,146 @@ impl std::fmt::Display for GmapsScraperJobError {
 impl std::error::Error for GmapsScraperJobError {}
 
 impl axum::response::IntoResponse for GmapsScraperJobError {
+    fn into_response(self) -> axum::response::Response {
+        crate::exceptions::AppError::from(self).into_response()
+    }
+}
+
+/// 502: Google Drive, or Google's token endpoint, refused a call.
+///
+/// The Google Drive upload backend raises it for every answer it does not
+/// retry, and once its retries are spent. `details` carries the HTTP
+/// `status` (`null` when the server was never reached) and Google's
+/// `reason`. Neither the access token, the signed assertion nor the private
+/// key ever appears in the message.
+///
+/// ```
+/// use tempest_rust_sdk::{AppError, GoogleDriveException};
+///
+/// let error: AppError = GoogleDriveException {
+///     upstream_status: Some(403),
+///     reason: Some("insufficientFilePermissions".to_owned()),
+///     message: None,
+/// }
+/// .into();
+/// assert_eq!(error.status_code, 502);
+/// assert_eq!(
+///     error.envelope(),
+///     r#"{"detail":"Google Drive refused the request","code":"GOOGLE_DRIVE_ERROR","details":{"status":403,"reason":"insufficientFilePermissions"}}"#,
+/// );
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GoogleDriveException {
+    /// Google's HTTP status, or `None` when the request got no answer.
+    pub upstream_status: Option<u16>,
+    /// Google's machine-readable reason.
+    pub reason: Option<String>,
+    /// Overrides the message. Redact it first when it quotes an upstream
+    /// body.
+    pub message: Option<String>,
+}
+
+impl AppException for GoogleDriveException {
+    const STATUS_CODE: u16 = 502;
+    const CODE: &'static str = "GOOGLE_DRIVE_ERROR";
+    const MESSAGE: &'static str = "Google Drive refused the request";
+    const SUMMARY: &'static str =
+        "Raised when Google Drive, or Google's token endpoint, refuses a call.";
+
+    fn details_example() -> Details {
+        drive_details(Some(403), Some("insufficientFilePermissions"))
+    }
+
+    fn message(&self) -> String {
+        self.message
+            .clone()
+            .unwrap_or_else(|| Self::MESSAGE.to_owned())
+    }
+
+    fn details(&self) -> Details {
+        drive_details(self.upstream_status, self.reason.as_deref())
+    }
+}
+
+/// The `status` and `reason` every Google Drive error answers.
+fn drive_details(status: Option<u16>, reason: Option<&str>) -> Details {
+    let mut details: Details = Details::new();
+    details.insert("status".to_owned(), status.into());
+    details.insert("reason".to_owned(), reason.into());
+    details
+}
+
+impl std::fmt::Display for GoogleDriveException {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&AppException::message(self))
+    }
+}
+
+impl std::error::Error for GoogleDriveException {}
+
+impl axum::response::IntoResponse for GoogleDriveException {
+    fn into_response(self) -> axum::response::Response {
+        crate::exceptions::AppError::from(self).into_response()
+    }
+}
+
+/// 502: the configured Drive folder answered `404`.
+///
+/// Drive answers `404 notFound` both for a folder id that does not exist
+/// and for one the service account cannot see, so the message says to share
+/// the folder with the account. Python makes it a subclass of
+/// [`GoogleDriveException`]; its `details` start with the same two keys.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GoogleDriveFolderNotFoundException {
+    /// The configured folder id.
+    pub folder_id: String,
+    /// The service account's `client_email`, named in the message when
+    /// known.
+    pub principal_email: Option<String>,
+}
+
+impl AppException for GoogleDriveFolderNotFoundException {
+    const STATUS_CODE: u16 = GoogleDriveException::STATUS_CODE;
+    const CODE: &'static str = "GOOGLE_DRIVE_FOLDER_NOT_FOUND";
+    const MESSAGE: &'static str = "The configured Google Drive folder was not found";
+    const SUMMARY: &'static str = "Raised when the configured Drive folder answers ``404``.";
+
+    fn details_example() -> Details {
+        Self {
+            folder_id: "1AbC...".to_owned(),
+            principal_email: None,
+        }
+        .details()
+    }
+
+    fn message(&self) -> String {
+        let who: &str = self
+            .principal_email
+            .as_deref()
+            .filter(|email| !email.is_empty())
+            .unwrap_or("the service account");
+        format!(
+            "Google Drive folder {} was not found or is not shared with {who}. Share the folder (or add the account as a member of the Shared Drive) with {who}, and check GOOGLE_DRIVE_FOLDER_ID.",
+            repr_str(&self.folder_id)
+        )
+    }
+
+    fn details(&self) -> Details {
+        let mut details: Details = drive_details(Some(404), Some("notFound"));
+        details.insert("folder_id".to_owned(), self.folder_id.clone().into());
+        details
+    }
+}
+
+impl std::fmt::Display for GoogleDriveFolderNotFoundException {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&AppException::message(self))
+    }
+}
+
+impl std::error::Error for GoogleDriveFolderNotFoundException {}
+
+impl axum::response::IntoResponse for GoogleDriveFolderNotFoundException {
     fn into_response(self) -> axum::response::Response {
         crate::exceptions::AppError::from(self).into_response()
     }

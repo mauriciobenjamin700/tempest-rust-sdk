@@ -26,6 +26,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Google Drive como destino de upload, feature `google-drive` (D119):
+  `integrations::storage::google_drive` traz `GoogleDriveUploadStorage`
+  (implementa `UploadStorage`), `GoogleDriveClient` (upload resumível com
+  retomada, `Retry-After` e backoff), `ServiceAccountTokenProvider` e o trait
+  `AccessTokenProvider`. Novas exceções: `GoogleDriveException`,
+  `GoogleDriveFolderNotFoundException`, `InvalidFileTypeException` e
+  `PresignedUrlUnsupportedException`. `UploadStorage` e `UploadResult` também
+  saem por `integrations::storage`, sem exigir `admin`. Contrato em
+  `tests/google_drive_contract.rs`.
 - `integrations::places` (D116, features `geo` + `http`): Google Places API (New) v1
   (`GooglePlacesClient`, `google_places_http_client`, `parse_google_place`,
   `parse_google_places`) e o sidecar `gosom/google-maps-scraper`
@@ -585,6 +594,8 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- O `Debug` de `GoogleDriveStorageKwargs` não mostra mais a chave inline
+  (`credentials_json`).
 - `#[derive(Schema)]`: um campo com `ge` e `le` reporta só o primeiro limite
   que falha, na ordem do pydantic-core (`le`, `lt`, `ge`, `gt`). `NaN` dava
   dois erros; o Python dá um.

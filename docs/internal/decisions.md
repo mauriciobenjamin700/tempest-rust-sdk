@@ -5248,3 +5248,59 @@ padrão, recusas, parsers e chamadas com as mesmas respostas roteirizadas, as
 requisições comparadas byte a byte e as esperas do polling num relógio falso.
 Em Rust ficam o `DELETE` do futuro largado, o aviso de limpeza no log, o
 `Debug` sem segredo e as settings. Página bilíngue `docs/places.md`.
+
+## D119 — `integrations::storage::google_drive` (2026-12-21)
+
+**Contexto.** Primeiro provedor de `integrations.storage`. Base:
+`tempest_fastapi_sdk.integrations.storage.google_drive` da **v1.0.0**
+(`auth.py`, `client.py`, `storage.py`). `GoogleDriveSettings` já existia.
+
+**Decisão.**
+
+- **Feature `google-drive`, o extra do Python, sem crate nova**: `http`,
+  `http-body` e `rsa`. A assinatura RS256 saiu de `auth::google_account` para o
+  módulo interno `google_jwt`, usado pelo Firebase e pelo Drive; muda só o
+  espaçamento do JSON (`google-auth` × `PyJWT`).
+- **`UploadStorage` e `UploadResult` saem de `admin`** para o módulo interno
+  `upload_storage`, reexportados por `admin` (caminho antigo intacto) e por
+  `integrations::storage`. Assim o backend implementa o trait sem o painel.
+- **Um envio por tentativa.** `HttpClient::request_once` (interno) ignora a
+  política de tentativas e o circuit breaker do cliente. Reenviar um pedaço sem
+  antes perguntar à sessão quanto ela tem quebraria o protocolo resumível, e o
+  Python recebe um `httpx.AsyncClient`, que não repete.
+- **Stream é `http_body::Body`**, como em `LocalObjectStorageClient::write_stream`.
+  O "fecha o gerador do chamador" do Python vira o `Drop` do corpo.
+- **`GoogleDriveError`** tem uma variante por exceção do Python e converte em
+  `AppError`; `Source` guarda o erro do stream do chamador, e um `AppError` lá
+  dentro volta intacto. `GoogleDriveConfigError` é o `ValueError`/`OSError` da
+  montagem.
+- **`presigned_url`**: o método do tipo devolve sempre
+  `PresignedUrlUnsupportedException` (`501`); o do trait responde `Ok(None)`,
+  que é como o painel cai no `web_view_link`.
+
+**Divergências conscientes.**
+
+- **Bug do Python não reproduzido:** um `308` cujo `Range` passa do que foi
+  enviado faz o Python descartar do buffer bytes nunca enviados e responder
+  sucesso. Aqui é erro, `reason` `upload_range_overrun`. O caso está na fixture
+  com `python_bug`.
+- Resposta `200` sem JSON é `GoogleDriveException` com `malformed_response`; no
+  Python escapa o `JSONDecodeError`.
+- Falha de transporte sem equivalente exato aparece como `TransportError`, a
+  classe-base do `httpx`; `ConnectError`, `ConnectTimeout` e `ReadTimeout`
+  mantêm o nome. URL ou cabeçalho inválido e destino bloqueado falham na hora,
+  sem repetir.
+- O timeout do `HttpClient` cobre o envio inteiro do pedaço, e o do `httpx`,
+  cada escrita. Em rede lenta, diminua o `chunk_size` ou aumente o timeout.
+- `aclose` some (o `Drop` fecha) e `GOOGLE_DRIVE_EXTRA_HINT` também (a feature é
+  resolvida na compilação). `max_retries` negativo não compila.
+- `expires_in` e `size` booleanos não contam como número.
+
+**Consequências.** Contrato `google_drive.json`
+(`scripts/python_google_drive_fixtures.py`): 104 chamadas roteirizadas, com
+requisições comparadas byte a byte (corpos grandes por SHA-256) e as esperas
+entre tentativas; 25 cenários de token; 4 asserções iguais byte a byte; 18
+credenciais e 11 configurações. A chave RSA é a descartável das fixtures de push.
+Nada foi medido contra o Google real, como no Python. Combinações novas em
+`check_features.sh`: `google-drive` com `settings`, `admin` e `firebase`.
+Página bilíngue em `docs/google-drive.md`.

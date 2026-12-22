@@ -355,6 +355,11 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/places_integrations.json``: the
   Google Places client and the Google Maps scraper client and CSV parser
   (``scripts/python_places_integrations_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/google_drive.json``: the Google
+  Drive upload backend against a scripted transport: credentials, signed
+  assertions, token cache, every storage and client call with the requests
+  it sent, resumable uploads and their retries
+  (``scripts/python_google_drive_fixtures.py``).
 """
 
 import json
@@ -420,6 +425,7 @@ from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
+from python_google_drive_fixtures import record_google_drive
 from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
 from python_idempotency_fixtures import record_cookies, record_idempotency, record_signed_url
@@ -934,6 +940,7 @@ def main() -> None:
         ("websockets.json", record_websockets),
         ("revenuecat.json", record_revenuecat),
         ("places_integrations.json", record_places_integrations),
+        ("google_drive.json", record_google_drive),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

@@ -1,12 +1,15 @@
 //! `GoogleDriveSettings`: the service account and folder of the Google
 //! Drive upload backend.
 
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::settings::{SecretStr, Settings};
 
-/// `GoogleDriveStorageKwargs`: the Google Drive backend's options.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+/// `GoogleDriveStorageKwargs`: the Google Drive backend's options. `Debug`
+/// leaves the inline key out.
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct GoogleDriveStorageKwargs {
     /// `GOOGLE_DRIVE_FOLDER_ID`.
     pub folder_id: String,
@@ -16,6 +19,17 @@ pub struct GoogleDriveStorageKwargs {
     pub credentials_json: Option<String>,
     /// `GOOGLE_DRIVE_DRIVE_ID`, or `None` when empty.
     pub drive_id: Option<String>,
+}
+
+impl fmt::Debug for GoogleDriveStorageKwargs {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("GoogleDriveStorageKwargs")
+            .field("folder_id", &self.folder_id)
+            .field("credentials_path", &self.credentials_path)
+            .field("drive_id", &self.drive_id)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Service account and target folder of the Google Drive upload backend:
