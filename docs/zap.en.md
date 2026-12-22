@@ -3,7 +3,8 @@
 Talk to zap-api, a self-hosted WhatsApp gateway: send messages, receive the
 signed webhook and keep what came in and what went out. Port of
 `tempest_fastapi_sdk.integrations.messaging.zap`, compared with Python v1.0.0 in
-`tests/zap_contract.rs` and `tests/zap_inbox_contract.rs`.
+`tests/zap_contract.rs`, `tests/zap_inbox_contract.rs` and
+`tests/zap_stream_contract.rs`.
 
 ```toml
 [dependencies]
@@ -13,7 +14,8 @@ tempest-rust-sdk = { version = "0.1.0", features = ["http", "api", "sqlite", "se
 The `http` feature brings the client, the schemas and the signature check. The
 `ZapWebhookDelivery` extractor and `make_zap_webhook_router` need `api`;
 `ZapInbox` needs `db` (`sqlite` or `postgres`), and `make_zap_inbox_router`
-needs both.
+needs both. The `ZapStream` WebSocket connection needs `websocket`, the same
+extra as in Python.
 
 ## Send a message
 
@@ -235,8 +237,74 @@ change it with `accepted_servers`.
 
 ## WebSocket
 
-The `zap_ws` module builds and reads the frames of the gateway's WebSocket. The
-connection is yours: the SDK ships no WebSocket client.
+`ZapStream` receives the messages over a connection your service opens, with no
+public URL. It needs the `http` and `websocket` features.
+
+```rust
+use tempest_rust_sdk::integrations::messaging::zap_ws::{
+    SubscribeFrame, ZapStream, ZapStreamClientFrame, ZapStreamError, ZapStreamOptions,
+    ZapStreamServerFrame,
+};
+
+# async fn run() -> Result<(), ZapStreamError> {
+let stream = ZapStream::connect(ZapStreamOptions {
+    url: "wss://zap.example.com/ws".to_owned(),
+    ..ZapStreamOptions::new("CHANGE_ME")
+})
+.await?;
+
+let subscribe = ZapStreamClientFrame::Subscribe(SubscribeFrame { room: "*".to_owned() });
+stream.send(&subscribe).await?;
+
+while let Some(frame) = stream.next().await {
+    match frame {
+        Ok(ZapStreamServerFrame::Message(message)) => {
+            println!("{}: {:?}", message.payload.remote_jid, message.payload.text);
+        }
+        Ok(ZapStreamServerFrame::Ack(ack)) => println!("{}", ack.event),
+        Ok(ZapStreamServerFrame::Error(error)) => println!("{}", error.message),
+        Err(ZapStreamError::Frame(error)) => println!("frame skipped: {error}"),
+        Err(error) => return Err(error),
+    }
+}
+# Ok(())
+# }
+```
+
+A `room` is a phone number, a JID, or `*`, which follows every conversation. One
+connection follows as many rooms as you subscribe to. The answer to each `send`
+comes as an `Ack` or an `Error`, among the other frames.
+
+- `next()` gives `None` when the connection closes well (`1000`, `1001` or no
+  code). Any other end comes once as `ZapStreamError::Closed`, then `None`.
+- `receive()` reads a single frame, and any end is `ZapStreamError::Closed`.
+- A frame the SDK does not know is a `ZapStreamError::Frame`, with the connection
+  still open: go on to the next one.
+- `close()` closes and waits for the gateway. Dropping the `ZapStream` closes it
+  too, in the background.
+
+With an `Arc<ZapStream>`, one task can send while another receives.
+
+!!! warning "`ZapStream` does not reconnect"
+    As in Python, when the connection drops it is you who calls `connect` again
+    and repeats the subscriptions. What reached the gateway in the meantime does
+    not come back: if nothing may be lost, use the webhook.
+
+!!! warning "Keep consuming"
+    The connection keeps 16 frames and then stops reading. If the consumer stalls
+    for longer than the keepalive (a ping every 20 s, 20 s for the pong), it
+    closes with `1011`. Slow work goes to a queue.
+
+Opening the connection takes at most 10 seconds, and a message above 1 MiB closes
+it with `1009`. A refused key is `ZapStreamError::Status(401)`. The key goes in
+the `x-api-key` header: over `ws://` it travels unencrypted, so use `wss://`
+outside a trusted network. The certificate is checked against the system roots; in
+a minimal image, install the `ca-certificates` package.
+
+### Only the frames
+
+With the `http` feature alone you get the frames, to use with another WebSocket
+client:
 
 ```rust
 use tempest_rust_sdk::integrations::messaging::zap_ws::{
@@ -250,7 +318,7 @@ let frame = ZapStreamServerFrame::parse(r#"{"type":"error","message":"invalid ro
 assert!(matches!(frame, ZapStreamServerFrame::Error(error) if error.message == "invalid room"));
 ```
 
-Connect to `zap_ws::DEFAULT_URL` and send the key in the `x-api-key` header.
+In that case, connect to `zap_ws::DEFAULT_URL` and send the key in the `x-api-key` header.
 
 ## Different from Python
 
@@ -261,7 +329,12 @@ Connect to `zap_ws::DEFAULT_URL` and send the key in the `x-api-key` header.
 - The body of `send_*` is required, and uploads take a form.
 - `ZapInbox` only writes a status over the value it read. In Python, two
   simultaneous callbacks can take `read` back to `delivered`.
-- `ZapStream` is left out: it would need a new dependency.
+- `ZapStream::connect` plays the part of `async with`: a stream that is not
+  connected does not exist. The URL and the key go in `ZapStreamOptions`.
+- `ZapStream` follows no redirect. Python follows one even to another host,
+  taking the key along.
+- `ZapStream` offers no compression (`permessage-deflate`), and over `ws://` it
+  ignores the proxy variables.
 - The routers have no `tags`, `include_in_schema` or `docs_locale`, and
   `make_zap_inbox_router` takes the connection and the client ready.
 
@@ -270,3 +343,4 @@ Connect to `zap_ws::DEFAULT_URL` and send the key in the `x-api-key` header.
 - `ZapClient` sends; the answer is the queue, not the delivery.
 - `make_zap_webhook_router` verifies and dispatches by event.
 - `ZapInbox` and `make_zap_inbox_router` store once and never step a status back.
+- `ZapStream` receives over the WebSocket, without reconnecting by itself.

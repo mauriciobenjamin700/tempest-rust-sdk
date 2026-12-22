@@ -239,8 +239,11 @@ com `integrations::payment::stripe` (D122: `StripeClient`) atrás de `http`; e o
 WhatsApp em `integrations::messaging::zap` (D120: `ZapClient`, `ZapInbox`,
 routers), com `http`, `api` e `db`.
 
-**Falta na 0.9:** OpenPix, Mercado Pago e os adapters de pagamento, e o
-`ZapStream` (WebSocket do zap-api), que pede `tokio-tungstenite`.
+O WebSocket do zap-api, `ZapStream` (D126), veio em seguida, com `http` +
+`websocket`.
+
+**Falta na 0.9:** OpenPix, Mercado Pago e os adapters de pagamento, pausados em
+22/12/2026 para priorizar os demais módulos.
 
 ## 0.10.0 — IA
 

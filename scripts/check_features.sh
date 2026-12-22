@@ -64,6 +64,7 @@ COMBINATIONS=(
     http,api
     http,api,db
     http,settings
+    http,websocket
     google-drive,settings
     google-drive,admin
     google-drive,firebase
