@@ -50,11 +50,13 @@ enum TableKind {
     Message,
     MessageAttachment,
     MessageReaction,
+    ZapInboundMessage,
+    ZapDelivery,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 18] = [
+    const KEYWORDS: [(&'static str, Self); 20] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("webhook_event", Self::WebhookEvent),
@@ -73,6 +75,8 @@ impl TableKind {
         ("message", Self::Message),
         ("message_attachment", Self::MessageAttachment),
         ("message_reaction", Self::MessageReaction),
+        ("zap_inbound_message", Self::ZapInboundMessage),
+        ("zap_delivery", Self::ZapDelivery),
     ];
 }
 
@@ -124,12 +128,12 @@ impl ModelArgs {
             .find(|(keyword, _)| meta.path.is_ident(keyword))
         {
             if self.table.is_some() {
-                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction"));
+                return Err(meta.error("#[model] takes one table kind: audit_log, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment, message_reaction, zap_inbound_message or zap_delivery"));
             }
             self.table = Some(*kind);
         } else {
             return Err(meta.error(
-                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, geo_point, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment or message_reaction",
+                "unknown #[model] argument: expected name, integer_pk, soft_delete, custom_behavior, user, mfa, wallet_balance, br_location, geo_point, secret_columns, audit_redact, audit_log, audit_request, outbox, webhook_event, event_log, event_stream, event_snapshot, projection_checkpoint, comment, rating, app_error, artifact_version, wallet_entry, manual_payout, conversation, conversation_participant, message, message_attachment, message_reaction, zap_inbound_message or zap_delivery",
             ));
         }
         Ok(())
@@ -379,6 +383,9 @@ fn table_fields(
         | TableKind::MessageReaction => {
             fields.extend(chat_fields(kind, &datetime, &json, &uuid)?);
         }
+        TableKind::ZapInboundMessage | TableKind::ZapDelivery => {
+            fields.extend(zap_fields(kind)?);
+        }
     }
     Ok(fields)
 }
@@ -493,6 +500,47 @@ fn chat_fields(
     Ok(fields)
 }
 
+/// The columns of a zap-api table kind.
+fn zap_fields(kind: TableKind) -> syn::Result<Vec<Field>> {
+    Ok(match kind {
+        TableKind::ZapInboundMessage => vec![
+            field(
+                quote! { #[doc = "The WhatsApp message id; its `UNIQUE` is the claim."] #[sea_orm(unique, column_type = "String(StringLen::N(128))")] pub message_id: String },
+            )?,
+            field(
+                quote! { #[doc = "The sender's number, digits only; `None` when there is no one to answer."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(32))")] pub chat_key: Option<String> },
+            )?,
+            field(
+                quote! { #[doc = "The sender's display name, when sent."] #[sea_orm(nullable, column_type = "String(StringLen::N(255))")] pub push_name: Option<String> },
+            )?,
+            field(
+                quote! { #[doc = "The text or caption, when there is one."] #[sea_orm(nullable, column_type = "Text")] pub text: Option<String> },
+            )?,
+            field(
+                quote! { #[doc = "A `ZapInboundMediaTypeEnum` value, when the message carries media."] #[sea_orm(nullable, column_type = "String(StringLen::N(16))")] pub media_type: Option<String> },
+            )?,
+        ],
+        TableKind::ZapDelivery => vec![
+            field(
+                quote! { #[doc = "The gateway's outbox row id, the `id` of every status callback."] #[sea_orm(unique, column_type = "String(StringLen::N(64))")] pub outbound_id: String },
+            )?,
+            field(
+                quote! { #[doc = "The recipient, digits only."] #[sea_orm(indexed, column_type = "String(StringLen::N(32))")] pub chat_key: String },
+            )?,
+            field(
+                quote! { #[doc = "The key the send went out with, or `None` on a row a callback created."] #[sea_orm(unique, nullable, column_type = "String(StringLen::N(255))")] pub idempotency_key: Option<String> },
+            )?,
+            field(
+                quote! { #[doc = "An `AcceptedResponseStatus` value, only ever moved forward."] #[sea_orm(column_type = "String(StringLen::N(16))")] pub status: String },
+            )?,
+            field(
+                quote! { #[doc = "Why the send failed, on `failed`."] #[sea_orm(nullable, column_type = "Text")] pub error: Option<String> },
+            )?,
+        ],
+        _ => Vec::new(),
+    })
+}
+
 /// The marker trait `impl` of an SDK table kind.
 fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
     let path = match kind {
@@ -523,6 +571,12 @@ fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         }
         Some(TableKind::MessageReaction) => {
             quote!(::tempest_rust_sdk::chat::BaseMessageReactionModel)
+        }
+        Some(TableKind::ZapInboundMessage) => {
+            quote!(::tempest_rust_sdk::integrations::messaging::zap::ZapInboundMessageMixin)
+        }
+        Some(TableKind::ZapDelivery) => {
+            quote!(::tempest_rust_sdk::integrations::messaging::zap::ZapDeliveryMixin)
         }
         Some(TableKind::WalletEntry) => {
             return quote! {

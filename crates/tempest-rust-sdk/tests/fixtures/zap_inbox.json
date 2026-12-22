@@ -1,0 +1,3644 @@
+{
+  "api_key": "fixture-api-key",
+  "secret": "fixture-webhook-secret",
+  "columns": {
+    "_ZapMessageModel": [
+      {
+        "name": "message_id",
+        "type": "VARCHAR(128)",
+        "nullable": false,
+        "unique": true,
+        "index": false
+      },
+      {
+        "name": "chat_key",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "unique": false,
+        "index": true
+      },
+      {
+        "name": "push_name",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "unique": false,
+        "index": false
+      },
+      {
+        "name": "text",
+        "type": "TEXT",
+        "nullable": true,
+        "unique": false,
+        "index": false
+      },
+      {
+        "name": "media_type",
+        "type": "VARCHAR(16)",
+        "nullable": true,
+        "unique": false,
+        "index": false
+      }
+    ],
+    "_ZapDeliveryModel": [
+      {
+        "name": "outbound_id",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "unique": true,
+        "index": false
+      },
+      {
+        "name": "chat_key",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "unique": false,
+        "index": true
+      },
+      {
+        "name": "idempotency_key",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "unique": true,
+        "index": false
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "unique": false,
+        "index": false
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "nullable": true,
+        "unique": false,
+        "index": false
+      }
+    ]
+  },
+  "inbox": [
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m1",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "  oi  ",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stored"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m1",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "outra",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "duplicate"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m2",
+        "from": "1@lid",
+        "chatKey": null,
+        "pushName": null,
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stored"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m3",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": "image",
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "media-lost"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m4",
+        "from": "5583999990000@s.whatsapp.net",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": null,
+        "mediaType": "audio",
+        "mediaUrl": "http://gw/m4",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stored"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m5",
+        "from": "1-2@g.us",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "skipped"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "claim",
+      "body": {
+        "event": "message.received",
+        "messageId": "m6",
+        "from": "sem-arroba",
+        "chatKey": "5583999990000",
+        "pushName": "Ana",
+        "text": "oi",
+        "mediaType": null,
+        "mediaUrl": null,
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "skipped"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.sent",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "applied"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "sent",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.sent",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "sent",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.read",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "read",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "applied"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.delivered",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "delivered",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.failed",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "error": "tarde demais"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.sent",
+        "id": "early",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "queued",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.failed",
+        "id": "lost",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "error": "número inválido"
+      },
+      "outcome": {
+        "ok": "applied"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.sent",
+        "id": "lost",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "sent",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k1",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o1\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "o1",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k1",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o1\", \"status\": \"sent\", \"deduped\": true}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "o1",
+          "status": "sent",
+          "deduped": true
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "sent",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.delivered",
+        "id": "o1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "delivered",
+        "timestamp": "2026-01-02T03:04:05.000Z"
+      },
+      "outcome": {
+        "ok": "applied"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k1",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o1\", \"status\": \"queued\", \"deduped\": true}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "o1",
+          "status": "queued",
+          "deduped": true
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.failed",
+        "id": "o1",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "error": "não regride"
+      },
+      "outcome": {
+        "ok": "stale"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k2",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"early\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "early",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k2"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k3",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o3\", \"status\": \"failed\", \"deduped\": true}"
+      },
+      "outcome": {
+        "app_error": {
+          "status": 502,
+          "code": "ZAP_SEND_FAILED",
+          "message": "The WhatsApp gateway refused the message",
+          "details": {
+            "idempotency_key": "k3"
+          }
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k3"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k4",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": null, \"status\": null, \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": null,
+          "status": null,
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k4"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k4",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": null, \"status\": null, \"deduped\": true}"
+      },
+      "outcome": {
+        "ok": {
+          "id": null,
+          "status": null,
+          "deduped": true
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k4"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k5",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"\", \"status\": \"sending\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "",
+          "status": "sending",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k5"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "sending",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "track",
+      "body": {
+        "event": "message.failed",
+        "id": "k5",
+        "consumer": "svc",
+        "to": "5583999990000",
+        "kind": "text",
+        "status": "failed",
+        "timestamp": "2026-01-02T03:04:05.000Z",
+        "error": "sem sinal"
+      },
+      "outcome": {
+        "ok": "applied"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "5583999990000",
+      "text": "oi",
+      "key": "k6",
+      "reply": {
+        "status": 401,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"unauthorized\"}"
+      },
+      "outcome": {
+        "status": 401
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "34"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "k6"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"text\":\"oi\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_text",
+      "to": "12",
+      "text": "",
+      "key": "k7",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o7\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "invalid": [
+          "string_pattern_mismatch",
+          "string_too_short"
+        ]
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "5583999990000",
+      "message_id": "m1",
+      "text": "resposta",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o8\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "o8",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "55"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "reply_m1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"replyTo\":\"m1\",\"text\":\"resposta\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "5583999990000",
+      "message_id": "m1",
+      "text": "resposta",
+      "key_prefix": "auto-",
+      "reply": {
+        "status": 202,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"id\": \"o9\", \"status\": \"queued\", \"deduped\": false}"
+      },
+      "outcome": {
+        "ok": {
+          "id": "o9",
+          "status": "queued",
+          "deduped": false
+        }
+      },
+      "requests": {
+        "/message/send-text": [
+          {
+            "method": "POST",
+            "target": "/message/send-text",
+            "headers": [
+              [
+                "content-length",
+                "55"
+              ],
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "idempotency-key",
+                "auto-m1"
+              ],
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": "{\"to\":\"5583999990000\",\"replyTo\":\"m1\",\"text\":\"resposta\"}"
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "",
+      "message_id": "m1",
+      "text": "x",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "chat_key must be a non-empty recipient key"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": " ",
+      "message_id": "",
+      "text": "x",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "chat_key must be a non-empty recipient key"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "1@lid",
+      "message_id": "m1",
+      "text": "x",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "chat_key must be a resolved chat key, not a raw JID containing '@'"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "5583999990000",
+      "message_id": "",
+      "text": "x",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "message_id must be non-empty"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "send_reply",
+      "chat_key": "5583999990000",
+      "message_id": " \t",
+      "text": "x",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{}"
+      },
+      "outcome": {
+        "value_error": "message_id must be non-empty"
+      },
+      "requests": {},
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "get_message_media",
+      "message_id": "m4",
+      "reply": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "OGG"
+      },
+      "outcome": {
+        "ok": {
+          "bytes": "OGG"
+        }
+      },
+      "requests": {
+        "/message/m4/media": [
+          {
+            "method": "GET",
+            "target": "/message/m4/media",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "get_message_media",
+      "message_id": "m3",
+      "reply": {
+        "status": 404,
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\": \"gone\"}"
+      },
+      "outcome": {
+        "status": 404
+      },
+      "requests": {
+        "/message/m3/media": [
+          {
+            "method": "GET",
+            "target": "/message/m3/media",
+            "headers": [
+              [
+                "x-api-key",
+                "fixture-api-key"
+              ]
+            ],
+            "body": ""
+          }
+        ]
+      },
+      "rows": {
+        "messages": [
+          {
+            "is_active": true,
+            "message_id": "m1",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": "  oi  ",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m2",
+            "chat_key": null,
+            "push_name": null,
+            "text": "oi",
+            "media_type": null
+          },
+          {
+            "is_active": true,
+            "message_id": "m3",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "image"
+          },
+          {
+            "is_active": true,
+            "message_id": "m4",
+            "chat_key": "5583999990000",
+            "push_name": "Ana",
+            "text": null,
+            "media_type": "audio"
+          }
+        ],
+        "deliveries": [
+          {
+            "is_active": true,
+            "outbound_id": "early",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k2",
+            "status": "read",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k4",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k4",
+            "status": "sent",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "k5",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k5",
+            "status": "failed",
+            "error": "sem sinal"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "lost",
+            "chat_key": "5583999990000",
+            "idempotency_key": null,
+            "status": "failed",
+            "error": "número inválido"
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o1",
+            "chat_key": "5583999990000",
+            "idempotency_key": "k1",
+            "status": "delivered",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o8",
+            "chat_key": "5583999990000",
+            "idempotency_key": "reply_m1",
+            "status": "queued",
+            "error": null
+          },
+          {
+            "is_active": true,
+            "outbound_id": "o9",
+            "chat_key": "5583999990000",
+            "idempotency_key": "auto-m1",
+            "status": "queued",
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "routers": [
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=5c3c7e01353892819fba4326868701e9390b47ff7c2dc52ed0fe7a6023779566"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"message.received\"}",
+      "calls": [
+        "inbound 3EB0A"
+      ]
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.sent\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"sent\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c51"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"message.sent\"}",
+      "calls": [
+        "status out-1 sent"
+      ]
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"explode\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=6ef4bd2e0fd208bc48fd0a2e8a1d024584c85220baf3390a37848dc1a5424da0"
+      },
+      "status": 500,
+      "response": "{\"detail\":\"Internal server error\",\"code\":\"INTERNAL_SERVER_ERROR\",\"details\":{}}",
+      "calls": [
+        "inbound 3EB0A"
+      ]
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"conflito\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=1e22632db65fd70f3d32d4d950bd7cc8cf365f3488a248796287f504aa886312"
+      },
+      "status": 409,
+      "response": "{\"detail\":\"já respondida\",\"code\":\"CONFLICT\",\"details\":{}}",
+      "calls": [
+        "inbound 3EB0A"
+      ]
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.edited\"}",
+      "headers": {
+        "x-zap-signature": "sha256=55d77657ce381ac49e71be5c48b8194acf36a97b14fd02950ede025652409ccb"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"message.edited\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "not json",
+      "headers": {
+        "x-zap-signature": "sha256=74aac379a31373c7a670afc481d051bdb016d0bdb57df77ec7ec2d76ae4ec723"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/idle",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=5c3c7e01353892819fba4326868701e9390b47ff7c2dc52ed0fe7a6023779566"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"message.received\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/idle",
+      "body": "{\"event\": \"message.read\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"read\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=4b4703e2c074e3f1f5f839ebd1b8fb3e396408c9ae4f15cbdb0f6124ad633fb7"
+      },
+      "status": 200,
+      "response": "{\"ok\":true,\"event\":\"message.read\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r1\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=400e04f5f5bfea0880e5cc95c9075df8ca62ec114ffe54508977d9fe1b7a78bc"
+      },
+      "status": 200,
+      "response": "{\"status\":\"stored\",\"event\":\"message.received\"}",
+      "calls": [
+        "reply r1 True"
+      ]
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r1\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=400e04f5f5bfea0880e5cc95c9075df8ca62ec114ffe54508977d9fe1b7a78bc"
+      },
+      "status": 200,
+      "response": "{\"status\":\"duplicate\",\"event\":\"message.received\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r2\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": null, \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=01f06538673f715db4190723abfc7a3a7403541760d74a0a0673b0afa0fab957"
+      },
+      "status": 200,
+      "response": "{\"status\":\"stored\",\"event\":\"message.received\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r3\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": null, \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=d663d7f5baf81866f2f57cad5947b7421569729c4c0e6249b12bcfa8a1f587c5"
+      },
+      "status": 200,
+      "response": "{\"status\":\"stored\",\"event\":\"message.received\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r4\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"foto\", \"mediaType\": \"image\", \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=7e8fcbfcc79060a13391c217a0a033600fbabd6fb9aa6796c8c2cb864fc2315b"
+      },
+      "status": 200,
+      "response": "{\"status\":\"media-lost\",\"event\":\"message.received\"}",
+      "calls": [
+        "reply r4 True"
+      ]
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r5\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"explode\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=2649eda5ee1db0a8899264aca96bc36580abb4516ef72b497913edb2b0776fbe"
+      },
+      "status": 200,
+      "response": "{\"status\":\"stored\",\"event\":\"message.received\"}",
+      "calls": [
+        "reply r5 True"
+      ]
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r6\", \"from\": \"1-2@g.us\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=ff189211768720740bfb8d7681508902c49d33f6d29eb934281146f6d9485b36"
+      },
+      "status": 200,
+      "response": "{\"status\":\"skipped\",\"event\":\"message.received\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.delivered\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"delivered\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=07f34141037c5bb547aadd4cdf8c3fb922bb54a28a74da88438ef492fbe552c8"
+      },
+      "status": 200,
+      "response": "{\"status\":\"applied\",\"event\":\"message.delivered\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.sent\", \"id\": \"out-1\", \"consumer\": \"svc\", \"to\": \"5583999990000\", \"kind\": \"text\", \"status\": \"sent\", \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {
+        "x-zap-signature": "sha256=d59ecbfb91a9a36dcc43f79526027fb8d1cdc86500cc368a456e93bfedb35c51"
+      },
+      "status": 200,
+      "response": "{\"status\":\"stale\",\"event\":\"message.sent\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.edited\"}",
+      "headers": {
+        "x-zap-signature": "sha256=55d77657ce381ac49e71be5c48b8194acf36a97b14fd02950ede025652409ccb"
+      },
+      "status": 200,
+      "response": "{\"status\":\"ignored\",\"event\":\"message.edited\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "not json",
+      "headers": {
+        "x-zap-signature": "sha256=74aac379a31373c7a670afc481d051bdb016d0bdb57df77ec7ec2d76ae4ec723"
+      },
+      "status": 200,
+      "response": "{\"status\":\"ignored\",\"event\":\"\"}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/zap",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"3EB0A\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {},
+      "status": 401,
+      "response": "{\"detail\":\"Invalid zap-api webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "calls": []
+    },
+    {
+      "path": "/webhooks/inbox",
+      "body": "{\"event\": \"message.received\", \"messageId\": \"r1\", \"from\": \"5583999990000@s.whatsapp.net\", \"chatKey\": \"5583999990000\", \"pushName\": \"Ana\", \"text\": \"oi\", \"mediaType\": null, \"mediaUrl\": null, \"timestamp\": \"2026-01-02T03:04:05.000Z\"}",
+      "headers": {},
+      "status": 401,
+      "response": "{\"detail\":\"Invalid zap-api webhook signature\",\"code\":\"UNAUTHORIZED\",\"details\":{}}",
+      "calls": []
+    }
+  ]
+}

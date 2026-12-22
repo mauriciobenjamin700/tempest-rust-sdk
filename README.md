@@ -108,6 +108,8 @@ Apify actor runs and Instagram profiles (`ApifyClient`,
 the provider-neutral payment contract (`PixProvider`, `CardProvider`,
 `PixProviderRouter`, `confirm_pix_payment`), always compiled, and Stripe
 (`StripeClient`, `StripeWebhookEvent`) behind `http`,
+the zap-api `WhatsApp` gateway (`ZapClient`) behind `http`, with its webhook
+router behind `api` and the `ZapInbox` behind `db`,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

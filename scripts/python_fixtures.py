@@ -377,6 +377,13 @@ Writes these files:
   (``scripts/python_stripe_fixtures.py``), and
   ``src/integrations/payment/stripe/events.rs``, generated from
   ``StripeEvent``.
+- ``crates/tempest-rust-sdk/tests/fixtures/zap.json``: every ``ZapClient``
+  method against a loopback gateway, the request constraints, the webhook
+  deliveries and signatures, the status ladder and the WebSocket frames
+  (``scripts/python_zap_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/zap_inbox.json``: ``ZapInbox`` step
+  by step over SQLite and both zap routers
+  (``scripts/python_zap_inbox_fixtures.py``).
 """
 
 import json
@@ -549,6 +556,8 @@ from python_timing_fixtures import record_timing
 from python_totp_fixtures import record_totp
 from python_webhooks_fixtures import record_webhooks
 from python_websockets_fixtures import record_websockets
+from python_zap_fixtures import record_zap
+from python_zap_inbox_fixtures import record_zap_inbox
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
 CRATE: pathlib.Path = ROOT / "crates" / "tempest-rust-sdk"
@@ -966,6 +975,8 @@ def main() -> None:
         ("linkedin.json", record_linkedin),
         ("payment.json", record_payment),
         ("stripe.json", record_stripe),
+        ("zap.json", record_zap),
+        ("zap_inbox.json", record_zap_inbox),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

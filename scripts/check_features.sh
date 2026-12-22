@@ -60,6 +60,7 @@ COMBINATIONS=(
     geo,api
     geo,sse
     admin,geo
+    http,db
     http,api
     http,api,db
     http,settings
